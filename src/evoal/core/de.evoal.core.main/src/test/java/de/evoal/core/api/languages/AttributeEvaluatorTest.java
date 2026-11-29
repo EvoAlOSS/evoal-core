@@ -129,4 +129,43 @@ public class AttributeEvaluatorTest {
         Assertions.assertEquals("x", read(object, "text"));
         Assertions.assertSame(value, read(object, "any"));
     }
+
+    @Test
+    public void multiValuedStringsAndBooleansAreReadAsLists() {
+        final EAttribute texts = attribute("texts", EcorePackage.Literals.ESTRING, true);
+        final EAttribute flags = attribute("flags", EcorePackage.Literals.EBOOLEAN, true);
+        final EObject object = EcoreUtil.create(eClass);
+        @SuppressWarnings("unchecked")
+        final List<Object> textList = (List<Object>) object.eGet(texts);
+        textList.addAll(List.of("action", "direction", "action"));
+        @SuppressWarnings("unchecked")
+        final List<Object> flagList = (List<Object>) object.eGet(flags);
+        flagList.addAll(List.of(true, false));
+
+        Assertions.assertEquals(List.of("action", "direction", "action"), read(object, "texts"));
+        Assertions.assertEquals(List.of(true, false), read(object, "flags"));
+    }
+
+    @Test
+    public void unsetMultiValuedStringIsReadAsEmptyList() {
+        attribute("texts", EcorePackage.Literals.ESTRING, true);
+        final EObject object = EcoreUtil.create(eClass);
+
+        Assertions.assertEquals(List.of(), read(object, "texts"));
+    }
+
+    @Test
+    public void wrongElementIsRejectedWithAttributeNameAndIndex() {
+        // EJavaObject attribute that holds a number among strings, read as strings
+        final EAttribute values = attribute("values", EcorePackage.Literals.EJAVA_OBJECT, true);
+        final EObject object = EcoreUtil.create(eClass);
+        @SuppressWarnings("unchecked")
+        final List<Object> list = (List<Object>) object.eGet(values);
+        list.addAll(List.of("action", 1.0));
+
+        final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
+                () -> evaluator.attributeToJava(object, "values", EcorePackage.Literals.ESTRING));
+        Assertions.assertTrue(e.getMessage().contains("'values'"), e.getMessage());
+        Assertions.assertTrue(e.getMessage().contains("index 1"), e.getMessage());
+    }
 }

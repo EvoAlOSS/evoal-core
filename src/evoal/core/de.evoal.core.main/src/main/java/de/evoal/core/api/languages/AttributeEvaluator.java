@@ -256,8 +256,9 @@ public class AttributeEvaluator {
     /**
      * Reads the attribute and converts it to the Java type of the given Ecore classifier,
      *   i.e., the type of the attribute's feature. Numeric values are converted using
-     *   {@link NumericConversions} (element-wise for multi-valued features), booleans and
-     *   strings are checked. All other values, e.g., instances, multi-dimensional arrays,
+     *   {@link NumericConversions}, booleans and strings are checked. A multi-valued
+     *   attribute (e.g., {@code array string}) is read as a list, and every element is
+     *   converted or checked. All other values, e.g., instances, multi-dimensional arrays,
      *   data, and literals, are returned as they are (see {@link #attributeToObject}).
      *
      * @param instance The configuration to read from.
@@ -271,11 +272,41 @@ public class AttributeEvaluator {
         if(NumericConversions.isNumeric(target)) {
             return convertNumber(name, v -> NumericConversions.toType(v, target), attributeToObject(instance, name));
         } else if(targetClass == boolean.class || targetClass == Boolean.class) {
-            return attributeToBoolean(instance, name);
+            return checkValueOrElements(name, Boolean.class, "boolean", attributeToObject(instance, name));
         } else if(targetClass == String.class) {
-            return attributeToString(instance, name);
+            return checkValueOrElements(name, String.class, "string", attributeToObject(instance, name));
         }
 
         return attributeToObject(instance, name);
+    }
+
+    /**
+     * Checks that a value is of the expected type. For a list, i.e., the value of a
+     *   multi-valued attribute, every element is checked.
+     *
+     * @param attributeName The attribute name for the error message.
+     * @param type The expected Java type of the value or of its elements.
+     * @param kind The name of the type in the error message, e.g., {@code string}.
+     * @param value The value of the attribute (see {@link #attributeToObject}).
+     * @return The value, a list as an unmodifiable copy.
+     */
+    private static Object checkValueOrElements(final String attributeName, final Class<?> type, final String kind, final Object value) {
+        if(value instanceof List<?> list) {
+            for(int index = 0; index < list.size(); ++index) {
+                if(!type.isInstance(list.get(index))) {
+                    log.error("Element at index {} of attribute {} did not evaluate to a {} value which was expected.", index, attributeName, kind);
+                    throw new IllegalStateException("Element at index " + index + " of attribute '" + attributeName + "' is not a " + kind + " value. Please check your configuration.");
+                }
+            }
+
+            return List.copyOf(list);
+        }
+
+        if(!type.isInstance(value)) {
+            log.error("Expression did not evaluate to a {} value for attribute {} which was expected.", kind, attributeName);
+            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
+        }
+
+        return value;
     }
 }

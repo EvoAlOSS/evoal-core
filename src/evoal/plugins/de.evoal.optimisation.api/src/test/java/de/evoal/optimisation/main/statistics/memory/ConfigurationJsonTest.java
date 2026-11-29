@@ -168,6 +168,29 @@ public class ConfigurationJsonTest {
     }
 
     @Test
+    public void multiValuedStringsAndBooleansAreWrittenAsArrays() {
+        // given
+        final EClass mutation = type("mutation");
+        final EAttribute attributes = attribute(mutation, "attributes", EcorePackage.Literals.ESTRING, 0);
+        attributes.setUpperBound(EStructuralFeature.UNBOUNDED_MULTIPLICITY);
+        attributes.setUnique(false);
+        final EAttribute flags = attribute(mutation, "flags", EcorePackage.Literals.EBOOLEAN, 0);
+        flags.setUpperBound(EStructuralFeature.UNBOUNDED_MULTIPLICITY);
+        flags.setUnique(false);
+        final EObject configuration = EcoreUtil.create(mutation);
+        configuration.eSet(attributes, List.of("action", "direction"));
+        configuration.eSet(flags, List.of(true, false));
+
+        // when
+        final ObjectNode node = json.toConfiguration(configuration);
+
+        // then
+        Assertions.assertEquals("{\"type\":\"de.evoal.test.mutation\",\"attributes\":{"
+                                + "\"attributes\":[\"action\",\"direction\"],\"flags\":[true,false]}}",
+                                node.toString());
+    }
+
+    @Test
     public void anOptionalAttributeSetToZeroIsWritten() {
         // given
         final EClass mutation = type("mutation");
