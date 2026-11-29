@@ -44,10 +44,11 @@ import de.evoal.optimisation.api.execution.MetricContributor;
  *   the metrics {@code evaluations.real} and {@code evaluations.surrogate} of each
  *   iteration.
  * <p>
- * The number of evaluations of a source can be limited ({@link #limit}). The limit is the
- *   execution metric {@code evaluations.<source>.budget}. With the policy
+ * The number of evaluations of a source, or of all sources together, can be limited
+ *   ({@link #limit}). The limit is the execution metric {@code evaluations.<source>.budget}
+ *   ({@code evaluations.all.budget} for all sources). With the policy
  *   {@link ExhaustionPolicy#CUT_OFF}, the service throws an
- *   {@link EvaluationBudgetExhaustedException} instead of exceeding the limit.
+ *   {@link EvaluationBudgetExhaustedException} instead of exceeding a limit.
  * <p>
  * Every evaluation gets an index, assigned in call order across all sources and starting
  *   at 0 in every run. The service binds the {@link EvaluationTask} (run and index) around the
@@ -126,9 +127,9 @@ public class EvaluationService implements MetricContributor {
     private OptimisationFunction function;
 
     /**
-     * The limits of the run, by source.
+     * The limits of the run, by the evaluations they count.
      */
-    private final Map<EvaluationSource, Limit> limits = new EnumMap<>(EvaluationSource.class);
+    private final Map<EvaluationCount, Limit> limits = new EnumMap<>(EvaluationCount.class);
 
     /**
      * The recorder of the run.
@@ -215,17 +216,27 @@ public class EvaluationService implements MetricContributor {
      *   allows before {@link #evaluateAll(List)} throws an
      *   {@link EvaluationBudgetExhaustedException}.
      *
-     * @return The remaining evaluations, or empty if the source of the current function has no
-     *   limit with the policy {@link ExhaustionPolicy#CUT_OFF}.
+     * @return The remaining evaluations, the smallest rest of the limits with the policy
+     *   {@link ExhaustionPolicy#CUT_OFF} that count the source of the current function, or
+     *   empty if there is no such limit.
      */
     public OptionalLong remainingEvaluations() {
         final EvaluationSource source = EvaluationSource.of(currentFunction());
-        final Limit limit = limits.get(source);
-        if(limit == null || limit.policy() != ExhaustionPolicy.CUT_OFF) {
-            return OptionalLong.empty();
+
+        long remaining = Long.MAX_VALUE;
+        boolean limited = false;
+        for(final Map.Entry<EvaluationCount, Limit> entry : limits.entrySet()) {
+            final EvaluationCount counted = entry.getKey();
+            final Limit limit = entry.getValue();
+            if(limit.policy() != ExhaustionPolicy.CUT_OFF || !counted.includes(source)) {
+                continue;
+            }
+
+            limited = true;
+            remaining = Math.min(remaining, Math.max(0, limit.maximum() - numberOfEvaluations(counted)));
         }
 
-        return OptionalLong.of(Math.max(0, limit.maximum() - numberOfEvaluations(source)));
+        return limited ? OptionalLong.of(remaining) : OptionalLong.empty();
     }
 
     /**
@@ -355,35 +366,48 @@ public class EvaluationService implements MetricContributor {
     }
 
     /**
-     * Limits the number of evaluations of a source in the run. The limit is
-     *   recorded as the execution metric {@code evaluations.<source>.budget}, so it has
-     *   to be set in the definition phase of the run (while the algorithm is created).
-     *   Setting the same limit again has no effect, since the stopping criteria can be
-     *   created more than once (e.g., by the statistics writers).
+     * Limits the number of evaluations of a source in the run, see
+     *   {@link #limit(EvaluationCount, long, ExhaustionPolicy)}.
      *
      * @param source The limited source.
      * @param maximum The maximum number of evaluations.
      * @param policy What happens if the limit is reached in the middle of an iteration.
-     * @throws IllegalArgumentException if the source already has a different limit.
-     * @throws IllegalStateException if the run is not in its definition phase.
      */
     public void limit(final EvaluationSource source, final long maximum, final ExhaustionPolicy policy) {
+        limit(EvaluationCount.of(source), maximum, policy);
+    }
+
+    /**
+     * Limits the number of the counted evaluations in the run. The limit is recorded as
+     *   the execution metric {@link EvaluationCount#getBudgetMetricName()}, so it has to be
+     *   set in the definition phase of the run (while the algorithm is created). Setting the
+     *   same limit again has no effect, since the stopping criteria can be created more than
+     *   once (e.g., by the statistics writers). Limits of different counts apply together,
+     *   e.g., one of the real evaluations and one of all evaluations.
+     *
+     * @param counted The limited evaluations.
+     * @param maximum The maximum number of evaluations.
+     * @param policy What happens if the limit is reached in the middle of an iteration.
+     * @throws IllegalArgumentException if the counted evaluations already have a different limit.
+     * @throws IllegalStateException if the run is not in its definition phase.
+     */
+    public void limit(final EvaluationCount counted, final long maximum, final ExhaustionPolicy policy) {
         final Limit limit = new Limit(maximum, policy);
-        final Limit existingLimit = limits.get(source);
+        final Limit existingLimit = limits.get(counted);
 
         if(limit.equals(existingLimit)) {
             return;
         }
         if(existingLimit != null) {
-            throw new IllegalArgumentException("'" + source.getMetricName() + "' is already limited to "
+            throw new IllegalArgumentException("'" + counted.getName() + "' is already limited to "
                                                + existingLimit + ", cannot limit it to " + limit + ".");
         }
 
-        log.info("Limiting '{}' to {} ({}).", source.getMetricName(), maximum, policy);
-        limits.put(source, limit);
+        log.info("Limiting '{}' to {} ({}).", counted.getName(), maximum, policy);
+        limits.put(counted, limit);
 
-        final String metricName = source.getBudgetMetricName();
-        final String description = "Maximum number of evaluations ('" + source.getMetricName() + "').";
+        final String metricName = counted.getBudgetMetricName();
+        final String description = "Maximum number of evaluations ('" + counted.getName() + "').";
         final MetricDefinition definition = toMetricDefinition(metricName,
                                                                MetricKind.MEASURE,
                                                                MetricScope.EXECUTION,
@@ -401,18 +425,29 @@ public class EvaluationService implements MetricContributor {
     }
 
     /**
-     * @throws EvaluationBudgetExhaustedException if the source has a limit with the policy
-     *   {@link ExhaustionPolicy#CUT_OFF} that does not allow the evaluations.
+     * @param counted The counted evaluations.
+     * @return The number of the counted evaluations in the run.
+     */
+    public long numberOfEvaluations(final EvaluationCount counted) {
+        return counted.count(this::numberOfEvaluations);
+    }
+
+    /**
+     * @throws EvaluationBudgetExhaustedException if a limit with the policy
+     *   {@link ExhaustionPolicy#CUT_OFF} that counts the source does not allow the
+     *   evaluations.
      */
     private void requireBudgetFor(final EvaluationSource source, final int numberOfCandidates) {
-        final Limit limit = limits.get(source);
-        if(limit == null || limit.policy() != ExhaustionPolicy.CUT_OFF) {
-            return;
-        }
+        for(final Map.Entry<EvaluationCount, Limit> entry : limits.entrySet()) {
+            final EvaluationCount counted = entry.getKey();
+            final Limit limit = entry.getValue();
+            if(limit.policy() != ExhaustionPolicy.CUT_OFF || !counted.includes(source)) {
+                continue;
+            }
 
-        final long numberOfEvaluations = numberOfEvaluations(source);
-        if(numberOfEvaluations + numberOfCandidates > limit.maximum()) {
-            throw new EvaluationBudgetExhaustedException(source, limit.maximum());
+            if(numberOfEvaluations(counted) + numberOfCandidates > limit.maximum()) {
+                throw new EvaluationBudgetExhaustedException(counted, limit.maximum());
+            }
         }
     }
 
@@ -449,7 +484,7 @@ public class EvaluationService implements MetricContributor {
     }
 
     /**
-     * A limit of the number of evaluations of a source.
+     * A limit of the number of counted evaluations.
      *
      * @param maximum The maximum number of evaluations.
      * @param policy What happens if the limit is reached in the middle of an iteration.

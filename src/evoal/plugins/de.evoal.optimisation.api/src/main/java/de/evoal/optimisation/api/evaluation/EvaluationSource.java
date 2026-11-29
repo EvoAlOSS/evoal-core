@@ -37,14 +37,6 @@ public enum EvaluationSource {
     }
 
     /**
-     * @return The name of the metric that holds the budget of the source, e.g.,
-     *   {@code evaluations.real.budget}.
-     */
-    public String getBudgetMetricName() {
-        return metricName + ".budget";
-    }
-
-    /**
      * @param function An optimisation function.
      * @return The source the function reports ({@link EvaluationSourceProvider}),
      *   {@link #REAL} if it does not report one.

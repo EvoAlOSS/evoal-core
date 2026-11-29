@@ -58,6 +58,7 @@
         "type" : "de.evoal.optimisation.core.evaluation-budget",
         "attributes" : {
           "maximum-evaluations" : 100,
+          "counted-evaluations" : "real",
           "exhaustion" : "cut-off"
         }
       } ],

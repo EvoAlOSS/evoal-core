@@ -73,6 +73,14 @@ module 'search' {
             'output-space' := [data 'y:0'];
         };
 
-        'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
+        // the search only uses predictions of the model: its budget counts the surrogate
+        // evaluations (50 initial candidates and 30 children in each of 10 generations), a budget
+        // of real evaluations would never stop it
+        'stopping-criteria' := [
+            'evaluation-budget' {
+                'maximum-evaluations' := 350;
+                'counted-evaluations' := 'evaluation-count.surrogate';
+            }
+        ];
     }
 }

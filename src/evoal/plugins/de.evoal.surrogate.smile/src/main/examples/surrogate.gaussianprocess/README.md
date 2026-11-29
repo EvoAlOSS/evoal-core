@@ -8,8 +8,11 @@ instead of a real function. The model `gaussian-process.pson` is the one of the 
 f(x) = (6x − 2)² · sin(12x − 4) on [0, 1] from nine points with a gap (0.6, 0.9) around the
 global minimum f(0.757) ≈ −6.02.
 
-The configuration of the EA is the same as in the example `surrogate.simple`; only the model
-and the goal differ.
+The configuration of the EA is the same as in the example `surrogate.simple`. Only the model,
+the goal and the stopping criterion differ. The search stops after 350 predictions of the
+model, the same 10 generations as there: its `'evaluation-budget'` counts the surrogate
+evaluations (`'counted-evaluations' := 'evaluation-count.surrogate'`). A budget of real
+evaluations, the default, would never stop a search on a model.
 
 ## Files
 

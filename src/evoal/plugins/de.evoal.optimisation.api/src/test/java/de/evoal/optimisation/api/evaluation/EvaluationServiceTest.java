@@ -367,6 +367,98 @@ public class EvaluationServiceTest {
 
             // then
             Assertions.assertEquals(3, service.numberOfEvaluations(EvaluationSource.SURROGATE));
+            Assertions.assertEquals(OptionalLong.empty(), service.remainingEvaluations());
+        }
+
+        @Test
+        public void usesABudgetOfSurrogateEvaluations() {
+            // given
+            service.limit(EvaluationCount.SURROGATE, 2, ExhaustionPolicy.CUT_OFF);
+            evaluateTimes(2);
+
+            // when
+            final EvaluationBudgetExhaustedException exception =
+                    Assertions.assertThrows(EvaluationBudgetExhaustedException.class,
+                                            () -> service.evaluate(candidate));
+
+            // then
+            Assertions.assertEquals(EvaluationCount.SURROGATE, exception.getCounted());
+            Assertions.assertEquals(2, service.numberOfEvaluations(EvaluationSource.SURROGATE));
+            Assertions.assertEquals(OptionalLong.of(0), service.remainingEvaluations());
+            Assertions.assertEquals(2L, execution.getMetrics().get("evaluations.surrogate.budget"));
+        }
+
+        @Test
+        public void usesABudgetOfAllEvaluations() {
+            // given
+            service.limit(EvaluationCount.ALL, 2, ExhaustionPolicy.CUT_OFF);
+            evaluateTimes(2);
+
+            // when
+            final EvaluationBudgetExhaustedException exception =
+                    Assertions.assertThrows(EvaluationBudgetExhaustedException.class,
+                                            () -> service.evaluate(candidate));
+
+            // then
+            Assertions.assertEquals(EvaluationCount.ALL, exception.getCounted());
+            Assertions.assertEquals(2, service.numberOfEvaluations(EvaluationCount.ALL));
+            Assertions.assertEquals(2L, execution.getMetrics().get("evaluations.all.budget"));
+        }
+    }
+
+    @Nested
+    @DisplayName("given cut-off budgets of the real and of all evaluations")
+    class SeveralBudgets {
+        @BeforeEach
+        public void startRun() {
+            startRunWith(Mockito.mock(OptimisationFunction.class));
+        }
+
+        @Test
+        public void theSmallerRealBudgetStopsTheEvaluations() {
+            // given
+            service.limit(EvaluationCount.REAL, 2, ExhaustionPolicy.CUT_OFF);
+            service.limit(EvaluationCount.ALL, 5, ExhaustionPolicy.CUT_OFF);
+
+            // when
+            evaluateTimes(1);
+
+            // then
+            Assertions.assertEquals(OptionalLong.of(1), service.remainingEvaluations());
+            service.evaluate(candidate);
+            final EvaluationBudgetExhaustedException exception =
+                    Assertions.assertThrows(EvaluationBudgetExhaustedException.class,
+                                            () -> service.evaluate(candidate));
+            Assertions.assertEquals(EvaluationCount.REAL, exception.getCounted());
+        }
+
+        @Test
+        public void theSmallerBudgetOfAllEvaluationsStopsTheEvaluations() {
+            // given
+            service.limit(EvaluationCount.REAL, 5, ExhaustionPolicy.CUT_OFF);
+            service.limit(EvaluationCount.ALL, 3, ExhaustionPolicy.CUT_OFF);
+
+            // when
+            evaluateTimes(3);
+
+            // then
+            Assertions.assertEquals(OptionalLong.of(0), service.remainingEvaluations());
+            final EvaluationBudgetExhaustedException exception =
+                    Assertions.assertThrows(EvaluationBudgetExhaustedException.class,
+                                            () -> service.evaluate(candidate));
+            Assertions.assertEquals(EvaluationCount.ALL, exception.getCounted());
+            Assertions.assertEquals(3, service.numberOfEvaluations(EvaluationSource.REAL));
+        }
+
+        @Test
+        public void aBudgetOfAllEvaluationsDoesNotChangeTheRealBudget() {
+            // given
+            service.limit(EvaluationCount.ALL, 3, ExhaustionPolicy.CUT_OFF);
+
+            // when, then
+            Assertions.assertDoesNotThrow(() -> service.limit(EvaluationCount.REAL, 2, ExhaustionPolicy.CUT_OFF));
+            Assertions.assertEquals(3L, execution.getMetrics().get("evaluations.all.budget"));
+            Assertions.assertEquals(2L, execution.getMetrics().get("evaluations.real.budget"));
         }
     }
 
@@ -441,7 +533,7 @@ public class EvaluationServiceTest {
                                             () -> service.evaluate(candidate));
 
             // then
-            Assertions.assertEquals(EvaluationSource.REAL, exception.getSource());
+            Assertions.assertEquals(EvaluationCount.REAL, exception.getCounted());
             Assertions.assertEquals(2, exception.getBudget());
             Assertions.assertEquals(2, service.numberOfEvaluations(EvaluationSource.REAL));
             Mockito.verify(function, Mockito.times(2)).evaluate(candidate);

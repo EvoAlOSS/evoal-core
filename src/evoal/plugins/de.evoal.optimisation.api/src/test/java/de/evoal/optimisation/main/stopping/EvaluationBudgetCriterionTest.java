@@ -19,8 +19,8 @@ import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 
+import de.evoal.optimisation.api.evaluation.EvaluationCount;
 import de.evoal.optimisation.api.evaluation.EvaluationService;
-import de.evoal.optimisation.api.evaluation.EvaluationSource;
 import de.evoal.optimisation.api.evaluation.ExhaustionPolicy;
 
 public class EvaluationBudgetCriterionTest {
@@ -35,14 +35,27 @@ public class EvaluationBudgetCriterionTest {
     private final AttributeHelper helper = Mockito.mock(AttributeHelper.class);
 
     /**
-     * Configures the criterion with the given maximum and exhaustion literal.
+     * Configures the criterion with the given maximum and exhaustion literal, counting the real
+     *   evaluations (the default of the DL).
      */
     private void configure(final int maximumEvaluations, final String exhaustion) {
-        final EEnumLiteral literal = EcoreFactory.eINSTANCE.createEEnumLiteral();
-        literal.setName(exhaustion);
+        configure(maximumEvaluations, exhaustion, "real");
+    }
 
+    /**
+     * Configures the criterion with the given maximum, exhaustion literal and counted evaluations.
+     */
+    private void configure(final int maximumEvaluations, final String exhaustion, final String counted) {
         Mockito.when(evaluator.attributeToInteger(configuration, "maximum-evaluations")).thenReturn(maximumEvaluations);
-        Mockito.when(helper.<EEnumLiteral>lookup(configuration, "exhaustion")).thenReturn(literal);
+        Mockito.when(helper.<EEnumLiteral>lookup(configuration, "exhaustion")).thenReturn(literal(exhaustion));
+        Mockito.when(helper.<EEnumLiteral>lookup(configuration, "counted-evaluations")).thenReturn(literal(counted));
+    }
+
+    private static EEnumLiteral literal(final String name) {
+        final EEnumLiteral literal = EcoreFactory.eINSTANCE.createEEnumLiteral();
+        literal.setName(name);
+
+        return literal;
     }
 
     @BeforeEach
@@ -59,8 +72,13 @@ public class EvaluationBudgetCriterionTest {
     }
 
     private static Iteration iteration(final long numberOfRealEvaluations) {
+        return iteration(numberOfRealEvaluations, 0);
+    }
+
+    private static Iteration iteration(final long numberOfRealEvaluations, final long numberOfSurrogateEvaluations) {
         final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
         iteration.getMetrics().put("evaluations.real", numberOfRealEvaluations);
+        iteration.getMetrics().put("evaluations.surrogate", numberOfSurrogateEvaluations);
 
         return iteration;
     }
@@ -76,7 +94,7 @@ public class EvaluationBudgetCriterionTest {
 
         @Test
         public void limitsTheRealEvaluations() {
-            Mockito.verify(evaluationService).limit(EvaluationSource.REAL, 5, ExhaustionPolicy.FINISH_ITERATION);
+            Mockito.verify(evaluationService).limit(EvaluationCount.REAL, 5, ExhaustionPolicy.FINISH_ITERATION);
         }
 
         @Test
@@ -92,6 +110,11 @@ public class EvaluationBudgetCriterionTest {
         @Test
         public void theRunTerminatesAboveTheBudget() {
             Assertions.assertTrue(criterion.shouldTerminate(iteration(7)));
+        }
+
+        @Test
+        public void surrogateEvaluationsDoNotCount() {
+            Assertions.assertFalse(criterion.shouldTerminate(iteration(4, 100)));
         }
 
         @Test
@@ -116,7 +139,80 @@ public class EvaluationBudgetCriterionTest {
             criterion.init(configuration);
 
             // then
-            Mockito.verify(evaluationService).limit(EvaluationSource.REAL, 3, ExhaustionPolicy.CUT_OFF);
+            Mockito.verify(evaluationService).limit(EvaluationCount.REAL, 3, ExhaustionPolicy.CUT_OFF);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a budget of 5 surrogate evaluations")
+    class SurrogateBudget {
+        @BeforeEach
+        public void init() {
+            configure(5, "finish-iteration", "surrogate");
+            criterion.init(configuration);
+        }
+
+        @Test
+        public void limitsTheSurrogateEvaluations() {
+            Mockito.verify(evaluationService).limit(EvaluationCount.SURROGATE, 5, ExhaustionPolicy.FINISH_ITERATION);
+        }
+
+        @Test
+        public void realEvaluationsDoNotCount() {
+            Assertions.assertFalse(criterion.shouldTerminate(iteration(100, 4)));
+        }
+
+        @Test
+        public void theRunTerminatesAtTheBudget() {
+            Assertions.assertTrue(criterion.shouldTerminate(iteration(0, 5)));
+        }
+    }
+
+    @Nested
+    @DisplayName("given a budget of 5 evaluations of all sources")
+    class AllBudget {
+        @BeforeEach
+        public void init() {
+            configure(5, "cut-off", "all");
+            criterion.init(configuration);
+        }
+
+        @Test
+        public void limitsAllEvaluations() {
+            Mockito.verify(evaluationService).limit(EvaluationCount.ALL, 5, ExhaustionPolicy.CUT_OFF);
+        }
+
+        @Test
+        public void theRunContinuesBelowTheBudget() {
+            Assertions.assertFalse(criterion.shouldTerminate(iteration(2, 2)));
+        }
+
+        @Test
+        public void theSumOfBothSourcesReachesTheBudget() {
+            Assertions.assertTrue(criterion.shouldTerminate(iteration(2, 3)));
+        }
+
+        @Test
+        public void anIterationWithoutSurrogateCountIsRejected() {
+            // given
+            final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
+            iteration.getMetrics().put("evaluations.real", 2L);
+
+            // when, then
+            Assertions.assertThrows(IllegalStateException.class, () -> criterion.shouldTerminate(iteration));
+        }
+    }
+
+    @Nested
+    @DisplayName("given unknown counted evaluations")
+    class UnknownCount {
+        @Test
+        public void theConfigurationIsRejected() {
+            // given
+            configure(3, "cut-off", "some");
+
+            // when, then
+            Assertions.assertThrows(IllegalArgumentException.class, () -> criterion.init(configuration));
         }
     }
 

@@ -15,19 +15,27 @@ public class EvaluationBudgetExhaustedException extends RuntimeException {
     private final long budget;
 
     /**
-     * The source whose budget is exhausted.
+     * The evaluations whose budget is exhausted.
      */
     @Getter
-    private final EvaluationSource source;
+    private final EvaluationCount counted;
+
+    /**
+     * @param counted The evaluations whose budget is exhausted.
+     * @param budget The maximum number of evaluations.
+     */
+    public EvaluationBudgetExhaustedException(final EvaluationCount counted, final long budget) {
+        super("The budget of " + budget + " for '" + counted.getName() + "' is exhausted.");
+
+        this.counted = counted;
+        this.budget = budget;
+    }
 
     /**
      * @param source The source whose budget is exhausted.
      * @param budget The maximum number of evaluations.
      */
     public EvaluationBudgetExhaustedException(final EvaluationSource source, final long budget) {
-        super("The budget of " + budget + " for '" + source.getMetricName() + "' is exhausted.");
-
-        this.source = source;
-        this.budget = budget;
+        this(EvaluationCount.of(source), budget);
     }
 }

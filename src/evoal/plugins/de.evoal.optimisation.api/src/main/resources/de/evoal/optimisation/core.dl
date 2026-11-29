@@ -1196,17 +1196,35 @@ module de.evoal.optimisation.core {
     nominal enum 'budget-exhaustion' ( 'finish-iteration', 'cut-off' );
 
     /**
-     * Stopping criterion that stops when the number of evaluations of the real
-     *   optimisation function reaches a budget. Evaluations of a surrogate model are
-     *   counted separately and do not use the budget. The number of evaluations is
-     *   the metric 'evaluations.real' of every iteration.
+     * Which evaluations a budget counts:
+     *   'real': the evaluations of the real optimisation function (metric 'evaluations.real').
+     *   'surrogate': the predictions of a surrogate model (metric 'evaluations.surrogate').
+     *   'all': both together, the sum of the two metrics.
+     */
+    nominal enum 'evaluation-count' ( 'real', 'surrogate', 'all' );
+
+    /**
+     * Stopping criterion that stops when the number of counted evaluations reaches a
+     *   budget. By default, only the evaluations of the real optimisation function count.
+     *   A search on a surrogate model has no real evaluations, so its budget has to count
+     *   'surrogate' (or 'all'), otherwise the criterion never stops the run. Several
+     *   budgets with different counted evaluations apply together, e.g. one for the real
+     *   evaluations and one for all evaluations. The numbers of evaluations are the metrics
+     *   'evaluations.real' and 'evaluations.surrogate' of every iteration, the budget is the
+     *   execution metric 'evaluations.real.budget', 'evaluations.surrogate.budget' or
+     *   'evaluations.all.budget'.
      */
     type 'evaluation-budget' extends 'stopping-criterion' {
         /**
-         * Maximum number of evaluations of the real optimisation function.
+         * Maximum number of counted evaluations.
          */
         @LowerBoundary { boundary := 1; }
         'maximum-evaluations' : int;
+
+        /**
+         * Which evaluations use the budget.
+         */
+        'counted-evaluations' : enum 'evaluation-count' := 'evaluation-count.real';
 
         /**
          * What happens if the budget runs out in the middle of an iteration.
