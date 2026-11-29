@@ -3,8 +3,10 @@ package de.evoal.optimisation.main.statistics.memory;
 import java.lang.module.ModuleDescriptor;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -25,6 +27,7 @@ import de.evoal.core.api.utils.EvoalIOException;
 import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.optimisation.memory.Execution;
 import de.evoal.models.v202704.optimisation.memory.Individual;
+import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.Rank;
 import de.evoal.models.v202704.optimisation.model.Problem;
@@ -49,6 +52,11 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  *   ranked members. With {@code 'steps' := true}, the steps version is written: every executed
  *   step additionally holds its outputs, and every individual is related to its direct
  *   predecessor. Both versions have the same individual ids.
+ * <p>
+ * Both versions contain the individual that {@code bestSoFar} names. In the final version, the
+ *   best individual so far can be one that no iteration has as a member, e.g., a candidate
+ *   that was re-evaluated and then left the population. The first iteration that names it
+ *   holds it after its members.
  * <p>
  * The writer is created while the metrics are still being defined. Therefore, it prepares
  *   the folder and writes {@code execution-information.json} when the run starts
@@ -180,6 +188,11 @@ public class MemoryModelWriter implements StatisticsWriter {
     private boolean steps;
 
     /**
+     * The ids of the individuals that the written iteration files of the final version hold.
+     */
+    private final Set<Integer> writtenIndividuals = new HashSet<>();
+
+    /**
      * Writes the iteration file.
      *
      * A failure to write is logged and stops the writer; the run continues.
@@ -201,7 +214,7 @@ public class MemoryModelWriter implements StatisticsWriter {
         try {
             requireNextNumber(iteration);
 
-            final ObjectNode document = json.toIteration(iteration, steps);
+            final ObjectNode document = json.toIteration(iteration, steps, unwrittenBestSoFar(iteration));
             folder.write("iteration-" + iteration.getNumber() + ".json", document);
 
             numberOfIterations += 1;
@@ -209,6 +222,40 @@ public class MemoryModelWriter implements StatisticsWriter {
         } catch(final EvoalIOException e) {
             stopWriting(e);
         }
+    }
+
+    /**
+     * Remembers the members of the iteration in the final version.
+     *
+     * @return The best individual so far if it is written with this iteration: in the final
+     *   version, if no written file and no member of the iteration holds it. {@code null}
+     *   otherwise. The steps version holds it in the steps of its iteration.
+     * @throws IllegalStateException if the best individual so far is unwritten but only a
+     *   reference to an individual of an earlier iteration.
+     */
+    private IndividualRecord unwrittenBestSoFar(final Iteration iteration) {
+        if(steps) {
+            return null;
+        }
+
+        iteration.getRanks()
+                 .stream()
+                 .map(Rank::getMembers)
+                 .flatMap(List::stream)
+                 .map(Individual::getId)
+                 .forEach(writtenIndividuals::add);
+
+        final Individual bestSoFar = iteration.getBestSoFar();
+        if(bestSoFar == null || !writtenIndividuals.add(bestSoFar.getId())) {
+            return null;
+        }
+
+        if(!(bestSoFar instanceof IndividualRecord record)) {
+            throw new IllegalStateException("The best individual so far " + bestSoFar.getId() + " of iteration "
+                                            + iteration.getNumber() + " is in no file of the memory model.");
+        }
+
+        return record;
     }
 
     /**

@@ -34,6 +34,7 @@ import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.models.v202704.optimisation.memory.Execution;
+import de.evoal.models.v202704.optimisation.memory.Identity;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.Mutation;
@@ -366,6 +367,89 @@ public class MemoryModelWriterTest {
             // then
             Assertions.assertFalse(document.contains("Initialization: sample"));
             Assertions.assertTrue(document.contains("\"steps\" : [ ]"));
+        }
+    }
+
+    @Nested
+    @DisplayName("given a best individual so far that is no member, e.g., a re-evaluated candidate that left the population")
+    class RetiredBestSoFar {
+        private Path memoryModel;
+
+        private final IndividualRecord start = MemoryModels.individual(0, new double[] {1.0, 1.0}, 2.0);
+
+        /**
+         * The re-evaluation of {@link #start} in iteration 1, after which it left the population.
+         */
+        private final IndividualRecord reEvaluated = MemoryModels.individual(1, new double[] {1.0, 1.0}, 0.5);
+
+        /**
+         * Writes iteration 0 with the member {@link #start}, and iterations 1 and 2 with other
+         *   members and {@link #reEvaluated} as the best so far.
+         */
+        private void writeIterations(final boolean writeSteps) throws Exception {
+            startRun(null);
+            final MemoryModelWriter writer = writer(outputFolder.toFile());
+            inject(writer, "attributes", attributes(writeSteps));
+            writer.init(MemoryModels.algorithmConfiguration());
+            memoryModel = outputFolder.resolve("memory-model");
+
+            final Identity identity = MemoryFactory.eINSTANCE.createIdentity();
+            MemoryModels.relate(reEvaluated, identity, start);
+
+            writer.start();
+            final Iteration first = MemoryModels.iteration(0, start);
+            first.setBestSoFar(start);
+            writer.add(first);
+
+            final Iteration second = MemoryModels.iteration(1, MemoryModels.individual(2, new double[] {0.5, 1.0}, 1.25));
+            second.setBestSoFar(reEvaluated);
+            writer.add(second);
+
+            final Iteration third = MemoryModels.iteration(2, MemoryModels.individual(3, new double[] {0.5, 0.5}, 1.0));
+            third.setBestSoFar(reEvaluated);
+            writer.add(third);
+        }
+
+        private JsonNode iterationFile(final int number) {
+            return JsonMapper.builder().build().readTree(memoryModel.resolve("iteration-" + number + ".json").toFile());
+        }
+
+        private static List<Integer> idsOf(final JsonNode individuals) {
+            return individuals.valueStream()
+                              .map(individual -> individual.get("id").intValue())
+                              .toList();
+        }
+
+        @Test
+        public void theFinalVersionWritesItOnceAfterTheMembersOfTheFirstIterationThatNamesIt() throws Exception {
+            // when
+            writeIterations(false);
+
+            // then
+            Assertions.assertEquals(List.of(0), idsOf(iterationFile(0).get("individuals")));
+            Assertions.assertEquals(List.of(2, 1), idsOf(iterationFile(1).get("individuals")));
+            Assertions.assertEquals(List.of(3), idsOf(iterationFile(2).get("individuals")));
+            Assertions.assertEquals(1, iterationFile(2).get("bestSoFar").intValue());
+
+            final JsonNode written = iterationFile(1).get("individuals").get(1);
+            Assertions.assertEquals(0, written.get("relationships").get(0).get("targets").get(0).intValue());
+            Assertions.assertEquals(List.of(2), iterationFile(1).get("ranks").get(0).get("members").valueStream()
+                                                                   .map(JsonNode::intValue)
+                                                                   .toList());
+
+            for(int number = 0; number < 3; ++number) {
+                final Path file = memoryModel.resolve("iteration-" + number + ".json");
+                Assertions.assertEquals(List.of(), MemoryModelSchemas.violationsOf(file));
+            }
+        }
+
+        @Test
+        public void theStepsVersionLeavesItToTheSteps() throws Exception {
+            // when
+            writeIterations(true);
+
+            // then
+            Assertions.assertEquals(List.of(2), idsOf(iterationFile(1).get("individuals")));
         }
     }
 

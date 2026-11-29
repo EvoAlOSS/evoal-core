@@ -8,7 +8,7 @@
     "formatVersion": { "$ref": "common.schema.json#/$defs/formatVersion" },
     "number": { "type": "integer", "minimum": 0 },
     "individuals": {
-      "description": "The individuals of the iteration, each once. In the final version ('steps' := false) the members of the ranks; in the steps version also the outputs of the steps.",
+      "description": "The individuals of the iteration, each once. In the final version ('steps' := false) the members of the ranks and, after them, the best individual so far if no earlier file contains it (e.g. a candidate that was re-evaluated and then left the population). The steps version also holds the outputs of the steps.",
       "type": "array",
       "items": { "$ref": "common.schema.json#/$defs/individual" }
     },
@@ -54,7 +54,7 @@
       "items": { "$ref": "common.schema.json#/$defs/rank" }
     },
     "bestSoFar": {
-      "description": "The id of the best individual found up to and including this iteration. It may belong to an earlier iteration. Missing if the algorithm does not track the best individual.",
+      "description": "The id of the best individual found up to and including this iteration. It may belong to an earlier iteration, and the memory model contains it in both versions. Missing if the algorithm does not track the best individual.",
       "$ref": "common.schema.json#/$defs/individualId"
     },
     "metrics": {

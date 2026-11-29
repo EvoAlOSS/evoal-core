@@ -153,11 +153,13 @@ public class MemoryModelJson {
     /**
      * @param withSteps Whether the individuals of the steps belong to the iteration (the steps
      *   version) or only the members of its ranks (the final version).
+     * @param additional An individual that is written after them, {@code null} for none.
      * @return The individuals of the iteration, each once, in the order of their first
      *   occurrence: in the steps version first the ones of the steps, which refer to their
-     *   direct predecessors, then the ones of the ranks.
+     *   direct predecessors, then the ones of the ranks, and the additional individual last.
      */
-    private static Collection<IndividualRecord> collectIndividuals(final Iteration iteration, final boolean withSteps) {
+    private static Collection<IndividualRecord> collectIndividuals(final Iteration iteration, final boolean withSteps,
+                                                                   final IndividualRecord additional) {
         final Map<Integer, IndividualRecord> individuals = new LinkedHashMap<>();
 
         final Stream<IndividualRecord> fromSteps = withSteps ? iteration.getSteps()
@@ -168,7 +170,7 @@ public class MemoryModelJson {
                                                       .stream()
                                                       .flatMap(rank -> rank.getMembers().stream());
 
-        Stream.concat(fromSteps, fromRanks)
+        Stream.concat(Stream.concat(fromSteps, fromRanks), Stream.ofNullable(additional))
               .forEach(individual -> collect(individuals, individual));
 
         return individuals.values();
@@ -585,11 +587,25 @@ public class MemoryModelJson {
      * @return The iteration file.
      */
     public ObjectNode toIteration(final Iteration iteration, final boolean withSteps) {
+        return toIteration(iteration, withSteps, null);
+    }
+
+    /**
+     * @param iteration The iteration.
+     * @param withSteps Whether the steps version is written (see
+     *   {@link #toIteration(Iteration, boolean)}).
+     * @param additional An individual that is written after the individuals of the iteration
+     *   although it is neither a member nor an output of a step of the written version, e.g.,
+     *   in the final version the best individual so far that no earlier file contains;
+     *   {@code null} for none.
+     * @return The iteration file.
+     */
+    public ObjectNode toIteration(final Iteration iteration, final boolean withSteps, final IndividualRecord additional) {
         final ObjectNode document = newDocument();
         document.put("number", iteration.getNumber());
 
         final ArrayNode individuals = document.putArray("individuals");
-        collectIndividuals(iteration, withSteps).stream()
+        collectIndividuals(iteration, withSteps, additional).stream()
                                      .map(this::toIndividual)
                                      .forEach(individuals::add);
 
@@ -605,6 +621,7 @@ public class MemoryModelJson {
         document.set("ranks", ranks);
 
         // the best individual can belong to an earlier iteration, so it is written as id only
+        // (the memory model writer adds it to the individuals if no file contains it yet)
         final Individual bestSoFar = iteration.getBestSoFar();
         if(bestSoFar != null) {
             document.put("bestSoFar", bestSoFar.getId());

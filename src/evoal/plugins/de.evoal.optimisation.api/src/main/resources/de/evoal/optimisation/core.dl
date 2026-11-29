@@ -1170,8 +1170,10 @@ module de.evoal.optimisation.core {
          *   parents by tournament-selection") holds its outputs as individuals, e.g. the
          *   selected members, the children or the evaluated candidates, and every individual is
          *   related to its direct predecessor, possibly of the same iteration (e.g. a mutated
-         *   child to the recombined child). Both versions have the same individual ids. All
-         *   algorithms record their steps.
+         *   child to the recombined child). Both versions have the same individual ids and
+         *   contain the best individual so far: in the final version, the first iteration that
+         *   names it also holds it if it is no member of any iteration, e.g., a candidate that
+         *   was re-evaluated and then left the population. All algorithms record their steps.
          */
         'steps' : boolean := false;
     }

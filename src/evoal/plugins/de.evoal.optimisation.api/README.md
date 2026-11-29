@@ -58,7 +58,10 @@ that contains it. Once an iteration is published, its members forget their prede
 (`Candidate.forgetPredecessors()`, lineage `Lineage.RECORDED`). The components of the fitness are recorded once per run in
 `Execution.fitnessComponents`; the applications define them from the fitness pipeline
 before the run (`ExecutionRecorder.defineFitness`). The `'memory-model'` writer writes
-both; CSV writers and reports show the objectives only.
+both; CSV writers and reports show the objectives only. The best individual so far can be no
+member of any iteration, e.g., a candidate that was re-evaluated and then left the population
+(its record from `IterationRecording.inSteps`). The final version of the memory model then holds
+it after the members of the first iteration that names it.
 
 An algorithm therefore does not number iterations, check the criterion, assign ids,
 build the memory model or call the statistics writers.
