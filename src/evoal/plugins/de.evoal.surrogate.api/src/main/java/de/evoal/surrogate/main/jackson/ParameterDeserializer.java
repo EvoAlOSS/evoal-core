@@ -123,7 +123,8 @@ public class ParameterDeserializer extends StdDeserializer<Parameter> {
             final String name = parser.currentName();
             advance(parser); // go to value of entry
 
-            final Object value = parseObject(parser);
+            // a list inside a dictionary is written without a type, as at the top level
+            final Object value = parseValue(parser);
             dict.put(name, value);
         }
 
@@ -136,7 +137,8 @@ public class ParameterDeserializer extends StdDeserializer<Parameter> {
         assertTokenTypeAndAdvance(parser, JsonToken.START_ARRAY);
 
         while(!JsonToken.END_ARRAY.equals(parser.currentToken())) {
-            final Object value = parseObject(parser);
+            // a list inside a list is written without a type, as at the top level
+            final Object value = parseValue(parser);
             result.add(value);
         }
 

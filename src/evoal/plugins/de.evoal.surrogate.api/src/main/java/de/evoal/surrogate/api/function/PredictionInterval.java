@@ -40,4 +40,13 @@ public interface PredictionInterval {
      *   (0, 1), e.g. 0.9.
      */
     double coverage(@NonNull EStructuralFeature output);
+
+    /**
+     * @param output An output feature of the model.
+     * @return {@code true} iff the model predicts an interval of {@code output}. A model that
+     *   combines other models (e.g. a multi-model) may predict it only for some outputs.
+     */
+    default boolean providesInterval(final @NonNull EStructuralFeature output) {
+        return true;
+    }
 }

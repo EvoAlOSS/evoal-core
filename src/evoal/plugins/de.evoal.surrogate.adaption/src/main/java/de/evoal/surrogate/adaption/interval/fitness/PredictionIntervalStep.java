@@ -1,5 +1,7 @@
 package de.evoal.surrogate.adaption.interval.fitness;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.ToDoubleBiFunction;
 import java.util.function.UnaryOperator;
@@ -91,14 +93,8 @@ public class PredictionIntervalStep extends AdaptionStep {
         final ModelFunctionData surrogate = surrogate();
         final ModelFunction function = surrogate.function();
 
-        if(function instanceof PredictionInterval interval) {
-            width = intervalWidth(function, interval, surrogate.pipeline());
-
-            return namesOf(function.getOutput());
-        }
-
-        if(function instanceof PredictiveStandardDeviation deviation) {
-            width = standardDeviationWidth(function, deviation, surrogate.pipeline());
+        if(function instanceof PredictionInterval || function instanceof PredictiveStandardDeviation) {
+            width = widthPerOutput(function, surrogate.pipeline());
 
             return namesOf(function.getOutput());
         }
@@ -124,6 +120,31 @@ public class PredictionIntervalStep extends AdaptionStep {
         final EStructuralFeature errorFeature = svrFunction.getOutput().getFirst();
 
         return Set.of(errorFeature.getName());
+    }
+
+    /**
+     * @return For every output, the width of the model's prediction interval if the model
+     *   predicts one for the output, otherwise the width from its predictive standard deviation.
+     * @throws IllegalStateException if an output has neither, e.g. a part of a multi-model
+     *   without both.
+     */
+    private static IntervalWidth widthPerOutput(final ModelFunction function, final PredictionPipeline pipeline) {
+        final IntervalWidth byInterval = function instanceof PredictionInterval interval ? intervalWidth(function, interval, pipeline) : null;
+        final IntervalWidth byDeviation = function instanceof PredictiveStandardDeviation deviation ? standardDeviationWidth(function, deviation, pipeline) : null;
+
+        final Map<String, IntervalWidth> widths = new HashMap<>();
+        for(final EStructuralFeature output : function.getOutput()) {
+            if(byInterval != null && ((PredictionInterval) function).providesInterval(output)) {
+                widths.put(output.getName(), byInterval);
+            } else if(byDeviation != null && ((PredictiveStandardDeviation) function).providesStandardDeviation(output)) {
+                widths.put(output.getName(), byDeviation);
+            } else {
+                throw new IllegalStateException("The prediction-interval adaption requires a prediction interval or a predictive"
+                                                + " standard deviation of every output, but the surrogate has none for '" + output.getName() + "'.");
+            }
+        }
+
+        return (candidate, objective) -> widths.get(objective).of(candidate, objective);
     }
 
     private static Set<String> namesOf(final Space output) {

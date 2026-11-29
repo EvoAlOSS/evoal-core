@@ -84,6 +84,9 @@ public record PredictedValues(double[] actual, double[] predicted, Optional<Boun
             interval.ifPresent(model -> {
                 final TypedEObject prepared = pipeline.prepare(pair.getFirst());
                 for (final EStructuralFeature feature : outputSpace) {
+                    if(!model.providesInterval(feature)) {
+                        continue;
+                    }
                     final PredictionInterval.Interval bounds = model.interval(prepared, feature);
                     final double first = pipeline.restore(feature, bounds.lower());
                     final double second = pipeline.restore(feature, bounds.upper());
@@ -95,7 +98,8 @@ public record PredictedValues(double[] actual, double[] predicted, Optional<Boun
 
         final Map<EStructuralFeature, PredictedValues> result = new LinkedHashMap<>();
         for (final EStructuralFeature feature : outputSpace) {
-            final Optional<Bounds> bounds = interval.map(model -> new Bounds(toArray(lower.get(feature)), toArray(upper.get(feature))));
+            final Optional<Bounds> bounds = interval.filter(model -> model.providesInterval(feature))
+                                                    .map(model -> new Bounds(toArray(lower.get(feature)), toArray(upper.get(feature))));
             result.put(feature, new PredictedValues(toArray(actual.get(feature)), toArray(predicted.get(feature)), bounds));
         }
 

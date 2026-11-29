@@ -76,4 +76,15 @@ public interface ModelStorage {
     default Space getPipelineSpace() {
         return getInputSpace().merge(getOutputSpace());
     }
+
+    /**
+     * Keeps the model in memory instead of a file, e.g. a part of a multi-model, which the file
+     *   of the whole model holds. Nothing is recorded as input or output of the run.
+     *
+     * @return The storage itself.
+     * @throws UnsupportedOperationException if the format cannot be kept in memory.
+     */
+    default ModelStorage keepInMemory() {
+        throw new UnsupportedOperationException("The model storage '" + getStorageExtension() + "' cannot be kept in memory.");
+    }
 }

@@ -320,4 +320,95 @@ public class ONNXModelStorageTest {
         // when / then
         Assertions.assertThrows(IllegalStateException.class, () -> load(file, output).getPredictionPipeline());
     }
+
+    @Test
+    public void aStorageInMemoryKeepsTheModelWithoutAFile() throws IOException {
+        // given
+        final ONNXModelStorage storage = new ONNXModelStorage(loader, transformer).keepInMemory();
+        storage.setSpaces(input, output);
+        final PlusOneWriter writer = withInformation(new PlusOneWriter());
+        writer.setStorage(storage);
+
+        // when
+        writer.store(function());
+
+        // then
+        final byte[] content = storage.getContent().orElseThrow();
+        Assertions.assertEquals(MODEL, ModelProto.parseFrom(content).getGraph().getName());
+        try(final var files = java.nio.file.Files.list(folder)) {
+            Assertions.assertEquals(0, files.count());
+        }
+    }
+
+    @Test
+    public void aStorageInMemoryRunsTheStoredBytes() {
+        // given
+        final ONNXModelStorage stored = new ONNXModelStorage(loader, transformer).keepInMemory();
+        stored.setSpaces(input, output);
+        final PlusOneWriter writer = withInformation(new PlusOneWriter());
+        writer.setStorage(stored);
+        writer.store(function());
+
+        // when
+        final ONNXModelStorage loaded = new ONNXModelStorage(loader, transformer).keepInMemory();
+        loaded.setSpaces(input, output);
+        loaded.setContent(stored.getContent().orElseThrow());
+        loaded.load();
+
+        // then
+        Assertions.assertEquals(MODEL, loaded.getModelName());
+        final ONNXFunction function = new ONNXFunction(MODEL, input, output, loaded.getSession().orElseThrow());
+        final TypedEObject in = new TypedEObject(input);
+        in.eSet(x, 2.5);
+        final TypedEObject out = new TypedEObject(output);
+        function.apply(in, out);
+        Assertions.assertEquals(3.5, out.eGetAsDouble(y), 1e-12);
+    }
+
+    @Test
+    public void aStorageInMemoryWithoutModelIsNotLoaded() {
+        final ONNXModelStorage storage = new ONNXModelStorage(loader, transformer).keepInMemory();
+        storage.setSpaces(input, output);
+
+        Assertions.assertThrows(IllegalStateException.class, storage::load);
+    }
+
+    @Test
+    public void aStorageWithAFileTakesNoBytes() {
+        final ONNXModelStorage storage = new ONNXModelStorage(loader, transformer);
+
+        Assertions.assertThrows(IllegalStateException.class, () -> storage.setContent(new byte[0]));
+    }
+
+    @Test
+    public void aPsonStorageInMemoryKeepsTheConfiguration() {
+        // given
+        final PSONModelStorage storage = new PSONModelStorage().keepInMemory();
+        storage.setSpaces(input, output);
+        final AbstractPSONWriter writer = withInformation(new AbstractPSONWriter() {
+            @Override
+            protected void toConfiguration(final @NonNull ModelFunction function, final @NonNull SurrogateConfiguration configuration) {
+                configuration.getState().add(Parameter.from("offset", 1.0));
+            }
+        });
+        writer.setStorage(storage);
+
+        // when
+        writer.store(function());
+
+        // then
+        final SurrogateConfiguration configuration = storage.getConfiguration().orElseThrow();
+        Assertions.assertEquals(MODEL, configuration.getName());
+        Assertions.assertEquals(1.0, configuration.getState().getFirst().getValue());
+        Assertions.assertEquals(MODEL, storage.getModelName());
+    }
+
+    @Test
+    public void aPsonStorageInMemoryWithoutConfigurationIsNotLoaded() {
+        final PSONModelStorage storage = new PSONModelStorage().keepInMemory();
+        storage.setSpaces(input, output);
+
+        Assertions.assertThrows(IllegalStateException.class, storage::load);
+        Assertions.assertThrows(IllegalStateException.class, () -> new PSONModelStorage().setConfiguration(new SurrogateConfiguration()));
+    }
 }

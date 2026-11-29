@@ -7,6 +7,7 @@ import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 import de.evoal.surrogate.api.io.ModelStorage;
 import de.evoal.surrogate.main.internal.SurrogateModelTransformer;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,6 +31,12 @@ public class PSONModelStorage implements ModelStorage {
 
     private File file;
 
+    /**
+     * Whether the storage keeps the model in memory instead of a file, e.g. a part of a
+     *   multi-model, which the file of the whole model holds.
+     */
+    private boolean inMemory;
+
     @Getter
     private Space inputSpace;
 
@@ -47,8 +54,41 @@ public class PSONModelStorage implements ModelStorage {
      */
     private Space functionSpace;
 
+    /**
+     * Keeps the model in memory instead of a file: {@link #store} keeps the configuration,
+     *   {@link #setConfiguration} gives it to the readers. Nothing is recorded as input or
+     *   output of the run.
+     *
+     * @return The storage itself.
+     */
+    @Override
+    public PSONModelStorage keepInMemory() {
+        this.inMemory = true;
+        return this;
+    }
+
+    /**
+     * Sets the configuration of a storage in memory, e.g. a part read from the file of a
+     *   multi-model.
+     *
+     * @throws IllegalStateException if the storage is not in memory.
+     */
+    public void setConfiguration(final @NonNull SurrogateConfiguration configuration) {
+        if(!inMemory) {
+            throw new IllegalStateException("Only a model storage in memory takes its configuration directly.");
+        }
+
+        this.functionSpace = inputSpace.merge(outputSpace);
+        this.configuration = Optional.of(configuration);
+    }
+
     @SneakyThrows
     public void store(final SurrogateConfiguration configuration) {
+        if(inMemory) {
+            this.configuration = Optional.of(configuration);
+            return;
+        }
+
         log.info("Storing predictive configuration from {}.", file);
         RunRecord.current().output(file.toPath());
 
@@ -80,6 +120,9 @@ public class PSONModelStorage implements ModelStorage {
     public void load() {
         if(configuration.isPresent()) {
             return;
+        }
+        if(inMemory) {
+            throw new IllegalStateException("The model storage in memory has no configuration.");
         }
 
         log.info("Loading predictive configuration from {}.", file);

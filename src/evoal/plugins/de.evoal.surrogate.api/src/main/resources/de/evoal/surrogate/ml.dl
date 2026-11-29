@@ -6,6 +6,47 @@ module de.evoal.surrogate.ml {
      */
 	abstract type surrogate extends configuration {
 	}
+
+	/**
+	 * A part of a 'multi-model': a model of its own that learns some of the outputs of the
+	 *   learning task.
+	 */
+	type 'model-part' extends configuration {
+		/**
+		 * The inputs of the part, a subset of the inputs of the learning task. Without it, the
+		 *   part uses all inputs of the task.
+		 */
+		'inputs' : optional array data;
+
+		/**
+		 * The outputs that the part learns. Every output of the learning task belongs to exactly
+		 *   one part.
+		 */
+		'outputs' : array data;
+
+		/**
+		 * The model of the part, e.g. a 'gaussian-process'.
+		 */
+		'model' : instance surrogate;
+	}
+
+	/**
+	 * A model whose parts are models of their own, each for some of the outputs of the learning
+	 *   task, e.g. a Gaussian process for one output and gradient boosting for another. Most
+	 *   models learn one output, so a learning task with several outputs needs a part per output.
+	 *   The model predicts every output with its part. The predictive standard deviation and the
+	 *   prediction interval of an output come from its part, if the part has them. The
+	 *   preparation steps of the learning task are shared by all parts.
+	 *
+	 * The model file holds all parts: a part that can be stored as PSON as its state, otherwise
+	 *   (e.g. gradient boosting) as its ONNX model. The multi-model itself is stored as PSON.
+	 */
+	type 'multi-model' extends surrogate {
+		/**
+		 * The parts of the model.
+		 */
+		'parts' : array instance 'model-part';
+	}
 	
 	type 'r-squared' {}
 

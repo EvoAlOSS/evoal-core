@@ -34,7 +34,12 @@ public class ModelFunctionFactory {
     @Inject
     private ModelStorageFactory factory;
 
-    private Optional<ModelReader> reader(final ModelStorage storage, final String modelName) {
+    /**
+     * @param storage The storage to read from.
+     * @param modelName The model type, i.e. its DL type.
+     * @return The reader of the model type for the format of the storage.
+     */
+    public Optional<ModelReader> reader(final ModelStorage storage, final String modelName) {
         final String name = modelName + READER + storage.getStorageExtension();
 
         log.info("Looking up model function reader '{}'.", name);
@@ -45,7 +50,12 @@ public class ModelFunctionFactory {
         return Optional.of(reader);
     }
 
-    private ModelWriter writer(final ModelStorage storage, final String modelName) {
+    /**
+     * @param storage The storage to write to.
+     * @param modelName The model type, i.e. its DL type.
+     * @return The writer of the model type for the format of the storage.
+     */
+    public ModelWriter writer(final ModelStorage storage, final String modelName) {
         final String name = modelName + WRITER + storage.getStorageExtension();
 
         log.info("Looking up model function writer '{}'.", name);

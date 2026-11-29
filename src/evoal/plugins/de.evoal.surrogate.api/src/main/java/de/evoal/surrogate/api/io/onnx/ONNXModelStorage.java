@@ -72,6 +72,17 @@ public class ONNXModelStorage implements ModelStorage {
 
     private File file;
 
+    /**
+     * The bytes of the model of a storage in memory, e.g. a part of a multi-model, which the
+     *   file of the whole model holds.
+     */
+    private byte[] content;
+
+    /**
+     * Whether the storage keeps the model in memory instead of a file.
+     */
+    private boolean inMemory;
+
     @Inject
     private DefinitionModuleLoader loader;
 
@@ -111,8 +122,10 @@ public class ONNXModelStorage implements ModelStorage {
      * @param onnx The ONNX model.
      */
     public void store(final SurrogateConfiguration configuration, final OnnxConfiguration onnx) {
-        log.info("Storing the ONNX model to {}.", file);
-        RunRecord.current().output(file.toPath());
+        log.info("Storing the ONNX model to {}.", source());
+        if(!inMemory) {
+            RunRecord.current().output(file.toPath());
+        }
 
         final ModelProto.Builder model = onnx.getModel()
                                              .setGraph(onnx.getGraph())
@@ -122,10 +135,15 @@ public class ONNXModelStorage implements ModelStorage {
                                                                                      .setValue(SurrogateConfigurations.writer().writeValueAsString(configuration)));
         producerVersion().ifPresent(model::setProducerVersion);
 
+        if(inMemory) {
+            content = model.build().toByteArray();
+            return;
+        }
+
         try(final OutputStream os = new FileOutputStream(file)) {
             model.build().writeTo(os);
         } catch(final IOException e) {
-            throw new IllegalStateException("Failed to write the ONNX model file '" + file + "'.", e);
+            throw new IllegalStateException("Failed to write the ONNX model file '" + source() + "'.", e);
         }
     }
 
@@ -149,12 +167,18 @@ public class ONNXModelStorage implements ModelStorage {
             return;
         }
 
-        log.info("Loading the ONNX model from {}.", file);
-        RunRecord.current().input(file.toPath());
+        log.info("Loading the ONNX model from {}.", source());
+        if(inMemory && content == null) {
+            throw new IllegalStateException("The ONNX model storage in memory has no model.");
+        }
+        if(!inMemory) {
+            RunRecord.current().input(file.toPath());
+        }
 
         OrtSession created = null;
         try(final OrtSession.SessionOptions options = sessionOptions()) {
-            created = OrtEnvironment.getEnvironment().createSession(file.getPath(), options);
+            created = inMemory ? OrtEnvironment.getEnvironment().createSession(content, options)
+                               : OrtEnvironment.getEnvironment().createSession(file.getPath(), options);
 
             final String json = created.getMetadata().getCustomMetadata().get(CONFIGURATION_KEY);
             if(json != null) {
@@ -169,10 +193,10 @@ public class ONNXModelStorage implements ModelStorage {
             session = created;
         } catch(final OrtException e) {
             close(created);
-            throw new IllegalStateException("Failed to load the ONNX model file '" + file + "'.", e);
+            throw new IllegalStateException("Failed to load the ONNX model file '" + source() + "'.", e);
         } catch(final JacksonException e) {
             close(created);
-            throw new IllegalStateException("Failed to read the model information of the ONNX model file '" + file + "'.", e);
+            throw new IllegalStateException("Failed to read the model information of the ONNX model file '" + source() + "'.", e);
         } catch(final IllegalStateException e) {
             close(created);
             throw e;
@@ -219,7 +243,7 @@ public class ONNXModelStorage implements ModelStorage {
         final List<String> missingOutputs = missing(outputSpace, outputs);
 
         if(!missingInputs.isEmpty() || !unknownInputs.isEmpty() || !missingOutputs.isEmpty()) {
-            throw new IllegalStateException("The graph of the ONNX model file '" + file + "' does not fit the features: "
+            throw new IllegalStateException("The graph of the ONNX model file '" + source() + "' does not fit the features: "
                     + "missing inputs " + missingInputs + ", inputs that are no input feature " + unknownInputs
                     + ", missing outputs " + missingOutputs + ". The graph needs an input per input feature and an output per output feature, named after the feature.");
         }
@@ -261,7 +285,7 @@ public class ONNXModelStorage implements ModelStorage {
 
         final PipelineDefinition pipeline = configuration.get().getPredictionPipeline();
         if(pipeline == null) {
-            throw new IllegalStateException("The model file '" + file + "' has no prediction pipeline; train the model again.");
+            throw new IllegalStateException("The model file '" + source() + "' has no prediction pipeline; train the model again.");
         }
 
         return Optional.of(pipeline);
@@ -292,6 +316,47 @@ public class ONNXModelStorage implements ModelStorage {
         load();
 
         return configuration.map(SurrogateConfiguration::getInputParameters).orElse(Map.of());
+    }
+
+    /**
+     * Keeps the model in memory instead of a file: {@link #store} keeps the bytes of the model
+     *   ({@link #getContent()}), {@link #setContent} gives them to {@link #load()}. Nothing is
+     *   recorded as input or output of the run.
+     *
+     * @return The storage itself.
+     */
+    @Override
+    public ONNXModelStorage keepInMemory() {
+        this.inMemory = true;
+        return this;
+    }
+
+    /**
+     * @return The bytes of the stored model of a storage in memory, empty before it is stored.
+     */
+    public Optional<byte[]> getContent() {
+        return Optional.ofNullable(content).map(byte[]::clone);
+    }
+
+    /**
+     * Sets the bytes of the model of a storage in memory, e.g. a part read from the file of a
+     *   multi-model.
+     *
+     * @throws IllegalStateException if the storage is not in memory.
+     */
+    public void setContent(final byte[] content) {
+        if(!inMemory) {
+            throw new IllegalStateException("Only a model storage in memory takes the bytes of its model directly.");
+        }
+
+        this.content = content.clone();
+    }
+
+    /**
+     * @return The file of the model, or a note for a storage in memory, for messages.
+     */
+    private String source() {
+        return inMemory ? "(in memory)" : String.valueOf(file);
     }
 
     @Override

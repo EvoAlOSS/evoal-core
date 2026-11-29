@@ -1,0 +1,61 @@
+import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.distributions';
+
+import "data" from surrogate;
+
+module 'training-data' {
+	/**
+	 * Points of a two-dimensional Sobol' sequence on [0, 1)² and ZDT1 on them.
+	 */
+	pipeline 'training' [
+		step {
+			component 'distribution-based-data' {
+				distributions := [
+					'sobol-sequence' {
+						'lower' := [0.0, 0.0];
+						'upper' := [1.0, 1.0];
+						'randomisation' := 'random-shift' {};
+					}
+				];
+			}
+
+			writes [data 'x:0', data 'x:1'];
+		}
+		step {
+			component zdt1 {}
+
+			reads [data 'x:0', data 'x:1'];
+			writes [data 'f:1', data 'f:2'];
+		}
+	]
+
+	/**
+	 * Independent uniform points and ZDT1 on them, to test the model.
+	 */
+	pipeline 'test' [
+		step {
+			component 'distribution-based-data' {
+				distributions := [
+					'uniform-distribution' { 'lower' := 0.0; 'upper' := 1.0; },
+					'uniform-distribution' { 'lower' := 0.0; 'upper' := 1.0; }
+				];
+			}
+
+			writes [data 'x:0', data 'x:1'];
+		}
+		step {
+			component zdt1 {}
+
+			reads [data 'x:0', data 'x:1'];
+			writes [data 'f:1', data 'f:2'];
+		}
+	]
+
+	begin
+		// 2^8 points: the Sobol' points are evenly balanced for powers of two
+		write "output/training.csv" with 256 samples from executing ['training'];
+		write "output/test.csv" with 100 samples from executing ['test'];
+	end
+}

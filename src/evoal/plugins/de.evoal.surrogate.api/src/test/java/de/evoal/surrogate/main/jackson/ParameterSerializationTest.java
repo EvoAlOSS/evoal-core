@@ -39,4 +39,23 @@ public class ParameterSerializationTest {
         Assertions.assertArrayEquals(new double[0], (double[]) scheme.get("values"));
         Assertions.assertFalse(scheme.containsKey("mean"));
     }
+
+    @Test
+    public void listsInsideDictionariesAndListsAreReadBack() {
+        // given: the parts of a multi-model (#374), a list of dictionaries with lists
+        final Map<String, Object> part = new java.util.LinkedHashMap<>();
+        part.put("inputs", List.of("x:0", "x:1"));
+        part.put("state", Map.of("weights", new double[] {1.0, 2.0}, "names", List.of(List.of("a"), List.of())));
+        final Parameter stored = Parameter.from("parts", List.of(part));
+
+        // when
+        final Parameter read = roundTrip(stored);
+
+        // then
+        final Map<?, ?> readPart = (Map<?, ?>) ((List<?>) read.getValue()).getFirst();
+        Assertions.assertEquals(List.of("x:0", "x:1"), readPart.get("inputs"));
+        final Map<?, ?> state = (Map<?, ?>) readPart.get("state");
+        Assertions.assertArrayEquals(new double[] {1.0, 2.0}, (double[]) state.get("weights"));
+        Assertions.assertEquals(List.of(List.of("a"), List.of()), state.get("names"));
+    }
 }
