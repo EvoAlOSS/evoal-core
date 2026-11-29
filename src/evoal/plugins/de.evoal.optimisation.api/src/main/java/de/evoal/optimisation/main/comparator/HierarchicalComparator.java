@@ -1,8 +1,7 @@
 package de.evoal.optimisation.main.comparator;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -11,9 +10,8 @@ import jakarta.inject.Named;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import de.evoal.core.api.dynamic.EAnnotationHelper;
-import de.evoal.core.api.languages.AttributeEvaluator;
-import de.evoal.languages.model.base.definitions.DataDescription;
+import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 
@@ -30,15 +28,12 @@ import de.evoal.optimisation.api.model.OptimisationValueComparator;
 @Named("de.evoal.optimisation.core.hierarchical-comparator")
 public class HierarchicalComparator implements OptimisationValueComparator {
     @Inject
-    private EAnnotationHelper annotations;
+    private AttributeHelper attributes;
 
     /**
      * The objectives in the order of comparison.
      */
     private List<EStructuralFeature> dimensionOrder;
-
-    @Inject
-    private AttributeEvaluator evaluator;
 
     /**
      * The positions of the objectives' fitness components in {@link #resolvedLayout}, in the
@@ -54,13 +49,23 @@ public class HierarchicalComparator implements OptimisationValueComparator {
      */
     private FitnessLayout resolvedLayout;
 
+    /**
+     * Reads the order and finds each of its data by name in the optimisation space.
+     *
+     * @throws InitializationException if a data of the order is not optimisation data.
+     */
     @Override
-    public HierarchicalComparator init(final EObject config) {
-        final DataDescription[] order = evaluator.attributeToDataDescriptionArray(config, "order");
-        final Map<DataDescription, EStructuralFeature> features = annotations.featuresOf(optimisationSpace);
-        dimensionOrder = Arrays.stream(order)
-                               .map(features::get)
-                               .toList();
+    public HierarchicalComparator init(final EObject config) throws InitializationException {
+        final List<EStructuralFeature> order = attributes.lookup(config, "order");
+        final List<EStructuralFeature> objectives = new ArrayList<>(order.size());
+
+        for(final EStructuralFeature data : order) {
+            objectives.add(optimisationSpace.find(data.getName())
+                                            .orElseThrow(() -> new InitializationException("The data '" + data.getName()
+                                                                                            + "' in the order of 'hierarchical-comparator' is not optimisation data.")));
+        }
+
+        dimensionOrder = List.copyOf(objectives);
         return this;
     }
 

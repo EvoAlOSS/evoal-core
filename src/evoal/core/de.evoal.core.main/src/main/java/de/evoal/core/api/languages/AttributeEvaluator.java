@@ -1,7 +1,6 @@
 package de.evoal.core.api.languages;
 
 import de.evoal.core.api.dynamic.DynamicArrays;
-import de.evoal.languages.model.base.definitions.*;
 import de.evoal.languages.model.base.expressions.*;
 import de.evoal.languages.model.interpreter.ConstantEvaluator;
 import de.evoal.languages.model.interpreter.numeric.NumericConversions;
@@ -32,10 +31,6 @@ public class AttributeEvaluator {
         return (Boolean) attributeToObject(instance, attributeName);
     }
 
-    public DataDescription attributeToDataDescription(final EObject instance, final String attributeName) {
-        return (DataDescription) attributeToObject(instance, attributeName);
-    }
-
     public double attributeToDouble(final EObject instance, final String attributeName) {
         return convertNumber(attributeName, NumericConversions::toDouble, attributeToNumber(instance, attributeName));
     }
@@ -61,26 +56,6 @@ public class AttributeEvaluator {
                 .toArray();
     }
 
-    public DataDescription[] attributeToDataDescriptionArray(final EObject instance, final String attributeName) {
-        final Object result = attributeToObject(instance, attributeName);
-
-        if(!(result instanceof List<?> resultList)) {
-            log.error("Expression did not evaluate to a list for attribute {} which was expected.", attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
-        }
-
-        final boolean allDataDescriptions = resultList.stream()
-                .allMatch(DataDescription.class::isInstance);
-
-        if(!allDataDescriptions) {
-            log.error("Expression did not evaluate to a list of numbers for attribute {} which was expected.", attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
-        }
-
-        return resultList.stream()
-                .map(DataDescription.class::cast)
-                .toArray(DataDescription[]::new);
-    }
     public double[][] attributeToDoubleArrayArray(final EObject instance, final String attributeName) {
         final Object result = attributeToObject(instance, attributeName);
 

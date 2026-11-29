@@ -13,9 +13,15 @@ import org.mockito.Mockito;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+
+import de.evoal.core.api.languages.AttributeEvaluator;
+import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -163,6 +169,68 @@ public class FitnessComparatorsTest {
         @Test
         public void theDistanceSumsTheComparedComponents() {
             Assertions.assertEquals(5.0, valueOf(1.0, 2.0).distanceFrom(valueOf(3.0, -1.0)));
+        }
+    }
+
+    @Nested
+    @DisplayName("given the hierarchical comparator configured with an order")
+    class ConfiguredHierarchical {
+        private final FitnessLayout layout = FitnessLayout.of(new Goals(List.of(new Goal.Minimise(a), new Goal.Minimise(b))));
+
+        /**
+         * The data of the configuration: other features than those of the optimisation space,
+         *   with the names of its objectives and one more.
+         */
+        private final Space data = space("a", "b", "c");
+
+        private HierarchicalComparator comparator(final String... order) throws Exception {
+            final EClass type = EcoreFactory.eINSTANCE.createEClass();
+            type.setName("hierarchical-comparator");
+            final EAttribute orderAttribute = EcoreFactory.eINSTANCE.createEAttribute();
+            orderAttribute.setName("order");
+            orderAttribute.setEType(EcorePackage.Literals.ESTRUCTURAL_FEATURE);
+            orderAttribute.setUpperBound(EStructuralFeature.UNBOUNDED_MULTIPLICITY);
+            orderAttribute.setUnique(false);
+            type.getEStructuralFeatures().add(orderAttribute);
+            EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(type);
+
+            final EObject configuration = EcoreUtil.create(type);
+            @SuppressWarnings("unchecked")
+            final List<Object> values = (List<Object>) configuration.eGet(orderAttribute);
+            for(final String name : order) {
+                values.add(data.getEClass().getEStructuralFeature(name));
+            }
+
+            final AttributeHelper attributes = new AttributeHelper();
+            inject(AttributeHelper.class, attributes, "evaluator", new AttributeEvaluator());
+            final HierarchicalComparator comparator = new HierarchicalComparator();
+            inject(HierarchicalComparator.class, comparator, "attributes", attributes);
+            inject(HierarchicalComparator.class, comparator, "optimisationSpace", space);
+
+            return comparator.init(configuration);
+        }
+
+        private static void inject(final Class<?> type, final Object target, final String fieldName, final Object value)
+                throws Exception {
+            final Field field = type.getDeclaredField(fieldName);
+            field.setAccessible(true);
+            field.set(target, value);
+        }
+
+        @Test
+        public void theObjectivesAreComparedInTheConfiguredOrder() throws Exception {
+            final HierarchicalComparator comparator = comparator("b", "a");
+            final FitnessValue better = comparator.toValue(objectives(9.0, 1.0), new Fitness(layout, new double[] {9.0, 1.0}));
+            final FitnessValue worse = comparator.toValue(objectives(0.0, 2.0), new Fitness(layout, new double[] {0.0, 2.0}));
+
+            Assertions.assertTrue(better.isBetter(worse));
+            Assertions.assertEquals(List.of(1.0, 9.0), better.toStatistics());
+        }
+
+        @Test
+        public void dataThatIsNotOptimisationDataIsRejected() {
+            final InitializationException e = Assertions.assertThrows(InitializationException.class, () -> comparator("b", "c"));
+            Assertions.assertTrue(e.getMessage().contains("'c'"), e.getMessage());
         }
     }
 }

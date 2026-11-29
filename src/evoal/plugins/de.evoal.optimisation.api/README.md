@@ -621,7 +621,7 @@ sum, Tchebycheff, achievement scalarising functions). It is a step, a `Scalarisa
 | DL type | Class | Compares |
 |---|---|---|
 | `'numeric-comparator'` | `NumericOptimisationComparator` | the only component (one goal, or after a scalarisation or `'objective-selection'`) |
-| `'hierarchical-comparator'` | `HierarchicalComparator` | the components of the objectives in `order`; the next one only if the previous ones are equal |
+| `'hierarchical-comparator'` | `HierarchicalComparator` | the components of the objectives in `order`; the next one only if the previous ones are equal. Data in `order` that is not optimisation data is rejected when the run starts |
 
 A comparator creates a `FitnessValue` from the objectives and the fitness. Its
 `compareTo` is reversed, because `OptimisationValue` treats a greater value as better;
