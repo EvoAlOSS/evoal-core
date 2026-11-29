@@ -17,11 +17,14 @@ import de.evoal.optimisation.api.constraints.ViolationRecord;
  * @param violations How far the candidate violates the constraints of the problem.
  * @param samples The results of the evaluations of the candidate; their aggregate is the
  *   output.
+ * @param bound The confidence bound of the fitness, {@code null} unless the best candidate
+ *   so far is chosen by a bound ({@code 'best-confidence-bound'}) and the candidate has at
+ *   least two samples.
  */
 public record Evaluation(TypedEObject output, Fitness fitness, OptimisationValue value, ViolationRecord violations,
-                         ObjectiveSamples samples) {
+                         ObjectiveSamples samples, FitnessBound bound) {
     /**
-     * Requires all parts and the output to be the aggregate of the samples.
+     * Requires all parts except the bound and the output to be the aggregate of the samples.
      */
     public Evaluation {
         Objects.requireNonNull(output, "output");
@@ -33,6 +36,20 @@ public record Evaluation(TypedEObject output, Fitness fitness, OptimisationValue
         if(samples.aggregate() != output) {
             throw new IllegalArgumentException("The output is not the aggregate of the samples.");
         }
+    }
+
+    /**
+     * Creates the evaluation of a candidate without a confidence bound.
+     *
+     * @param output The objectives: the aggregate of the samples.
+     * @param fitness The fitness computed by the {@link FitnessPipeline}.
+     * @param value The optimisation value computed by the comparator.
+     * @param violations How far the candidate violates the constraints of the problem.
+     * @param samples The results of the evaluations of the candidate.
+     */
+    public Evaluation(final TypedEObject output, final Fitness fitness, final OptimisationValue value,
+                      final ViolationRecord violations, final ObjectiveSamples samples) {
+        this(output, fitness, value, violations, samples, null);
     }
 
     /**

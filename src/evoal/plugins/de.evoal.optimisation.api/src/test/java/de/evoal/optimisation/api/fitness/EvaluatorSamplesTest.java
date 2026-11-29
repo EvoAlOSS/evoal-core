@@ -2,6 +2,7 @@ package de.evoal.optimisation.api.fitness;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalLong;
 
 import org.junit.jupiter.api.Assertions;
@@ -13,13 +14,17 @@ import org.mockito.Mockito;
 
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
+import de.evoal.optimisation.api.evaluation.BestSoFarRule;
 import de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException;
 import de.evoal.optimisation.api.evaluation.EvaluationService;
 import de.evoal.optimisation.api.evaluation.EvaluationSource;
 import de.evoal.optimisation.api.evaluation.SampleAggregation;
 import de.evoal.optimisation.api.model.OptimisationValueComparator;
+import de.evoal.optimisation.main.evaluation.BestConfidenceBound;
+import de.evoal.optimisation.main.evaluation.BestCurrentEstimate;
 import de.evoal.optimisation.main.evaluation.ReEvaluation;
 import de.evoal.optimisation.main.evaluation.Resampling;
+import de.evoal.optimisation.main.fitness.WeightedSumStep;
 
 /**
  * The evaluator with evaluation strategies of several samples. The service returns the
@@ -185,6 +190,92 @@ public class EvaluatorSamplesTest {
             Assertions.assertEquals(2, batch.evaluations().size());
             Assertions.assertTrue(batch.isExhausted());
             Assertions.assertEquals(5, calls.size());
+        }
+    }
+
+    @Nested
+    @DisplayName("given resampling with 3 samples and the best candidate so far by a confidence bound of weight 2")
+    class ConfidenceBound {
+        /**
+         * The samples of the first candidate are y = 0, 1, 2 (mean 1, s = 1) and z = 0, 10, 20
+         *   (mean 10, s = 10), y is minimised and z maximised.
+         */
+        private final Goals goals = new Goals(List.of(new Goal.Minimise(ObjectiveSamplesTest.Y),
+                                                      new Goal.Maximise(ObjectiveSamplesTest.Z)));
+
+        private final double standardErrorFactor = 2.0 / Math.sqrt(3.0);
+
+        private Evaluation evaluateFirstCandidate(final List<FitnessStep> steps, final BestSoFarRule rule) {
+            final FitnessPipeline boundedPipeline = new FitnessPipeline(goals, steps);
+            final Evaluator evaluator = new Evaluator(evaluationService, boundedPipeline, comparator,
+                                                      new Resampling(3, SampleAggregation.MEAN, rule));
+
+            return evaluator.evaluate(inputs.get(0));
+        }
+
+        @Test
+        public void everyComponentOfTheCanonicalFitnessGetsWeightTimesItsStandardError() {
+            // when
+            final Evaluation evaluation = evaluateFirstCandidate(List.of(), new BestConfidenceBound(2.0, 2));
+
+            // then: the canonical fitness is (1, -10)
+            final double[] bound = evaluation.bound().fitness().values();
+            Assertions.assertArrayEquals(new double[] {1.0, -10.0}, evaluation.fitness().values(), 1.0e-12);
+            Assertions.assertArrayEquals(new double[] {1.0 + standardErrorFactor, -10.0 + 10.0 * standardErrorFactor},
+                                         bound, 1.0e-12);
+            Mockito.verify(comparator).toValue(Mockito.same(evaluation.output()),
+                                               Mockito.eq(evaluation.bound().fitness()),
+                                               Mockito.any());
+        }
+
+        @Test
+        public void theBoundOfAWeightedSumIsTheStandardErrorOfTheSum() {
+            // given: the fitness of a sample is y - z = -9 n, so s = 9
+            final List<FitnessStep> steps = List.of(new WeightedSumStep(Map.of("y", 1.0, "z", 1.0), false));
+
+            // when
+            final Evaluation evaluation = evaluateFirstCandidate(steps, new BestConfidenceBound(2.0, 2));
+
+            // then
+            Assertions.assertArrayEquals(new double[] {-9.0}, evaluation.fitness().values(), 1.0e-12);
+            Assertions.assertArrayEquals(new double[] {-9.0 + 9.0 * standardErrorFactor},
+                                         evaluation.bound().fitness().values(), 1.0e-12);
+        }
+
+        @Test
+        public void theBoundIsRecordedForEveryComponent() {
+            // when
+            final Evaluation evaluation = evaluateFirstCandidate(List.of(), new BestConfidenceBound(2.0, 2));
+
+            // then
+            final List<Double> expected = List.of(1.0 + standardErrorFactor, -10.0 + 10.0 * standardErrorFactor);
+            Assertions.assertEquals(Map.of(FitnessBound.FITNESS_BOUND, expected), evaluation.bound().toProperties());
+        }
+
+        @Test
+        public void aRuleWithoutABoundGetsNoBound() {
+            // when
+            final Evaluation evaluation = evaluateFirstCandidate(List.of(), new BestCurrentEstimate(1));
+
+            // then
+            Assertions.assertNull(evaluation.bound());
+        }
+
+        @Test
+        public void aCandidateWithOneSampleGetsNoBound() {
+            // given
+            final FitnessPipeline boundedPipeline = new FitnessPipeline(goals, List.of());
+            final Evaluator evaluator = new Evaluator(evaluationService, boundedPipeline, comparator,
+                                                      new ReEvaluation(1, SampleAggregation.MEAN,
+                                                                       new BestConfidenceBound(2.0, 2)));
+
+            // when
+            final Evaluation first = evaluator.evaluate(inputs.get(0));
+            final BatchEvaluation second = evaluator.reEvaluateAll(List.of(inputs.get(0)), List.of(first));
+
+            // then
+            Assertions.assertNull(first.bound());
+            Assertions.assertNotNull(second.evaluations().getFirst().bound());
         }
     }
 }

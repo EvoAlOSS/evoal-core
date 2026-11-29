@@ -74,7 +74,11 @@
         "type" : "de.evoal.optimisation.core.resampling",
         "attributes" : {
           "samples" : 3,
-          "aggregation" : "median"
+          "aggregation" : "median",
+          "best-so-far" : {
+            "type" : "de.evoal.optimisation.core.best-record",
+            "attributes" : { }
+          }
         }
       },
       "samples-per-iteration" : 10

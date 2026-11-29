@@ -20,6 +20,7 @@ import de.evoal.models.v202704.optimisation.memory.PropertyScope;
 import de.evoal.models.v202704.optimisation.memory.PropertyValueType;
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 import de.evoal.optimisation.api.execution.ExecutionRecorder;
+import de.evoal.optimisation.api.fitness.FitnessBound;
 import de.evoal.optimisation.api.fitness.ObjectiveSamples;
 import de.evoal.optimisation.main.evaluation.SingleEvaluation;
 
@@ -28,8 +29,10 @@ import de.evoal.optimisation.main.evaluation.SingleEvaluation;
  *   read when the algorithm is created, i.e. in the definition phase of the run; a strategy
  *   with several samples then defines the properties of the memory model: the number of
  *   samples ({@value ObjectiveSamples#SAMPLES}) and the sample standard deviations
- *   ({@value ObjectiveSamples#STANDARD_DEVIATIONS}) of the individuals and, for
- *   re-evaluation, {@value #RE_EVALUATED} of the relationships.
+ *   ({@value ObjectiveSamples#STANDARD_DEVIATIONS}) of the individuals, for a rule that
+ *   chooses the best candidate so far by a confidence bound the bound
+ *   ({@value FitnessBound#FITNESS_BOUND}) and, for re-evaluation, {@value #RE_EVALUATED} of
+ *   the relationships.
  */
 @RunScoped
 public class ConfiguredEvaluationStrategy {
@@ -74,6 +77,13 @@ public class ConfiguredEvaluationStrategy {
     }
 
     /**
+     * @return How the best candidate so far of the run is chosen.
+     */
+    public BestSoFarRule bestSoFar() {
+        return strategy.bestSoFar();
+    }
+
+    /**
      * @return The strategy of the run.
      */
     public EvaluationStrategy strategy() {
@@ -113,6 +123,13 @@ public class ConfiguredEvaluationStrategy {
         recorder.defineProperty(ObjectiveSamples.STANDARD_DEVIATIONS, PropertyScope.INDIVIDUAL, PropertyValueType.REAL, true,
                                 "Sample standard deviation of every objective over the evaluations, in the order of the"
                                 + " objectives; only with at least two evaluations.");
+
+        if(strategy.bestSoFar().boundWeight().isPresent()) {
+            recorder.defineProperty(FitnessBound.FITNESS_BOUND, PropertyScope.INDIVIDUAL, PropertyValueType.REAL, true,
+                                    "Pessimistic confidence bound of every component of the canonical fitness, by which"
+                                    + " the best candidate so far is chosen: the fitness plus 'weight' standard errors;"
+                                    + " only with at least two evaluations.");
+        }
 
         if(strategy.reEvaluates()) {
             recorder.defineProperty(RE_EVALUATED, PropertyScope.RELATIONSHIP, PropertyValueType.BOOLEAN, false,

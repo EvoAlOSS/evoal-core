@@ -20,6 +20,7 @@ import de.evoal.models.v202704.optimisation.memory.UnorderedIterationStep;
 
 import de.evoal.optimisation.api.execution.ExecutionRecorder;
 import de.evoal.optimisation.api.fitness.Fitness;
+import de.evoal.optimisation.api.fitness.FitnessBound;
 import de.evoal.optimisation.api.model.IndividualIDGenerator;
 
 /**
@@ -139,9 +140,10 @@ final class IterationRecording {
 
     /**
      * @return The individual of the occurrence in the steps, related to its direct
-     *   predecessors; created at the first call.
+     *   predecessors; created at the first call, also if the iteration has no steps
+     *   ({@link #numberSteps}), e.g., for the best candidate so far.
      */
-    private IndividualRecord inSteps(final Occurrence occurrence) {
+    IndividualRecord inSteps(final Occurrence occurrence) {
         if(occurrence.inSteps == null) {
             requireNotRecorded(occurrence.candidate);
             occurrence.inSteps = newIndividual(occurrence);
@@ -221,8 +223,9 @@ final class IterationRecording {
 
     /**
      * @return The record of the occurrence with its id, values, fitness, properties, samples
-     *   ({@link de.evoal.optimisation.api.fitness.ObjectiveSamples#toProperties()}) and
-     *   degrees of constraint violation, without relationships. A candidate that was not
+     *   ({@link de.evoal.optimisation.api.fitness.ObjectiveSamples#toProperties()}), confidence
+     *   bound ({@link FitnessBound#toProperties()}) and degrees of constraint violation,
+     *   without relationships. A candidate that was not
      *   evaluated, e.g., because the evaluation budget ran out, has no output.
      * @throws IllegalStateException if a property is not defined or does not match its
      *   definition.
@@ -250,6 +253,13 @@ final class IterationRecording {
                 ? candidate.evaluation().samples().toProperties()
                 : Map.of();
         samples.forEach((name, value) -> {
+            recorder.requireProperty(name, PropertyScope.INDIVIDUAL, value);
+            individual.getProperties().put(name, value);
+        });
+
+        final FitnessBound bound = candidate.isEvaluated() ? candidate.evaluation().bound() : null;
+        final Map<String, Object> boundProperties = bound == null ? Map.of() : bound.toProperties();
+        boundProperties.forEach((name, value) -> {
             recorder.requireProperty(name, PropertyScope.INDIVIDUAL, value);
             individual.getProperties().put(name, value);
         });

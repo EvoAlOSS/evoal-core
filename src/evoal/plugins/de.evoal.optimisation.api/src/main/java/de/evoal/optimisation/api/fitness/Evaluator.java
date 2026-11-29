@@ -3,6 +3,7 @@ package de.evoal.optimisation.api.fitness;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.OptionalLong;
 
 import jakarta.enterprise.context.Dependent;
@@ -257,6 +258,43 @@ public class Evaluator {
     }
 
     /**
+     * @return The pessimistic confidence bound of the fitness for the rule of the best
+     *   candidate so far: per component, the fitness plus the weight of the rule times the
+     *   standard error s / sqrt(n), where s is the sample standard deviation of the component
+     *   over the fitness of the n single samples. The pipeline computes the fitness of every
+     *   sample with the violations of the aggregate, so the bound works for every pipeline
+     *   and is pessimistic in every component, since the fitness is canonical. {@code null}
+     *   if the rule does not rank by a bound or the candidate has fewer than two samples.
+     */
+    private FitnessBound boundOf(final TypedEObject input, final ObjectiveSamples samples,
+                                 final ViolationRecord violations, final Fitness fitness) {
+        final OptionalDouble weight = strategy().bestSoFar().boundWeight();
+        final int numberOfSamples = samples.size();
+        if(weight.isEmpty() || numberOfSamples < 2) {
+            return null;
+        }
+
+        final List<Fitness> fitnessOfSamples = samples.samples()
+                                                      .stream()
+                                                      .map(sample -> pipeline.apply(input, sample, violations))
+                                                      .toList();
+
+        final double[] bounds = new double[fitness.size()];
+        for(int component = 0; component < bounds.length; ++component) {
+            final double[] valuesOfComponent = valuesOf(fitnessOfSamples, component);
+            final double deviation = ObjectiveSamples.standardDeviation(valuesOfComponent);
+            final double standardError = deviation / Math.sqrt(numberOfSamples);
+            bounds[component] = fitness.value(component) + weight.getAsDouble() * standardError;
+        }
+
+        final Fitness boundedFitness = new Fitness(fitness.layout(), bounds);
+        final TypedEObject output = samples.aggregate();
+        final OptimisationValue boundedValue = comparator.toValue(output, boundedFitness, violations);
+
+        return new FitnessBound(boundedFitness, boundedValue);
+    }
+
+    /**
      * @return The number of candidates whose samples the remaining budget covers completely.
      */
     private int coveredCandidates(final int numberOfCandidates, final int samples) {
@@ -316,7 +354,18 @@ public class Evaluator {
                 : constraintEvaluation.measure(input, output, known);
         final Fitness fitness = pipeline.apply(input, output, violations);
         final OptimisationValue value = comparator.toValue(output, fitness, violations);
+        final FitnessBound bound = boundOf(input, samples, violations, fitness);
 
-        return new Evaluation(output, fitness, value, violations, samples);
+        return new Evaluation(output, fitness, value, violations, samples, bound);
+    }
+
+    /**
+     * @return The values of a component of the fitness of every sample, in the order of the
+     *   samples.
+     */
+    private static double[] valuesOf(final List<Fitness> fitnessOfSamples, final int component) {
+        return fitnessOfSamples.stream()
+                               .mapToDouble(fitness -> fitness.value(component))
+                               .toArray();
     }
 }

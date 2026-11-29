@@ -205,6 +205,13 @@ module de.evoal.optimisation.core {
          * How the samples are aggregated.
          */
         aggregation : enum 'sample-aggregation' := 'sample-aggregation.mean';
+
+        /**
+         * How the best candidate so far is chosen. Since the value of a candidate does not
+         *   change after its samples, only 'best-confidence-bound' differs from
+         *   'best-record'.
+         */
+        'best-so-far' : instance 'best-so-far' := 'best-record' {};
     }
 
     /**
@@ -230,6 +237,76 @@ module de.evoal.optimisation.core {
          * How the samples are aggregated.
          */
         aggregation : enum 'sample-aggregation' := 'sample-aggregation.mean';
+
+        /**
+         * How the best candidate so far is chosen. A re-evaluation corrects the value of a
+         *   member, so the best candidate so far can follow the corrected values.
+         */
+        'best-so-far' : instance 'best-so-far' := 'best-record' {};
+    }
+
+    /**
+     * Abstract base type of the rules that choose the best candidate so far of a run (the
+     *   {@code bestSoFar} of the memory model) under a strategy with several samples. The
+     *   statistics writers of the best candidate so far, the memory model and the stopping
+     *   criterion 'target-value' follow the rule. Only members of the population compete,
+     *   as with a single evaluation.
+     */
+    abstract type 'best-so-far' extends configuration {}
+
+    /**
+     * The best candidate so far is the member with the best value ever recorded. A
+     *   candidate whose first samples were lucky stays the best candidate so far after a
+     *   re-evaluation has corrected its value.
+     */
+    type 'best-record' extends 'best-so-far' {}
+
+    /**
+     * The best candidate so far is the candidate with the best latest estimate: a
+     *   re-evaluated member replaces the value of its earlier individuals, so the best
+     *   candidate so far can change to another candidate. A candidate that has left the
+     *   population keeps its last estimate, which reduces the bias of the best candidate so
+     *   far without removing it. A member that is re-evaluated and leaves the population in
+     *   the same iteration keeps the estimate of its re-evaluation.
+     */
+    type 'best-current-estimate' extends 'best-so-far' {
+        /**
+         * The number of samples a candidate needs to count. Until a candidate has them,
+         *   there is no best candidate so far.
+         */
+        @LowerBoundary { boundary := 1; }
+        'minimum-samples' : int := 1;
+    }
+
+    /**
+     * The best candidate so far is the candidate with the best confidence bound, followed
+     *   like 'best-current-estimate'. The bound is pessimistic: per component of the
+     *   canonical fitness (smaller is better), the fitness plus 'weight' times the standard
+     *   error s / sqrt(n) of the n samples, where s is the sample standard deviation of the
+     *   component over the fitness of the single samples. A candidate that was evaluated
+     *   once with a lucky value then loses against one with many samples. Ranking by such a
+     *   bound is a usual way to select the best system under noise (Kim and Nelson 2006).
+     *   For the aggregation 'sample-aggregation.median', s / sqrt(n) underestimates the
+     *   standard error (by a factor of about 1.25 for normal noise). The memory model
+     *   records the bound of every individual with at least two samples
+     *   ({@code fitness-bound}).
+     */
+    @Literature { keys := ["kim2006selecting"]; }
+    type 'best-confidence-bound' extends 'best-so-far' {
+        /**
+         * The number of standard errors that are added to the fitness, e.g. 2 for a bound
+         *   that a normally distributed estimate exceeds with a probability of about 2.3 %.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := true; }
+        weight : real;
+
+        /**
+         * The number of samples a candidate needs to count, at least two, since the
+         *   standard deviation needs two samples. Until a candidate has them, there is no
+         *   best candidate so far.
+         */
+        @LowerBoundary { boundary := 2; }
+        'minimum-samples' : int := 2;
     }
 
     /**

@@ -3,6 +3,7 @@ package de.evoal.optimisation.api.run;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -10,7 +11,6 @@ import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 
 import de.evoal.core.api.cdi.Component;
-import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 import de.evoal.models.v202704.optimisation.execution.TerminationCriterion;
 import de.evoal.models.v202704.optimisation.memory.Individual;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
@@ -18,6 +18,8 @@ import de.evoal.models.v202704.optimisation.memory.IndividualStub;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 
+import de.evoal.optimisation.api.evaluation.BestSoFarRule;
+import de.evoal.optimisation.api.evaluation.ConfiguredEvaluationStrategy;
 import de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException;
 import de.evoal.optimisation.api.events.IterationFinished;
 import de.evoal.optimisation.api.events.IterationStarted;
@@ -49,7 +51,8 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriterListener;
  *   copy of one ({@link Lineage.Kind#IDENTITY}), stands for its original.
  *   The properties of a candidate and of its lineage become the properties of the individual
  *   and of its relationship; they have to be defined in the {@link ExecutionRecorder}.
- *   The best individual so far is the first member whose
+ *   The rule of the evaluation strategy chooses the best individual so far
+ *   ({@link BestSoFarRule}, {@link BestSoFarTracker}): by default the first member whose
  *   optimisation value is better than the values of all earlier ones.
  * <p>
  * The run happens in the {@link de.evoal.core.api.cdi.RunScoped} scope that the
@@ -80,11 +83,14 @@ public class OptimisationRun {
     private final StatisticsWriter statistics;
 
     /**
-     * The best individual of the run so far and its optimisation value, {@code null}
-     *   before the first iteration.
+     * Chooses the best individual so far of the current run.
      */
-    private IndividualRecord bestIndividual;
-    private OptimisationValue bestValue;
+    private BestSoFarTracker bestSoFar;
+
+    /**
+     * Provides the rule that chooses the best individual so far.
+     */
+    private final Supplier<BestSoFarRule> bestSoFarRule;
 
     /**
      * The stubs of the members of the previous iteration. The relationships of the next
@@ -104,16 +110,45 @@ public class OptimisationRun {
      * @param idGenerator Creates the ids of the individuals.
      * @param recorder Provides the execution of the run.
      * @param statistics The configured statistics writers.
+     * @param evaluationStrategy The evaluation strategy of the run, whose rule chooses the
+     *   best individual so far; it is read when the run starts.
      */
     @Inject
     public OptimisationRun(final RunEventDispatcher events,
                            final IndividualIDGenerator idGenerator,
                            final ExecutionRecorder recorder,
-                           final @Component StatisticsWriter statistics) {
+                           final @Component StatisticsWriter statistics,
+                           final ConfiguredEvaluationStrategy evaluationStrategy) {
+        this(events, idGenerator, recorder, statistics, evaluationStrategy::bestSoFar);
+    }
+
+    /**
+     * Creates a kernel with a given rule for the best individual so far, e.g., for tests.
+     *
+     * @param events Publishes the events of the run.
+     * @param idGenerator Creates the ids of the individuals.
+     * @param recorder Provides the execution of the run.
+     * @param statistics The configured statistics writers.
+     * @param bestSoFarRule The rule that chooses the best individual so far.
+     */
+    public OptimisationRun(final RunEventDispatcher events,
+                           final IndividualIDGenerator idGenerator,
+                           final ExecutionRecorder recorder,
+                           final StatisticsWriter statistics,
+                           final BestSoFarRule bestSoFarRule) {
+        this(events, idGenerator, recorder, statistics, () -> bestSoFarRule);
+    }
+
+    private OptimisationRun(final RunEventDispatcher events,
+                            final IndividualIDGenerator idGenerator,
+                            final ExecutionRecorder recorder,
+                            final StatisticsWriter statistics,
+                            final Supplier<BestSoFarRule> bestSoFarRule) {
         this.events = events;
         this.idGenerator = idGenerator;
         this.recorder = recorder;
         this.statistics = statistics;
+        this.bestSoFarRule = bestSoFarRule;
     }
 
     /**
@@ -123,8 +158,7 @@ public class OptimisationRun {
      * @param procedure The algorithm-specific part of the run.
      */
     public void execute(final TerminationCriterion criterion, final SearchProcedure procedure) {
-        bestIndividual = null;
-        bestValue = null;
+        bestSoFar = new BestSoFarTracker(bestSoFarRule.get());
         previousIndividuals = new IdentityHashMap<>();
 
         final List<RunListener> listeners = List.of(new StatisticsWriterListener(statistics));
@@ -160,9 +194,10 @@ public class OptimisationRun {
                 iteration = finishIteration(number, procedure.population());
             }
 
+            final IndividualRecord bestIndividual = bestSoFar.best();
             if(bestIndividual != null) {
                 log.info("Finished after iteration {}, best individual: {} -> {}.",
-                         number, bestIndividual.getInput(), bestValue);
+                         number, bestIndividual.getInput(), bestSoFar.bestValue());
             }
 
             events.publish(new RunFinished(recorder.getExecution()));
@@ -192,20 +227,14 @@ public class OptimisationRun {
         final List<IterationRecording.Occurrence> members = recording.occurrencesOf(population.members());
         iteration.getRanks().addAll(recording.toRanks(members, population.ranks()));
 
+        bestSoFar.update(recording, population.steps(), members);
+        iteration.setBestSoFar(bestSoFar.best());
+
         final Map<Candidate, Individual> individualsOfMembers = new IdentityHashMap<>();
         for(final IterationRecording.Occurrence occurrence : members) {
-            final Candidate member = occurrence.candidate();
             final IndividualRecord individual = recording.inRanks(occurrence);
-
-            // on an equal value, the earlier individual stays the best
-            if(bestValue == null || member.value().isBetter(bestValue)) {
-                bestIndividual = individual;
-                bestValue = member.value();
-            }
-
-            individualsOfMembers.put(member, stubOf(individual, number));
+            individualsOfMembers.put(occurrence.candidate(), stubOf(individual, number));
         }
-        iteration.setBestSoFar(bestIndividual);
 
         previousIndividuals = individualsOfMembers;
 

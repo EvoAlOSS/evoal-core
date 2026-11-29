@@ -100,7 +100,11 @@
         "type" : "de.evoal.optimisation.core.re-evaluation",
         "attributes" : {
           "samples" : 1,
-          "aggregation" : "mean"
+          "aggregation" : "mean",
+          "best-so-far" : {
+            "type" : "de.evoal.optimisation.core.best-record",
+            "attributes" : { }
+          }
         }
       },
       "neighbour-choosing-strategy" : {

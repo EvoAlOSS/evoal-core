@@ -1,0 +1,236 @@
+package de.evoal.optimisation.api.run;
+
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
+import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
+
+import de.evoal.optimisation.api.evaluation.BestSoFarRule;
+import de.evoal.optimisation.api.fitness.Evaluation;
+
+/**
+ * Chooses the best candidate so far of a run after every iteration by the
+ *   {@link BestSoFarRule} of the run. Only members of the population compete, by their
+ *   {@link BestSoFarRule#rankingValue ranking value}, and on an equal value the earlier
+ *   candidate stays the best.
+ * <ul>
+ *   <li>A rule that does not follow the estimates keeps the member with the best value ever
+ *     recorded.</li>
+ *   <li>A rule that follows the estimates judges every candidate by its latest evaluation. A
+ *     candidate is followed across the iterations by its identity lineage
+ *     ({@link Lineage.Kind#IDENTITY}, a survivor or a re-evaluated member). A member of the
+ *     previous iteration that no member of the iteration continues has left the population
+ *     and keeps its latest estimate: the one of its last re-evaluation in the steps of the
+ *     iteration, if any, else its value as a member. Only the best of these retired
+ *     candidates is kept, so the tracker holds the members of one iteration. The best
+ *     candidate so far is the better of the best retired candidate and the best member. An
+ *     estimate that did not change keeps its earlier individual, so the best candidate so
+ *     far changes its id only when it changes or gets a new estimate.</li>
+ * </ul>
+ */
+final class BestSoFarTracker {
+    /**
+     * The best candidate so far, {@code null} until a candidate competes.
+     */
+    private Ranked best;
+
+    /**
+     * The best candidate that has left the population, {@code null} if there is none; only
+     *   for a rule that follows the estimates.
+     */
+    private Ranked bestRetired;
+
+    /**
+     * The members of the previous iteration with their individuals, in member order; only for
+     *   a rule that follows the estimates.
+     */
+    private List<Recorded> previousMembers = List.of();
+
+    /**
+     * Decides how the candidates compete.
+     */
+    private final BestSoFarRule rule;
+
+    /**
+     * @param rule Decides how the candidates compete.
+     */
+    BestSoFarTracker(final BestSoFarRule rule) {
+        this.rule = rule;
+    }
+
+    /**
+     * @return The individual of the best candidate so far, {@code null} if no candidate
+     *   competes yet.
+     */
+    IndividualRecord best() {
+        return best == null ? null : best.individual();
+    }
+
+    /**
+     * @return The ranking value of the best candidate so far, {@code null} if no candidate
+     *   competes yet.
+     */
+    OptimisationValue bestValue() {
+        return best == null ? null : best.value();
+    }
+
+    /**
+     * @return The better of the current best and a competitor: the competitor only if it
+     *   competes and is better.
+     */
+    private static Ranked better(final Ranked current, final Optional<Ranked> competitor) {
+        if(competitor.isEmpty()) {
+            return current;
+        }
+
+        final boolean competitorIsBetter = current == null || competitor.get().value().isBetter(current.value());
+
+        return competitorIsBetter ? competitor.get() : current;
+    }
+
+    /**
+     * @return The latest evaluation in the steps of the iteration of every member of the
+     *   previous iteration that a step evaluated anew, e.g., re-evaluated, by the member.
+     *   A copy with an unchanged evaluation is no new estimate.
+     */
+    private Map<Candidate, Recorded> latestEstimatesInSteps(final IterationRecording recording,
+                                                            final List<ExecutedStep> steps,
+                                                            final Map<Candidate, Recorded> previous) {
+        final Map<Candidate, Recorded> latest = new IdentityHashMap<>();
+
+        for(final ExecutedStep step : steps) {
+            for(final IterationRecording.Occurrence occurrence : recording.occurrencesOf(step.outputs())) {
+                final Candidate candidate = occurrence.candidate();
+                final Candidate previousMember = previousMemberOf(candidate, previous);
+                if(previousMember == null || !candidate.isEvaluated()) {
+                    continue;
+                }
+
+                final Recorded estimate = latest.getOrDefault(previousMember, previous.get(previousMember));
+                if(candidate.evaluation() != estimate.candidate().evaluation()) {
+                    latest.put(previousMember, new Recorded(candidate, recording.inSteps(occurrence)));
+                }
+            }
+        }
+
+        return latest;
+    }
+
+    /**
+     * @return The member of the previous iteration that the candidate continues by its
+     *   identity lineage, {@code null} if it continues none, e.g., a mutated candidate.
+     */
+    private static Candidate previousMemberOf(final Candidate candidate, final Map<Candidate, Recorded> previous) {
+        Candidate current = candidate;
+
+        while(!previous.containsKey(current)) {
+            if(current.lineage().kind() != Lineage.Kind.IDENTITY) {
+                return null;
+            }
+
+            current = current.lineage().predecessor();
+        }
+
+        return current;
+    }
+
+    /**
+     * @return The recorded candidate with its ranking value, empty if it does not compete.
+     */
+    private Optional<Ranked> ranked(final Recorded recorded) {
+        final Evaluation evaluation = recorded.candidate().evaluation();
+
+        return rule.rankingValue(evaluation)
+                   .map(value -> new Ranked(recorded.individual(), evaluation, value));
+    }
+
+    /**
+     * Chooses the best candidate so far after an iteration; call it after the ranks of the
+     *   iteration are created, before the members forget their predecessors.
+     *
+     * @param recording The recording of the iteration.
+     * @param steps The executed steps of the iteration, in execution order.
+     * @param members The occurrences of the members of the iteration.
+     */
+    void update(final IterationRecording recording,
+                final List<ExecutedStep> steps,
+                final List<IterationRecording.Occurrence> members) {
+        final List<Recorded> recordedMembers = members.stream()
+                                                      .map(occurrence -> new Recorded(occurrence.candidate(),
+                                                                                      recording.inRanks(occurrence)))
+                                                      .toList();
+
+        if(rule.followsEstimates()) {
+            updateByEstimates(recording, steps, recordedMembers);
+        } else {
+            recordedMembers.stream()
+                           .map(this::ranked)
+                           .forEach(competitor -> best = better(best, competitor));
+        }
+    }
+
+    /**
+     * Retires the members of the previous iteration that left the population and chooses the
+     *   best candidate so far from the best retired candidate and the members.
+     */
+    private void updateByEstimates(final IterationRecording recording,
+                                   final List<ExecutedStep> steps,
+                                   final List<Recorded> members) {
+        final Map<Candidate, Recorded> previous = new IdentityHashMap<>();
+        previousMembers.forEach(member -> previous.put(member.candidate(), member));
+
+        final Map<Candidate, Recorded> latest = latestEstimatesInSteps(recording, steps, previous);
+        final Set<Candidate> continued = Collections.newSetFromMap(new IdentityHashMap<>());
+        for(final Recorded member : members) {
+            final Candidate previousMember = previousMemberOf(member.candidate(), previous);
+            if(previousMember != null) {
+                continued.add(previousMember);
+            }
+        }
+
+        for(final Recorded member : previousMembers) {
+            if(!continued.contains(member.candidate())) {
+                final Recorded estimate = latest.getOrDefault(member.candidate(), member);
+                bestRetired = better(bestRetired, ranked(estimate));
+            }
+        }
+
+        Ranked bestOfIteration = bestRetired;
+        for(final Recorded member : members) {
+            bestOfIteration = better(bestOfIteration, ranked(member));
+        }
+
+        final boolean estimateIsUnchanged = best != null
+                                            && bestOfIteration != null
+                                            && bestOfIteration.evaluation() == best.evaluation();
+        if(!estimateIsUnchanged) {
+            best = bestOfIteration;
+        }
+
+        previousMembers = members;
+    }
+
+    /**
+     * A candidate with its ranking value.
+     *
+     * @param individual The individual of the candidate.
+     * @param evaluation The evaluation the value belongs to.
+     * @param value The ranking value.
+     */
+    private record Ranked(IndividualRecord individual, Evaluation evaluation, OptimisationValue value) {
+    }
+
+    /**
+     * A candidate with its individual.
+     *
+     * @param candidate The candidate.
+     * @param individual The individual of the candidate in its iteration.
+     */
+    private record Recorded(Candidate candidate, IndividualRecord individual) {
+    }
+}

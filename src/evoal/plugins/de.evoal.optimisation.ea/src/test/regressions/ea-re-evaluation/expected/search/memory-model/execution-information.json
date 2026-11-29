@@ -67,7 +67,11 @@
         "type" : "de.evoal.optimisation.core.re-evaluation",
         "attributes" : {
           "samples" : 2,
-          "aggregation" : "mean"
+          "aggregation" : "mean",
+          "best-so-far" : {
+            "type" : "de.evoal.optimisation.core.best-record",
+            "attributes" : { }
+          }
         }
       },
       "size-of-population" : 20,

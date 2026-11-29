@@ -231,7 +231,7 @@ public class ParallelEvaluationReproducibilityTest {
         final RunEventDispatcher events = new RunEventDispatcher(recorder);
         inject(evaluationService, "events", events);
 
-        final OptimisationRun kernel = new OptimisationRun(events, idGenerator, recorder, writer);
+        final OptimisationRun kernel = new OptimisationRun(events, idGenerator, recorder, writer, strategy.bestSoFar());
         final Evaluator evaluator = new Evaluator(evaluationService, pipeline, new NumericOptimisationComparator(), strategy);
         final List<Step> steps = List.of(new SampleCandidates(new RandomPoints(randomService), SAMPLES_PER_ITERATION),
                                          new EvaluateCandidates(evaluator),

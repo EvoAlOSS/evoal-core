@@ -2,7 +2,10 @@ package de.evoal.optimisation.api.run;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.stream.IntStream;
 
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 
@@ -31,6 +34,8 @@ import de.evoal.models.v202704.optimisation.memory.Relationship;
 import de.evoal.models.v202704.optimisation.memory.Replacement;
 import de.evoal.models.v202704.optimisation.memory.UnorderedIterationStep;
 
+import de.evoal.optimisation.api.evaluation.BestSoFarRule;
+import de.evoal.optimisation.api.evaluation.ConfiguredEvaluationStrategy;
 import de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException;
 import de.evoal.optimisation.api.evaluation.EvaluationSource;
 import de.evoal.optimisation.api.events.RunEventDispatcher;
@@ -42,6 +47,8 @@ import de.evoal.optimisation.api.fitness.FitnessComponent;
 import de.evoal.optimisation.api.fitness.FitnessLayout;
 import de.evoal.optimisation.api.model.IndividualIDGenerator;
 import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
+import de.evoal.optimisation.main.evaluation.BestCurrentEstimate;
+import de.evoal.optimisation.main.evaluation.BestRecord;
 
 import org.eclipse.emf.ecore.EObject;
 
@@ -81,6 +88,10 @@ public class OptimisationRunTest {
     private boolean readsSteps = true;
 
     private OptimisationRun kernel() {
+        return kernel(BestRecord.INSTANCE);
+    }
+
+    private OptimisationRun kernel(final BestSoFarRule rule) {
         final StatisticsWriter statistics = new StatisticsWriter() {
             @Override
             public void start() {
@@ -109,7 +120,7 @@ public class OptimisationRunTest {
             }
         };
 
-        return new OptimisationRun(events, new IndividualIDGenerator(), recorder, statistics);
+        return new OptimisationRun(events, new IndividualIDGenerator(), recorder, statistics, rule);
     }
 
     @BeforeEach
@@ -348,6 +359,184 @@ public class OptimisationRunTest {
 
             Assertions.assertInstanceOf(Identity.class, relationship);
             Assertions.assertEquals(List.of(0), targetIds(relationship));
+        }
+    }
+
+    /**
+     * @return The id of the best individual so far of every iteration, -1 for none.
+     */
+    private List<Integer> bestSoFarIds() {
+        return iterations.stream()
+                         .map(Iteration::getBestSoFar)
+                         .map(best -> best == null ? -1 : best.getId())
+                         .toList();
+    }
+
+    /**
+     * @return The member re-evaluated with the given value, as by the strategy
+     *   {@code 're-evaluation'}.
+     */
+    private static Candidate reEvaluated(final Candidate member, final double value) {
+        return member.reEvaluated(evaluation(value), ConfiguredEvaluationStrategy.RE_EVALUATED);
+    }
+
+    /**
+     * @return The population of the members, in one rank, whose first step re-evaluated them.
+     */
+    private static Population reEvaluatedPopulation(final List<Candidate> reEvaluated, final List<Candidate> members) {
+        final List<List<Integer>> ranks = List.of(IntStream.range(0, members.size()).boxed().toList());
+
+        final ExecutedStep reEvaluation = new ExecutedStep("FitnessCalculation", "re-evaluate", reEvaluated);
+
+        return new Population(members, ranks, List.of(reEvaluation));
+    }
+
+    @Nested
+    @DisplayName("given a lucky member that a re-evaluation corrects")
+    class CorrectedByReEvaluation {
+        /**
+         * Iteration 0 has a = 5 and b = 3 (ids 0, 1). Iteration 1 re-evaluates both, a to 1 and
+         *   b to 3 (ids 2, 3). Iteration 2 carries both over unchanged (ids 4, 5).
+         */
+        private final BiFunction<Integer, List<Candidate>, Population> populations = (number, previous) -> {
+            if(number == 0) {
+                final List<Candidate> initial = List.of(member(5, Lineage.NONE), member(3, Lineage.NONE));
+                return new Population(initial, List.of(List.of(0, 1)));
+            }
+            if(number == 1) {
+                final List<Candidate> reEvaluated = List.of(reEvaluated(previous.get(0).survivor(), 1),
+                                                            reEvaluated(previous.get(1).survivor(), 3));
+                return reEvaluatedPopulation(reEvaluated, reEvaluated);
+            }
+
+            final List<Candidate> survivors = List.of(previous.get(0).survivor(), previous.get(1).survivor());
+            return new Population(survivors, List.of(List.of(0, 1)));
+        };
+
+        @Test
+        public void theBestRecordKeepsTheLuckyValue() {
+            // when
+            kernel.execute(criterion, new FakeProcedure(populations));
+
+            // then
+            Assertions.assertEquals(List.of(0, 0, 0), bestSoFarIds());
+        }
+
+        @Test
+        public void theCurrentEstimateChangesToTheOtherCandidateAndKeepsItsIndividualWhileItIsUnchanged() {
+            // when
+            kernel(new BestCurrentEstimate(1)).execute(criterion, new FakeProcedure(populations));
+
+            // then
+            Assertions.assertEquals(List.of(0, 3, 3), bestSoFarIds());
+        }
+    }
+
+    @Nested
+    @DisplayName("given a member that is re-evaluated and leaves the population in the same iteration")
+    class LeftThePopulation {
+        /**
+         * Iteration 0 has a = 5 and b = 3 (ids 0, 1). Iteration 1 re-evaluates a to 4 and b to
+         *   2 (ids 2, 3) and keeps b and a new candidate c = 3.5 (id 4). Iteration 2 keeps only c
+         *   (id 5).
+         */
+        private final BiFunction<Integer, List<Candidate>, Population> populations = (number, previous) -> {
+            if(number == 0) {
+                final List<Candidate> initial = List.of(member(5, Lineage.NONE), member(3, Lineage.NONE));
+                return new Population(initial, List.of(List.of(0, 1)));
+            }
+            if(number == 1) {
+                final Candidate a = reEvaluated(previous.get(0).survivor(), 4);
+                final Candidate b = reEvaluated(previous.get(1).survivor(), 2);
+                return reEvaluatedPopulation(List.of(a, b), List.of(b, member(3.5, Lineage.NONE)));
+            }
+
+            return Population.of(previous.get(1).survivor());
+        };
+
+        @BeforeEach
+        public void run() {
+            kernel(new BestCurrentEstimate(1)).execute(criterion, new FakeProcedure(populations));
+        }
+
+        @Test
+        public void itKeepsTheEstimateOfItsReEvaluation() {
+            Assertions.assertEquals(List.of(0, 2, 2), bestSoFarIds());
+            Assertions.assertEquals(List.of(4.0), iterations.get(2).getBestSoFar().getFitness());
+        }
+
+        @Test
+        public void withoutAReaderOfTheStepsTheBestSoFarHasTheSameId() {
+            // given
+            iterations.clear();
+            readsSteps = false;
+
+            // when
+            kernel(new BestCurrentEstimate(1)).execute(criterion, new FakeProcedure(populations));
+
+            // then
+            Assertions.assertEquals(List.of(0, 2, 2), bestSoFarIds());
+            Assertions.assertEquals(List.of(4.0), iterations.get(1).getBestSoFar().getFitness());
+        }
+    }
+
+    @Nested
+    @DisplayName("given two copies of a member that are re-evaluated separately")
+    class TwoCopies {
+        @Test
+        public void eachCopyCompetesWithItsOwnEstimate() {
+            // given: a = 5 (id 0), its copies are re-evaluated to 1 and 4 (ids 1, 2)
+            lastIteration = 1;
+            final FakeProcedure procedure = new FakeProcedure((number, previous) -> {
+                if(number == 0) {
+                    return Population.of(member(5, Lineage.NONE));
+                }
+
+                final List<Candidate> copies = List.of(reEvaluated(previous.getFirst().survivor(), 1),
+                                                       reEvaluated(previous.getFirst().copy(), 4));
+                return reEvaluatedPopulation(copies, copies);
+            });
+
+            // when
+            kernel(new BestCurrentEstimate(1)).execute(criterion, procedure);
+
+            // then
+            Assertions.assertEquals(List.of(0, 2), bestSoFarIds());
+        }
+    }
+
+    @Nested
+    @DisplayName("given a rule that ranks by its own value and lets only non-negative candidates compete")
+    class OwnRankingValue {
+        /**
+         * Ranks by the negated fitness, so the smallest fitness is the best, and lets only
+         *   candidates with a non-negative fitness compete.
+         */
+        private final BestSoFarRule rule = new TestRule(true, evaluation -> {
+            final double fitness = evaluation.fitness().value(0);
+            return fitness < 0 ? Optional.empty() : Optional.of(new Value(-fitness));
+        });
+
+        @Test
+        public void thereIsNoBestSoFarUntilACandidateCompetesAndThenTheRuleDecides() {
+            // given: iteration 0 has -1 (id 0), iteration 1 re-evaluates it to 2 and adds 1 and
+            //   3 (ids 1, 2, 3)
+            lastIteration = 1;
+            final FakeProcedure procedure = new FakeProcedure((number, previous) -> {
+                if(number == 0) {
+                    return Population.of(member(-1, Lineage.NONE));
+                }
+
+                final Candidate reEvaluated = reEvaluated(previous.getFirst().survivor(), 2);
+                return reEvaluatedPopulation(List.of(reEvaluated),
+                                             List.of(reEvaluated, member(1, Lineage.NONE), member(3, Lineage.NONE)));
+            });
+
+            // when
+            kernel(rule).execute(criterion, procedure);
+
+            // then
+            Assertions.assertEquals(List.of(-1, 2), bestSoFarIds());
         }
     }
 
@@ -819,6 +1008,36 @@ public class OptimisationRunTest {
             previous = population.members();
 
             return population;
+        }
+    }
+
+    /**
+     * A rule for the best individual so far with a given ranking value.
+     */
+    private static final class TestRule implements BestSoFarRule {
+        private final boolean followsEstimates;
+
+        private final Function<Evaluation, Optional<OptimisationValue>> rankingValue;
+
+        private TestRule(final boolean followsEstimates,
+                         final Function<Evaluation, Optional<OptimisationValue>> rankingValue) {
+            this.followsEstimates = followsEstimates;
+            this.rankingValue = rankingValue;
+        }
+
+        @Override
+        public boolean followsEstimates() {
+            return followsEstimates;
+        }
+
+        @Override
+        public BestSoFarRule init(final EObject configuration) {
+            return this;
+        }
+
+        @Override
+        public Optional<OptimisationValue> rankingValue(final Evaluation evaluation) {
+            return rankingValue.apply(evaluation);
         }
     }
 

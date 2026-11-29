@@ -4,6 +4,8 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.models.core.cdi.EvoalComponent;
 
+import de.evoal.optimisation.main.evaluation.BestRecord;
+
 /**
  * How often a candidate is evaluated (DL type {@code 'evaluation-strategy'} of the
  *   algorithm). The {@link de.evoal.optimisation.api.fitness.Evaluator} evaluates every new
@@ -12,6 +14,14 @@ import de.evoal.models.core.cdi.EvoalComponent;
  *   more at the start of an iteration.
  */
 public interface EvaluationStrategy extends EvoalComponent<EvaluationStrategy> {
+    /**
+     * @return How the best candidate so far is chosen: {@code 'best-record'} unless the
+     *   strategy has several samples and configures another rule.
+     */
+    default BestSoFarRule bestSoFar() {
+        return BestRecord.INSTANCE;
+    }
+
     /**
      * @return The number of evaluations of a new candidate, at least 1.
      */

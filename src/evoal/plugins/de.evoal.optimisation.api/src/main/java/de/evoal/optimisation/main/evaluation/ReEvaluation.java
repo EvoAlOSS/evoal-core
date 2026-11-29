@@ -7,8 +7,11 @@ import jakarta.inject.Named;
 import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 
+import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.utils.AttributeHelper;
+
+import de.evoal.optimisation.api.evaluation.BestSoFarRule;
 import de.evoal.optimisation.api.evaluation.EvaluationStrategy;
 import de.evoal.optimisation.api.evaluation.SampleAggregation;
 
@@ -20,6 +23,16 @@ import de.evoal.optimisation.api.evaluation.SampleAggregation;
 @Dependent
 @Named("de.evoal.optimisation.core.re-evaluation")
 public class ReEvaluation implements EvaluationStrategy {
+    /**
+     * How the samples are aggregated.
+     */
+    private SampleAggregation aggregation;
+
+    /**
+     * How the best candidate so far is chosen.
+     */
+    private BestSoFarRule bestSoFar;
+
     @Inject
     private AttributeEvaluator evaluator;
 
@@ -32,14 +45,20 @@ public class ReEvaluation implements EvaluationStrategy {
     private int samples;
 
     /**
-     * How the samples are aggregated.
-     */
-    private SampleAggregation aggregation;
-
-    /**
      * Creates a strategy whose configuration is read in {@link #init(EObject)}.
      */
     public ReEvaluation() {
+    }
+
+    /**
+     * Creates a configured strategy that chooses the best record as the best candidate so
+     *   far, e.g., for tests.
+     *
+     * @param samples The number of evaluations of a new candidate.
+     * @param aggregation How the samples are aggregated.
+     */
+    public ReEvaluation(final int samples, final SampleAggregation aggregation) {
+        this(samples, aggregation, BestRecord.INSTANCE);
     }
 
     /**
@@ -47,20 +66,12 @@ public class ReEvaluation implements EvaluationStrategy {
      *
      * @param samples The number of evaluations of a new candidate.
      * @param aggregation How the samples are aggregated.
+     * @param bestSoFar How the best candidate so far is chosen.
      */
-    public ReEvaluation(final int samples, final SampleAggregation aggregation) {
+    public ReEvaluation(final int samples, final SampleAggregation aggregation, final BestSoFarRule bestSoFar) {
         this.samples = samples;
         this.aggregation = aggregation;
-    }
-
-    @Override
-    public int samplesOfNewCandidates() {
-        return samples;
-    }
-
-    @Override
-    public boolean reEvaluates() {
-        return true;
+        this.bestSoFar = bestSoFar;
     }
 
     @Override
@@ -69,10 +80,28 @@ public class ReEvaluation implements EvaluationStrategy {
     }
 
     @Override
+    public BestSoFarRule bestSoFar() {
+        return bestSoFar;
+    }
+
+    @Override
     public EvaluationStrategy init(final EObject configuration) {
         samples = evaluator.attributeToInteger(configuration, "samples");
         aggregation = SampleAggregation.of(helper.<EEnumLiteral>lookup(configuration, "aggregation"));
 
+        final EObject bestSoFarConfiguration = helper.lookup(configuration, "best-so-far");
+        bestSoFar = BeanFactory.createComponent(BestSoFarRule.class, bestSoFarConfiguration);
+
         return this;
+    }
+
+    @Override
+    public boolean reEvaluates() {
+        return true;
+    }
+
+    @Override
+    public int samplesOfNewCandidates() {
+        return samples;
     }
 }
