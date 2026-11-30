@@ -23,6 +23,7 @@ import de.evoal.optimisation.main.fitness.AbsoluteDistance;
 import de.evoal.optimisation.main.fitness.ObjectiveSelectionStep;
 import de.evoal.optimisation.main.fitness.ScalingStep;
 import de.evoal.optimisation.main.fitness.SquaredDistance;
+import de.evoal.optimisation.main.fitness.TchebycheffStep;
 import de.evoal.optimisation.main.fitness.WeightedSumStep;
 
 public class FitnessPipelineTest {
@@ -253,6 +254,31 @@ public class FitnessPipelineTest {
 
             // then
             Assertions.assertEquals(1.0 - 2.0, fitness.value(0));
+        }
+
+        @Test
+        public void theReferencePointOfTheTchebycheffScalarisationIsInTheCanonicalDirection() {
+            // given: a is minimised, b is maximised, so the best b of 5 is the reference value -5
+            final List<FitnessStep> steps = List.of(new TchebycheffStep(Map.of("a", 1.0, "b", 1.0),
+                                                                        Map.of("a", 1.0, "b", -5.0)));
+
+            // when
+            final double atTheReferencePoint = fitnessOf(steps, 1.0, 5.0).value(0);
+            final double worse = fitnessOf(steps, 2.0, 3.0).value(0);
+
+            // then: max(2 - 1, -3 + 5)
+            Assertions.assertEquals(0.0, atTheReferencePoint);
+            Assertions.assertEquals(2.0, worse);
+        }
+
+        @Test
+        public void aTchebycheffScalarisationBeforeTheLastStepIsRejected() {
+            // given
+            final List<FitnessStep> steps = List.of(new TchebycheffStep(Map.of("a", 1.0, "b", 1.0), Map.of("a", 0.0, "b", 0.0)),
+                                                    new ScalingStep(Map.of("tchebycheff", 2.0)));
+
+            // when, then
+            Assertions.assertThrows(IllegalArgumentException.class, () -> new FitnessPipeline(goals, steps));
         }
 
         @Test

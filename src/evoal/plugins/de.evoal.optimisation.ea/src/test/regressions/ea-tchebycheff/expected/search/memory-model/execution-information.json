@@ -1,0 +1,299 @@
+{
+  "formatVersion" : "2027.4.0",
+  "problem" : {
+    "name" : "regression",
+    "goals" : [ {
+      "feature" : "f:1",
+      "direction" : "minimise"
+    }, {
+      "feature" : "f:2",
+      "direction" : "minimise"
+    } ],
+    "function" : {
+      "type" : "de.evoal.pipeline.optimisation.benchmark-function",
+      "attributes" : {
+        "benchmarks" : [ {
+          "type" : "de.evoal.pipeline.optimisation.benchmark-configuration",
+          "attributes" : {
+            "function" : {
+              "type" : "de.evoal.pipeline.benchmarks.zdt2",
+              "attributes" : { }
+            },
+            "reads" : [ "x:0", "x:1", "x:2", "x:3", "x:4" ],
+            "writes" : [ "f:1", "f:2" ]
+          }
+        } ]
+      }
+    }
+  },
+  "algorithm" : {
+    "type" : "de.evoal.optimisation.ea.optimisation.evolutionary-algorithm",
+    "attributes" : {
+      "initialisation" : {
+        "type" : "de.evoal.optimisation.core.random-population",
+        "attributes" : {
+          "method" : null
+        }
+      },
+      "optimisation-function" : {
+        "type" : "de.evoal.optimisation.core.problem-function",
+        "attributes" : { }
+      },
+      "comparator" : {
+        "type" : "de.evoal.optimisation.core.numeric-comparator",
+        "attributes" : { }
+      },
+      "stopping-criteria" : [ {
+        "type" : "de.evoal.optimisation.core.iteration-count",
+        "attributes" : {
+          "maximum-iterations" : 30
+        }
+      } ],
+      "fitness-pipeline" : [ {
+        "type" : "de.evoal.optimisation.core.augmented-tchebycheff",
+        "attributes" : {
+          "weights" : [ {
+            "type" : "de.evoal.optimisation.core.variable",
+            "attributes" : {
+              "var" : "f:1",
+              "val" : 0.5
+            }
+          }, {
+            "type" : "de.evoal.optimisation.core.variable",
+            "attributes" : {
+              "var" : "f:2",
+              "val" : 0.5
+            }
+          } ],
+          "reference-point" : [ {
+            "type" : "de.evoal.optimisation.core.variable",
+            "attributes" : {
+              "var" : "f:1",
+              "val" : 0.0
+            }
+          }, {
+            "type" : "de.evoal.optimisation.core.variable",
+            "attributes" : {
+              "var" : "f:2",
+              "val" : 0.0
+            }
+          } ],
+          "augmentation" : 0.001
+        }
+      } ],
+      "candidate-checks" : [ ],
+      "constraint-measure" : {
+        "type" : "de.evoal.optimisation.core.exact-measure",
+        "attributes" : {
+          "equality-tolerance" : 1.0E-4
+        }
+      },
+      "evaluation-strategy" : {
+        "type" : "de.evoal.optimisation.core.single-evaluation",
+        "attributes" : { }
+      },
+      "size-of-population" : 12,
+      "number-of-offspring" : 12,
+      "genotype" : {
+        "type" : "de.evoal.optimisation.ea.optimisation.genotype",
+        "attributes" : {
+          "chromosomes" : [ {
+            "type" : "de.evoal.optimisation.ea.optimisation.double-chromosome",
+            "attributes" : {
+              "features" : [ "x:0", "x:1", "x:2", "x:3", "x:4" ],
+              "recombination" : [ {
+                "type" : "de.evoal.optimisation.ea.optimisation.sbx-crossover",
+                "attributes" : {
+                  "probability" : 0.9,
+                  "distribution-index" : 20.0
+                }
+              } ],
+              "mutation" : [ {
+                "type" : "de.evoal.optimisation.ea.optimisation.polynomial-mutation",
+                "attributes" : {
+                  "probability" : 1.0,
+                  "gene-probability" : 0.2,
+                  "distribution-index" : 20.0
+                }
+              } ]
+            }
+          } ]
+        }
+      },
+      "parent-selection" : {
+        "type" : "de.evoal.optimisation.ea.optimisation.tournament-selection",
+        "attributes" : {
+          "size" : 2
+        }
+      },
+      "replacement" : {
+        "type" : "de.evoal.optimisation.ea.optimisation.plus-replacement",
+        "attributes" : {
+          "selection" : {
+            "type" : "de.evoal.optimisation.ea.optimisation.elite-selection",
+            "attributes" : {
+              "count" : 12,
+              "rest" : {
+                "type" : "de.evoal.optimisation.ea.optimisation.random-selection",
+                "attributes" : { }
+              }
+            }
+          }
+        }
+      },
+      "boundary-handling" : "stick"
+    }
+  },
+  "documentation" : [ {
+    "type" : "de.evoal.optimisation.core.best-candidate-per-iteration",
+    "attributes" : {
+      "prefix-data" : false,
+      "store-search-space" : true,
+      "store-optimisation-space" : true
+    }
+  }, {
+    "type" : "de.evoal.optimisation.core.memory-model",
+    "attributes" : {
+      "steps" : false
+    }
+  } ],
+  "citations" : [ "berger2024evoal", "steuer1983interactive", "miettinen1998nonlinear", "deb1995simulated", "deb2002fast", "muehlenbein1992how", "baeck1993optimal", "goldberg1991comparative", "schwefel1977numerische", "zitzler2000comparison" ],
+  "searchSpace" : [ {
+    "name" : "x:0",
+    "type" : "real",
+    "scale" : "quotient",
+    "lowerBound" : {
+      "value" : 0.0,
+      "inclusive" : true
+    },
+    "upperBound" : {
+      "value" : 1.0,
+      "inclusive" : true
+    }
+  }, {
+    "name" : "x:1",
+    "type" : "real",
+    "scale" : "quotient",
+    "lowerBound" : {
+      "value" : 0.0,
+      "inclusive" : true
+    },
+    "upperBound" : {
+      "value" : 1.0,
+      "inclusive" : true
+    }
+  }, {
+    "name" : "x:2",
+    "type" : "real",
+    "scale" : "quotient",
+    "lowerBound" : {
+      "value" : 0.0,
+      "inclusive" : true
+    },
+    "upperBound" : {
+      "value" : 1.0,
+      "inclusive" : true
+    }
+  }, {
+    "name" : "x:3",
+    "type" : "real",
+    "scale" : "quotient",
+    "lowerBound" : {
+      "value" : 0.0,
+      "inclusive" : true
+    },
+    "upperBound" : {
+      "value" : 1.0,
+      "inclusive" : true
+    }
+  }, {
+    "name" : "x:4",
+    "type" : "real",
+    "scale" : "quotient",
+    "lowerBound" : {
+      "value" : 0.0,
+      "inclusive" : true
+    },
+    "upperBound" : {
+      "value" : 1.0,
+      "inclusive" : true
+    }
+  } ],
+  "optimisationSpace" : [ {
+    "name" : "f:1",
+    "type" : "real",
+    "scale" : "quotient"
+  }, {
+    "name" : "f:2",
+    "type" : "real",
+    "scale" : "quotient"
+  } ],
+  "fitness" : {
+    "components" : [ {
+      "name" : "augmented-tchebycheff"
+    } ],
+    "steps" : [ {
+      "type" : "de.evoal.optimisation.core.augmented-tchebycheff",
+      "attributes" : {
+        "weights" : [ {
+          "type" : "de.evoal.optimisation.core.variable",
+          "attributes" : {
+            "var" : "f:1",
+            "val" : 0.5
+          }
+        }, {
+          "type" : "de.evoal.optimisation.core.variable",
+          "attributes" : {
+            "var" : "f:2",
+            "val" : 0.5
+          }
+        } ],
+        "reference-point" : [ {
+          "type" : "de.evoal.optimisation.core.variable",
+          "attributes" : {
+            "var" : "f:1",
+            "val" : 0.0
+          }
+        }, {
+          "type" : "de.evoal.optimisation.core.variable",
+          "attributes" : {
+            "var" : "f:2",
+            "val" : 0.0
+          }
+        } ],
+        "augmentation" : 0.001
+      }
+    } ]
+  },
+  "metricDefinitions" : [ {
+    "name" : "evaluations.real",
+    "kind" : "counter",
+    "valueType" : "integer",
+    "scope" : "iteration",
+    "description" : "Number of evaluations of the real optimisation function."
+  }, {
+    "name" : "evaluations.surrogate",
+    "kind" : "counter",
+    "valueType" : "integer",
+    "scope" : "iteration",
+    "description" : "Number of predictions of a surrogate model."
+  } ],
+  "propertyDefinitions" : [ {
+    "name" : "operators",
+    "scope" : "relationship",
+    "valueType" : "text",
+    "list" : true,
+    "description" : "The recombinations and mutations that changed the child, in their order."
+  }, {
+    "name" : "changed-features",
+    "scope" : "relationship",
+    "valueType" : "text",
+    "list" : true,
+    "description" : "The features whose genes differ from the parent whose place the child takes."
+  } ],
+  "setup" : {
+    "evoalVersion" : "${evoal.version}",
+    "seed" : "42",
+    "run" : 0
+  }
+}

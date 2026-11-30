@@ -79,7 +79,7 @@ public class WeightedSumStep implements Scalarisation {
      *   weight is greater than 0.
      */
     public WeightedSumStep(final Map<String, Double> weights, final boolean normalise) {
-        this.weights = requireValid(weights);
+        this.weights = ComponentValues.requireValidWeights(weights, COMPONENT_NAME);
         this.normalise = normalise;
     }
 
@@ -98,7 +98,7 @@ public class WeightedSumStep implements Scalarisation {
     @Override
     public WeightedSumStep init(final EObject configuration) {
         final Map<String, Double> configuredWeights = ComponentValues.read(attributes, evaluator, configuration, "weights");
-        this.weights = requireValid(configuredWeights);
+        this.weights = ComponentValues.requireValidWeights(configuredWeights, COMPONENT_NAME);
         this.normalise = evaluator.attributeToBoolean(configuration, "normalise");
 
         return this;
@@ -117,7 +117,7 @@ public class WeightedSumStep implements Scalarisation {
 
     private double[] weightsOf(final FitnessLayout layout) {
         if(layout != resolvedLayout) {
-            final double[] componentWeights = toComponentWeights(layout);
+            final double[] componentWeights = ComponentValues.forEveryComponent(layout, weights, COMPONENT_NAME, "a weight");
 
             resolvedWeights = normalise ? normalised(componentWeights) : componentWeights;
             resolvedLayout = layout;
@@ -126,64 +126,12 @@ public class WeightedSumStep implements Scalarisation {
         return resolvedWeights;
     }
 
-    private double[] toComponentWeights(final FitnessLayout layout) {
-        final double[] componentWeights = new double[layout.size()];
-
-        requireWeightForEveryComponent(layout);
-
-        for(final Map.Entry<String, Double> weight : weights.entrySet()) {
-            final int index = layout.indexOf(weight.getKey());
-            componentWeights[index] = weight.getValue();
-        }
-
-        return componentWeights;
-    }
-
-    private void requireWeightForEveryComponent(final FitnessLayout layout) {
-        final List<String> withoutWeight = layout.components()
-                                                 .stream()
-                                                 .map(FitnessComponent::name)
-                                                 .filter(name -> !weights.containsKey(name))
-                                                 .toList();
-
-        if(!withoutWeight.isEmpty()) {
-            throw new IllegalArgumentException("'weighted-sum' needs a weight for every component, but has none for "
-                                               + withoutWeight + ".");
-        }
-    }
-
     private static double[] normalised(final double[] componentWeights) {
         final double total = Arrays.stream(componentWeights).sum();
 
         return Arrays.stream(componentWeights)
                      .map(weight -> weight / total)
                      .toArray();
-    }
-
-    private static Map<String, Double> requireValid(final Map<String, Double> weights) {
-        if(weights.isEmpty()) {
-            throw new IllegalArgumentException("'weighted-sum' needs a weight for every component, but lists none.");
-        }
-
-        for(final Map.Entry<String, Double> weight : weights.entrySet()) {
-            final double value = weight.getValue();
-
-            // also rejects NaN
-            if(!(value >= 0.0)) {
-                throw new IllegalArgumentException("The weight of '" + weight.getKey()
-                                                   + "' in 'weighted-sum' must not be negative, but is " + value + ".");
-            }
-        }
-
-        final boolean hasPositiveWeight = weights.values()
-                                                 .stream()
-                                                 .anyMatch(value -> value > 0.0);
-
-        if(!hasPositiveWeight) {
-            throw new IllegalArgumentException("At least one weight in 'weighted-sum' must be greater than 0.");
-        }
-
-        return Map.copyOf(weights);
     }
 
     @Override

@@ -211,6 +211,16 @@ module 'de.evoal.pipeline.benchmarks' {
 	type zdt1 extends benchmark {}
 
 	/**
+	 * ZDT2 (Zitzler, Deb and Thiele 2000), a benchmark with two minimised objectives. It reads n >= 2 variables x_1, ..., x_n
+	 *   in [0, 1] (the paper uses n = 30) and writes f_1 and f_2:
+	 *   f_1 = x_1, g = 1 + 9 / (n - 1) * (x_2 + ... + x_n), f_2 = g * (1 - (f_1 / g)^2).
+	 *   The Pareto-optimal front is f_2 = 1 - f_1^2 for f_1 in [0, 1]. It is not convex, so a weighted sum of
+	 *   f_1 and f_2 only finds its two end points.
+	 */
+	@Literature { keys := ["zitzler2000comparison"]; }
+	type zdt2 extends benchmark {}
+
+	/**
 	 * TODO Document me
 	 */
 	type 'weighted-sphere' extends benchmark {	

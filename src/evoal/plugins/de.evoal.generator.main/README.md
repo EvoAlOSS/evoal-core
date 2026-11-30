@@ -86,7 +86,7 @@ set once per execution (`write` or `execute`); a later execution replaces it.
 | DL module | Components |
 |---|---|
 | `de.evoal.pipeline.distributions` | `'distribution-based-data'` (processor), `'noise-data'`; distributions `'normal-distribution'`, `'uniform-distribution'`, `'log-normal-distribution'`, `'truncated-normal-distribution'`, `'triangular-distribution'`, `'beta-distribution'`, `'exponential-distribution'`, `'gamma-distribution'`, `'weibull-distribution'`, `'bernoulli-distribution'`, `'binomial-distribution'`, `'poisson-distribution'`, `'categorical-distribution'`, `'gaussian-mixture-distribution'`, `'multivariate-normal-distribution'`, `'copula-distribution'`; point sets `'random-points'`, `'sobol-sequence'`; randomisations `'no-randomisation'`, `'random-shift'`; copulas `'independence-copula'`, `'gaussian-copula'` |
-| `de.evoal.pipeline.benchmarks` | `ackley`, `forrester`, `rastrigin`, `rosenbrock`, `'weighted-sphere'`, `zdt1` |
+| `de.evoal.pipeline.benchmarks` | `ackley`, `forrester`, `rastrigin`, `rosenbrock`, `'weighted-sphere'`, `zdt1`, `zdt2` |
 | `de.evoal.pipeline.sequences` | `'sequence-generator'` (processor) with `'expression-based-sequence'` |
 | `de.evoal.pipeline.io` | `reader` (source), `writer`, `empty`, sinks `template` and `'csv-writer'` |
 | `de.evoal.pipeline.statistics` | sink `'correlation-estimation'` |

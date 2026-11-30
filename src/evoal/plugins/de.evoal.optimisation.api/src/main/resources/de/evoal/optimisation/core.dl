@@ -626,6 +626,52 @@ module de.evoal.optimisation.core {
     }
 
     /**
+     * Reduces the fitness to one component {@code tchebycheff}: the largest weighted
+     *   difference of a fitness component from its reference value,
+     *   {@code max_i w_i (f_i - z_i)}. A candidate with the smallest value is weakly
+     *   Pareto-optimal. With suitable weights, every Pareto-optimal candidate has the
+     *   smallest value, also on parts of the front that are not convex, where a weighted sum
+     *   finds none. The reference point is fixed during the run.
+     */
+    @Literature { keys := ["steuer1983interactive", "miettinen1998nonlinear"]; }
+    type tchebycheff extends scalarisation {
+        /**
+         * The weight of each component ({@code var}: the objective, {@code val}: the
+         *   weight). Every component is listed exactly once. Weights are not negative and
+         *   at least one is greater than 0.
+         */
+        weights : array instance variable;
+
+        /**
+         * The reference value of each component ({@code var}: the objective, {@code val}:
+         *   the reference value). Every component is listed exactly once. The values are in
+         *   the units of the fitness the step gets: in the canonical direction (a maximised
+         *   objective with the best value 2 has the reference value -2) and after the steps
+         *   before it, e.g. 'scaling'. Usually it is the ideal point, the best value of every
+         *   component, or a point slightly better than that. Another point works as an
+         *   aspiration level.
+         */
+        'reference-point' : array instance variable;
+    }
+
+    /**
+     * Reduces the fitness to one component {@code augmented-tchebycheff}: the
+     *   'tchebycheff' scalarisation plus the unweighted sum of the differences, multiplied by
+     *   a small factor, {@code max_i w_i (f_i - z_i) + augmentation * sum_i (f_i - z_i)}.
+     *   A candidate with the smallest value is Pareto-optimal, not only weakly
+     *   Pareto-optimal.
+     */
+    @Literature { keys := ["steuer1983interactive", "miettinen1998nonlinear"]; }
+    type 'augmented-tchebycheff' extends tchebycheff {
+        /**
+         * The factor of the sum of the differences, small compared to the weights, e.g.
+         *   0.001. A suitable value depends on the scale of the components.
+         */
+        @LowerBoundary{ boundary := 0.0; inclusive := false; }
+        augmentation : real;
+    }
+
+    /**
      * Comparator for comparing optimisation function results to each other.
      */
     abstract type comparator extends configuration {}

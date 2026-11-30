@@ -50,6 +50,13 @@ class ExplicitConfigurationTest {
     }
 
     @Test
+    void theWeightsAndTheReferencePointOfTheTchebycheffScalarisationAreRequired() {
+        required("tchebycheff", "weights");
+        required("tchebycheff", "reference-point");
+        required("augmented-tchebycheff", "augmentation");
+    }
+
+    @Test
     void theReplacementSourceIsARandomPopulationByDefault() {
         final AttributeDefinition source = attribute("candidate-check", "replacement-source");
 

@@ -593,9 +593,19 @@ rejects, when it is built:
 | `scaling` | `ScalingStep` | `ChangesUnits` | divides listed components by a reference value |
 | `'objective-selection'` | `ObjectiveSelectionStep` | | keeps one component |
 | `'weighted-sum'` | `WeightedSumStep` | `Scalarisation` | one component `weighted-sum`; `weights` lists every component once |
+| `tchebycheff` | `TchebycheffStep` | `Scalarisation` | one component `tchebycheff`, `max_i w_i (f_i - z_i)`; `weights` and `'reference-point'` list every component once |
+| `'augmented-tchebycheff'` | `AugmentedTchebycheffStep` | `Scalarisation` | one component `augmented-tchebycheff`, adds `augmentation` times the unweighted sum of the differences |
 | `'constraint-penalty'` | `ConstraintPenaltyStep` | `ChangesUnits` | adds weight times the violation of a constraint group to every component |
 | `'prediction-interval'` | `PredictionIntervalStep` (surrogate.adaption) | `RequiresObjectiveUnits` | adapts predicted objectives by the width of their prediction interval |
 | `'gaussian-density'`, `'kernel-density'` | `GaussianDensityStep`, `KernelDensityStep` (surrogate.adaption) | `RequiresObjectiveUnits` | adapts predicted objectives by the density of the training data around the candidate |
+
+The reference point of the Tchebycheff steps is fixed and in the units of the fitness the step
+gets (canonical direction, after the steps before it). A reference point that changes during
+the run (the ideal point of MOEA/D) does not fit a step: the fitness of a candidate is computed
+once and compared with later candidates. An algorithm that needs it computes the value itself
+from the stored fitness with `TchebycheffStep.value(fitness, weights, referencePoint,
+augmentation)`. `ComponentValues` holds the checks the scalarisations share (every component
+exactly once, valid weights).
 
 The surrogate adaptions apply formulas on objective values; they convert a component back
 with `DirectionStep.toObjective` and the result with `DirectionStep.toCanonical`, so they
