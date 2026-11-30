@@ -29,6 +29,7 @@
     <genClasses ecoreClass="generator.ecore#//ApplyStatement">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute generator.ecore#//ApplyStatement/file"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EReference generator.ecore#//ApplyStatement/count"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute generator.ecore#//ApplyStatement/all"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference generator.ecore#//ApplyStatement/pipelines"/>
     </genClasses>
   </genPackages>

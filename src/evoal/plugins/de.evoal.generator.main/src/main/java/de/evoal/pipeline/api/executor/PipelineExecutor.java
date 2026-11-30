@@ -18,6 +18,7 @@ public interface PipelineExecutor {
      * Executes the pipeline on an optional data stream.
      *
      * @param pipeline The pipeline to execute.
+     * @return The number of rows that left the pipeline.
      */
-    void execute(final PipelineComposite pipeline);
+    long execute(final PipelineComposite pipeline);
 }

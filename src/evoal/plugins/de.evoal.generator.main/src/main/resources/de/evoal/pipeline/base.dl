@@ -47,13 +47,32 @@ module 'de.evoal.pipeline.base' {
     abstract type Sink extends Step {}
 
     /**
-     * Function for calling the pipeline-based generator.
+     * A component that delivers a finite number of rows, e.g. 'reader' with the rows of its
+     *   file. A pipeline with such a component ends when the component has no more rows,
+     *   wherever it is in the pipeline. <code>write ... with all samples</code> needs a pipeline
+     *   with such a component.
+     */
+    type Finite extends Constraint {}
+
+    /**
+     * Function for calling the pipeline-based generator: <code>write ... with n samples</code>.
      *
      * @param filename The filename to write.
-     * @param count The number of data points to write, not negative.
+     * @param count The number of data points to write, not negative. They are counted after the
+     *   filters. If a component with @Finite has no more rows before, the run stops.
      * @param pipelines The pipelines to execute for data generation.
      */
     def void generate(string filename, @LowerBoundary { boundary := 0; inclusive := true; } int count, array literal pipelines);
+
+    /**
+     * Function for calling the pipeline-based generator: <code>write ... with all samples</code>.
+     *   It writes until a component with @Finite has no more rows. The pipelines must contain
+     *   such a component, otherwise the run stops before the file is created.
+     *
+     * @param filename The filename to write.
+     * @param pipelines The pipelines to execute for data generation.
+     */
+    def void 'generate-all'(string filename, array literal pipelines);
 
     /**
      * Executes a pipeline once: its first step is the source (e.g. 'reader'), and the

@@ -2023,6 +2023,27 @@ finally {
 	restoreStackSize(stackSize);
 }
 
+rule__ApplyStatementRule__Alternatives_3
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getApplyStatementRuleAccess().getAllAssignment_3_0()); }
+		(rule__ApplyStatementRule__AllAssignment_3_0)
+		{ after(grammarAccess.getApplyStatementRuleAccess().getAllAssignment_3_0()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getApplyStatementRuleAccess().getCountAssignment_3_1()); }
+		(rule__ApplyStatementRule__CountAssignment_3_1)
+		{ after(grammarAccess.getApplyStatementRuleAccess().getCountAssignment_3_1()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
 rule__ReferenceRule__Alternatives
 	@init {
 		int stackSize = keepStackSize();
@@ -7261,9 +7282,9 @@ rule__ApplyStatementRule__Group__3__Impl
 	}
 :
 (
-	{ before(grammarAccess.getApplyStatementRuleAccess().getCountAssignment_3()); }
-	(rule__ApplyStatementRule__CountAssignment_3)
-	{ after(grammarAccess.getApplyStatementRuleAccess().getCountAssignment_3()); }
+	{ before(grammarAccess.getApplyStatementRuleAccess().getAlternatives_3()); }
+	(rule__ApplyStatementRule__Alternatives_3)
+	{ after(grammarAccess.getApplyStatementRuleAccess().getAlternatives_3()); }
 )
 ;
 finally {
@@ -11893,15 +11914,34 @@ finally {
 	restoreStackSize(stackSize);
 }
 
-rule__ApplyStatementRule__CountAssignment_3
+rule__ApplyStatementRule__AllAssignment_3_0
 	@init {
 		int stackSize = keepStackSize();
 	}
 :
 	(
-		{ before(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_0()); }
+		{ before(grammarAccess.getApplyStatementRuleAccess().getAllAllKeyword_3_0_0()); }
+		(
+			{ before(grammarAccess.getApplyStatementRuleAccess().getAllAllKeyword_3_0_0()); }
+			'all'
+			{ after(grammarAccess.getApplyStatementRuleAccess().getAllAllKeyword_3_0_0()); }
+		)
+		{ after(grammarAccess.getApplyStatementRuleAccess().getAllAllKeyword_3_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ApplyStatementRule__CountAssignment_3_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_1_0()); }
 		ruleLiteralRule
-		{ after(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_0()); }
+		{ after(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_1_0()); }
 	)
 ;
 finally {

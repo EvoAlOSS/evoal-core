@@ -11,6 +11,7 @@ import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.model.ddl.DataDescriptionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.pipeline.api.model.FiniteComponent;
 import de.evoal.pipeline.api.model.PipelineComponent;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.api.model.PipelineComposite;
@@ -24,8 +25,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Filters and stream processors in the {@link StreamExecutor}: a filter drops rows, a limit
- *   after it counts the rows that passed, and a stream processor sees all rows first.
+ * Filters, stream processors and finite components in the {@link StreamExecutor}: a filter
+ *   drops rows, a limit after it counts the rows that passed, a stream processor sees all rows
+ *   first, and the stream ends before a finite component that has no more rows.
  */
 public class StreamExecutorTest {
     private final Space space = new Space(new EClassProvider().eClassFor(
@@ -113,6 +115,40 @@ public class StreamExecutorTest {
         }
     }
 
+    /**
+     * Delivers a fixed number of rows: it adds its row number to x, as a 'reader' in the middle
+     *   of a pipeline fills the rows of an endless source.
+     */
+    private final class Rows extends PipelineComponentImpl implements FiniteComponent {
+        private final int rows;
+
+        private int delivered;
+
+        private Rows(final int rows) {
+            this.rows = rows;
+        }
+
+        @Override
+        public boolean hasMoreRows() {
+            return delivered < rows;
+        }
+
+        @Override
+        public String describe() {
+            return rows + " rows";
+        }
+
+        @Override
+        public @NonNull TypedEObject apply(final @NonNull TypedEObject object) {
+            if(!hasMoreRows()) {
+                throw new IllegalStateException("read past the end");
+            }
+
+            object.eSet(x, (Double) object.eGet(x) + 1000.0 * ++delivered);
+            return object;
+        }
+    }
+
     private static PipelineComposite pipeline(final PipelineComponent... components) {
         return new PipelineComposite(List.of(components));
     }
@@ -142,6 +178,41 @@ public class StreamExecutorTest {
         new StreamExecutor().execute(pipeline(new Counter(), new Limit(5), new Centering(), recorder));
 
         Assertions.assertEquals(List.of(-2.0, -1.0, 0.0, 1.0, 2.0), recorder.values);
+    }
+
+    @Test
+    public void aFiniteComponentInTheMiddleEndsTheStream() {
+        final Recorder recorder = new Recorder(x);
+
+        final long written = new StreamExecutor().execute(pipeline(new Counter(), new Rows(3), recorder));
+
+        Assertions.assertEquals(3, written);
+        Assertions.assertEquals(List.of(1000.0, 2001.0, 3002.0), recorder.values);
+    }
+
+    @Test
+    public void theShortestOfTwoFiniteComponentsEndsTheStream() {
+        final long written = new StreamExecutor().execute(pipeline(new Counter(), new Rows(5), new Rows(2)));
+
+        Assertions.assertEquals(2, written);
+    }
+
+    @Test
+    public void aLimitBeforeTheEndOfAFiniteComponentEndsTheStream() {
+        final Rows rows = new Rows(5);
+
+        final long written = new StreamExecutor().execute(pipeline(new Counter(), rows, new Limit(3)));
+
+        Assertions.assertEquals(3, written);
+        Assertions.assertTrue(rows.hasMoreRows());
+    }
+
+    @Test
+    public void aFiniteComponentAfterAFilterDeliversOnlyThePassedRows() {
+        final long written = new StreamExecutor().execute(pipeline(new Counter(), new Condition(10, value -> value % 2.0 == 0.0),
+                                                                    new Rows(4)));
+
+        Assertions.assertEquals(4, written);
     }
 
     @Test

@@ -11,8 +11,17 @@ The `begin`/`end` block of a generator file runs pipelines with two statements:
 
 | Statement | What happens |
 |---|---|
-| `write "file" with n samples from executing ['p', …];` | an endless source of empty rows, the pipelines, a limit of n rows and a writer of all data to the file (format by its extension); the limit counts the rows that passed the filters |
+| `write "file" with n samples from executing ['p', …];` | an endless source of empty rows, the pipelines, a limit of n rows and a writer of all data to the file (format by its extension); the limit counts the rows that passed the filters (built-in `generate`). If a finite component (e.g. `'reader'`) has no more rows before, the run stops with a message that names it and both counts |
+| `write "file" with all samples from executing ['p', …];` | the same without the limit (built-in `'generate-all'`): it writes until a finite component has no more rows. A pipeline without one is rejected before the file is created, so the write cannot run forever |
 | `execute("p");` | the pipeline `p` once: its first step is the source (e.g. `'reader'`), the pipeline ends when the source has no more data; no limit, no writer |
+
+A **finite component** delivers a finite number of rows. Its DL type has the annotation `@Finite`
+of `de.evoal.pipeline.base` (e.g. `reader`), and its class implements `FiniteComponent`
+(`hasMoreRows()`, `describe()` for messages). It may be anywhere in a pipeline: `StreamExecutor`
+ends the stream before it with `takeWhile` when it has no more rows, and the shortest of several
+wins. `'generate-all'` checks the DL annotation (`FiniteSteps`) before it runs, `generate` compares
+the rows written (the result of `PipelineExecutor.execute`) with n afterwards. A later design that
+needs its number of points (`'size'`) gets `@Finite` too.
 
 `execute` names the pipeline by a string, because a bare name in a generator expression links to
 a DL value, not to a pipeline. `ExecutionDSLConverter` turns the string into a reference to the
@@ -239,7 +248,7 @@ nested values are rejected; an empty list writes an empty file.
 |---|---|
 | `generator` | sampling the Ackley function |
 | `generator-multivariate-with-noise` | a multivariate normal distribution and noise |
-| `generator-pipeline` | reading and recalculating data |
+| `generator-pipeline` | reading and recalculating all rows of a file (`with all samples`) |
 | `generator-timeseries` | sequences |
 | `generator-constraints` | keeping the samples that satisfy the DDL constraints (`'constraint-validation'`) |
 | `generator-rejection-sampling` | data with the density 2x by rejection sampling (`'rejection-sampling'`) |

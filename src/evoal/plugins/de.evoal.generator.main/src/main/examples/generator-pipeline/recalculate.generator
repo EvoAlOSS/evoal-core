@@ -37,6 +37,7 @@ module recalculate {
 	]
 	
 	begin
-		write "output/ackley-recalc.csv" with 1000 samples from executing [ 'main-pipeline'];
+		// writes every row of output/ackley-expanded.csv: the 'reader' ends the pipeline
+		write "output/ackley-recalc.csv" with all samples from executing [ 'main-pipeline'];
 	end
 }

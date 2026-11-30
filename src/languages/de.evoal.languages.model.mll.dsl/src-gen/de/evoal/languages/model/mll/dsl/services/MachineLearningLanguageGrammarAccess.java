@@ -1246,7 +1246,7 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	//ApplyStatementRule returns ApplyStatement:
-	//    'write' file = STRING 'with' count = LiteralRule 'samples' 'from' 'executing' '[' pipelines += VariableReferenceRule (',' pipelines += VariableReferenceRule)* ']' ';'
+	//    'write' file = STRING 'with' (all ?= 'all' | count = LiteralRule) 'samples' 'from' 'executing' '[' pipelines += VariableReferenceRule (',' pipelines += VariableReferenceRule)* ']' ';'
 	//;
 	public GeneratorDSLGrammarAccess.ApplyStatementRuleElements getApplyStatementRuleAccess() {
 		return gaGeneratorDSL.getApplyStatementRuleAccess();

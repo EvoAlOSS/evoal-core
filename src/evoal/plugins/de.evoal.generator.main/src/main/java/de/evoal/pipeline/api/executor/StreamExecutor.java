@@ -7,6 +7,7 @@ import java.util.stream.Stream;
 import de.evoal.models.core.ecore.Space;
 
 import de.evoal.pipeline.api.executor.PipelineExecutor;
+import de.evoal.pipeline.api.model.FiniteComponent;
 import de.evoal.pipeline.api.model.PipelineComponent;
 import de.evoal.pipeline.api.model.PipelineComposite;
 import de.evoal.pipeline.api.model.PipelineFilter;
@@ -21,7 +22,8 @@ import lombok.extern.slf4j.Slf4j;
  * Runs a pipeline as a stream of rows: a stream processor ({@link PipelineStreamProcessor})
  *   processes the whole stream, a filter ({@link PipelineFilter}) drops the rows it does not
  *   pass on, a limit shortens the stream, and every other step changes the row and passes it
- *   on. After the last row, the filters and sinks act in pipeline order.
+ *   on. The stream ends before a {@link FiniteComponent} that has no more rows. After the last
+ *   row, the filters and sinks act in pipeline order.
  */
 @Slf4j
 public class StreamExecutor implements PipelineExecutor {
@@ -33,19 +35,20 @@ public class StreamExecutor implements PipelineExecutor {
     }
 
     @Override
-    public void execute(final PipelineComposite pipeline) {
+    public long execute(final PipelineComposite pipeline) {
         // we start with an empty instance
         final Optional<PipelineComponent> sourceComponent = pipeline.first();
 
         if(sourceComponent.isEmpty()) {
             log.info("Pipeline is empty. Skipping execution.");
-            return;
+            return 0;
         }
 
-        execute(pipeline,
-                Collections.singleton(sourceComponent.get()),
-                ((PipelineSource)sourceComponent.get()).toStream(),
-                s -> { s.forEach(e -> {}); return null; });
+        // counts by traversal: Stream.count() may skip the steps of a sized stream
+        return execute(pipeline,
+                       Collections.singleton(sourceComponent.get()),
+                       ((PipelineSource)sourceComponent.get()).toStream(),
+                       s -> s.mapToLong(row -> 1L).sum());
     }
 
     /**
@@ -82,6 +85,10 @@ public class StreamExecutor implements PipelineExecutor {
 
             if(component instanceof Limit limit) {
                 stream = stream.limit(limit.getLimit());
+            }
+
+            if(component instanceof FiniteComponent finite) {
+                stream = stream.takeWhile(row -> finite.hasMoreRows());
             }
 
             stream = stream.map(component::apply);

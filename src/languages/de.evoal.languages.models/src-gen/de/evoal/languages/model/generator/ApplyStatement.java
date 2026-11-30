@@ -21,6 +21,7 @@ import org.eclipse.emf.common.util.EList;
  * <ul>
  *   <li>{@link de.evoal.languages.model.generator.ApplyStatement#getFile <em>File</em>}</li>
  *   <li>{@link de.evoal.languages.model.generator.ApplyStatement#getCount <em>Count</em>}</li>
+ *   <li>{@link de.evoal.languages.model.generator.ApplyStatement#isAll <em>All</em>}</li>
  *   <li>{@link de.evoal.languages.model.generator.ApplyStatement#getPipelines <em>Pipelines</em>}</li>
  * </ul>
  *
@@ -58,7 +59,7 @@ public interface ApplyStatement extends Statement {
 	 * @return the value of the '<em>Count</em>' containment reference.
 	 * @see #setCount(Literal)
 	 * @see de.evoal.languages.model.generator.GeneratorPackage#getApplyStatement_Count()
-	 * @model containment="true" required="true"
+	 * @model containment="true"
 	 * @generated
 	 */
 	Literal getCount();
@@ -72,6 +73,28 @@ public interface ApplyStatement extends Statement {
 	 * @generated
 	 */
 	void setCount(Literal value);
+
+	/**
+	 * Returns the value of the '<em><b>All</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the value of the '<em>All</em>' attribute.
+	 * @see #setAll(boolean)
+	 * @see de.evoal.languages.model.generator.GeneratorPackage#getApplyStatement_All()
+	 * @model
+	 * @generated
+	 */
+	boolean isAll();
+
+	/**
+	 * Sets the value of the '{@link de.evoal.languages.model.generator.ApplyStatement#isAll <em>All</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>All</em>' attribute.
+	 * @see #isAll()
+	 * @generated
+	 */
+	void setAll(boolean value);
 
 	/**
 	 * Returns the value of the '<em><b>Pipelines</b></em>' containment reference list.

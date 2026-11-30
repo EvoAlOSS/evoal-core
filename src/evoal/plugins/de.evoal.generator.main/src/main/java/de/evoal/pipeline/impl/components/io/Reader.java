@@ -1,14 +1,13 @@
 package de.evoal.pipeline.impl.components.io;
 
-import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.ecore.stream.FileBasedEObjectStreamSupplier;
+import de.evoal.pipeline.api.model.FiniteComponent;
 import de.evoal.pipeline.api.model.PipelineSource;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import jakarta.enterprise.context.Dependent;
@@ -25,33 +24,44 @@ import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.ecore.Space;
 
+/**
+ * Reads the rows of a file (DL type {@code reader}). As the first step of a pipeline it is the
+ *   source ({@link #toStream()}), later in a pipeline it fills the written data of each row
+ *   ({@link #apply(TypedEObject)}). It is a {@link FiniteComponent}: the pipeline ends when
+ *   the file has no more rows.
+ */
 @Slf4j
 @Dependent
 @Named("de.evoal.pipeline.io.reader")
-public class Reader extends PipelineComponentImpl implements PipelineSource {
-//    private final static EcorePackage ePackage = EcorePackage.eINSTANCE;
-
-    private Function<Properties, Object> [] converters;
-
-    @Inject
-    private EAnnotationHelper provider;
-
-    private EStructuralFeature [] features;
-
+public class Reader extends PipelineComponentImpl implements PipelineSource, FiniteComponent {
     @Inject
     private AttributeHelper helper;
 
+    /**
+     * The name of the file, as configured.
+     */
+    private String filename;
+
     private Iterator<TypedEObject> iterator;
 
+    /**
+     * The number of rows read so far.
+     */
+    private long rowsRead;
+
+    /**
+     * @throws IllegalStateException if the file has no more rows.
+     */
     @Override
     public @NonNull TypedEObject apply(@NonNull TypedEObject object) {
         log.info("Reading data set.");
 
         if(!iterator.hasNext()) {
-            throw new IllegalStateException("Iterator is empty");
+            throw new IllegalStateException("The file '" + filename + "' has no more rows after " + rowsRead + ".");
         }
 
         final TypedEObject p = iterator.next();
+        ++rowsRead;
 
         final Space space = getWrites();
         for(final EStructuralFeature feature : space) {
@@ -65,7 +75,7 @@ public class Reader extends PipelineComponentImpl implements PipelineSource {
     public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
         super.init(configuration);
 
-        final String filename = helper.lookup(configuration, "filename");
+        filename = helper.lookup(configuration, "filename");
         final File file = new File(filename);
 
         log.info("Reading data from {}", file.getAbsolutePath());
@@ -88,6 +98,7 @@ public class Reader extends PipelineComponentImpl implements PipelineSource {
                 Spliterators.spliteratorUnknownSize(iterator, Spliterator.ORDERED),
                 false)
                 .map(p -> {
+                    ++rowsRead;
                     final TypedEObject object = getPipelineSpace().newEObject();
 
                     final Space space = getWrites();
@@ -97,5 +108,15 @@ public class Reader extends PipelineComponentImpl implements PipelineSource {
 
                     return object;
                 });
+    }
+
+    @Override
+    public boolean hasMoreRows() {
+        return iterator.hasNext();
+    }
+
+    @Override
+    public String describe() {
+        return "the file '" + filename + "' (" + rowsRead + (rowsRead == 1 ? " row)" : " rows)");
     }
 }

@@ -301,8 +301,18 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
+	public EAttribute getApplyStatement_All() {
+		return (EAttribute)applyStatementEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EReference getApplyStatement_Pipelines() {
-		return (EReference)applyStatementEClass.getEStructuralFeatures().get(2);
+		return (EReference)applyStatementEClass.getEStructuralFeatures().get(3);
 	}
 
 	/**
@@ -354,6 +364,7 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 		applyStatementEClass = createEClass(APPLY_STATEMENT);
 		createEAttribute(applyStatementEClass, APPLY_STATEMENT__FILE);
 		createEReference(applyStatementEClass, APPLY_STATEMENT__COUNT);
+		createEAttribute(applyStatementEClass, APPLY_STATEMENT__ALL);
 		createEReference(applyStatementEClass, APPLY_STATEMENT__PIPELINES);
 	}
 
@@ -419,7 +430,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 
 		initEClass(applyStatementEClass, ApplyStatement.class, "ApplyStatement", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getApplyStatement_File(), ecorePackage.getEString(), "file", null, 0, 1, ApplyStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getApplyStatement_Count(), theExpressionsPackage.getLiteral(), null, "count", null, 1, 1, ApplyStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getApplyStatement_Count(), theExpressionsPackage.getLiteral(), null, "count", null, 0, 1, ApplyStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getApplyStatement_All(), ecorePackage.getEBoolean(), "all", null, 0, 1, ApplyStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getApplyStatement_Pipelines(), theExecutionPackage.getVariableReference(), null, "pipelines", null, 0, -1, ApplyStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		// Create resource

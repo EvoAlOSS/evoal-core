@@ -4,8 +4,11 @@ import "definitions" from 'de.evoal.core.base';
 
 module 'de.evoal.pipeline.io' {
 	/**
-	 * Reads the specified data from a file.
+	 * Reads the specified data from a file, one row per row of the file. It ends the pipeline
+	 *   when the file has no more rows, so <code>write ... with all samples</code> writes every
+	 *   row of the file.
 	 */
+	@Finite {}
 	type reader extends Source {
 		/**
 		 * Name of the file to read.

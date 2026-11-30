@@ -993,45 +993,62 @@ ruleApplyStatementRule returns [EObject current=null]
 		}
 		(
 			(
-				{
-					newCompositeNode(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_0());
-				}
-				lv_count_3_0=ruleLiteralRule
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getApplyStatementRuleRule());
+				(
+					lv_all_3_0='all'
+					{
+						newLeafNode(lv_all_3_0, grammarAccess.getApplyStatementRuleAccess().getAllAllKeyword_3_0_0());
 					}
-					set(
-						$current,
-						"count",
-						lv_count_3_0,
-						"de.evoal.languages.model.base.dsl.BaseLanguage.LiteralRule");
-					afterParserOrEnumRuleCall();
-				}
+					{
+						if ($current==null) {
+							$current = createModelElement(grammarAccess.getApplyStatementRuleRule());
+						}
+						setWithLastConsumed($current, "all", lv_all_3_0 != null, "all");
+					}
+				)
+			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_1_0());
+					}
+					lv_count_4_0=ruleLiteralRule
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getApplyStatementRuleRule());
+						}
+						set(
+							$current,
+							"count",
+							lv_count_4_0,
+							"de.evoal.languages.model.base.dsl.BaseLanguage.LiteralRule");
+						afterParserOrEnumRuleCall();
+					}
+				)
 			)
 		)
-		otherlv_4='samples'
+		otherlv_5='samples'
 		{
-			newLeafNode(otherlv_4, grammarAccess.getApplyStatementRuleAccess().getSamplesKeyword_4());
+			newLeafNode(otherlv_5, grammarAccess.getApplyStatementRuleAccess().getSamplesKeyword_4());
 		}
-		otherlv_5='from'
+		otherlv_6='from'
 		{
-			newLeafNode(otherlv_5, grammarAccess.getApplyStatementRuleAccess().getFromKeyword_5());
+			newLeafNode(otherlv_6, grammarAccess.getApplyStatementRuleAccess().getFromKeyword_5());
 		}
-		otherlv_6='executing'
+		otherlv_7='executing'
 		{
-			newLeafNode(otherlv_6, grammarAccess.getApplyStatementRuleAccess().getExecutingKeyword_6());
+			newLeafNode(otherlv_7, grammarAccess.getApplyStatementRuleAccess().getExecutingKeyword_6());
 		}
-		otherlv_7='['
+		otherlv_8='['
 		{
-			newLeafNode(otherlv_7, grammarAccess.getApplyStatementRuleAccess().getLeftSquareBracketKeyword_7());
+			newLeafNode(otherlv_8, grammarAccess.getApplyStatementRuleAccess().getLeftSquareBracketKeyword_7());
 		}
 		(
 			(
 				{
 					newCompositeNode(grammarAccess.getApplyStatementRuleAccess().getPipelinesVariableReferenceRuleParserRuleCall_8_0());
 				}
-				lv_pipelines_8_0=ruleVariableReferenceRule
+				lv_pipelines_9_0=ruleVariableReferenceRule
 				{
 					if ($current==null) {
 						$current = createModelElementForParent(grammarAccess.getApplyStatementRuleRule());
@@ -1039,23 +1056,23 @@ ruleApplyStatementRule returns [EObject current=null]
 					add(
 						$current,
 						"pipelines",
-						lv_pipelines_8_0,
+						lv_pipelines_9_0,
 						"de.evoal.languages.model.generator.dsl.GeneratorDSL.VariableReferenceRule");
 					afterParserOrEnumRuleCall();
 				}
 			)
 		)
 		(
-			otherlv_9=','
+			otherlv_10=','
 			{
-				newLeafNode(otherlv_9, grammarAccess.getApplyStatementRuleAccess().getCommaKeyword_9_0());
+				newLeafNode(otherlv_10, grammarAccess.getApplyStatementRuleAccess().getCommaKeyword_9_0());
 			}
 			(
 				(
 					{
 						newCompositeNode(grammarAccess.getApplyStatementRuleAccess().getPipelinesVariableReferenceRuleParserRuleCall_9_1_0());
 					}
-					lv_pipelines_10_0=ruleVariableReferenceRule
+					lv_pipelines_11_0=ruleVariableReferenceRule
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getApplyStatementRuleRule());
@@ -1063,20 +1080,20 @@ ruleApplyStatementRule returns [EObject current=null]
 						add(
 							$current,
 							"pipelines",
-							lv_pipelines_10_0,
+							lv_pipelines_11_0,
 							"de.evoal.languages.model.generator.dsl.GeneratorDSL.VariableReferenceRule");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 		)*
-		otherlv_11=']'
+		otherlv_12=']'
 		{
-			newLeafNode(otherlv_11, grammarAccess.getApplyStatementRuleAccess().getRightSquareBracketKeyword_10());
+			newLeafNode(otherlv_12, grammarAccess.getApplyStatementRuleAccess().getRightSquareBracketKeyword_10());
 		}
-		otherlv_12=';'
+		otherlv_13=';'
 		{
-			newLeafNode(otherlv_12, grammarAccess.getApplyStatementRuleAccess().getSemicolonKeyword_11());
+			newLeafNode(otherlv_13, grammarAccess.getApplyStatementRuleAccess().getSemicolonKeyword_11());
 		}
 	)
 ;

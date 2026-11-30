@@ -38,6 +38,16 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
      */
     public static final String WRITER_PIPELINE = "write-to-file";
 
+    /**
+     * Name of the pipeline with the source 'empty' that every write statement starts with.
+     */
+    public static final String EMPTY_PIPELINE = "generate-empty";
+
+    /**
+     * Name of the pipeline with the 'limit' of {@code write ... with n samples}.
+     */
+    public static final String LIMIT_PIPELINE = "limit-count";
+
     private final Map<String, EStructuralFeature> features = new HashMap<>();
     private final Map<Variable, Variable> pipelines = new HashMap<>();
 
@@ -165,13 +175,20 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
         return result;
     }
 
+    /**
+     * Converts {@code write "f" with n samples from executing [...]} into a call of
+     *   {@code generate} with the pipelines 'empty', the listed ones, 'limit' (n) and the writer,
+     *   and {@code write "f" with all samples ...} into a call of {@code 'generate-all'} without
+     *   the limit.
+     */
     @Override
     public Object caseApplyStatement(final ApplyStatement obj) {
         log.info("Converting apply statement.");
+        final String functionName = obj.isAll() ? "generate-all" : "generate";
         final FunctionDefinition generateFunction = loadDefinitions("base.dl")
                 .getFunctions()
                 .stream()
-                .filter(t ->"generate".equals(t.getName()))
+                .filter(t -> functionName.equals(t.getName()))
                 .findFirst()
                 .get();
 
@@ -184,11 +201,13 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
 
         result.getParameters().add(filename);
 
-        final Literal count = EcoreUtil.copy(obj.getCount());
-        result.getParameters().add(count);
+        if(!obj.isAll()) {
+            final Literal count = EcoreUtil.copy(obj.getCount());
+            result.getParameters().add(count);
+        }
 
         final Array pipelines = exprFactory.createArray();
-        pipelines.getValues().add(referenceTo(createPipeline("generate-empty", type("io.dl", "empty"), Map.of())));
+        pipelines.getValues().add(referenceTo(createPipeline(EMPTY_PIPELINE, type("io.dl", "empty"), Map.of())));
         obj.getPipelines()
                 .stream()
                 .map(VariableReference::getVariable)
@@ -196,7 +215,9 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
                 .map(this::referenceTo)
                 .forEach(pipelines.getValues()::add);
 
-        pipelines.getValues().add(referenceTo(createPipeline("limit-count", type("misc.dl", "limit"), Map.of("count", obj.getCount().getValue()))));
+        if(!obj.isAll()) {
+            pipelines.getValues().add(referenceTo(createPipeline(LIMIT_PIPELINE, type("misc.dl", "limit"), Map.of("count", obj.getCount().getValue()))));
+        }
 
         final de.evoal.models.v202704.pipeline.PipelineDefinition writer = createPipeline(WRITER_PIPELINE, type("io.dl", "writer"), Map.of("filename", obj.getFile()));
         ((de.evoal.models.v202704.pipeline.ConcreteStep) writer.getSteps().get(0)).getReads().addAll(space);

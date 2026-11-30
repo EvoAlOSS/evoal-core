@@ -37,6 +37,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  * <ul>
  *   <li>{@link de.evoal.languages.model.generator.impl.ApplyStatementImpl#getFile <em>File</em>}</li>
  *   <li>{@link de.evoal.languages.model.generator.impl.ApplyStatementImpl#getCount <em>Count</em>}</li>
+ *   <li>{@link de.evoal.languages.model.generator.impl.ApplyStatementImpl#isAll <em>All</em>}</li>
  *   <li>{@link de.evoal.languages.model.generator.impl.ApplyStatementImpl#getPipelines <em>Pipelines</em>}</li>
  * </ul>
  *
@@ -72,6 +73,26 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @ordered
 	 */
 	protected Literal count;
+
+	/**
+	 * The default value of the '{@link #isAll() <em>All</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isAll()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final boolean ALL_EDEFAULT = false;
+
+	/**
+	 * The cached value of the '{@link #isAll() <em>All</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isAll()
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean all = ALL_EDEFAULT;
 
 	/**
 	 * The cached value of the '{@link #getPipelines() <em>Pipelines</em>}' containment reference list.
@@ -176,6 +197,29 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
+	public boolean isAll() {
+		return all;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setAll(boolean newAll) {
+		boolean oldAll = all;
+		all = newAll;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, GeneratorPackage.APPLY_STATEMENT__ALL, oldAll, all));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EList<VariableReference> getPipelines() {
 		if (pipelines == null) {
 			pipelines = new EObjectContainmentEList<VariableReference>(VariableReference.class, this, GeneratorPackage.APPLY_STATEMENT__PIPELINES);
@@ -211,6 +255,8 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 				return getFile();
 			case GeneratorPackage.APPLY_STATEMENT__COUNT:
 				return getCount();
+			case GeneratorPackage.APPLY_STATEMENT__ALL:
+				return isAll();
 			case GeneratorPackage.APPLY_STATEMENT__PIPELINES:
 				return getPipelines();
 		}
@@ -231,6 +277,9 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 				return;
 			case GeneratorPackage.APPLY_STATEMENT__COUNT:
 				setCount((Literal)newValue);
+				return;
+			case GeneratorPackage.APPLY_STATEMENT__ALL:
+				setAll((Boolean)newValue);
 				return;
 			case GeneratorPackage.APPLY_STATEMENT__PIPELINES:
 				getPipelines().clear();
@@ -254,6 +303,9 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 			case GeneratorPackage.APPLY_STATEMENT__COUNT:
 				setCount((Literal)null);
 				return;
+			case GeneratorPackage.APPLY_STATEMENT__ALL:
+				setAll(ALL_EDEFAULT);
+				return;
 			case GeneratorPackage.APPLY_STATEMENT__PIPELINES:
 				getPipelines().clear();
 				return;
@@ -273,6 +325,8 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 				return FILE_EDEFAULT == null ? file != null : !FILE_EDEFAULT.equals(file);
 			case GeneratorPackage.APPLY_STATEMENT__COUNT:
 				return count != null;
+			case GeneratorPackage.APPLY_STATEMENT__ALL:
+				return all != ALL_EDEFAULT;
 			case GeneratorPackage.APPLY_STATEMENT__PIPELINES:
 				return pipelines != null && !pipelines.isEmpty();
 		}
@@ -291,6 +345,8 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 		StringBuilder result = new StringBuilder(super.toString());
 		result.append(" (file: ");
 		result.append(file);
+		result.append(", all: ");
+		result.append(all);
 		result.append(')');
 		return result.toString();
 	}

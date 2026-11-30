@@ -276,13 +276,22 @@ public interface GeneratorPackage extends EPackage {
 	int APPLY_STATEMENT__COUNT = ExecutionPackage.STATEMENT_FEATURE_COUNT + 1;
 
 	/**
+	 * The feature id for the '<em><b>All</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLY_STATEMENT__ALL = ExecutionPackage.STATEMENT_FEATURE_COUNT + 2;
+
+	/**
 	 * The feature id for the '<em><b>Pipelines</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int APPLY_STATEMENT__PIPELINES = ExecutionPackage.STATEMENT_FEATURE_COUNT + 2;
+	int APPLY_STATEMENT__PIPELINES = ExecutionPackage.STATEMENT_FEATURE_COUNT + 3;
 
 	/**
 	 * The number of structural features of the '<em>Apply Statement</em>' class.
@@ -291,7 +300,7 @@ public interface GeneratorPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int APPLY_STATEMENT_FEATURE_COUNT = ExecutionPackage.STATEMENT_FEATURE_COUNT + 3;
+	int APPLY_STATEMENT_FEATURE_COUNT = ExecutionPackage.STATEMENT_FEATURE_COUNT + 4;
 
 
 	/**
@@ -452,6 +461,17 @@ public interface GeneratorPackage extends EPackage {
 	 * @generated
 	 */
 	EReference getApplyStatement_Count();
+
+	/**
+	 * Returns the meta object for the attribute '{@link de.evoal.languages.model.generator.ApplyStatement#isAll <em>All</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>All</em>'.
+	 * @see de.evoal.languages.model.generator.ApplyStatement#isAll()
+	 * @see #getApplyStatement()
+	 * @generated
+	 */
+	EAttribute getApplyStatement_All();
 
 	/**
 	 * Returns the meta object for the containment reference list '{@link de.evoal.languages.model.generator.ApplyStatement#getPipelines <em>Pipelines</em>}'.
@@ -617,6 +637,14 @@ public interface GeneratorPackage extends EPackage {
 		 * @generated
 		 */
 		EReference APPLY_STATEMENT__COUNT = eINSTANCE.getApplyStatement_Count();
+
+		/**
+		 * The meta object literal for the '<em><b>All</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute APPLY_STATEMENT__ALL = eINSTANCE.getApplyStatement_All();
 
 		/**
 		 * The meta object literal for the '<em><b>Pipelines</b></em>' containment reference list feature.

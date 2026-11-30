@@ -296,7 +296,7 @@ public class GeneratorDSLSemanticSequencer extends BaseLanguageSemanticSequencer
 	 *     ApplyStatementRule returns ApplyStatement
 	 *
 	 * Constraint:
-	 *     (file=STRING count=LiteralRule pipelines+=VariableReferenceRule pipelines+=VariableReferenceRule*)
+	 *     (file=STRING (all?='all' | count=LiteralRule) pipelines+=VariableReferenceRule pipelines+=VariableReferenceRule*)
 	 * </pre>
 	 */
 	protected void sequence_ApplyStatementRule(ISerializationContext context, ApplyStatement semanticObject) {

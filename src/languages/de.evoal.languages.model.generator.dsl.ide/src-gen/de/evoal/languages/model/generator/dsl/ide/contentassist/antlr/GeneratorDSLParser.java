@@ -35,6 +35,7 @@ public class GeneratorDSLParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getStepRuleAccess().getAlternatives(), "rule__StepRule__Alternatives");
 			builder.put(grammarAccess.getStatementRuleAccess().getAlternatives(), "rule__StatementRule__Alternatives");
 			builder.put(grammarAccess.getRangeRuleAccess().getAlternatives(), "rule__RangeRule__Alternatives");
+			builder.put(grammarAccess.getApplyStatementRuleAccess().getAlternatives_3(), "rule__ApplyStatementRule__Alternatives_3");
 			builder.put(grammarAccess.getReferenceRuleAccess().getAlternatives(), "rule__ReferenceRule__Alternatives");
 			builder.put(grammarAccess.getReadExpressionRuleAccess().getAlternatives(), "rule__ReadExpressionRule__Alternatives");
 			builder.put(grammarAccess.getSelfReferenceRuleAccess().getAlternatives(), "rule__SelfReferenceRule__Alternatives");
@@ -153,7 +154,8 @@ public class GeneratorDSLParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getCounterRangeRuleAccess().getEndAssignment_3(), "rule__CounterRangeRule__EndAssignment_3");
 			builder.put(grammarAccess.getCounterRangeRuleAccess().getIncrementAssignment_6(), "rule__CounterRangeRule__IncrementAssignment_6");
 			builder.put(grammarAccess.getApplyStatementRuleAccess().getFileAssignment_1(), "rule__ApplyStatementRule__FileAssignment_1");
-			builder.put(grammarAccess.getApplyStatementRuleAccess().getCountAssignment_3(), "rule__ApplyStatementRule__CountAssignment_3");
+			builder.put(grammarAccess.getApplyStatementRuleAccess().getAllAssignment_3_0(), "rule__ApplyStatementRule__AllAssignment_3_0");
+			builder.put(grammarAccess.getApplyStatementRuleAccess().getCountAssignment_3_1(), "rule__ApplyStatementRule__CountAssignment_3_1");
 			builder.put(grammarAccess.getApplyStatementRuleAccess().getPipelinesAssignment_8(), "rule__ApplyStatementRule__PipelinesAssignment_8");
 			builder.put(grammarAccess.getApplyStatementRuleAccess().getPipelinesAssignment_9_1(), "rule__ApplyStatementRule__PipelinesAssignment_9_1");
 			builder.put(grammarAccess.getVariableReferenceRuleAccess().getVariableAssignment(), "rule__VariableReferenceRule__VariableAssignment");

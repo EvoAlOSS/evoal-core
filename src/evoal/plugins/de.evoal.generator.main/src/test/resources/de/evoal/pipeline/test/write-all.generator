@@ -1,0 +1,20 @@
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.io';
+
+import "data" from 'de.evoal.pipeline.test.data';
+
+module 'de.evoal.pipeline.test.write-all' {
+    pipeline 'main' [
+        step {
+            component 'reader' {
+                filename := "rows.csv";
+            }
+
+            writes [data 'x'];
+        }
+    ]
+
+    begin
+        write "all.csv" with all samples from executing ['main'];
+    end
+}

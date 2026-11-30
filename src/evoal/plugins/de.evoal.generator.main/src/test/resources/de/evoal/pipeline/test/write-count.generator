@@ -1,0 +1,12 @@
+import "definitions" from 'de.evoal.pipeline.base';
+
+import "data" from 'de.evoal.pipeline.test.data';
+
+module 'de.evoal.pipeline.test.write-count' {
+    pipeline 'main' [
+    ]
+
+    begin
+        write "some.csv" with 5 samples from executing ['main'];
+    end
+}
