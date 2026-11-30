@@ -700,6 +700,26 @@ Reference: Y. Jin, J. Branke: Evolutionary Optimization in Uncertain Environment
 IEEE Transactions on Evolutionary Computation 9(3), 2005, pp. 303–317,
 doi:10.1109/TEVC.2005.846356.
 
+## Mixed optimisation functions and evaluation sources
+
+`'mixed-function' { parts; }` (`MixedFunction`) computes the outputs of a candidate with several
+functions, e.g. one objective with a `surrogate` and one with a benchmark. Every
+`'function-part' { function; writes; 'counted-as'; }` delivers the outputs it writes. The parts
+run in their order in the task of the evaluation, for every sample, and the function copies
+their writes into one output object. `init` checks that the writes do not overlap, cover every
+output of the optimisation space and that no part is a mixed function itself. Otherwise the run
+stops before the first evaluation.
+
+The `EvaluationService` counts every call once for every source the function reports
+(`EvaluationSourceProvider.getEvaluationSources()`, `EvaluationSource.of`): `{surrogate}` for a
+`surrogate`, the sources of the wrapped function for `'noisy-function'` and `'problem-function'`,
+the union of the parts for a mixed function (`'counted-as'` overrides a part's source,
+`'evaluation-source.none'` adds none), and `{real}` for every other function. An empty set is not
+counted. A `cut-off` budget reserves as many evaluations per call as it counts sources of the call
+(2 of a budget on `all` for a real and a surrogate part), and `remainingEvaluations()` returns
+calls. `IndividualEvaluated` carries the sources of the call. Regressions:
+`random-search-mixed-function`, `random-search-mixed-function-counted-as` (random search plugin).
+
 ## Parallel evaluation
 
 The `EvaluationService` evaluates a batch of candidates (`evaluateAll`) on the threads of
@@ -746,7 +766,7 @@ called on several threads at the same time. A function that is not thread-safe i
 evaluated on the thread of the run, one candidate after the other (logged once per run);
 the result is the same. Thread-safe are the benchmark functions, `'search-space-distance'`
 and `'random-fitness'`; the problem function forwards the answer of the function it
-delegates to. A `'surrogate'` is thread-safe if its prediction pipeline is: the model
+delegates to, and a `'mixed-function'` is thread-safe if all its parts are. A `'surrogate'` is thread-safe if its prediction pipeline is: the model
 (`ModelFunction.isThreadSafe()`, `true` for every model of EvoAl: identity, linear and
 quadratic regression, k-nearest neighbours, ε-SVR, Gaussian process, ONNX) and every step
 of the pipeline (`PipelineComponent.isThreadSafe()`, `true` for the preparation steps with

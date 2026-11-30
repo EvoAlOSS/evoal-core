@@ -1,5 +1,6 @@
 package de.evoal.surrogate.main.optimisation;
 
+import java.util.Set;
 import java.io.File;
 import java.util.List;
 
@@ -54,8 +55,8 @@ public class SurrogateFitnessFunction extends OptimisationFunctionImpl
     private SurrogateProducer producer;
 
     @Override
-    public EvaluationSource getEvaluationSource() {
-        return EvaluationSource.SURROGATE;
+    public Set<EvaluationSource> getEvaluationSources() {
+        return Set.of(EvaluationSource.SURROGATE);
     }
 
     @Override

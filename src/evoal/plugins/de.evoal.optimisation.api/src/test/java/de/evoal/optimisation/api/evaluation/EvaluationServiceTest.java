@@ -6,6 +6,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalLong;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -262,7 +263,7 @@ public class EvaluationServiceTest {
             service.evaluate(candidate);
 
             // then
-            Mockito.verify(listener).on(new IndividualEvaluated(candidate, output, EvaluationSource.REAL));
+            Mockito.verify(listener).on(new IndividualEvaluated(candidate, output, Set.of(EvaluationSource.REAL)));
         }
 
         @Test
@@ -341,8 +342,8 @@ public class EvaluationServiceTest {
         public void startRun() {
             final OptimisationFunction surrogate = Mockito.mock(OptimisationFunction.class,
                     Mockito.withSettings().extraInterfaces(EvaluationSourceProvider.class));
-            Mockito.when(((EvaluationSourceProvider)surrogate).getEvaluationSource())
-                   .thenReturn(EvaluationSource.SURROGATE);
+            Mockito.when(((EvaluationSourceProvider)surrogate).getEvaluationSources())
+                   .thenReturn(Set.of(EvaluationSource.SURROGATE));
 
             startRunWith(surrogate);
         }
@@ -702,6 +703,96 @@ public class EvaluationServiceTest {
             // then
             Assertions.assertTrue(hadThreads);
             Assertions.assertFalse(executor.hasThreads());
+        }
+    }
+
+    @Nested
+    @DisplayName("given a function with a real and a surrogate source, e.g. a 'mixed-function'")
+    class MixedSources {
+        @BeforeEach
+        public void startRun() {
+            final OptimisationFunction mixed = Mockito.mock(OptimisationFunction.class,
+                    Mockito.withSettings().extraInterfaces(EvaluationSourceProvider.class));
+            Mockito.when(((EvaluationSourceProvider)mixed).getEvaluationSources())
+                   .thenReturn(Set.of(EvaluationSource.REAL, EvaluationSource.SURROGATE));
+
+            startRunWith(mixed);
+        }
+
+        @Test
+        public void everyCallCountsOnceForEverySource() {
+            // when
+            evaluateTimes(3);
+
+            // then
+            Assertions.assertEquals(3, service.numberOfEvaluations(EvaluationSource.REAL));
+            Assertions.assertEquals(3, service.numberOfEvaluations(EvaluationSource.SURROGATE));
+            Assertions.assertEquals(6, service.numberOfEvaluations(EvaluationCount.ALL));
+        }
+
+        @Test
+        public void aCallUsesTwoEvaluationsOfABudgetOfAllEvaluations() {
+            // given
+            service.limit(EvaluationCount.ALL, 5, ExhaustionPolicy.CUT_OFF);
+            evaluateTimes(2);
+
+            // when
+            final EvaluationBudgetExhaustedException exception =
+                    Assertions.assertThrows(EvaluationBudgetExhaustedException.class,
+                                            () -> service.evaluate(candidate));
+
+            // then: 4 of 5 are used, a third call would need 2 more
+            Assertions.assertEquals(EvaluationCount.ALL, exception.getCounted());
+            Assertions.assertEquals(4, service.numberOfEvaluations(EvaluationCount.ALL));
+            Assertions.assertEquals(OptionalLong.of(0), service.remainingEvaluations());
+        }
+
+        @Test
+        public void theRemainingEvaluationsAreCalls() {
+            // given
+            service.limit(EvaluationCount.ALL, 9, ExhaustionPolicy.CUT_OFF);
+            service.limit(EvaluationCount.REAL, 10, ExhaustionPolicy.CUT_OFF);
+            evaluateTimes(1);
+
+            // then: the budget on all allows (9 - 2) / 2 = 3 more calls, the one on real 9
+            Assertions.assertEquals(OptionalLong.of(3), service.remainingEvaluations());
+        }
+
+        @Test
+        public void aBudgetOfOneSourceCountsOncePerCall() {
+            // given
+            service.limit(EvaluationCount.SURROGATE, 2, ExhaustionPolicy.CUT_OFF);
+            evaluateTimes(2);
+
+            // then
+            Assertions.assertThrows(EvaluationBudgetExhaustedException.class, () -> service.evaluate(candidate));
+            Assertions.assertEquals(2, service.numberOfEvaluations(EvaluationSource.REAL));
+        }
+    }
+
+    @Nested
+    @DisplayName("given a function whose calls are not counted")
+    class UncountedFunction {
+        @BeforeEach
+        public void startRun() {
+            final OptimisationFunction uncounted = Mockito.mock(OptimisationFunction.class,
+                    Mockito.withSettings().extraInterfaces(EvaluationSourceProvider.class));
+            Mockito.when(((EvaluationSourceProvider)uncounted).getEvaluationSources()).thenReturn(Set.of());
+
+            startRunWith(uncounted);
+        }
+
+        @Test
+        public void noCallIsCountedAndNoBudgetIsUsed() {
+            // given
+            service.limit(EvaluationCount.ALL, 1, ExhaustionPolicy.CUT_OFF);
+
+            // when
+            evaluateTimes(3);
+
+            // then
+            Assertions.assertEquals(0, service.numberOfEvaluations(EvaluationCount.ALL));
+            Assertions.assertEquals(OptionalLong.empty(), service.remainingEvaluations());
         }
     }
 }

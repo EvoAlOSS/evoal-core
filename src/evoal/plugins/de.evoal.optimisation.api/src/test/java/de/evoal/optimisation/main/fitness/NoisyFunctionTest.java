@@ -1,5 +1,6 @@
 package de.evoal.optimisation.main.fitness;
 
+import java.util.Set;
 import java.lang.reflect.Field;
 
 import org.eclipse.emf.ecore.EAttribute;
@@ -98,11 +99,11 @@ public class NoisyFunctionTest {
     @Test
     public void theFunctionForwardsTheSourceAndTheThreadSafety() {
         // given
-        Mockito.when(((EvaluationSourceProvider) delegate).getEvaluationSource()).thenReturn(EvaluationSource.SURROGATE);
+        Mockito.when(((EvaluationSourceProvider) delegate).getEvaluationSources()).thenReturn(Set.of(EvaluationSource.SURROGATE));
         Mockito.when(delegate.isThreadSafe()).thenReturn(true);
 
         // then
-        Assertions.assertEquals(EvaluationSource.SURROGATE, function.getEvaluationSource());
+        Assertions.assertEquals(Set.of(EvaluationSource.SURROGATE), function.getEvaluationSources());
         Assertions.assertTrue(function.isThreadSafe());
     }
 

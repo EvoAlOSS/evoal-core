@@ -779,10 +779,59 @@ module de.evoal.optimisation.core {
     }
 
     /**
+     * The source an evaluation counts as for the budgets and the metrics: 'real' an
+     *   evaluation of the real optimisation function, 'surrogate' a prediction of a surrogate
+     *   model, 'none' not counted, e.g. a cheap formula.
+     */
+    nominal enum 'evaluation-source' ( 'real', 'surrogate', 'none' );
+
+    /**
+     * An optimisation function whose parts compute different outputs of the same candidate,
+     *   each with its own function, e.g. one objective from a surrogate model and one from a
+     *   benchmark or a formula. The parts run in their order for every evaluation (also for
+     *   every sample of 'resampling' and 're-evaluation'), and each delivers the outputs it
+     *   writes. The writes of the parts do not overlap and together cover every output of the
+     *   optimisation space, otherwise the run stops at start. A part cannot be another
+     *   'mixed-function'.
+     *
+     * An evaluation counts once for every source of its parts, e.g. as one real evaluation and
+     *   one surrogate prediction for a real and a surrogate part.
+     */
+    type 'mixed-function' extends 'fitness-function' {
+        /**
+         * The parts, in the order in which they run.
+         */
+        @MinimumNumberOfElements{ bound := 1; }
+        parts : array instance 'function-part';
+    }
+
+    /**
+     * A part of a 'mixed-function': a function and the outputs it delivers.
+     */
+    type 'function-part' {
+        /**
+         * The function that computes the outputs of the part. Its other outputs are ignored.
+         */
+        function : instance 'optimisation-function';
+
+        /**
+         * The outputs of the optimisation space that the part delivers.
+         */
+        @MinimumNumberOfElements{ bound := 1; }
+        writes : array data;
+
+        /**
+         * The source the part counts as. Without it, the part counts as the source its
+         *   function reports: a 'surrogate' as 'surrogate', every other function as 'real'.
+         */
+        'counted-as' : optional enum 'evaluation-source';
+    }
+
+    /**
      * The size and the depth of a model as objectives: the size is the number of objects of
      *   the model, the depth the depth of its deepest object (the root has depth 0). The
      *   function is deterministic, e.g. for regressions of model search spaces or as a size
-     *   objective next to others.
+     *   objective next to others in a part of a 'mixed-function'.
      */
     type 'model-measures' extends 'fitness-function' {
         /**

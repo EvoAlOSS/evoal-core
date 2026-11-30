@@ -1,5 +1,6 @@
 package de.evoal.optimisation.main.fitness;
 
+import java.util.Set;
 import java.util.random.RandomGenerator;
 
 import jakarta.enterprise.context.Dependent;
@@ -97,7 +98,7 @@ public class NoisyFunction extends OptimisationFunctionImpl implements Evaluatio
     }
 
     @Override
-    public EvaluationSource getEvaluationSource() {
+    public Set<EvaluationSource> getEvaluationSources() {
         return EvaluationSource.of(delegate);
     }
 

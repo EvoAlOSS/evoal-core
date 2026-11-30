@@ -1,5 +1,7 @@
 package de.evoal.optimisation.api.evaluation;
 
+import java.util.Set;
+
 import lombok.Getter;
 
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
@@ -38,14 +40,14 @@ public enum EvaluationSource {
 
     /**
      * @param function An optimisation function.
-     * @return The source the function reports ({@link EvaluationSourceProvider}),
-     *   {@link #REAL} if it does not report one.
+     * @return The sources the function reports ({@link EvaluationSourceProvider}),
+     *   {@link #REAL} alone if it does not report them.
      */
-    public static EvaluationSource of(final OptimisationFunction function) {
+    public static Set<EvaluationSource> of(final OptimisationFunction function) {
         if(function instanceof EvaluationSourceProvider provider) {
-            return provider.getEvaluationSource();
+            return Set.copyOf(provider.getEvaluationSources());
         }
 
-        return REAL;
+        return Set.of(REAL);
     }
 }

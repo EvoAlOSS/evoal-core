@@ -40,15 +40,19 @@ import de.evoal.optimisation.api.execution.MetricContributor;
 /**
  * Evaluates candidates with the configured optimisation function
  *   ({@code algorithm.optimisation-function}) and counts the evaluations per
- *   {@link EvaluationSource}. Every call counts, also one that fails. The counters are
- *   the metrics {@code evaluations.real} and {@code evaluations.surrogate} of each
+ *   {@link EvaluationSource}. Every call counts, also one that fails, once for every source
+ *   the function reports ({@link EvaluationSource#of}): a 'mixed-function' with a real and a
+ *   surrogate part counts one real evaluation and one surrogate prediction per call. The
+ *   counters are the metrics {@code evaluations.real} and {@code evaluations.surrogate} of each
  *   iteration.
  * <p>
  * The number of evaluations of a source, or of all sources together, can be limited
  *   ({@link #limit}). The limit is the execution metric {@code evaluations.<source>.budget}
  *   ({@code evaluations.all.budget} for all sources). With the policy
  *   {@link ExhaustionPolicy#CUT_OFF}, the service throws an
- *   {@link EvaluationBudgetExhaustedException} instead of exceeding a limit.
+ *   {@link EvaluationBudgetExhaustedException} instead of exceeding a limit. A call uses as
+ *   many evaluations of a limit as the limit counts sources of the call, e.g. two of a limit
+ *   on all sources for a call with a real and a surrogate source.
  * <p>
  * Every evaluation gets an index, assigned in call order across all sources and starting
  *   at 0 in every run. The service binds the {@link EvaluationTask} (run and index) around the
@@ -203,47 +207,58 @@ public class EvaluationService implements MetricContributor {
      */
     public List<TypedEObject> evaluateAll(final List<TypedEObject> candidates) {
         final OptimisationFunction currentFunction = currentFunction();
-        final EvaluationSource source = EvaluationSource.of(currentFunction);
+        final Set<EvaluationSource> sources = EvaluationSource.of(currentFunction);
 
-        final List<EvaluationTask> tasks = reserve(source, candidates.size());
+        final List<EvaluationTask> tasks = reserve(sources, candidates.size());
         final List<Outcome> outcomes = compute(currentFunction, candidates, tasks);
 
-        return complete(source, candidates, outcomes);
+        return complete(sources, candidates, outcomes);
     }
 
     /**
-     * The number of evaluations of the current optimisation function that the budget still
-     *   allows before {@link #evaluateAll(List)} throws an
-     *   {@link EvaluationBudgetExhaustedException}.
+     * The number of calls of the current optimisation function that the budget still allows
+     *   before {@link #evaluateAll(List)} throws an {@link EvaluationBudgetExhaustedException}.
+     *   A call with several counted sources uses several evaluations of a limit, e.g. two of a
+     *   limit on all sources for a 'mixed-function' with a real and a surrogate part.
      *
-     * @return The remaining evaluations, the smallest rest of the limits with the policy
-     *   {@link ExhaustionPolicy#CUT_OFF} that count the source of the current function, or
-     *   empty if there is no such limit.
+     * @return The remaining calls, the smallest of the limits with the policy
+     *   {@link ExhaustionPolicy#CUT_OFF} that count a source of the current function (their
+     *   rest divided by the evaluations per call), or empty if there is no such limit.
      */
     public OptionalLong remainingEvaluations() {
-        final EvaluationSource source = EvaluationSource.of(currentFunction());
+        final Set<EvaluationSource> sources = EvaluationSource.of(currentFunction());
 
         long remaining = Long.MAX_VALUE;
         boolean limited = false;
         for(final Map.Entry<EvaluationCount, Limit> entry : limits.entrySet()) {
             final EvaluationCount counted = entry.getKey();
             final Limit limit = entry.getValue();
-            if(limit.policy() != ExhaustionPolicy.CUT_OFF || !counted.includes(source)) {
+            final int perCall = countedPerCall(counted, sources);
+            if(limit.policy() != ExhaustionPolicy.CUT_OFF || perCall == 0) {
                 continue;
             }
 
             limited = true;
-            remaining = Math.min(remaining, Math.max(0, limit.maximum() - numberOfEvaluations(counted)));
+            remaining = Math.min(remaining, Math.max(0, limit.maximum() - numberOfEvaluations(counted)) / perCall);
         }
 
         return limited ? OptionalLong.of(remaining) : OptionalLong.empty();
     }
 
     /**
+     * @return How many evaluations of the counted ones a single call with the sources uses.
+     */
+    private static int countedPerCall(final EvaluationCount counted, final Set<EvaluationSource> sources) {
+        return (int) sources.stream()
+                            .filter(counted::includes)
+                            .count();
+    }
+
+    /**
      * Checks the budget for the batch and assigns the evaluation indices.
      */
-    private List<EvaluationTask> reserve(final EvaluationSource source, final int numberOfCandidates) {
-        requireBudgetFor(source, numberOfCandidates);
+    private List<EvaluationTask> reserve(final Set<EvaluationSource> sources, final int numberOfCandidates) {
+        requireBudgetFor(sources, numberOfCandidates);
 
         final long run = randomService.getRun();
         final List<EvaluationTask> tasks = new ArrayList<>(numberOfCandidates);
@@ -332,10 +347,12 @@ public class EvaluationService implements MetricContributor {
      *
      * @throws RuntimeException the failure with the lowest index, if any.
      */
-    private List<TypedEObject> complete(final EvaluationSource source,
+    private List<TypedEObject> complete(final Set<EvaluationSource> sources,
                                         final List<TypedEObject> candidates,
                                         final List<Outcome> outcomes) {
-        counters.merge(source, (long) outcomes.size(), Long::sum);
+        for(final EvaluationSource source : sources) {
+            counters.merge(source, (long) outcomes.size(), Long::sum);
+        }
 
         Throwable failure = null;
         final List<TypedEObject> outputs = new ArrayList<>(outcomes.size());
@@ -343,7 +360,7 @@ public class EvaluationService implements MetricContributor {
             final Outcome outcome = outcomes.get(i);
 
             if(outcome.failure() == null) {
-                events.publish(new IndividualEvaluated(candidates.get(i), outcome.output(), source));
+                events.publish(new IndividualEvaluated(candidates.get(i), outcome.output(), sources));
             } else if(failure == null) {
                 failure = outcome.failure();
             } else {
@@ -434,18 +451,19 @@ public class EvaluationService implements MetricContributor {
 
     /**
      * @throws EvaluationBudgetExhaustedException if a limit with the policy
-     *   {@link ExhaustionPolicy#CUT_OFF} that counts the source does not allow the
+     *   {@link ExhaustionPolicy#CUT_OFF} that counts a source of the calls does not allow the
      *   evaluations.
      */
-    private void requireBudgetFor(final EvaluationSource source, final int numberOfCandidates) {
+    private void requireBudgetFor(final Set<EvaluationSource> sources, final int numberOfCandidates) {
         for(final Map.Entry<EvaluationCount, Limit> entry : limits.entrySet()) {
             final EvaluationCount counted = entry.getKey();
             final Limit limit = entry.getValue();
-            if(limit.policy() != ExhaustionPolicy.CUT_OFF || !counted.includes(source)) {
+            final int perCall = countedPerCall(counted, sources);
+            if(limit.policy() != ExhaustionPolicy.CUT_OFF || perCall == 0) {
                 continue;
             }
 
-            if(numberOfEvaluations(counted) + numberOfCandidates > limit.maximum()) {
+            if(numberOfEvaluations(counted) + (long) numberOfCandidates * perCall > limit.maximum()) {
                 throw new EvaluationBudgetExhaustedException(counted, limit.maximum());
             }
         }

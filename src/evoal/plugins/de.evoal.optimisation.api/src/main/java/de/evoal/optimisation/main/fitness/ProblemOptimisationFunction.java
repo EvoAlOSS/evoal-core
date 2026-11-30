@@ -1,5 +1,7 @@
 package de.evoal.optimisation.main.fitness;
 
+import java.util.Set;
+
 import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionImpl;
 
 import de.evoal.models.v202704.optimisation.model.Problem;
@@ -16,6 +18,8 @@ import de.evoal.languages.model.ol.ProblemInstance;
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
+import de.evoal.optimisation.api.evaluation.EvaluationSource;
+import de.evoal.optimisation.api.evaluation.EvaluationSourceProvider;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
 import org.eclipse.emf.ecore.EObject;
 
@@ -23,7 +27,7 @@ import org.eclipse.emf.ecore.EObject;
 @Dependent
 @Named("de.evoal.optimisation.core.problem-function")
 @Slf4j
-public class ProblemOptimisationFunction extends OptimisationFunctionImpl {
+public class ProblemOptimisationFunction extends OptimisationFunctionImpl implements EvaluationSourceProvider {
     @Inject
     @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "problem")
     private EObject problemConfiguration;
@@ -46,6 +50,17 @@ public class ProblemOptimisationFunction extends OptimisationFunctionImpl {
     @Override
     public boolean isThreadSafe() {
         return delegate.isThreadSafe();
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The problem function counts as the function of the problem, e.g. as a surrogate
+     *   prediction if the problem maps with a 'surrogate'.
+     */
+    @Override
+    public Set<EvaluationSource> getEvaluationSources() {
+        return EvaluationSource.of(delegate);
     }
 
     @Override

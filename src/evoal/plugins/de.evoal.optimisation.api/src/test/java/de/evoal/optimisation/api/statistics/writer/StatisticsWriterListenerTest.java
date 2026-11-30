@@ -1,5 +1,6 @@
 package de.evoal.optimisation.api.statistics.writer;
 
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import org.mockito.Mockito;
@@ -62,7 +63,7 @@ public class StatisticsWriterListenerTest {
         // when
         listener.on(new IterationStarted(0));
         listener.on(new StepExecuted(0, MemoryFactory.eINSTANCE.createUnorderedIterationStep()));
-        listener.on(new IndividualEvaluated(candidate, candidate, EvaluationSource.REAL));
+        listener.on(new IndividualEvaluated(candidate, candidate, Set.of(EvaluationSource.REAL)));
 
         // then
         Mockito.verifyNoInteractions(writer);
