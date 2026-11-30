@@ -24,7 +24,7 @@ RUN apt-get update \
 #   Test failures are ignored, only the dependencies matter. The EvoAl
 #   artifacts are removed, the pipeline builds or downloads them.
 FROM base AS dependencies
-ARG EVOAL_LANGUAGES_VERSION=2026.10.0-SNAPSHOT
+ARG EVOAL_LANGUAGES_VERSION=2027.4.0-SNAPSHOT
 COPY . /src
 WORKDIR /src
 RUN mvn --batch-mode -f src/evoal/pom.xml \
