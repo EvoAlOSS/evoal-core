@@ -8,7 +8,7 @@ as user `evoal` (uid 5001, group 0) in `/home/evoal`.
 |---|---|
 | `nightly` | the branch `release`, updated every night |
 | `nightly-<commit>` | a single nightly build |
-| `<version>`, e.g. `2026.10.0` | a release |
+| `<version>`, e.g. `2027.4.0` | a release |
 | `latest` | the newest release |
 
 ```
