@@ -371,6 +371,17 @@ classes than the DL can use it:
   1992; Poli, Langdon and McPhee 2008, section 2.2) within the depth limit of its plan and the
   size limit of the `BuildSettings`. `build(type, depth, plan, sizeLimit)` builds a subtree at a
   depth of an existing model.
+- `SubtypeWeights` are the `'subtype-weights'` of a `'tree-method'` (#369): the builder draws the
+  concrete class of a place with probabilities proportional to the weights (one `nextDouble`),
+  uniformly without weights (one `nextInt` as before, so runs without weights are unchanged). The
+  weight of a class is the one of the nearest named type among the class and its supertypes
+  (names as in the memory model, `EcoreModels.typeNameOf`), 1 if none is named. A class of weight
+  0 is excluded: `ModelTypes.withWeights` gives the tables without it (cached per weights), so the
+  minimal depths and sizes, full's preference and the fallback only see allowed classes.
+  `ModelCandidates.problemsOfSettings` reports unknown and repeated names, different weights of
+  supertypes at the same distance and the problems of the reduced tables; `excludedLeavesOf`
+  names the excluded classes that end a branch, which the repairs (no weights) can still insert
+  (a warning when the configuration is loaded).
 - `ValueDrawer` draws the values of attributes; the tabular search spaces get exactly the draws
   of the population before models, so their references did not change.
 

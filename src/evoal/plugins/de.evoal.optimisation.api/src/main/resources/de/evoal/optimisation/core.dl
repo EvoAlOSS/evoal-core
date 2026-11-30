@@ -767,8 +767,9 @@ module de.evoal.optimisation.core {
      *   of its type if it has none; a boolean or an enum literal is drawn uniformly.
      *   Structured data ('data 'x' of instance T') is a model: the population builds a random
      *   tree of objects of T, its subtypes and the types of its attributes with the 'method'.
-     *   The concrete subtype of an abstract-typed attribute is drawn uniformly among the
-     *   subtypes of the loaded DL modules that fit the depth and size limits; the number of
+     *   The concrete subtype of an abstract-typed attribute is drawn among the subtypes of the
+     *   loaded DL modules that fit the depth and size limits, by the 'subtype-weights' of the
+     *   'method' or uniformly without weights; the number of
      *   elements of an array is drawn within its @MinimumNumberOfElements and
      *   @MaximumNumberOfElements. A model must not contain attributes of the types string,
      *   data, path, expression or literal, arrays without @MaximumNumberOfElements, or
@@ -805,6 +806,39 @@ module de.evoal.optimisation.core {
         @LowerBoundary { boundary := 0.0; }
         @UpperBoundary { boundary := 1.0; }
         'optional-probability' : optional real;
+
+        /**
+         * The weights of the classes when the concrete class of an abstract-typed attribute is
+         *   chosen: a class is drawn with a probability proportional to its weight among the
+         *   classes that fit the limits. A class without a weight of its own or of a named
+         *   supertype has the weight 1, so without weights the classes are drawn uniformly. A
+         *   class of weight 0 is never created by this method, e.g. an operation that genetic
+         *   programming must not use. The repairs of the checks 'maximum-depth' and
+         *   'maximum-size' do not know the weights: they may insert an excluded class that ends
+         *   a branch, and EvoAl warns about it when the configuration is loaded.
+         */
+        'subtype-weights' : array instance 'subtype-weight' := [];
+    }
+
+    /**
+     * The weight of a class of the models, or of all classes below a supertype, for the
+     *   choice of the concrete class in 'subtype-weights' of a 'tree-method'.
+     */
+    type 'subtype-weight' {
+        /**
+         * The name of the class or supertype as the memory model writes it: the qualified DL
+         *   name (e.g. "de.evoal.optimisation.gp.genetic-programming.protected-square-root"), or
+         *   "<nsURI>#//<class>" for a class of an .ecore file. The weight of a class is the
+         *   weight of the nearest named type among the class and its supertypes; two named
+         *   supertypes at the same distance must have the same weight.
+         */
+        subtype : string;
+
+        /**
+         * The weight; 0 excludes the classes.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        weight : real;
     }
 
     /**

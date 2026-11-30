@@ -128,6 +128,12 @@ public class RandomInitialCandidates implements InitialCandidatesProvider {
         problems.addAll(ModelCandidates.problemsOfSettings(settings, types, roots));
         requireNoProblems(problems);
 
+        final List<String> excludedLeaves = ModelCandidates.excludedLeavesOf(settings, types);
+        if(!excludedLeaves.isEmpty()) {
+            log.warn("The 'subtype-weights' of 'random-population' exclude {}, which end a branch: the repairs of 'maximum-depth' and 'maximum-size' can still insert them.",
+                     String.join(", ", excludedLeaves));
+        }
+
         return Optional.of(new ModelBuilder(types, values, settings, randomness));
     }
 

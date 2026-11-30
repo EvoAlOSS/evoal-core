@@ -3,6 +3,8 @@ package de.evoal.optimisation.ea.main.operators.model;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
+import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 
@@ -10,6 +12,7 @@ import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.optimisation.api.builder.BuildSettings;
 import de.evoal.optimisation.api.builder.ModelBuilder;
+import de.evoal.optimisation.api.builder.ModelTypes;
 import de.evoal.optimisation.api.builder.TreeMethod.Plan;
 import de.evoal.optimisation.api.models.ModelCandidates;
 import de.evoal.optimisation.ea.api.genotype.ModelGenes;
@@ -19,8 +22,10 @@ import de.evoal.optimisation.ea.api.genotype.ModelGenes;
  *   depth limit of the method counts from the root of the model, as for the random population,
  *   and its {@code 'maximum-size'} limits the whole model, so a new subtree may use what the
  *   rest of the model leaves. The plans of the method are used in turn, one per subtree
- *   (ramped half-and-half alternates full and grow over its depth limits).
+ *   (ramped half-and-half alternates full and grow over its depth limits). The
+ *   {@code 'subtype-weights'} of the method choose the classes of the new subtrees.
  */
+@Slf4j
 final class SubtreeFactory {
     /**
      * The number of subtrees built so far; it selects the plan of the method.
@@ -58,7 +63,8 @@ final class SubtreeFactory {
                   final RandomGenerator random) {
         final Plan plan = settings.method().planFor(built++);
         final long free = settings.maximumSize() - restSize;
-        final long sizeLimit = Math.max(context.types().minimumSizeOfType(type), free);
+        final ModelTypes types = context.types().withWeights(settings.weights());
+        final long sizeLimit = Math.max(types.minimumSizeOfType(type), free);
         final ModelBuilder builder = new ModelBuilder(context.types(), context.values(), settings, random);
 
         return builder.build(type, depth, plan, sizeLimit);
@@ -73,5 +79,22 @@ final class SubtreeFactory {
             throw new InitializationException("The 'method' of the '" + owner + "' cannot build the models: "
                                               + String.join("; ", problems) + ".");
         }
+
+        warnAboutExcludedLeaves(ModelCandidates.excludedLeavesOf(settings, context.types()), "the 'method' of the '" + owner + "'");
+    }
+
+    /**
+     * Logs that the repairs of the size and depth checks can still create the excluded classes.
+     *
+     * @param leaves The names of the excluded classes that end a branch.
+     * @param where The configuration of the weights, for the message.
+     */
+    static void warnAboutExcludedLeaves(final List<String> leaves, final String where) {
+        if(leaves.isEmpty()) {
+            return;
+        }
+
+        log.warn("The 'subtype-weights' of {} exclude {}, which end a branch: the repairs of 'maximum-depth' and 'maximum-size' can still insert them.",
+                 where, String.join(", ", leaves));
     }
 }

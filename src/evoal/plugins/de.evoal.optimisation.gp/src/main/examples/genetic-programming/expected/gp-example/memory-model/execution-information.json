@@ -22,6 +22,7 @@
             "attributes" : {
               "maximum-size" : 32,
               "optional-probability" : null,
+              "subtype-weights" : [ ],
               "minimum-depth" : 2,
               "maximum-depth" : 5
             }
@@ -124,6 +125,7 @@
                     "attributes" : {
                       "maximum-size" : 16,
                       "optional-probability" : null,
+                      "subtype-weights" : [ ],
                       "maximum-depth" : 4
                     }
                   },

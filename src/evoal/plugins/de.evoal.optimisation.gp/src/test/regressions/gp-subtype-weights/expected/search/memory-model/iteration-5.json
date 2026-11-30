@@ -1,0 +1,175 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 5,
+  "individuals" : [ {
+    "id" : 116,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 3.0249989042E10
+    },
+    "fitness" : [ 3.0249989042E10 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 90 ]
+    } ]
+  }, {
+    "id" : 134,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 3.0249989042E10
+    },
+    "fitness" : [ 3.0249989042E10 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 91 ]
+    } ]
+  }, {
+    "id" : 112,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 3.0249989042E10
+    },
+    "fitness" : [ 3.0249989042E10 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 109 ]
+    } ]
+  }, {
+    "id" : 135,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 3.0249989042E10
+    },
+    "fitness" : [ 3.0249989042E10 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 110 ]
+    } ]
+  }, {
+    "id" : 136,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 3.0249989042E10
+    },
+    "fitness" : [ 3.0249989042E10 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 111 ]
+    } ]
+  }, {
+    "id" : 120,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 3.0249989042E10
+    },
+    "fitness" : [ 3.0249989042E10 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 93 ]
+    } ]
+  }, {
+    "id" : 114,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 3.0249989042E10
+    },
+    "fitness" : [ 3.0249989042E10 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 84 ]
+    } ]
+  }, {
+    "id" : 117,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 3.0249989042E10
+    },
+    "fitness" : [ 3.0249989042E10 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 86 ]
+    } ]
+  }, {
+    "id" : 137,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 3.0249989042E10
+    },
+    "fitness" : [ 3.0249989042E10 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 85 ]
+    } ]
+  }, {
+    "id" : 115,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 3.0249989042E10
+    },
+    "fitness" : [ 3.0249989042E10 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 89 ]
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 116, 134, 112, 135, 136, 120, 114, 117, 137, 115 ]
+  } ],
+  "bestSoFar" : 1,
+  "metrics" : {
+    "evaluations.real" : 28,
+    "evaluations.surrogate" : 0
+  }
+}

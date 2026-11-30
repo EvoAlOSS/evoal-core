@@ -15,6 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.model.dl.DefinitionModule;
 import de.evoal.models.core.exceptions.InitializationException;
@@ -23,6 +24,7 @@ import de.evoal.optimisation.api.builder.AttributeSlots;
 import de.evoal.optimisation.api.builder.AttributeSlots.Slot;
 import de.evoal.optimisation.api.builder.BuildSettings;
 import de.evoal.optimisation.api.builder.ModelTrees;
+import de.evoal.optimisation.api.builder.SubtypeWeights;
 import de.evoal.optimisation.api.builder.TreeMethod;
 import de.evoal.optimisation.ea.Candidates;
 import de.evoal.optimisation.ea.ModelSpace;
@@ -402,6 +404,33 @@ public class ModelOperatorsTest {
             }
             Assertions.assertTrue(rootReplaced > 0, "the root is a node, too");
             Assertions.assertDoesNotThrow(() -> mutation.check(chromosome));
+        }
+
+        @Test
+        public void subtreeMutationDoesNotCreateTheClassesItsWeightsExclude() {
+            // given
+            final String sum = "de.evoal.optimisation.ea.test.models.terms.sum";
+            final SubtypeWeights weights = SubtypeWeights.of(List.of(sum), List.of(0.0));
+            final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(6), 40, null, weights);
+            final SubtreeMutation mutation = new SubtreeMutation(1.0, NodeSelection.UNIFORM, settings);
+            final RandomGenerator random = ModelSpace.random(17);
+
+            // when / then: a mutation can remove sums, but never adds one
+            for(final ModelGenes genes : genes(chromosome, models)) {
+                final long before = countOf(genes.root(0), sum);
+                mutation.mutate(genes, 1.0, random);
+
+                Assertions.assertTrue(countOf(genes.root(0), sum) <= before);
+                Assertions.assertTrue(fitsItsPlaces(genes.root(0)));
+            }
+            Assertions.assertDoesNotThrow(() -> mutation.check(chromosome));
+        }
+
+        private static long countOf(final EObject root, final String type) {
+            return ModelTrees.objects(root)
+                             .stream()
+                             .filter(object -> type.equals(DynamicEClassProvider.dlTypeOf(object.eClass())))
+                             .count();
         }
 
         @Test

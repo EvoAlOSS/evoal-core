@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import lombok.NonNull;
 
@@ -41,6 +42,9 @@ import de.evoal.core.api.dynamic.DynamicArrays;
  *   {@link #problems()}): attributes whose values cannot be drawn, multi-valued features
  *   without upper bound, multi-dimensional arrays, non-containment references, abstract types
  *   without concrete subtype and classes that cannot terminate.
+ * <p>
+ * {@link #withWeights} gives the tables without the classes that the {@link SubtypeWeights}
+ *   exclude, so the minimal depths and sizes only count the classes a builder may create.
  */
 public final class ModelTypes {
     /**
@@ -95,6 +99,16 @@ public final class ModelTypes {
     private final ValueDrawer values;
 
     /**
+     * The types of the roots of the models.
+     */
+    private final List<EClass> roots;
+
+    /**
+     * The tables per weights that exclude classes, computed when first needed.
+     */
+    private final Map<SubtypeWeights, ModelTypes> weighted = new ConcurrentHashMap<>();
+
+    /**
      * Computes the tables for the models whose roots have the given types.
      *
      * @param source Answers which subtypes a type has and which features are optional.
@@ -106,12 +120,27 @@ public final class ModelTypes {
                       final @NonNull Collection<EClass> roots) {
         this.source = source;
         this.values = values;
+        this.roots = List.copyOf(roots);
 
         collectClasses(roots);
         computeMinimumDepths();
         computeMinimumSizes();
         classes.forEach(this::maximumDepthOf);
         reportClassesThatCannotTerminate();
+    }
+
+    /**
+     * @param weights The weights of a builder.
+     * @return The tables without the classes of weight 0; these tables if the weights exclude no
+     *   class of the models.
+     */
+    public ModelTypes withWeights(final @NonNull SubtypeWeights weights) {
+        final boolean excludesNothing = weights.isEmpty() || classes.stream().noneMatch(weights::excludes);
+        if(excludesNothing) {
+            return this;
+        }
+
+        return weighted.computeIfAbsent(weights, w -> new ModelTypes(new ExcludingTypeSource(source, w), values, roots));
     }
 
     /**
@@ -432,5 +461,26 @@ public final class ModelTypes {
      */
     public List<EClass> classes() {
         return new ArrayList<>(classes);
+    }
+
+    /**
+     * Leaves out the classes that the weights exclude.
+     *
+     * @param source Answers which subtypes a type has and which features are optional.
+     * @param weights The weights of a builder.
+     */
+    private record ExcludingTypeSource(ModelTypeSource source, SubtypeWeights weights) implements ModelTypeSource {
+        @Override
+        public List<EClass> concreteSubtypesOf(final EClass type) {
+            return source.concreteSubtypesOf(type)
+                         .stream()
+                         .filter(subtype -> !weights.excludes(subtype))
+                         .toList();
+        }
+
+        @Override
+        public boolean isOptional(final EStructuralFeature feature) {
+            return source.isOptional(feature);
+        }
     }
 }

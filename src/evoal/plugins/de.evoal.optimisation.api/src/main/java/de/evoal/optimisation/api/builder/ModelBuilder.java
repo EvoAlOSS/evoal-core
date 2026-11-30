@@ -32,10 +32,13 @@ import de.evoal.optimisation.api.builder.TreeMethod.Shape;
  *     containment always (full);</li>
  *   <li>a containment first gets its required elements, then a number of further ones drawn
  *     uniformly within its multiplicity (full: at least one if the depth limit can be
- *     reached); each element is an object of a concrete subtype drawn uniformly among the
- *     subtypes that fit the depth limit and the size limit (full: among those that can reach
- *     the depth limit, if there are any).</li>
+ *     reached); each element is an object of a concrete subtype drawn among the subtypes that
+ *     fit the depth limit and the size limit (full: among those that can reach the depth limit,
+ *     if there are any), with probabilities proportional to the {@link SubtypeWeights} of the
+ *     settings, uniformly without weights.</li>
  * </ul>
+ * A class of weight 0 is never created: the builder works with the tables without it
+ *   ({@link ModelTypes#withWeights}).
  * The size limit is kept by reserving the minimal size of every required object before the
  *   optional ones are drawn. If no subtype fits both limits, the depth limit wins and the
  *   smallest fitting subtype is taken, so the tree may exceed the size limit; the checks of the
@@ -58,21 +61,21 @@ public final class ModelBuilder {
     private final BuildSettings settings;
 
     /**
-     * The classes of the models and their tables.
+     * The classes of the models and their tables, without the classes the weights exclude.
      */
     private final ModelTypes types;
 
     /**
-     * @param types The classes of the models and their tables.
+     * @param types The classes of the models and their tables, without weights.
      * @param values Draws the values of the attributes.
-     * @param settings The method, the size limit and the optional probability.
+     * @param settings The method, the size limit, the optional probability and the weights.
      * @param randomness The source of the random numbers.
      */
     public ModelBuilder(final @NonNull ModelTypes types,
                         final @NonNull ValueDrawer values,
                         final @NonNull BuildSettings settings,
                         final @NonNull RandomGenerator randomness) {
-        this.types = types;
+        this.types = types.withWeights(settings.weights());
         this.values = values;
         this.settings = settings;
         this.randomness = randomness;
@@ -241,9 +244,9 @@ public final class ModelBuilder {
     }
 
     /**
-     * Chooses a class uniformly among the candidates; full prefers the candidates that can reach
-     *   the depth limit, else the deepest ones. Without candidate that fits the size limit, the
-     *   smallest class that fits the depth limit is taken.
+     * Chooses a class among the candidates, by their weights or uniformly without weights; full
+     *   prefers the candidates that can reach the depth limit, else the deepest ones. Without
+     *   candidate that fits the size limit, the smallest class that fits the depth limit is taken.
      */
     private EClass choose(final List<EClass> candidates, final EClass type, final int depth, final Plan plan) {
         if(candidates.isEmpty()) {
@@ -255,9 +258,35 @@ public final class ModelBuilder {
             return preferred.getFirst();
         }
 
-        final int index = randomness.nextInt(preferred.size());
+        if(settings.weights().isEmpty()) {
+            final int index = randomness.nextInt(preferred.size());
 
-        return preferred.get(index);
+            return preferred.get(index);
+        }
+
+        return chooseByWeight(preferred);
+    }
+
+    /**
+     * @return A candidate drawn with a probability proportional to its weight; the candidates
+     *   have positive weights, since the tables leave out the classes of weight 0.
+     */
+    private EClass chooseByWeight(final List<EClass> candidates) {
+        final double[] cumulative = new double[candidates.size()];
+        double total = 0.0;
+        for(int i = 0; i < candidates.size(); i++) {
+            total += settings.weights().weightOf(candidates.get(i));
+            cumulative[i] = total;
+        }
+
+        final double point = randomness.nextDouble() * total;
+        for(int i = 0; i < cumulative.length; i++) {
+            if(point < cumulative[i]) {
+                return candidates.get(i);
+            }
+        }
+
+        return candidates.getLast();
     }
 
     /**
