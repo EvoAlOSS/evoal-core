@@ -1,0 +1,32 @@
+name: Question
+description: Ask how to do something with EvoAl.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [wiki](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/home)
+        first. It answers many questions about the languages and the examples.
+  - type: input
+    id: version
+    attributes:
+      label: EvoAl version
+      description: The release (for example 2026.4.0), nightly, or the commit you built.
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: What you want to do.
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question or problem
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal example
+      description: Your configuration files and data as a zip file, reduced to what shows the question.

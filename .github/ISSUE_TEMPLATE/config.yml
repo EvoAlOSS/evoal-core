@@ -1,0 +1,11 @@
+# Issue forms of the GitHub mirror. Development and tracking happen on GitLab
+#   (https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core): accepted
+#   issues get a GitLab issue that links back here.
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/home
+    about: Usage information, the languages and examples in the EvoAl wiki.
+  - name: EvoAl website
+    url: https://www.evoal.de
+    about: Overview of EvoAl, publications and contact.

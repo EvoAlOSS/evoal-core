@@ -1,0 +1,62 @@
+name: Feature request
+description: Propose a new feature or an extension of an existing one.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your proposal. EvoAl is developed on GitLab. This repository is its
+        public mirror. We copy accepted issues to GitLab and link them here.
+  - type: dropdown
+    id: components
+    attributes:
+      label: Components
+      description: The parts of EvoAl the feature belongs to, as far as you know.
+      multiple: true
+      options:
+        - Documentation
+        - Languages and editors (DL, OL, DDL, MLL, generator language)
+        - Core (core.main)
+        - ARFF conversion (core.arff)
+        - Data generator (generator.main)
+        - Optimisation API (optimisation.api)
+        - Evolutionary algorithms (optimisation.ea)
+        - Genetic programming (optimisation.gp)
+        - CMA-ES (optimisation.cma_es)
+        - Particle swarm optimisation (optimisation.pso)
+        - Local search (optimisation.local_search)
+        - Random search (optimisation.random_search)
+        - Surrogates (surrogate.api, surrogate.adaption)
+        - Surrogate models (surrogate.knn, surrogate.simple, surrogate.smile, surrogate.ws)
+        - Not sure
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What the new feature is.
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: What you want to do with it and why EvoAl cannot do it today.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What EvoAl should do, for example as a configuration you would like to write.
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: |
+        For algorithms, operators or models: the publication that defines them (with DOI if
+        possible) or an implementation you know.
+  - type: textarea
+    id: approach
+    attributes:
+      label: Possible approach
+      description: How the feature might be implemented, if you have an idea.

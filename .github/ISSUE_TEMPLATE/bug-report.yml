@@ -1,0 +1,87 @@
+name: Bug report
+description: EvoAl does something wrong or fails.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. EvoAl is developed on GitLab. This repository is its
+        public mirror. We copy accepted issues to GitLab and link them here.
+  - type: input
+    id: version
+    attributes:
+      label: EvoAl version
+      description: The release (for example 2026.4.0), nightly, or the commit you built.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Linux x86_64
+        - macOS ARM64
+        - macOS x86_64
+        - Windows x86_64
+        - Docker image
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: components
+    attributes:
+      label: Components
+      description: The parts of EvoAl that are involved, as far as you know.
+      multiple: true
+      options:
+        - Documentation
+        - Languages and editors (DL, OL, DDL, MLL, generator language)
+        - Core (core.main)
+        - ARFF conversion (core.arff)
+        - Data generator (generator.main)
+        - Optimisation API (optimisation.api)
+        - Evolutionary algorithms (optimisation.ea)
+        - Genetic programming (optimisation.gp)
+        - CMA-ES (optimisation.cma_es)
+        - Particle swarm optimisation (optimisation.pso)
+        - Local search (optimisation.local_search)
+        - Random search (optimisation.random_search)
+        - Surrogates (surrogate.api, surrogate.adaption)
+        - Surrogate models (surrogate.knn, surrogate.simple, surrogate.smile, surrogate.ws)
+        - Not sure
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What goes wrong, in a few sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: |
+        How we can reproduce the bug. Attach the configuration files (.ol, .dl, .ddl, .mll, .generator)
+        and the data as a zip file, or a minimal example that shows the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behaviour
+      description: What EvoAl does.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What should happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant console output or stack traces. They are formatted as code.
+      render: text
