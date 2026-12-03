@@ -8,4 +8,4 @@ optimisation tasks.
 
 ## Where to find more information
 Please visit the [EvoAl Site](https://www.evoal.de) for more information. For detailed usage
-information, you can also visit our [Wiki](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/home).
+information, you can also visit our [documentation](https://evoal.de/docs/).

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please check the [wiki](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/home)
+        Please check the [documentation](https://evoal.de/docs/)
         first. It answers many questions about the languages and the examples.
   - type: input
     id: version

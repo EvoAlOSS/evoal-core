@@ -23,8 +23,8 @@ closes the pull request with a link to the commit when it reaches this mirror.
 - Base the pull request on `develop`.
 - Keep it to one change, with a short description of what it changes and why.
 - Run the unit tests and, if the change alters the behaviour or the outputs, the regressions and
-  examples before (see [Getting Started](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/Developer/Documentation/Getting-Started)
-  in the wiki).
+  examples before (see [Getting Started](https://evoal.de/docs/developer/documentation/getting-started/)
+  in the developer documentation).
 - Follow the style of the code around your change.
 
 By contributing, you agree that your contribution is licensed under the Apache License 2.0, the

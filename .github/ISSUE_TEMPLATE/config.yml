@@ -4,8 +4,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Documentation
-    url: https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/home
-    about: Usage information, the languages and examples in the EvoAl wiki.
+    url: https://evoal.de/docs/
+    about: Usage information, the languages and examples in the EvoAl documentation.
   - name: EvoAl website
     url: https://www.evoal.de
     about: Overview of EvoAl, publications and contact.

@@ -3,7 +3,9 @@
 This plugin runs the pipelines of a generator file (`.generator`, application
 `de.evoal.pipeline.pipeline-runner`, script `bin/evoal-pipeline.sh`) and provides their
 components. A pipeline is a sequence of steps; every step is a component with a configuration and
-the data it `reads` and `writes`. The wiki page *Generator Language* describes the language.
+the data it `reads` and `writes`. The page
+[Generator Language](https://evoal.de/docs/user/dsl/generator-language/) of the documentation
+describes the language.
 
 ## Running pipelines
 
