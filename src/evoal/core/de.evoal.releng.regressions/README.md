@@ -82,7 +82,7 @@ mvn -f src/evoal/pom.xml -Pregressions verify
 | `-Devoal.regressions.examples=true` | also runs the examples (see [Examples](#examples)) |
 | `-Devoal.regressions.repetitions=2` | runs every regression twice; both outputs must be identical |
 | `-Devoal.regressions.parallelism=2` | number of regressions that run at the same time (default 1) |
-| `-Devoal.regressions.shell=zsh` | shell for the launcher (default `bash`, version 4 or newer) |
+| `-Devoal.regressions.shell=zsh` | shell for the launcher of a regression and the scripts of an example (default `bash`). The examples start the launchers by their shebang (bash) |
 | `-Devoal.regressions.threads=4` | number of threads that evaluate the candidates (`EVOAL_THREADS`, default 1) |
 | `-Devoal.regressions.vm-options=-XX:ActiveProcessorCount=2` | further JVM options of every run (`EVOAL_VM`, after the coverage agent) |
 

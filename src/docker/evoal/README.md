@@ -67,10 +67,10 @@ They were built from:
   USER 5001
   ```
 
-  The packages do not mark the scripts in `bin/` as executable, and the Dockerfile
-  of `e63c7b4f` does not do it yet. 2025.4.0 and 2025.10.0 bring their own
-  multithreaded OpenBLAS, which crashes in the example `surrogate.adaption-training`
-  unless it runs with one thread.
+  The packages before 2027.4.0 do not mark the scripts in `bin/` as executable,
+  and the Dockerfile of `e63c7b4f` does not make them executable. 2025.4.0 and
+  2025.10.0 bring their own multithreaded OpenBLAS, which crashes in the example
+  `surrogate.adaption-training` unless it runs with one thread.
 - `docker buildx build --platform linux/amd64`, for 2026.4.0 also
   `linux/arm64`, both combined into one index with
   `docker buildx imagetools create`

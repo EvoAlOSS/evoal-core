@@ -28,7 +28,8 @@
         <!-- true also runs the examples: examples with references are compared, the others are smoke tests -->
         <evoal.regressions.examples>false</evoal.regressions.examples>
 
-        <!-- shell that executes the search launcher (bin/evoal-search.sh needs bash 4 or newer, or zsh) -->
+        <!-- shell that executes the launcher of a regression and the scripts of an example (bash or zsh);
+             the examples start the launchers by their shebang -->
         <evoal.regressions.shell>bash</evoal.regressions.shell>
 
         <!-- number of threads that evaluate the candidates of a run (EVOAL_THREADS); the output does not depend on it -->

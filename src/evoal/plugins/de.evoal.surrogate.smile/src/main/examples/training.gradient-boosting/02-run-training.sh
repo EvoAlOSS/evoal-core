@@ -10,4 +10,4 @@ export EVOAL_HOME=${EVOAL_HOME:-$( cd -- "$(dirname "$0")/../../" >/dev/null 2>&
 export EVOAL_LOGGING=${EVOAL_LOGGING:-INFO}
 
 mkdir -p output model
-"${SHELL:-bash}" "$EVOAL_HOME/bin/evoal-training.sh" . training.mll
+"$EVOAL_HOME/bin/evoal-training.sh" . training.mll

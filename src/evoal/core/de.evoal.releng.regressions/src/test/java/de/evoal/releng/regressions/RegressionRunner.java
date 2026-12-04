@@ -72,7 +72,8 @@ public final class RegressionRunner {
     private final Path release;
 
     /**
-     * The shell that executes the launcher (bash or zsh).
+     * The shell that executes the launcher of a regression and the scripts of an example (bash
+     *   or zsh). The scripts of an example start the launchers by their shebang (bash).
      */
     private final String shell;
 
@@ -90,7 +91,8 @@ public final class RegressionRunner {
      * Creates a runner for regressions.
      *
      * @param release The folder of the assembled release.
-     * @param shell The shell that executes the launcher.
+     * @param shell The shell that executes the launcher of a regression and the scripts of an
+     *   example.
      * @param agent The Java agent for the runs, empty for none.
      * @param threads The number of threads that evaluate the candidates of a run.
      * @param vmOptions Further JVM options of the runs, empty for none.

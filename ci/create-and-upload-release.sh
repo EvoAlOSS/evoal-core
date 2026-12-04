@@ -4,8 +4,11 @@
 # Creates the package of EvoAl for one platform from the assembled release
 #   (folder evoal, see create-release.sh): copies the release, removes the
 #   native libraries of the other platforms and zips the copy as
-#   evoal-<version>-<platform>.zip. The package is uploaded to the generic
-#   package registry
+#   evoal-<version>-<platform>.zip. zip stores the file modes, so the copy gets
+#   fixed ones first (folders and executables 755, other files 644, whatever the
+#   umask of the job), and the archive is checked: every script in bin/ is
+#   executable for everyone and no entry is writable for others. The package is
+#   uploaded to the generic package registry
 #   - for a tag as evoal-release/<tag>/evoal-<tag>-<platform>.zip, which the
 #     release links,
 #   - for the branch release (updated by the nightly auto merge) as
@@ -49,8 +52,20 @@ for OTHER in $PLATFORMS; do
   fi
 done
 
-jar Mcf "$ARCHIVE" "$FOLDER"
+chmod -R u=rwX,go=rX "$FOLDER"
+zip -q -r "$ARCHIVE" "$FOLDER"
 rm -rf "$FOLDER"
+
+# zipinfo lists every entry with its mode in the first column and its name last
+MODES=$(zipinfo "$ARCHIVE" | grep -E '^[-d][-rwx]{9} ')
+NOT_EXECUTABLE=$(echo "$MODES" | awk -v bin="$FOLDER/bin/" 'index($NF, bin) == 1 && $NF ~ /\.sh$/ && $1 != "-rwxr-xr-x" { print $NF }')
+WRITABLE=$(echo "$MODES" | awk 'substr($1, 6, 1) == "w" || substr($1, 9, 1) == "w" { print $NF }')
+if [ -n "$NOT_EXECUTABLE" ] || [ -n "$WRITABLE" ]; then
+  echo "$ARCHIVE has wrong file modes:" >&2
+  [ -n "$NOT_EXECUTABLE" ] && echo "  scripts that are not -rwxr-xr-x: $NOT_EXECUTABLE" >&2
+  [ -n "$WRITABLE" ] && echo "  entries writable for group or others: $WRITABLE" >&2
+  exit 1
+fi
 echo "Created $ARCHIVE"
 
 if [ -n "$PACKAGE" ]; then

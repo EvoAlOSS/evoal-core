@@ -35,14 +35,11 @@ RUN apt-get update \
  && ln -sf /usr/lib/x86_64-linux-gnu/libopenblas.so.0 /usr/lib/x86_64-linux-gnu/libopenblas.so \
  && rm -rf /var/lib/apt/lists/*
 
-# The package stores no execute bits (jar does not keep them, #391), so the
-#   scripts in bin/ are made executable here: they are on the PATH.
 COPY evoal.zip /tmp/evoal.zip
 RUN unzip -q /tmp/evoal.zip -d /opt \
  && mv /opt/evoal-linux-x86_64 /opt/evoal \
  && rm /tmp/evoal.zip \
- && chmod -R a+rX /opt/evoal \
- && chmod a+x /opt/evoal/bin/*.sh
+ && chmod -R a+rX /opt/evoal
 
 ENV EVOAL_HOME=/opt/evoal
 ENV PATH=/opt/evoal/bin:$PATH

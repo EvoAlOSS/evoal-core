@@ -10,5 +10,5 @@ export EVOAL_LOGGING=${EVOAL_LOGGING:-INFO}
 
 mkdir -p output
 for FORMAT in json csv arff; do
-  "${SHELL:-bash}" "$EVOAL_HOME/bin/evoal-convert-arff.sh" . data.arff measurements.ddl "output/measurements.$FORMAT"
+  "$EVOAL_HOME/bin/evoal-convert-arff.sh" . data.arff measurements.ddl "output/measurements.$FORMAT"
 done

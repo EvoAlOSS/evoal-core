@@ -38,7 +38,7 @@ if [ ${EVOAL_THREADS+x} ]; then
   ADDITIONAL_ARGUMENTS+=( "-Bcore:evaluation-threads=$EVOAL_THREADS" )
 fi
 
-set -x -e -u
+set -x -e
 java ${LOCAL_JVM_ARGUMENTS[@]} \
      ${EVOAL_JVM_ARGUMENTS[@]} \
      "-Bcore:main=heuristic-search" \

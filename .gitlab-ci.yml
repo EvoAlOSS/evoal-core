@@ -815,7 +815,8 @@ image:alpine-with-jq:
 
 #############################################################
 ## Smoke test of the Linux package: unpack it on the base of
-##   the EvoAl image and run the random search example
+##   the EvoAl image, check that its scripts are executable, and
+##   run the random search example and evoal-search.sh by name
 ##
 ## Situations
 ##   - release, tags
@@ -834,9 +835,17 @@ evoal:package-smoke-test:
     - apt-get update && apt-get install --yes --no-install-recommends ca-certificates curl libopenblas0 unzip
     - 'curl --fail --silent --show-error --location --header "JOB-TOKEN: $CI_JOB_TOKEN" --output evoal.zip "$PACKAGE_URL"'
     - unzip -q evoal.zip
+    # every script of the package is executable for everyone (the job runs as root, for
+    #   which test -x would pass with any execute bit), and a user with bin/ on the PATH
+    #   runs them by name
+    - 'test -z "$(find evoal-linux-x86_64/bin evoal-linux-x86_64/examples -name "*.sh" ! -perm -a+x | tee /dev/stderr)"'
     - cd evoal-linux-x86_64/examples/random-search
-    - EVOAL_HOME="$(cd ../.. && pwd)" EVOAL_LOGGING=WARN bash 01-run-search.sh
+    - EVOAL_LOGGING=WARN ./01-run-search.sh
     - test -n "$(find output -type f)"
+    - export EVOAL_HOME="$(cd ../.. && pwd)"
+    - export PATH="$EVOAL_HOME/bin:$PATH"
+    - EVOAL_LOGGING=WARN evoal-search.sh . search.ol output-by-name
+    - test -n "$(find output-by-name -type f)"
   # the tested package for image:evoal (the Kaniko image cannot download it: its
   #   BusyBox wget fails the TLS handshake with our GitLab)
   artifacts:
