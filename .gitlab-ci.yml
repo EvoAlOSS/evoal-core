@@ -21,9 +21,9 @@
 #                            without tests: deploy and the four platform
 #                            packages), pages, github:lfs; develop also
 #                            evoal:dependency-scanning; release and tags also
-#                            evoal:package-smoke-test and image:evoal; tags
-#                            also release-notes, publish:check-packages,
-#                            publish and publish:github
+#                            evoal:package-smoke-test, image:evoal and
+#                            image:evoal:github; tags also release-notes,
+#                            publish:check-packages, publish and publish:github
 #
 #   schedule                 auto merge (AUTOMATIC_MERGE == "true")
 #
@@ -48,6 +48,8 @@
 #   - alpine-with-jq (API_IMAGE), rebuilt on develop when its folder changes,
 #   - evoal, the runtime image (e.g., for GitLab workspaces): nightly and
 #     nightly-<commit> from release, <version> and latest from tags.
+#     image:evoal:github copies nightly, <version> and latest to the public
+#     ghcr.io/evoaloss/evoal (GHCR_IMAGE).
 #   Branches that change maven-with-bash or alpine-with-jq push the tag
 #   <version>-<branch> for testing.
 ###############################################################################
@@ -134,9 +136,12 @@ variables:
   API_IMAGE: gitlab.informatik.uni-bremen.de:5005/evoal/source/evoal-core/evoal/alpine-with-jq:3.22
   KANIKO_IMAGE: gcr.io/kaniko-project/executor:v1.23.2-debug
 
-  # the public mirror on GitHub (github:lfs, publish:github), whose jobs need the
-  #   protected, masked variable GITHUB_TOKEN of the environment github
+  # the public mirror on GitHub and its container registry. The protected variables
+  #   of the environment github: GITHUB_TOKEN (masked, fine-grained) for github:lfs
+  #   and publish:github, GHCR_USER and GHCR_TOKEN (masked, classic with
+  #   write:packages, ghcr.io accepts no fine-grained token) for image:evoal:github
   GITHUB_REPOSITORY: "EvoAlOSS/evoal-core"
+  GHCR_IMAGE: "ghcr.io/evoaloss/evoal"
 
   ######################
   # pom.xml to build
@@ -786,7 +791,10 @@ image:alpine-with-jq:
     IMAGE_DOCKERFILE: src/docker/alpine-with-jq/Dockerfile
 
 # The Linux package that evoal:release uploaded: the nightly package for the
-#   branch release, the release package for tags.
+#   branch release, the release package for tags. IMAGE_TAGS are the tags on
+#   GitLab, GHCR_TAGS those on ghcr.io (without nightly-<commit>, as ghcr.io has
+#   no cleanup policy), IMAGE_SOURCE_TAG is the GitLab tag that only this
+#   pipeline writes, IMAGE_VERSION goes into the label of the image.
 .image:evoal-package:
   rules:
     - if: ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
@@ -794,10 +802,16 @@ image:alpine-with-jq:
       variables:
         PACKAGE_URL: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-nightly/nightly/evoal-nightly-linux-x86_64.zip
         IMAGE_TAGS: nightly nightly-$CI_COMMIT_SHORT_SHA
+        GHCR_TAGS: nightly
+        IMAGE_SOURCE_TAG: nightly-$CI_COMMIT_SHORT_SHA
+        IMAGE_VERSION: nightly
     - if: $CI_COMMIT_TAG
       variables:
         PACKAGE_URL: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-release/${CI_COMMIT_TAG}/evoal-${CI_COMMIT_TAG}-linux-x86_64.zip
         IMAGE_TAGS: $CI_COMMIT_TAG latest
+        GHCR_TAGS: $CI_COMMIT_TAG latest
+        IMAGE_SOURCE_TAG: $CI_COMMIT_TAG
+        IMAGE_VERSION: $CI_COMMIT_TAG
 
 #############################################################
 ## Smoke test of the Linux package: unpack it on the base of
@@ -832,7 +846,8 @@ evoal:package-smoke-test:
 
 #############################################################
 ## EvoAl runtime image (src/docker/evoal), e.g., for GitLab
-##   workspaces, from the Linux package
+##   workspaces, from the Linux package. image:evoal:github
+##   copies it to ghcr.io for the public.
 ##
 ## Situations
 ##   - release: tags nightly and nightly-<commit>
@@ -854,4 +869,55 @@ image:evoal:
     - /kaniko/executor
       --context "$CI_PROJECT_DIR/src/docker/evoal"
       --dockerfile "$CI_PROJECT_DIR/src/docker/evoal/Dockerfile"
+      --build-arg "EVOAL_VERSION=$IMAGE_VERSION"
+      --build-arg "EVOAL_REVISION=$CI_COMMIT_SHA"
       $DESTINATIONS
+
+#############################################################
+## Copy of the runtime image to the public GitHub container
+##   registry (GHCR_IMAGE), with the same digest. It copies the
+##   GitLab tag of this pipeline (IMAGE_SOURCE_TAG), not the
+##   moving nightly or latest, which a later pipeline may have
+##   replaced. A separate job, so that the GitHub token is not
+##   in the build container, a problem of ghcr.io does not stop
+##   the image on GitLab, and the copy can be retried alone. It
+##   needs GHCR_USER and GHCR_TOKEN (environment github). The
+##   first copy creates the package on GitHub as private, it is
+##   set to public once by hand.
+##
+## Situations
+##   - release: tag nightly
+##   - tags: tags <version> and latest
+##
+image:evoal:github:
+  stage: Images
+  extends: .image:evoal-package
+  image:
+    # the debug variant has a shell, crane publishes no versioned one
+    name: gcr.io/go-containerregistry/crane:debug@sha256:e78770b31258a3846f878036d9c1f63fbe4c871f9f56990bf77fd95c013e3c1b
+    entrypoint: [""]
+  interruptible: false
+  needs:
+    - job: image:evoal
+      artifacts: false
+  # GHCR_USER and GHCR_TOKEN are scoped to this environment, so that no other job gets them
+  environment:
+    name: github
+    action: access
+  variables:
+    GIT_STRATEGY: none
+  timeout: 15m
+  script:
+    - |
+      if [ -z "$GHCR_USER" ] || [ -z "$GHCR_TOKEN" ]; then
+        echo "GHCR_USER and GHCR_TOKEN (environment github) are needed to copy the image to $GHCR_IMAGE"
+        exit 1
+      fi
+    - printf "%s" "$CI_REGISTRY_PASSWORD" | crane auth login "$CI_REGISTRY" --username "$CI_REGISTRY_USER" --password-stdin
+    - printf "%s" "$GHCR_TOKEN" | crane auth login ghcr.io --username "$GHCR_USER" --password-stdin
+    - |
+      for TAG in $GHCR_TAGS; do
+        crane copy "$CI_REGISTRY_IMAGE/evoal/evoal:$IMAGE_SOURCE_TAG" "$GHCR_IMAGE:$TAG"
+      done
+    - crane digest "$CI_REGISTRY_IMAGE/evoal/evoal:$IMAGE_SOURCE_TAG"
+    - crane digest "$GHCR_IMAGE:${GHCR_TAGS%% *}"

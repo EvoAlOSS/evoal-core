@@ -1,12 +1,31 @@
 # EvoAl runtime image, e.g., as base image of GitLab workspaces (see README.md):
 #   Java 25 (JRE), OpenBLAS (for smile) and the Linux package of EvoAl in
 #   /opt/evoal. The pipeline builds it for the branch release (tags nightly and
-#   nightly-<commit>) and for every tag (tags <version> and latest).
+#   nightly-<commit>) and for every tag (tags <version> and latest) into the
+#   project's registry, and image:evoal:github copies nightly, <version> and
+#   latest to the public ghcr.io/evoaloss/evoal.
 #
 # Build context: a folder with the Linux package as evoal.zip (in the pipeline the
 #   package that evoal:package-smoke-test downloaded and tested).
+#
+# Build arguments: EVOAL_VERSION (<version> or nightly) and EVOAL_REVISION (the
+#   commit), shown in the labels of the image.
 
 FROM docker.io/library/eclipse-temurin:25-jre-noble
+
+ARG EVOAL_VERSION=unknown
+ARG EVOAL_REVISION=unknown
+
+# title and ref.name replace those of the Ubuntu base. The source label links the
+#   package on ghcr.io to the repository on GitHub. No licenses label: the image
+#   bundles Ubuntu, the JRE and EvoAl's libraries, whose licences are in
+#   /opt/evoal (licenses/, NOTICE)
+LABEL org.opencontainers.image.title="EvoAl" \
+      org.opencontainers.image.ref.name="$EVOAL_VERSION" \
+      org.opencontainers.image.source="https://github.com/EvoAlOSS/evoal-core" \
+      org.opencontainers.image.description="EvoAl, a data-science tool-suite for (evolutionary) optimisation, with Java 25 and OpenBLAS" \
+      org.opencontainers.image.version="$EVOAL_VERSION" \
+      org.opencontainers.image.revision="$EVOAL_REVISION"
 
 # OpenBLAS is the serial variant: the multithreaded default (libopenblas0-pthread)
 #   crashes when smile calls it from the JVM (segmentation fault in the example
