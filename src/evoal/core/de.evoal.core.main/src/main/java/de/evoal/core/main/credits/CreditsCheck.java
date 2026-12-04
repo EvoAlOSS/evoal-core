@@ -470,9 +470,9 @@ public final class CreditsCheck {
     }
 
     /**
-     * Reads the literature of the module: the build runs the check with the class path of the
-     *   module ({@code exec:java}, compile scope), which holds its output folder and its
-     *   dependencies.
+     * Reads the literature of the module: the build runs the check in a JVM of its own with the
+     *   class path of the module ({@code exec:exec}, compile scope), which holds its output folder
+     *   and its dependencies.
      *
      * @param creditsFolder The folder {@value CreditsFiles#FOLDER} in the output folder of the
      *   module.

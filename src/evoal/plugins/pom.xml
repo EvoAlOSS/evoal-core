@@ -205,6 +205,12 @@
 				  after copy-dependencies has filled the folder and before the jar is packed.
 				  Declared here and not in the pluginManagement of the aggregation POM, because other
 				  modules use the exec plugin for other purposes (e.g. the regressions).
+				  Runs in a JVM of its own (exec:exec, #393): in the Maven JVM, the checks of a parallel
+				  build share the JDK's cache of opened jar files, and one of them failed now and then with
+				  "Stream closed" while it loaded the grammars of the DSLs. The JVM starts small and fast
+				  (one GC thread, the C1 compiler only, two CPUs), as up to 16 of them run at once in CI. A failed
+				  check prints its problems as a stack trace ("The credits of ...") in the log, and the
+				  summary only says that the process exited with an error.
 				-->
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>exec-maven-plugin</artifactId>
@@ -213,12 +219,19 @@
 						<id>check-credits</id>
 						<phase>prepare-package</phase>
 						<goals>
-							<goal>java</goal>
+							<goal>exec</goal>
 						</goals>
 						<configuration>
-							<mainClass>de.evoal.core.main.credits.CreditsCheck</mainClass>
+							<executable>${java.home}/bin/java</executable>
 							<classpathScope>compile</classpathScope>
 							<arguments>
+								<argument>-XX:+UseSerialGC</argument>
+								<argument>-XX:TieredStopAtLevel=1</argument>
+								<argument>-Xmx512m</argument>
+								<argument>-XX:ActiveProcessorCount=2</argument>
+								<argument>-classpath</argument>
+								<classpath/>
+								<argument>de.evoal.core.main.credits.CreditsCheck</argument>
 								<argument>${project.packaging}</argument>
 								<argument>${project.build.outputDirectory}/META-INF/evoal</argument>
 								<argument>${project.build.directory}/${project.artifactId}</argument>
