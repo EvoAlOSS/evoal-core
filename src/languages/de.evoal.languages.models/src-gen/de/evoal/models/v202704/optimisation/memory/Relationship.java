@@ -39,7 +39,9 @@ public interface Relationship extends EObject {
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
 	 * *
-	 * The relationship targets.
+	 * The relationship targets: individuals of the previous iteration in the final version,
+	 *   or direct predecessors in the steps version. The targets of an {@link Influence} can
+	 *   belong to any earlier iteration.
 	 * 
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Target</em>' reference list.

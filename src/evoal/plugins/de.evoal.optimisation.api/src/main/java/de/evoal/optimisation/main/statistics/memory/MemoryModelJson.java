@@ -42,6 +42,7 @@ import de.evoal.models.v202704.optimisation.memory.FitnessComponentDefinition;
 import de.evoal.models.v202704.optimisation.memory.Identity;
 import de.evoal.models.v202704.optimisation.memory.Individual;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
+import de.evoal.models.v202704.optimisation.memory.Influence;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.IterationStep;
 import de.evoal.models.v202704.optimisation.memory.MetricDefinition;
@@ -792,6 +793,7 @@ public class MemoryModelJson {
             case Mutation mutation -> relationshipNode.put("kind", "mutation");
             case Recombination recombination -> relationshipNode.put("kind", "recombination");
             case Replacement replacement -> relationshipNode.put("kind", "replacement");
+            case Influence influence -> relationshipNode.put("kind", "influence");
             default -> throw new IllegalStateException("Unsupported relationship "
                                                        + relationship.eClass().getName() + ".");
         }

@@ -1,5 +1,7 @@
 package de.evoal.optimisation.pso.api.swarm;
 
+import java.util.List;
+import java.util.Map;
 import java.util.random.RandomGenerator;
 
 import org.junit.jupiter.api.Assertions;
@@ -17,6 +19,7 @@ import org.eclipse.emf.ecore.EcorePackage;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 
+import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.optimiser.Mover;
 
 public class ParticleTest {
@@ -44,7 +47,8 @@ public class ParticleTest {
     }
 
     /**
-     * A mover that moves the particle to a fixed position, as a mover changes the current state.
+     * A mover that moves the particle to a fixed position, as a mover changes the current state,
+     *   and reports the personal bests of all neighbours as its influences.
      */
     private static final class MoveTo implements Mover {
         private final TypedEObject target;
@@ -59,12 +63,13 @@ public class ParticleTest {
         }
 
         @Override
-        public void moveParticle(final State current,
-                                 final State personalBest,
-                                 final Particle[] neighbors,
-                                 final int generation,
-                                 final RandomGenerator random) {
+        public MoveInfluences moveParticle(final State current,
+                                           final State personalBest,
+                                           final Particle[] neighbors,
+                                           final int generation,
+                                           final RandomGenerator random) {
             current.setPosition(target);
+            return MoveInfluences.allNeighbours(neighbors);
         }
     }
 
@@ -104,6 +109,35 @@ public class ParticleTest {
 
             // then
             Assertions.assertEquals(3.0, particle.getBestPosition().eGet(x));
+        }
+
+        @Test
+        public void aParticleThatWasNotMovedHasNoInfluences() {
+            // then
+            Assertions.assertSame(MoveInfluences.NONE, particle.getLastMoveInfluences());
+        }
+
+        @Test
+        public void movingKeepsTheInfluencesTheMoverReported() {
+            // when
+            particle.moveParticle(new Particle[] {particle}, 1);
+
+            // then
+            Assertions.assertFalse(particle.getLastMoveInfluences().usesPersonalBest());
+            Assertions.assertEquals(Map.of(MoveInfluences.NEIGHBOUR, List.of(particle)),
+                                    particle.getLastMoveInfluences().neighbours());
+        }
+
+        @Test
+        public void undoingAMoveForgetsItsInfluences() {
+            // given
+            particle.moveParticle(new Particle[] {particle}, 1);
+
+            // when
+            particle.undoMove();
+
+            // then
+            Assertions.assertSame(MoveInfluences.NONE, particle.getLastMoveInfluences());
         }
 
         @Test

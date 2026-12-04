@@ -155,15 +155,17 @@
       "additionalProperties": false
     },
     "relationship": {
-      "description": "Origin of an individual. In the final version, the targets are individuals of the previous iteration (or of earlier ones); in the steps version, the direct predecessors, which may be individuals of the same iteration, e.g. the recombined child of a mutated one.",
+      "description": "Origin of an individual. In the final version, the targets are individuals of the previous iteration. In the steps version, they are the direct predecessors, which may be individuals of the same iteration, e.g. the recombined child of a mutated one. The targets of an influence are individuals of any earlier iteration, in both versions.",
       "type": "object",
       "properties": {
         "kind": {
+          "description": "The kind of the relationship. An 'influence' names positions or individuals that influenced how the individual was created without being its predecessors, e.g. the attractors of a particle. The source is not derived from them, and the role of its targets is the property 'role' in 'properties'.",
           "enum": [
             "identity",
             "mutation",
             "recombination",
-            "replacement"
+            "replacement",
+            "influence"
           ]
         },
         "targets": {
@@ -178,7 +180,7 @@
           "$ref": "#/$defs/individualId"
         },
         "properties": {
-          "description": "Further details of the relationship, e.g. the reason of a replacement. Defined in 'propertyDefinitions' of execution-information.json with the scope 'relationship'. Missing if there are none.",
+          "description": "Further details of the relationship, e.g. the reason of a replacement or, for an influence, the role of its targets ('role', e.g. 'personal-best'). Defined in 'propertyDefinitions' of execution-information.json with the scope 'relationship'. Missing if there are none.",
           "$ref": "#/$defs/properties"
         }
       },
@@ -187,22 +189,47 @@
         "targets"
       ],
       "additionalProperties": false,
-      "if": {
-        "not": {
-          "properties": {
-            "kind": {
-              "const": "recombination"
+      "allOf": [
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "kind": {
+                  "const": "recombination"
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "partner"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "influence"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "properties"
+            ],
+            "properties": {
+              "properties": {
+                "required": [
+                  "role"
+                ]
+              }
             }
           }
         }
-      },
-      "then": {
-        "not": {
-          "required": [
-            "partner"
-          ]
-        }
-      }
+      ]
     },
     "individual": {
       "type": "object",

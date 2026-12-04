@@ -130,8 +130,8 @@ public interface Iteration extends State {
 	 *   algorithm does not track the best individual.
 	 * 
 	 * It is the record, so its properties (e.g., its violations) are available. Since
-	 *   the relationships of a record refer to stubs of the previous iteration, it keeps
-	 *   at most the one iteration alive that contains it.
+	 *   the relationships of a record refer to stubs of earlier iterations, not to their
+	 *   records, it keeps at most the one iteration alive that contains it.
 	 * 
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Best So Far</em>' reference.

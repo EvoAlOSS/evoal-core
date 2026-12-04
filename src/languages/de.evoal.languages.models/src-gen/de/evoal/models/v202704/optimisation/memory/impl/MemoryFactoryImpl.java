@@ -73,6 +73,7 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 			case MemoryPackage.MUTATION: return createMutation();
 			case MemoryPackage.RECOMBINATION: return createRecombination();
 			case MemoryPackage.REPLACEMENT: return createReplacement();
+			case MemoryPackage.INFLUENCE: return createInfluence();
 			case MemoryPackage.PROPERTY_ENTRY: return (EObject)createPropertyEntry();
 			case MemoryPackage.PROPERTY_DEFINITION: return createPropertyDefinition();
 			case MemoryPackage.METRIC_ENTRY: return (EObject)createMetricEntry();
@@ -269,6 +270,17 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	public Replacement createReplacement() {
 		ReplacementImpl replacement = new ReplacementImpl();
 		return replacement;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Influence createInfluence() {
+		InfluenceImpl influence = new InfluenceImpl();
+		return influence;
 	}
 
 	/**

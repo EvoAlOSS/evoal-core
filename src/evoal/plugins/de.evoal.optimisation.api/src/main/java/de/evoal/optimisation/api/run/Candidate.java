@@ -8,6 +8,7 @@ import lombok.NonNull;
 
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
+import de.evoal.models.v202704.optimisation.memory.IndividualStub;
 
 import de.evoal.optimisation.api.constraints.PartialViolationRecord;
 import de.evoal.optimisation.api.fitness.Evaluation;
@@ -63,6 +64,19 @@ public final class Candidate {
      * Further details of the candidate, by property name, in insertion order.
      */
     private final Map<String, Object> properties = new LinkedHashMap<>();
+
+    /**
+     * The stub of the candidate's individual once its iteration is recorded as a member,
+     *   {@code null} before. Influences of later iterations refer to it
+     *   ({@link Lineage#influences()}), and it goes away with the candidate.
+     */
+    private IndividualStub recorded;
+
+    /**
+     * The execution of the run in which {@link #recorded} was recorded: a stub of an earlier
+     *   execution is no target of an influence.
+     */
+    private Object recordedIn;
 
     /**
      * How the candidate came from its direct predecessor in the iteration; {@code null} if it is
@@ -278,6 +292,26 @@ public final class Candidate {
      */
     public TypedEObject output() {
         return isEvaluated() ? evaluation.output() : null;
+    }
+
+    /**
+     * Remembers the stub of the candidate's individual when its iteration is recorded.
+     *
+     * @param stub The stub of the member's individual.
+     * @param execution The execution of the run that records the iteration.
+     */
+    void recordAs(final @NonNull IndividualStub stub, final @NonNull Object execution) {
+        recorded = stub;
+        recordedIn = execution;
+    }
+
+    /**
+     * @param execution The execution of the run that asks.
+     * @return The stub of the candidate's individual if its iteration is recorded in the given
+     *   execution, else {@code null}.
+     */
+    IndividualStub recordedIn(final @NonNull Object execution) {
+        return recordedIn == execution ? recorded : null;
     }
 
     @Override

@@ -19,6 +19,7 @@ import de.evoal.models.v202704.optimisation.memory.Identity;
 import de.evoal.models.v202704.optimisation.memory.Individual;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 import de.evoal.models.v202704.optimisation.memory.IndividualStub;
+import de.evoal.models.v202704.optimisation.memory.Influence;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.IterationStep;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
@@ -181,6 +182,13 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	private EClass replacementEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass influenceEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -818,6 +826,16 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
+	public EClass getInfluence() {
+		return influenceEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getPropertyEntry() {
 		return propertyEntryEClass;
 	}
@@ -1137,6 +1155,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 
 		replacementEClass = createEClass(REPLACEMENT);
 
+		influenceEClass = createEClass(INFLUENCE);
+
 		propertyEntryEClass = createEClass(PROPERTY_ENTRY);
 		createEAttribute(propertyEntryEClass, PROPERTY_ENTRY__KEY);
 		createEAttribute(propertyEntryEClass, PROPERTY_ENTRY__VALUE);
@@ -1207,6 +1227,7 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 		mutationEClass.getESuperTypes().add(this.getRelationship());
 		recombinationEClass.getESuperTypes().add(this.getRelationship());
 		replacementEClass.getESuperTypes().add(this.getRelationship());
+		influenceEClass.getESuperTypes().add(this.getRelationship());
 
 		// Initialize classes and features; add operations and parameters
 		initEClass(executionEClass, Execution.class, "Execution", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
@@ -1288,6 +1309,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 		initEReference(getRecombination_Other(), this.getRecombination(), null, "other", null, 0, 1, Recombination.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(replacementEClass, Replacement.class, "Replacement", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+
+		initEClass(influenceEClass, Influence.class, "Influence", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
 		initEClass(propertyEntryEClass, Map.Entry.class, "PropertyEntry", !IS_ABSTRACT, !IS_INTERFACE, !IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getPropertyEntry_Key(), ecorePackage.getEString(), "key", null, 1, 1, Map.Entry.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);

@@ -836,6 +836,43 @@ public interface MemoryPackage extends EPackage {
 	int REPLACEMENT_FEATURE_COUNT = RELATIONSHIP_FEATURE_COUNT + 0;
 
 	/**
+	 * The meta object id for the '{@link de.evoal.models.v202704.optimisation.memory.impl.InfluenceImpl <em>Influence</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see de.evoal.models.v202704.optimisation.memory.impl.InfluenceImpl
+	 * @see de.evoal.models.v202704.optimisation.memory.impl.MemoryPackageImpl#getInfluence()
+	 * @generated
+	 */
+	int INFLUENCE = 17;
+
+	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int INFLUENCE__TARGET = RELATIONSHIP__TARGET;
+
+	/**
+	 * The feature id for the '<em><b>Properties</b></em>' map.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int INFLUENCE__PROPERTIES = RELATIONSHIP__PROPERTIES;
+
+	/**
+	 * The number of structural features of the '<em>Influence</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int INFLUENCE_FEATURE_COUNT = RELATIONSHIP_FEATURE_COUNT + 0;
+
+	/**
 	 * The meta object id for the '{@link de.evoal.models.v202704.optimisation.memory.impl.PropertyEntryImpl <em>Property Entry</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -843,7 +880,7 @@ public interface MemoryPackage extends EPackage {
 	 * @see de.evoal.models.v202704.optimisation.memory.impl.MemoryPackageImpl#getPropertyEntry()
 	 * @generated
 	 */
-	int PROPERTY_ENTRY = 17;
+	int PROPERTY_ENTRY = 18;
 
 	/**
 	 * The feature id for the '<em><b>Key</b></em>' attribute.
@@ -880,7 +917,7 @@ public interface MemoryPackage extends EPackage {
 	 * @see de.evoal.models.v202704.optimisation.memory.impl.MemoryPackageImpl#getPropertyDefinition()
 	 * @generated
 	 */
-	int PROPERTY_DEFINITION = 18;
+	int PROPERTY_DEFINITION = 19;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -944,7 +981,7 @@ public interface MemoryPackage extends EPackage {
 	 * @see de.evoal.models.v202704.optimisation.memory.impl.MemoryPackageImpl#getMetricEntry()
 	 * @generated
 	 */
-	int METRIC_ENTRY = 19;
+	int METRIC_ENTRY = 20;
 
 	/**
 	 * The feature id for the '<em><b>Key</b></em>' attribute.
@@ -981,7 +1018,7 @@ public interface MemoryPackage extends EPackage {
 	 * @see de.evoal.models.v202704.optimisation.memory.impl.MemoryPackageImpl#getMetricDefinition()
 	 * @generated
 	 */
-	int METRIC_DEFINITION = 20;
+	int METRIC_DEFINITION = 21;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -1045,7 +1082,7 @@ public interface MemoryPackage extends EPackage {
 	 * @see de.evoal.models.v202704.optimisation.memory.impl.MemoryPackageImpl#getPropertyScope()
 	 * @generated
 	 */
-	int PROPERTY_SCOPE = 21;
+	int PROPERTY_SCOPE = 22;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.models.v202704.optimisation.memory.PropertyValueType <em>Property Value Type</em>}' enum.
@@ -1055,7 +1092,7 @@ public interface MemoryPackage extends EPackage {
 	 * @see de.evoal.models.v202704.optimisation.memory.impl.MemoryPackageImpl#getPropertyValueType()
 	 * @generated
 	 */
-	int PROPERTY_VALUE_TYPE = 22;
+	int PROPERTY_VALUE_TYPE = 23;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.models.v202704.optimisation.memory.MetricKind <em>Metric Kind</em>}' enum.
@@ -1065,7 +1102,7 @@ public interface MemoryPackage extends EPackage {
 	 * @see de.evoal.models.v202704.optimisation.memory.impl.MemoryPackageImpl#getMetricKind()
 	 * @generated
 	 */
-	int METRIC_KIND = 23;
+	int METRIC_KIND = 24;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.models.v202704.optimisation.memory.MetricValueType <em>Metric Value Type</em>}' enum.
@@ -1075,7 +1112,7 @@ public interface MemoryPackage extends EPackage {
 	 * @see de.evoal.models.v202704.optimisation.memory.impl.MemoryPackageImpl#getMetricValueType()
 	 * @generated
 	 */
-	int METRIC_VALUE_TYPE = 24;
+	int METRIC_VALUE_TYPE = 25;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.models.v202704.optimisation.memory.MetricScope <em>Metric Scope</em>}' enum.
@@ -1085,7 +1122,7 @@ public interface MemoryPackage extends EPackage {
 	 * @see de.evoal.models.v202704.optimisation.memory.impl.MemoryPackageImpl#getMetricScope()
 	 * @generated
 	 */
-	int METRIC_SCOPE = 25;
+	int METRIC_SCOPE = 26;
 
 
 	/**
@@ -1609,6 +1646,16 @@ public interface MemoryPackage extends EPackage {
 	 * @generated
 	 */
 	EClass getReplacement();
+
+	/**
+	 * Returns the meta object for class '{@link de.evoal.models.v202704.optimisation.memory.Influence <em>Influence</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Influence</em>'.
+	 * @see de.evoal.models.v202704.optimisation.memory.Influence
+	 * @generated
+	 */
+	EClass getInfluence();
 
 	/**
 	 * Returns the meta object for class '{@link java.util.Map.Entry <em>Property Entry</em>}'.
@@ -2305,6 +2352,16 @@ public interface MemoryPackage extends EPackage {
 		 * @generated
 		 */
 		EClass REPLACEMENT = eINSTANCE.getReplacement();
+
+		/**
+		 * The meta object literal for the '{@link de.evoal.models.v202704.optimisation.memory.impl.InfluenceImpl <em>Influence</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see de.evoal.models.v202704.optimisation.memory.impl.InfluenceImpl
+		 * @see de.evoal.models.v202704.optimisation.memory.impl.MemoryPackageImpl#getInfluence()
+		 * @generated
+		 */
+		EClass INFLUENCE = eINSTANCE.getInfluence();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.models.v202704.optimisation.memory.impl.PropertyEntryImpl <em>Property Entry</em>}' class.

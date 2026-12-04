@@ -1,0 +1,8 @@
+{
+  "formatVersion" : "2027.4.0",
+  "numberOfIterations" : 5,
+  "best" : [ 37 ],
+  "metrics" : {
+    "evaluations.real.budget" : 40
+  }
+}

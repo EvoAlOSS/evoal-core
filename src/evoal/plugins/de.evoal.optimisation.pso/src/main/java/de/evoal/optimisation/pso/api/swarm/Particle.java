@@ -25,6 +25,7 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 import de.evoal.optimisation.api.fitness.Evaluation;
 
+import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.optimiser.Mover;
 
 /**
@@ -47,7 +48,15 @@ public class Particle {
     /**
      * The particle's id (its index in the swarm).
      */
+    @Getter
     private final int id;
+
+    /**
+     * The personal bests that the last move used, {@link MoveInfluences#NONE} before the first
+     *   move and after an undone one.
+     */
+    @Getter
+    private MoveInfluences lastMoveInfluences = MoveInfluences.NONE;
 
     /**
      * Moves the particle.
@@ -133,6 +142,16 @@ public class Particle {
      * @return The personal best position of the best particle.
      */
     public static TypedEObject getNeighborhoodBestPosition(final Particle[] particles) {
+        return getNeighbourhoodBest(particles).getBestPosition();
+    }
+
+    /**
+     * Returns the neighbour with the best personal best, the first one of equally good ones.
+     *
+     * @param particles The particles from which the best one is determined.
+     * @return The particle with the best personal best.
+     */
+    public static Particle getNeighbourhoodBest(final Particle[] particles) {
         // initialise with first particle
         Particle best = particles[0];
         OptimisationValue bestValue = best.getBestEvaluation().value();
@@ -146,8 +165,7 @@ public class Particle {
             }
         }
 
-        //  return most fit particle's position
-        return best.getBestPosition();
+        return best;
     }
 
     /**
@@ -159,7 +177,7 @@ public class Particle {
     public void moveParticle(final Particle[] neighbors, final int iteration) {
         stateBeforeMove = new State(current);
 
-        mover.moveParticle(current, personalBest, neighbors, iteration, random);
+        lastMoveInfluences = mover.moveParticle(current, personalBest, neighbors, iteration, random);
     }
 
     /**
@@ -194,7 +212,8 @@ public class Particle {
 
     /**
      * Undoes the last move, e.g., because the new position cannot be evaluated any more.
-     *   The particle is back at its previous position with its previous velocity and evaluation.
+     *   The particle is back at its previous position with its previous velocity and evaluation,
+     *   and the move has no influences, since it did not happen.
      */
     public void undoMove() {
         if(stateBeforeMove == null) {
@@ -204,5 +223,6 @@ public class Particle {
         current.setPosition(stateBeforeMove.getPosition());
         current.setVelocity(stateBeforeMove.getVelocity());
         current.setEvaluation(stateBeforeMove.getEvaluation());
+        lastMoveInfluences = MoveInfluences.NONE;
     }
 }

@@ -46,7 +46,8 @@ swarm optimisation are written the same way.
 Recording an iteration means: every member of the population becomes an
 `IndividualRecord` with the next id, its objectives (`output`) and its fitness (`fitness`,
 one value per component, canonical minimisation), its lineage becomes a relationship to the
-individuals of the previous iteration, the ranks are added, and the best individual so far
+individuals of the previous iteration, plus one `Influence` per influence of the lineage
+(targets of any earlier iteration), the ranks are added, and the best individual so far
 (`Iteration.bestSoFar`) is updated. On an equal optimisation value, the earlier
 individual stays the best.
 
@@ -55,7 +56,10 @@ refers to an `IndividualStub` (id, values and the number of the iteration that h
 record, but no relationships or properties), not to the record, so a record never keeps
 an earlier iteration alive; `bestSoFar` is the record and keeps at most the one iteration
 that contains it. Once an iteration is published, its members forget their predecessors
-(`Candidate.forgetPredecessors()`, lineage `Lineage.RECORDED`). The components of the fitness are recorded once per run in
+(`Candidate.forgetPredecessors()`, lineage `Lineage.RECORDED`). A recorded member keeps the
+stub of its individual, so an influence can still refer to it as long as an algorithm holds
+the candidate, e.g. as a personal best, and the stub goes away with it. The components of the
+fitness are recorded once per run in
 `Execution.fitnessComponents`; the applications define them from the fitness pipeline
 before the run (`ExecutionRecorder.defineFitness`). The `'memory-model'` writer writes
 both; CSV writers and reports show the objectives only. The best individual so far can be no
@@ -239,6 +243,14 @@ kernel maps it to its individual.
   unchanged candidate, `Lineage.mutation(c)` for a changed one,
   `Lineage.recombination(parents)` for a combination, and `Lineage.replacement(c)` for a
   candidate that took the place of `c` (e.g. after a failed check).
+- `lineage.withInfluence(role, targets)` adds candidates of earlier iterations that
+  influenced the candidate without being its predecessors, e.g. the personal best that
+  attracts a particle. The kernel records each as an `Influence` relationship besides the
+  relationship of the lineage, with the role as the property `role`: the final version those of
+  `lineage()`, the steps version those of the step lineage, which is the same unless the
+  candidate has a step lineage of its own. An algorithm that records influences defines that
+  property with `Lineage.defineInfluenceRole(recorder)` while it is created (a second call does
+  nothing). Every target must be a member of an earlier iteration or an unchanged copy of one.
 - Every member of a population must be evaluated.
 - After every iteration the template replaces each member by a `survivor()`: a copy with
   an identity lineage whose age is one higher. A member that no step replaces is therefore

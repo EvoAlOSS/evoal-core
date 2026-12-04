@@ -153,6 +153,13 @@
     "scope" : "iteration",
     "description" : "Number of predictions of a surrogate model."
   } ],
+  "propertyDefinitions" : [ {
+    "name" : "role",
+    "scope" : "relationship",
+    "valueType" : "text",
+    "list" : false,
+    "description" : "The role of the targets of an influence, e.g., personal-best."
+  } ],
   "setup" : {
     "evoalVersion" : "${evoal.version}",
     "seed" : "42",

@@ -178,7 +178,7 @@
       </eStructuralFeatures>
       <eStructuralFeatures xsi:type="ecore:EReference" name="bestSoFar" eType="#//memory/IndividualRecord">
         <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-          <details key="documentation" value="*&#xA;The best individual the algorithm has found up to and including&#xA;  this iteration. It is contained in this or an earlier iteration,&#xA;  e.g., if a local search moved to a worse candidate. Not set if the&#xA;  algorithm does not track the best individual.&#xA;&#xA;It is the record, so its properties (e.g., its violations) are available. Since&#xA;  the relationships of a record refer to stubs of the previous iteration, it keeps&#xA;  at most the one iteration alive that contains it.&#xA;"/>
+          <details key="documentation" value="*&#xA;The best individual the algorithm has found up to and including&#xA;  this iteration. It is contained in this or an earlier iteration,&#xA;  e.g., if a local search moved to a worse candidate. Not set if the&#xA;  algorithm does not track the best individual.&#xA;&#xA;It is the record, so its properties (e.g., its violations) are available. Since&#xA;  the relationships of a record refer to stubs of earlier iterations, not to their&#xA;  records, it keeps at most the one iteration alive that contains it.&#xA;"/>
         </eAnnotations>
       </eStructuralFeatures>
     </eClassifiers>
@@ -291,7 +291,7 @@
       <eStructuralFeatures xsi:type="ecore:EReference" name="target" ordered="false"
           lowerBound="1" upperBound="-1" eType="#//memory/Individual">
         <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-          <details key="documentation" value="*&#xA;The relationship targets.&#xA;"/>
+          <details key="documentation" value="*&#xA;The relationship targets: individuals of the previous iteration in the final version,&#xA;  or direct predecessors in the steps version. The targets of an {@link Influence} can&#xA;  belong to any earlier iteration.&#xA;"/>
         </eAnnotations>
       </eStructuralFeatures>
       <eStructuralFeatures xsi:type="ecore:EReference" name="properties" upperBound="-1"
@@ -324,6 +324,11 @@
     <eClassifiers xsi:type="ecore:EClass" name="Replacement" eSuperTypes="#//memory/Relationship">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="documentation" value="*&#xA;The source individual took the place of the target individual, e.g., because the&#xA;  target failed a candidate check. The source is not derived from the target.&#xA;"/>
+      </eAnnotations>
+    </eClassifiers>
+    <eClassifiers xsi:type="ecore:EClass" name="Influence" eSuperTypes="#//memory/Relationship">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="*&#xA;The target individuals influenced how the source individual was created, e.g.,&#xA;  the positions that attract or repel a particle in particle swarm optimisation.&#xA;  The source is not derived from the targets. The targets are recorded individuals&#xA;  of any earlier iteration of the execution. The property {@code role} names their&#xA;  role, e.g., {@code personal-best}, {@code neighbourhood-best} or {@code neighbour}.&#xA;"/>
       </eAnnotations>
     </eClassifiers>
     <eClassifiers xsi:type="ecore:EClass" name="PropertyEntry" instanceClassName="java.util.Map$Entry">

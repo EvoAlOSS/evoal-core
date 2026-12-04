@@ -68,8 +68,11 @@ All files are in `output/search/`.
     `mutation` to its individual of the previous iteration. A particle whose
     position did not change has the relationship `identity`. Following the
     relationships backwards gives the path of a particle through the search
-    space. `bestSoFar` is the id of the best individual found so far; it can
-    belong to an earlier iteration.
+    space. The relationships of the kind `influence` name the personal bests
+    that pulled the particle, with their role in `properties`
+    (`"role": "personal-best"` or `"role": "neighbourhood-best"`). They can
+    belong to any earlier iteration. `bestSoFar` is the id of the best
+    individual found so far, which can belong to an earlier iteration.
   - `execution-finished.json` (after the last iteration): the number of
     iterations and the ids of the best individuals. Its existence shows that the
     run is complete.

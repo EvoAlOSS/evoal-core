@@ -125,6 +125,7 @@
             ecoreFeature="ecore:EReference optimisation.ecore#//memory/Recombination/other"/>
       </genClasses>
       <genClasses ecoreClass="optimisation.ecore#//memory/Replacement"/>
+      <genClasses ecoreClass="optimisation.ecore#//memory/Influence"/>
       <genClasses ecoreClass="optimisation.ecore#//memory/PropertyEntry">
         <genFeatures createChild="false" ecoreFeature="ecore:EAttribute optimisation.ecore#//memory/PropertyEntry/key"/>
         <genFeatures createChild="false" ecoreFeature="ecore:EAttribute optimisation.ecore#//memory/PropertyEntry/value"/>

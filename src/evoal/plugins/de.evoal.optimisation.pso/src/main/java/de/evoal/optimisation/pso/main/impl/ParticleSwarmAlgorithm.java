@@ -12,7 +12,9 @@ import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.exceptions.InitializationException;
 
+import de.evoal.optimisation.api.execution.ExecutionRecorder;
 import de.evoal.optimisation.api.run.Candidate;
+import de.evoal.optimisation.api.run.Lineage;
 import de.evoal.optimisation.api.steps.Step;
 import de.evoal.optimisation.api.steps.Template;
 import de.evoal.optimisation.api.steps.TemplateAlgorithm;
@@ -41,6 +43,12 @@ public class ParticleSwarmAlgorithm extends TemplateAlgorithm {
     private AttributeHelper helper;
 
     /**
+     * Records the execution.
+     */
+    @Inject
+    private ExecutionRecorder recorder;
+
+    /**
      * The used swarm implementation
      */
     private Swarm swarm;
@@ -53,6 +61,7 @@ public class ParticleSwarmAlgorithm extends TemplateAlgorithm {
     @Override
     protected void configure(final EObject configuration) throws InitializationException {
         swarm = BeanFactory.createComponent(Swarm.class, helper.lookup(configuration, "swarm"));
+        Lineage.defineInfluenceRole(recorder);
     }
 
     @Override

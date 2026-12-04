@@ -95,9 +95,17 @@ public class OptimisationRun {
     /**
      * The stubs of the members of the previous iteration. The relationships of the next
      *   iteration refer to them instead of the records, so a record never refers to an
-     *   earlier iteration and the run keeps only the iterations it needs in memory.
+     *   earlier record and the run keeps only the iterations it needs in memory. Influences
+     *   may refer to stubs of any earlier iteration, which their candidates hold
+     *   ({@link Candidate#recordAs}).
      */
     private Map<Candidate, Individual> previousIndividuals = new IdentityHashMap<>();
+
+    /**
+     * Identifies the current execution of the run: the stubs that candidates hold from an
+     *   earlier execution are no targets of influences.
+     */
+    private Object execution = new Object();
 
     /**
      * Whether a listener of the run reads the steps of the iterations
@@ -160,6 +168,7 @@ public class OptimisationRun {
     public void execute(final TerminationCriterion criterion, final SearchProcedure procedure) {
         bestSoFar = new BestSoFarTracker(bestSoFarRule.get());
         previousIndividuals = new IdentityHashMap<>();
+        execution = new Object();
 
         final List<RunListener> listeners = List.of(new StatisticsWriterListener(statistics));
         withSteps = listeners.stream().anyMatch(RunListener::readsSteps);
@@ -214,7 +223,8 @@ public class OptimisationRun {
      * @return The memory state.
      */
     private Iteration finishIteration(final int number, final Population population) {
-        final IterationRecording recording = new IterationRecording(idGenerator, recorder, previousIndividuals);
+        final IterationRecording recording = new IterationRecording(idGenerator, recorder, previousIndividuals,
+                                                                    execution);
 
         final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
         iteration.setNumber(number);
@@ -233,7 +243,9 @@ public class OptimisationRun {
         final Map<Candidate, Individual> individualsOfMembers = new IdentityHashMap<>();
         for(final IterationRecording.Occurrence occurrence : members) {
             final IndividualRecord individual = recording.inRanks(occurrence);
-            individualsOfMembers.put(occurrence.candidate(), stubOf(individual, number));
+            final IndividualStub stub = stubOf(individual, number);
+            individualsOfMembers.put(occurrence.candidate(), stub);
+            occurrence.candidate().recordAs(stub, execution);
         }
 
         previousIndividuals = individualsOfMembers;

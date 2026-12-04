@@ -22,6 +22,7 @@ import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 import de.evoal.optimisation.pso.api.BoundaryType;
+import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.optimiser.Mover;
 import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.api.swarm.State;
@@ -87,14 +88,16 @@ public class BasicMover implements Mover {
      * @param personalBest The best state ever achieved by the particle.
      * @param neighbors The neighboring particles.
      * @param iteration The current iteration, starting at 1.
+     * @return The personal bests the move used.
      */
     @Override
-    public void moveParticle(final State current,
-                             final State personalBest,
-                             final Particle[] neighbors,
-                             final int iteration,
-                             final RandomGenerator random) {
-        final TypedEObject neighborhoodBestPosition = Particle.getNeighborhoodBestPosition(neighbors);
+    public MoveInfluences moveParticle(final State current,
+                                       final State personalBest,
+                                       final Particle[] neighbors,
+                                       final int iteration,
+                                       final RandomGenerator random) {
+        final Particle neighbourhoodBest = Particle.getNeighbourhoodBest(neighbors);
+        final TypedEObject neighbourhoodBestPosition = neighbourhoodBest.getBestPosition();
 
         final TypedEObject currentPosition = current.getPosition();
         final Double[] currentVelocity = current.getVelocity();
@@ -120,7 +123,7 @@ public class BasicMover implements Mover {
 
             double w = inertia.weight(iteration);
             double next_v = Math.max(-max_v, Math.min(max_v, w * v + c1 * rand1 * (personalBestPosition.eGetAsDouble(feature) - x) +
-                c2 * rand2 * (neighborhoodBestPosition.eGetAsDouble(feature) - x)));
+                c2 * rand2 * (neighbourhoodBestPosition.eGetAsDouble(feature) - x)));
 
             final BoundaryHandling.Moved moved = BoundaryHandling.apply(boundaryType, x + next_v, next_v, minimum, maximum);
             nextPosition.eSet(feature, moved.position());
@@ -130,5 +133,7 @@ public class BasicMover implements Mover {
         }
         current.setVelocity(nextVelocity);
         current.setPosition(nextPosition);
+
+        return MoveInfluences.personalAndNeighbourhoodBest(neighbourhoodBest);
     }
 }

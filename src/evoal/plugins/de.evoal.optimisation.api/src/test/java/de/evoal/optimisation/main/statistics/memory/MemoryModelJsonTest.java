@@ -21,6 +21,7 @@ import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.optimisation.memory.Execution;
 import de.evoal.models.v202704.optimisation.memory.FitnessComponentDefinition;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
+import de.evoal.models.v202704.optimisation.memory.Influence;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 import de.evoal.models.v202704.optimisation.memory.PropertyDefinition;
@@ -133,6 +134,26 @@ public class MemoryModelJsonTest {
                                     + "\"properties\":{\"reason\":\"maximum-age: age 3 exceeds 2 iterations\"}}]",
                                     document.get("individuals").get(0).get("relationships").toString());
             Assertions.assertEquals(List.of(), violationsOf(document, "iteration-1.json"));
+        }
+
+        @Test
+        public void influencesAreWrittenWithTheirRole() throws Exception {
+            // given
+            final IndividualRecord personalBest = MemoryModels.individual(0, new double[] {0.0, 0.0}, 0.0);
+            final IndividualRecord neighbour = MemoryModels.individual(1, new double[] {0.5, 0.0}, 0.25);
+            final IndividualRecord moved = MemoryModels.individual(2, new double[] {0.25, 0.0}, 0.0625);
+            final Influence influence = MemoryFactory.eINSTANCE.createInfluence();
+            final Influence relationship = MemoryModels.relate(moved, influence, personalBest, neighbour);
+            relationship.getProperties().put("role", "neighbour");
+
+            // when
+            final ObjectNode document = json.toIteration(MemoryModels.iteration(2, moved));
+
+            // then
+            Assertions.assertEquals("[{\"kind\":\"influence\",\"targets\":[0,1],"
+                                    + "\"properties\":{\"role\":\"neighbour\"}}]",
+                                    document.get("individuals").get(0).get("relationships").toString());
+            Assertions.assertEquals(List.of(), violationsOf(document, "iteration-2.json"));
         }
 
         @Test

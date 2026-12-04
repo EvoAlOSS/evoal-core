@@ -10,6 +10,8 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import de.evoal.models.v202704.optimisation.memory.Individual;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
+import de.evoal.models.v202704.optimisation.memory.IndividualStub;
+import de.evoal.models.v202704.optimisation.memory.Influence;
 import de.evoal.models.v202704.optimisation.memory.IterationStep;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 import de.evoal.models.v202704.optimisation.memory.PropertyScope;
@@ -50,6 +52,11 @@ import de.evoal.optimisation.api.model.IndividualIDGenerator;
  */
 final class IterationRecording {
     /**
+     * The execution of the run: influences refer only to stubs recorded in it.
+     */
+    private final Object execution;
+
+    /**
      * Creates the ids of the individuals.
      */
     private final IndividualIDGenerator idGenerator;
@@ -81,10 +88,12 @@ final class IterationRecording {
      */
     IterationRecording(final IndividualIDGenerator idGenerator,
                        final ExecutionRecorder recorder,
-                       final Map<Candidate, Individual> previous) {
+                       final Map<Candidate, Individual> previous,
+                       final Object execution) {
         this.idGenerator = idGenerator;
         this.recorder = recorder;
         this.previous = previous;
+        this.execution = execution;
     }
 
     /**
@@ -132,6 +141,7 @@ final class IterationRecording {
                     relationship.getTarget().add(previousIndividualOf(predecessor));
                 }
                 occurrence.inRanks.getRelationships().add(relationship);
+                addInfluences(occurrence.inRanks, lineage);
             }
         }
 
@@ -155,6 +165,7 @@ final class IterationRecording {
                     relationship.getTarget().add(directIndividualOf(predecessor, occurrence.id));
                 }
                 occurrence.inSteps.getRelationships().add(relationship);
+                addInfluences(occurrence.inSteps, lineage);
             }
         }
 
@@ -295,6 +306,66 @@ final class IterationRecording {
         }
 
         return result;
+    }
+
+    /**
+     * Adds an {@link Influence} relationship per influence of the lineage, with the role as the
+     *   property {@link Lineage#INFLUENCE_ROLE}. The final version records the influences of
+     *   {@link Candidate#lineage()}, the steps version those of the step lineage, which is the
+     *   same unless the candidate has a step lineage of its own.
+     *
+     * @throws IllegalStateException if a property is not defined or does not match its
+     *   definition, or a target is not a recorded individual of an earlier iteration.
+     */
+    private void addInfluences(final IndividualRecord individual, final Lineage lineage) {
+        for(final Lineage.Influence influence : lineage.influences()) {
+            final Influence relationship = MemoryFactory.eINSTANCE.createInfluence();
+
+            final String role = influence.role();
+            recorder.requireProperty(Lineage.INFLUENCE_ROLE, PropertyScope.RELATIONSHIP, role);
+            relationship.getProperties().put(Lineage.INFLUENCE_ROLE, role);
+            influence.properties().forEach((name, value) -> {
+                recorder.requireProperty(name, PropertyScope.RELATIONSHIP, value);
+                relationship.getProperties().put(name, value);
+            });
+
+            for(final Candidate target : influence.targets()) {
+                final Individual individualOfTarget = earlierIndividualOf(target);
+                relationship.getTarget().add(individualOfTarget);
+            }
+
+            individual.getRelationships().add(relationship);
+        }
+    }
+
+    /**
+     * @return The stub of the individual of an earlier iteration that an influence target stands
+     *   for: the one of the previous iteration, the one its candidate holds from this execution
+     *   ({@link Candidate#recordedIn}) or, for an unchanged copy, the one of its original.
+     * @throws IllegalStateException if the target is not a recorded individual of an earlier
+     *   iteration.
+     */
+    private Individual earlierIndividualOf(final Candidate target) {
+        Candidate candidate = target;
+
+        while(true) {
+            final Individual ofPreviousIteration = previous.get(candidate);
+            if(ofPreviousIteration != null) {
+                return ofPreviousIteration;
+            }
+
+            final IndividualStub recorded = candidate.recordedIn(execution);
+            if(recorded != null) {
+                return recorded;
+            }
+
+            if(candidate.lineage().kind() != Lineage.Kind.IDENTITY) {
+                throw new IllegalStateException("The influence target " + target + " is not a recorded individual of "
+                                                + "an earlier iteration.");
+            }
+
+            candidate = candidate.lineage().predecessor();
+        }
     }
 
     /**

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.optimisation.api.fitness.Evaluation;
 
 public class CandidateTest {
     private final Candidate candidate = new Candidate(Mockito.mock(TypedEObject.class), Lineage.NONE);
@@ -80,5 +81,18 @@ public class CandidateTest {
         // then
         Assertions.assertEquals(List.of("b", "a"), List.copyOf(lineage.properties().keySet()));
         Assertions.assertEquals(candidate, lineage.predecessor());
+    }
+
+    @Test
+    public void aReEvaluatedCandidateKeepsItsInfluences() {
+        // given
+        final Lineage influenced = Lineage.mutation(candidate).withInfluence("personal-best", List.of(candidate));
+        final Candidate member = new Candidate(Mockito.mock(TypedEObject.class), influenced);
+
+        // when
+        final Candidate reEvaluated = member.reEvaluated(Mockito.mock(Evaluation.class), "re-evaluated");
+
+        // then
+        Assertions.assertEquals(influenced.influences(), reEvaluated.lineage().influences());
     }
 }

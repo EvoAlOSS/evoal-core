@@ -140,6 +140,15 @@ public interface MemoryFactory extends EFactory {
 	Replacement createReplacement();
 
 	/**
+	 * Returns a new object of class '<em>Influence</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Influence</em>'.
+	 * @generated
+	 */
+	Influence createInfluence();
+
+	/**
 	 * Returns a new object of class '<em>Property Definition</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

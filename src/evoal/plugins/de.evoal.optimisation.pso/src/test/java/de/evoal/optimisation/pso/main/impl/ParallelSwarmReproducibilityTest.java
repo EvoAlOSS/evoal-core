@@ -51,6 +51,7 @@ import de.evoal.optimisation.api.fitness.Goals;
 import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 import de.evoal.optimisation.api.model.OptimisationValueComparator;
 import de.evoal.optimisation.pso.api.BoundaryType;
+import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.main.mover.BasicMover;
 
@@ -317,7 +318,8 @@ public class ParallelSwarmReproducibilityTest {
     }
 
     /**
-     * @return The positions, velocities and values of the particles and their personal bests.
+     * @return The positions, velocities and values of the particles, their personal bests and
+     *   the influences of their last moves.
      */
     private String describe(final DefaultSwarm swarm) {
         return Arrays.stream(swarm.getParticles())
@@ -332,7 +334,31 @@ public class ParallelSwarmReproducibilityTest {
         final String bestPosition = describe(particle.getBestPosition());
         final OptimisationValue bestValue = particle.getBestEvaluation().value();
 
-        return position + " " + velocity + " " + value.toStatistics() + " best " + bestPosition + " " + bestValue.toStatistics();
+        final MoveInfluences lastMove = particle.getLastMoveInfluences();
+        final String influences = describe(lastMove);
+
+        return position + " " + velocity + " " + value.toStatistics()
+               + " best " + bestPosition + " " + bestValue.toStatistics()
+               + " influences " + influences;
+    }
+
+    private static List<Integer> idsOf(final List<Particle> particles) {
+        return particles.stream()
+                        .map(Particle::getId)
+                        .toList();
+    }
+
+    private static String describe(final MoveInfluences influences) {
+        final String neighbours = influences.neighbours()
+                                            .entrySet()
+                                            .stream()
+                                            .map(role -> {
+                                                final List<Particle> particles = role.getValue();
+                                                return role.getKey() + "=" + idsOf(particles);
+                                            })
+                                            .collect(Collectors.joining(", "));
+
+        return (influences.usesPersonalBest() ? "personal-best " : "") + neighbours;
     }
 
     private String describe(final TypedEObject position) {

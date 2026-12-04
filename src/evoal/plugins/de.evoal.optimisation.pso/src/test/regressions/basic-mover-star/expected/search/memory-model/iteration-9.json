@@ -14,6 +14,18 @@
     "relationships" : [ {
       "kind" : "mutation",
       "targets" : [ 74 ]
+    }, {
+      "kind" : "influence",
+      "targets" : [ 38 ],
+      "properties" : {
+        "role" : "personal-best"
+      }
+    }, {
+      "kind" : "influence",
+      "targets" : [ 38 ],
+      "properties" : {
+        "role" : "neighbourhood-best"
+      }
     } ]
   }, {
     "id" : 82,
@@ -28,6 +40,18 @@
     "relationships" : [ {
       "kind" : "mutation",
       "targets" : [ 73 ]
+    }, {
+      "kind" : "influence",
+      "targets" : [ 73 ],
+      "properties" : {
+        "role" : "personal-best"
+      }
+    }, {
+      "kind" : "influence",
+      "targets" : [ 73 ],
+      "properties" : {
+        "role" : "neighbourhood-best"
+      }
     } ]
   }, {
     "id" : 88,
@@ -42,6 +66,18 @@
     "relationships" : [ {
       "kind" : "mutation",
       "targets" : [ 79 ]
+    }, {
+      "kind" : "influence",
+      "targets" : [ 79 ],
+      "properties" : {
+        "role" : "personal-best"
+      }
+    }, {
+      "kind" : "influence",
+      "targets" : [ 63 ],
+      "properties" : {
+        "role" : "neighbourhood-best"
+      }
     } ]
   }, {
     "id" : 87,
@@ -56,6 +92,18 @@
     "relationships" : [ {
       "kind" : "mutation",
       "targets" : [ 78 ]
+    }, {
+      "kind" : "influence",
+      "targets" : [ 6 ],
+      "properties" : {
+        "role" : "personal-best"
+      }
+    }, {
+      "kind" : "influence",
+      "targets" : [ 63 ],
+      "properties" : {
+        "role" : "neighbourhood-best"
+      }
     } ]
   }, {
     "id" : 84,
@@ -70,6 +118,18 @@
     "relationships" : [ {
       "kind" : "mutation",
       "targets" : [ 75 ]
+    }, {
+      "kind" : "influence",
+      "targets" : [ 48 ],
+      "properties" : {
+        "role" : "personal-best"
+      }
+    }, {
+      "kind" : "influence",
+      "targets" : [ 63 ],
+      "properties" : {
+        "role" : "neighbourhood-best"
+      }
     } ]
   }, {
     "id" : 86,
@@ -84,6 +144,18 @@
     "relationships" : [ {
       "kind" : "mutation",
       "targets" : [ 77 ]
+    }, {
+      "kind" : "influence",
+      "targets" : [ 23 ],
+      "properties" : {
+        "role" : "personal-best"
+      }
+    }, {
+      "kind" : "influence",
+      "targets" : [ 63 ],
+      "properties" : {
+        "role" : "neighbourhood-best"
+      }
     } ]
   }, {
     "id" : 81,
@@ -98,6 +170,18 @@
     "relationships" : [ {
       "kind" : "mutation",
       "targets" : [ 72 ]
+    }, {
+      "kind" : "influence",
+      "targets" : [ 63 ],
+      "properties" : {
+        "role" : "personal-best"
+      }
+    }, {
+      "kind" : "influence",
+      "targets" : [ 38 ],
+      "properties" : {
+        "role" : "neighbourhood-best"
+      }
     } ]
   }, {
     "id" : 89,
@@ -112,6 +196,18 @@
     "relationships" : [ {
       "kind" : "mutation",
       "targets" : [ 80 ]
+    }, {
+      "kind" : "influence",
+      "targets" : [ 53 ],
+      "properties" : {
+        "role" : "personal-best"
+      }
+    }, {
+      "kind" : "influence",
+      "targets" : [ 63 ],
+      "properties" : {
+        "role" : "neighbourhood-best"
+      }
     } ]
   }, {
     "id" : 85,
@@ -126,6 +222,18 @@
     "relationships" : [ {
       "kind" : "mutation",
       "targets" : [ 76 ]
+    }, {
+      "kind" : "influence",
+      "targets" : [ 22 ],
+      "properties" : {
+        "role" : "personal-best"
+      }
+    }, {
+      "kind" : "influence",
+      "targets" : [ 63 ],
+      "properties" : {
+        "role" : "neighbourhood-best"
+      }
     } ]
   } ],
   "steps" : [ ],

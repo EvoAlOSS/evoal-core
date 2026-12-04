@@ -2,6 +2,7 @@ package de.evoal.optimisation.api.run;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -24,6 +25,7 @@ import de.evoal.models.v202704.optimisation.memory.Identity;
 import de.evoal.models.v202704.optimisation.memory.Individual;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 import de.evoal.models.v202704.optimisation.memory.IndividualStub;
+import de.evoal.models.v202704.optimisation.memory.Influence;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.IterationStep;
 import de.evoal.models.v202704.optimisation.memory.Mutation;
@@ -787,6 +789,137 @@ public class OptimisationRunTest {
             Mockito.doThrow(new IllegalStateException("not defined"))
                    .when(recorder)
                    .requireProperty("reason", PropertyScope.RELATIONSHIP, "too old");
+
+            // when, then
+            Assertions.assertThrows(IllegalStateException.class, () -> kernel.execute(criterion, procedure));
+        }
+    }
+
+    @Nested
+    @DisplayName("given members influenced by a member of two iterations before")
+    class Influenced {
+        /**
+         * The member of iteration 0 (id 0), which influences the member of iteration 2.
+         */
+        private Candidate origin;
+
+        /**
+         * Iteration 0 samples the origin (id 0), iteration 1 mutates it (id 1), iteration 2
+         *   mutates that member in a step (id 2) under the influence of the targets the function
+         *   returns, with the given properties.
+         */
+        private FakeProcedure procedure(final Function<Candidate, List<Candidate>> targets,
+                                        final Map<String, Object> properties) {
+            return new FakeProcedure((number, previous) -> {
+                if(number == 0) {
+                    origin = member(1, Lineage.NONE);
+                    return Population.of(origin);
+                }
+
+                final Lineage lineage = Lineage.mutation(previous.getFirst());
+                if(number == 1) {
+                    return Population.of(member(2, lineage));
+                }
+
+                final List<Candidate> influencing = targets.apply(origin);
+                final Lineage.Influence influence = new Lineage.Influence("personal-best", influencing, properties);
+                final Candidate moved = member(3, lineage.withInfluence(influence));
+                final ExecutedStep step = new ExecutedStep("Adaption", "move", List.of(moved));
+
+                return new Population(List.of(moved), List.of(List.of(0)), List.of(step));
+            });
+        }
+
+        private FakeProcedure procedure(final Function<Candidate, List<Candidate>> targets) {
+            return procedure(targets, Map.of());
+        }
+
+        private List<Relationship> relationshipsInTheStep() {
+            final UnorderedIterationStep step = (UnorderedIterationStep) iterations.get(2).getSteps().getFirst();
+
+            return step.getIndividuals().getFirst().getRelationships();
+        }
+
+        @Test
+        public void theInfluenceIsRecordedBesidesTheMainRelationshipAndRefersToTheEarlierIndividual() {
+            // when
+            kernel.execute(criterion, procedure(List::of));
+
+            // then
+            final List<Relationship> relationships = individual(iterations.get(2), 2).getRelationships();
+            Assertions.assertEquals(2, relationships.size());
+            Assertions.assertInstanceOf(Mutation.class, relationships.get(0));
+            Assertions.assertEquals(List.of(1), targetIds(relationships.get(0)));
+            Assertions.assertInstanceOf(Influence.class, relationships.get(1));
+            Assertions.assertEquals(List.of(0), targetIds(relationships.get(1)));
+            final Object role = relationships.get(1).getProperties().get(Lineage.INFLUENCE_ROLE);
+            Assertions.assertEquals("personal-best", role);
+        }
+
+        @Test
+        public void theStepsVersionRecordsTheInfluenceToo() {
+            // when
+            kernel.execute(criterion, procedure(List::of));
+
+            // then
+            final List<Relationship> relationships = relationshipsInTheStep();
+            Assertions.assertInstanceOf(Influence.class, relationships.get(1));
+            Assertions.assertEquals(List.of(0), targetIds(relationships.get(1)));
+        }
+
+        @Test
+        public void theRoleIsCheckedByTheRecorder() {
+            // when
+            kernel.execute(criterion, procedure(List::of));
+
+            // then: once for the final version and once for the steps version
+            Mockito.verify(recorder, Mockito.times(2))
+                   .requireProperty(Lineage.INFLUENCE_ROLE, PropertyScope.RELATIONSHIP, "personal-best");
+        }
+
+        @Test
+        public void furtherPropertiesOfTheInfluenceAreRecordedAndChecked() {
+            // when
+            kernel.execute(criterion, procedure(List::of, Map.of("weight", 0.5)));
+
+            // then
+            final Relationship influence = individual(iterations.get(2), 2).getRelationships().get(1);
+            Assertions.assertEquals(0.5, influence.getProperties().get("weight"));
+            Mockito.verify(recorder, Mockito.times(2)).requireProperty("weight", PropertyScope.RELATIONSHIP, 0.5);
+        }
+
+        @Test
+        public void anUnchangedCopyStandsForItsOriginal() {
+            // when
+            kernel.execute(criterion, procedure(candidate -> List.of(candidate.copy())));
+
+            // then
+            final Relationship influence = individual(iterations.get(2), 2).getRelationships().get(1);
+            Assertions.assertEquals(List.of(0), targetIds(influence));
+        }
+
+        @Test
+        public void aTargetOfAnEarlierExecutionIsRejected() {
+            // given: the origin of a first execution
+            kernel.execute(criterion, procedure(List::of));
+            final Candidate ofTheFirstExecution = origin;
+            final FakeProcedure secondExecution = procedure(candidate -> List.of(ofTheFirstExecution));
+
+            // when
+            final IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class,
+                                                                            () -> kernel.execute(criterion,
+                                                                                                 secondExecution));
+
+            // then
+            Assertions.assertTrue(exception.getMessage().contains("not a recorded individual"),
+                                  exception.getMessage());
+        }
+
+        @Test
+        public void aTargetThatIsNotRecordedIsRejected() {
+            // given: a candidate of no iteration
+            final Candidate unrecorded = member(4, Lineage.NONE);
+            final FakeProcedure procedure = procedure(candidate -> List.of(unrecorded));
 
             // when, then
             Assertions.assertThrows(IllegalStateException.class, () -> kernel.execute(criterion, procedure));

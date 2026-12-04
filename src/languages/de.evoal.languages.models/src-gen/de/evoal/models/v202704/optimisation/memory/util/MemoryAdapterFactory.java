@@ -139,6 +139,10 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 				return createReplacementAdapter();
 			}
 			@Override
+			public Adapter caseInfluence(Influence object) {
+				return createInfluenceAdapter();
+			}
+			@Override
 			public Adapter casePropertyEntry(Map.Entry<String, Object> object) {
 				return createPropertyEntryAdapter();
 			}
@@ -409,6 +413,20 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createReplacementAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link de.evoal.models.v202704.optimisation.memory.Influence <em>Influence</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see de.evoal.models.v202704.optimisation.memory.Influence
+	 * @generated
+	 */
+	public Adapter createInfluenceAdapter() {
 		return null;
 	}
 
