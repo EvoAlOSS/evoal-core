@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for your proposal. EvoAl is developed on GitLab. This repository is its
-        public mirror. We copy accepted issues to GitLab and link them here.
+        Thank you for your proposal. A maintainer answers here. When the feature is implemented,
+        the issue is closed with a link to the release that contains it.
   - type: dropdown
     id: components
     attributes:

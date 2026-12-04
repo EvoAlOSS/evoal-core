@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for reporting a bug. EvoAl is developed on GitLab. This repository is its
-        public mirror. We copy accepted issues to GitLab and link them here.
+        Thank you for reporting a bug. A maintainer answers here. When the bug is fixed, the issue
+        is closed with a link to the release that contains the fix.
   - type: input
     id: version
     attributes:

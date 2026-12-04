@@ -1,15 +1,15 @@
 # Contributing
 
 Thank you for your interest in EvoAl. This repository on GitHub is a public mirror: the development
-takes place in the [GitLab project](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core)
-of EvoAl, which copies its branches `develop` and `release` and its tags here.
+takes place in EvoAl's GitLab project at the University of Bremen, which copies its branches
+`develop` and `release` and its tags here.
 
 ## Issues
 
 Report bugs, questions and ideas as GitHub issues. The forms ask for what we need: the EvoAl version,
 the platform, the components and, for a bug, what you ran and what happened, with the log if there
-is one. A maintainer answers on GitHub and plans the work in a GitLab issue. The GitHub issue links to
-it and is closed with a link to the release that contains the change.
+is one. A maintainer answers here. An issue that leads to a change is closed with a link to the
+release that contains it.
 
 The issue and merge request numbers in the commit messages and release notes (e.g. `#7`, `!9`) are
 those of the GitLab project, not of GitHub.
@@ -33,4 +33,4 @@ licence of this repository (see [`LICENSE.md`](../LICENSE.md)).
 ## Releases
 
 The releases on GitHub hold the release notes and the packages of EvoAl for Linux, macOS (ARM64 and
-x86_64) and Windows. They are the same as the releases on GitLab.
+x86_64) and Windows.
