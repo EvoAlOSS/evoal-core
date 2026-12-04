@@ -1,5 +1,7 @@
-# Image of the EvoAl Maven jobs: Maven 3.9 with JDK 25, bash, zsh, OpenBLAS (for
-#   smile) and the third-party dependencies of the EvoAl build in /opt/m2-tail.
+# Image of the EvoAl Maven jobs: Maven 3.9 with JDK 25, bash, zsh, zip and unzip
+#   (pack the release packages with their file modes and check them with zipinfo),
+#   OpenBLAS (for smile) and the third-party dependencies of the EvoAl build in
+#   /opt/m2-tail.
 #   The pipeline uses /opt/m2-tail as read-only tail repository
 #   (-Dmaven.repo.local.tail), so the jobs do not download these dependencies;
 #   missing ones still come from the remote repositories.
@@ -14,7 +16,7 @@
 #   calls it from the JVM (segmentation fault in the example surrogate.adaption-training).
 FROM docker.io/library/maven:3.9.12-eclipse-temurin-25-noble AS base
 RUN apt-get update \
- && apt-get install --yes --no-install-recommends zsh libopenblas0-serial \
+ && apt-get install --yes --no-install-recommends zsh zip unzip libopenblas0-serial \
  && ln -sf /usr/lib/x86_64-linux-gnu/libopenblas.so.0 /usr/lib/x86_64-linux-gnu/libopenblas.so \
  && rm -rf /var/lib/apt/lists/* \
  && sed -i -e "s;/bin/.*sh$;/bin/bash;g" /etc/passwd
