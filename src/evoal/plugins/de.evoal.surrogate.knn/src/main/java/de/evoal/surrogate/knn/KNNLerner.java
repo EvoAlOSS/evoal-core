@@ -1,9 +1,15 @@
 package de.evoal.surrogate.knn;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.ecore.stream.EObjectPairStreamFactory;
 import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
 import de.evoal.core.api.ecore.stream.EObjectStreamSupplier;
 import de.evoal.core.api.ecore.stream.ListBasedEObjectStreamSupplier;
+import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
@@ -16,23 +22,41 @@ import jakarta.inject.Named;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
+/**
+ * Learner of the DL type {@code knn}. kNN has no training: the learner keeps the complete
+ *   training rows, which the {@link KNNFunction} searches at each prediction.
+ */
 @Dependent
 @Named("de.evoal.surrogate.knn.ml.knn-learner")
 @Slf4j
 public class KNNLerner extends AbstractModelLearner {
     public static final String PARAMETER_K = "k";
 
+    /**
+     * The name of the attribute and of the model-file entry of the tie-breaking rule.
+     */
+    public static final String PARAMETER_TIE_BREAKING = "tie-breaking";
+
+    /**
+     * The name of the random stream of the tie breaking by randomisation, the DL type of the rule.
+     */
+    static final String TIE_NUMBERS_STREAM = TieBreaking.RANDOMISATION.getDlType();
+
     @Inject
     private AttributeHelper helper;
 
+    @Inject
+    private RandomService random;
+
     private int k;
 
+    private TieBreaking tieBreaking;
+
     private final List<TypedEObject> trainingData = new ArrayList<>();
+
+    private KNNFunction function;
 
     /**
      * Creates a learner that is configured by {@link #init(EObject)}.
@@ -44,9 +68,13 @@ public class KNNLerner extends AbstractModelLearner {
      * Creates a configured learner, e.g., for tests.
      *
      * @param k The number of neighbours.
+     * @param tieBreaking The rule for the rows tied at the k-th distance.
+     * @param random The source of the numbers of the tie breaking by randomisation.
      */
-    KNNLerner(final int k) {
+    KNNLerner(final int k, final @NonNull TieBreaking tieBreaking, final @NonNull RandomService random) {
         this.k = k;
+        this.tieBreaking = tieBreaking;
+        this.random = random;
     }
 
     @Override
@@ -59,38 +87,68 @@ public class KNNLerner extends AbstractModelLearner {
         super.init(configuration);
 
         k = helper.lookup(configuration, KNNLerner.PARAMETER_K);
+        final EObject rule = helper.lookup(configuration, KNNLerner.PARAMETER_TIE_BREAKING);
+        tieBreaking = TieBreaking.fromDlType(DynamicEClassProvider.dlTypeOf(rule));
 
         return this;
     }
 
     /**
-     * kNN has no training; it only warns if k exceeds the number of training rows.
+     * kNN has no training. The learner keeps the complete training rows and warns if every
+     *   prediction averages all of them. For the tie breaking by randomisation, it draws the
+     *   number of the query and one number per complete training row from the random stream
+     *   {@link #TIE_NUMBERS_STREAM} of the run.
+     *
+     * @throws IllegalStateException if no complete training row is left.
      */
     @Override
     public void learn() {
-        constantModelWarning(k, trainingData.size()).ifPresent(log::warn);
+        final EObjectStreamSupplier objectStream = new ListBasedEObjectStreamSupplier(trainingData);
+        final EObjectPairStreamSupplier pairStream =
+                EObjectPairStreamFactory.createFromList(inputFeatures, outputFeatures, objectStream);
+
+        final int rows = (int) pairStream.get().count();
+        if(rows == 0) {
+            final List<String> outputs = outputFeatures.stream()
+                                                       .map(EStructuralFeature::getName)
+                                                       .toList();
+            throw new IllegalStateException("The kNN model has no complete training row for the outputs " + outputs
+                                            + ". Every row misses a value of an input or an output.");
+        }
+
+        final TieNumbers tieNumbers = tieBreaking == TieBreaking.RANDOMISATION
+                                      ? TieNumbers.draw(rows, random.random(TIE_NUMBERS_STREAM))
+                                      : null;
+        function = new KNNFunction(inputFeatures, outputFeatures, pairStream, k, tieBreaking, tieNumbers);
+
+        constantModelWarning(k, function.getNumberOfRows()).ifPresent(log::warn);
     }
 
     /**
      * @param k The number of neighbours.
-     * @param rows The number of training rows.
-     * @return A warning if k exceeds the number of training rows: every prediction then
-     *   averages all rows, so the model is constant.
+     * @param rows The number of complete training rows.
+     * @return A warning if k is at least the number of complete training rows: every prediction
+     *   then averages all rows, so the model is constant.
      */
     static Optional<String> constantModelWarning(final int k, final int rows) {
-        if(k <= rows) {
+        if(k < rows) {
             return Optional.empty();
         }
 
-        return Optional.of("k = " + k + " exceeds the number of training rows (" + rows + "); every prediction averages all rows, "
-                           + "so the kNN model is constant.");
+        return Optional.of("k = " + k + " is at least the number of complete training rows (" + rows + "), so every "
+                           + "prediction averages all rows and the kNN model is constant.");
     }
 
+    /**
+     * @return The function of {@link #learn()}.
+     * @throws IllegalStateException if {@link #learn()} was not called.
+     */
     @Override
-	public @NonNull ModelFunction toFunction() {
-        final EObjectStreamSupplier objectStream = new ListBasedEObjectStreamSupplier(trainingData);
-        final EObjectPairStreamSupplier pairStream = EObjectPairStreamFactory.createFromList(inputFeatures, outputFeatures, objectStream);
+    public @NonNull ModelFunction toFunction() {
+        if(function == null) {
+            throw new IllegalStateException("The kNN model is not learnt yet.");
+        }
 
-		return new KNNFunction(inputFeatures, outputFeatures, pairStream, k);
-	}
+        return function;
+    }
 }

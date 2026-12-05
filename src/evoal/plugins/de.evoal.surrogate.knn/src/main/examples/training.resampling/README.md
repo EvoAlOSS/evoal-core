@@ -2,13 +2,15 @@
 
 ## What it shows
 
-A nearest neighbour (`'knn'` with `'k' := 1`) learns
+A nearest neighbour (`'knn'` with `'k' := 1` and Stone's tie-breaking `'stone' {}`) learns
 
     y = x (12 − x)
 
 from 41 points x = 1, 1.25, ..., 11. It reproduces every training point, so its goodness of
 fit on the training data is perfect (RMSE 0, R² 1) and says nothing about its predictions
-between or beyond the training points.
+between or beyond the training points. A point halfway between two training points has both
+as nearest neighbours, and Stone's tie-breaking predicts the mean of both (Stone 1977,
+https://doi.org/10.1214/aos/1176343886), independent of the order of the rows.
 
 The learning task states four resampling schemes (`assessing with [...]`). Each scheme learns
 on parts of the training data and assesses the rows it held out; EvoAl derives the
@@ -50,13 +52,17 @@ seed 42:
 | Data set                         | RMSE mean | RMSE standard deviation | RMSE pooled | R² mean | R² pooled |
 |----------------------------------|----------:|------------------------:|------------:|--------:|----------:|
 | training                         |      0    |                         |             |    1    |           |
-| k-fold cross-validation          |      1.47 |                    0.16 |        1.47 |    0.94 |      0.96 |
-| leave-one-out cross-validation   |      1.28 |                    0.74 |        1.48 |         |      0.96 |
-| bootstrap                        |      1.87 |                    0.54 |        1.96 |    0.94 |      0.94 |
+| k-fold cross-validation          |      0.72 |                    0.41 |        0.80 |    0.98 |      0.99 |
+| leave-one-out cross-validation   |      0.18 |                    0.52 |        0.54 |         |     0.995 |
+| bootstrap                        |      1.51 |                    0.63 |        1.65 |    0.96 |      0.96 |
 | block cross-validation           |      6.80 |                    4.94 |        8.13 |   −1.78 |     −0.08 |
 
 - The resampled errors estimate the error between the training points; the bootstrap error is
   larger because a bootstrap sample contains only about 63 % of the points.
+- Leave-one-out holds out one point, whose two neighbours are tied. Their mean misses
+  y = x (12 − x) by 0.25² = 0.0625 at every inner point. The two end points have one neighbour
+  only and miss by 2.4375. With `'by-indices' {}`, the left neighbour, which comes first in
+  the training data, would always win.
 - The block error is the extrapolation error: the outer blocks are predicted by the nearest
   point of the neighbouring block.
 - The mean over parts and the pooled value differ when the parts are small. The R² of a block

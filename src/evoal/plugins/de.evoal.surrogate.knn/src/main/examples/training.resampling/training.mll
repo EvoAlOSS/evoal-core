@@ -30,9 +30,11 @@ module training {
 	specify preparation steps []
 
 	// The nearest neighbour reproduces every training point, so its goodness of fit on the
-	// training data is perfect.
+	// training data is perfect. A point between two training points at the same distance, as
+	// on this grid, is predicted as the mean of both (Stone's tie-breaking).
 	specify model 'knn' {
 		'k' := 1;
+		'tie-breaking' := 'stone' {};
 	}
 
 	specify gof begin

@@ -59,6 +59,14 @@ public class PSONModelStorage implements ModelStorage {
     private Space functionSpace;
 
     /**
+     * @return The absolute model file, empty for a storage in memory or before
+     *   {@link #setLocation(URI)}, e.g. for messages that name the file.
+     */
+    public Optional<File> getFile() {
+        return inMemory || file == null ? Optional.empty() : Optional.of(file.getAbsoluteFile());
+    }
+
+    /**
      * Keeps the model in memory instead of a file: {@link #store} keeps the configuration,
      *   {@link #setConfiguration} gives it to the readers. Nothing is recorded as input or
      *   output of the run.

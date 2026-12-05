@@ -23,6 +23,11 @@ public class KNNPSONWriter extends AbstractPSONWriter {
         final List<Parameter> parameters = new ArrayList<>();
 
         parameters.add(new Parameter(KNNLerner.PARAMETER_K, knnFunction.getK()));
+        parameters.add(new Parameter(KNNLerner.PARAMETER_TIE_BREAKING, knnFunction.getTieBreaking().getDlType()));
+        knnFunction.getTieNumbers().ifPresent(numbers -> {
+            parameters.add(new Parameter(KNNPSONReader.PARAMETER_TIE_QUERY, numbers.query()));
+            parameters.add(new Parameter(KNNPSONReader.PARAMETER_TIE_ROWS, numbers.rows()));
+        });
         parameters.add(new Parameter(KNNPSONReader.PARAMETER_TRAINING, knnFunction.getTrainingDataSupplier().get().toList()));
 
         configuration.getState()

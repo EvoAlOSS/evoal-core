@@ -20,6 +20,7 @@ module training {
 	
 	specify model 'knn' {
 		'k' := 5;
+		'tie-breaking' := 'by-indices' {};
 	}
 			
 	specify gof begin 

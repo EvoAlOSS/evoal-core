@@ -1,20 +1,93 @@
+import "definitions" from 'de.evoal.core.base';
 import "definitions" from 'de.evoal.core.constraints';
 import "definitions" from 'de.evoal.surrogate.ml';
 
 /**
- * Module providing a K-Nearest Neighbours.
+ * Module providing k-nearest-neighbour regression.
  */
 module de.evoal.surrogate.knn.ml {
 
     /**
-     * A surrogate model implementing the K-Nearest Neighbours algorithm.
+     * A surrogate model that predicts by k-nearest-neighbour regression.<br/>
+     * For an input, the model finds the k training rows nearest to it and predicts each output
+     *   as the unweighted mean of their outputs. The 'tie-breaking' decides how the rows tied at
+     *   the distance of the k-th nearest row count. The distance is the Euclidean distance on the
+     *   inputs as the preparation steps give them, without a scaling of its own, so inputs of
+     *   different ranges should be scaled by a preparation step such as 'z-score-normalisation'.
+     *   All outputs are predicted from the same neighbours. A training row with a missing value
+     *   in any input or output is left out for all outputs. If k is at least the number of
+     *   training rows, every prediction is the mean of all rows and the model is constant.
+     *   The model file stores the training rows. An input that is not a finite number is an
+     *   error.
      */
-	@RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
-	type knn extends surrogate {
-	    /**
-	     * The number of neighbours to take into account.
-	     */
-	    @LowerBoundary{ inclusive := true; boundary := 1; }
-	    'k' : int;
-	}
+    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
+    type knn extends surrogate {
+        /**
+         * The number of neighbours to take into account.
+         */
+        @LowerBoundary{ inclusive := true; boundary := 1; }
+        'k' : int;
+
+        /**
+         * How the training rows that lie at the same distance as the k-th nearest row count
+         *   ('stone', 'all-tied', 'by-indices' or 'randomisation').
+         */
+        'tie-breaking' : instance 'tie-breaking';
+    }
+
+    /**
+     * Base type for the rules that decide how the training rows tied at the distance of the
+     *   k-th nearest row count. Without ties, all rules give the mean of the k nearest rows.
+     *   Two rows are tied when their squared distances a and b differ by at most 1e-12 times
+     *   the larger one, |a - b| <= 1e-12 max(a, b), so that the rounding of the distances on a
+     *   decimal grid does not break a tie.
+     */
+    abstract type 'tie-breaking' extends configuration {
+    }
+
+    /**
+     * Stone's tie breaking (Stone 1977, formula (3) of Devroye et al. 1994). The rows nearer
+     *   than the k-th distance get the weight 1/k each, and the rows at the k-th distance share
+     *   the remaining weight equally, so more than k rows may count. The prediction does not
+     *   depend on the order of the training rows.
+     */
+    @Literature { keys := ["stone1977consistent", "devroye1994strong"]; }
+    type 'stone' extends 'tie-breaking' {
+    }
+
+    /**
+     * Every row within the k-th distance enters the unweighted mean, so a row at the k-th
+     *   distance weighs as much as a nearer one, and more than k rows may count. The
+     *   prediction does not depend on the order of the training rows. The rule is not from the
+     *   regression literature. R's class::knn includes every candidate tied for the k-th
+     *   nearest vector in its classification vote.
+     */
+    @Literature { keys := ["ripley2026class"]; }
+    type 'all-tied' extends 'tie-breaking' {
+    }
+
+    /**
+     * Tie breaking by indices (Devroye 1981, Devroye et al. 1994). The rows at the k-th distance
+     *   that come first in the training data fill the remaining places, so exactly k rows
+     *   count. Devroye et al. call the rule unstable: after a shuffled resampling, the
+     *   prediction depends on the random order of the rows. Models stored before the rule
+     *   could be chosen predict with this rule.
+     */
+    @Literature { keys := ["devroye1981almost", "devroye1994strong"]; }
+    type 'by-indices' extends 'tie-breaking' {
+    }
+
+    /**
+     * Tie breaking by randomisation, after Devroye et al. 1994. Every training row i gets a
+     *   uniform number Z_i in [0, 1] and the query gets the number z. Among the rows at the
+     *   k-th distance, the rows with the smaller |Z_i - z| fill the remaining places, so
+     *   exactly k rows count. The numbers are drawn once at training from the seeded random
+     *   stream of the run and stored in the model file, so the model is deterministic and a
+     *   loaded model predicts as the trained one. Unlike Devroye et al., who draw a new z for
+     *   every query, EvoAl uses one z for all queries, so the rule equals a fixed random order
+     *   of the tied rows.
+     */
+    @Literature { keys := ["devroye1994strong"]; }
+    type 'randomisation' extends 'tie-breaking' {
+    }
 }
