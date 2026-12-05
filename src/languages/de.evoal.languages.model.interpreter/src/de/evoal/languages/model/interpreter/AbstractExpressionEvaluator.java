@@ -9,306 +9,283 @@ import org.slf4j.LoggerFactory;
 
 import de.evoal.languages.model.base.definitions.AttributeDefinition;
 import de.evoal.languages.model.base.definitions.ConstantDefinition;
-import de.evoal.languages.model.base.expressions.*;
+import de.evoal.languages.model.base.expressions.AddOrSubtractExpression;
+import de.evoal.languages.model.base.expressions.AddOrSubtractOperator;
+import de.evoal.languages.model.base.expressions.AndExpression;
+import de.evoal.languages.model.base.expressions.Array;
+import de.evoal.languages.model.base.expressions.Attribute;
+import de.evoal.languages.model.base.expressions.AttributeReference;
+import de.evoal.languages.model.base.expressions.Call;
+import de.evoal.languages.model.base.expressions.ComparisonExpression;
+import de.evoal.languages.model.base.expressions.ConfigurationReference;
+import de.evoal.languages.model.base.expressions.Instance;
+import de.evoal.languages.model.base.expressions.Literal;
+import de.evoal.languages.model.base.expressions.LiteralDefinitionReference;
+import de.evoal.languages.model.base.expressions.MultiplyDivideModuloExpression;
+import de.evoal.languages.model.base.expressions.NotExpression;
+import de.evoal.languages.model.base.expressions.OrExpression;
+import de.evoal.languages.model.base.expressions.Parantheses;
+import de.evoal.languages.model.base.expressions.PartialComparisonExpression;
+import de.evoal.languages.model.base.expressions.PowerOfExpression;
+import de.evoal.languages.model.base.expressions.TypeDefinitionReference;
+import de.evoal.languages.model.base.expressions.UnaryAddOrSubtractExpression;
+import de.evoal.languages.model.base.expressions.ValueDefinitionReference;
+import de.evoal.languages.model.base.expressions.ValueReference;
+import de.evoal.languages.model.base.expressions.XorExpression;
 import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
 import de.evoal.languages.model.interpreter.numeric.ArithmeticNumberOperations;
 import de.evoal.languages.model.interpreter.numeric.BooleanNumberOperations;
 
+/**
+ * Evaluates expressions of the base language. Subclasses resolve references, such as the
+ *   attributes of an instance or the values of a symbol table. The logical operators and the
+ *   equality follow {@link LogicalOperations}, as in core's {@code ValueConverter}.
+ */
 public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Object> {
-	/**
-	 * Logger instance.
-	 */
-	private final static Logger log = LoggerFactory.getLogger(AbstractExpressionEvaluator.class);
-	
-	/**
-	 * For evaluating constants.
-	 */
-	private ConstantEvaluator constants = null;
-	
-	protected void setConstantEvaluator(final ConstantEvaluator constants) {
-		this.constants = constants;
-	}
+    /**
+     * Logger instance.
+     */
+    private final static Logger log = LoggerFactory.getLogger(AbstractExpressionEvaluator.class);
 
-	@Override
-	public Object caseAddOrSubtractExpression(final AddOrSubtractExpression object) {
+    /**
+     * For evaluating constants.
+     */
+    private ConstantEvaluator constants = null;
+
+    protected void setConstantEvaluator(final ConstantEvaluator constants) {
+        this.constants = constants;
+    }
+
+    @Override
+    public Object caseAddOrSubtractExpression(final AddOrSubtractExpression object) {
         Object result = this.doSwitch(object.getLeftOperand());
 
         for(int i = 0; i < object.getOperands().size(); ++i) {
             final Object rOp = doSwitch(object.getOperands().get(i));
- 
+
             result = switch(object.getOperators().get(i)) {
                 case ADD:
-                	if(result instanceof Number && rOp instanceof Number) {
-                		yield ArithmeticNumberOperations.add(result, rOp);
-                	} else if(result instanceof String || rOp instanceof String) {
-                		yield Objects.toString(result) + Objects.toString(rOp);
-                	} else {
-                		throw new IllegalStateException("Failed to add values " + Objects.toString(result) + " and " + Objects.toString(rOp));
-                	}
-                	
+                    if(result instanceof Number && rOp instanceof Number) {
+                        yield ArithmeticNumberOperations.add(result, rOp);
+                    } else if(result instanceof String || rOp instanceof String) {
+                        yield Objects.toString(result) + Objects.toString(rOp);
+                    } else {
+                        throw new IllegalStateException("Failed to add values " + Objects.toString(result)
+                                                    + " and " + Objects.toString(rOp));
+                    }
+
                 case SUBTRACT:
-                	if(result instanceof Number && rOp instanceof Number) {
-                		yield ArithmeticNumberOperations.minus(result, rOp);
-                	} else {
-                		throw new IllegalStateException("Failed to subtract values " + Objects.toString(result) + " and " + Objects.toString(rOp));
-                	}
+                    if(result instanceof Number && rOp instanceof Number) {
+                        yield ArithmeticNumberOperations.minus(result, rOp);
+                    } else {
+                        throw new IllegalStateException("Failed to subtract values " + Objects.toString(result)
+                                                    + " and " + Objects.toString(rOp));
+                    }
             };
         }
 
         return result;
-	}
+    }
 
-	@Override
-	public Object caseAndExpression(AndExpression object) {
-		if(object.getSubExpressions().size() == 1) {
-			return doSwitch(object.getSubExpressions().get(0));
-		}
-		
-		boolean result = true;
+    @Override
+    public Object caseAndExpression(AndExpression object) {
+        if(object.getSubExpressions().size() == 1) {
+            return doSwitch(object.getSubExpressions().get(0));
+        }
 
-		for(final NotExpression sub : object.getSubExpressions()) {
-			Object subResult = doSwitch(sub);
-			
-			if(!(subResult instanceof Boolean)) {
-				log.warn("Subexpression of 'and' did not return a boolean value: {}. Testing it for null and continue.", subResult);
-				subResult = subResult != null;
-			}
-			
-			result = result && (Boolean)subResult;
-			
-			if(!result) {
-				// short-circuit 
-				break;
-			}
-		}
+        return LogicalOperations.and(object.getSubExpressions(), this::doSwitch);
+    }
 
-		return result;
-	}
+    @Override
+    public Object caseArray(final Array object) {
+        return object.getValues()
+                     .stream()
+                     .map(this::doSwitch)
+                     .collect(Collectors.toList());
+    }
 
-	@Override
-	public Object caseArray(final Array object) {
-		return object.getValues()
-					 .stream()
-					 .map(this::doSwitch)
-					 .collect(Collectors.toList());
-	}
+    @Override
+    public Object caseAttribute(Attribute object) {
+        throw new IllegalStateException("Not yet implemented");
+    }
 
-	@Override
-	public Object caseAttribute(Attribute object) {
-		throw new IllegalStateException("Not yet implemented");			
-	}
+    @Override
+    public Object caseCall(Call object) {
+        throw new IllegalStateException("Not yet implemented");
+    }
 
-	@Override
-	public Object caseCall(Call object) {
-		throw new IllegalStateException("Not yet implemented");			
-	}
+    @Override
+    public Object caseComparisonExpression(final ComparisonExpression object) {
+        Object result = doSwitch(object.getLeftOperand());
 
-	@Override
-	public Object caseComparisonExpression(final ComparisonExpression object) {
-		Object result = doSwitch(object.getLeftOperand());
-		
-		for(final PartialComparisonExpression subExpression : object.getComparison()) {
-			final Object rOp = doSwitch(subExpression.getSubExpression());
+        for(final PartialComparisonExpression subExpression : object.getComparison()) {
+            final Object rOp = doSwitch(subExpression.getSubExpression());
 
-			result = switch(subExpression.getOperator()) {
-				case EQUAL: 	    yield Objects.equals(result, rOp);
-				case UNEQUAL:       yield !Objects.equals(result, rOp);
-				case GREATER_EQUAL: yield BooleanNumberOperations.isGreaterThanOrEqualTo(result, rOp);
-				case GREATER_THAN:  yield BooleanNumberOperations.isGreaterThan(result, rOp);
-				case LESS_EQUAL:    yield BooleanNumberOperations.isLesserThanOrEqualTo(result, rOp);
-				case LESS_THAN:	    yield BooleanNumberOperations.isLesserThan(result, rOp);
-				default: 			throw new IllegalStateException("Not yet implemented: " + subExpression.getOperator().getName());
-			};
-		}
-	
-		return result;
-	}
+            result = switch(subExpression.getOperator()) {
+                case EQUAL:         yield LogicalOperations.isEqual(result, rOp);
+                case UNEQUAL:       yield !LogicalOperations.isEqual(result, rOp);
+                case GREATER_EQUAL: yield BooleanNumberOperations.isGreaterThanOrEqualTo(result, rOp);
+                case GREATER_THAN:  yield BooleanNumberOperations.isGreaterThan(result, rOp);
+                case LESS_EQUAL:    yield BooleanNumberOperations.isLesserThanOrEqualTo(result, rOp);
+                case LESS_THAN:     yield BooleanNumberOperations.isLesserThan(result, rOp);
+                default:
+                    throw new IllegalStateException("Not yet implemented: "
+                                                    + subExpression.getOperator().getName());
+            };
+        }
 
-	@Override
-	public Object caseLiteralDefinitionReference(final LiteralDefinitionReference object) {
-		if(object.getDefinition() instanceof ConstantDefinition) {
-			if(constants == null) {
-				throw new IllegalStateException("There is no constant evaluator");
-			}
-			
-			return constants.evaluate(object);			
-		}
-		
-		return super.caseLiteralDefinitionReference(object);
-	}
+        return result;
+    }
 
-	@Override
-	public Object caseInstance(final Instance object) {
-		return object;
-	}
+    @Override
+    public Object caseLiteralDefinitionReference(final LiteralDefinitionReference object) {
+        if(object.getDefinition() instanceof ConstantDefinition) {
+            if(constants == null) {
+                throw new IllegalStateException("There is no constant evaluator");
+            }
 
-	@Override
-	public Object caseLiteral(final Literal object) {
-		log.info("Vising {}", object);
-		
-		return object.getValue();
-	}
+            return constants.evaluate(object);
+        }
 
-	@Override
-	public Object caseMultiplyDivideModuloExpression(MultiplyDivideModuloExpression object) {
-		Object result = doSwitch(object.getLeftOperand());
-		
-		for(int i = 0; i < object.getOperands().size(); ++i) {
-			final Object rOp = doSwitch(object.getOperands().get(i));
-			
-			result = switch(object.getOperators().get(i)) {
-				case DIVIDE:   yield ArithmeticNumberOperations.divide(result, rOp);
-				case MODULO:   yield ArithmeticNumberOperations.modulo(result, rOp);
-				case MULTIPLY: yield ArithmeticNumberOperations.multiply(result, rOp);
-			};
-		}
-				
-		return result;
-	}
+        return super.caseLiteralDefinitionReference(object);
+    }
 
-	@Override
-	public Object caseNotExpression(final NotExpression object) {
-		Object subResult = doSwitch(object.getOperand());
-		
-		if(object.isNegated()) {
-			if(!(subResult instanceof Boolean)) {
-				log.warn("Subexpression of 'not' did not return a boolean value: {}. Testing it for null and continue.", subResult);
-				subResult = subResult != null;
-			}
-			
-			subResult = !(Boolean)subResult;
-		}
-		
-		return subResult;
-	}
+    @Override
+    public Object caseInstance(final Instance object) {
+        return object;
+    }
 
-	@Override
-	public Object caseOrExpression(final OrExpression object) {
-		if(object.getSubExpressions().size() == 1) {
-			return doSwitch(object.getSubExpressions().get(0));
-		}
-		
-		boolean result = false;
+    @Override
+    public Object caseLiteral(final Literal object) {
+        log.info("Vising {}", object);
 
-		for(final XorExpression sub : object.getSubExpressions()) {
-			Object subResult = doSwitch(sub);
-			
-			if(!(subResult instanceof Boolean)) {
-				log.warn("Subexpression of 'or' did not return a boolean value: {}. Testing it for null and continue.", subResult);
-				subResult = subResult != null;
-			}
-			
-			result = result || (Boolean)subResult;
-			
-			if(result) {
-				// short-circuit 
-				break;
-			}
-		}
+        return object.getValue();
+    }
 
-		return result;
-	}
+    @Override
+    public Object caseMultiplyDivideModuloExpression(MultiplyDivideModuloExpression object) {
+        Object result = doSwitch(object.getLeftOperand());
 
-	@Override
-	public Object caseParantheses(final Parantheses object) {
-		return doSwitch(object.getSubExpression());
-	}
+        for(int i = 0; i < object.getOperands().size(); ++i) {
+            final Object rOp = doSwitch(object.getOperands().get(i));
 
-	@Override
-	public Object casePowerOfExpression(PowerOfExpression object) {
-		Object result = doSwitch(object.getLeftOperand());
-		
-		if(object.getRightOperand() != null) {
-			final Object rOp = doSwitch(object.getRightOperand());
-			result = ArithmeticNumberOperations.pow(result, rOp);
-		}
+            result = switch(object.getOperators().get(i)) {
+                case DIVIDE:   yield ArithmeticNumberOperations.divide(result, rOp);
+                case MODULO:   yield ArithmeticNumberOperations.modulo(result, rOp);
+                case MULTIPLY: yield ArithmeticNumberOperations.multiply(result, rOp);
+            };
+        }
 
-		return result;
-	}
+        return result;
+    }
 
-	@Override
-	public Object caseUnaryAddOrSubtractExpression(final UnaryAddOrSubtractExpression object) {
-		Object result = doSwitch(object.getSubExpression());
-		
-		if(!object.getOperators().isEmpty()) {
-			if(!(result instanceof Number)) {
-				throw new IllegalStateException("Cannot apply unary add/subtract to value " + result);				
-			}
-			
-			for(final AddOrSubtractOperator op : object.getOperators()) {
-				result = switch(op) {
-					case ADD:      yield result;
-					case SUBTRACT: yield ArithmeticNumberOperations.multiply(result, -1);
-				};
-			}
-		}
+    @Override
+    public Object caseNotExpression(final NotExpression object) {
+        final Object subResult = doSwitch(object.getOperand());
 
-		return result;
-	}
-	
-	@Override
-	public Object caseValueReference(final ValueReference object) {
-		if(object instanceof ValueDefinitionReference reference) {
-			if(reference.getDefinition() instanceof ConstantDefinition constant) {
-				return doSwitch(constant.getValue());
-			}
+        if(object.isNegated()) {
+            return LogicalOperations.not(subResult);
+        }
 
-			return reference.getDefinition();
-		} else if(object instanceof TypeDefinitionReference type) {
-			return type.getDefinition();
-		} else if(object instanceof TypeDefinitionReference type) {
-			return type.getDefinition();
-		} else if(object instanceof ConfigurationReference) {
-			return object;
-		} else {
-			throw new IllegalStateException("Not yet implemented: " + object.eClass() + " -- " + object);
-		}
-	}
-	
-	@Override
-	public Object caseXorExpression(XorExpression object) {
-		if(object.getSubExpressions().size() == 1) {
-			return doSwitch(object.getSubExpressions().get(0));
-		}
-		
-		boolean result = true;
+        return subResult;
+    }
 
-		for(final AndExpression sub : object.getSubExpressions()) {
-			Object subResult = doSwitch(sub);
-			
-			if(!(subResult instanceof Boolean)) {
-				log.warn("Subexpression of 'xor' did not return a boolean value: {}. Testing it for null and continue.", subResult);
-				subResult = subResult != null;
-			}
-			
-			result = result ^ (Boolean)subResult;			
-		}
+    @Override
+    public Object caseOrExpression(final OrExpression object) {
+        if(object.getSubExpressions().size() == 1) {
+            return doSwitch(object.getSubExpressions().get(0));
+        }
 
-		return result;
-	}
-	
-	@Override
-	public Object caseAttributeReference(final AttributeReference reference) {
-		EObject base = (EObject)doSwitch(reference.getSelf());
-		
-		for(final ValueDefinitionReference child: reference.getChain()) {
-			assert child.isAttributeReference();
-			final AttributeDefinition attr = (AttributeDefinition)child.getDefinition();
-			
-			base = ((Instance)base)
-					.getAttributes()
-					.stream()
-					.filter(a -> a.getDefinition().equals(attr))
-					.findFirst()
-					.get()
-					.getValue();
-		}
-		
-		return doSwitch(base);
-	}
+        return LogicalOperations.or(object.getSubExpressions(), this::doSwitch);
+    }
 
-	@Override
-	public Object defaultCase(EObject object) {
-		throw new IllegalStateException("Not yet implemented: " + object.eClass().getName());			
-	}
+    @Override
+    public Object caseParantheses(final Parantheses object) {
+        return doSwitch(object.getSubExpression());
+    }
+
+    @Override
+    public Object casePowerOfExpression(PowerOfExpression object) {
+        Object result = doSwitch(object.getLeftOperand());
+
+        if(object.getRightOperand() != null) {
+            final Object rOp = doSwitch(object.getRightOperand());
+            result = ArithmeticNumberOperations.pow(result, rOp);
+        }
+
+        return result;
+    }
+
+    @Override
+    public Object caseUnaryAddOrSubtractExpression(final UnaryAddOrSubtractExpression object) {
+        Object result = doSwitch(object.getSubExpression());
+
+        if(!object.getOperators().isEmpty()) {
+            if(!(result instanceof Number)) {
+                throw new IllegalStateException("Cannot apply unary add/subtract to value " + result);
+            }
+
+            for(final AddOrSubtractOperator op : object.getOperators()) {
+                result = switch(op) {
+                    case ADD:      yield result;
+                    case SUBTRACT: yield ArithmeticNumberOperations.multiply(result, -1);
+                };
+            }
+        }
+
+        return result;
+    }
+
+    @Override
+    public Object caseValueReference(final ValueReference object) {
+        if(object instanceof ValueDefinitionReference reference) {
+            if(reference.getDefinition() instanceof ConstantDefinition constant) {
+                return doSwitch(constant.getValue());
+            }
+
+            return reference.getDefinition();
+        } else if(object instanceof TypeDefinitionReference type) {
+            return type.getDefinition();
+        } else if(object instanceof TypeDefinitionReference type) {
+            return type.getDefinition();
+        } else if(object instanceof ConfigurationReference) {
+            return object;
+        } else {
+            throw new IllegalStateException("Not yet implemented: " + object.eClass() + " -- " + object);
+        }
+    }
+
+    @Override
+    public Object caseXorExpression(XorExpression object) {
+        if(object.getSubExpressions().size() == 1) {
+            return doSwitch(object.getSubExpressions().get(0));
+        }
+
+        return LogicalOperations.xor(object.getSubExpressions(), this::doSwitch);
+    }
+
+    @Override
+    public Object caseAttributeReference(final AttributeReference reference) {
+        EObject base = (EObject)doSwitch(reference.getSelf());
+
+        for(final ValueDefinitionReference child: reference.getChain()) {
+            assert child.isAttributeReference();
+            final AttributeDefinition attr = (AttributeDefinition)child.getDefinition();
+
+            base = ((Instance)base)
+                    .getAttributes()
+                    .stream()
+                    .filter(a -> a.getDefinition().equals(attr))
+                    .findFirst()
+                    .get()
+                    .getValue();
+        }
+
+        return doSwitch(base);
+    }
+
+    @Override
+    public Object defaultCase(EObject object) {
+        throw new IllegalStateException("Not yet implemented: " + object.eClass().getName());
+    }
 }

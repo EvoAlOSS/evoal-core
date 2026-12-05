@@ -4,6 +4,8 @@ import static de.evoal.core.main.validation.constraints.Expressions.comparison;
 import static de.evoal.core.main.validation.constraints.Expressions.real;
 import static de.evoal.core.main.validation.constraints.Expressions.sum;
 import static de.evoal.core.main.validation.constraints.Expressions.term;
+import static de.evoal.core.main.validation.constraints.Expressions.value;
+import static de.evoal.core.main.validation.constraints.Expressions.xor;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,7 @@ import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.languages.model.base.definitions.AttributeDefinition;
 import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.base.definitions.DefinitionsFactory;
+import de.evoal.languages.model.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.model.base.expressions.AddOrSubtractOperator;
 import de.evoal.languages.model.base.expressions.Attribute;
 import de.evoal.languages.model.base.expressions.AttributeReference;
@@ -33,7 +36,9 @@ public class MultiVariateCheckerTest {
     private final AttributeDefinition c2 = attribute("c2");
 
     private final MultiVariateChecker checker = new MultiVariateChecker(
-            comparison(sum(reference(c1), AddOrSubtractOperator.ADD, reference(c2)), ComparisonOperator.GREATER_EQUAL, real(4.0)));
+            comparison(sum(reference(c1), AddOrSubtractOperator.ADD, reference(c2)),
+                       ComparisonOperator.GREATER_EQUAL,
+                       real(4.0)));
 
     private AttributeDefinition attribute(final String name) {
         final AttributeDefinition attribute = DefinitionsFactory.eINSTANCE.createAttributeDefinition();
@@ -100,5 +105,49 @@ public class MultiVariateCheckerTest {
         final Expression notAnInstance = real(1.0);
 
         Assertions.assertInstanceOf(ConstraintCheck.NotCheckable.class, checker.check(notAnInstance));
+    }
+
+    @Test
+    public void anExclusiveOrHoldsIfExactlyOneOfTwoConditionsHolds() {
+        // given
+        final MultiVariateChecker exclusive = new MultiVariateChecker(
+                xor(comparison(single(reference(c1)), ComparisonOperator.GREATER_EQUAL, real(2.0)),
+                    comparison(single(reference(c2)), ComparisonOperator.GREATER_EQUAL, real(2.0))));
+
+        // when
+        final ConstraintCheck onlyFirst = exclusive.check(instance(2.05, 1.0));
+        final ConstraintCheck onlySecond = exclusive.check(instance(1.0, 2.05));
+        final ConstraintCheck both = exclusive.check(instance(2.05, 2.05));
+        final ConstraintCheck neither = exclusive.check(instance(1.0, 1.0));
+
+        // then
+        Assertions.assertInstanceOf(ConstraintCheck.Satisfied.class, onlyFirst);
+        Assertions.assertInstanceOf(ConstraintCheck.Satisfied.class, onlySecond);
+        Assertions.assertInstanceOf(ConstraintCheck.Violated.class, both);
+        Assertions.assertInstanceOf(ConstraintCheck.Violated.class, neither);
+    }
+
+    @Test
+    public void anOperandThatIsNotBooleanMakesTheConstraintInvalid() {
+        // given
+        final MultiVariateChecker invalid = new MultiVariateChecker(
+                xor(value(single(reference(c1))),
+                    comparison(single(reference(c2)), ComparisonOperator.GREATER_EQUAL, real(2.0))));
+
+        // when
+        final ConstraintCheck check = invalid.check(instance(2.05, 2.05));
+
+        // then
+        final ConstraintCheck.Violated violated = Assertions.assertInstanceOf(ConstraintCheck.Violated.class, check);
+        Assertions.assertTrue(violated.message().contains("invalid constraint"), violated.message());
+    }
+
+    /**
+     * @return The reference as a sum with one summand.
+     */
+    private static AddOrSubtractExpression single(final AttributeReference reference) {
+        final AddOrSubtractExpression sum = ExpressionsFactory.eINSTANCE.createAddOrSubtractExpression();
+        sum.setLeftOperand(term(reference));
+        return sum;
     }
 }

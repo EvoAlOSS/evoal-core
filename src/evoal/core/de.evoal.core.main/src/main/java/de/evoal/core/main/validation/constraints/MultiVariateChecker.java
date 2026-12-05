@@ -30,6 +30,7 @@ import de.evoal.languages.model.base.expressions.SelfReference;
 import de.evoal.languages.model.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.model.base.expressions.ValueReference;
 import de.evoal.languages.model.interpreter.ConstantEvaluator;
+import de.evoal.languages.model.interpreter.NonBooleanOperandException;
 import de.evoal.languages.model.interpreter.numeric.BooleanNumberOperations;
 import de.evoal.models.core.exceptions.InitializationException;
 
@@ -77,10 +78,11 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
         final Object result;
         try {
             result = new InstanceEvaluator(instance).doSwitch(expression);
-        } catch(final PathException e) {
+        } catch(final PathException | NonBooleanOperandException e) {
             return ConstraintCheck.violated("has an invalid constraint '" + text(expression) + "': " + e.getMessage());
         } catch(final RuntimeException e) {
-            return ConstraintCheck.notCheckable("'" + text(expression) + "' cannot be computed before the run (" + e.getMessage() + ")");
+            return ConstraintCheck.notCheckable("'" + text(expression) + "' cannot be computed before the run ("
+                                                + e.getMessage() + ")");
         }
 
         if(Boolean.TRUE.equals(result)) {
@@ -155,7 +157,8 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
 
             final Object argument = doSwitch(call.getParameters().getFirst());
             if(!(argument instanceof List<?> selection)) {
-                throw new IllegalStateException("'" + function.getName() + "' takes a path expression, but got " + argument);
+                throw new IllegalStateException("'" + function.getName() + "' takes a path expression, but got "
+                                                + argument);
             }
 
             return switch(function.getName()) {
@@ -175,7 +178,9 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
          * @return The largest (or smallest) number of the selection.
          * @throws IllegalStateException if the selection is empty or contains something other than numbers.
          */
-        private static Object extremeOf(final FunctionDefinition function, final List<?> selection, final boolean largest) {
+        private static Object extremeOf(final FunctionDefinition function,
+                                        final List<?> selection,
+                                        final boolean largest) {
             if(selection.isEmpty()) {
                 throw new IllegalStateException("'" + function.getName() + "' of an empty selection");
             }
@@ -183,7 +188,8 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
             Object extreme = null;
             for(final Object value : selection) {
                 if(!(value instanceof Number)) {
-                    throw new IllegalStateException("'" + function.getName() + "' of " + value + ", which is no number");
+                    throw new IllegalStateException("'" + function.getName() + "' of " + value
+                                                    + ", which is no number");
                 }
 
                 final boolean isMoreExtreme = extreme == null
@@ -215,7 +221,8 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
             Object current = doSwitch(reference.getSelf());
 
             for(final ValueDefinitionReference child : reference.getChain()) {
-                if(!(current instanceof Instance instance) || !(child.getDefinition() instanceof AttributeDefinition attribute)) {
+                if(!(current instanceof Instance instance)
+                        || !(child.getDefinition() instanceof AttributeDefinition attribute)) {
                     throw new IllegalStateException("cannot follow '" + text(reference) + "'");
                 }
                 current = valueOf(instance, attribute);
@@ -226,7 +233,8 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
 
         @Override
         public Object caseValueReference(final ValueReference reference) {
-            if(reference instanceof ValueDefinitionReference definition && definition.getDefinition() instanceof AttributeDefinition attribute) {
+            if(reference instanceof ValueDefinitionReference definition
+                    && definition.getDefinition() instanceof AttributeDefinition attribute) {
                 return valueOf(self, attribute);
             }
 

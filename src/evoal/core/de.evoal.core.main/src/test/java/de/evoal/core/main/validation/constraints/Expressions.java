@@ -1,18 +1,23 @@
 package de.evoal.core.main.validation.constraints;
 
+import java.util.List;
+
 import de.evoal.languages.model.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.model.base.expressions.AddOrSubtractOperator;
+import de.evoal.languages.model.base.expressions.AndExpression;
 import de.evoal.languages.model.base.expressions.ComparisonExpression;
 import de.evoal.languages.model.base.expressions.ComparisonOperator;
 import de.evoal.languages.model.base.expressions.ExpressionsFactory;
 import de.evoal.languages.model.base.expressions.IntegerLiteral;
 import de.evoal.languages.model.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.model.base.expressions.MultiplyDivideModuloOperator;
+import de.evoal.languages.model.base.expressions.NotExpression;
 import de.evoal.languages.model.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.model.base.expressions.PowerOfExpression;
 import de.evoal.languages.model.base.expressions.ReadExpression;
 import de.evoal.languages.model.base.expressions.RealLiteral;
 import de.evoal.languages.model.base.expressions.UnaryAddOrSubtractExpression;
+import de.evoal.languages.model.base.expressions.XorExpression;
 
 /**
  * Builds expressions as the parser does, e.g. {@code 2.0 / 4.0} as a product of power
@@ -39,9 +44,10 @@ final class Expressions {
     /**
      * @return {@code operators expression}, e.g. {@code - 0.5}.
      */
-    static UnaryAddOrSubtractExpression unary(final ReadExpression expression, final AddOrSubtractOperator... operators) {
+    static UnaryAddOrSubtractExpression unary(final ReadExpression expression,
+                                              final AddOrSubtractOperator... operators) {
         final UnaryAddOrSubtractExpression unary = FACTORY.createUnaryAddOrSubtractExpression();
-        unary.getOperators().addAll(java.util.List.of(operators));
+        unary.getOperators().addAll(List.of(operators));
         unary.setSubExpression(expression);
         return unary;
     }
@@ -64,7 +70,9 @@ final class Expressions {
     /**
      * @return {@code left operator right}, e.g. {@code 2.0 / 4.0}.
      */
-    static MultiplyDivideModuloExpression product(final ReadExpression left, final MultiplyDivideModuloOperator operator, final ReadExpression right) {
+    static MultiplyDivideModuloExpression product(final ReadExpression left,
+                                                  final MultiplyDivideModuloOperator operator,
+                                                  final ReadExpression right) {
         final MultiplyDivideModuloExpression term = term(left);
         term.getOperators().add(operator);
         term.getOperands().add(power(right));
@@ -74,7 +82,9 @@ final class Expressions {
     /**
      * @return {@code left operator right}, e.g. {@code self.'c1' + self.'c2'}.
      */
-    static AddOrSubtractExpression sum(final ReadExpression left, final AddOrSubtractOperator operator, final ReadExpression right) {
+    static AddOrSubtractExpression sum(final ReadExpression left,
+                                       final AddOrSubtractOperator operator,
+                                       final ReadExpression right) {
         final AddOrSubtractExpression sum = FACTORY.createAddOrSubtractExpression();
         sum.setLeftOperand(left instanceof MultiplyDivideModuloExpression t ? t : term(left));
         sum.getOperators().add(operator);
@@ -85,7 +95,9 @@ final class Expressions {
     /**
      * @return {@code left operator right}, e.g. {@code self.'c1' + self.'c2' >= 4.0}.
      */
-    static ComparisonExpression comparison(final AddOrSubtractExpression left, final ComparisonOperator operator, final ReadExpression right) {
+    static ComparisonExpression comparison(final AddOrSubtractExpression left,
+                                           final ComparisonOperator operator,
+                                           final ReadExpression right) {
         final AddOrSubtractExpression rightSum = FACTORY.createAddOrSubtractExpression();
         rightSum.setLeftOperand(term(right));
 
@@ -97,5 +109,34 @@ final class Expressions {
         comparison.setLeftOperand(left);
         comparison.getComparison().add(partial);
         return comparison;
+    }
+
+    /**
+     * @return The sum as a comparison without a comparison operator, so it evaluates to the
+     *   number, e.g. {@code self.'c1'} as an operand of {@code XOR}.
+     */
+    static ComparisonExpression value(final AddOrSubtractExpression sum) {
+        final ComparisonExpression comparison = FACTORY.createComparisonExpression();
+        comparison.setLeftOperand(sum);
+        return comparison;
+    }
+
+    /**
+     * @return {@code first XOR second XOR ...}, e.g. {@code self.'c1' >= 2.0 XOR self.'c2' >= 2.0}.
+     */
+    static XorExpression xor(final ComparisonExpression... comparisons) {
+        final XorExpression xor = FACTORY.createXorExpression();
+
+        for(final ComparisonExpression comparison : comparisons) {
+            final NotExpression not = FACTORY.createNotExpression();
+            not.setOperand(comparison);
+
+            final AndExpression and = FACTORY.createAndExpression();
+            and.getSubExpressions().add(not);
+
+            xor.getSubExpressions().add(and);
+        }
+
+        return xor;
     }
 }

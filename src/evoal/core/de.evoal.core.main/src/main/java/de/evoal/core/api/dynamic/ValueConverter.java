@@ -1,31 +1,5 @@
 package de.evoal.core.api.dynamic;
 
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.ConstantDefinition;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.definitions.EnumLiteralDefinition;
-import de.evoal.languages.model.base.definitions.TypeDefinition;
-import de.evoal.languages.model.base.expressions.*;
-import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
-import de.evoal.languages.model.interpreter.numeric.ArithmeticNumberOperations;
-import de.evoal.languages.model.interpreter.numeric.BooleanNumberOperations;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
-import de.evoal.languages.model.interpreter.ConstantEvaluator;
-import de.evoal.core.api.languages.base.ElementSwitch;
-import de.evoal.models.core.ecore.Space;
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Inject;
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EEnum;
-import org.eclipse.emf.ecore.EEnumLiteral;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EReference;
-import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -34,6 +8,68 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
+
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import de.evoal.languages.model.base.definitions.AttributeDefinition;
+import de.evoal.languages.model.base.definitions.ClassDefinition;
+import de.evoal.languages.model.base.definitions.ConstantDefinition;
+import de.evoal.languages.model.base.definitions.DataDescription;
+import de.evoal.languages.model.base.definitions.EnumLiteralDefinition;
+import de.evoal.languages.model.base.definitions.TypeDefinition;
+import de.evoal.languages.model.base.expressions.AddOrSubtractExpression;
+import de.evoal.languages.model.base.expressions.AddOrSubtractOperator;
+import de.evoal.languages.model.base.expressions.AndExpression;
+import de.evoal.languages.model.base.expressions.Array;
+import de.evoal.languages.model.base.expressions.Attribute;
+import de.evoal.languages.model.base.expressions.AttributeReference;
+import de.evoal.languages.model.base.expressions.Call;
+import de.evoal.languages.model.base.expressions.ComparisonExpression;
+import de.evoal.languages.model.base.expressions.ConfigurationReference;
+import de.evoal.languages.model.base.expressions.Expression;
+import de.evoal.languages.model.base.expressions.ExpressionsPackage;
+import de.evoal.languages.model.base.expressions.Instance;
+import de.evoal.languages.model.base.expressions.Literal;
+import de.evoal.languages.model.base.expressions.LiteralDefinitionReference;
+import de.evoal.languages.model.base.expressions.MultiplyDivideModuloExpression;
+import de.evoal.languages.model.base.expressions.NotExpression;
+import de.evoal.languages.model.base.expressions.OrExpression;
+import de.evoal.languages.model.base.expressions.Parantheses;
+import de.evoal.languages.model.base.expressions.PartialComparisonExpression;
+import de.evoal.languages.model.base.expressions.PathExpression;
+import de.evoal.languages.model.base.expressions.PowerOfExpression;
+import de.evoal.languages.model.base.expressions.ReadExpression;
+import de.evoal.languages.model.base.expressions.TypeDefinitionReference;
+import de.evoal.languages.model.base.expressions.UnaryAddOrSubtractExpression;
+import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
+import de.evoal.languages.model.base.expressions.ValueDefinitionReference;
+import de.evoal.languages.model.base.expressions.ValueReference;
+import de.evoal.languages.model.base.expressions.XorExpression;
+import de.evoal.languages.model.interpreter.ConstantEvaluator;
+import de.evoal.languages.model.interpreter.LogicalOperations;
+import de.evoal.languages.model.interpreter.numeric.ArithmeticNumberOperations;
+import de.evoal.languages.model.interpreter.numeric.BooleanNumberOperations;
+import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.models.core.ecore.Space;
+
+import de.evoal.core.api.languages.base.ElementSwitch;
+
+/**
+ * Converts the expressions of a configuration into the values of the runtime model. The
+ *   logical operators and the equality follow {@link LogicalOperations}, as in the languages'
+ *   {@code AbstractExpressionEvaluator}.
+ */
 @Dependent
 public class ValueConverter extends ExpressionsSwitch<Object> {
     /**
@@ -142,7 +178,8 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
             return NumericConversions.toType(value, targetType.getEType());
         } catch(final IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid value for attribute '" + targetType.getName() + "': " + e.getMessage(), e);
+            throw new IllegalArgumentException("Invalid value for attribute '" + targetType.getName() + "': "
+                                               + e.getMessage(), e);
         }
     }
 
@@ -157,12 +194,14 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
         }
 
         if(!(value instanceof EnumLiteralDefinition definition)) {
-            throw new IllegalArgumentException("Expected a literal of enum '" + eEnum.getName() + "' but got '" + value + "'.");
+            throw new IllegalArgumentException("Expected a literal of enum '" + eEnum.getName()
+                                               + "' but got '" + value + "'.");
         }
 
         final EEnumLiteral literal = eEnum.getEEnumLiteral(definition.getName());
         if(literal == null) {
-            throw new IllegalArgumentException("Enum '" + eEnum.getName() + "' has no literal '" + definition.getName() + "'.");
+            throw new IllegalArgumentException("Enum '" + eEnum.getName() + "' has no literal '"
+                                               + definition.getName() + "'.");
         }
 
         return literal;
@@ -182,14 +221,16 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
                     } else if (result instanceof String || rOp instanceof String) {
                         yield Objects.toString(result) + Objects.toString(rOp);
                     } else {
-                        throw new IllegalStateException("Failed to add values " + Objects.toString(result) + " and " + Objects.toString(rOp));
+                        throw new IllegalStateException("Failed to add values " + Objects.toString(result)
+                                                    + " and " + Objects.toString(rOp));
                     }
 
                 case SUBTRACT:
                     if (result instanceof Number && rOp instanceof Number) {
                         yield ArithmeticNumberOperations.minus(result, rOp);
                     } else {
-                        throw new IllegalStateException("Failed to subtract values " + Objects.toString(result) + " and " + Objects.toString(rOp));
+                        throw new IllegalStateException("Failed to subtract values " + Objects.toString(result)
+                                                    + " and " + Objects.toString(rOp));
                     }
             };
         }
@@ -203,30 +244,14 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
             return doSwitch(object.getSubExpressions().get(0));
         }
 
-        boolean result = true;
-
-        for (final NotExpression sub : object.getSubExpressions()) {
-            Object subResult = doSwitch(sub);
-
-            if (!(subResult instanceof Boolean)) {
-                log.warn("Subexpression of 'and' did not return a boolean value: {}. Testing it for null and continue.", subResult);
-                subResult = subResult != null;
-            }
-
-            result = result && (Boolean) subResult;
-
-            if (!result) {
-                // short-circuit
-                break;
-            }
-        }
-
-        return result;
+        return LogicalOperations.and(object.getSubExpressions(), this::doSwitch);
     }
 
     @Override
     public Object caseArray(final Array object) {
-        if(targetType != null && targetType.getEType() instanceof EClass arrayClass && DynamicArrays.isArrayClass(arrayClass)) {
+        if(targetType != null
+                && targetType.getEType() instanceof EClass arrayClass
+                && DynamicArrays.isArrayClass(arrayClass)) {
             return toArrayObjects(object, arrayClass);
         }
 
@@ -251,7 +276,8 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
             setTargetType(targetTypeStack);
 
             if(!(value instanceof List<?> values)) {
-                throw new IllegalStateException("Expected an array for dimension " + arrayClass.getName() + " but got " + value);
+                throw new IllegalStateException("Expected an array for dimension " + arrayClass.getName()
+                                                + " but got " + value);
             }
 
             final EObject array = provider.getEObject(arrayClass);
@@ -281,9 +307,9 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
             result = switch (subExpression.getOperator()) {
                 case EQUAL:
-                    yield Objects.equals(result, rOp);
+                    yield LogicalOperations.isEqual(result, rOp);
                 case UNEQUAL:
-                    yield !Objects.equals(result, rOp);
+                    yield !LogicalOperations.isEqual(result, rOp);
                 case GREATER_EQUAL:
                     yield BooleanNumberOperations.isGreaterThanOrEqualTo(result, rOp);
                 case GREATER_THAN:
@@ -360,7 +386,8 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
      * Converts the expression to the type of the feature and assigns it to the object.
      */
     private void assign(final EObject object, final EStructuralFeature feature, final Expression expression) {
-        // for converting the attribute, we have to push the target type on the stack and overwrite it with the new target type
+        // for converting the attribute, we have to push the target type on the stack and overwrite it with the new
+        // target type
         final EStructuralFeature targetTypeStack = this.targetType;
         final Object value = setTargetType(feature).convert(expression);
         setTargetType(targetTypeStack);
@@ -425,15 +452,10 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
     @Override
     public Object caseNotExpression(final NotExpression object) {
-        Object subResult = doSwitch(object.getOperand());
+        final Object subResult = doSwitch(object.getOperand());
 
         if (object.isNegated()) {
-            if (!(subResult instanceof Boolean)) {
-                log.warn("Subexpression of 'not' did not return a boolean value: {}. Testing it for null and continue.", subResult);
-                subResult = subResult != null;
-            }
-
-            subResult = !(Boolean) subResult;
+            return LogicalOperations.not(subResult);
         }
 
         return subResult;
@@ -445,25 +467,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
             return doSwitch(object.getSubExpressions().get(0));
         }
 
-        boolean result = false;
-
-        for (final XorExpression sub : object.getSubExpressions()) {
-            Object subResult = doSwitch(sub);
-
-            if (!(subResult instanceof Boolean)) {
-                log.warn("Subexpression of 'or' did not return a boolean value: {}. Testing it for null and continue.", subResult);
-                subResult = subResult != null;
-            }
-
-            result = result || (Boolean) subResult;
-
-            if (result) {
-                // short-circuit
-                break;
-            }
-        }
-
-        return result;
+        return LogicalOperations.or(object.getSubExpressions(), this::doSwitch);
     }
 
     @Override
@@ -531,20 +535,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
             return doSwitch(object.getSubExpressions().get(0));
         }
 
-        boolean result = true;
-
-        for (final AndExpression sub : object.getSubExpressions()) {
-            Object subResult = doSwitch(sub);
-
-            if (!(subResult instanceof Boolean)) {
-                log.warn("Subexpression of 'xor' did not return a boolean value: {}. Testing it for null and continue.", subResult);
-                subResult = subResult != null;
-            }
-
-            result = result ^ (Boolean) subResult;
-        }
-
-        return result;
+        return LogicalOperations.xor(object.getSubExpressions(), this::doSwitch);
     }
 
     @Override
@@ -569,8 +560,9 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
     @Override
     public Object casePathExpression(final PathExpression path) {
-        throw new IllegalArgumentException("The path expression path \"" + path.getPath() + "\" can only be the value of a "
-                                           + "'path' attribute or part of a constraint expression.");
+        throw new IllegalArgumentException("The path expression path \"" + path.getPath()
+                                           + "\" can only be the value of a 'path' attribute or part of a "
+                                           + "constraint expression.");
     }
 
     @Override
