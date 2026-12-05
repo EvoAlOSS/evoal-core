@@ -1,0 +1,8 @@
+module 'de.evoal.core.junit.dsl.linking.linking' {
+    pipeline 'broken' [
+        pipeline 'unknown'
+    ]
+
+    begin
+    end
+}

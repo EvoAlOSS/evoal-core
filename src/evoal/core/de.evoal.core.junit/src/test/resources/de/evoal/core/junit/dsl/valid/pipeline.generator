@@ -1,0 +1,6 @@
+module 'de.evoal.core.junit.dsl.valid.pipeline' {
+    pipeline 'empty' []
+
+    begin
+    end
+}

@@ -1,5 +1,6 @@
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.optimisation.ea.optimisation;
+import "definitions" from 'de.evoal.core.constraints';
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.ea.optimisation';
 
 /**
  * A domain operator of a plugin for the tests: the rotation of the 2048 policies.

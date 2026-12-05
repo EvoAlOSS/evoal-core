@@ -54,8 +54,11 @@ public class ProblemOfTest {
 
     @Test
     public void anUnresolvedProblemIsReportedWithItsNameAndTheModule() {
+        final OptimisationModule module = LanguageHelper.loadFromClasspathAllowingErrors(
+                "de/evoal/optimisation/test/imported/unresolved.ol");
+
         final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                () -> OptimisationConfigurationSetup.problemOf(load("unresolved.ol")));
+                () -> OptimisationConfigurationSetup.problemOf(module));
 
         Assertions.assertTrue(e.getMessage().contains("'nonexistent'"), e.getMessage());
         Assertions.assertTrue(e.getMessage().contains("'de.evoal.optimisation.test.imported.unresolved'"), e.getMessage());

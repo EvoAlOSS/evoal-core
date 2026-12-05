@@ -1,0 +1,19 @@
+/**
+ * The types of the valid fixtures of the language helper's tests.
+ */
+module 'de.evoal.core.junit.dsl.valid.types' {
+    /**
+     * The type of the test problem.
+     */
+    type 'test-problem' {}
+
+    /**
+     * The type of the test function.
+     */
+    type 'test-function' {}
+
+    /**
+     * The type of the test model.
+     */
+    type 'test-model' {}
+}
