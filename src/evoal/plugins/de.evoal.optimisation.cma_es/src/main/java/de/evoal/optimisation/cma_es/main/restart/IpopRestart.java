@@ -75,7 +75,7 @@ public class IpopRestart implements RestartStrategy {
 
             @Override
             public RunSetting first() {
-                return new RunSetting(defaultPopulationSize, 1.0, Long.MAX_VALUE, "large");
+                return new RunSetting(defaultPopulationSize, 1.0, Long.MAX_VALUE, Regime.LARGE);
             }
 
             @Override
@@ -88,7 +88,7 @@ public class IpopRestart implements RestartStrategy {
                 final double multiplier = EvoalMath.pow(factor, restarts);
                 final int populationSize = (int) (defaultPopulationSize * multiplier);
 
-                return Optional.of(new RunSetting(populationSize, 1.0, Long.MAX_VALUE, "large"));
+                return Optional.of(new RunSetting(populationSize, 1.0, Long.MAX_VALUE, Regime.LARGE));
             }
         };
     }

@@ -43,6 +43,7 @@ import de.evoal.optimisation.api.steps.TemplateAlgorithm;
 import de.evoal.optimisation.cma_es.main.distribution.BoundTransform;
 import de.evoal.optimisation.cma_es.main.distribution.CovarianceModel;
 import de.evoal.optimisation.cma_es.main.distribution.Distribution;
+import de.evoal.optimisation.cma_es.main.distribution.LearningRates;
 import de.evoal.optimisation.cma_es.main.distribution.StrategyParameters;
 import de.evoal.optimisation.cma_es.main.distribution.TerminationCriteria;
 import de.evoal.optimisation.cma_es.main.restart.RestartStrategy;
@@ -114,9 +115,9 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
     private double initialStepSize;
 
     /**
-     * The learning rates of the configuration; {@code null} keeps the default.
+     * The learning rates of the configuration.
      */
-    private Double[] learningRates = new Double[6];
+    private LearningRates learningRates = LearningRates.DEFAULTS;
 
     @Inject
     private DistributionMetrics metrics;
@@ -211,9 +212,10 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
                                                           : configuredPopulationSize;
         parentNumber = optional(configuration, "parent-number");
         diagonal = isDiagonal(helper.lookup(configuration, "covariance-model"));
-        readLearningRates(optional(configuration, "learning-rates"));
+        learningRates = readLearningRates(optional(configuration, "learning-rates"));
         termination = readTermination(helper.lookup(configuration, "termination"));
-        restartStrategy = BeanFactory.createComponent(RestartStrategy.class, helper.lookup(configuration, "restart-strategy"));
+        final EObject restartConfiguration = helper.lookup(configuration, "restart-strategy");
+        restartStrategy = BeanFactory.createComponent(RestartStrategy.class, restartConfiguration);
         bounds = boundsOf(features);
 
         try {
@@ -241,7 +243,8 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
         }
 
         if(restartStrategy.restarts()) {
-            recorder.defineProperty(SampleDistribution.RESTART, PropertyScope.INDIVIDUAL, PropertyValueType.INTEGER, false,
+            recorder.defineProperty(SampleDistribution.RESTART, PropertyScope.INDIVIDUAL, PropertyValueType.INTEGER,
+                                    false,
                                     "The number of the CMA-ES run whose distribution sampled the candidate, 0 before "
                                     + "the first restart.");
         }
@@ -291,22 +294,39 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
     }
 
     /**
-     * @return The parameters for the population size: the defaults of the tutorial, those of
-     *   sep-CMA-ES for the diagonal model, then the configured learning rates. The configured
-     *   number of parents applies to the configured population size; other population sizes
-     *   (restarts) have floor(lambda / 2) parents.
+     * @return The parameters of the run with the population size lambda, see
+     *   {@link #parametersFor(int, int, Integer, boolean, LearningRates)}. The configured number
+     *   of parents applies to the configured population size only.
      * @throws IllegalArgumentException if the parameters do not fit.
      */
     private StrategyParameters parametersFor(final int lambda) {
         final int dimension = searchSpace.size();
-        final boolean configuredSize = lambda == populationSize && parentNumber != null;
-        final int parents = configuredSize ? parentNumber : lambda / 2;
+        final Integer configuredParents = lambda == populationSize ? parentNumber : null;
 
-        final StrategyParameters defaults = StrategyParameters.defaults(dimension, lambda, Math.max(1, parents));
-        final StrategyParameters model = diagonal ? defaults.separable() : defaults;
+        return parametersFor(dimension, lambda, configuredParents, diagonal, learningRates);
+    }
 
-        return model.with(learningRates[0], learningRates[1], learningRates[2], learningRates[3], learningRates[4],
-                          learningRates[5]);
+    /**
+     * @param dimension The number n of search variables.
+     * @param lambda The population size of the run, the configured one or that of a restart.
+     * @param configuredParents The configured number of parents, {@code null} for the default
+     *   floor(lambda / 2), at least 1.
+     * @param diagonal Whether the covariance matrix is diagonal (sep-CMA-ES).
+     * @param learningRates The configured learning rates.
+     * @return The parameters for the population size: the configured learning rates and the
+     *   defaults of the tutorial derived from them, those of sep-CMA-ES for the diagonal model.
+     *   Every run of a restart strategy derives them in the same way.
+     * @throws IllegalArgumentException if the parameters do not fit.
+     */
+    static StrategyParameters parametersFor(final int dimension,
+                                            final int lambda,
+                                            final Integer configuredParents,
+                                            final boolean diagonal,
+                                            final LearningRates learningRates) {
+        final int parents = Math.max(1, configuredParents != null ? configuredParents : lambda / 2);
+
+        return diagonal ? StrategyParameters.separableDefaults(dimension, lambda, parents, learningRates)
+                        : StrategyParameters.defaults(dimension, lambda, parents, learningRates);
     }
 
     /**
@@ -318,15 +338,21 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
         return EnumSet.of(CheckReaction.WARN, CheckReaction.RESAMPLE);
     }
 
-    private void readLearningRates(final EObject configuration) {
+    /**
+     * @param configuration The {@code 'learning-rates'}, {@code null} if not configured.
+     * @return The configured learning rates.
+     */
+    private LearningRates readLearningRates(final EObject configuration) {
         if(configuration == null) {
-            return;
+            return LearningRates.DEFAULTS;
         }
 
-        final String[] names = {"c-sigma", "d-sigma", "c-c", "c-1", "c-mu", "c-m"};
-        for(int i = 0; i < names.length; ++i) {
-            learningRates[i] = optional(configuration, names[i]);
-        }
+        return new LearningRates(optional(configuration, "c-sigma"),
+                                 optional(configuration, "d-sigma"),
+                                 optional(configuration, "c-c"),
+                                 optional(configuration, "c-1"),
+                                 optional(configuration, "c-mu"),
+                                 optional(configuration, "c-m"));
     }
 
     /**

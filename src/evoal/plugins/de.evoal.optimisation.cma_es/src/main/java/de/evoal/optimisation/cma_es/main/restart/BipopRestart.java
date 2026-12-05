@@ -101,7 +101,7 @@ public class BipopRestart implements RestartStrategy {
         /**
          * The regime of the current run.
          */
-        private String regime = "small";
+        private Regime regime = Regime.SMALL;
 
         /**
          * The number of runs so far, including the current one.
@@ -124,12 +124,12 @@ public class BipopRestart implements RestartStrategy {
 
         @Override
         public RunSetting first() {
-            return new RunSetting(defaultPopulationSize, 1.0, Long.MAX_VALUE, "small");
+            return new RunSetting(defaultPopulationSize, 1.0, Long.MAX_VALUE, Regime.SMALL);
         }
 
         @Override
         public Optional<RunSetting> next(final long evaluations, final RandomGenerator random) {
-            if("small".equals(regime)) {
+            if(regime == Regime.SMALL) {
                 smallEvaluations += evaluations;
             } else {
                 largeEvaluations += evaluations;
@@ -144,12 +144,12 @@ public class BipopRestart implements RestartStrategy {
             final boolean small = smallEvaluations < Math.max(1, largeEvaluations);
             if(small) {
                 ++smallRestarts;
-                regime = "small";
+                regime = Regime.SMALL;
 
                 return Optional.of(smallRun(random));
             }
 
-            regime = "large";
+            regime = Regime.LARGE;
             final double multiplier = EvoalMath.pow(factor, runs - 1 - smallRestarts);
             final int populationSize = (int) (defaultPopulationSize * multiplier);
 

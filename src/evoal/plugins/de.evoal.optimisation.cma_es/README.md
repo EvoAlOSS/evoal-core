@@ -32,11 +32,13 @@ configure 'cma-es' for 'problem' {
 ```
 
 These attributes are optional:
-- `'population-size'`: default 4 + floor(3 ln n);
-- `'parent-number'`: default floor(lambda / 2);
+- `'population-size'`: default 4 + floor(3 ln n).
+- `'parent-number'`: default floor(lambda / 2).
 - `'learning-rates'` (`'c-sigma'`, `'d-sigma'`, `'c-c'`, `'c-1'`, `'c-mu'`, `'c-m'`): default
-  table 1 of the tutorial; for the diagonal model, c_1 and c_mu are multiplied by
-  (n + 2) / 3 (Ros and Hansen 2008);
+  table 1 of the tutorial. For the diagonal model, the default c_1 and c_mu are multiplied by
+  (n + 2) / 3 (Ros and Hansen 2008). Configured rates are used unchanged. The defaults are
+  derived from the configured rates for every population size, d_sigma from the configured
+  c_sigma and c_mu from the configured c_1, so a restart keeps c_1 + c_mu at most 1.
 - `'record-all-correlations'`.
 
 The DL file documents every attribute with its default.

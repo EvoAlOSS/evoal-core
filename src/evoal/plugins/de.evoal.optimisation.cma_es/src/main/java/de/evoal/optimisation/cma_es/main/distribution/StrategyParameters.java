@@ -79,6 +79,40 @@ public record StrategyParameters(int dimension,
      * @throws IllegalArgumentException if the numbers do not fit.
      */
     public static StrategyParameters defaults(final int dimension, final int populationSize, final int parentNumber) {
+        return defaults(dimension, populationSize, parentNumber, LearningRates.DEFAULTS);
+    }
+
+    /**
+     * @param dimension The number n of search variables.
+     * @param populationSize The number lambda of candidates per iteration, at least 2.
+     * @param parentNumber The number mu of parents, in [1, lambda].
+     * @param configured The configured learning rates.
+     * @return The parameters of table 1 with the weights of
+     *   {@link #defaults(int, int, int)}, in the order of the table. A configured rate is used
+     *   as given, and the defaults that the table derives from it use the configured value:
+     *   d_sigma uses the configured c_sigma and c_mu = min(1 - c_1, ...) the configured c_1.
+     *   The derivation is the same for every population size, so c_1 + c_mu is at most 1 after
+     *   every restart.
+     * @throws IllegalArgumentException if the numbers do not fit, or if a configured c_mu and
+     *   the default c_1 sum to more than 1.
+     */
+    public static StrategyParameters defaults(final int dimension,
+                                              final int populationSize,
+                                              final int parentNumber,
+                                              final LearningRates configured) {
+        return derive(dimension, populationSize, parentNumber, configured, 1.0);
+    }
+
+    /**
+     * @param covarianceFactor The factor of the default c_1 and of the default rank-mu term of
+     *   c_mu, 1 for the full model.
+     * @return The parameters of table 1 with the configured rates.
+     */
+    private static StrategyParameters derive(final int dimension,
+                                             final int populationSize,
+                                             final int parentNumber,
+                                             final LearningRates configured,
+                                             final double covarianceFactor) {
         requireTrue(populationSize >= 2, "The population size must be at least 2, but is " + populationSize + ".");
         requireTrue(parentNumber >= 1 && parentNumber <= populationSize,
                     "The number of parents must lie in [1, " + populationSize + "], but is " + parentNumber + ".");
@@ -87,17 +121,35 @@ public record StrategyParameters(int dimension,
         final double massOfSelection = effectiveSelectionMass(weights);
         final double n = dimension;
 
-        final double cSigma = (massOfSelection + 2.0) / (n + massOfSelection + 5.0);
+        final double defaultCSigma = (massOfSelection + 2.0) / (n + massOfSelection + 5.0);
+        final double cSigma = LearningRates.orDefault(configured.cSigma(), defaultCSigma);
+
         final double pathLengthRatio = Math.sqrt((massOfSelection - 1.0) / (n + 1.0)) - 1.0;
-        final double dSigma = 1.0 + 2.0 * Math.max(0.0, pathLengthRatio) + cSigma;
-        final double cC = (4.0 + massOfSelection / n) / (n + 4.0 + 2.0 * massOfSelection / n);
-        final double c1 = ALPHA_COV / ((n + 1.3) * (n + 1.3) + massOfSelection);
+        final double defaultDSigma = 1.0 + 2.0 * Math.max(0.0, pathLengthRatio) + cSigma;
+        final double dSigma = LearningRates.orDefault(configured.dSigma(), defaultDSigma);
+
+        final double defaultCC = (4.0 + massOfSelection / n) / (n + 4.0 + 2.0 * massOfSelection / n);
+        final double cC = LearningRates.orDefault(configured.cC(), defaultCC);
+
+        final double c1Denominator = (n + 1.3) * (n + 1.3) + massOfSelection;
+        final double defaultC1 = Math.min(1.0, covarianceFactor * ALPHA_COV / c1Denominator);
+        final double c1 = LearningRates.orDefault(configured.c1(), defaultC1);
+
         final double rankMuNumerator = 0.25 + massOfSelection + 1.0 / massOfSelection - 2.0;
         final double rankMuDenominator = (n + 2.0) * (n + 2.0) + ALPHA_COV * massOfSelection / 2.0;
-        final double cMu = Math.min(1.0 - c1, ALPHA_COV * rankMuNumerator / rankMuDenominator);
+        final double rankMuTerm = covarianceFactor * ALPHA_COV * rankMuNumerator / rankMuDenominator;
+        final double defaultCMu = Math.min(1.0 - c1, rankMuTerm);
+        final double cMu = LearningRates.orDefault(configured.cMu(), defaultCMu);
+
+        requireTrue(configured.cMu() == null || configured.c1() != null || c1 + cMu <= 1.0,
+                    "The configured c_mu = " + cMu + " and the default c_1 = " + c1 + " for lambda = "
+                    + populationSize + " sum to more than 1. Configure a smaller 'c-mu', or a 'c-1' of at most "
+                    + "1 - c_mu.");
+
+        final double cM = LearningRates.orDefault(configured.cM(), 1.0);
 
         return new StrategyParameters(dimension, populationSize, weights, massOfSelection, cSigma, dSigma, cC, c1, cMu,
-                                      1.0);
+                                      cM);
     }
 
     /**
@@ -150,18 +202,24 @@ public record StrategyParameters(int dimension,
     }
 
     /**
-     * @return The parameters of the diagonal model (sep-CMA-ES): c_1 and c_mu multiplied by
-     *   (n + 2) / 3, c_mu at most 1 - c_1 (R. Ros, N. Hansen: A simple modification in CMA-ES
-     *   achieving linear time and space complexity. PPSN X, LNCS 5199, 2008, pp. 296-305,
-     *   doi 10.1007/978-3-540-87700-4_30).
+     * @param dimension The number n of search variables.
+     * @param populationSize The number lambda of candidates per iteration, at least 2.
+     * @param parentNumber The number mu of parents, in [1, lambda].
+     * @param configured The configured learning rates.
+     * @return The parameters of {@link #defaults(int, int, int, LearningRates)} for the
+     *   diagonal model (sep-CMA-ES): the default c_1 and the default rank-mu term of c_mu are
+     *   multiplied by (n + 2) / 3, c_1 at most 1 and c_mu at most 1 - c_1 (R. Ros, N. Hansen:
+     *   A simple modification in CMA-ES achieving linear time and space complexity. PPSN X,
+     *   LNCS 5199, 2008, pp. 296-305, doi 10.1007/978-3-540-87700-4_30). Configured rates are
+     *   used as given.
+     * @throws IllegalArgumentException if the numbers do not fit, or if a configured c_mu and
+     *   the default c_1 sum to more than 1.
      */
-    public StrategyParameters separable() {
-        final double factor = (dimension + 2.0) / 3.0;
-        final double separableC1 = Math.min(1.0, c1 * factor);
-        final double separableCMu = Math.min(1.0 - separableC1, cMu * factor);
-
-        return new StrategyParameters(dimension, populationSize, weights, effectiveSelectionMass, cSigma, dSigma, cC,
-                                      separableC1, separableCMu, cM);
+    public static StrategyParameters separableDefaults(final int dimension,
+                                                       final int populationSize,
+                                                       final int parentNumber,
+                                                       final LearningRates configured) {
+        return derive(dimension, populationSize, parentNumber, configured, (dimension + 2.0) / 3.0);
     }
 
     @Override
@@ -174,27 +232,6 @@ public record StrategyParameters(int dimension,
     @Override
     public double[] weights() {
         return weights.clone();
-    }
-
-    /**
-     * @return The parameters with the given learning rates; {@code null} keeps a value.
-     */
-    public StrategyParameters with(final Double newCSigma,
-                                   final Double newDSigma,
-                                   final Double newCC,
-                                   final Double newC1,
-                                   final Double newCMu,
-                                   final Double newCM) {
-        return new StrategyParameters(dimension,
-                                      populationSize,
-                                      weights,
-                                      effectiveSelectionMass,
-                                      newCSigma == null ? cSigma : newCSigma,
-                                      newDSigma == null ? dSigma : newDSigma,
-                                      newCC == null ? cC : newCC,
-                                      newC1 == null ? c1 : newC1,
-                                      newCMu == null ? cMu : newCMu,
-                                      newCM == null ? cM : newCM);
     }
 
     /**

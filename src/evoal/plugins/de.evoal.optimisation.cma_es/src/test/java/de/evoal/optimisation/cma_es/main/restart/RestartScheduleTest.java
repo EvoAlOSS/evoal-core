@@ -49,14 +49,14 @@ public class RestartScheduleTest {
             final RunSetting nextLarge = schedule.next(2000, random).orElseThrow();
 
             // then
-            Assertions.assertEquals("large", large.regime());
+            Assertions.assertEquals(Regime.LARGE, large.regime());
             Assertions.assertEquals(20, large.populationSize());
-            Assertions.assertEquals("small", small.regime());
+            Assertions.assertEquals(Regime.SMALL, small.regime());
             Assertions.assertTrue(small.populationSize() >= 10 && small.populationSize() <= 40, "lambda " + small);
             Assertions.assertTrue(small.stepSizeFactor() > 0.01 && small.stepSizeFactor() <= 1.0, "sigma " + small);
             Assertions.assertTrue(small.maximumIterations() <= (long) Math.ceil(0.5 * 4000 / small.populationSize()));
-            Assertions.assertEquals("small", nextSmall.regime());
-            Assertions.assertEquals("large", nextLarge.regime());
+            Assertions.assertEquals(Regime.SMALL, nextSmall.regime());
+            Assertions.assertEquals(Regime.LARGE, nextLarge.regime());
             Assertions.assertEquals(40, nextLarge.populationSize());
         }
     }
@@ -64,7 +64,7 @@ public class RestartScheduleTest {
     @Nested
     @DisplayName("given a run setting with an iteration limit of 100")
     class LimitedSetting {
-        private final RunSetting setting = new RunSetting(10, 0.5, 100L, "small");
+        private final RunSetting setting = new RunSetting(10, 0.5, 100L, Regime.SMALL);
 
         @Test
         public void aSmallerFurtherLimitWins() {
@@ -75,7 +75,7 @@ public class RestartScheduleTest {
             Assertions.assertEquals(40L, limited.maximumIterations());
             Assertions.assertEquals(10, limited.populationSize());
             Assertions.assertEquals(0.5, limited.stepSizeFactor());
-            Assertions.assertEquals("small", limited.regime());
+            Assertions.assertEquals(Regime.SMALL, limited.regime());
         }
 
         @Test

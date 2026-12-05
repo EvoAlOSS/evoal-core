@@ -172,9 +172,13 @@ module de.evoal.optimisation.cma_es.optimisation {
     }
 
     /**
-     * Learning rates that replace the defaults of table 1 of the tutorial (for the diagonal
-     *   model, c_1 and c_mu of sep-CMA-ES). An attribute that is not set keeps its default.
-     *   If both are set, c_1 + c_mu is at most 1.
+     * Learning rates that replace the defaults of table 1 of the tutorial. A configured rate
+     *   is used unchanged with both covariance models. An attribute that is not set keeps its
+     *   default, which is derived from the configured rates where table 1 uses them, for the
+     *   population size of every run of a restart strategy. Only the default c_1 and c_mu of
+     *   the diagonal model are multiplied by (n + 2) / 3 (sep-CMA-ES). If both are set,
+     *   c_1 + c_mu is at most 1. A configured c_mu whose sum with the default c_1 exceeds 1 is
+     *   rejected at the start, since the default c_1 is largest for the first population size.
      */
     @Literature { keys := ["hansen2016cma"]; }
     @MultiVariateConstraint { 'expression' := !exists(path "c-1") OR !exists(path "c-mu")
@@ -187,8 +191,9 @@ module de.evoal.optimisation.cma_es.optimisation {
         'c-sigma' : optional real;
 
         /**
-         * The damping d_sigma of the step size; default
-         *   1 + 2 max(0, sqrt((mu_eff - 1) / (n + 1)) - 1) + c_sigma.
+         * The damping d_sigma of the step size. Default
+         *   1 + 2 max(0, sqrt((mu_eff - 1) / (n + 1)) - 1) + c_sigma, with the configured
+         *   c_sigma if it is set.
          */
         'd-sigma' : optional real;
 
@@ -204,8 +209,9 @@ module de.evoal.optimisation.cma_es.optimisation {
         'c-1' : optional real;
 
         /**
-         * The learning rate c_mu of the rank-mu update; default
-         *   min(1 - c_1, 2 (1/4 + mu_eff + 1 / mu_eff - 2) / ((n + 2)^2 + mu_eff)).
+         * The learning rate c_mu of the rank-mu update. Default
+         *   min(1 - c_1, 2 (1/4 + mu_eff + 1 / mu_eff - 2) / ((n + 2)^2 + mu_eff)), with the
+         *   configured c_1 if it is set.
          */
         'c-mu' : optional real;
 

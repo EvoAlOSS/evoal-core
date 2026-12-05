@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 public class StrategyParametersTest {
     private static final double TOLERANCE = 1.0e-8;
@@ -28,11 +30,12 @@ public class StrategyParametersTest {
         @Test
         public void learningRatesAreThoseOfTheTutorial() {
             final double massOfSelection = parameters.effectiveSelectionMass();
+            final double expectedCSigma = (massOfSelection + 2.0) / (20.0 + massOfSelection + 5.0);
 
             Assertions.assertEquals(0.171767, parameters.cC(), 1.0e-6);
             Assertions.assertEquals(0.00437235, parameters.c1(), 1.0e-8);
             Assertions.assertEquals(0.00921656, parameters.cMu(), 1.0e-8);
-            Assertions.assertEquals((massOfSelection + 2.0) / (20.0 + massOfSelection + 5.0), parameters.cSigma(), 1.0e-15);
+            Assertions.assertEquals(expectedCSigma, parameters.cSigma(), 1.0e-15);
             Assertions.assertEquals(1.0 + parameters.cSigma(), parameters.dSigma(), 1.0e-15);
             Assertions.assertEquals(1.0, parameters.cM());
         }
@@ -40,12 +43,118 @@ public class StrategyParametersTest {
         @Test
         public void separableParametersScaleTheCovarianceLearningRates() {
             // when
-            final StrategyParameters separable = parameters.separable();
+            final StrategyParameters separable = StrategyParameters.separableDefaults(20, 12, 6,
+                                                                                      LearningRates.DEFAULTS);
 
             // then
             Assertions.assertEquals(parameters.c1() * 22.0 / 3.0, separable.c1(), 1.0e-15);
             Assertions.assertEquals(parameters.cMu() * 22.0 / 3.0, separable.cMu(), 1.0e-15);
             Assertions.assertEquals(parameters.cC(), separable.cC());
+        }
+    }
+
+    @Nested
+    @DisplayName("given configured learning rates")
+    class ConfiguredRates {
+        private static final LearningRates C1 = new LearningRates(null, null, null, 0.5, null, null);
+
+        private static final int DIMENSION = 2;
+
+        @Test
+        public void aConfiguredCMuAboveOneMinusTheDefaultC1IsRejected() {
+            // given
+            final LearningRates rates = new LearningRates(null, null, null, null, 0.99, null);
+
+            // when
+            final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> StrategyParameters.defaults(DIMENSION, 6, 3, rates));
+
+            // then
+            Assertions.assertTrue(exception.getMessage().contains("configured c_mu = 0.99"), exception.getMessage());
+            Assertions.assertTrue(exception.getMessage().contains("default c_1"), exception.getMessage());
+        }
+
+        @ParameterizedTest(name = "lambda = {0}")
+        @ValueSource(ints = {6, 12, 24, 48, 96})
+        public void cMuIsDerivedFromTheConfiguredC1(final int lambda) {
+            // when
+            final StrategyParameters parameters = StrategyParameters.defaults(DIMENSION, lambda, lambda / 2, C1);
+
+            // then
+            final double expectedCMu = Math.min(0.5, rankMuTerm(parameters, 1.0));
+            Assertions.assertEquals(0.5, parameters.c1());
+            Assertions.assertEquals(expectedCMu, parameters.cMu(), 1.0e-15);
+            Assertions.assertTrue(parameters.c1() + parameters.cMu() <= 1.0);
+        }
+
+        @Test
+        public void configuredRatesAreUsedUnchanged() {
+            // given
+            final LearningRates rates = new LearningRates(0.3, 2.0, 0.4, 0.1, 0.2, 0.9);
+
+            // when
+            final StrategyParameters parameters = StrategyParameters.defaults(DIMENSION, 6, 3, rates);
+
+            // then
+            Assertions.assertEquals(0.3, parameters.cSigma());
+            Assertions.assertEquals(2.0, parameters.dSigma());
+            Assertions.assertEquals(0.4, parameters.cC());
+            Assertions.assertEquals(0.1, parameters.c1());
+            Assertions.assertEquals(0.2, parameters.cMu());
+            Assertions.assertEquals(0.9, parameters.cM());
+        }
+
+        @Test
+        public void dSigmaIsDerivedFromTheConfiguredCSigma() {
+            // given
+            final StrategyParameters defaults = StrategyParameters.defaults(DIMENSION, 6, 3);
+            final LearningRates rates = new LearningRates(0.7, null, null, null, null, null);
+
+            // when
+            final StrategyParameters parameters = StrategyParameters.defaults(DIMENSION, 6, 3, rates);
+
+            // then
+            final double expectedDSigma = defaults.dSigma() - defaults.cSigma() + 0.7;
+            Assertions.assertEquals(0.7, parameters.cSigma());
+            Assertions.assertEquals(expectedDSigma, parameters.dSigma(), 1.0e-14);
+        }
+
+        private static double rankMuTerm(final StrategyParameters parameters, final double factor) {
+            final double mass = parameters.effectiveSelectionMass();
+            final double numerator = 0.25 + mass + 1.0 / mass - 2.0;
+            final double denominator = (DIMENSION + 2.0) * (DIMENSION + 2.0) + mass;
+
+            return factor * 2.0 * numerator / denominator;
+        }
+
+        @Test
+        public void theDiagonalModelScalesOnlyTheDefaults() {
+            // given
+            final double factor = (DIMENSION + 2.0) / 3.0;
+            final LearningRates configuredC1 = new LearningRates(null, null, null, 0.1, null, null);
+            final LearningRates configuredC1AndCMu = new LearningRates(null, null, null, 0.1, 0.2, null);
+
+            // when
+            final StrategyParameters withC1 = StrategyParameters.separableDefaults(DIMENSION, 12, 6, configuredC1);
+            final StrategyParameters withBoth = StrategyParameters.separableDefaults(DIMENSION, 12, 6,
+                                                                                     configuredC1AndCMu);
+
+            // then
+            final double expectedCMu = Math.min(0.9, rankMuTerm(withC1, factor));
+            Assertions.assertEquals(0.1, withC1.c1());
+            Assertions.assertEquals(expectedCMu, withC1.cMu(), 1.0e-15);
+            Assertions.assertEquals(0.1, withBoth.c1());
+            Assertions.assertEquals(0.2, withBoth.cMu());
+        }
+
+        @Test
+        public void theRankMuTermIsCappedAtOneMinusTheConfiguredC1() {
+            // when
+            final StrategyParameters parameters = StrategyParameters.defaults(DIMENSION, 48, 24, C1);
+
+            // then the raw rank-mu term exceeds 1 - c_1, so c_mu is capped
+            Assertions.assertTrue(rankMuTerm(parameters, 1.0) > 0.5);
+            Assertions.assertEquals(0.5, parameters.cMu());
         }
     }
 
