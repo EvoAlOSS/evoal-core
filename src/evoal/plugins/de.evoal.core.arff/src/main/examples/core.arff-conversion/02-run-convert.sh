@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# Converts data.arff to JSON, CSV and ARFF; the extension of the output file selects the format.
-# The missing values stay missing.
+# Converts data.arff to JSON, CSV and ARFF. The extension of the output file selects the format.
+# The missing values stay missing. Each conversion writes its record to provenance/<output file>.
 
 set -e
 

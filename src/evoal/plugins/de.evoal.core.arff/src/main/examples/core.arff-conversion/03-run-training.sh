@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Trains the linear regression output/model.pson directly on data.arff; the rows with a missing
+# Trains the linear regression output/model.pson directly on data.arff. The rows with a missing
 # value are left out. The goodness of fit is in output/gof.json.
 
 set -e

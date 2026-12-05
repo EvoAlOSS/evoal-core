@@ -8,8 +8,8 @@ The three tools of the ARFF plugin on one data set, and what happens to missing 
 the nominal attribute `source`. The row at x = 0.2 has no output, another row has no input.
 
 1. `01-run-arff-to-ddl.sh` derives the DDL module `output/measurements.ddl` from the attributes
-   of `data.arff`. The scale types are estimates: `measurements.ddl` is the reviewed copy, with
-   `quotient` instead of `cardinal` for the real data.
+   of `data.arff`. The scale types are not inferred from the data: `measurements.ddl` is the
+   reviewed copy, with `quotient` instead of `cardinal` for the real data.
 2. `02-run-convert.sh` converts `data.arff` with `measurements.ddl` to JSON, CSV and ARFF. The
    extension of the output file selects the format. The missing values stay missing: the JSON
    rows have no entry for them, the CSV rows an empty cell, the ARFF rows `?`.
@@ -32,4 +32,5 @@ the nominal attribute `source`. The row at x = 0.2 has no output, another row ha
 ./03-run-training.sh
 ```
 
-The output is written to `output/`.
+The output is written to `output/`, the record of each run with its `citations.bib` to
+`provenance/<output file name>`.
