@@ -7,7 +7,10 @@ import "definitions" from de.evoal.surrogate.ml;
 module de.evoal.surrogate.simple.ml {
 
 	/**
-	 * An exemplary identity function.
+	 * Predicts the i-th output feature as the value of the i-th input feature, in the order of
+	 *   the learning task. The inputs and the outputs need the same number of features, and the
+	 *   features at the same position need the same type. Nothing is learned, so the model
+	 *   serves as a baseline and as a test double for prediction pipelines.
 	 */
 	type identity extends surrogate {
 	}

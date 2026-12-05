@@ -1,7 +1,6 @@
 package de.evoal.surrogate.simple;
 
 import de.evoal.models.core.ecore.Space;
-import de.evoal.surrogate.simple.identity.IdentityFunction;
 import de.evoal.surrogate.simple.linear.LinearFunction;
 import de.evoal.surrogate.simple.quadratic.SimpleQuadraticFunction;
 import org.eclipse.emf.ecore.EAttribute;
@@ -14,8 +13,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 /**
- * The simple surrogate functions predict from final parameters only, so several threads may
- *   use them at once (#293).
+ * The simple regressions predict from final parameters only, so several threads may use them
+ *   at once (#293). The identity is tested in {@code IdentityFunctionTest}.
  */
 public class SimpleFunctionsTest {
     private final EAttribute x = attribute("x");
@@ -25,17 +24,14 @@ public class SimpleFunctionsTest {
     private final Space output = data.subSpace(List.of(y));
 
     @Test
-    public void theIdentityIsThreadSafe() {
-        Assertions.assertTrue(new IdentityFunction(input, output).isThreadSafe());
-    }
-
-    @Test
     public void theLinearFunctionIsThreadSafe() {
+        // when / then
         Assertions.assertTrue(new LinearFunction(input, output, 2.0, 1.0).isThreadSafe());
     }
 
     @Test
     public void theQuadraticFunctionIsThreadSafe() {
+        // when / then
         Assertions.assertTrue(new SimpleQuadraticFunction(input, output, 2.0, 1.0).isThreadSafe());
     }
 

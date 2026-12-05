@@ -2,58 +2,43 @@ package de.evoal.surrogate.simple.identity;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.models.core.exceptions.InitializationException;
-import de.evoal.core.api.utils.Requirements;
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.training.AbstractModelLearner;
-import de.evoal.surrogate.api.training.ModelLearner;
 import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
-import org.eclipse.emf.ecore.EObject;
 
-import java.util.function.Function;
-
+/**
+ * Learns the model {@code identity}: nothing to learn, the learner only checks that the inputs
+ *   can be mapped to the outputs position by position.
+ */
 @Dependent
 @Named("de.evoal.surrogate.simple.ml.identity-learner")
-@Slf4j
 public class IdentityFunctionLearner extends AbstractModelLearner {
-	/**
-	 * The input feature.
-	 */
-	private Function<TypedEObject, Double> inputFeature;
+    @Override
+    public void add(final TypedEObject features) {
+    }
 
-	/**
-	 * The output feature.
-	 */
-	private Function<TypedEObject, Double> outputFeature;
+    @Override
+    public void learn() {
+    }
 
-	@Override
-	public ModelLearner init(final EObject configuration) throws InitializationException {
-		super.init(configuration);
+    /**
+     * {@inheritDoc}
+     *
+     * @throws IllegalArgumentException if the inputs cannot be mapped to the outputs, see
+     *   {@link IdentityFunction#requireMappable}.
+     */
+    @Override
+    public void setFeatureSpaces(final Space inputFeatures, final Space outputFeatures) {
+        super.setFeatureSpaces(inputFeatures, outputFeatures);
 
-        return this;
-	}
+        IdentityFunction.requireMappable(inputFeatures, outputFeatures);
+    }
 
-	@Override
-	public void add(final TypedEObject features) {
-	}
-
-	@Override
-	public void learn() {
-	}
-
-	@Override
-	public void setFeatureSpaces(final Space inputFeatures, final Space outputFeatures) {
-		super.setFeatureSpaces(inputFeatures, outputFeatures);
-
-		Requirements.requireSameSize(inputFeatures, outputFeatures);
-	}
-
-	@Override
-	public @NonNull ModelFunction toFunction() {
-		return new IdentityFunction(super.inputFeatures, super.outputFeatures);
-	}
+    @Override
+    public @NonNull ModelFunction toFunction() {
+        return new IdentityFunction(super.inputFeatures, super.outputFeatures);
+    }
 }
