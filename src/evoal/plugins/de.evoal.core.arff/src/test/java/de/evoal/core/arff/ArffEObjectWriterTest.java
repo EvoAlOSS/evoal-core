@@ -4,14 +4,17 @@ import de.evoal.core.api.ecore.io.EObjectReader;
 import de.evoal.core.api.ecore.io.EObjectWriter;
 import de.evoal.core.arff.io.ArffEObjectReader;
 import de.evoal.core.arff.io.ArffEObjectWriter;
+import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,11 +23,14 @@ import java.util.List;
  *   value is missing again (#356).
  */
 public class ArffEObjectWriterTest {
+    @TempDir
+    private Path folder;
+
     private MissingValuesData data;
 
     @BeforeEach
     void setUp() throws Exception {
-        data = new MissingValuesData();
+        data = new MissingValuesData(folder);
     }
 
     private TypedEObject row(final Double x, final Integer n, final Boolean b, final String s) {
@@ -38,16 +44,20 @@ public class ArffEObjectWriterTest {
     }
 
     private List<TypedEObject> writeAndRead(final List<TypedEObject> rows) throws Exception {
+        return writeAndRead(rows, data.space);
+    }
+
+    private List<TypedEObject> writeAndRead(final List<TypedEObject> rows, final Space space) throws Exception {
         final File file = data.folder.resolve("out.arff").toFile();
 
-        try(final EObjectWriter writer = new ArffEObjectWriter().init(file, data.space)) {
+        try(final EObjectWriter writer = new ArffEObjectWriter().init(file, space)) {
             for(final TypedEObject row : rows) {
                 writer.add(row);
             }
         }
 
         final List<TypedEObject> result = new ArrayList<>();
-        try(final EObjectReader reader = new ArffEObjectReader().init(file, data.space)) {
+        try(final EObjectReader reader = new ArffEObjectReader().init(file, space)) {
             while(reader.hasNext()) {
                 result.add(reader.next());
             }
@@ -97,6 +107,26 @@ public class ArffEObjectWriterTest {
         // then
         for(int i = 0; i < rows.size(); ++i) {
             assertSameValues(rows.get(i), read.get(i));
+        }
+    }
+
+    @Test
+    public void floatLongShortAndByteAreReadBack() throws Exception {
+        // given: longs within 2^53, since Weka holds every number as a double
+        final NumberTypesData numbers = new NumberTypesData();
+        final long limit = 1L << 53;
+        final List<TypedEObject> rows = List.of(numbers.row(0.1f, limit, Short.MIN_VALUE, Byte.MAX_VALUE),
+                                                numbers.row(-3.4e38f, -limit, Short.MAX_VALUE, Byte.MIN_VALUE),
+                                                numbers.row(Float.POSITIVE_INFINITY, 0L, (short) 0, (byte) 0));
+
+        // when
+        final List<TypedEObject> read = writeAndRead(rows, numbers.space);
+
+        // then
+        for(int i = 0; i < rows.size(); ++i) {
+            for(final EStructuralFeature feature : numbers.space) {
+                Assertions.assertEquals(rows.get(i).eGet(feature), read.get(i).eGet(feature), feature.getName());
+            }
         }
     }
 
