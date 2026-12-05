@@ -1,0 +1,28 @@
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.pso.optimisation';
+
+import "data" from 'de.evoal.optimisation.pso.test.bounds.data';
+
+module de.evoal.optimisation.pso.test.bounds.negative_c1 {
+    specify problem 'p' {
+        search for data 'x'
+
+        map with 'unknown-function' {}
+
+        and minimise data 'y'
+    }
+
+    configure 'particle-swarm-optimisation' for 'p' {
+        'size-of-population' := 9;
+        'neighborhood-size' := 3;
+        'swarm' := 'default-swarm' {};
+        'mover' := 'basic-mover' {
+            'inertia-start' := 0.9;
+            'inertia-end' := 0.4;
+            'inertia-iterations' := 10;
+            'c1' := -0.5;
+            'c2' := 2.0;
+        };
+        'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
+    }
+}

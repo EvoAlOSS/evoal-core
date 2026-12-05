@@ -1,164 +1,230 @@
 import "definitions" from 'de.evoal.core.constraints';
 
-import "definitions" from de.evoal.optimisation.core;
+import "definitions" from 'de.evoal.optimisation.core';
 import "definitions" from 'de.evoal.core.base';
 
 module de.evoal.optimisation.pso.optimisation {
-	/**
-	 * How a particle is kept within the boundaries of a variable after a move.
-	 *
-	 *   wrap:   the position enters the range from the other side (periodic
-	 *           boundaries); the velocity is kept.
-	 *   bounce: the position is reflected at the boundary and the velocity
-	 *           component is negated.
-	 *   stick:  the position is set to the boundary and the velocity component
-	 *           to 0.
-	 */
-	nominal enum 'boundary-handling' ( wrap, bounce, stick );
-	
-	nominal enum 'topology' ( global, star, ring, square );
-	
-	/**
-	 * Particle swarm optimisation (Kennedy and Eberhart 1995). Needs real search variables of
-	 *   at least cardinal scale, because the movers add velocities to the positions; the memory
-	 *   model's bestSoFar is the best personal best of the swarm.
-	 */
-	@RequiresRepresentation { representations := ['representation.real']; features := path "/algorithm/problem/searchSpace"; }
-	@RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/algorithm/problem/searchSpace"; }
-	@Literature { keys := ["kennedy1995particle"]; }
-	type 'particle-swarm-optimisation' extends 'algorithm' {
-	    'swarm' : instance swarm;
-	    'size-of-population'  : int;
+    /**
+     * How a particle is kept within the boundaries of a variable after a move.
+     *
+     *   wrap:   the position enters the range from the other side (periodic
+     *           boundaries). The velocity is kept.
+     *   bounce: the position is reflected at the boundary and the velocity
+     *           component is negated.
+     *   stick:  the position is set to the boundary and the velocity component
+     *           to 0.
+     */
+    nominal enum 'boundary-handling' ( wrap, bounce, stick );
 
-	    'neighborhood-size' : int;
-	    'mover' : instance 'pso-mover';
-	    'topology' : enum topology := topology.global;
-	}
+    nominal enum 'topology' ( global, star, ring, square );
 
-	abstract type 'swarm' extends configuration {
-	}
+    /**
+     * Particle swarm optimisation (Kennedy and Eberhart 1995). Needs real search variables of
+     *   at least cardinal scale, because the movers add velocities to the positions. The memory
+     *   model's bestSoFar is the best personal best of the swarm.
+     *
+     * Every search variable needs a lower and an upper boundary: the movers limit the velocity
+     *   to the range of a variable, and the boundary handling keeps the particles within it.
+     */
+    @RequiresRepresentation { representations := ['representation.real'];
+                              features := path "/algorithm/problem/searchSpace"; }
+    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/algorithm/problem/searchSpace"; }
+    @RequiresBoundaries { lower := true; upper := true; features := path "/algorithm/problem/searchSpace"; }
+    @MultiVariateConstraint { 'expression' := self.'neighborhood-size' <= self.'size-of-population'; }
+    @Literature { keys := ["kennedy1995particle"]; }
+    type 'particle-swarm-optimisation' extends 'algorithm' {
+        'swarm' : instance swarm;
 
-	type 'default-swarm' extends 'swarm' {
-	}
+        /**
+         * The number of particles of the swarm.
+         */
+        @LowerBoundary { boundary := 1; }
+        'size-of-population'  : int;
 
-	/**
-	 * Swarm that switches between attraction and repulsion depending on its
-	 *   diversity (Riget and Vesterstroem 2002). Requires the 'arpso-mover' and a lower
-	 *   and an upper boundary for every search variable: the diversity is relative to the
-	 *   diagonal of the search space.
-	 */
-	@RequiresBoundaries { lower := true; upper := true; features := path "/algorithm/problem/searchSpace"; }
-	@Requires { selection := path "../mover[arpso-mover]"; }
-	@Literature { keys := ["riget2002diversity"]; }
-	type 'arpso-swarm' extends 'swarm' {
-        'diversity-low' : real; //example: 0.000005
-        'diversity-high' : real; //example: 0.25
-	}
+        /**
+         * The number of particles a particle learns from in the ring topology, the particle
+         *   itself included. It is at most the size of the swarm. The other topologies do not
+         *   use it.
+         */
+        @LowerBoundary { boundary := 1; }
+        'neighborhood-size' : int;
+        'mover' : instance 'pso-mover';
+        'topology' : enum topology := topology.global;
+    }
+
+    abstract type 'swarm' extends configuration {
+    }
+
+    type 'default-swarm' extends 'swarm' {
+    }
+
+    /**
+     * Swarm that switches between attraction and repulsion depending on its
+     *   diversity (Riget and Vesterstroem 2002). Requires the 'arpso-mover'. The diversity is
+     *   the mean distance of the particles from their mean position, relative to the diagonal
+     *   of the box that the boundaries of the search variables span. It is at most 0.5,
+     *   because the particles lie in the box and their mean distance from their mean position
+     *   is at most half the diagonal. Both thresholds are therefore less than 0.5. A higher
+     *   'diversity-high' would never be reached, and the swarm would repel to the end of the
+     *   run.
+     */
+    @Requires { selection := path "../mover[arpso-mover]"; }
+    @MultiVariateConstraint { 'expression' := self.'diversity-low' < self.'diversity-high'; }
+    @Literature { keys := ["riget2002diversity"]; }
+    type 'arpso-swarm' extends 'swarm' {
+        /**
+         * The swarm switches to repulsion when its diversity falls below this value, for
+         *   example 0.000005. It is less than 'diversity-high'.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        @UpperBoundary { boundary := 0.5; inclusive := false; }
+        'diversity-low' : real;
+
+        /**
+         * The swarm switches back to attraction when its diversity rises above this value,
+         *   for example 0.25.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        @UpperBoundary { boundary := 0.5; inclusive := false; }
+        'diversity-high' : real;
+    }
 
     /**
      * Base type for all particle swarm moving strategies.
      */
-	abstract type 'pso-mover' extends configuration {
-	    //specify WRAP, BOUNCE, or STICK boundary type
-	    'boundary-type' : enum  'boundary-handling' := 'boundary-handling.wrap';
-	}
-
-    /**
-     * Basic PSO moving strategy.
-     */
-	type 'basic-mover' extends 'pso-mover' {
-	    /**
-	     * Starting value of inertia weight.
-	     */
-	    'inertia-start' : real;
-
-	    /**
-	     * Ending value of inertia weight.
-	     */
-	    'inertia-end' : real;
-
-	    /**
-	     * Number of generations until the inertia weight reaches 'inertia-end'.
-	     *   The weight changes linearly from 'inertia-start' and stays at
-	     *   'inertia-end' afterwards.
-	     */
-	    @LowerBoundary { boundary := 1; }
-	    'inertia-iterations' : int;
-
+    abstract type 'pso-mover' extends configuration {
         /**
-         * Parameter c1 of basic PSO kinematic equation. Weights influence of individual memory.
+         * How a particle is kept within the boundaries of a variable after a move: wrap,
+         *   bounce or stick.
          */
-        'c1' : real;
-
-        /**
-         * Paramter c2 of basic PSO kinematic equation. Weights influence of collective memory.
-         */
-         'c2' : real;
-	}
-
-    /**
-     * Fully informed particle swarm (FIPS) mover of Rui Mendes.
-     */
-	type 'fips-mover' extends 'pso-mover' {
-	    /**
-	     * Parameter phi of FIPS mover. The constriction factor
-	     *   2 / |2 - phi - sqrt(phi^2 - 4 phi)| is only defined for phi >= 4.
-	     */
-	    @LowerBoundary { boundary := 4.0; inclusive := true; }
-	    phi : real;
-	}
-
-	/**
-	 * PSO mover with the constriction factor of Clerc and Kennedy 2002. The factor
-	 *   2 / |2 - phi - sqrt(phi^2 - 4 phi)| with phi = c1 + c2 is only defined for
-	 *   phi >= 4.
-	 */
-	@MultiVariateConstraint { 'expression' := self.'c1' + self.'c2' >= 4.0; }
-	@Literature { keys := ["clerc2002particle"]; }
-	type 'constriction-factor-mover' extends 'pso-mover' {
-         /**
-          * Parameter c1 of basic PSO kinematic equation. Weights influence of individual memory.
-          */
-         'c1' : real;
-
-         /**
-          * Paramter c2 of basic PSO kinematic equation. Weights influence of collective memory.
-          */
-          'c2' : real;
+        'boundary-type' : enum  'boundary-handling' := 'boundary-handling.wrap';
     }
 
     /**
-     *  Attractive-repulsive PSO Mover (short ARPSOMover), based on Riget and
-     *    Vesterstroem 2002.
+     * Basic PSO moving strategy with an inertia weight. c1 + c2 is greater than 0: the regions
+     *   of stable swarms of Trelea 2003 and Poli 2009 need a positive sum.
      */
-    @Literature { keys := ["riget2002diversity"]; }
-    type 'arpso-mover' extends 'pso-mover' {
-	    /**
-	     * Starting value of inertia weight. Should be less than 1.
-	     */
-	    'inertia-start' : real;
+    @MultiVariateConstraint { 'expression' := self.'c1' + self.'c2' > 0.0; }
+    type 'basic-mover' extends 'pso-mover' {
+        /**
+         * Starting value of inertia weight. It is greater than -1. For a constant weight w,
+         *   -1 < w < 1 is necessary for a stable swarm (Trelea 2003, Poli 2009), and the stable
+         *   region also depends on c1 + c2. A decreasing schedule may start above 1 (Poli,
+         *   Kennedy and Blackwell 2007).
+         */
+        @LowerBoundary { boundary := -1.0; inclusive := false; }
+        'inertia-start' : real;
 
-	    /**
-	     * Ending value of inertia weight.
-	     */
-	    'inertia-end' : real;
+        /**
+         * Ending value of inertia weight. It is greater than -1. A value below 1 is necessary
+         *   for the swarm to end in a stable region, which also depends on c1 + c2.
+         */
+        @LowerBoundary { boundary := -1.0; inclusive := false; }
+        'inertia-end' : real;
 
-	    /**
-	     * Number of generations until the inertia weight reaches 'inertia-end'.
-	     *   The weight changes linearly from 'inertia-start' and stays at
-	     *   'inertia-end' afterwards.
-	     */
-	    @LowerBoundary { boundary := 1; }
-	    'inertia-iterations' : int;
+        /**
+         * Number of generations until the inertia weight reaches 'inertia-end'.
+         *   The weight changes linearly from 'inertia-start' and stays at
+         *   'inertia-end' afterwards.
+         */
+        @LowerBoundary { boundary := 1; }
+        'inertia-iterations' : int;
 
         /**
          * Parameter c1 of basic PSO kinematic equation. Weights influence of individual memory.
+         *   It is at least 0.
          */
+        @LowerBoundary { boundary := 0.0; }
         'c1' : real;
 
         /**
          * Parameter c2 of basic PSO kinematic equation. Weights influence of collective memory.
+         *   It is at least 0.
          */
-         'c2' : real;
+        @LowerBoundary { boundary := 0.0; }
+        'c2' : real;
+    }
+
+    /**
+     * Fully informed particle swarm (FIPS) mover of Rui Mendes.
+     */
+    type 'fips-mover' extends 'pso-mover' {
+        /**
+         * Parameter phi of FIPS mover. It is greater than 4: the constriction factor
+         *   2 / |2 - phi - sqrt(phi^2 - 4 phi)| (Clerc and Kennedy 2002) is only defined for
+         *   phi >= 4, and at phi = 4 it is 1, which constricts nothing.
+         */
+        @LowerBoundary { boundary := 4.0; inclusive := false; }
+        phi : real;
+    }
+
+    /**
+     * PSO mover with the constriction factor of Clerc and Kennedy 2002. The factor
+     *   2 / |2 - phi - sqrt(phi^2 - 4 phi)| with phi = c1 + c2 is only defined for
+     *   phi >= 4, and at phi = 4 it is 1, which constricts nothing. So phi is greater than 4,
+     *   as in Clerc and Kennedy 2002 and Poli, Kennedy and Blackwell 2007.
+     */
+    @MultiVariateConstraint { 'expression' := self.'c1' + self.'c2' > 4.0; }
+    @Literature { keys := ["clerc2002particle"]; }
+    type 'constriction-factor-mover' extends 'pso-mover' {
+        /**
+         * Parameter c1 of basic PSO kinematic equation. Weights influence of individual memory.
+         *   It is at least 0.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        'c1' : real;
+
+        /**
+         * Parameter c2 of basic PSO kinematic equation. Weights influence of collective memory.
+         *   It is at least 0.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        'c2' : real;
+    }
+
+    /**
+     * Attractive-repulsive PSO Mover (short ARPSOMover), based on Riget and
+     *   Vesterstroem 2002. c1 + c2 is greater than 0, as for the 'basic-mover'.
+     */
+    @MultiVariateConstraint { 'expression' := self.'c1' + self.'c2' > 0.0; }
+    @Literature { keys := ["riget2002diversity"]; }
+    type 'arpso-mover' extends 'pso-mover' {
+        /**
+         * Starting value of inertia weight. It is greater than -1. For a constant weight w,
+         *   -1 < w < 1 is necessary for a stable swarm (Trelea 2003, Poli 2009), and the stable
+         *   region also depends on c1 + c2. A decreasing schedule may start above 1 (Poli,
+         *   Kennedy and Blackwell 2007).
+         */
+        @LowerBoundary { boundary := -1.0; inclusive := false; }
+        'inertia-start' : real;
+
+        /**
+         * Ending value of inertia weight. It is greater than -1. A value below 1 is necessary
+         *   for the swarm to end in a stable region, which also depends on c1 + c2.
+         */
+        @LowerBoundary { boundary := -1.0; inclusive := false; }
+        'inertia-end' : real;
+
+        /**
+         * Number of generations until the inertia weight reaches 'inertia-end'.
+         *   The weight changes linearly from 'inertia-start' and stays at
+         *   'inertia-end' afterwards.
+         */
+        @LowerBoundary { boundary := 1; }
+        'inertia-iterations' : int;
+
+        /**
+         * Parameter c1 of basic PSO kinematic equation. Weights influence of individual memory.
+         *   It is at least 0.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        'c1' : real;
+
+        /**
+         * Parameter c2 of basic PSO kinematic equation. Weights influence of collective memory.
+         *   It is at least 0.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        'c2' : real;
     }
 }
