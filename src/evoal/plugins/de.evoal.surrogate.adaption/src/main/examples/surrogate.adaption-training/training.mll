@@ -37,7 +37,7 @@ module 'training' {
 	    'R²'();
 	    // information for the adaption steps, stored with the model
 	    'kernel-density-estimation'(0.05);
-	    'gaussian-density-estimation'(0.05);
+	    'gaussian-density-estimation'();
 	    'predictive-error'();
 	end
 }

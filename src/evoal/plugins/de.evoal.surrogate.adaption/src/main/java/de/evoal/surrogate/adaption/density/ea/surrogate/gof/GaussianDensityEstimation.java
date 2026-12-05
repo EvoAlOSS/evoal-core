@@ -1,35 +1,36 @@
 package de.evoal.surrogate.adaption.density.ea.surrogate.gof;
 
-import de.evoal.core.api.ecore.EObjectPair;
-import de.evoal.core.api.ecore.stream.EObjectPairStreamFactory;
-import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
-import de.evoal.surrogate.adaption.density.model.GaussianDensityData;
-import lombok.extern.slf4j.Slf4j;
-import smile.stat.distribution.GaussianDistribution;
-
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
-import java.util.function.Function;
 
+import smile.stat.distribution.GaussianDistribution;
+
+import de.evoal.core.api.utils.Requirements;
+import de.evoal.surrogate.adaption.density.model.GaussianDensityData;
 
 /**
- * Calculates the density for each parameter and result of each predictive function
- *   and adds them to the pre-calculated data.
+ * Fits a normal distribution to the training values of each input and output feature of the
+ *   surrogate, with the sample mean and the sample standard deviation (denominator n − 1),
+ *   and stores μ and σ with the model (DL function {@code 'gaussian-density-estimation'}).
  */
 @Dependent
 @Named("de.evoal.surrogate.adaption.density.ml.gaussian-density-estimation")
-@Slf4j
 public class GaussianDensityEstimation extends AbstractDensityEstimation {
 
+    /**
+     * Creates the estimation that stores a normal distribution per input feature.
+     */
+    public GaussianDensityEstimation() {
+        super("gaussian-density-estimation");
+    }
+
     @Override
-    protected GaussianDensityData calculateDensityData(final Function<EObjectPair, Double> mapper) {
-        final EObjectPairStreamSupplier supplier = EObjectPairStreamFactory.createFromList(sourcePropertiesSpec, targetPropertiesSpec, trainingData);
-        final double [] data = supplier.get()
-                .mapToDouble(mapper::apply)
-                .toArray();
+    protected void readArguments(final Object[] arguments) {
+        Requirements.requireSize(arguments, 0);
+    }
 
-        final GaussianDistribution distribution = GaussianDistribution.fit(data);
-
-        return new GaussianDensityData(distribution);
+    @Override
+    protected GaussianDensityData calculateDensityData(final double[] values) {
+        return new GaussianDensityData(GaussianDistribution.fit(values));
     }
 }

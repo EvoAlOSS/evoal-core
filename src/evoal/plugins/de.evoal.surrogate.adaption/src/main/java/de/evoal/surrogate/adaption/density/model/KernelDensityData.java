@@ -1,55 +1,70 @@
 package de.evoal.surrogate.adaption.density.model;
 
-import de.evoal.surrogate.api.io.pson.Parameter;
-import smile.stat.distribution.KernelDensity;
-
 import java.util.Collection;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import smile.stat.distribution.KernelDensity;
+
+import de.evoal.surrogate.api.io.pson.Parameter;
+
+/**
+ * A kernel density estimate of one feature with a Gaussian kernel whose standard deviation is
+ *   the bandwidth h, as {@code 'kernel-density-estimation'} calculates it:
+ *   f(x) = 1/n · Σ φ_h(x − x_i). Smile sums only the training values within x ± 5h.
+ */
 public class KernelDensityData implements DensityData {
+    /**
+     * The key of the bandwidth in the information of a feature.
+     */
+    public static final String BANDWIDTH = "density-bandwidth";
+
+    /**
+     * The key of the training values in the information of a feature.
+     */
+    public static final String TRAINING = "density-training";
+
     private final double [] trainingData;
     private final double bandwidth;
-    private KernelDensity density;
+    private final KernelDensity density;
 
+    /**
+     * @param bandwidth The bandwidth h, greater than 0.
+     * @param trainingData The training values, at least two. They are stored in the given
+     *   order.
+     */
     public KernelDensityData(final double bandwidth, final double [] trainingData) {
         this.bandwidth = bandwidth;
         this.trainingData = trainingData;
+        // Smile sorts the values it is given
+        this.density = new KernelDensity(trainingData.clone(), bandwidth);
     }
 
     /**
-     * Restores the density data from the information stored with a surrogate model.
+     * Restores the density from the information stored with a surrogate model.
      *
-     * @param information The stored information of a single feature.
+     * @param feature The feature.
+     * @param information The stored information of the feature.
+     * @return The density.
+     * @throws IllegalStateException naming the feature if the bandwidth or the training
+     *   values are missing.
      */
-    public KernelDensityData(final Collection<Parameter> information) {
-        final Map<String, Object> parameterMap = toMap(information);
+    public static KernelDensityData restore(final EStructuralFeature feature, final Collection<Parameter> information) {
+        final Map<String, Object> values = DensityData.require(information, feature, "kernel-density",
+                                                               "kernel-density-estimation", BANDWIDTH, TRAINING);
 
-        bandwidth = (double) parameterMap.get("density-bandwidth");
-        trainingData = (double[]) parameterMap.get("density-training");
-
-        density = new KernelDensity(trainingData, bandwidth);
+        return new KernelDensityData((double) values.get(BANDWIDTH), (double[]) values.get(TRAINING));
     }
 
+    @Override
     public void attachTo(final Consumer<Parameter> appender) {
-        attach(appender, "density-bandwidth", bandwidth);
-        attach(appender, "density-training", trainingData);
+        DensityData.attach(appender, BANDWIDTH, bandwidth);
+        DensityData.attach(appender, TRAINING, trainingData);
     }
 
-    private void attach(final Consumer<Parameter> appender, final String name, final Object value) {
-        final Parameter parameter = Parameter.builder()
-                .name(name)
-                .value(value)
-                .build();
-
-        appender.accept(parameter);
-    }
-
-    public static Map<String, Object> toMap(final Collection<Parameter> parameters) {
-        return parameters.stream().collect(Collectors.toMap(Parameter::getName, Parameter::getValue));
-    }
-
+    @Override
     public double probability(final double value) {
         return density.p(value);
     }

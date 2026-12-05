@@ -1,32 +1,41 @@
 package de.evoal.surrogate.adaption.density.ea.surrogate.gof;
 
-import de.evoal.core.api.ecore.EObjectPair;
-import de.evoal.core.api.ecore.stream.EObjectPairStreamFactory;
-import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
-import de.evoal.surrogate.adaption.density.model.KernelDensityData;
-import lombok.extern.slf4j.Slf4j;
-
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
-import java.util.function.Function;
 
+import de.evoal.core.api.utils.Requirements;
+import de.evoal.surrogate.adaption.density.model.KernelDensityData;
 
 /**
- * Calculates the density for each parameter and result of each predictive function
- *   and adds them to the pre-calculated data.
+ * Estimates the density of each input and output feature of the surrogate by a kernel density
+ *   estimate with a Gaussian kernel whose standard deviation is the configured bandwidth, and
+ *   stores the bandwidth and the training values with the model (DL function
+ *   {@code 'kernel-density-estimation'}).
  */
 @Dependent
 @Named("de.evoal.surrogate.adaption.density.ml.kernel-density-estimation")
-@Slf4j
 public class KernelDensityEstimation extends AbstractDensityEstimation {
+    /**
+     * The bandwidth h of the call.
+     */
+    private double bandwidth;
+
+    /**
+     * Creates the estimation that stores a Gaussian kernel density per input feature.
+     */
+    public KernelDensityEstimation() {
+        super("kernel-density-estimation");
+    }
 
     @Override
-    protected KernelDensityData calculateDensityData(final Function<EObjectPair, Double> mapper) {
-        final EObjectPairStreamSupplier supplier = EObjectPairStreamFactory.createFromList(sourcePropertiesSpec, targetPropertiesSpec, trainingData);
-        final double [] data = supplier.get()
-                .mapToDouble(mapper::apply)
-                .toArray();
+    protected void readArguments(final Object[] arguments) {
+        Requirements.requireSize(arguments, 1);
 
-        return new KernelDensityData(bandwidth, data);
+        bandwidth = (Double) arguments[0];
+    }
+
+    @Override
+    protected KernelDensityData calculateDensityData(final double[] values) {
+        return new KernelDensityData(bandwidth, values);
     }
 }

@@ -38,12 +38,17 @@ module de.evoal.surrogate.adaption.density.optimisation {
     }
 
     /**
-     * Density adaption with the kernel density stored with the model.
+     * Density adaption with the kernel density estimate stored with the model: a Gaussian
+     *   kernel of standard deviation h at each training value. The model must be trained
+     *   with 'kernel-density-estimation' in specify gof.
      */
     type 'kernel-density' extends density {}
 
     /**
-     * Density adaption with the Gaussian density stored with the model.
+     * Density adaption with the normal distribution per feature stored with the model: the
+     *   normal probability density function with the sample mean and the sample standard
+     *   deviation of the training values. The model must be trained with
+     *   'gaussian-density-estimation' in specify gof.
      */
     type 'gaussian-density' extends density {}
 }

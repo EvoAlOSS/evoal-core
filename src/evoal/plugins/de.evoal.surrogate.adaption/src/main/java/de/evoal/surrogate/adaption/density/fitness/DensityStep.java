@@ -1,10 +1,14 @@
 package de.evoal.surrogate.adaption.density.fitness;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.inject.Vetoed;
@@ -17,6 +21,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.math.EvoalMath;
 import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.surrogate.adaption.AdaptionStep;
 import de.evoal.surrogate.adaption.density.model.DensityData;
@@ -34,7 +39,9 @@ import de.evoal.surrogate.api.io.pson.Parameter;
  *   {@code kernel-density-estimation} and {@code gaussian-density-estimation}).
  * <p>
  * The probability {@code p} is {@code min(1, density + 1/range)}, computed from the inputs
- *   ({@code source-based}), the prediction ({@code target-based}) or both.
+ *   ({@code source-based}), the prediction ({@code target-based}) or both. The source-based
+ *   probability is the geometric mean over the inputs in the order of the model's inputs, so
+ *   it is the same in every run.
  */
 @Vetoed
 public abstract class DensityStep extends AdaptionStep {
@@ -50,27 +57,38 @@ public abstract class DensityStep extends AdaptionStep {
     private AttributeHelper attributes;
 
     /**
+     * The density of one feature with the offset that avoids a probability of zero.
+     *
+     * @param feature The feature.
+     * @param density Its density, restored from the model.
+     * @param offset The inverse of its range, or 0 if it has no finite range.
+     */
+    record FeatureDensity(EStructuralFeature feature, DensityData density, double offset) {
+        /**
+         * @return {@code min(1, density + offset)} at the value.
+         */
+        double probability(final double value) {
+            return Math.min(1.0, density.probability(value) + offset);
+        }
+    }
+
+    /**
      * Restores the density data of a feature from the information stored with the model.
      */
-    private final Function<Collection<Parameter>, DensityData> modelCreator;
+    private final BiFunction<EStructuralFeature, Collection<Parameter>, DensityData> modelCreator;
 
     @Inject
     private FeatureBoundaries ranges;
 
     /**
-     * The density data of the surrogate's input features.
+     * The densities of the surrogate's input features, in the order of the model's inputs.
      */
-    private final Map<EStructuralFeature, DensityData> sourceDensityData = new HashMap<>();
+    private List<FeatureDensity> sourceDensities = List.of();
 
     /**
-     * The density data of the surrogate's output features, by the name of the feature.
+     * The densities of the surrogate's output features, by the name of the feature.
      */
-    private final Map<String, DensityData> targetDensityData = new HashMap<>();
-
-    /**
-     * The output features of the surrogate, by name.
-     */
-    private final Map<String, EStructuralFeature> targetFeatures = new HashMap<>();
+    private final Map<String, FeatureDensity> targetDensities = new HashMap<>();
 
     private double exponent;
 
@@ -82,9 +100,9 @@ public abstract class DensityStep extends AdaptionStep {
 
     /**
      * @param modelCreator Restores the density data of a feature from the information stored
-     *   with the model.
+     *   with the model, and throws if the information is not the one the step needs.
      */
-    protected DensityStep(final Function<Collection<Parameter>, DensityData> modelCreator) {
+    protected DensityStep(final BiFunction<EStructuralFeature, Collection<Parameter>, DensityData> modelCreator) {
         this.modelCreator = modelCreator;
     }
 
@@ -135,7 +153,10 @@ public abstract class DensityStep extends AdaptionStep {
     }
 
     /**
-     * @throws IllegalStateException if the surrogate model contains no density information.
+     * Restores the densities of the model's inputs and outputs and computes their offsets once.
+     *
+     * @throws IllegalStateException if the surrogate model lacks the density information of
+     *   the step, naming the feature and the estimation that stores it.
      */
     @Override
     protected Set<String> prepare() {
@@ -143,16 +164,18 @@ public abstract class DensityStep extends AdaptionStep {
         final ModelFunction function = surrogate.function();
         final ModelReader reader = surrogate.reader()
                                             .orElseThrow(() -> new IllegalStateException("The surrogate model has no reader for its stored information."));
+        final ToDoubleFunction<EStructuralFeature> offsets = feature -> offsetOf(ranges.get(feature));
 
-        for(final EStructuralFeature feature : function.getInput()) {
-            final Collection<Parameter> information = requireInformation(reader.getInputFeatureInformation(feature), feature);
-            sourceDensityData.put(feature, modelCreator.apply(information));
-        }
+        final Function<EStructuralFeature, Collection<Parameter>> inputInformation = reader::getInputFeatureInformation;
+        final Function<EStructuralFeature, Collection<Parameter>> outputInformation =
+                reader::getOutputFeatureInformation;
 
-        for(final EStructuralFeature feature : function.getOutput()) {
-            final Collection<Parameter> information = requireInformation(reader.getOutputFeatureInformation(feature), feature);
-            targetDensityData.put(feature.getName(), modelCreator.apply(information));
-            targetFeatures.put(feature.getName(), feature);
+        final Space inputs = function.getInput();
+        final Space outputs = function.getOutput();
+        sourceDensities = densitiesOf(inputs, inputInformation, modelCreator, offsets);
+        final List<FeatureDensity> outputDensities = densitiesOf(outputs, outputInformation, modelCreator, offsets);
+        for(final FeatureDensity density : outputDensities) {
+            targetDensities.put(density.feature().getName(), density);
         }
 
         return function.getOutput()
@@ -161,13 +184,27 @@ public abstract class DensityStep extends AdaptionStep {
                        .collect(Collectors.toSet());
     }
 
-    private static Collection<Parameter> requireInformation(final Collection<Parameter> information, final EStructuralFeature feature) {
-        if(information == null || information.isEmpty()) {
-            throw new IllegalStateException("The surrogate model contains no density information for '" + feature.getName()
-                                            + "'. Calculate it during training with a density estimation.");
+    /**
+     * @param features The features in the order of the model.
+     * @param information The stored information of a feature.
+     * @param creator Restores the density of a feature from its information.
+     * @param offsets The offset of a feature.
+     * @return The densities in the order of the features.
+     */
+    static List<FeatureDensity> densitiesOf(
+            final Space features,
+            final Function<EStructuralFeature, Collection<Parameter>> information,
+            final BiFunction<EStructuralFeature, Collection<Parameter>, DensityData> creator,
+            final ToDoubleFunction<EStructuralFeature> offsets) {
+        final List<FeatureDensity> densities = new ArrayList<>();
+        for(final EStructuralFeature feature : features) {
+            final Collection<Parameter> stored = information.apply(feature);
+            final DensityData data = creator.apply(feature, stored);
+            final double offset = offsets.applyAsDouble(feature);
+            densities.add(new FeatureDensity(feature, data, offset));
         }
 
-        return information;
+        return List.copyOf(densities);
     }
 
     /**
@@ -180,19 +217,26 @@ public abstract class DensityStep extends AdaptionStep {
         return sourceBased * targetBased;
     }
 
+    private double sourceBasedProbability(final TypedEObject candidate, final String objective,
+                                          final double predicted) {
+        return sourceBasedProbability(sourceDensities, candidate);
+    }
+
     /**
-     * Geometric mean of the (offset) densities of the candidate's input values.
+     * Geometric mean of the (offset) densities of the candidate's input values, the factors
+     *   in the order of the list.
+     *
+     * @param densities The densities of the inputs in the order of the model's inputs.
+     * @param candidate The candidate.
+     * @return The source-based probability.
      */
-    private double sourceBasedProbability(final TypedEObject candidate, final String objective, final double predicted) {
+    static double sourceBasedProbability(final List<FeatureDensity> densities, final TypedEObject candidate) {
         double result = 1.0;
 
-        for(final Map.Entry<EStructuralFeature, DensityData> entry : sourceDensityData.entrySet()) {
-            final EStructuralFeature feature = entry.getKey();
-            final double inputValue = candidate.eGetAsDouble(feature);
-            final double probability = entry.getValue().probability(inputValue);
-            final double offsetProbability = Math.min(1.0, probability + offsetOf(feature));
+        for(final FeatureDensity density : densities) {
+            final double offsetProbability = density.probability(candidate.eGetAsDouble(density.feature()));
 
-            result *= EvoalMath.pow(offsetProbability, 1.0 / sourceDensityData.size());
+            result *= EvoalMath.pow(offsetProbability, 1.0 / densities.size());
         }
 
         return result;
@@ -202,19 +246,16 @@ public abstract class DensityStep extends AdaptionStep {
      * The (offset) density of the predicted value.
      */
     private double targetBasedProbability(final TypedEObject candidate, final String objective, final double predicted) {
-        final double probability = targetDensityData.get(objective).probability(predicted);
-        final EStructuralFeature feature = targetFeatures.get(objective);
-
-        return Math.min(1.0, probability + offsetOf(feature));
+        return targetDensities.get(objective).probability(predicted);
     }
 
     /**
      * The offset avoids a probability of zero. It is the inverse of the feature's range, or
      *   zero if the feature has no finite range.
+     *
+     * @param boundaries The boundaries of the feature, possibly {@code null}.
      */
-    private double offsetOf(final EStructuralFeature feature) {
-        final FeatureBoundaries.Boundaries boundaries = ranges.get(feature);
-
+    static double offsetOf(final FeatureBoundaries.Boundaries boundaries) {
         if(boundaries == null || boundaries.lower() == null || boundaries.upper() == null) {
             return 0.0;
         }

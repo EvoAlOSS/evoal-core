@@ -13,6 +13,6 @@ import de.evoal.surrogate.adaption.density.model.GaussianDensityData;
 @Named("de.evoal.surrogate.adaption.density.optimisation.gaussian-density")
 public class GaussianDensityStep extends DensityStep {
     public GaussianDensityStep() {
-        super(GaussianDensityData::new);
+        super(GaussianDensityData::restore);
     }
 }

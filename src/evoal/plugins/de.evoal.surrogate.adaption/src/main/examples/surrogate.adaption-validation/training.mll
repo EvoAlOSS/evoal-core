@@ -41,6 +41,6 @@ module 'training' {
 		'R²'();
 		// the mean and standard deviation of the inputs, stored with the model for the
 		// density adaption
-		'gaussian-density-estimation'(0.05);
+		'gaussian-density-estimation'();
 	end
 }

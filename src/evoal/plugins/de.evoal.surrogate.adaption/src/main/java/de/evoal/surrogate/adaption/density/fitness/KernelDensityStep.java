@@ -13,6 +13,6 @@ import de.evoal.surrogate.adaption.density.model.KernelDensityData;
 @Named("de.evoal.surrogate.adaption.density.optimisation.kernel-density")
 public class KernelDensityStep extends DensityStep {
     public KernelDensityStep() {
-        super(KernelDensityData::new);
+        super(KernelDensityData::restore);
     }
 }

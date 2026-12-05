@@ -2,16 +2,28 @@ import "definitions" from 'de.evoal.core.constraints';
 
 module de.evoal.surrogate.adaption.density.ml {
 	/**
-	 * Measures density information using kernel density.
+	 * Stores a kernel density estimate of every input and output feature of the model,
+	 *   for the density adaption 'kernel-density'. The density at x is the mean of the
+	 *   Gaussian kernels of standard deviation h centred at the training values,
+	 *   f(x) = 1/n · Σ φ_h(x − x_i). The model stores h and the training values. It needs at
+	 *   least two complete training rows.
 	 *
-	 * @param bandwith Width for density calculation, greater than 0.
+	 * The literature is listed by the credits (--credits). A training run does not cite it,
+	 *   because it does not follow the functions that an MLL file calls.
+	 *
+	 * @param bandwidth The bandwidth h, the standard deviation of the Gaussian kernel, in
+	 *   the unit of each feature, greater than 0.
 	 */
+	@Literature { keys := ["rosenblatt1956remarks", "parzen1962estimation"]; }
 	def void 'kernel-density-estimation'(@LowerBoundary { boundary := 0.0; inclusive := false; } real bandwidth);
 
 	/**
-	 * Measures density information using a gaussian kernel.
-	 *
-	 * @param bandwith Width for density calculation, greater than 0.
+	 * Stores a normal distribution of every input and output feature of the model, for the
+	 *   density adaption 'gaussian-density'. The model stores the sample mean μ and the
+	 *   sample standard deviation σ (denominator n − 1) of the training values, and the
+	 *   density is the normal probability density function with μ and σ. A constant feature
+	 *   (σ = 0) has the density 1 at μ and 0 elsewhere. It needs at least two complete
+	 *   training rows.
 	 */
-	def void 'gaussian-density-estimation'(@LowerBoundary { boundary := 0.0; inclusive := false; } real bandwidth);
+	def void 'gaussian-density-estimation'();
 }
