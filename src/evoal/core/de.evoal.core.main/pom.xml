@@ -166,13 +166,6 @@
 			<scope>compile</scope>
 		</dependency>
 
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.model.instance</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>compile</scope>
-		</dependency>
-
 		<!-- dependencies to DSLs -->
 		<dependency>
 			<groupId>de.evoal.languages</groupId>
@@ -207,13 +200,6 @@
 			<artifactId>de.evoal.languages.model.base.dsl</artifactId>
 			<version>${evoal.languages.version}</version>
 			<scope>compile</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.model.instance.dsl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>runtime</scope>
 		</dependency>
 
 		<dependency>

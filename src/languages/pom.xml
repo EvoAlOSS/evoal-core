@@ -259,11 +259,6 @@
 		<module>de.evoal.languages.model.ddl.dsl.ide</module>
 		<module>de.evoal.languages.model.ddl.dsl.ui</module>
 
-		<module>de.evoal.languages.model.instance</module>		
-		<module>de.evoal.languages.model.instance.dsl</module>
-		<module>de.evoal.languages.model.instance.dsl.ide</module>
-		<module>de.evoal.languages.model.instance.dsl.ui</module>
-
 		<module>de.evoal.languages.model.mll.dsl</module>
 		<module>de.evoal.languages.model.mll.dsl.ide</module>
 		<module>de.evoal.languages.model.mll.dsl.ui</module>
@@ -279,7 +274,6 @@
 		<module>de.evoal.languages.model.generator.dsl.ui</module>
 
 		<module>de.evoal.languages.models</module>
-		<module>de.evoal.languages.model.constraints</module>
 
 		<module>de.evoal.languages.model.interpreter</module>
 		

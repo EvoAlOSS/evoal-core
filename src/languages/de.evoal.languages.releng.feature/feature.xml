@@ -47,11 +47,7 @@
       <import plugin="org.eclipse.xtext.builder"/>
       <import plugin="org.eclipse.emf.common"/>
       <import plugin="de.evoal.languages.model.dl" version="1.0.0" match="greaterOrEqual"/>
-      <import plugin="de.evoal.languages.model.instance" version="1.0.0" match="greaterOrEqual"/>
       <import plugin="de.evoal.languages.model.ddl" version="1.0.0" match="greaterOrEqual"/>
-      <import plugin="de.evoal.languages.model.instance.dsl" version="1.0.0" match="greaterOrEqual"/>
-      <import plugin="de.evoal.languages.model.instance.dsl.ide" version="1.0.0" match="greaterOrEqual"/>
-      <import plugin="de.evoal.languages.model.instance.dsl.ui" version="1.0.0" match="greaterOrEqual"/>
       <import plugin="de.evoal.languages.model.dl.dsl" version="1.0.0" match="greaterOrEqual"/>
       <import plugin="de.evoal.languages.model.ddl.dsl" version="1.0.0" match="greaterOrEqual"/>
       <import plugin="de.evoal.languages.model.base.dsl.ide" version="1.0.0" match="greaterOrEqual"/>
@@ -109,22 +105,6 @@
          version="0.0.0"/>
 
    <plugin
-         id="de.evoal.languages.model.instance"
-         version="0.0.0"/>
-
-   <plugin
-         id="de.evoal.languages.model.instance.dsl"
-         version="0.0.0"/>
-
-   <plugin
-         id="de.evoal.languages.model.instance.dsl.ide"
-         version="0.0.0"/>
-
-   <plugin
-         id="de.evoal.languages.model.instance.dsl.ui"
-         version="0.0.0"/>
-
-   <plugin
          id="de.evoal.languages.model.mll.dsl"
          version="0.0.0"/>
 
@@ -174,10 +154,6 @@
 
    <plugin
          id="de.evoal.languages.model.interpreter"
-         version="0.0.0"/>
-
-   <plugin
-         id="de.evoal.languages.model.constraints"
          version="0.0.0"/>
 
    <plugin
