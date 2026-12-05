@@ -19,7 +19,6 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.exceptions.InitializationException;
-import de.evoal.core.api.utils.Requirements;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.ecore.Space;
@@ -78,9 +77,8 @@ public class Reader extends PipelineComponentImpl implements PipelineSource, Fin
         filename = helper.lookup(configuration, "filename");
         final File file = new File(filename);
 
-        log.info("Reading data from {}", file.getAbsolutePath());
-        Requirements.requireTrue(file.exists());
-        Requirements.requireTrue(file.canRead());
+        final File absolute = file.getAbsoluteFile();
+        log.info("Reading data from {}", absolute);
 
         final Space space = getWrites();
         iterator = new FileBasedEObjectStreamSupplier(file, space)

@@ -14,8 +14,6 @@ import jakarta.enterprise.context.Dependent;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.text.NumberFormat;
-import java.util.Locale;
 
 @Slf4j
 @Dependent
@@ -41,11 +39,6 @@ public class CSVEObjectWriter implements EObjectWriter {
      * The file to write.
      */
     private File filename;
-
-    /**
-     * How to format numbers.
-     */
-    private final NumberFormat nf = NumberFormat.getInstance(Locale.US);
 
     /**
      * Counter for logging purposes.

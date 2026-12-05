@@ -4,7 +4,6 @@ import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.core.api.ecore.stream.FileBasedEObjectStreamSupplier;
-import de.evoal.core.api.utils.Requirements;
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.languages.model.execution.ExecutionFactory;
 import de.evoal.languages.model.execution.NamedVariable;
@@ -148,9 +147,8 @@ public class TrainingTaskHelper {
      *   ARFF file) is left out, with one warning for the file (#356).
      */
     private Stream<TypedEObject> load(final File file, final Space space) {
-        log.info("Reading data from {}", file.getAbsolutePath());
-        Requirements.requireTrue(file.exists());
-        Requirements.requireTrue(file.canRead());
+        final File absolute = file.getAbsoluteFile();
+        log.info("Reading data from {}", absolute);
 
         return new FileBasedEObjectStreamSupplier(file, space).apply(space);
     }

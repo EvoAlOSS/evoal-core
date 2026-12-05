@@ -1,18 +1,22 @@
 package de.evoal.core.api.ecore.stream;
 
-import de.evoal.core.api.ecore.EObjectPair;
-import de.evoal.models.core.ecore.Space;
-import de.evoal.models.core.ecore.TypedEObject;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
-import de.evoal.core.api.utils.Requirements;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.ecore.TypedEObject;
+
+import de.evoal.core.api.ecore.EObjectPair;
+import de.evoal.core.api.utils.Requirements;
 
 /**
  * Factory for creating the perfect EObjectPair stream.
@@ -20,14 +24,17 @@ import java.util.stream.Stream;
  * Working with two EObjects is tricky as the EStructuralFeatures of these
  *   EStructuralFeatures are not equal (what we want).
  * <p>
- * If both spaces share one class, a row without a value for a feature of either space (an
- *   unset feature, e.g. a missing value of an ARFF file) is left out; a supplier reports the
- *   left-out rows once, when it is used first. A value equal to the default (0, 0.0, false) is
- *   a value, since the data attributes are unsettable (#355).
+ * A row without a value for a feature of either space (an unset feature, e.g. a missing value
+ *   of an ARFF file) is left out, and a supplier reports the left-out rows once, when it is used
+ *   first. A value equal to the default (0, 0.0, false) is a value, since the data attributes
+ *   are unsettable (#355). If the spaces have different classes, each row is projected to both
+ *   spaces by the names of the features, and a feature that the row lacks is an error.
  */
 @Slf4j
 public class EObjectPairStreamFactory {
-    public static EObjectPairStreamSupplier createFromList(final @NonNull Space first, final @NonNull Space second, final @NonNull EObjectStreamSupplier base) {
+    public static EObjectPairStreamSupplier createFromList(final @NonNull Space first,
+                                                           final @NonNull Space second,
+                                                           final @NonNull EObjectStreamSupplier base) {
         log.info("Creating supplier for {} and {}.", first, second);
 
         if(first.getEClass() == second.getEClass()) {
@@ -45,12 +52,24 @@ public class EObjectPairStreamFactory {
             };
         }
 
-        // the projection copies every value; a feature without a value gets its default
-        return () -> base.get()
-                         .map(point -> new EObjectPair(project(point, first), project(point, second)));
+        final AtomicBoolean reported = new AtomicBoolean();
+
+        return () -> {
+            final List<EObjectPair> pairs = base.get()
+                                                .map(point -> projectToBoth(point, first, second))
+                                                .toList();
+            if(!reported.getAndSet(true)) {
+                MissingValues.report(pairs::stream, pair -> missing(pair, first, second));
+            }
+
+            return pairs.stream()
+                        .filter(pair -> complete(pair, first, second));
+        };
     }
 
-    public static EObjectPairStreamSupplier createFromList(final @NonNull Space first, final @NonNull Space second, final @NonNull EObjectPairStreamSupplier base) {
+    public static EObjectPairStreamSupplier createFromList(final @NonNull Space first,
+                                                           final @NonNull Space second,
+                                                           final @NonNull EObjectPairStreamSupplier base) {
         log.info("Creating supplier for {} and {}.", first, second);
 
         if(first.getEClass() == second.getEClass()) {
@@ -68,7 +87,9 @@ public class EObjectPairStreamFactory {
         throw new UnsupportedOperationException();
     }
 
-    public static EObjectPairStreamSupplier createFromList(final @NonNull Space first, final @NonNull Space second, final @NonNull List<EObjectPair> base) {
+    public static EObjectPairStreamSupplier createFromList(final @NonNull Space first,
+                                                           final @NonNull Space second,
+                                                           final @NonNull List<EObjectPair> base) {
         log.info("Creating supplier for {} and {}.", first, second);
 
         if(first.getEClass() == second.getEClass()) {
@@ -124,17 +145,40 @@ public class EObjectPairStreamFactory {
      * @param point An object whose class contains the features of the space by name (e.g.
      *   an object of a merged space).
      * @param space The space to project to.
-     * @return A new object of the space with the values of the point.
+     * @return A new object of the space with the values of the point. A feature without a value
+     *   in the point stays unset.
+     * @throws IllegalArgumentException if the point has no feature of a name of the space.
      */
     private static TypedEObject project(final EObject point, final Space space) {
         final TypedEObject projection = space.newEObject();
+        final EClass pointClass = point.eClass();
 
         for(final EStructuralFeature feature : space) {
-            final EStructuralFeature pointFeature = point.eClass().getEStructuralFeature(feature.getName());
-            final Object value = point.eGet(pointFeature);
-            projection.eSet(feature, value);
+            final String name = feature.getName();
+            final EStructuralFeature pointFeature = pointClass.getEStructuralFeature(name);
+
+            if(pointFeature == null) {
+                final String className = pointClass.getName();
+                throw new IllegalArgumentException("The data have no feature '" + name + "' of the space " + space
+                                                   + " (their class is '" + className + "').");
+            }
+
+            if(point.eIsSet(pointFeature)) {
+                final Object value = point.eGet(pointFeature);
+                projection.eSet(feature, value);
+            }
         }
 
         return projection;
+    }
+
+    /**
+     * @return The pair of the point's projections to the first and the second space.
+     */
+    private static EObjectPair projectToBoth(final EObject point, final Space first, final Space second) {
+        final TypedEObject firstProjection = project(point, first);
+        final TypedEObject secondProjection = project(point, second);
+
+        return new EObjectPair(firstProjection, secondProjection);
     }
 }
