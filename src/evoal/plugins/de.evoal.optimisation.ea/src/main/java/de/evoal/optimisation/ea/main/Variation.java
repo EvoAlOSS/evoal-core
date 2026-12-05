@@ -292,9 +292,15 @@ final class Variation {
 
     /**
      * Propagates the changes of a correlation-aware mutation and notes the primary and the
-     *   propagated changes.
+     *   propagated changes. A mutation without a usable correlation notes nothing: the
+     *   properties are only defined if the DDL declares correlations, and the primary features
+     *   would only repeat the changed features.
      */
     private void propagate(final CorrelationAwareMutation mutation, final Offspring child, final Genome before) {
+        if(mutation.transfer().correlations().isEmpty()) {
+            return;
+        }
+
         final List<String> primary = genotype.changedFeatures(before, child.genome);
         if(primary.isEmpty()) {
             return;

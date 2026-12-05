@@ -24,6 +24,7 @@ import de.evoal.models.v202704.optimisation.memory.PropertyScope;
 import de.evoal.models.v202704.optimisation.memory.PropertyValueType;
 
 import de.evoal.optimisation.api.checks.CheckPoint;
+import de.evoal.optimisation.api.correlations.Correlations;
 import de.evoal.optimisation.api.correlations.ProblemCorrelations;
 import de.evoal.optimisation.api.execution.ExecutionRecorder;
 import de.evoal.optimisation.api.fitness.Evaluator;
@@ -36,6 +37,7 @@ import de.evoal.optimisation.api.steps.Step;
 import de.evoal.optimisation.api.steps.Template;
 import de.evoal.optimisation.api.steps.TemplateAlgorithm;
 import de.evoal.optimisation.ea.api.genotype.BoundaryHandling;
+import de.evoal.optimisation.ea.api.genotype.Chromosome;
 import de.evoal.optimisation.ea.api.genotype.Genotype;
 import de.evoal.optimisation.ea.api.replacement.ReplacementStrategy;
 import de.evoal.optimisation.ea.api.selection.CandidateOrder;
@@ -183,14 +185,20 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
         final EEnumLiteral handling = helper.lookup(configuration, "boundary-handling");
         boundaryHandling = BoundaryHandling.of(handling.getName());
 
-        final List<ConfiguredChromosome> chromosomes = genotypes.create(helper.<EObject>lookup(configuration, "genotype"), boundaryHandling);
-        genotype = new Genotype(chromosomes.stream().map(ConfiguredChromosome::chromosome).toList(), genotypes.searchSpace());
+        final EObject genotypeConfiguration = helper.lookup(configuration, "genotype");
+        final List<ConfiguredChromosome> chromosomes = genotypes.create(genotypeConfiguration, boundaryHandling);
+        final List<Chromosome> configured = chromosomes.stream()
+                                                       .map(ConfiguredChromosome::chromosome)
+                                                       .toList();
+        genotype = new Genotype(configured, genotypes.searchSpace());
         log.info("Genotype: {}.", genotype);
 
         plan = OperatorPlan.create(chromosomes, helper);
 
-        parentSelection = BeanFactory.createComponent(SelectionMethod.class, helper.<EObject>lookup(configuration, "parent-selection"));
-        replacement = BeanFactory.createComponent(ReplacementStrategy.class, helper.<EObject>lookup(configuration, "replacement"));
+        final EObject parentSelectionConfiguration = helper.lookup(configuration, "parent-selection");
+        parentSelection = BeanFactory.createComponent(SelectionMethod.class, parentSelectionConfiguration);
+        final EObject replacementConfiguration = helper.lookup(configuration, "replacement");
+        replacement = BeanFactory.createComponent(ReplacementStrategy.class, replacementConfiguration);
         replacement.check(size, offspring);
 
         final EObject comparator = helper.lookup(configuration, "comparator");
@@ -199,37 +207,62 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
         checkParentCount(parentSelection, size, offspring);
         order = crowded ? new CrowdedOrder() : CandidateOrder.BY_VALUE;
 
-        recorder.defineProperty(Variation.OPERATORS, PropertyScope.RELATIONSHIP, PropertyValueType.TEXT, true,
-                                "The recombinations and mutations that changed the child, in their order.");
-        recorder.defineProperty(Variation.CHANGED_FEATURES, PropertyScope.RELATIONSHIP, PropertyValueType.TEXT, true,
-                                "The features whose genes differ from the parent whose place the child takes.");
-
-        if(!problemCorrelations.correlations().all().isEmpty()) {
-            recorder.defineProperty(Variation.PRIMARY_FEATURES, PropertyScope.RELATIONSHIP, PropertyValueType.TEXT, true,
-                                    "The features that a 'correlation-aware-mutation' changed itself.");
-            recorder.defineProperty(Variation.PROPAGATED_FEATURES, PropertyScope.RELATIONSHIP, PropertyValueType.TEXT, true,
-                                    "The changes that a 'correlation-aware-mutation' propagated to correlated features, "
-                                    + "e.g. 'x:2 from x:1 (0.9)'.");
-        }
-        if(!problemCorrelations.correlations().isEmpty()) {
-            recorder.defineProperty(Variation.LINKED_FEATURES, PropertyScope.RELATIONSHIP, PropertyValueType.TEXT, true,
-                                    "The features that a 'linkage-crossover' took from the same parent as a correlated "
-                                    + "feature or a feature of the same building block, e.g. 'x:2 with x:1' or "
-                                    + "'x:7, x:12 with x:0'.");
-            linkageStatistics.define(recorder, problemCorrelations.correlations().linkageGroups());
-        }
+        defineVariationProperties(recorder, problemCorrelations.correlations(), linkageStatistics);
 
         if(crowded) {
-            recorder.defineProperty(CrowdedOrder.FRONT, PropertyScope.INDIVIDUAL, PropertyValueType.INTEGER, false,
+            recorder.defineProperty(CrowdedOrder.FRONT,
+                                    PropertyScope.INDIVIDUAL, PropertyValueType.INTEGER, false,
                                     "The non-dominated front of the candidate, 0 for the first front.");
-            recorder.defineProperty(CrowdedOrder.CROWDING_DISTANCE, PropertyScope.INDIVIDUAL, PropertyValueType.REAL, false,
-                                    "The crowding distance of the candidate within its front; Infinity at the boundary of the front.");
+            recorder.defineProperty(CrowdedOrder.CROWDING_DISTANCE,
+                                    PropertyScope.INDIVIDUAL, PropertyValueType.REAL, false,
+                                    "The crowding distance of the candidate within its front; Infinity at the boundary "
+                                    + "of the front.");
         }
 
         if(parentSelection.ranksStochastically() || replacement.selection().ranksStochastically()) {
-            recorder.defineProperty(StochasticRankingSelection.RANK, PropertyScope.INDIVIDUAL, PropertyValueType.INTEGER, false,
-                                    "The place of the candidate in its last stochastic ranking of the iteration, 0 for the first.");
+            recorder.defineProperty(StochasticRankingSelection.RANK,
+                                    PropertyScope.INDIVIDUAL, PropertyValueType.INTEGER, false,
+                                    "The place of the candidate in its last stochastic ranking of the iteration, 0 for "
+                                    + "the first.");
             stochasticRankingStatistics.define(recorder);
+        }
+    }
+
+    /**
+     * Defines the properties that the {@link Variation} records on the relationships of the
+     *   children, and the linkage statistics. The properties of the correlation-aware mutation
+     *   are defined if the DDL declares correlations, those of the linkage crossover if it
+     *   declares correlations or building blocks. The variation records them only then.
+     *
+     * @param recorder The recorder of the run.
+     * @param correlations The correlations and building blocks of the DDL.
+     * @param linkageStatistics The statistics of the building blocks and correlations.
+     */
+    static void defineVariationProperties(final ExecutionRecorder recorder, final Correlations correlations,
+                                          final LinkageStatistics linkageStatistics) {
+        recorder.defineProperty(Variation.OPERATORS,
+                                PropertyScope.RELATIONSHIP, PropertyValueType.TEXT, true,
+                                "The recombinations and mutations that changed the child, in their order.");
+        recorder.defineProperty(Variation.CHANGED_FEATURES,
+                                PropertyScope.RELATIONSHIP, PropertyValueType.TEXT, true,
+                                "The features whose genes differ from the parent whose place the child takes.");
+
+        if(!correlations.all().isEmpty()) {
+            recorder.defineProperty(Variation.PRIMARY_FEATURES,
+                                    PropertyScope.RELATIONSHIP, PropertyValueType.TEXT, true,
+                                    "The features that a 'correlation-aware-mutation' changed itself.");
+            recorder.defineProperty(Variation.PROPAGATED_FEATURES,
+                                    PropertyScope.RELATIONSHIP, PropertyValueType.TEXT, true,
+                                    "The changes that a 'correlation-aware-mutation' propagated to correlated "
+                                    + "features, e.g. 'x:2 from x:1 (0.9)'.");
+        }
+        if(!correlations.isEmpty()) {
+            recorder.defineProperty(Variation.LINKED_FEATURES,
+                                    PropertyScope.RELATIONSHIP, PropertyValueType.TEXT, true,
+                                    "The features that a 'linkage-crossover' took from the same parent as a correlated "
+                                    + "feature or a feature of the same building block, e.g. 'x:2 with x:1' or "
+                                    + "'x:7, x:12 with x:0'.");
+            linkageStatistics.define(recorder, correlations.linkageGroups());
         }
     }
 

@@ -498,10 +498,18 @@ module de.evoal.optimisation.ea.optimisation {
      * The propagation is deterministic: the correlations are visited in the order of the
      *   DDL, a feature with several changed partners takes the change of the first one, and
      *   every feature changes at most once per mutation; the features the wrapped mutation
-     *   changed are not changed again. The relationship of the child records the properties
-     *   'primary-features' and 'propagated-features'.
+     *   changed are not changed again. If at least one correlation of the DDL is used
+     *   ('minimum-correlation' and the conditions above), the relationship of the child
+     *   records the properties 'primary-features' and 'propagated-features'. Otherwise the
+     *   mutation only applies the wrapped mutation, which is logged as a warning, and records
+     *   neither.
+     *
+     * The default gene probability and the check of the chromosome are those of the wrapped
+     *   mutation. It applies to a 'double-chromosome', 'integer-chromosome', 'bit-chromosome'
+     *   or 'gray-chromosome', not to a 'model-chromosome'.
      */
     @Literature { keys := ["berger2024evoal"]; }
+    @Requires { selection := path "(..)+[double-chromosome] | (..)+[integer-chromosome] | (..)+[bit-chromosome] | (..)+[gray-chromosome]"; }
     type 'correlation-aware-mutation' extends mutation {
         /**
          * The mutation that makes the primary change.
@@ -538,8 +546,13 @@ module de.evoal.optimisation.ea.optimisation {
      *   conserves it (Harik and Goldberg 1997, section 2); the operator conserves every group
      *   whose anchor comes from one parent. The relationships of the children record the
      *   property 'linked-features'.
+     *
+     * The check of the chromosome is that of the wrapped crossover. It applies to a
+     *   'double-chromosome', 'integer-chromosome', 'bit-chromosome' or 'gray-chromosome', not
+     *   to a 'model-chromosome'.
      */
     @Literature { keys := ["berger2024evoal", "harik1997learning"]; }
+    @Requires { selection := path "(..)+[double-chromosome] | (..)+[integer-chromosome] | (..)+[bit-chromosome] | (..)+[gray-chromosome]"; }
     type 'linkage-crossover' extends recombination {
         /**
          * The crossover that exchanges the genes: 'single-point-crossover',

@@ -20,6 +20,7 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.optimisation.api.correlations.ProblemCorrelations;
+import de.evoal.optimisation.ea.api.genotype.Chromosome;
 import de.evoal.optimisation.ea.api.genotype.Genes;
 import de.evoal.optimisation.ea.api.operators.MutationOperator;
 import de.evoal.optimisation.ea.main.correlation.CorrelationTransfer;
@@ -30,7 +31,11 @@ import de.evoal.optimisation.ea.main.correlation.CorrelationTransfer;
  *   probability and applicability are used. Afterwards, the change of every feature is
  *   propagated to the features correlated with it in the DDL ({@link CorrelationTransfer}),
  *   regardless of their chromosome and representation, up to {@code 'propagation-depth'}
- *   steps. The propagation is deterministic.
+ *   steps. The propagation is deterministic. The wrapper gives the wrapped mutation's gene
+ *   count and check, so the default gene probability and the applicability are those of the
+ *   wrapped mutation. Model chromosomes are rejected by the DL ({@code @Requires} of the type).
+ *   Without a usable correlation, the wrapper only applies the wrapped mutation and records no
+ *   primary or propagated features.
  */
 @Dependent
 @Named("de.evoal.optimisation.ea.optimisation.correlation-aware-mutation")
@@ -90,6 +95,22 @@ public class CorrelationAwareMutation implements MutationOperator {
         final MutationOperator chosen = mutation.choose(random);
 
         return chosen == mutation ? this : new CorrelationAwareMutation(chosen, transfer, depth);
+    }
+
+    /**
+     * Checks the wrapped mutation against the chromosome.
+     */
+    @Override
+    public void check(final Chromosome chromosome) throws InitializationException {
+        mutation.check(chromosome);
+    }
+
+    /**
+     * @return The gene count of the wrapped mutation.
+     */
+    @Override
+    public int geneCount(final Genes genes) {
+        return mutation.geneCount(genes);
     }
 
     @Override

@@ -86,10 +86,11 @@ The structural mutations change every model once and have no `'gene-probability'
 `PolicyRotation` test component). The operators keep no size or depth limit: the candidate
 checks `'maximum-size'` and `'maximum-depth'` of `de.evoal.optimisation.api` test the new
 candidates and can repair them. The gene-exchange recombinations exchange whole models of a
-chromosome with several features; the blending recombinations and the correlation-aware
-operators do not apply to models. Genetic programming for symbolic regression is a model search
-space with the expression types, the fitness and the check of the plugin
-`de.evoal.optimisation.gp` (example `genetic-programming` there).
+chromosome with several features. The blending recombinations and the correlation-aware
+operators do not apply to models (their `@Requires` rejects a `'model-chromosome'`). Genetic
+programming for symbolic regression is a model search space with the expression types, the
+fitness and the check of the plugin `de.evoal.optimisation.gp` (example `genetic-programming`
+there).
 
 ## Operators and probabilities
 
@@ -126,7 +127,9 @@ Every probability has one unit (`Variation`):
 
 - `'correlation-aware-mutation' { mutation; 'minimum-correlation'; 'propagation-depth'; }`
   and `'linkage-crossover' { crossover; 'minimum-correlation'; }` wrap an operator and use
-  its probabilities; the wrapped operator is checked against the chromosome; see [Correlation-aware operators](#correlation-aware-operators).
+  its probabilities. The wrapped operator is checked against the chromosome (its DL
+  requirements and its `check`), and the default gene probability of the mutation is that of
+  the wrapped one. See [Correlation-aware operators](#correlation-aware-operators).
 
 Every configured operator and selection draws from its own named stream of the
 `RandomService` (operators: `de.evoal.optimisation.ea/genotype.chromosomes[<c>].<slot>[<index>]`),
@@ -151,7 +154,8 @@ The DDL declares correlations between search features (`correlation(data f, data
 `CorrelationCompiler` of `de.evoal.optimisation.api` into `ProblemCorrelations`). Two wrapping
 operators use every correlation whose absolute coefficient is at least their
 `'minimum-correlation'`, at the level of features and independent of chromosomes and
-representations (`main.correlation.CorrelationTransfer`):
+representations (`main.correlation.CorrelationTransfer`). Both apply to double, integer, bit
+and Gray chromosomes, and a `'model-chromosome'` is rejected when the configuration is loaded:
 
 - `'correlation-aware-mutation'`: the wrapped mutation makes the primary change. Afterwards,
   `Variation` decodes the genome, and the change of every feature f is transferred to the
@@ -194,7 +198,10 @@ every group whose anchor comes from one parent.
 The relationships record `primary-features`, `propagated-features` (e.g. `x:2 from x:1
 (0.9)`) and `linked-features` (e.g. `x:2 with x:0`, `x:7, x:12 with x:0`); the definitions of
 the first two exist when the DDL declares correlations, the one of `linked-features` when it
-declares correlations or building blocks. `'correlation-statistics'` (optimisation.api)
+declares correlations or building blocks. A `'correlation-aware-mutation'` that uses no
+correlation (none declared, or none it can use as described above) only applies the
+wrapped mutation, logs a warning at the start and records neither `primary-features` nor
+`propagated-features`. `'correlation-statistics'` (optimisation.api)
 compares the declared correlations with the population.
 
 Linkage statistics (`main.statistics.LinkageStatistics`): when the DDL declares building

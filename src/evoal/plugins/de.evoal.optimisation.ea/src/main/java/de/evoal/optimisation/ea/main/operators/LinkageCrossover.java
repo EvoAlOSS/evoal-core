@@ -19,6 +19,7 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.optimisation.api.correlations.ProblemCorrelations;
+import de.evoal.optimisation.ea.api.genotype.Chromosome;
 import de.evoal.optimisation.ea.api.genotype.Genes;
 import de.evoal.optimisation.ea.api.operators.GeneExchange;
 import de.evoal.optimisation.ea.api.operators.RecombinationOperator;
@@ -38,6 +39,8 @@ import de.evoal.optimisation.ea.main.correlation.Linkage;
  *   conditions); building blocks are always used. Only recombinations that exchange genes
  *   ({@link GeneExchange}) can be wrapped; the DL states it with the attribute type
  *   {@code instance 'gene-exchange'}, which is checked when the configuration is loaded.
+ *   The wrapped crossover's check is applied, and model chromosomes are rejected by the DL
+ *   ({@code @Requires} of the type).
  */
 @Dependent
 @Named("de.evoal.optimisation.ea.optimisation.linkage-crossover")
@@ -81,6 +84,14 @@ public class LinkageCrossover implements RecombinationOperator {
     public <C extends RecombinationOperator & GeneExchange> LinkageCrossover(final C crossover, final Linkage linkage) {
         this.crossover = crossover;
         this.linkage = linkage;
+    }
+
+    /**
+     * Checks the wrapped crossover against the chromosome.
+     */
+    @Override
+    public void check(final Chromosome chromosome) throws InitializationException {
+        crossover.check(chromosome);
     }
 
     @Override
