@@ -2,6 +2,7 @@ package de.evoal.core.main.ecore;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.core.api.ecore.io.DataFiles;
 import de.evoal.core.api.ecore.io.EObjectWriter;
 import de.evoal.core.api.utils.EvoalIOException;
 import jakarta.inject.Named;
@@ -12,8 +13,12 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import jakarta.enterprise.context.Dependent;
 import java.io.File;
-import java.io.FileWriter;
+import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 
 @Slf4j
 @Dependent
@@ -33,7 +38,7 @@ public class CSVEObjectWriter implements EObjectWriter {
     /**
      * For writing the generated stream to an actual file.
      */
-    private FileWriter csvWriter;
+    private Writer csvWriter;
 
     /**
      * The file to write.
@@ -101,7 +106,9 @@ public class CSVEObjectWriter implements EObjectWriter {
                 fileHeader[index++] = feature.getName();
             }
 
-            csvWriter = new FileWriter(outputFile);
+            final OutputStream output = DataFiles.newOutputStream(outputFile);
+            final Writer encoder = new OutputStreamWriter(output, StandardCharsets.UTF_8);
+            csvWriter = new BufferedWriter(encoder);
             FORMAT.printRecord(csvWriter, (Object[]) fileHeader);
         } catch (IOException e) {
             throw new EvoalIOException("Failed to open CSV file " + outputFile + " for writing.", e);

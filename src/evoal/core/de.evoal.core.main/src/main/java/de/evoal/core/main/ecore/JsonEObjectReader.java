@@ -1,6 +1,8 @@
 package de.evoal.core.main.ecore;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +24,7 @@ import de.evoal.languages.model.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 
+import de.evoal.core.api.ecore.io.DataFiles;
 import de.evoal.core.api.ecore.io.EObjectReader;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.core.api.utils.EvoalIOException;
@@ -158,8 +161,9 @@ public class JsonEObjectReader implements EObjectReader {
 
         try {
             final ObjectMapper mapper = new ObjectMapper();
-            jsonParser = mapper.createParser(inputFile);
-        } catch(final JacksonException e) {
+            final InputStream input = DataFiles.newInputStream(inputFile);
+            jsonParser = mapper.createParser(input);
+        } catch(final JacksonException | IOException e) {
             throw new EvoalIOException("Failure while reading " + inputFile, e);
         }
 

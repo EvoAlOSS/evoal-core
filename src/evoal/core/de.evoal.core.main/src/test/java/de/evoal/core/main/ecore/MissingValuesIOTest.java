@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -174,6 +175,56 @@ public class MissingValuesIOTest {
 
             // then: the cells are quoted only where needed, as before
             Assertions.assertEquals("x:0,n,b,s\r\n0.0,0,false,\"\"\r\n,1,,\"a, b\"\r\n", Files.readString(file.toPath()));
+        }
+    }
+
+    @Nested
+    @DisplayName("compressed files")
+    class Compressed {
+        private void assertCompressed(final File file) throws Exception {
+            final byte[] bytes = Files.readAllBytes(file.toPath());
+            Assertions.assertEquals((byte) 0x1f, bytes[0]);
+            Assertions.assertEquals((byte) 0x8b, bytes[1]);
+        }
+
+        @Test
+        public void aGzippedJsonFileIsWrittenAndReadBack() throws Exception {
+            // given
+            final File file = folder.resolve("data.json.gz").toFile();
+
+            // when
+            final List<TypedEObject> read = writeAndRead(file, new JsonPropertiesWriter(), new JsonEObjectReader());
+
+            // then
+            assertCompressed(file);
+            assertSameValues(read);
+        }
+
+        @Test
+        public void aGzippedCsvFileIsWrittenAndReadBack() throws Exception {
+            // given
+            final File file = folder.resolve("data.CSV.GZ").toFile();
+
+            // when
+            final List<TypedEObject> read = writeAndRead(file, new CSVEObjectWriter(), new CSVEObjectReader());
+
+            // then
+            assertCompressed(file);
+            assertSameValues(read);
+        }
+
+        @Test
+        public void aCsvFileIsWrittenInUtf8() throws Exception {
+            // given
+            final File file = folder.resolve("data.csv").toFile();
+
+            // when
+            try(final EObjectWriter testee = new CSVEObjectWriter().init(file, space)) {
+                testee.add(row(1.0, 1, true, "Grüße €"));
+            }
+
+            // then
+            Assertions.assertTrue(Files.readString(file.toPath(), StandardCharsets.UTF_8).contains("Grüße €"));
         }
     }
 }

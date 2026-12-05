@@ -13,10 +13,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.GZIPInputStream;
 
 /**
  * Writing an ARFF file and reading it back gives the same values, and a feature without a
@@ -178,5 +181,51 @@ public class ArffEObjectWriterTest {
                                 @data
                                 0.5,?,?,?
                                 """, Files.readString(file.toPath()));
+    }
+
+    @Test
+    public void theRelationLeavesOutTheExtensionInAnyCase() throws Exception {
+        // given
+        final File file = data.folder.resolve("points.ARFF").toFile();
+
+        // when
+        try(final EObjectWriter writer = new ArffEObjectWriter().init(file, data.space)) {
+            writer.add(row(0.5, null, null, null));
+        }
+
+        // then
+        Assertions.assertTrue(Files.readString(file.toPath()).startsWith("@relation points\n"));
+    }
+
+    @Test
+    public void aGzippedFileIsCompressedAndReadBack() throws Exception {
+        // given
+        final File file = data.folder.resolve("points.arff.gz").toFile();
+        final List<TypedEObject> rows = List.of(row(0.5, 1, true, "a"), row(null, 2, false, ""));
+
+        // when
+        try(final EObjectWriter writer = new ArffEObjectWriter().init(file, data.space)) {
+            for(final TypedEObject row : rows) {
+                writer.add(row);
+            }
+        }
+
+        // then
+        final String text;
+        try(final InputStream input = new GZIPInputStream(Files.newInputStream(file.toPath()))) {
+            text = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        Assertions.assertTrue(text.startsWith("@relation points\n"), text);
+
+        final List<TypedEObject> read = new ArrayList<>();
+        try(final EObjectReader reader = new ArffEObjectReader().init(file, data.space)) {
+            while(reader.hasNext()) {
+                read.add(reader.next());
+            }
+        }
+        Assertions.assertEquals(rows.size(), read.size());
+        for(int i = 0; i < rows.size(); ++i) {
+            assertSameValues(rows.get(i), read.get(i));
+        }
     }
 }

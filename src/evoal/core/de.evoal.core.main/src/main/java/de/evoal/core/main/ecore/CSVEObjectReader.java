@@ -2,6 +2,7 @@ package de.evoal.core.main.ecore;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
@@ -25,6 +26,7 @@ import org.apache.commons.csv.QuoteMode;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 
+import de.evoal.core.api.ecore.io.DataFiles;
 import de.evoal.core.api.ecore.io.EObjectReader;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.core.api.utils.EvoalIOException;
@@ -139,7 +141,8 @@ public class CSVEObjectReader implements EObjectReader {
         this.file = inputFile;
 
         try {
-            parser = CSVParser.parse(inputFile, StandardCharsets.UTF_8, FORMAT);
+            final InputStream input = DataFiles.newInputStream(inputFile);
+            parser = CSVParser.parse(input, StandardCharsets.UTF_8, FORMAT);
             iterator = parser.iterator();
         } catch(final IOException e) {
             throw new EvoalIOException("Failed to parse CSV file " + inputFile, e);

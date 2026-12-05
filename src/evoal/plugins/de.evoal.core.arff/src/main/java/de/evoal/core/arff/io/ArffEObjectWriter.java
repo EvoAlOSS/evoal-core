@@ -1,5 +1,6 @@
 package de.evoal.core.arff.io;
 
+import de.evoal.core.api.ecore.io.DataFiles;
 import de.evoal.core.api.ecore.io.EObjectWriter;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.core.api.utils.EvoalIOException;
@@ -15,19 +16,23 @@ import weka.core.Utils;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 import java.io.File;
+import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.StringJoiner;
 
 /**
- * Writes the features of the space to an ARFF file, one row per object. The relation is named
- *   after the file. A real or integer feature becomes a numeric attribute, a boolean feature a
- *   nominal attribute with the values {@code false} and {@code true}, a string feature a string
- *   attribute; a feature without a value (unset) is written as the missing value {@code ?}.
+ * Writes the features of the space to an ARFF file, one row per object. A file named
+ *   {@code .arff.gz} is compressed. The relation is named after the file without {@code .arff}
+ *   and {@code .gz}. A number feature becomes a numeric attribute, a boolean feature a nominal
+ *   attribute with the values {@code false} and {@code true}, a string feature a string
+ *   attribute. A feature without a value (unset) is written as the missing value {@code ?}.
  *   Weka stores a missing value as NaN, so a real NaN is written as {@code ?}, too, and is
  *   missing when the file is read.
  * <p>
@@ -40,7 +45,7 @@ import java.util.StringJoiner;
 @Named("arff-eObject-writer")
 public class ArffEObjectWriter implements EObjectWriter {
     /**
-     * The file extension that the relation name leaves out.
+     * The file extension that the relation name leaves out, in lower case.
      */
     private static final String EXTENSION = ".arff";
 
@@ -65,7 +70,9 @@ public class ArffEObjectWriter implements EObjectWriter {
         }
 
         try {
-            writer = Files.newBufferedWriter(outputFile.toPath(), StandardCharsets.UTF_8);
+            final OutputStream output = DataFiles.newOutputStream(outputFile);
+            final Writer encoder = new OutputStreamWriter(output, StandardCharsets.UTF_8);
+            writer = new BufferedWriter(encoder);
             writer.write(new Instances(relationOf(outputFile), attributes, 0).toString());
         } catch(final IOException e) {
             throw new EvoalIOException("Failed to open ARFF file " + outputFile + " for writing.", e);
@@ -74,10 +81,14 @@ public class ArffEObjectWriter implements EObjectWriter {
         return this;
     }
 
+    /**
+     * @return The name of the file without {@code .arff} and {@code .gz}, in any case.
+     */
     private static String relationOf(final File file) {
-        final String name = file.getName();
+        final String name = DataFiles.uncompressedName(file);
+        final boolean arff = name.toLowerCase(Locale.ROOT).endsWith(EXTENSION);
 
-        return name.endsWith(EXTENSION) ? name.substring(0, name.length() - EXTENSION.length()) : name;
+        return arff ? name.substring(0, name.length() - EXTENSION.length()) : name;
     }
 
     private static Attribute attributeOf(final EStructuralFeature feature) throws EvoalIOException {

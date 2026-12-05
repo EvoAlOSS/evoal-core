@@ -2,6 +2,7 @@ package de.evoal.core.main.ecore;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.core.api.ecore.io.DataFiles;
 import de.evoal.core.api.ecore.io.EObjectWriter;
 import de.evoal.core.api.utils.EvoalIOException;
 import lombok.extern.slf4j.Slf4j;
@@ -13,14 +14,14 @@ import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 
 @Slf4j
 @Dependent
 @Named("json-eObject-writer")
 public class JsonPropertiesWriter implements EObjectWriter {
-    private FileOutputStream outputStream;
+    private OutputStream outputStream;
     private JsonGenerator jsonGenerator;
 
     /**
@@ -37,7 +38,7 @@ public class JsonPropertiesWriter implements EObjectWriter {
         this.specification = specification;
 
         try {
-            outputStream = new FileOutputStream(outputFile);
+            outputStream = DataFiles.newOutputStream(outputFile);
 
             final ObjectMapper mapper = new ObjectMapper();
             jsonGenerator = mapper.createGenerator(outputStream);
