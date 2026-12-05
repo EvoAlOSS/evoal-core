@@ -1,39 +1,59 @@
 package de.evoal.core.arff.main;
 
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+import weka.core.Attribute;
+import weka.core.Instances;
+
 import de.evoal.core.api.cdi.Application;
 import de.evoal.core.api.cdi.BlackboardValue;
 import de.evoal.core.api.cdi.MainClass;
 import de.evoal.core.api.provenance.RunRecord;
-import de.evoal.core.arff.cdi.ArffBlackboardEntries;
-import jakarta.enterprise.context.ApplicationScoped;
-import weka.core.Attribute;
-import weka.core.Instances;
-import weka.core.converters.ConverterUtils;
 
-import jakarta.inject.Inject;
-import java.io.*;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import de.evoal.core.arff.cdi.ArffBlackboardEntries;
+import de.evoal.core.arff.io.ArffFiles;
 
 /**
- * Writes a DDL module for the attributes of an ARFF file: the module is named after the
- *   relation, a numeric attribute becomes {@code cardinal real data}, a nominal or string
- *   attribute {@code nominal string data}. The scale types are estimates to review.
+ * Writes a DDL module for the attributes of an ARFF file. The module is named after the
+ *   relation. A numeric attribute becomes {@code cardinal real data}, a nominal attribute with
+ *   the values {@code false} and {@code true} {@code nominal boolean data}, another nominal or a
+ *   string attribute {@code nominal string data}. The scale types are not inferred from the
+ *   data, they are the starting point of a review.
  * <p>
- * The record of the run goes to {@code provenance/<output file name>}.
+ * Only the header of the ARFF file is read. The record of the run goes to
+ *   {@code provenance/<output file name>}.
  */
 @ApplicationScoped
 @Application(
         name = ExtractDataDefinition.NAME,
-        documentation = "Application to automatically create a data definition file (output) based on an arff file (input)."
+        documentation = "Writes a DDL file (arff:output) for the attributes of an ARFF file (arff:input)."
 )
 public class ExtractDataDefinition implements MainClass {
+    /**
+     * The indentation of one level of the DDL file.
+     */
+    private static final String INDENT = "    ";
+
     /**
      * The name of the application, the value of {@code -Bcore:main}.
      */
     public static final String NAME = "extract-data-definition-from-arff";
 
+    /**
+     * The values of a nominal attribute that becomes a boolean, in lower case, as the ARFF reader
+     *   reads them.
+     */
+    private static final Set<String> TRUTH_VALUES = Set.of("false", "true");
 
     @Inject
     @BlackboardValue(ArffBlackboardEntries.ARFF_INPUT)
@@ -44,6 +64,75 @@ public class ExtractDataDefinition implements MainClass {
     private File ddlFile;
 
     /**
+     * @param structure The attributes of an ARFF file.
+     * @return The DDL module of the attributes, indented with four spaces, lines ending with
+     *   {@code \n}.
+     * @throws IllegalArgumentException if an attribute has a type that a DDL file cannot describe
+     *   or a name that a DDL file cannot write.
+     */
+    public static String ddlOf(final Instances structure) {
+        final String relation = structure.relationName();
+        final String module = quoted(relation);
+        final String data = IntStream.range(0, structure.numAttributes())
+                                     .mapToObj(structure::attribute)
+                                     .map(ExtractDataDefinition::lineOf)
+                                     .collect(Collectors.joining());
+
+        return "module " + module + " {\n" + INDENT + "data:\n" + data + "}\n";
+    }
+
+    /**
+     * @return Whether the values of a nominal attribute are exactly {@code false} and
+     *   {@code true}, in any case and order. Two labels that differ only in case, such as
+     *   {@code False} and {@code false}, are no boolean.
+     */
+    private static boolean isTruthValue(final Attribute attribute) {
+        final Set<String> values = IntStream.range(0, attribute.numValues())
+                                            .mapToObj(attribute::value)
+                                            .map(value -> value.toLowerCase(Locale.ROOT))
+                                            .collect(Collectors.toSet());
+        final boolean twoValues = attribute.numValues() == TRUTH_VALUES.size();
+
+        return twoValues && values.equals(TRUTH_VALUES);
+    }
+
+    /**
+     * @return The DDL line of an attribute.
+     */
+    private static String lineOf(final Attribute attribute) {
+        final String scale = scaleOf(attribute);
+        final String representation = representationOf(attribute);
+        final String attributeName = attribute.name();
+        final String name = quoted(attributeName);
+
+        return INDENT + INDENT + scale + " " + representation + " data " + name + ";\n";
+    }
+
+    /**
+     * @return The name in single quotes, so a name such as {@code data} or {@code x:0} is a
+     *   valid DDL name.
+     */
+    private static String quoted(final String name) {
+        final boolean unquotable = name.contains("'") || name.contains("\\");
+
+        if(unquotable) {
+            throw new IllegalArgumentException("The name " + name
+                                               + " contains ' or \\, which a DDL name cannot contain.");
+        }
+
+        return "'" + name + "'";
+    }
+
+    private static String representationOf(final Attribute attribute) {
+        return switch(attribute.type()) {
+            case Attribute.NOMINAL -> isTruthValue(attribute) ? "boolean" : "string";
+            case Attribute.STRING -> "string";
+            case Attribute.NUMERIC -> "real";
+            default -> throw unsupported(attribute);
+        };
+    }
+
+    /**
      * Writes the DDL file.
      *
      * @throws IllegalStateException if the ARFF file cannot be read or has an attribute that a
@@ -52,76 +141,35 @@ public class ExtractDataDefinition implements MainClass {
      */
     @Override
     public void run() {
-        ArffRunRecord.start(Path.of(""), ddlFile);
-        RunRecord.current().input(arffFile.toPath());
-        RunRecord.current().output(ddlFile.toPath());
+        final Path executionFolder = Path.of("");
+        final Path arffPath = arffFile.toPath();
+        final Path ddlPath = ddlFile.toPath();
+        ArffRunRecord.start(executionFolder, ddlFile);
+        RunRecord.current().input(arffPath);
+        RunRecord.current().output(ddlPath);
 
         try {
-            final ConverterUtils.DataSource source = new ConverterUtils.DataSource(arffFile.getPath());
-            final Instances structure = source.getStructure();
-
-            final ByteArrayOutputStream ddl = new ByteArrayOutputStream();
-            try(final PrintStream ddlPrinter = new PrintStream(ddl, true, StandardCharsets.UTF_8)) {
-                extractDDL(ddlPrinter, structure);
-            }
-
-            Files.write(ddlFile.toPath(), ddl.toByteArray());
+            final Instances structure = ArffFiles.readStructure(arffFile);
+            final String ddl = ddlOf(structure);
+            Files.writeString(ddlPath, ddl, StandardCharsets.UTF_8);
         } catch(final Exception e) {
             throw new IllegalStateException("Failed to extract a DDL file " + ddlFile + " from " + arffFile + ".", e);
         }
     }
 
-    /**
-     * Writes the DDL module of the attributes of an ARFF file.
-     *
-     * @param writer The DDL file.
-     * @param structure The attributes of the ARFF file.
-     * @throws IllegalArgumentException if an attribute has a type that a DDL file cannot describe
-     *   or a name that a DDL file cannot write.
-     */
-    public static void extractDDL(final PrintStream writer, final Instances structure) {
-        writer.println("module " + quoted(structure.relationName()) + " {");
-        writer.println("\tdata:");
-
-        for(int i = 0; i < structure.numAttributes(); ++i) {
-            final Attribute attr = structure.attribute(i);
-
-            writer.println("\t\t" + toType(attr) + " " + toStorage(attr) + " data " + quoted(attr.name()) + ";");
-        }
-
-        writer.println("}");
-    }
-
-    /**
-     * @return The name in single quotes, so a name such as {@code data} or {@code x:0} is a
-     *   valid DDL name.
-     */
-    private static String quoted(final String name) {
-        if(name.contains("'") || name.contains("\\")) {
-            throw new IllegalArgumentException("The name " + name + " contains ' or \\, which a DDL name cannot contain.");
-        }
-
-        return "'" + name + "'";
-    }
-
-    private static String toStorage(final Attribute attr) {
-        return switch (attr.type()) {
-            case Attribute.NOMINAL, Attribute.STRING -> "string";
-            case Attribute.NUMERIC -> "real";
-            default -> throw unsupported(attr);
-        };
-    }
-
-    private static String toType(final Attribute attr) {
-        return switch (attr.type()) {
+    private static String scaleOf(final Attribute attribute) {
+        return switch(attribute.type()) {
             case Attribute.NOMINAL, Attribute.STRING -> "nominal";
             case Attribute.NUMERIC -> "cardinal";
-            default -> throw unsupported(attr);
+            default -> throw unsupported(attribute);
         };
     }
 
-    private static IllegalArgumentException unsupported(final Attribute attr) {
-        return new IllegalArgumentException("The " + Attribute.typeToString(attr) + " attribute '" + attr.name()
-                                            + "' has no DDL type; only numeric, nominal and string attributes have one.");
+    private static IllegalArgumentException unsupported(final Attribute attribute) {
+        final String type = Attribute.typeToString(attribute);
+        final String name = attribute.name();
+
+        return new IllegalArgumentException("The " + type + " attribute '" + name + "' has no DDL type. Only"
+                                            + " numeric, nominal and string attributes have one.");
     }
 }

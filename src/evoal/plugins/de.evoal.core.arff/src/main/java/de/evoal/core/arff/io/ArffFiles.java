@@ -59,4 +59,24 @@ public final class ArffFiles {
 
         return new BufferedReader(decoder);
     }
+
+    /**
+     * Reads only the header of an ARFF file, the attributes without rows.
+     *
+     * @param file The ARFF file.
+     * @return The attributes of the file.
+     * @throws EvoalIOException if the file does not exist, cannot be read or has no valid header.
+     */
+    public static Instances readStructure(final File file) throws EvoalIOException {
+        try(final Reader reader = readerOf(file)) {
+            final ArffLoader.ArffReader arff = new ArffLoader.ArffReader(reader, 0);
+
+            return arff.getStructure();
+        } catch(final NoSuchFileException e) {
+            throw new EvoalIOException("There is no ARFF file " + file + ".", e);
+        } catch(final IOException e) {
+            final String reason = e.getMessage();
+            throw new EvoalIOException("Failed to read the ARFF file " + file + ": " + reason, e);
+        }
+    }
 }
