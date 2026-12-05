@@ -1,16 +1,22 @@
 package de.evoal.surrogate.smile.gaussian;
 
+import de.evoal.surrogate.smile.KernelConfigurations;
 import de.evoal.surrogate.smile.KernelFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import smile.math.kernel.GaussianKernel;
 import smile.math.kernel.MercerKernel;
 import smile.regression.GaussianProcessRegression;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static de.evoal.surrogate.smile.gaussian.ForresterGaussianProcess.SIGMA;
 import static de.evoal.surrogate.smile.gaussian.ForresterGaussianProcess.fit;
@@ -26,6 +32,7 @@ public class GaussianProcessPSONReaderTest {
 
         @Test
         public void fittingChangesTheKernel() {
+            // when / then
             Assertions.assertNotEquals(SIGMA, fitted.kernel.hyperparameters()[0]);
         }
 
@@ -94,8 +101,96 @@ public class GaussianProcessPSONReaderTest {
 
         @Test
         public void theLogMarginalLikelihoodIsUnknown() {
+            // when / then
             Assertions.assertTrue(Double.isNaN(restore(configuration).L));
         }
+    }
+
+    @Nested
+    @DisplayName("given a Gaussian process with any kernel of ml.dl")
+    class EveryKernel {
+        @ParameterizedTest(name = "{0}, {1} iterations")
+        @MethodSource("de.evoal.surrogate.smile.gaussian.GaussianProcessPSONReaderTest#kernelsAndIterations")
+        public void theRestoredRegressionKeepsTheKernelAndPredictsTheSame(final String type, final int iterations) {
+            // given
+            final Map<String, Object> kernel = KernelConfigurations.EVERY_KERNEL.get(type);
+            final MercerKernel<double[]> configured = KernelFactory.toKernel(kernel);
+            final GaussianProcessRegression<double[]> fitted = fitAsTheLearner(configured, iterations);
+            final Map<String, Object> stored = KernelFactory.toConfiguration(fitted);
+
+            // when
+            final GaussianProcessRegression<double[]> restored =
+                    GaussianProcessPSONReader.toRegression(configured, stored);
+
+            // then
+            Assertions.assertEquals(configured.getClass(), fitted.kernel.getClass(), "the fit changed the kernel type");
+            Assertions.assertEquals(fitted.kernel.getClass(), restored.kernel.getClass());
+            Assertions.assertArrayEquals(fitted.kernel.hyperparameters(), restored.kernel.hyperparameters());
+            assertSamePredictions(fitted, restored);
+        }
+
+        @ParameterizedTest(name = "{0} iterations")
+        @ValueSource(ints = {0, 100})
+        public void aHellingerKernelStaysHellinger(final int iterations) {
+            // given
+            final Map<String, Object> hellinger = KernelConfigurations.kernel("hellinger");
+            final GaussianProcessRegression<double[]> fitted = fit(KernelFactory.toKernel(hellinger), iterations);
+            final Map<String, Object> stored = KernelFactory.toConfiguration(fitted);
+            final MercerKernel<double[]> configured = KernelFactory.toKernel(hellinger);
+
+            // when
+            final GaussianProcessRegression<double[]> restored =
+                    GaussianProcessPSONReader.toRegression(configured, stored);
+
+            // then: √(0.25 · 0.64) = 0.4, the linear kernel would give 0.16
+            Assertions.assertEquals(0.4, fitted.kernel.k(new double[] {0.25}, new double[] {0.64}), 1e-12);
+            Assertions.assertEquals(0.4, restored.kernel.k(new double[] {0.25}, new double[] {0.64}), 1e-12);
+        }
+
+        @ParameterizedTest(name = "{0} iterations")
+        @ValueSource(ints = {0, 100})
+        public void aHellingerKernelInsideASumStaysHellinger(final int iterations) {
+            // given
+            final Map<String, Object> sum = KernelConfigurations.EVERY_KERNEL.get("sum");
+            final GaussianProcessRegression<double[]> fitted = fit(KernelFactory.toKernel(sum), iterations);
+            final double sigma = fitted.kernel.hyperparameters()[0];
+
+            // when
+            final MercerKernel<double[]> configured = KernelFactory.toKernel(sum);
+            final Map<String, Object> stored = KernelFactory.toConfiguration(fitted);
+            final GaussianProcessRegression<double[]> restored =
+                    GaussianProcessPSONReader.toRegression(configured, stored);
+
+            // then: √(0.25 · 0.64) + exp(−(0.25 − 0.64)² / (2σ²))
+            final double expected = 0.4 + Math.exp(-Math.pow(0.25 - 0.64, 2) / (2.0 * sigma * sigma));
+            Assertions.assertEquals(expected, fitted.kernel.k(new double[] {0.25}, new double[] {0.64}), 1e-12);
+            Assertions.assertEquals(expected, restored.kernel.k(new double[] {0.25}, new double[] {0.64}), 1e-12);
+        }
+    }
+
+    /**
+     * Fits as {@link GaussianProcessLearner#learn()} does: if fitting the hyperparameters fails,
+     *   e.g. for the hyperbolic tangent kernel, which is not positive semi-definite, the
+     *   configured kernel is used.
+     */
+    private static GaussianProcessRegression<double[]> fitAsTheLearner(final MercerKernel<double[]> kernel,
+                                                                       final int iterations) {
+        try {
+            return fit(kernel, iterations);
+        } catch(final RuntimeException e) {
+            if(iterations == 0) {
+                throw e;
+            }
+
+            return fit(kernel, 0);
+        }
+    }
+
+    static Stream<Arguments> kernelsAndIterations() {
+        return KernelConfigurations.EVERY_KERNEL.keySet()
+                                                .stream()
+                                                .flatMap(type -> Stream.of(Arguments.of(type, 0),
+                                                                           Arguments.of(type, 100)));
     }
 
     private static GaussianProcessRegression<double[]> restore(final Map<String, Object> configuration) {

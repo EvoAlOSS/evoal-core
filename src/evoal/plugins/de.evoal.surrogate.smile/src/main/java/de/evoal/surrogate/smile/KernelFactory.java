@@ -1,7 +1,31 @@
 package de.evoal.surrogate.smile;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import smile.math.kernel.GaussianKernel;
+import smile.math.kernel.HyperbolicTangentKernel;
+import smile.math.kernel.LaplacianKernel;
+import smile.math.kernel.LinearKernel;
+import smile.math.kernel.MaternKernel;
+import smile.math.kernel.MercerKernel;
+import smile.math.kernel.PearsonKernel;
+import smile.math.kernel.PolynomialKernel;
+import smile.math.kernel.ProductKernel;
+import smile.math.kernel.SumKernel;
+import smile.regression.GaussianProcessRegression;
+import smile.regression.KernelMachine;
+import smile.regression.Regression;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.languages.model.base.definitions.ClassDefinition;
@@ -9,16 +33,8 @@ import de.evoal.languages.model.base.expressions.Attribute;
 import de.evoal.languages.model.base.expressions.Instance;
 import de.evoal.languages.model.dl.DefinitionModule;
 import de.evoal.languages.model.interpreter.ConstantEvaluator;
-import de.evoal.surrogate.api.io.pson.Parameter;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import smile.math.kernel.*;
-import smile.regression.GaussianProcessRegression;
-import smile.regression.KernelMachine;
-import smile.regression.Regression;
+import de.evoal.surrogate.api.io.pson.Parameter;
 
 public final class KernelFactory {
 	public static final String MLL_EPSILON_PARAMETER = "ε";
@@ -36,6 +52,11 @@ public final class KernelFactory {
 	public static final String KERNEL_2_PARAMETER = "kernel-2";
 
 	public static final String TYPE_PARAMETER = "_type";
+
+	/**
+	 * The DL type of the Hellinger kernel.
+	 */
+	public static final String HELLINGER_TYPE = "de.evoal.surrogate.smile.ml.hellinger";
 
 	private static final String DEGREE_PARAMETER = "degree";
 
@@ -139,10 +160,31 @@ public final class KernelFactory {
 	/**
 	 * @param parameters The configuration of a {@code 'hellinger'} kernel, which has no
 	 *   parameters.
-	 * @return The Hellinger kernel.
+	 * @return EvoAl's Hellinger kernel, which keeps itself when Smile sets its hyperparameters
+	 *   ({@link HellingerKernel}).
 	 */
 	public static MercerKernel<double []> toHellingerKernel(final Map<String, Object> parameters) {
 		return new HellingerKernel();
+	}
+
+	/**
+	 * @param configuration A kernel configuration (see {@link #toKernelConfiguration}).
+	 * @return Whether the kernel is a {@code 'hellinger'} kernel or combines one in a
+	 *   {@code 'sum'} or {@code 'product'}.
+	 */
+	public static boolean usesHellingerKernel(final Map<String, Object> configuration) {
+		if(HELLINGER_TYPE.equals(configuration.get(TYPE_PARAMETER))) {
+			return true;
+		}
+
+		return Stream.of(KERNEL_1_PARAMETER, KERNEL_2_PARAMETER)
+					 .map(configuration::get)
+					 .anyMatch(KernelFactory::isHellingerConfiguration);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static boolean isHellingerConfiguration(final Object nested) {
+		return nested instanceof Map<?, ?> map && usesHellingerKernel((Map<String, Object>) map);
 	}
 
 	/**
@@ -199,13 +241,6 @@ public final class KernelFactory {
 		return new PolynomialKernel(degree, scale, offset);
 	}
 
-	public static MercerKernel<double []> toThinPlateSplineKernel(final Map<String, Object> parameters) {
-		final double sigma = (double) parameters.get(SIGMA_PARAMETER);
-		log.info("    parameter σ={}.", sigma);
-
-		return new ThinPlateSplineKernel(sigma);
-	}
-
 	public static MercerKernel<double []> toSumKernel(final Map<String, Object> parameters) {
 		final Map<String, Object> k1Parameters = (Map<String, Object>) parameters.get(KERNEL_1_PARAMETER);
 		final Map<String, Object> k2Parameters = (Map<String, Object>) parameters.get(KERNEL_2_PARAMETER);
@@ -228,14 +263,13 @@ public final class KernelFactory {
 
 		return switch(kernelType) {
 			case "de.evoal.surrogate.smile.ml.gaussian" 			-> toGaussianKernel(configuration);
-			case "de.evoal.surrogate.smile.ml.hellinger" 			-> toHellingerKernel(configuration);
+			case HELLINGER_TYPE 									-> toHellingerKernel(configuration);
 			case "de.evoal.surrogate.smile.ml.hyperbolic-tangent" 	-> toHyperbolicTangentKernel(configuration);
 			case "de.evoal.surrogate.smile.ml.laplacian" 			-> toLaplacianKernel(configuration);
 			case "de.evoal.surrogate.smile.ml.matérn" 				-> toMaternKernel(configuration);
 			case "de.evoal.surrogate.smile.ml.linear" 				-> toLinearKernel(configuration);
 			case "de.evoal.surrogate.smile.ml.pearson" 				-> toPearsonKernel(configuration);
 			case "de.evoal.surrogate.smile.ml.polynomial" 			-> toPolynomialKernel(configuration);
-			case "de.evoal.surrogate.smile.ml.thin-plate-spline" 	-> toThinPlateSplineKernel(configuration);
 			case "de.evoal.surrogate.smile.ml.sum" 					-> toSumKernel(configuration);
 			case "de.evoal.surrogate.smile.ml.product"			 	-> toProductKernel(configuration);
 			default 	-> throw new IllegalArgumentException("The kernel " + kernelType + " is not supported.");

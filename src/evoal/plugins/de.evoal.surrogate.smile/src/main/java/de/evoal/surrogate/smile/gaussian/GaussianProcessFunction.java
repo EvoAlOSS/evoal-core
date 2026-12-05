@@ -4,11 +4,13 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.function.PredictiveStandardDeviation;
+import de.evoal.surrogate.smile.HellingerKernel;
 import lombok.Getter;
 import lombok.NonNull;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import smile.regression.GaussianProcessRegression;
 
+import java.util.List;
 import java.util.Map;
 
 
@@ -45,12 +47,39 @@ public class GaussianProcessFunction extends ModelFunction implements Predictive
         this.parameters = parameters;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws IllegalArgumentException naming the input if the Gaussian process uses the
+     *   Hellinger kernel and a prepared input is negative.
+     */
     @Override
     public void apply(@NonNull TypedEObject input, @NonNull TypedEObject output) {
-        final double predictedValue = regression.predict(toArray(input));
+        final double[] point = toArray(input);
+        final double predictedValue;
+        try {
+            predictedValue = regression.predict(point);
+        } catch(final HellingerKernel.NegativeInputException e) {
+            throw negativeInput(point, e);
+        }
         final EStructuralFeature oFeature = this.output.iterator().next();
 
         output.eSet(oFeature, predictedValue);
+    }
+
+    /**
+     * @return The error for a negative prepared input of the Hellinger kernel, naming the input
+     *   feature and its value.
+     */
+    private IllegalArgumentException negativeInput(final double[] point,
+                                                   final HellingerKernel.NegativeInputException cause) {
+        final int component = cause.getComponent();
+        final List<EStructuralFeature> features = List.copyOf(input);
+        final String name = features.get(component).getName();
+
+        return new IllegalArgumentException("The Hellinger kernel of the Gaussian process needs non-negative inputs, "
+                + "but the input '" + name + "' is " + point[component] + " after the preparation steps. "
+                + "The search space must keep the prepared inputs non-negative.", cause);
     }
 
     /**
@@ -79,7 +108,11 @@ public class GaussianProcessFunction extends ModelFunction implements Predictive
         final double[] point = toArray(input);
         final double[] estimation = new double[2];
         synchronized (NATIVE_LOCK) {
-            regression.predict(point, estimation);
+            try {
+                regression.predict(point, estimation);
+            } catch(final HellingerKernel.NegativeInputException e) {
+                throw negativeInput(point, e);
+            }
         }
 
         final double deviation = estimation[1];

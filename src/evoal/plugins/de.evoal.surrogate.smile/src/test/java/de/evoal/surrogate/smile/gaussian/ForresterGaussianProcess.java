@@ -1,6 +1,7 @@
 package de.evoal.surrogate.smile.gaussian;
 
 import smile.math.kernel.GaussianKernel;
+import smile.math.kernel.MercerKernel;
 import smile.regression.GaussianProcessRegression;
 
 /**
@@ -28,11 +29,22 @@ final class ForresterGaussianProcess {
     }
 
     /**
-     * @param iterations The iterations of the fit of the hyperparameters; 0 keeps the
+     * @param iterations The iterations of the fit of the hyperparameters, 0 keeps the
      *   configured kernel and noise.
      * @return The fitted Gaussian process.
      */
     static GaussianProcessRegression<double[]> fit(final int iterations) {
+        return fit(new GaussianKernel(SIGMA), iterations);
+    }
+
+    /**
+     * @param kernel The kernel of the Gaussian process.
+     * @param iterations The iterations of the fit of the hyperparameters, 0 keeps the
+     *   configured kernel and noise.
+     * @return The fitted Gaussian process.
+     */
+    static GaussianProcessRegression<double[]> fit(final MercerKernel<double[]> kernel,
+                                                   final int iterations) {
         final double[][] x = new double[TRAINING.length][];
         final double[] y = new double[TRAINING.length];
         for(int i = 0; i < TRAINING.length; ++i) {
@@ -40,8 +52,9 @@ final class ForresterGaussianProcess {
             y[i] = forrester(TRAINING[i]);
         }
 
-        final GaussianProcessRegression.Options options = new GaussianProcessRegression.Options(NOISE, true, 1e-5, iterations);
-        return GaussianProcessRegression.fit(x, y, new GaussianKernel(SIGMA), options);
+        final GaussianProcessRegression.Options options =
+                new GaussianProcessRegression.Options(NOISE, true, 1e-5, iterations);
+        return GaussianProcessRegression.fit(x, y, kernel, options);
     }
 
     /**

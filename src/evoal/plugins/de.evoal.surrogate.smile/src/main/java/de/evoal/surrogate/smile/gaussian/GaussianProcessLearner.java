@@ -16,6 +16,7 @@ import jakarta.inject.Named;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import smile.math.kernel.MercerKernel;
 import smile.regression.GaussianProcessRegression;
 
@@ -131,6 +132,9 @@ public class GaussianProcessLearner extends AbstractModelLearner {
 
 
         final Map<String, Object> kernelMap = (Map<String, Object>)configuration.get("kernel");
+        if(KernelFactory.usesHellingerKernel(kernelMap)) {
+            requireNonNegativeInputs(sourceArray);
+        }
         final MercerKernel<double[]> mercerKernel = KernelFactory.toKernel(kernelMap);
 
         reproducibility.reportNativeLibraries("gaussian-process");
@@ -149,6 +153,32 @@ public class GaussianProcessLearner extends AbstractModelLearner {
         }
 
         log.info("Gaussian process with kernel {}, noise {} and log marginal likelihood {}.", regression.kernel, regression.noise, regression.L);
+    }
+
+    /**
+     * The Hellinger kernel is only defined on non-negative inputs. The check runs on the
+     *   training inputs after the preparation steps, e.g. a {@code 'z-score-normalisation'},
+     *   so that a negative input stops the training instead of a later prediction.
+     *
+     * @param sources The prepared training inputs, one row per training point.
+     * @throws IllegalArgumentException if a training input is negative.
+     */
+    void requireNonNegativeInputs(final double[][] sources) {
+        final List<String> names = inputFeatures.stream()
+                                                .map(EStructuralFeature::getName)
+                                                .toList();
+
+        for(int row = 0; row < sources.length; ++row) {
+            for(int feature = 0; feature < sources[row].length; ++feature) {
+                if(sources[row][feature] < 0.0) {
+                    final String name = names.get(feature);
+                    final double value = sources[row][feature];
+                    throw new IllegalArgumentException("The Hellinger kernel of the Gaussian process needs "
+                            + "non-negative inputs, but the input '" + name + "' of training row " + (row + 1)
+                            + " is " + value + " after the preparation steps.");
+                }
+            }
+        }
     }
 
     @Override

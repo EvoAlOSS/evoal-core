@@ -2,7 +2,8 @@ import "definitions" from 'de.evoal.core.constraints';
 import "definitions" from 'de.evoal.surrogate.ml';
 
 /**
- * Module containing support vector regression-based surrogat models.
+ * Module containing the surrogate models of Smile: support vector regression, Gaussian
+ *   processes and gradient boosting, and the kernels of the first two.
  */
 module de.evoal.surrogate.smile.ml {
 	/**
@@ -13,7 +14,7 @@ module de.evoal.surrogate.smile.ml {
 	}
 	
 	/**
-	 * A linear kernel
+	 * The linear kernel k(u, v) = uᵀv.
 	 */
 	type linear extends kernel {
 	}
@@ -253,10 +254,9 @@ module de.evoal.surrogate.smile.ml {
 		@LowerBoundary{ boundary := 0.0; inclusive := false; }
 		'ω'             : real;
 	}
-	
-	
+
 	/**
-	 * The Thin Plate Spline kernel:
+	 * The Hellinger kernel (Vedaldi and Zisserman 2012, also called the Bhattacharyya kernel):
 	 * <math class="tml-display" style="display:block math;">
 	 *   <mrow>
 	 *     <mi>k</mi>
@@ -266,84 +266,34 @@ module de.evoal.surrogate.smile.ml {
 	 *     <mi>v</mi>
 	 *     <mo form="postfix" stretchy="false">)</mo>
 	 *     <mo>=</mo>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <mi>|</mi>
-	 *     <mi>|</mi>
-	 *     <mi>u</mi>
-	 *     <mo>−</mo>
-	 *     <mi>v</mi>
-	 *     <mi>|</mi>
-	 *     <mi>|</mi>
-	 *     <mi>/</mi>
-	 *     <mi>σ</mi>
-	 *     <msup>
-	 *       <mo form="postfix" stretchy="false">)</mo>
-	 *       <mn>2</mn>
-	 *     </msup>
-	 *     <mi>l</mi>
-	 *     <mi>o</mi>
-	 *     <mi>g</mi>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <mi>|</mi>
-	 *     <mi>|</mi>
-	 *     <mi>u</mi>
-	 *     <mo>−</mo>
-	 *     <mi>v</mi>
-	 *     <mi>|</mi>
-	 *     <mi>|</mi>
-	 *     <mi>/</mi>
-	 *     <mi>σ</mi>
-	 *     <mo form="postfix" stretchy="false">)</mo>
+	 *     <munder>
+	 *       <mo movablelimits="false">∑</mo>
+	 *       <mi>i</mi>
+	 *     </munder>
+	 *     <msqrt>
+	 *       <msub><mi>u</mi><mi>i</mi></msub>
+	 *       <msub><mi>v</mi><mi>i</mi></msub>
+	 *     </msqrt>
 	 *   </mrow>
 	 * </math>
-	 * <br/>
-	 * where σ > 0 is the scale parameter of the kernel.
+	 * The kernel is meant for non-negative features such as histograms. For probability vectors
+	 *   (non-negative, sum 1) it equals 1 − H²(u, v), with H the Hellinger distance.<br/>
+	 * The kernel needs non-negative inputs after the preparation steps, so the Gaussian process
+	 *   stops at the start of the training if a prepared training input is negative, and a
+	 *   prediction at a negative input is an error that names the input and ends the run. A
+	 *   search must therefore keep the prepared inputs non-negative, for example through the
+	 *   bounds of its search space and the preparation steps of the model. It can only be used
+	 *   in a 'gaussian-process',
+	 *   also inside a 'sum' or a 'product'. The 'epsilon-svr' standardises its inputs, which makes
+	 *   some of them negative.
 	 */
-	type 'thin-plate-spline' extends kernel {
-		/**
-		 * The length scale of kernel.
-		 */
-		@LowerBoundary{ boundary := 0.0; inclusive := false; }
-		'σ'             : real;				
-	}
-
-	/**
-	 * The Hellinger kernel.<br/>
-	 * The Hellinger distance is used to quantify the similarity between two
-	 *   probability distributions. It is a type of f-divergence. The Hellinger
-	 *   distance 
-     * <math class="tml-display" style="display:block math;">
-     *   <mrow>
-     *     <mi>H</mi>
-     *     <mo form="prefix" stretchy="false">(</mo>
-     *     <mi>P</mi>
-     *     <mo separator="true">,</mo>
-     *     <mi>Q</mi>
-     *     <mo form="postfix" stretchy="false">)</mo>
-     *   </mrow>
-     * </math>
-	 *   on discrete distributions is equivalent to the Euclidean distance of the
-	 *   square root vectors. The Hellinger kernel is
-	 * <math class="tml-display" style="display:block math;">
-	 *   <mrow>
-	 *     <mn>1</mn>
-	 *     <mo>−</mo>
-	 *     <mi>H</mi>
-	 *     <mn>2</mn>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <mi>P</mi>
-	 *     <mo separator="true">,</mo>
-	 *     <mi>Q</mi>
-	 *     <mo form="postfix" stretchy="false">)</mo>
-	 *   </mrow>
-	 * </math>
-	 * , which is equivalent to the dot product of the square root vectors.
-	 */	
+	@Literature { keys := ["vedaldi2012efficient"]; }
+	@Requires { selection := path "(..)+[gaussian-process]"; }
 	type hellinger extends kernel {
 	}
 	
 	/**
-	 * The sum kernel takes two kernels and combines them via k1(x, y) + k2(x, y)
+	 * The sum kernel k(u, v) = k1(u, v) + k2(u, v) of two kernels.
 	 */
 	type sum extends kernel {
 		/**
@@ -358,7 +308,7 @@ module de.evoal.surrogate.smile.ml {
 	}
 
 	/**
-	 * The product kernel takes two kernels and combines them via k1(x, y) * k2(x, y)
+	 * The product kernel k(u, v) = k1(u, v) · k2(u, v) of two kernels.
 	 */
 	type product extends kernel {
 		/**
