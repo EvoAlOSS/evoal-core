@@ -38,7 +38,7 @@ set -x
 java ${LOCAL_JVM_ARGUMENTS[@]} \
      ${EVOAL_JVM_ARGUMENTS[@]} \
      ${POSITIONAL_ARGUMENTS[@]} \
-     -Bcore:main=convert-arff-to-json \
+     -Bcore:main=convert-arff \
      -Barff:input=$2 \
      -Barff:ddl-specification=$3 \
      -Barff:output=$4

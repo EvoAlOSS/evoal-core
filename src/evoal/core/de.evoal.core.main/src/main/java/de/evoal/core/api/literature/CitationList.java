@@ -60,6 +60,17 @@ public final class CitationList {
     }
 
     /**
+     * Adds the citations of the module of a class and of its libraries, e.g. of an application
+     *   whose run uses no DL type of its module.
+     *
+     * @param type A class of the module.
+     */
+    public void addModuleOf(final @NonNull Class<?> type) {
+        index.moduleCitationsOf(type)
+             .forEach(key -> keys.putIfAbsent(key, null));
+    }
+
+    /**
      * @return The keys, in their order.
      */
     public List<String> keys() {

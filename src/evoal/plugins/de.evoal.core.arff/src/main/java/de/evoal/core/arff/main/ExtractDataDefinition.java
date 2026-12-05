@@ -3,6 +3,7 @@ package de.evoal.core.arff.main;
 import de.evoal.core.api.cdi.Application;
 import de.evoal.core.api.cdi.BlackboardValue;
 import de.evoal.core.api.cdi.MainClass;
+import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.core.arff.cdi.ArffBlackboardEntries;
 import jakarta.enterprise.context.ApplicationScoped;
 import weka.core.Attribute;
@@ -13,11 +14,14 @@ import jakarta.inject.Inject;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Writes a DDL module for the attributes of an ARFF file: the module is named after the
  *   relation, a numeric attribute becomes {@code cardinal real data}, a nominal or string
  *   attribute {@code nominal string data}. The scale types are estimates to review.
+ * <p>
+ * The record of the run goes to {@code provenance/<output file name>}.
  */
 @ApplicationScoped
 @Application(
@@ -33,7 +37,7 @@ public class ExtractDataDefinition implements MainClass {
 
     @Inject
     @BlackboardValue(ArffBlackboardEntries.ARFF_INPUT)
-    private String arffFile;
+    private File arffFile;
 
     @Inject
     @BlackboardValue(ArffBlackboardEntries.OUTPUT_FILE)
@@ -48,8 +52,12 @@ public class ExtractDataDefinition implements MainClass {
      */
     @Override
     public void run() {
+        ArffRunRecord.start(Path.of(""), ddlFile);
+        RunRecord.current().input(arffFile.toPath());
+        RunRecord.current().output(ddlFile.toPath());
+
         try {
-            final ConverterUtils.DataSource source = new ConverterUtils.DataSource(arffFile);
+            final ConverterUtils.DataSource source = new ConverterUtils.DataSource(arffFile.getPath());
             final Instances structure = source.getStructure();
 
             final ByteArrayOutputStream ddl = new ByteArrayOutputStream();

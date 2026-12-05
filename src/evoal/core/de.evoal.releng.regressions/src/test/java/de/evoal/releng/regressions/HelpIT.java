@@ -107,7 +107,7 @@ public class HelpIT {
 
     @Test
     public void theArffApplicationsListTheirParameters() {
-        assertParameters("convert-arff-to-json", "arff:input", "arff:ddl-specification", "arff:output");
+        assertParameters("convert-arff", "arff:input", "arff:ddl-specification", "arff:output");
         assertParameters("extract-data-definition-from-arff", "arff:input", "arff:output");
     }
 

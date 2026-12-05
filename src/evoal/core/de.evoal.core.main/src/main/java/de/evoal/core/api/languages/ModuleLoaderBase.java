@@ -41,18 +41,15 @@ public abstract class ModuleLoaderBase<T extends EObject> {
 
         final File configurationFile = new File(filename);
         if(!configurationFile.exists()) {
-            log.info("Configuration file '{}' does not exist.", filename);
-            throw new IllegalArgumentException("Please specify an existing configuration file.");
+            throw new IllegalArgumentException("The configuration file '" + filename + "' does not exist.");
         }
 
         if(!configurationFile.isFile()) {
-            log.info("Configuration file '{}' is not a file.", filename);
-            throw  new IllegalArgumentException("Please specify a configuration file.");
+            throw new IllegalArgumentException("The configuration file '" + filename + "' is not a file.");
         }
 
         if(!configurationFile.canRead()) {
-            log.info("Configuration file '{}' cannot be read.", filename);
-            throw new IllegalArgumentException("Please specify a readable configuration file.");
+            throw new IllegalArgumentException("The configuration file '" + filename + "' cannot be read.");
         }
 
         initializeEMF();

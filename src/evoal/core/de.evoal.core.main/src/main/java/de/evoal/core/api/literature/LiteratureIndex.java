@@ -59,7 +59,8 @@ public final class LiteratureIndex {
      */
     private final Set<String> reportedConflicts = new LinkedHashSet<>();
 
-    private LiteratureIndex(final List<ModuleLiterature> modules, final ModuleLiterature core, final ClassLoader classpath) {
+    private LiteratureIndex(final List<ModuleLiterature> modules, final ModuleLiterature core,
+                            final ClassLoader classpath) {
         this.modules = List.copyOf(modules);
         this.core = core;
         this.classpath = classpath;
@@ -78,7 +79,8 @@ public final class LiteratureIndex {
             final Enumeration<URL> sboms = classpath.getResources(CreditsFiles.FOLDER + "/" + CreditsFiles.SBOM_FILE);
             while(sboms.hasMoreElements()) {
                 final String sbom = sboms.nextElement().toString();
-                final String root = sbom.substring(0, sbom.length() - (CreditsFiles.FOLDER + "/" + CreditsFiles.SBOM_FILE).length());
+                final String suffix = CreditsFiles.FOLDER + "/" + CreditsFiles.SBOM_FILE;
+                final String root = sbom.substring(0, sbom.length() - suffix.length());
                 modules.add(read(root));
             }
 
@@ -113,6 +115,24 @@ public final class LiteratureIndex {
     }
 
     /**
+     * @param type A class of a module, e.g. the main class of an application.
+     * @return The keys that the credits of the module of the class name for the module and its
+     *   libraries, none if the module is unknown.
+     */
+    public List<String> moduleCitationsOf(final @NonNull Class<?> type) {
+        final Optional<Path> location = locationOfClass(type);
+        if(location.isEmpty()) {
+            return List.of();
+        }
+
+        return modules.stream()
+                      .filter(module -> module.location().equals(location))
+                      .findFirst()
+                      .map(ModuleLiterature::citations)
+                      .orElseGet(List::of);
+    }
+
+    /**
      * @param key A BibTeX key.
      * @param owner The DL definition that cites the key, or {@code null}; if several modules
      *   define the key differently, the entry of the owner's module wins.
@@ -135,7 +155,8 @@ public final class LiteratureIndex {
                                          .map(module -> CitationFormat.toBibTeX(module.entries().get(key)))
                                          .anyMatch(other -> !other.equals(bibtex));
         if(conflict && reportedConflicts.add(key)) {
-            log.warn("Several modules define the BibTeX entry '{}' differently; using the one of {}.", key, chosen.root());
+            log.warn("Several modules define the BibTeX entry '{}' differently, using the one of {}.", key,
+                     chosen.root());
         }
 
         return Optional.of(bibtex);

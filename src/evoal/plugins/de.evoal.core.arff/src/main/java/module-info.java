@@ -1,21 +1,23 @@
 module de.evoal.core.arff {
+    // CDI
     requires jakarta.inject;
     requires jakarta.cdi;
 
+    // logging and code generation
     requires static lombok;
     requires org.slf4j;
 
+    // EMF
     requires org.eclipse.emf.common;
     requires org.eclipse.emf.ecore;
-    requires org.eclipse.xtext;
 
+    // Weka, which reads ARFF files
     requires weka.stable;
 
+    // EvoAl
     requires de.evoal.core.main;
     requires de.evoal.languages.model.base;
     requires de.evoal.languages.model.ddl;
-    requires de.evoal.languages.model.ddl.dsl;
-    requires com.google.guice;
     requires de.evoal.languages.models;
 
     opens de.evoal.core.arff.io to weld.core.impl;
