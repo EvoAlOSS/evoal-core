@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 
 import lombok.NonNull;
 import org.eclipse.emf.ecore.EAttribute;
@@ -17,6 +18,8 @@ import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
@@ -29,7 +32,9 @@ import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineFactory;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 import de.evoal.surrogate.api.function.ModelFunction;
+import de.evoal.surrogate.api.io.FeatureNames;
 import de.evoal.surrogate.api.io.ModelWriter;
+import de.evoal.surrogate.api.io.pson.AbstractPSONReader;
 import de.evoal.surrogate.api.io.pson.AbstractPSONWriter;
 import de.evoal.surrogate.api.io.pson.PSONModelStorage;
 import de.evoal.surrogate.api.io.pson.Parameter;
@@ -289,9 +294,69 @@ public class ONNXModelStorageTest {
 
         // then
         Assertions.assertEquals(ONNXModelStorage.FOREIGN_MODEL, storage.getModelName());
+        Assertions.assertEquals(ONNXModelStorage.FOREIGN_MODEL, function.getModelName());
+        Assertions.assertTrue(storage.readFeatureNames().isEmpty());
         Assertions.assertTrue(storage.getPredictionPipeline().isEmpty());
         Assertions.assertTrue(reader.getOutputFeatureInformation(y).isEmpty());
         Assertions.assertEquals(4.0, out.eGetAsDouble(y));
+    }
+
+    @Nested
+    @DisplayName("given model files whose features are read without loading the model")
+    class FeatureNamesOfModelFiles {
+        @Test
+        public void theFeaturesAreReadWithoutSpacesAndSession() {
+            // given
+            final File file = store();
+
+            // when
+            final ONNXModelStorage storage = new ONNXModelStorage(loader, transformer);
+            final Optional<FeatureNames> names = storage.setLocation(file.toURI()).readFeatureNames();
+
+            // then
+            Assertions.assertEquals(Optional.of(new FeatureNames(List.of("x:0"), List.of("y:0"))), names);
+        }
+
+        @Test
+        public void aPsonFileGivesItsFeaturesWithoutSpaces() {
+            // given
+            final File pson = folder.resolve("model.pson").toFile();
+            final PSONModelStorage psonStorage = new PSONModelStorage();
+            psonStorage.setLocation(pson.toURI()).setSpaces(input, output);
+            final AbstractPSONWriter psonWriter = withInformation(new AbstractPSONWriter() {
+                @Override
+                protected void toConfiguration(final @NonNull ModelFunction function,
+                                               final @NonNull SurrogateConfiguration configuration) {
+                }
+            });
+            psonWriter.setStorage(psonStorage);
+            psonWriter.store(function());
+
+            // when
+            final Optional<FeatureNames> names = new PSONModelStorage().setLocation(pson.toURI()).readFeatureNames();
+
+            // then
+            Assertions.assertEquals(Optional.of(new FeatureNames(List.of("x:0"), List.of("y:0"))), names);
+        }
+
+        @Test
+        public void aPsonReaderGivesNoInformationForAnOutputWithout() {
+            // given
+            final PSONModelStorage storage = new PSONModelStorage().keepInMemory();
+            storage.setSpaces(input, output);
+            storage.setConfiguration(new SurrogateConfiguration());
+            final AbstractPSONReader<ModelFunction, PSONModelStorage> reader = new AbstractPSONReader<>() {
+                @Override
+                public @NonNull ModelFunction load() {
+                    return function();
+                }
+            };
+            reader.setStorage(storage);
+
+            // when / then
+            Assertions.assertTrue(reader.getOutputFeatureInformation(y).isEmpty());
+            Assertions.assertTrue(reader.getInputFeatureInformation(x).isEmpty());
+        }
     }
 
     @Test
@@ -367,16 +432,20 @@ public class ONNXModelStorageTest {
 
     @Test
     public void aStorageInMemoryWithoutModelIsNotLoaded() {
+        // when
         final ONNXModelStorage storage = new ONNXModelStorage(loader, transformer).keepInMemory();
         storage.setSpaces(input, output);
 
+        // then
         Assertions.assertThrows(IllegalStateException.class, storage::load);
     }
 
     @Test
     public void aStorageWithAFileTakesNoBytes() {
+        // when
         final ONNXModelStorage storage = new ONNXModelStorage(loader, transformer);
 
+        // then
         Assertions.assertThrows(IllegalStateException.class, () -> storage.setContent(new byte[0]));
     }
 
@@ -405,9 +474,11 @@ public class ONNXModelStorageTest {
 
     @Test
     public void aPsonStorageInMemoryWithoutConfigurationIsNotLoaded() {
+        // when
         final PSONModelStorage storage = new PSONModelStorage().keepInMemory();
         storage.setSpaces(input, output);
 
+        // then
         Assertions.assertThrows(IllegalStateException.class, storage::load);
         Assertions.assertThrows(IllegalStateException.class, () -> new PSONModelStorage().setConfiguration(new SurrogateConfiguration()));
     }

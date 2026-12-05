@@ -7,7 +7,12 @@ import lombok.extern.slf4j.Slf4j;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import java.net.URI;
+import java.util.Optional;
 
+/**
+ * Creates the storages of model files. The format of a storage is its file extension, and the
+ *   storage of a format is the bean of that name (e.g. {@code pson}, {@code onnx}).
+ */
 @ApplicationScoped
 @Slf4j
 public class ModelStorageFactory {
@@ -25,6 +30,21 @@ public class ModelStorageFactory {
         return BeanFactory.create(filetype, ModelStorage.class)
                           .setLocation(location)
                           .setSpaces(inputSpace, outputSpace);
+    }
+
+    /**
+     * Reads the names of the input and output features that a model file stores, without
+     *   loading the model.
+     *
+     * @param location The location of the model file.
+     * @return The names in the order of the model file, empty if the file stores none (a
+     *   foreign ONNX model).
+     * @throws IllegalStateException if the model file cannot be read.
+     */
+    public Optional<FeatureNames> featureNames(final @NonNull URI location) {
+        return BeanFactory.create(extensionOf(location), ModelStorage.class)
+                          .setLocation(location)
+                          .readFeatureNames();
     }
 
     /**

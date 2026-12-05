@@ -40,12 +40,17 @@ module de.evoal.surrogate.optimisation {
         'model-file' : string;
 
         /**
-         * The input space of the model.
+         * The input features of the model, variables of the search space. They name exactly
+         *   the inputs of the model file, in any order. The model reads them in the order of
+         *   the model file.
          */
         'input-space' : array data;
 
         /**
-         * The output space of the model.
+         * The output features of the model, features of the optimisation space. They name
+         *   exactly the outputs of the model file, in any order. The model writes only these,
+         *   the other features of the optimisation space stay for the other parts of a
+         *   'mixed-function'.
          */
         'output-space' : array data;
     }

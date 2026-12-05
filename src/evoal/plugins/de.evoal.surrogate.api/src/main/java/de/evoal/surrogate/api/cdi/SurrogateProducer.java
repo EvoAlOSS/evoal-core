@@ -1,17 +1,32 @@
 package de.evoal.surrogate.api.cdi;
 
-import de.evoal.models.core.ecore.Space;
-import de.evoal.core.api.dynamic.EAnnotationHelper;
-import de.evoal.surrogate.api.function.ModelFunctionData;
-import de.evoal.surrogate.api.function.ModelFunctionFactory;
-import lombok.extern.slf4j.Slf4j;
+import java.io.File;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.io.File;
-import java.util.HashMap;
-import java.util.Map;
 
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.models.core.ecore.Space;
+
+import de.evoal.surrogate.api.function.ModelFunctionData;
+import de.evoal.surrogate.api.function.ModelFunctionFactory;
+import de.evoal.surrogate.api.io.FeatureNames;
+import de.evoal.surrogate.api.io.ModelStorageFactory;
+
+/**
+ * Loads the trained models that the surrogates and the {@code 'trained-model'} steps of a run
+ *   use. A model is loaded once per model file and pair of spaces, so that two users of the same
+ *   file with the same features share one model function, and two users with different
+ *   features get one each.
+ */
 @ApplicationScoped
 @Slf4j
 public class SurrogateProducer {
@@ -20,145 +35,90 @@ public class SurrogateProducer {
     private ModelFunctionFactory factory;
 
     @Inject
-    private EAnnotationHelper helper;
+    private ModelStorageFactory storages;
 
     /**
-     * This function cache is necessary to access function from different places
+     * The loaded models by model file and features.
      */
-    private final Map<File, ModelFunctionData> functionCache = new HashMap<>();
+    private final Map<Key, ModelFunctionData> functionCache = new HashMap<>();
 
     /**
-     * Loads a pre-trained surrogate function from file.
+     * The key of a loaded model: the absolute model file and the names of the input and output
+     *   features in the order that the model was loaded with.
+     */
+    record Key(File file, List<String> inputs, List<String> outputs) {
+        static Key of(final File file, final Space input, final Space output) {
+            return new Key(file.getAbsoluteFile(), namesOf(input), namesOf(output));
+        }
+
+        private static List<String> namesOf(final Space space) {
+            return space.stream().map(EStructuralFeature::getName).toList();
+        }
+    }
+
+    /**
+     * Creates the producer, the factories are injected.
+     */
+    public SurrogateProducer() {
+    }
+
+    /**
+     * Creates the producer with the given factories, e.g. for tests.
+     */
+    SurrogateProducer(final ModelFunctionFactory factory, final ModelStorageFactory storages) {
+        this.factory = factory;
+        this.storages = storages;
+    }
+
+    /**
+     * Loads a trained model from file, or returns the model loaded before from the same file
+     *   with the same spaces.
      *
-     * @param file The file containing the surrogate function.
-     * @param input The function's input space.
-     * @param output The function's output space.
-     * @return The loaded function
+     * @param file The model file.
+     * @param input The model's input features, in the order of the model file.
+     * @param output The model's output features, in the order of the model file.
+     * @return The loaded model.
+     * @throws IllegalArgumentException if the file does not exist or cannot be read.
      */
-    public ModelFunctionData load(final File file, final Space input, final Space output) {
-        log.info("Using pre-trained surrogate model {}.", file);
-
-        if(functionCache.containsKey(file)) {
-            log.info("Using cached function");
-            return functionCache.get(file);
+    public ModelFunctionData load(final @NonNull File file, final @NonNull Space input, final @NonNull Space output) {
+        final Key key = Key.of(file, input, output);
+        final ModelFunctionData cached = functionCache.get(key);
+        if(cached != null) {
+            log.info("Using the model of {} loaded before for the inputs {} and outputs {}.",
+                     file, key.inputs(), key.outputs());
+            return cached;
         }
 
-        if(!file.exists()) {
-            log.error("Cannot find pre-trained surrogate model: {}", file);
-            throw new RuntimeException("Cannot find pre-trained surrogate model: " + file);
-        }
-
-        if(!file.canRead()) {
-            log.error("Cannot read pre-trained surrogate model: {}", file);
-            throw new RuntimeException("Cannot read pre-trained surrogate model: " + file);
-        }
-
-
+        log.info("Loading the model of {} for the inputs {} and outputs {}.", file, key.inputs(), key.outputs());
+        requireReadable(file);
         final ModelFunctionData function = factory.load(file.toURI(), input, output);
-
-        functionCache.put(file, function);
+        functionCache.put(key, function);
 
         return function;
     }
 
-    public ModelFunctionData loadCached(final File file) {
-        if(!functionCache.containsKey(file)) {
-            log.error("Cannot find pre-trained surrogate model: {}", file);
-            throw new IllegalStateException("Cannot find pre-trained surrogate model: " + file);
-        }
-
-        return functionCache.get(file);
-    }
-
     /**
-     * Sets the pre-trained surrogate model if the configuration is set via the black board .
+     * Reads the names of the input and output features that a model file stores, without
+     *   loading the model.
      *
-     * @param event Event fired if a black board entry is set
-     * @param board The black board
-     * @param loader The function to load the pre-trained function
+     * @param file The model file.
+     * @return The names in the order of the model file, empty if the file stores none (a foreign
+     *   ONNX model).
+     * @throws IllegalArgumentException if the file does not exist or cannot be read.
+     * @throws IllegalStateException if the file is no model file.
      */
-    /*
-    public void setPreTrainedSurrogateXXX(final @Observes BlackboardEntry event,
-                                       final Blackboard board,
-                                       final Function<@NonNull File,  @NonNull SurrogateConfiguration> loader) {
-        if(!event.isSame(SurrogateBlackboardEntries.SURROGATE_PRETRAINED_FILE)) {
-            return;
-        }
+    public Optional<FeatureNames> featureNames(final @NonNull File file) {
+        requireReadable(file);
 
-        final String filename = board.get(SurrogateBlackboardEntries.SURROGATE_PRETRAINED_FILE);
-        final File file = new File(filename);
+        return storages.featureNames(file.toURI());
+    }
 
-        log.info("Using pre-trained surrogate model {}.", filename);
+    private static void requireReadable(final File file) {
         if(!file.exists()) {
-            log.error("Cannot find pre-trained surrogate model: {}", file);
-            return;
+            throw new IllegalArgumentException("Cannot find the model file '" + file.getAbsolutePath() + "'.");
         }
-
         if(!file.canRead()) {
-            log.error("Cannot read pre-trained surrogate model: {}", file);
-            return;
+            throw new IllegalArgumentException("Cannot read the model file '" + file.getAbsolutePath() + "'.");
         }
-
-        this.configuration = loader.apply(file);
     }
-
-//    @Produces
-//    @Dependent
-    public SurrogateConfiguration create(final Space space) {
-        return configuration;
-    }
-
-    //    @Produces
-    //@Dependent
-    //@Named("surrogate-source-space-specification")
-    public Space createSourceSpace(final SurrogateConfiguration config) {
-        return SurrogateConfiguration.getInputs(config);
-    }
-
-    //@Produces
-    //@Dependent
-    //@Named("surrogate-target-space-specification")
-    public Space createTargetSpace(final SurrogateConfiguration config) {
-        return SurrogateConfiguration.getOutputs(config);
-    }
-
-    //@Produces
-    //@Dependent
-    //@Named("surrogate-source-properties-specification")
-    public PropertiesSpecification createSourceProperties(final SurrogateConfiguration config, final EAnnotationHelper helper) {
-        final Stream descriptions =
-                config.getFunctions()
-                      .stream()
-                      .flatMap(f -> f.getInputData().stream())
-                      .distinct()
-                      .map(helper::dataDescriptionOf);
-
-        return PropertiesSpecification.builder()
-                .add(descriptions)
-                .build();
-    }
-
-    //@Produces
-    //@Dependent
-    //@Named("surrogate-target-properties-specification")
-    public PropertiesSpecification createTargetProperties(final SurrogateConfiguration config) {
-        final Stream descriptions =
-                config.getFunctions()
-                        .stream()
-                        .flatMap(f -> f.getOutputData().stream())
-                        .distinct()
-                        .map(helper::dataDescriptionOf);
-
-        return PropertiesSpecification.builder()
-                .add(descriptions)
-                .build();
-    }
-
-    public SurrogateFunction createXXX(final Blackboard board) {
-        final SurrogateConfiguration configuration = this.configuration;
-        Requirements.requireNotNull(configuration);
-
-        return SurrogateFactory.create(configuration);
-    }
-    */
 }

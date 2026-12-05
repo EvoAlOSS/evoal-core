@@ -61,6 +61,17 @@ public interface ModelStorage {
     ModelStorage setSpaces(final Space inputSpace, final Space outputSpace);
 
     /**
+     * Reads the names of the model's input and output features from the model file, without
+     *   the spaces and without loading the model, e.g. to choose the spaces that the model is
+     *   loaded with.
+     *
+     * @return The names in the order of the model file, empty if the file stores none (a foreign
+     *   ONNX model).
+     * @throws IllegalStateException if the model file cannot be read.
+     */
+    Optional<FeatureNames> readFeatureNames();
+
+    /**
      * @return The executable prediction pipeline stored with the model, or empty for a storage
      *   that stores none (e.g. a foreign ONNX model).
      * @throws IllegalStateException if the storage should contain a pipeline but does not.

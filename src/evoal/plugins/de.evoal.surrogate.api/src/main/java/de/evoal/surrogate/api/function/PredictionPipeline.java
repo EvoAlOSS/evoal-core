@@ -274,18 +274,73 @@ public final class PredictionPipeline {
     /**
      * Predicts the outputs of the model for an input: runs the pipeline on a copy of the input
      *   features, so the input is not changed.
+     * <p>
+     * Every output feature of the model must be set after the model or the pipeline ran. The
+     *   model's output features are {@linkplain #clearOutputs cleared} before the model runs, so
+     *   a value that the object held before the prediction never passes for a predicted one. A
+     *   predicted 0.0 counts as set (the features are unsettable), an output that the model
+     *   left out is an error instead of the default 0.0.
      *
      * @param input An object with the input features of the model.
      * @param output The object that receives the output features of the model.
+     * @throws IllegalStateException if an output feature of the model is not set.
      */
     public void predict(final @NonNull TypedEObject input, final @NonNull TypedEObject output) {
         if(definition == null) {
+            clearOutputs(function, output);
             function.apply(input, output);
+            requireOutputsSet(function, output);
             return;
         }
 
         final TypedEObject row = run(all, rowOf(input));
+        requireOutputsSet(function, row);
         function.getOutput().forEach(feature -> output.eSet(feature, row.eGet(feature)));
+    }
+
+    /**
+     * Unsets the output features of the model in an object, so that only what the model writes
+     *   is set afterwards. Called right before the model runs, so that
+     *   {@link #requireOutputsSet} also catches an output that the object held before the
+     *   prediction and the model did not write.
+     *
+     * @param function The model function.
+     * @param object The object that the model writes its outputs to.
+     */
+    public static void clearOutputs(final @NonNull ModelFunction function,
+                                    final @NonNull TypedEObject object) {
+        function.getOutput().forEach(object::eUnset);
+    }
+
+    /**
+     * Checks that the model set all its output features in an object, e.g. after the model ran.
+     *   A predicted 0.0 counts as set (the features are unsettable). Together with
+     *   {@link #clearOutputs} before the model runs, every output the model does not write is
+     *   found, also one that the object held before the prediction.
+     *
+     * @param function The model function.
+     * @param object The object that the model wrote its outputs to.
+     * @throws IllegalStateException naming the model and the features if an output feature of
+     *   the model is not set in the object.
+     */
+    public static void requireOutputsSet(final @NonNull ModelFunction function,
+                                         final @NonNull TypedEObject object) {
+        final List<String> unset = function.getOutput()
+                                           .stream()
+                                           .filter(feature -> !object.eIsSet(feature))
+                                           .map(EStructuralFeature::getName)
+                                           .toList();
+        if(unset.isEmpty()) {
+            return;
+        }
+
+        final List<String> outputs = function.getOutput()
+                                             .stream()
+                                             .map(EStructuralFeature::getName)
+                                             .toList();
+        final String model = function.getModelName();
+        throw new IllegalStateException("The model '" + model + "' did not predict the output features "
+                + unset + " of its outputs " + outputs + ".");
     }
 
     /**

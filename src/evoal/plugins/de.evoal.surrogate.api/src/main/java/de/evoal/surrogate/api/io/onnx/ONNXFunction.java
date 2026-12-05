@@ -46,10 +46,11 @@ public class ONNXFunction extends ModelFunction {
     private final Map<String, NodeInfo> outputInfo;
 
     /**
-     * Creates the function of a foreign ONNX model.
+     * Creates the function of a foreign ONNX model, named {@link ONNXModelStorage#FOREIGN_MODEL}
+     *   like the model of its storage.
      */
     public ONNXFunction(final Space input, final Space output, final OrtSession session) {
-        this("de.evoal.surrogate.api.ml.general-onnx-function", input, output, session);
+        this(ONNXModelStorage.FOREIGN_MODEL, input, output, session);
     }
 
     /**

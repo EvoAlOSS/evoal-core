@@ -41,7 +41,7 @@ public abstract class AbstractPSONReader<F extends ModelFunction, T extends PSON
         return storage.getConfiguration()
                 .get()
                 .getOutputParameters()
-                .get(feature.getName());
+                .getOrDefault(feature.getName(), List.of());
     }
 
     @Override

@@ -1,8 +1,11 @@
 package de.evoal.surrogate.api.io.onnx;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URI;
 import java.util.List;
@@ -21,11 +24,14 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
+import de.evoal.surrogate.api.io.FeatureNames;
 import de.evoal.surrogate.api.io.ModelStorage;
 import de.evoal.surrogate.api.io.pson.Parameter;
 import de.evoal.surrogate.api.io.pson.SurrogateConfiguration;
@@ -261,6 +267,40 @@ public class ONNXModelStorage implements ModelStorage {
      */
     public Optional<OrtSession> getSession() {
         return Optional.ofNullable(session);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The names come from the model information in the metadata of the file, which is read
+     *   without opening a session. A foreign model has none.
+     */
+    @Override
+    public Optional<FeatureNames> readFeatureNames() {
+        if(inMemory && content == null) {
+            throw new IllegalStateException("The ONNX model storage in memory has no model.");
+        }
+
+        try(final InputStream is = inMemory ? new ByteArrayInputStream(content) : new FileInputStream(file)) {
+            final ModelProto model = ModelProto.parseFrom(is);
+
+            return model.getMetadataPropsList()
+                        .stream()
+                        .filter(property -> CONFIGURATION_KEY.equals(property.getKey()))
+                        .findFirst()
+                        .map(ONNXModelStorage::featureNamesOf);
+        } catch(final IOException | JacksonException | IllegalStateException e) {
+            final String source = source();
+            throw new IllegalStateException("Failed to read the features of the ONNX model file '" + source + "'.", e);
+        }
+    }
+
+    private static FeatureNames featureNamesOf(final StringStringEntryProto property) {
+        final JsonNode information = JsonMapper.builder()
+                                               .build()
+                                               .readTree(property.getValue());
+
+        return FeatureNames.of(information);
     }
 
     @Override

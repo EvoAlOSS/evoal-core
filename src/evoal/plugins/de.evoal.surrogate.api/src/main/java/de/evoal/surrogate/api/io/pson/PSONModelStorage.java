@@ -4,6 +4,7 @@ import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
+import de.evoal.surrogate.api.io.FeatureNames;
 import de.evoal.surrogate.api.io.ModelStorage;
 import de.evoal.surrogate.main.internal.SurrogateModelTransformer;
 import lombok.Getter;
@@ -17,6 +18,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.util.Optional;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -139,6 +143,28 @@ public class PSONModelStorage implements ModelStorage {
             log.error("Failed to load predictive configuration from {}.", file, e);
 
             throw new IllegalStateException("Failed to load predictive configuration from " + file);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The names are the {@code inputFeatures} and {@code outputFeatures} of the file, or of the
+     *   configuration of a storage in memory.
+     */
+    @Override
+    public Optional<FeatureNames> readFeatureNames() {
+        if(configuration.isPresent()) {
+            return configuration.map(c -> new FeatureNames(c.getInputFeatures(), c.getOutputFeatures()));
+        }
+        if(inMemory) {
+            throw new IllegalStateException("The model storage in memory has no configuration.");
+        }
+
+        try {
+            return Optional.of(FeatureNames.of(JsonMapper.builder().build().readTree(file)));
+        } catch(final JacksonException | IllegalStateException e) {
+            throw new IllegalStateException("Failed to read the features of the model file '" + file + "'.", e);
         }
     }
 
