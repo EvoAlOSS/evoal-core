@@ -645,7 +645,7 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	 *     IntegerLiteralRule returns IntegerLiteral
 	 *
 	 * Constraint:
-	 *     (literal=INT factor=FactorRule?)
+	 *     (literal=INT factor=SiPrefix?)
 	 * </pre>
 	 */
 	protected void sequence_IntegerLiteralRule(ISerializationContext context, IntegerLiteral semanticObject) {
@@ -828,7 +828,7 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	 *     RealLiteralRule returns RealLiteral
 	 *
 	 * Constraint:
-	 *     (literal=DOUBLE factor=FactorRule?)
+	 *     (literal=DOUBLE factor=SiPrefix?)
 	 * </pre>
 	 */
 	protected void sequence_RealLiteralRule(ISerializationContext context, RealLiteral semanticObject) {

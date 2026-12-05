@@ -23,10 +23,15 @@ import java.util.HashMap;
 @SuppressWarnings("all")
 public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
     public static final String[] tokenNames = new String[] {
-        "<invalid>", "<EOR>", "<DOWN>", "<UP>", "RULE_STRING", "RULE_DOUBLE", "RULE_INT", "RULE_QUOTED_ID", "RULE_ID", "RULE_DIGIT", "RULE_EXPONENT", "RULE_ML_COMMENT", "RULE_SL_COMMENT", "RULE_WS", "RULE_ANY_OTHER", "'module'", "'{'", "'}'", "'pipeline'", "'['", "']'", "'step'", "'component'", "'reads'", "','", "';'", "'writes'", "'begin'", "'end'", "'for'", "'in'", "'to'", "'increment'", "'by'", "'write'", "'with'", "'all'", "'samples'", "'from'", "'executing'", "'('", "')'", "'OR'", "'XOR'", "'AND'", "'!'", "'^'", "'path'", "'self'", "'value'", "'data'", "'instance'", "':='", "'true'", "'false'", "'@'", "':'", "'optional'", "'enum'", "'literal'", "'string'", "'expression'", "'int'", "'real'", "'boolean'", "'void'", "'array'", "'import'", "'.'", "'>'", "'>='", "'='", "'!='", "'<='", "'<'", "'+'", "'-'", "'*'", "'/'", "'%'", "'Y'", "'Z'", "'E'", "'P'", "'T'", "'G'", "'M'", "'k'", "'h'", "'da'", "'d'", "'c'", "'m'", "'\\u00B5'", "'n'", "'p'", "'f'", "'a'", "'z'", "'y'"
+        "<invalid>", "<EOR>", "<DOWN>", "<UP>", "RULE_STRING", "RULE_DOUBLE", "RULE_INT", "RULE_ID", "RULE_QUOTED_ID", "RULE_DIGIT", "RULE_EXPONENT", "RULE_ML_COMMENT", "RULE_SL_COMMENT", "RULE_WS", "RULE_ANY_OTHER", "'module'", "'{'", "'}'", "'pipeline'", "'['", "']'", "'step'", "'component'", "'reads'", "','", "';'", "'writes'", "'begin'", "'end'", "'for'", "'in'", "'to'", "'increment'", "'by'", "'write'", "'with'", "'all'", "'samples'", "'from'", "'executing'", "'('", "')'", "'OR'", "'XOR'", "'AND'", "'!'", "'^'", "'path'", "'self'", "'value'", "'data'", "'instance'", "':='", "'\\u00B5'", "'\\u03BC'", "'true'", "'false'", "'@'", "':'", "'optional'", "'enum'", "'literal'", "'string'", "'expression'", "'int'", "'real'", "'boolean'", "'void'", "'array'", "'import'", "'.'", "'>'", "'>='", "'='", "'!='", "'<='", "'<'", "'+'", "'-'", "'*'", "'/'", "'%'"
     };
     public static final int T__50=50;
+    public static final int T__19=19;
+    public static final int T__15=15;
     public static final int T__59=59;
+    public static final int T__16=16;
+    public static final int T__17=17;
+    public static final int T__18=18;
     public static final int T__55=55;
     public static final int T__56=56;
     public static final int T__57=57;
@@ -37,29 +42,57 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
     public static final int T__54=54;
     public static final int T__60=60;
     public static final int T__61=61;
-    public static final int RULE_ID=8;
-    public static final int RULE_QUOTED_ID=7;
+    public static final int RULE_ID=7;
+    public static final int RULE_QUOTED_ID=8;
     public static final int RULE_DIGIT=9;
+    public static final int T__26=26;
+    public static final int T__27=27;
+    public static final int T__28=28;
     public static final int RULE_INT=6;
+    public static final int T__29=29;
+    public static final int T__22=22;
     public static final int T__66=66;
     public static final int RULE_ML_COMMENT=11;
+    public static final int T__23=23;
     public static final int T__67=67;
+    public static final int T__24=24;
     public static final int T__68=68;
+    public static final int T__25=25;
     public static final int T__69=69;
     public static final int T__62=62;
     public static final int T__63=63;
+    public static final int T__20=20;
     public static final int T__64=64;
+    public static final int T__21=21;
     public static final int T__65=65;
+    public static final int T__70=70;
+    public static final int T__71=71;
+    public static final int T__72=72;
+    public static final int RULE_STRING=4;
+    public static final int RULE_SL_COMMENT=12;
     public static final int T__37=37;
+    public static final int RULE_DOUBLE=5;
     public static final int T__38=38;
     public static final int T__39=39;
     public static final int T__33=33;
+    public static final int T__77=77;
     public static final int T__34=34;
+    public static final int T__78=78;
     public static final int T__35=35;
+    public static final int T__79=79;
     public static final int T__36=36;
+    public static final int T__73=73;
+    public static final int EOF=-1;
     public static final int T__30=30;
+    public static final int T__74=74;
     public static final int T__31=31;
+    public static final int T__75=75;
     public static final int T__32=32;
+    public static final int T__76=76;
+    public static final int T__80=80;
+    public static final int T__81=81;
+    public static final int RULE_WS=13;
+    public static final int RULE_ANY_OTHER=14;
     public static final int RULE_EXPONENT=10;
     public static final int T__48=48;
     public static final int T__49=49;
@@ -71,57 +104,6 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
     public static final int T__41=41;
     public static final int T__42=42;
     public static final int T__43=43;
-    public static final int T__91=91;
-    public static final int T__92=92;
-    public static final int T__93=93;
-    public static final int T__94=94;
-    public static final int T__90=90;
-    public static final int T__19=19;
-    public static final int T__15=15;
-    public static final int T__16=16;
-    public static final int T__17=17;
-    public static final int T__18=18;
-    public static final int T__99=99;
-    public static final int T__95=95;
-    public static final int T__96=96;
-    public static final int T__97=97;
-    public static final int T__98=98;
-    public static final int T__26=26;
-    public static final int T__27=27;
-    public static final int T__28=28;
-    public static final int T__29=29;
-    public static final int T__22=22;
-    public static final int T__23=23;
-    public static final int T__24=24;
-    public static final int T__25=25;
-    public static final int T__20=20;
-    public static final int T__21=21;
-    public static final int T__70=70;
-    public static final int T__71=71;
-    public static final int T__72=72;
-    public static final int RULE_STRING=4;
-    public static final int RULE_SL_COMMENT=12;
-    public static final int RULE_DOUBLE=5;
-    public static final int T__77=77;
-    public static final int T__78=78;
-    public static final int T__79=79;
-    public static final int T__73=73;
-    public static final int EOF=-1;
-    public static final int T__74=74;
-    public static final int T__75=75;
-    public static final int T__76=76;
-    public static final int T__80=80;
-    public static final int T__81=81;
-    public static final int T__82=82;
-    public static final int T__83=83;
-    public static final int RULE_WS=13;
-    public static final int RULE_ANY_OTHER=14;
-    public static final int T__88=88;
-    public static final int T__89=89;
-    public static final int T__84=84;
-    public static final int T__85=85;
-    public static final int T__86=86;
-    public static final int T__87=87;
 
     // delegates
     // delegators
@@ -240,7 +222,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                 int alt1=2;
                 int LA1_0 = input.LA(1);
 
-                if ( (LA1_0==67) ) {
+                if ( (LA1_0==69) ) {
                     alt1=1;
                 }
 
@@ -1493,7 +1475,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                 int alt11=2;
                 int LA11_0 = input.LA(1);
 
-                if ( ((LA11_0>=RULE_QUOTED_ID && LA11_0<=RULE_ID)||LA11_0==29||LA11_0==34) ) {
+                if ( ((LA11_0>=RULE_ID && LA11_0<=RULE_QUOTED_ID)||LA11_0==29||LA11_0==34) ) {
                     alt11=1;
                 }
 
@@ -1642,8 +1624,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                 alt12=2;
                 }
                 break;
-            case RULE_QUOTED_ID:
             case RULE_ID:
+            case RULE_QUOTED_ID:
                 {
                 alt12=3;
                 }
@@ -2789,7 +2771,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
             if ( (LA15_0==36) ) {
                 alt15=1;
             }
-            else if ( ((LA15_0>=RULE_STRING && LA15_0<=RULE_ID)||(LA15_0>=53 && LA15_0<=54)) ) {
+            else if ( ((LA15_0>=RULE_STRING && LA15_0<=RULE_QUOTED_ID)||(LA15_0>=55 && LA15_0<=56)) ) {
                 alt15=2;
             }
             else {
@@ -3481,7 +3463,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
             int alt19=2;
             int LA19_0 = input.LA(1);
 
-            if ( ((LA19_0>=RULE_STRING && LA19_0<=RULE_ID)||LA19_0==19||LA19_0==40||LA19_0==45||LA19_0==47||(LA19_0>=50 && LA19_0<=51)||(LA19_0>=53 && LA19_0<=54)||(LA19_0>=75 && LA19_0<=76)) ) {
+            if ( ((LA19_0>=RULE_STRING && LA19_0<=RULE_QUOTED_ID)||LA19_0==19||LA19_0==40||LA19_0==45||LA19_0==47||(LA19_0>=50 && LA19_0<=51)||(LA19_0>=55 && LA19_0<=56)||(LA19_0>=77 && LA19_0<=78)) ) {
                 alt19=1;
             }
             switch (alt19) {
@@ -4538,7 +4520,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                 int alt24=2;
                 int LA24_0 = input.LA(1);
 
-                if ( ((LA24_0>=69 && LA24_0<=74)) ) {
+                if ( ((LA24_0>=71 && LA24_0<=76)) ) {
                     alt24=1;
                 }
 
@@ -4866,7 +4848,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                 int alt25=2;
                 int LA25_0 = input.LA(1);
 
-                if ( ((LA25_0>=75 && LA25_0<=76)) ) {
+                if ( ((LA25_0>=77 && LA25_0<=78)) ) {
                     alt25=1;
                 }
 
@@ -5081,7 +5063,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                 int alt26=2;
                 int LA26_0 = input.LA(1);
 
-                if ( ((LA26_0>=77 && LA26_0<=79)) ) {
+                if ( ((LA26_0>=79 && LA26_0<=81)) ) {
                     alt26=1;
                 }
 
@@ -5437,7 +5419,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                 int alt28=2;
                 int LA28_0 = input.LA(1);
 
-                if ( ((LA28_0>=75 && LA28_0<=76)) ) {
+                if ( ((LA28_0>=77 && LA28_0<=78)) ) {
                     alt28=1;
                 }
 
@@ -5889,7 +5871,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
             int alt31=2;
             int LA31_0 = input.LA(1);
 
-            if ( ((LA31_0>=RULE_STRING && LA31_0<=RULE_ID)||LA31_0==19||LA31_0==40||LA31_0==45||LA31_0==47||(LA31_0>=50 && LA31_0<=51)||(LA31_0>=53 && LA31_0<=54)||(LA31_0>=75 && LA31_0<=76)) ) {
+            if ( ((LA31_0>=RULE_STRING && LA31_0<=RULE_QUOTED_ID)||LA31_0==19||LA31_0==40||LA31_0==45||LA31_0==47||(LA31_0>=50 && LA31_0<=51)||(LA31_0>=55 && LA31_0<=56)||(LA31_0>=77 && LA31_0<=78)) ) {
                 alt31=1;
             }
             switch (alt31) {
@@ -6393,7 +6375,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
             int alt33=2;
             int LA33_0 = input.LA(1);
 
-            if ( ((LA33_0>=RULE_STRING && LA33_0<=RULE_ID)||LA33_0==19||LA33_0==40||LA33_0==45||LA33_0==47||(LA33_0>=50 && LA33_0<=51)||(LA33_0>=53 && LA33_0<=54)||(LA33_0>=75 && LA33_0<=76)) ) {
+            if ( ((LA33_0>=RULE_STRING && LA33_0<=RULE_QUOTED_ID)||LA33_0==19||LA33_0==40||LA33_0==45||LA33_0==47||(LA33_0>=50 && LA33_0<=51)||(LA33_0>=55 && LA33_0<=56)||(LA33_0>=77 && LA33_0<=78)) ) {
                 alt33=1;
             }
             switch (alt33) {
@@ -7297,14 +7279,14 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                 alt36=2;
                 }
                 break;
-            case 53:
-            case 54:
+            case 55:
+            case 56:
                 {
                 alt36=3;
                 }
                 break;
-            case RULE_QUOTED_ID:
             case RULE_ID:
+            case RULE_QUOTED_ID:
                 {
                 alt36=4;
                 }
@@ -7561,7 +7543,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                 int alt37=2;
                 int LA37_0 = input.LA(1);
 
-                if ( ((LA37_0>=RULE_QUOTED_ID && LA37_0<=RULE_ID)) ) {
+                if ( ((LA37_0>=RULE_ID && LA37_0<=RULE_QUOTED_ID)) ) {
                     alt37=1;
                 }
 
@@ -8002,23 +7984,23 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleRealLiteralRule"
-    // InternalGeneratorDSL.g:2758:1: ruleRealLiteralRule returns [EObject current=null] : ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleFactorRule ) )? ) ;
+    // InternalGeneratorDSL.g:2758:1: ruleRealLiteralRule returns [EObject current=null] : ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? ) ;
     public final EObject ruleRealLiteralRule() throws RecognitionException {
         EObject current = null;
 
         Token lv_literal_0_0=null;
-        Enumerator lv_factor_1_0 = null;
+        AntlrDatatypeRuleToken lv_factor_1_0 = null;
 
 
 
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:2764:2: ( ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleFactorRule ) )? ) )
-            // InternalGeneratorDSL.g:2765:2: ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleFactorRule ) )? )
+            // InternalGeneratorDSL.g:2764:2: ( ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? ) )
+            // InternalGeneratorDSL.g:2765:2: ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? )
             {
-            // InternalGeneratorDSL.g:2765:2: ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleFactorRule ) )? )
-            // InternalGeneratorDSL.g:2766:3: ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleFactorRule ) )?
+            // InternalGeneratorDSL.g:2765:2: ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? )
+            // InternalGeneratorDSL.g:2766:3: ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleSiPrefix ) )?
             {
             // InternalGeneratorDSL.g:2766:3: ( (lv_literal_0_0= RULE_DOUBLE ) )
             // InternalGeneratorDSL.g:2767:4: (lv_literal_0_0= RULE_DOUBLE )
@@ -8050,27 +8032,27 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            // InternalGeneratorDSL.g:2784:3: ( (lv_factor_1_0= ruleFactorRule ) )?
+            // InternalGeneratorDSL.g:2784:3: ( (lv_factor_1_0= ruleSiPrefix ) )?
             int alt39=2;
             int LA39_0 = input.LA(1);
 
-            if ( ((LA39_0>=80 && LA39_0<=99)) ) {
+            if ( (LA39_0==RULE_ID||(LA39_0>=53 && LA39_0<=54)) ) {
                 alt39=1;
             }
             switch (alt39) {
                 case 1 :
-                    // InternalGeneratorDSL.g:2785:4: (lv_factor_1_0= ruleFactorRule )
+                    // InternalGeneratorDSL.g:2785:4: (lv_factor_1_0= ruleSiPrefix )
                     {
-                    // InternalGeneratorDSL.g:2785:4: (lv_factor_1_0= ruleFactorRule )
-                    // InternalGeneratorDSL.g:2786:5: lv_factor_1_0= ruleFactorRule
+                    // InternalGeneratorDSL.g:2785:4: (lv_factor_1_0= ruleSiPrefix )
+                    // InternalGeneratorDSL.g:2786:5: lv_factor_1_0= ruleSiPrefix
                     {
                     if ( state.backtracking==0 ) {
 
-                      					newCompositeNode(grammarAccess.getRealLiteralRuleAccess().getFactorFactorRuleEnumRuleCall_1_0());
+                      					newCompositeNode(grammarAccess.getRealLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0());
                       				
                     }
                     pushFollow(FOLLOW_2);
-                    lv_factor_1_0=ruleFactorRule();
+                    lv_factor_1_0=ruleSiPrefix();
 
                     state._fsp--;
                     if (state.failed) return current;
@@ -8083,7 +8065,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                       						current,
                       						"factor",
                       						lv_factor_1_0,
-                      						"de.evoal.languages.model.base.dsl.BaseLanguage.FactorRule");
+                      						"de.evoal.languages.model.base.dsl.BaseLanguage.SiPrefix");
                       					afterParserOrEnumRuleCall();
                       				
                     }
@@ -8161,23 +8143,23 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleIntegerLiteralRule"
-    // InternalGeneratorDSL.g:2814:1: ruleIntegerLiteralRule returns [EObject current=null] : ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleFactorRule ) )? ) ;
+    // InternalGeneratorDSL.g:2814:1: ruleIntegerLiteralRule returns [EObject current=null] : ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? ) ;
     public final EObject ruleIntegerLiteralRule() throws RecognitionException {
         EObject current = null;
 
         Token lv_literal_0_0=null;
-        Enumerator lv_factor_1_0 = null;
+        AntlrDatatypeRuleToken lv_factor_1_0 = null;
 
 
 
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:2820:2: ( ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleFactorRule ) )? ) )
-            // InternalGeneratorDSL.g:2821:2: ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleFactorRule ) )? )
+            // InternalGeneratorDSL.g:2820:2: ( ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? ) )
+            // InternalGeneratorDSL.g:2821:2: ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? )
             {
-            // InternalGeneratorDSL.g:2821:2: ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleFactorRule ) )? )
-            // InternalGeneratorDSL.g:2822:3: ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleFactorRule ) )?
+            // InternalGeneratorDSL.g:2821:2: ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? )
+            // InternalGeneratorDSL.g:2822:3: ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleSiPrefix ) )?
             {
             // InternalGeneratorDSL.g:2822:3: ( (lv_literal_0_0= RULE_INT ) )
             // InternalGeneratorDSL.g:2823:4: (lv_literal_0_0= RULE_INT )
@@ -8209,27 +8191,27 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            // InternalGeneratorDSL.g:2840:3: ( (lv_factor_1_0= ruleFactorRule ) )?
+            // InternalGeneratorDSL.g:2840:3: ( (lv_factor_1_0= ruleSiPrefix ) )?
             int alt40=2;
             int LA40_0 = input.LA(1);
 
-            if ( ((LA40_0>=80 && LA40_0<=99)) ) {
+            if ( (LA40_0==RULE_ID||(LA40_0>=53 && LA40_0<=54)) ) {
                 alt40=1;
             }
             switch (alt40) {
                 case 1 :
-                    // InternalGeneratorDSL.g:2841:4: (lv_factor_1_0= ruleFactorRule )
+                    // InternalGeneratorDSL.g:2841:4: (lv_factor_1_0= ruleSiPrefix )
                     {
-                    // InternalGeneratorDSL.g:2841:4: (lv_factor_1_0= ruleFactorRule )
-                    // InternalGeneratorDSL.g:2842:5: lv_factor_1_0= ruleFactorRule
+                    // InternalGeneratorDSL.g:2841:4: (lv_factor_1_0= ruleSiPrefix )
+                    // InternalGeneratorDSL.g:2842:5: lv_factor_1_0= ruleSiPrefix
                     {
                     if ( state.backtracking==0 ) {
 
-                      					newCompositeNode(grammarAccess.getIntegerLiteralRuleAccess().getFactorFactorRuleEnumRuleCall_1_0());
+                      					newCompositeNode(grammarAccess.getIntegerLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0());
                       				
                     }
                     pushFollow(FOLLOW_2);
-                    lv_factor_1_0=ruleFactorRule();
+                    lv_factor_1_0=ruleSiPrefix();
 
                     state._fsp--;
                     if (state.failed) return current;
@@ -8242,7 +8224,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                       						current,
                       						"factor",
                       						lv_factor_1_0,
-                      						"de.evoal.languages.model.base.dsl.BaseLanguage.FactorRule");
+                      						"de.evoal.languages.model.base.dsl.BaseLanguage.SiPrefix");
                       					afterParserOrEnumRuleCall();
                       				
                     }
@@ -8384,8 +8366,157 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
     // $ANTLR end "ruleStringLiteralRule"
 
 
+    // $ANTLR start "entryRuleSiPrefix"
+    // InternalGeneratorDSL.g:2898:1: entryRuleSiPrefix returns [String current=null] : iv_ruleSiPrefix= ruleSiPrefix EOF ;
+    public final String entryRuleSiPrefix() throws RecognitionException {
+        String current = null;
+
+        AntlrDatatypeRuleToken iv_ruleSiPrefix = null;
+
+
+        try {
+            // InternalGeneratorDSL.g:2898:48: (iv_ruleSiPrefix= ruleSiPrefix EOF )
+            // InternalGeneratorDSL.g:2899:2: iv_ruleSiPrefix= ruleSiPrefix EOF
+            {
+            if ( state.backtracking==0 ) {
+               newCompositeNode(grammarAccess.getSiPrefixRule()); 
+            }
+            pushFollow(FOLLOW_1);
+            iv_ruleSiPrefix=ruleSiPrefix();
+
+            state._fsp--;
+            if (state.failed) return current;
+            if ( state.backtracking==0 ) {
+               current =iv_ruleSiPrefix.getText(); 
+            }
+            match(input,EOF,FOLLOW_2); if (state.failed) return current;
+
+            }
+
+        }
+
+            catch (RecognitionException re) {
+                recover(input,re);
+                appendSkippedTokens();
+            }
+        finally {
+        }
+        return current;
+    }
+    // $ANTLR end "entryRuleSiPrefix"
+
+
+    // $ANTLR start "ruleSiPrefix"
+    // InternalGeneratorDSL.g:2905:1: ruleSiPrefix returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()] : (this_ID_0= RULE_ID | kw= '\\u00B5' | kw= '\\u03BC' ) ;
+    public final AntlrDatatypeRuleToken ruleSiPrefix() throws RecognitionException {
+        AntlrDatatypeRuleToken current = new AntlrDatatypeRuleToken();
+
+        Token this_ID_0=null;
+        Token kw=null;
+
+
+        	enterRule();
+
+        try {
+            // InternalGeneratorDSL.g:2911:2: ( (this_ID_0= RULE_ID | kw= '\\u00B5' | kw= '\\u03BC' ) )
+            // InternalGeneratorDSL.g:2912:2: (this_ID_0= RULE_ID | kw= '\\u00B5' | kw= '\\u03BC' )
+            {
+            // InternalGeneratorDSL.g:2912:2: (this_ID_0= RULE_ID | kw= '\\u00B5' | kw= '\\u03BC' )
+            int alt41=3;
+            switch ( input.LA(1) ) {
+            case RULE_ID:
+                {
+                alt41=1;
+                }
+                break;
+            case 53:
+                {
+                alt41=2;
+                }
+                break;
+            case 54:
+                {
+                alt41=3;
+                }
+                break;
+            default:
+                if (state.backtracking>0) {state.failed=true; return current;}
+                NoViableAltException nvae =
+                    new NoViableAltException("", 41, 0, input);
+
+                throw nvae;
+            }
+
+            switch (alt41) {
+                case 1 :
+                    // InternalGeneratorDSL.g:2913:3: this_ID_0= RULE_ID
+                    {
+                    this_ID_0=(Token)match(input,RULE_ID,FOLLOW_2); if (state.failed) return current;
+                    if ( state.backtracking==0 ) {
+
+                      			current.merge(this_ID_0);
+                      		
+                    }
+                    if ( state.backtracking==0 ) {
+
+                      			newLeafNode(this_ID_0, grammarAccess.getSiPrefixAccess().getIDTerminalRuleCall_0());
+                      		
+                    }
+
+                    }
+                    break;
+                case 2 :
+                    // InternalGeneratorDSL.g:2921:3: kw= '\\u00B5'
+                    {
+                    kw=(Token)match(input,53,FOLLOW_2); if (state.failed) return current;
+                    if ( state.backtracking==0 ) {
+
+                      			current.merge(kw);
+                      			newLeafNode(kw, grammarAccess.getSiPrefixAccess().getMicroSignKeyword_1());
+                      		
+                    }
+
+                    }
+                    break;
+                case 3 :
+                    // InternalGeneratorDSL.g:2927:3: kw= '\\u03BC'
+                    {
+                    kw=(Token)match(input,54,FOLLOW_2); if (state.failed) return current;
+                    if ( state.backtracking==0 ) {
+
+                      			current.merge(kw);
+                      			newLeafNode(kw, grammarAccess.getSiPrefixAccess().getGreekSmallLetterMuKeyword_2());
+                      		
+                    }
+
+                    }
+                    break;
+
+            }
+
+
+            }
+
+            if ( state.backtracking==0 ) {
+
+              	leaveRule();
+
+            }
+        }
+
+            catch (RecognitionException re) {
+                recover(input,re);
+                appendSkippedTokens();
+            }
+        finally {
+        }
+        return current;
+    }
+    // $ANTLR end "ruleSiPrefix"
+
+
     // $ANTLR start "entryRuleBooleanLiteralRule"
-    // InternalGeneratorDSL.g:2898:1: entryRuleBooleanLiteralRule returns [EObject current=null] : iv_ruleBooleanLiteralRule= ruleBooleanLiteralRule EOF ;
+    // InternalGeneratorDSL.g:2936:1: entryRuleBooleanLiteralRule returns [EObject current=null] : iv_ruleBooleanLiteralRule= ruleBooleanLiteralRule EOF ;
     public final EObject entryRuleBooleanLiteralRule() throws RecognitionException {
         EObject current = null;
 
@@ -8393,8 +8524,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:2898:59: (iv_ruleBooleanLiteralRule= ruleBooleanLiteralRule EOF )
-            // InternalGeneratorDSL.g:2899:2: iv_ruleBooleanLiteralRule= ruleBooleanLiteralRule EOF
+            // InternalGeneratorDSL.g:2936:59: (iv_ruleBooleanLiteralRule= ruleBooleanLiteralRule EOF )
+            // InternalGeneratorDSL.g:2937:2: iv_ruleBooleanLiteralRule= ruleBooleanLiteralRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getBooleanLiteralRuleRule()); 
@@ -8425,7 +8556,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleBooleanLiteralRule"
-    // InternalGeneratorDSL.g:2905:1: ruleBooleanLiteralRule returns [EObject current=null] : ( () ( ( (lv_literal_1_0= 'true' ) ) | otherlv_2= 'false' ) ) ;
+    // InternalGeneratorDSL.g:2943:1: ruleBooleanLiteralRule returns [EObject current=null] : ( () ( ( (lv_literal_1_0= 'true' ) ) | otherlv_2= 'false' ) ) ;
     public final EObject ruleBooleanLiteralRule() throws RecognitionException {
         EObject current = null;
 
@@ -8436,14 +8567,14 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:2911:2: ( ( () ( ( (lv_literal_1_0= 'true' ) ) | otherlv_2= 'false' ) ) )
-            // InternalGeneratorDSL.g:2912:2: ( () ( ( (lv_literal_1_0= 'true' ) ) | otherlv_2= 'false' ) )
+            // InternalGeneratorDSL.g:2949:2: ( ( () ( ( (lv_literal_1_0= 'true' ) ) | otherlv_2= 'false' ) ) )
+            // InternalGeneratorDSL.g:2950:2: ( () ( ( (lv_literal_1_0= 'true' ) ) | otherlv_2= 'false' ) )
             {
-            // InternalGeneratorDSL.g:2912:2: ( () ( ( (lv_literal_1_0= 'true' ) ) | otherlv_2= 'false' ) )
-            // InternalGeneratorDSL.g:2913:3: () ( ( (lv_literal_1_0= 'true' ) ) | otherlv_2= 'false' )
+            // InternalGeneratorDSL.g:2950:2: ( () ( ( (lv_literal_1_0= 'true' ) ) | otherlv_2= 'false' ) )
+            // InternalGeneratorDSL.g:2951:3: () ( ( (lv_literal_1_0= 'true' ) ) | otherlv_2= 'false' )
             {
-            // InternalGeneratorDSL.g:2913:3: ()
-            // InternalGeneratorDSL.g:2914:4: 
+            // InternalGeneratorDSL.g:2951:3: ()
+            // InternalGeneratorDSL.g:2952:4: 
             {
             if ( state.backtracking==0 ) {
 
@@ -8460,34 +8591,34 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            // InternalGeneratorDSL.g:2923:3: ( ( (lv_literal_1_0= 'true' ) ) | otherlv_2= 'false' )
-            int alt41=2;
-            int LA41_0 = input.LA(1);
+            // InternalGeneratorDSL.g:2961:3: ( ( (lv_literal_1_0= 'true' ) ) | otherlv_2= 'false' )
+            int alt42=2;
+            int LA42_0 = input.LA(1);
 
-            if ( (LA41_0==53) ) {
-                alt41=1;
+            if ( (LA42_0==55) ) {
+                alt42=1;
             }
-            else if ( (LA41_0==54) ) {
-                alt41=2;
+            else if ( (LA42_0==56) ) {
+                alt42=2;
             }
             else {
                 if (state.backtracking>0) {state.failed=true; return current;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 41, 0, input);
+                    new NoViableAltException("", 42, 0, input);
 
                 throw nvae;
             }
-            switch (alt41) {
+            switch (alt42) {
                 case 1 :
-                    // InternalGeneratorDSL.g:2924:4: ( (lv_literal_1_0= 'true' ) )
+                    // InternalGeneratorDSL.g:2962:4: ( (lv_literal_1_0= 'true' ) )
                     {
-                    // InternalGeneratorDSL.g:2924:4: ( (lv_literal_1_0= 'true' ) )
-                    // InternalGeneratorDSL.g:2925:5: (lv_literal_1_0= 'true' )
+                    // InternalGeneratorDSL.g:2962:4: ( (lv_literal_1_0= 'true' ) )
+                    // InternalGeneratorDSL.g:2963:5: (lv_literal_1_0= 'true' )
                     {
-                    // InternalGeneratorDSL.g:2925:5: (lv_literal_1_0= 'true' )
-                    // InternalGeneratorDSL.g:2926:6: lv_literal_1_0= 'true'
+                    // InternalGeneratorDSL.g:2963:5: (lv_literal_1_0= 'true' )
+                    // InternalGeneratorDSL.g:2964:6: lv_literal_1_0= 'true'
                     {
-                    lv_literal_1_0=(Token)match(input,53,FOLLOW_2); if (state.failed) return current;
+                    lv_literal_1_0=(Token)match(input,55,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       						newLeafNode(lv_literal_1_0, grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0());
@@ -8511,9 +8642,9 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 2 :
-                    // InternalGeneratorDSL.g:2939:4: otherlv_2= 'false'
+                    // InternalGeneratorDSL.g:2977:4: otherlv_2= 'false'
                     {
-                    otherlv_2=(Token)match(input,54,FOLLOW_2); if (state.failed) return current;
+                    otherlv_2=(Token)match(input,56,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				newLeafNode(otherlv_2, grammarAccess.getBooleanLiteralRuleAccess().getFalseKeyword_1_1());
@@ -8550,7 +8681,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleConstraintRule"
-    // InternalGeneratorDSL.g:2948:1: entryRuleConstraintRule returns [EObject current=null] : iv_ruleConstraintRule= ruleConstraintRule EOF ;
+    // InternalGeneratorDSL.g:2986:1: entryRuleConstraintRule returns [EObject current=null] : iv_ruleConstraintRule= ruleConstraintRule EOF ;
     public final EObject entryRuleConstraintRule() throws RecognitionException {
         EObject current = null;
 
@@ -8558,8 +8689,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:2948:55: (iv_ruleConstraintRule= ruleConstraintRule EOF )
-            // InternalGeneratorDSL.g:2949:2: iv_ruleConstraintRule= ruleConstraintRule EOF
+            // InternalGeneratorDSL.g:2986:55: (iv_ruleConstraintRule= ruleConstraintRule EOF )
+            // InternalGeneratorDSL.g:2987:2: iv_ruleConstraintRule= ruleConstraintRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getConstraintRuleRule()); 
@@ -8590,7 +8721,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleConstraintRule"
-    // InternalGeneratorDSL.g:2955:1: ruleConstraintRule returns [EObject current=null] : (otherlv_0= '@' this_InstanceLiteralRule_1= ruleInstanceLiteralRule ) ;
+    // InternalGeneratorDSL.g:2993:1: ruleConstraintRule returns [EObject current=null] : (otherlv_0= '@' this_InstanceLiteralRule_1= ruleInstanceLiteralRule ) ;
     public final EObject ruleConstraintRule() throws RecognitionException {
         EObject current = null;
 
@@ -8602,13 +8733,13 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:2961:2: ( (otherlv_0= '@' this_InstanceLiteralRule_1= ruleInstanceLiteralRule ) )
-            // InternalGeneratorDSL.g:2962:2: (otherlv_0= '@' this_InstanceLiteralRule_1= ruleInstanceLiteralRule )
+            // InternalGeneratorDSL.g:2999:2: ( (otherlv_0= '@' this_InstanceLiteralRule_1= ruleInstanceLiteralRule ) )
+            // InternalGeneratorDSL.g:3000:2: (otherlv_0= '@' this_InstanceLiteralRule_1= ruleInstanceLiteralRule )
             {
-            // InternalGeneratorDSL.g:2962:2: (otherlv_0= '@' this_InstanceLiteralRule_1= ruleInstanceLiteralRule )
-            // InternalGeneratorDSL.g:2963:3: otherlv_0= '@' this_InstanceLiteralRule_1= ruleInstanceLiteralRule
+            // InternalGeneratorDSL.g:3000:2: (otherlv_0= '@' this_InstanceLiteralRule_1= ruleInstanceLiteralRule )
+            // InternalGeneratorDSL.g:3001:3: otherlv_0= '@' this_InstanceLiteralRule_1= ruleInstanceLiteralRule
             {
-            otherlv_0=(Token)match(input,55,FOLLOW_4); if (state.failed) return current;
+            otherlv_0=(Token)match(input,57,FOLLOW_4); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_0, grammarAccess.getConstraintRuleAccess().getCommercialAtKeyword_0());
@@ -8660,7 +8791,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleAttributeDefinitionRule"
-    // InternalGeneratorDSL.g:2982:1: entryRuleAttributeDefinitionRule returns [EObject current=null] : iv_ruleAttributeDefinitionRule= ruleAttributeDefinitionRule EOF ;
+    // InternalGeneratorDSL.g:3020:1: entryRuleAttributeDefinitionRule returns [EObject current=null] : iv_ruleAttributeDefinitionRule= ruleAttributeDefinitionRule EOF ;
     public final EObject entryRuleAttributeDefinitionRule() throws RecognitionException {
         EObject current = null;
 
@@ -8668,8 +8799,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:2982:64: (iv_ruleAttributeDefinitionRule= ruleAttributeDefinitionRule EOF )
-            // InternalGeneratorDSL.g:2983:2: iv_ruleAttributeDefinitionRule= ruleAttributeDefinitionRule EOF
+            // InternalGeneratorDSL.g:3020:64: (iv_ruleAttributeDefinitionRule= ruleAttributeDefinitionRule EOF )
+            // InternalGeneratorDSL.g:3021:2: iv_ruleAttributeDefinitionRule= ruleAttributeDefinitionRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getAttributeDefinitionRuleRule()); 
@@ -8700,7 +8831,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleAttributeDefinitionRule"
-    // InternalGeneratorDSL.g:2989:1: ruleAttributeDefinitionRule returns [EObject current=null] : ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_name_1_0= ruleStringOrId ) ) otherlv_2= ':' ( (lv_optional_3_0= 'optional' ) )? ( (lv_type_4_0= ruleTypeRule ) ) (otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) ) )? otherlv_7= ';' ) ;
+    // InternalGeneratorDSL.g:3027:1: ruleAttributeDefinitionRule returns [EObject current=null] : ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_name_1_0= ruleStringOrId ) ) otherlv_2= ':' ( (lv_optional_3_0= 'optional' ) )? ( (lv_type_4_0= ruleTypeRule ) ) (otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) ) )? otherlv_7= ';' ) ;
     public final EObject ruleAttributeDefinitionRule() throws RecognitionException {
         EObject current = null;
 
@@ -8721,29 +8852,29 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:2995:2: ( ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_name_1_0= ruleStringOrId ) ) otherlv_2= ':' ( (lv_optional_3_0= 'optional' ) )? ( (lv_type_4_0= ruleTypeRule ) ) (otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) ) )? otherlv_7= ';' ) )
-            // InternalGeneratorDSL.g:2996:2: ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_name_1_0= ruleStringOrId ) ) otherlv_2= ':' ( (lv_optional_3_0= 'optional' ) )? ( (lv_type_4_0= ruleTypeRule ) ) (otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) ) )? otherlv_7= ';' )
+            // InternalGeneratorDSL.g:3033:2: ( ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_name_1_0= ruleStringOrId ) ) otherlv_2= ':' ( (lv_optional_3_0= 'optional' ) )? ( (lv_type_4_0= ruleTypeRule ) ) (otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) ) )? otherlv_7= ';' ) )
+            // InternalGeneratorDSL.g:3034:2: ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_name_1_0= ruleStringOrId ) ) otherlv_2= ':' ( (lv_optional_3_0= 'optional' ) )? ( (lv_type_4_0= ruleTypeRule ) ) (otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) ) )? otherlv_7= ';' )
             {
-            // InternalGeneratorDSL.g:2996:2: ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_name_1_0= ruleStringOrId ) ) otherlv_2= ':' ( (lv_optional_3_0= 'optional' ) )? ( (lv_type_4_0= ruleTypeRule ) ) (otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) ) )? otherlv_7= ';' )
-            // InternalGeneratorDSL.g:2997:3: ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_name_1_0= ruleStringOrId ) ) otherlv_2= ':' ( (lv_optional_3_0= 'optional' ) )? ( (lv_type_4_0= ruleTypeRule ) ) (otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) ) )? otherlv_7= ';'
+            // InternalGeneratorDSL.g:3034:2: ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_name_1_0= ruleStringOrId ) ) otherlv_2= ':' ( (lv_optional_3_0= 'optional' ) )? ( (lv_type_4_0= ruleTypeRule ) ) (otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) ) )? otherlv_7= ';' )
+            // InternalGeneratorDSL.g:3035:3: ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_name_1_0= ruleStringOrId ) ) otherlv_2= ':' ( (lv_optional_3_0= 'optional' ) )? ( (lv_type_4_0= ruleTypeRule ) ) (otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) ) )? otherlv_7= ';'
             {
-            // InternalGeneratorDSL.g:2997:3: ( (lv_constraints_0_0= ruleConstraintRule ) )*
-            loop42:
+            // InternalGeneratorDSL.g:3035:3: ( (lv_constraints_0_0= ruleConstraintRule ) )*
+            loop43:
             do {
-                int alt42=2;
-                int LA42_0 = input.LA(1);
+                int alt43=2;
+                int LA43_0 = input.LA(1);
 
-                if ( (LA42_0==55) ) {
-                    alt42=1;
+                if ( (LA43_0==57) ) {
+                    alt43=1;
                 }
 
 
-                switch (alt42) {
+                switch (alt43) {
             	case 1 :
-            	    // InternalGeneratorDSL.g:2998:4: (lv_constraints_0_0= ruleConstraintRule )
+            	    // InternalGeneratorDSL.g:3036:4: (lv_constraints_0_0= ruleConstraintRule )
             	    {
-            	    // InternalGeneratorDSL.g:2998:4: (lv_constraints_0_0= ruleConstraintRule )
-            	    // InternalGeneratorDSL.g:2999:5: lv_constraints_0_0= ruleConstraintRule
+            	    // InternalGeneratorDSL.g:3036:4: (lv_constraints_0_0= ruleConstraintRule )
+            	    // InternalGeneratorDSL.g:3037:5: lv_constraints_0_0= ruleConstraintRule
             	    {
             	    if ( state.backtracking==0 ) {
 
@@ -8776,15 +8907,15 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
             	    break;
 
             	default :
-            	    break loop42;
+            	    break loop43;
                 }
             } while (true);
 
-            // InternalGeneratorDSL.g:3016:3: ( (lv_name_1_0= ruleStringOrId ) )
-            // InternalGeneratorDSL.g:3017:4: (lv_name_1_0= ruleStringOrId )
+            // InternalGeneratorDSL.g:3054:3: ( (lv_name_1_0= ruleStringOrId ) )
+            // InternalGeneratorDSL.g:3055:4: (lv_name_1_0= ruleStringOrId )
             {
-            // InternalGeneratorDSL.g:3017:4: (lv_name_1_0= ruleStringOrId )
-            // InternalGeneratorDSL.g:3018:5: lv_name_1_0= ruleStringOrId
+            // InternalGeneratorDSL.g:3055:4: (lv_name_1_0= ruleStringOrId )
+            // InternalGeneratorDSL.g:3056:5: lv_name_1_0= ruleStringOrId
             {
             if ( state.backtracking==0 ) {
 
@@ -8815,27 +8946,27 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            otherlv_2=(Token)match(input,56,FOLLOW_47); if (state.failed) return current;
+            otherlv_2=(Token)match(input,58,FOLLOW_47); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_2, grammarAccess.getAttributeDefinitionRuleAccess().getColonKeyword_2());
               		
             }
-            // InternalGeneratorDSL.g:3039:3: ( (lv_optional_3_0= 'optional' ) )?
-            int alt43=2;
-            int LA43_0 = input.LA(1);
+            // InternalGeneratorDSL.g:3077:3: ( (lv_optional_3_0= 'optional' ) )?
+            int alt44=2;
+            int LA44_0 = input.LA(1);
 
-            if ( (LA43_0==57) ) {
-                alt43=1;
+            if ( (LA44_0==59) ) {
+                alt44=1;
             }
-            switch (alt43) {
+            switch (alt44) {
                 case 1 :
-                    // InternalGeneratorDSL.g:3040:4: (lv_optional_3_0= 'optional' )
+                    // InternalGeneratorDSL.g:3078:4: (lv_optional_3_0= 'optional' )
                     {
-                    // InternalGeneratorDSL.g:3040:4: (lv_optional_3_0= 'optional' )
-                    // InternalGeneratorDSL.g:3041:5: lv_optional_3_0= 'optional'
+                    // InternalGeneratorDSL.g:3078:4: (lv_optional_3_0= 'optional' )
+                    // InternalGeneratorDSL.g:3079:5: lv_optional_3_0= 'optional'
                     {
-                    lv_optional_3_0=(Token)match(input,57,FOLLOW_47); if (state.failed) return current;
+                    lv_optional_3_0=(Token)match(input,59,FOLLOW_47); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       					newLeafNode(lv_optional_3_0, grammarAccess.getAttributeDefinitionRuleAccess().getOptionalOptionalKeyword_3_0());
@@ -8858,11 +8989,11 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            // InternalGeneratorDSL.g:3053:3: ( (lv_type_4_0= ruleTypeRule ) )
-            // InternalGeneratorDSL.g:3054:4: (lv_type_4_0= ruleTypeRule )
+            // InternalGeneratorDSL.g:3091:3: ( (lv_type_4_0= ruleTypeRule ) )
+            // InternalGeneratorDSL.g:3092:4: (lv_type_4_0= ruleTypeRule )
             {
-            // InternalGeneratorDSL.g:3054:4: (lv_type_4_0= ruleTypeRule )
-            // InternalGeneratorDSL.g:3055:5: lv_type_4_0= ruleTypeRule
+            // InternalGeneratorDSL.g:3092:4: (lv_type_4_0= ruleTypeRule )
+            // InternalGeneratorDSL.g:3093:5: lv_type_4_0= ruleTypeRule
             {
             if ( state.backtracking==0 ) {
 
@@ -8893,16 +9024,16 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            // InternalGeneratorDSL.g:3072:3: (otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) ) )?
-            int alt44=2;
-            int LA44_0 = input.LA(1);
+            // InternalGeneratorDSL.g:3110:3: (otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) ) )?
+            int alt45=2;
+            int LA45_0 = input.LA(1);
 
-            if ( (LA44_0==52) ) {
-                alt44=1;
+            if ( (LA45_0==52) ) {
+                alt45=1;
             }
-            switch (alt44) {
+            switch (alt45) {
                 case 1 :
-                    // InternalGeneratorDSL.g:3073:4: otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) )
+                    // InternalGeneratorDSL.g:3111:4: otherlv_5= ':=' ( (lv_initialisation_6_0= ruleExpressionRule ) )
                     {
                     otherlv_5=(Token)match(input,52,FOLLOW_19); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8910,11 +9041,11 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                       				newLeafNode(otherlv_5, grammarAccess.getAttributeDefinitionRuleAccess().getColonEqualsSignKeyword_5_0());
                       			
                     }
-                    // InternalGeneratorDSL.g:3077:4: ( (lv_initialisation_6_0= ruleExpressionRule ) )
-                    // InternalGeneratorDSL.g:3078:5: (lv_initialisation_6_0= ruleExpressionRule )
+                    // InternalGeneratorDSL.g:3115:4: ( (lv_initialisation_6_0= ruleExpressionRule ) )
+                    // InternalGeneratorDSL.g:3116:5: (lv_initialisation_6_0= ruleExpressionRule )
                     {
-                    // InternalGeneratorDSL.g:3078:5: (lv_initialisation_6_0= ruleExpressionRule )
-                    // InternalGeneratorDSL.g:3079:6: lv_initialisation_6_0= ruleExpressionRule
+                    // InternalGeneratorDSL.g:3116:5: (lv_initialisation_6_0= ruleExpressionRule )
+                    // InternalGeneratorDSL.g:3117:6: lv_initialisation_6_0= ruleExpressionRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -8982,7 +9113,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleTypeRule"
-    // InternalGeneratorDSL.g:3105:1: entryRuleTypeRule returns [EObject current=null] : iv_ruleTypeRule= ruleTypeRule EOF ;
+    // InternalGeneratorDSL.g:3143:1: entryRuleTypeRule returns [EObject current=null] : iv_ruleTypeRule= ruleTypeRule EOF ;
     public final EObject entryRuleTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -8990,8 +9121,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3105:49: (iv_ruleTypeRule= ruleTypeRule EOF )
-            // InternalGeneratorDSL.g:3106:2: iv_ruleTypeRule= ruleTypeRule EOF
+            // InternalGeneratorDSL.g:3143:49: (iv_ruleTypeRule= ruleTypeRule EOF )
+            // InternalGeneratorDSL.g:3144:2: iv_ruleTypeRule= ruleTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getTypeRuleRule()); 
@@ -9022,7 +9153,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleTypeRule"
-    // InternalGeneratorDSL.g:3112:1: ruleTypeRule returns [EObject current=null] : (this_ArrayTypeRule_0= ruleArrayTypeRule | this_BaseTypeRule_1= ruleBaseTypeRule | this_TypeReferenceRule_2= ruleTypeReferenceRule | this_EnumReferenceRule_3= ruleEnumReferenceRule | this_ExpressionTypeRule_4= ruleExpressionTypeRule | this_LiteralTypeRule_5= ruleLiteralTypeRule | this_DataTypeRule_6= ruleDataTypeRule | this_PathTypeRule_7= rulePathTypeRule ) ;
+    // InternalGeneratorDSL.g:3150:1: ruleTypeRule returns [EObject current=null] : (this_ArrayTypeRule_0= ruleArrayTypeRule | this_BaseTypeRule_1= ruleBaseTypeRule | this_TypeReferenceRule_2= ruleTypeReferenceRule | this_EnumReferenceRule_3= ruleEnumReferenceRule | this_ExpressionTypeRule_4= ruleExpressionTypeRule | this_LiteralTypeRule_5= ruleLiteralTypeRule | this_DataTypeRule_6= ruleDataTypeRule | this_PathTypeRule_7= rulePathTypeRule ) ;
     public final EObject ruleTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -9047,67 +9178,67 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3118:2: ( (this_ArrayTypeRule_0= ruleArrayTypeRule | this_BaseTypeRule_1= ruleBaseTypeRule | this_TypeReferenceRule_2= ruleTypeReferenceRule | this_EnumReferenceRule_3= ruleEnumReferenceRule | this_ExpressionTypeRule_4= ruleExpressionTypeRule | this_LiteralTypeRule_5= ruleLiteralTypeRule | this_DataTypeRule_6= ruleDataTypeRule | this_PathTypeRule_7= rulePathTypeRule ) )
-            // InternalGeneratorDSL.g:3119:2: (this_ArrayTypeRule_0= ruleArrayTypeRule | this_BaseTypeRule_1= ruleBaseTypeRule | this_TypeReferenceRule_2= ruleTypeReferenceRule | this_EnumReferenceRule_3= ruleEnumReferenceRule | this_ExpressionTypeRule_4= ruleExpressionTypeRule | this_LiteralTypeRule_5= ruleLiteralTypeRule | this_DataTypeRule_6= ruleDataTypeRule | this_PathTypeRule_7= rulePathTypeRule )
+            // InternalGeneratorDSL.g:3156:2: ( (this_ArrayTypeRule_0= ruleArrayTypeRule | this_BaseTypeRule_1= ruleBaseTypeRule | this_TypeReferenceRule_2= ruleTypeReferenceRule | this_EnumReferenceRule_3= ruleEnumReferenceRule | this_ExpressionTypeRule_4= ruleExpressionTypeRule | this_LiteralTypeRule_5= ruleLiteralTypeRule | this_DataTypeRule_6= ruleDataTypeRule | this_PathTypeRule_7= rulePathTypeRule ) )
+            // InternalGeneratorDSL.g:3157:2: (this_ArrayTypeRule_0= ruleArrayTypeRule | this_BaseTypeRule_1= ruleBaseTypeRule | this_TypeReferenceRule_2= ruleTypeReferenceRule | this_EnumReferenceRule_3= ruleEnumReferenceRule | this_ExpressionTypeRule_4= ruleExpressionTypeRule | this_LiteralTypeRule_5= ruleLiteralTypeRule | this_DataTypeRule_6= ruleDataTypeRule | this_PathTypeRule_7= rulePathTypeRule )
             {
-            // InternalGeneratorDSL.g:3119:2: (this_ArrayTypeRule_0= ruleArrayTypeRule | this_BaseTypeRule_1= ruleBaseTypeRule | this_TypeReferenceRule_2= ruleTypeReferenceRule | this_EnumReferenceRule_3= ruleEnumReferenceRule | this_ExpressionTypeRule_4= ruleExpressionTypeRule | this_LiteralTypeRule_5= ruleLiteralTypeRule | this_DataTypeRule_6= ruleDataTypeRule | this_PathTypeRule_7= rulePathTypeRule )
-            int alt45=8;
+            // InternalGeneratorDSL.g:3157:2: (this_ArrayTypeRule_0= ruleArrayTypeRule | this_BaseTypeRule_1= ruleBaseTypeRule | this_TypeReferenceRule_2= ruleTypeReferenceRule | this_EnumReferenceRule_3= ruleEnumReferenceRule | this_ExpressionTypeRule_4= ruleExpressionTypeRule | this_LiteralTypeRule_5= ruleLiteralTypeRule | this_DataTypeRule_6= ruleDataTypeRule | this_PathTypeRule_7= rulePathTypeRule )
+            int alt46=8;
             switch ( input.LA(1) ) {
-            case 66:
+            case 68:
                 {
-                alt45=1;
+                alt46=1;
                 }
                 break;
-            case 60:
             case 62:
-            case 63:
             case 64:
             case 65:
+            case 66:
+            case 67:
                 {
-                alt45=2;
+                alt46=2;
                 }
                 break;
             case 51:
                 {
-                alt45=3;
+                alt46=3;
                 }
                 break;
-            case 58:
+            case 60:
                 {
-                alt45=4;
+                alt46=4;
+                }
+                break;
+            case 63:
+                {
+                alt46=5;
                 }
                 break;
             case 61:
                 {
-                alt45=5;
-                }
-                break;
-            case 59:
-                {
-                alt45=6;
+                alt46=6;
                 }
                 break;
             case 50:
                 {
-                alt45=7;
+                alt46=7;
                 }
                 break;
             case 47:
                 {
-                alt45=8;
+                alt46=8;
                 }
                 break;
             default:
                 if (state.backtracking>0) {state.failed=true; return current;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 45, 0, input);
+                    new NoViableAltException("", 46, 0, input);
 
                 throw nvae;
             }
 
-            switch (alt45) {
+            switch (alt46) {
                 case 1 :
-                    // InternalGeneratorDSL.g:3120:3: this_ArrayTypeRule_0= ruleArrayTypeRule
+                    // InternalGeneratorDSL.g:3158:3: this_ArrayTypeRule_0= ruleArrayTypeRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9134,7 +9265,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 2 :
-                    // InternalGeneratorDSL.g:3132:3: this_BaseTypeRule_1= ruleBaseTypeRule
+                    // InternalGeneratorDSL.g:3170:3: this_BaseTypeRule_1= ruleBaseTypeRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9161,7 +9292,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 3 :
-                    // InternalGeneratorDSL.g:3144:3: this_TypeReferenceRule_2= ruleTypeReferenceRule
+                    // InternalGeneratorDSL.g:3182:3: this_TypeReferenceRule_2= ruleTypeReferenceRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9188,7 +9319,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 4 :
-                    // InternalGeneratorDSL.g:3156:3: this_EnumReferenceRule_3= ruleEnumReferenceRule
+                    // InternalGeneratorDSL.g:3194:3: this_EnumReferenceRule_3= ruleEnumReferenceRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9215,7 +9346,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 5 :
-                    // InternalGeneratorDSL.g:3168:3: this_ExpressionTypeRule_4= ruleExpressionTypeRule
+                    // InternalGeneratorDSL.g:3206:3: this_ExpressionTypeRule_4= ruleExpressionTypeRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9242,7 +9373,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 6 :
-                    // InternalGeneratorDSL.g:3180:3: this_LiteralTypeRule_5= ruleLiteralTypeRule
+                    // InternalGeneratorDSL.g:3218:3: this_LiteralTypeRule_5= ruleLiteralTypeRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9269,7 +9400,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 7 :
-                    // InternalGeneratorDSL.g:3192:3: this_DataTypeRule_6= ruleDataTypeRule
+                    // InternalGeneratorDSL.g:3230:3: this_DataTypeRule_6= ruleDataTypeRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9296,7 +9427,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 8 :
-                    // InternalGeneratorDSL.g:3204:3: this_PathTypeRule_7= rulePathTypeRule
+                    // InternalGeneratorDSL.g:3242:3: this_PathTypeRule_7= rulePathTypeRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9347,7 +9478,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleBaseTypeRule"
-    // InternalGeneratorDSL.g:3219:1: entryRuleBaseTypeRule returns [EObject current=null] : iv_ruleBaseTypeRule= ruleBaseTypeRule EOF ;
+    // InternalGeneratorDSL.g:3257:1: entryRuleBaseTypeRule returns [EObject current=null] : iv_ruleBaseTypeRule= ruleBaseTypeRule EOF ;
     public final EObject entryRuleBaseTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -9355,8 +9486,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3219:53: (iv_ruleBaseTypeRule= ruleBaseTypeRule EOF )
-            // InternalGeneratorDSL.g:3220:2: iv_ruleBaseTypeRule= ruleBaseTypeRule EOF
+            // InternalGeneratorDSL.g:3257:53: (iv_ruleBaseTypeRule= ruleBaseTypeRule EOF )
+            // InternalGeneratorDSL.g:3258:2: iv_ruleBaseTypeRule= ruleBaseTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getBaseTypeRuleRule()); 
@@ -9387,7 +9518,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleBaseTypeRule"
-    // InternalGeneratorDSL.g:3226:1: ruleBaseTypeRule returns [EObject current=null] : (this_StringTypeRule_0= ruleStringTypeRule | this_IntTypeRule_1= ruleIntTypeRule | this_RealTypeRule_2= ruleRealTypeRule | this_BooleanTypeRule_3= ruleBooleanTypeRule | this_VoidTypeRule_4= ruleVoidTypeRule ) ;
+    // InternalGeneratorDSL.g:3264:1: ruleBaseTypeRule returns [EObject current=null] : (this_StringTypeRule_0= ruleStringTypeRule | this_IntTypeRule_1= ruleIntTypeRule | this_RealTypeRule_2= ruleRealTypeRule | this_BooleanTypeRule_3= ruleBooleanTypeRule | this_VoidTypeRule_4= ruleVoidTypeRule ) ;
     public final EObject ruleBaseTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -9406,48 +9537,48 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3232:2: ( (this_StringTypeRule_0= ruleStringTypeRule | this_IntTypeRule_1= ruleIntTypeRule | this_RealTypeRule_2= ruleRealTypeRule | this_BooleanTypeRule_3= ruleBooleanTypeRule | this_VoidTypeRule_4= ruleVoidTypeRule ) )
-            // InternalGeneratorDSL.g:3233:2: (this_StringTypeRule_0= ruleStringTypeRule | this_IntTypeRule_1= ruleIntTypeRule | this_RealTypeRule_2= ruleRealTypeRule | this_BooleanTypeRule_3= ruleBooleanTypeRule | this_VoidTypeRule_4= ruleVoidTypeRule )
+            // InternalGeneratorDSL.g:3270:2: ( (this_StringTypeRule_0= ruleStringTypeRule | this_IntTypeRule_1= ruleIntTypeRule | this_RealTypeRule_2= ruleRealTypeRule | this_BooleanTypeRule_3= ruleBooleanTypeRule | this_VoidTypeRule_4= ruleVoidTypeRule ) )
+            // InternalGeneratorDSL.g:3271:2: (this_StringTypeRule_0= ruleStringTypeRule | this_IntTypeRule_1= ruleIntTypeRule | this_RealTypeRule_2= ruleRealTypeRule | this_BooleanTypeRule_3= ruleBooleanTypeRule | this_VoidTypeRule_4= ruleVoidTypeRule )
             {
-            // InternalGeneratorDSL.g:3233:2: (this_StringTypeRule_0= ruleStringTypeRule | this_IntTypeRule_1= ruleIntTypeRule | this_RealTypeRule_2= ruleRealTypeRule | this_BooleanTypeRule_3= ruleBooleanTypeRule | this_VoidTypeRule_4= ruleVoidTypeRule )
-            int alt46=5;
+            // InternalGeneratorDSL.g:3271:2: (this_StringTypeRule_0= ruleStringTypeRule | this_IntTypeRule_1= ruleIntTypeRule | this_RealTypeRule_2= ruleRealTypeRule | this_BooleanTypeRule_3= ruleBooleanTypeRule | this_VoidTypeRule_4= ruleVoidTypeRule )
+            int alt47=5;
             switch ( input.LA(1) ) {
-            case 60:
-                {
-                alt46=1;
-                }
-                break;
             case 62:
                 {
-                alt46=2;
-                }
-                break;
-            case 63:
-                {
-                alt46=3;
+                alt47=1;
                 }
                 break;
             case 64:
                 {
-                alt46=4;
+                alt47=2;
                 }
                 break;
             case 65:
                 {
-                alt46=5;
+                alt47=3;
+                }
+                break;
+            case 66:
+                {
+                alt47=4;
+                }
+                break;
+            case 67:
+                {
+                alt47=5;
                 }
                 break;
             default:
                 if (state.backtracking>0) {state.failed=true; return current;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 46, 0, input);
+                    new NoViableAltException("", 47, 0, input);
 
                 throw nvae;
             }
 
-            switch (alt46) {
+            switch (alt47) {
                 case 1 :
-                    // InternalGeneratorDSL.g:3234:3: this_StringTypeRule_0= ruleStringTypeRule
+                    // InternalGeneratorDSL.g:3272:3: this_StringTypeRule_0= ruleStringTypeRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9474,7 +9605,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 2 :
-                    // InternalGeneratorDSL.g:3246:3: this_IntTypeRule_1= ruleIntTypeRule
+                    // InternalGeneratorDSL.g:3284:3: this_IntTypeRule_1= ruleIntTypeRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9501,7 +9632,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 3 :
-                    // InternalGeneratorDSL.g:3258:3: this_RealTypeRule_2= ruleRealTypeRule
+                    // InternalGeneratorDSL.g:3296:3: this_RealTypeRule_2= ruleRealTypeRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9528,7 +9659,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 4 :
-                    // InternalGeneratorDSL.g:3270:3: this_BooleanTypeRule_3= ruleBooleanTypeRule
+                    // InternalGeneratorDSL.g:3308:3: this_BooleanTypeRule_3= ruleBooleanTypeRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9555,7 +9686,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 5 :
-                    // InternalGeneratorDSL.g:3282:3: this_VoidTypeRule_4= ruleVoidTypeRule
+                    // InternalGeneratorDSL.g:3320:3: this_VoidTypeRule_4= ruleVoidTypeRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -9606,7 +9737,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleEnumReferenceRule"
-    // InternalGeneratorDSL.g:3297:1: entryRuleEnumReferenceRule returns [EObject current=null] : iv_ruleEnumReferenceRule= ruleEnumReferenceRule EOF ;
+    // InternalGeneratorDSL.g:3335:1: entryRuleEnumReferenceRule returns [EObject current=null] : iv_ruleEnumReferenceRule= ruleEnumReferenceRule EOF ;
     public final EObject entryRuleEnumReferenceRule() throws RecognitionException {
         EObject current = null;
 
@@ -9614,8 +9745,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3297:58: (iv_ruleEnumReferenceRule= ruleEnumReferenceRule EOF )
-            // InternalGeneratorDSL.g:3298:2: iv_ruleEnumReferenceRule= ruleEnumReferenceRule EOF
+            // InternalGeneratorDSL.g:3335:58: (iv_ruleEnumReferenceRule= ruleEnumReferenceRule EOF )
+            // InternalGeneratorDSL.g:3336:2: iv_ruleEnumReferenceRule= ruleEnumReferenceRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getEnumReferenceRuleRule()); 
@@ -9646,7 +9777,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleEnumReferenceRule"
-    // InternalGeneratorDSL.g:3304:1: ruleEnumReferenceRule returns [EObject current=null] : (otherlv_0= 'enum' ( ( ruleQualifiedName ) ) ) ;
+    // InternalGeneratorDSL.g:3342:1: ruleEnumReferenceRule returns [EObject current=null] : (otherlv_0= 'enum' ( ( ruleQualifiedName ) ) ) ;
     public final EObject ruleEnumReferenceRule() throws RecognitionException {
         EObject current = null;
 
@@ -9656,23 +9787,23 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3310:2: ( (otherlv_0= 'enum' ( ( ruleQualifiedName ) ) ) )
-            // InternalGeneratorDSL.g:3311:2: (otherlv_0= 'enum' ( ( ruleQualifiedName ) ) )
+            // InternalGeneratorDSL.g:3348:2: ( (otherlv_0= 'enum' ( ( ruleQualifiedName ) ) ) )
+            // InternalGeneratorDSL.g:3349:2: (otherlv_0= 'enum' ( ( ruleQualifiedName ) ) )
             {
-            // InternalGeneratorDSL.g:3311:2: (otherlv_0= 'enum' ( ( ruleQualifiedName ) ) )
-            // InternalGeneratorDSL.g:3312:3: otherlv_0= 'enum' ( ( ruleQualifiedName ) )
+            // InternalGeneratorDSL.g:3349:2: (otherlv_0= 'enum' ( ( ruleQualifiedName ) ) )
+            // InternalGeneratorDSL.g:3350:3: otherlv_0= 'enum' ( ( ruleQualifiedName ) )
             {
-            otherlv_0=(Token)match(input,58,FOLLOW_4); if (state.failed) return current;
+            otherlv_0=(Token)match(input,60,FOLLOW_4); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_0, grammarAccess.getEnumReferenceRuleAccess().getEnumKeyword_0());
               		
             }
-            // InternalGeneratorDSL.g:3316:3: ( ( ruleQualifiedName ) )
-            // InternalGeneratorDSL.g:3317:4: ( ruleQualifiedName )
+            // InternalGeneratorDSL.g:3354:3: ( ( ruleQualifiedName ) )
+            // InternalGeneratorDSL.g:3355:4: ( ruleQualifiedName )
             {
-            // InternalGeneratorDSL.g:3317:4: ( ruleQualifiedName )
-            // InternalGeneratorDSL.g:3318:5: ruleQualifiedName
+            // InternalGeneratorDSL.g:3355:4: ( ruleQualifiedName )
+            // InternalGeneratorDSL.g:3356:5: ruleQualifiedName
             {
             if ( state.backtracking==0 ) {
 
@@ -9732,7 +9863,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleTypeReferenceRule"
-    // InternalGeneratorDSL.g:3339:1: entryRuleTypeReferenceRule returns [EObject current=null] : iv_ruleTypeReferenceRule= ruleTypeReferenceRule EOF ;
+    // InternalGeneratorDSL.g:3377:1: entryRuleTypeReferenceRule returns [EObject current=null] : iv_ruleTypeReferenceRule= ruleTypeReferenceRule EOF ;
     public final EObject entryRuleTypeReferenceRule() throws RecognitionException {
         EObject current = null;
 
@@ -9740,8 +9871,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3339:58: (iv_ruleTypeReferenceRule= ruleTypeReferenceRule EOF )
-            // InternalGeneratorDSL.g:3340:2: iv_ruleTypeReferenceRule= ruleTypeReferenceRule EOF
+            // InternalGeneratorDSL.g:3377:58: (iv_ruleTypeReferenceRule= ruleTypeReferenceRule EOF )
+            // InternalGeneratorDSL.g:3378:2: iv_ruleTypeReferenceRule= ruleTypeReferenceRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getTypeReferenceRuleRule()); 
@@ -9772,7 +9903,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleTypeReferenceRule"
-    // InternalGeneratorDSL.g:3346:1: ruleTypeReferenceRule returns [EObject current=null] : (otherlv_0= 'instance' ( ( ruleQualifiedName ) ) ) ;
+    // InternalGeneratorDSL.g:3384:1: ruleTypeReferenceRule returns [EObject current=null] : (otherlv_0= 'instance' ( ( ruleQualifiedName ) ) ) ;
     public final EObject ruleTypeReferenceRule() throws RecognitionException {
         EObject current = null;
 
@@ -9782,11 +9913,11 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3352:2: ( (otherlv_0= 'instance' ( ( ruleQualifiedName ) ) ) )
-            // InternalGeneratorDSL.g:3353:2: (otherlv_0= 'instance' ( ( ruleQualifiedName ) ) )
+            // InternalGeneratorDSL.g:3390:2: ( (otherlv_0= 'instance' ( ( ruleQualifiedName ) ) ) )
+            // InternalGeneratorDSL.g:3391:2: (otherlv_0= 'instance' ( ( ruleQualifiedName ) ) )
             {
-            // InternalGeneratorDSL.g:3353:2: (otherlv_0= 'instance' ( ( ruleQualifiedName ) ) )
-            // InternalGeneratorDSL.g:3354:3: otherlv_0= 'instance' ( ( ruleQualifiedName ) )
+            // InternalGeneratorDSL.g:3391:2: (otherlv_0= 'instance' ( ( ruleQualifiedName ) ) )
+            // InternalGeneratorDSL.g:3392:3: otherlv_0= 'instance' ( ( ruleQualifiedName ) )
             {
             otherlv_0=(Token)match(input,51,FOLLOW_4); if (state.failed) return current;
             if ( state.backtracking==0 ) {
@@ -9794,11 +9925,11 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
               			newLeafNode(otherlv_0, grammarAccess.getTypeReferenceRuleAccess().getInstanceKeyword_0());
               		
             }
-            // InternalGeneratorDSL.g:3358:3: ( ( ruleQualifiedName ) )
-            // InternalGeneratorDSL.g:3359:4: ( ruleQualifiedName )
+            // InternalGeneratorDSL.g:3396:3: ( ( ruleQualifiedName ) )
+            // InternalGeneratorDSL.g:3397:4: ( ruleQualifiedName )
             {
-            // InternalGeneratorDSL.g:3359:4: ( ruleQualifiedName )
-            // InternalGeneratorDSL.g:3360:5: ruleQualifiedName
+            // InternalGeneratorDSL.g:3397:4: ( ruleQualifiedName )
+            // InternalGeneratorDSL.g:3398:5: ruleQualifiedName
             {
             if ( state.backtracking==0 ) {
 
@@ -9858,7 +9989,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleLiteralTypeRule"
-    // InternalGeneratorDSL.g:3381:1: entryRuleLiteralTypeRule returns [EObject current=null] : iv_ruleLiteralTypeRule= ruleLiteralTypeRule EOF ;
+    // InternalGeneratorDSL.g:3419:1: entryRuleLiteralTypeRule returns [EObject current=null] : iv_ruleLiteralTypeRule= ruleLiteralTypeRule EOF ;
     public final EObject entryRuleLiteralTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -9866,8 +9997,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3381:56: (iv_ruleLiteralTypeRule= ruleLiteralTypeRule EOF )
-            // InternalGeneratorDSL.g:3382:2: iv_ruleLiteralTypeRule= ruleLiteralTypeRule EOF
+            // InternalGeneratorDSL.g:3419:56: (iv_ruleLiteralTypeRule= ruleLiteralTypeRule EOF )
+            // InternalGeneratorDSL.g:3420:2: iv_ruleLiteralTypeRule= ruleLiteralTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getLiteralTypeRuleRule()); 
@@ -9898,7 +10029,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleLiteralTypeRule"
-    // InternalGeneratorDSL.g:3388:1: ruleLiteralTypeRule returns [EObject current=null] : ( () otherlv_1= 'literal' ) ;
+    // InternalGeneratorDSL.g:3426:1: ruleLiteralTypeRule returns [EObject current=null] : ( () otherlv_1= 'literal' ) ;
     public final EObject ruleLiteralTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -9908,14 +10039,14 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3394:2: ( ( () otherlv_1= 'literal' ) )
-            // InternalGeneratorDSL.g:3395:2: ( () otherlv_1= 'literal' )
+            // InternalGeneratorDSL.g:3432:2: ( ( () otherlv_1= 'literal' ) )
+            // InternalGeneratorDSL.g:3433:2: ( () otherlv_1= 'literal' )
             {
-            // InternalGeneratorDSL.g:3395:2: ( () otherlv_1= 'literal' )
-            // InternalGeneratorDSL.g:3396:3: () otherlv_1= 'literal'
+            // InternalGeneratorDSL.g:3433:2: ( () otherlv_1= 'literal' )
+            // InternalGeneratorDSL.g:3434:3: () otherlv_1= 'literal'
             {
-            // InternalGeneratorDSL.g:3396:3: ()
-            // InternalGeneratorDSL.g:3397:4: 
+            // InternalGeneratorDSL.g:3434:3: ()
+            // InternalGeneratorDSL.g:3435:4: 
             {
             if ( state.backtracking==0 ) {
 
@@ -9932,7 +10063,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            otherlv_1=(Token)match(input,59,FOLLOW_2); if (state.failed) return current;
+            otherlv_1=(Token)match(input,61,FOLLOW_2); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_1, grammarAccess.getLiteralTypeRuleAccess().getLiteralKeyword_1());
@@ -9963,7 +10094,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleDataTypeRule"
-    // InternalGeneratorDSL.g:3414:1: entryRuleDataTypeRule returns [EObject current=null] : iv_ruleDataTypeRule= ruleDataTypeRule EOF ;
+    // InternalGeneratorDSL.g:3452:1: entryRuleDataTypeRule returns [EObject current=null] : iv_ruleDataTypeRule= ruleDataTypeRule EOF ;
     public final EObject entryRuleDataTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -9971,8 +10102,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3414:53: (iv_ruleDataTypeRule= ruleDataTypeRule EOF )
-            // InternalGeneratorDSL.g:3415:2: iv_ruleDataTypeRule= ruleDataTypeRule EOF
+            // InternalGeneratorDSL.g:3452:53: (iv_ruleDataTypeRule= ruleDataTypeRule EOF )
+            // InternalGeneratorDSL.g:3453:2: iv_ruleDataTypeRule= ruleDataTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getDataTypeRuleRule()); 
@@ -10003,7 +10134,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleDataTypeRule"
-    // InternalGeneratorDSL.g:3421:1: ruleDataTypeRule returns [EObject current=null] : ( () otherlv_1= 'data' ) ;
+    // InternalGeneratorDSL.g:3459:1: ruleDataTypeRule returns [EObject current=null] : ( () otherlv_1= 'data' ) ;
     public final EObject ruleDataTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10013,14 +10144,14 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3427:2: ( ( () otherlv_1= 'data' ) )
-            // InternalGeneratorDSL.g:3428:2: ( () otherlv_1= 'data' )
+            // InternalGeneratorDSL.g:3465:2: ( ( () otherlv_1= 'data' ) )
+            // InternalGeneratorDSL.g:3466:2: ( () otherlv_1= 'data' )
             {
-            // InternalGeneratorDSL.g:3428:2: ( () otherlv_1= 'data' )
-            // InternalGeneratorDSL.g:3429:3: () otherlv_1= 'data'
+            // InternalGeneratorDSL.g:3466:2: ( () otherlv_1= 'data' )
+            // InternalGeneratorDSL.g:3467:3: () otherlv_1= 'data'
             {
-            // InternalGeneratorDSL.g:3429:3: ()
-            // InternalGeneratorDSL.g:3430:4: 
+            // InternalGeneratorDSL.g:3467:3: ()
+            // InternalGeneratorDSL.g:3468:4: 
             {
             if ( state.backtracking==0 ) {
 
@@ -10068,7 +10199,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRulePathTypeRule"
-    // InternalGeneratorDSL.g:3447:1: entryRulePathTypeRule returns [EObject current=null] : iv_rulePathTypeRule= rulePathTypeRule EOF ;
+    // InternalGeneratorDSL.g:3485:1: entryRulePathTypeRule returns [EObject current=null] : iv_rulePathTypeRule= rulePathTypeRule EOF ;
     public final EObject entryRulePathTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10076,8 +10207,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3447:53: (iv_rulePathTypeRule= rulePathTypeRule EOF )
-            // InternalGeneratorDSL.g:3448:2: iv_rulePathTypeRule= rulePathTypeRule EOF
+            // InternalGeneratorDSL.g:3485:53: (iv_rulePathTypeRule= rulePathTypeRule EOF )
+            // InternalGeneratorDSL.g:3486:2: iv_rulePathTypeRule= rulePathTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getPathTypeRuleRule()); 
@@ -10108,7 +10239,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "rulePathTypeRule"
-    // InternalGeneratorDSL.g:3454:1: rulePathTypeRule returns [EObject current=null] : ( () otherlv_1= 'path' ) ;
+    // InternalGeneratorDSL.g:3492:1: rulePathTypeRule returns [EObject current=null] : ( () otherlv_1= 'path' ) ;
     public final EObject rulePathTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10118,14 +10249,14 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3460:2: ( ( () otherlv_1= 'path' ) )
-            // InternalGeneratorDSL.g:3461:2: ( () otherlv_1= 'path' )
+            // InternalGeneratorDSL.g:3498:2: ( ( () otherlv_1= 'path' ) )
+            // InternalGeneratorDSL.g:3499:2: ( () otherlv_1= 'path' )
             {
-            // InternalGeneratorDSL.g:3461:2: ( () otherlv_1= 'path' )
-            // InternalGeneratorDSL.g:3462:3: () otherlv_1= 'path'
+            // InternalGeneratorDSL.g:3499:2: ( () otherlv_1= 'path' )
+            // InternalGeneratorDSL.g:3500:3: () otherlv_1= 'path'
             {
-            // InternalGeneratorDSL.g:3462:3: ()
-            // InternalGeneratorDSL.g:3463:4: 
+            // InternalGeneratorDSL.g:3500:3: ()
+            // InternalGeneratorDSL.g:3501:4: 
             {
             if ( state.backtracking==0 ) {
 
@@ -10173,7 +10304,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleStringTypeRule"
-    // InternalGeneratorDSL.g:3480:1: entryRuleStringTypeRule returns [EObject current=null] : iv_ruleStringTypeRule= ruleStringTypeRule EOF ;
+    // InternalGeneratorDSL.g:3518:1: entryRuleStringTypeRule returns [EObject current=null] : iv_ruleStringTypeRule= ruleStringTypeRule EOF ;
     public final EObject entryRuleStringTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10181,8 +10312,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3480:55: (iv_ruleStringTypeRule= ruleStringTypeRule EOF )
-            // InternalGeneratorDSL.g:3481:2: iv_ruleStringTypeRule= ruleStringTypeRule EOF
+            // InternalGeneratorDSL.g:3518:55: (iv_ruleStringTypeRule= ruleStringTypeRule EOF )
+            // InternalGeneratorDSL.g:3519:2: iv_ruleStringTypeRule= ruleStringTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getStringTypeRuleRule()); 
@@ -10213,7 +10344,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleStringTypeRule"
-    // InternalGeneratorDSL.g:3487:1: ruleStringTypeRule returns [EObject current=null] : ( () otherlv_1= 'string' ) ;
+    // InternalGeneratorDSL.g:3525:1: ruleStringTypeRule returns [EObject current=null] : ( () otherlv_1= 'string' ) ;
     public final EObject ruleStringTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10223,14 +10354,14 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3493:2: ( ( () otherlv_1= 'string' ) )
-            // InternalGeneratorDSL.g:3494:2: ( () otherlv_1= 'string' )
+            // InternalGeneratorDSL.g:3531:2: ( ( () otherlv_1= 'string' ) )
+            // InternalGeneratorDSL.g:3532:2: ( () otherlv_1= 'string' )
             {
-            // InternalGeneratorDSL.g:3494:2: ( () otherlv_1= 'string' )
-            // InternalGeneratorDSL.g:3495:3: () otherlv_1= 'string'
+            // InternalGeneratorDSL.g:3532:2: ( () otherlv_1= 'string' )
+            // InternalGeneratorDSL.g:3533:3: () otherlv_1= 'string'
             {
-            // InternalGeneratorDSL.g:3495:3: ()
-            // InternalGeneratorDSL.g:3496:4: 
+            // InternalGeneratorDSL.g:3533:3: ()
+            // InternalGeneratorDSL.g:3534:4: 
             {
             if ( state.backtracking==0 ) {
 
@@ -10247,7 +10378,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            otherlv_1=(Token)match(input,60,FOLLOW_2); if (state.failed) return current;
+            otherlv_1=(Token)match(input,62,FOLLOW_2); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_1, grammarAccess.getStringTypeRuleAccess().getStringKeyword_1());
@@ -10278,7 +10409,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleExpressionTypeRule"
-    // InternalGeneratorDSL.g:3513:1: entryRuleExpressionTypeRule returns [EObject current=null] : iv_ruleExpressionTypeRule= ruleExpressionTypeRule EOF ;
+    // InternalGeneratorDSL.g:3551:1: entryRuleExpressionTypeRule returns [EObject current=null] : iv_ruleExpressionTypeRule= ruleExpressionTypeRule EOF ;
     public final EObject entryRuleExpressionTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10286,8 +10417,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3513:59: (iv_ruleExpressionTypeRule= ruleExpressionTypeRule EOF )
-            // InternalGeneratorDSL.g:3514:2: iv_ruleExpressionTypeRule= ruleExpressionTypeRule EOF
+            // InternalGeneratorDSL.g:3551:59: (iv_ruleExpressionTypeRule= ruleExpressionTypeRule EOF )
+            // InternalGeneratorDSL.g:3552:2: iv_ruleExpressionTypeRule= ruleExpressionTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getExpressionTypeRuleRule()); 
@@ -10318,7 +10449,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleExpressionTypeRule"
-    // InternalGeneratorDSL.g:3520:1: ruleExpressionTypeRule returns [EObject current=null] : ( () otherlv_1= 'expression' ) ;
+    // InternalGeneratorDSL.g:3558:1: ruleExpressionTypeRule returns [EObject current=null] : ( () otherlv_1= 'expression' ) ;
     public final EObject ruleExpressionTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10328,14 +10459,14 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3526:2: ( ( () otherlv_1= 'expression' ) )
-            // InternalGeneratorDSL.g:3527:2: ( () otherlv_1= 'expression' )
+            // InternalGeneratorDSL.g:3564:2: ( ( () otherlv_1= 'expression' ) )
+            // InternalGeneratorDSL.g:3565:2: ( () otherlv_1= 'expression' )
             {
-            // InternalGeneratorDSL.g:3527:2: ( () otherlv_1= 'expression' )
-            // InternalGeneratorDSL.g:3528:3: () otherlv_1= 'expression'
+            // InternalGeneratorDSL.g:3565:2: ( () otherlv_1= 'expression' )
+            // InternalGeneratorDSL.g:3566:3: () otherlv_1= 'expression'
             {
-            // InternalGeneratorDSL.g:3528:3: ()
-            // InternalGeneratorDSL.g:3529:4: 
+            // InternalGeneratorDSL.g:3566:3: ()
+            // InternalGeneratorDSL.g:3567:4: 
             {
             if ( state.backtracking==0 ) {
 
@@ -10352,7 +10483,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            otherlv_1=(Token)match(input,61,FOLLOW_2); if (state.failed) return current;
+            otherlv_1=(Token)match(input,63,FOLLOW_2); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_1, grammarAccess.getExpressionTypeRuleAccess().getExpressionKeyword_1());
@@ -10383,7 +10514,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleIntTypeRule"
-    // InternalGeneratorDSL.g:3546:1: entryRuleIntTypeRule returns [EObject current=null] : iv_ruleIntTypeRule= ruleIntTypeRule EOF ;
+    // InternalGeneratorDSL.g:3584:1: entryRuleIntTypeRule returns [EObject current=null] : iv_ruleIntTypeRule= ruleIntTypeRule EOF ;
     public final EObject entryRuleIntTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10391,8 +10522,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3546:52: (iv_ruleIntTypeRule= ruleIntTypeRule EOF )
-            // InternalGeneratorDSL.g:3547:2: iv_ruleIntTypeRule= ruleIntTypeRule EOF
+            // InternalGeneratorDSL.g:3584:52: (iv_ruleIntTypeRule= ruleIntTypeRule EOF )
+            // InternalGeneratorDSL.g:3585:2: iv_ruleIntTypeRule= ruleIntTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getIntTypeRuleRule()); 
@@ -10423,7 +10554,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleIntTypeRule"
-    // InternalGeneratorDSL.g:3553:1: ruleIntTypeRule returns [EObject current=null] : ( () otherlv_1= 'int' ) ;
+    // InternalGeneratorDSL.g:3591:1: ruleIntTypeRule returns [EObject current=null] : ( () otherlv_1= 'int' ) ;
     public final EObject ruleIntTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10433,14 +10564,14 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3559:2: ( ( () otherlv_1= 'int' ) )
-            // InternalGeneratorDSL.g:3560:2: ( () otherlv_1= 'int' )
+            // InternalGeneratorDSL.g:3597:2: ( ( () otherlv_1= 'int' ) )
+            // InternalGeneratorDSL.g:3598:2: ( () otherlv_1= 'int' )
             {
-            // InternalGeneratorDSL.g:3560:2: ( () otherlv_1= 'int' )
-            // InternalGeneratorDSL.g:3561:3: () otherlv_1= 'int'
+            // InternalGeneratorDSL.g:3598:2: ( () otherlv_1= 'int' )
+            // InternalGeneratorDSL.g:3599:3: () otherlv_1= 'int'
             {
-            // InternalGeneratorDSL.g:3561:3: ()
-            // InternalGeneratorDSL.g:3562:4: 
+            // InternalGeneratorDSL.g:3599:3: ()
+            // InternalGeneratorDSL.g:3600:4: 
             {
             if ( state.backtracking==0 ) {
 
@@ -10457,7 +10588,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            otherlv_1=(Token)match(input,62,FOLLOW_2); if (state.failed) return current;
+            otherlv_1=(Token)match(input,64,FOLLOW_2); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_1, grammarAccess.getIntTypeRuleAccess().getIntKeyword_1());
@@ -10488,7 +10619,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleRealTypeRule"
-    // InternalGeneratorDSL.g:3579:1: entryRuleRealTypeRule returns [EObject current=null] : iv_ruleRealTypeRule= ruleRealTypeRule EOF ;
+    // InternalGeneratorDSL.g:3617:1: entryRuleRealTypeRule returns [EObject current=null] : iv_ruleRealTypeRule= ruleRealTypeRule EOF ;
     public final EObject entryRuleRealTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10496,8 +10627,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3579:53: (iv_ruleRealTypeRule= ruleRealTypeRule EOF )
-            // InternalGeneratorDSL.g:3580:2: iv_ruleRealTypeRule= ruleRealTypeRule EOF
+            // InternalGeneratorDSL.g:3617:53: (iv_ruleRealTypeRule= ruleRealTypeRule EOF )
+            // InternalGeneratorDSL.g:3618:2: iv_ruleRealTypeRule= ruleRealTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getRealTypeRuleRule()); 
@@ -10528,7 +10659,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleRealTypeRule"
-    // InternalGeneratorDSL.g:3586:1: ruleRealTypeRule returns [EObject current=null] : ( () otherlv_1= 'real' ) ;
+    // InternalGeneratorDSL.g:3624:1: ruleRealTypeRule returns [EObject current=null] : ( () otherlv_1= 'real' ) ;
     public final EObject ruleRealTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10538,14 +10669,14 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3592:2: ( ( () otherlv_1= 'real' ) )
-            // InternalGeneratorDSL.g:3593:2: ( () otherlv_1= 'real' )
+            // InternalGeneratorDSL.g:3630:2: ( ( () otherlv_1= 'real' ) )
+            // InternalGeneratorDSL.g:3631:2: ( () otherlv_1= 'real' )
             {
-            // InternalGeneratorDSL.g:3593:2: ( () otherlv_1= 'real' )
-            // InternalGeneratorDSL.g:3594:3: () otherlv_1= 'real'
+            // InternalGeneratorDSL.g:3631:2: ( () otherlv_1= 'real' )
+            // InternalGeneratorDSL.g:3632:3: () otherlv_1= 'real'
             {
-            // InternalGeneratorDSL.g:3594:3: ()
-            // InternalGeneratorDSL.g:3595:4: 
+            // InternalGeneratorDSL.g:3632:3: ()
+            // InternalGeneratorDSL.g:3633:4: 
             {
             if ( state.backtracking==0 ) {
 
@@ -10562,7 +10693,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            otherlv_1=(Token)match(input,63,FOLLOW_2); if (state.failed) return current;
+            otherlv_1=(Token)match(input,65,FOLLOW_2); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_1, grammarAccess.getRealTypeRuleAccess().getRealKeyword_1());
@@ -10593,7 +10724,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleBooleanTypeRule"
-    // InternalGeneratorDSL.g:3612:1: entryRuleBooleanTypeRule returns [EObject current=null] : iv_ruleBooleanTypeRule= ruleBooleanTypeRule EOF ;
+    // InternalGeneratorDSL.g:3650:1: entryRuleBooleanTypeRule returns [EObject current=null] : iv_ruleBooleanTypeRule= ruleBooleanTypeRule EOF ;
     public final EObject entryRuleBooleanTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10601,8 +10732,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3612:56: (iv_ruleBooleanTypeRule= ruleBooleanTypeRule EOF )
-            // InternalGeneratorDSL.g:3613:2: iv_ruleBooleanTypeRule= ruleBooleanTypeRule EOF
+            // InternalGeneratorDSL.g:3650:56: (iv_ruleBooleanTypeRule= ruleBooleanTypeRule EOF )
+            // InternalGeneratorDSL.g:3651:2: iv_ruleBooleanTypeRule= ruleBooleanTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getBooleanTypeRuleRule()); 
@@ -10633,7 +10764,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleBooleanTypeRule"
-    // InternalGeneratorDSL.g:3619:1: ruleBooleanTypeRule returns [EObject current=null] : ( () otherlv_1= 'boolean' ) ;
+    // InternalGeneratorDSL.g:3657:1: ruleBooleanTypeRule returns [EObject current=null] : ( () otherlv_1= 'boolean' ) ;
     public final EObject ruleBooleanTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10643,14 +10774,14 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3625:2: ( ( () otherlv_1= 'boolean' ) )
-            // InternalGeneratorDSL.g:3626:2: ( () otherlv_1= 'boolean' )
+            // InternalGeneratorDSL.g:3663:2: ( ( () otherlv_1= 'boolean' ) )
+            // InternalGeneratorDSL.g:3664:2: ( () otherlv_1= 'boolean' )
             {
-            // InternalGeneratorDSL.g:3626:2: ( () otherlv_1= 'boolean' )
-            // InternalGeneratorDSL.g:3627:3: () otherlv_1= 'boolean'
+            // InternalGeneratorDSL.g:3664:2: ( () otherlv_1= 'boolean' )
+            // InternalGeneratorDSL.g:3665:3: () otherlv_1= 'boolean'
             {
-            // InternalGeneratorDSL.g:3627:3: ()
-            // InternalGeneratorDSL.g:3628:4: 
+            // InternalGeneratorDSL.g:3665:3: ()
+            // InternalGeneratorDSL.g:3666:4: 
             {
             if ( state.backtracking==0 ) {
 
@@ -10667,7 +10798,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            otherlv_1=(Token)match(input,64,FOLLOW_2); if (state.failed) return current;
+            otherlv_1=(Token)match(input,66,FOLLOW_2); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_1, grammarAccess.getBooleanTypeRuleAccess().getBooleanKeyword_1());
@@ -10698,7 +10829,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleVoidTypeRule"
-    // InternalGeneratorDSL.g:3645:1: entryRuleVoidTypeRule returns [EObject current=null] : iv_ruleVoidTypeRule= ruleVoidTypeRule EOF ;
+    // InternalGeneratorDSL.g:3683:1: entryRuleVoidTypeRule returns [EObject current=null] : iv_ruleVoidTypeRule= ruleVoidTypeRule EOF ;
     public final EObject entryRuleVoidTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10706,8 +10837,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3645:53: (iv_ruleVoidTypeRule= ruleVoidTypeRule EOF )
-            // InternalGeneratorDSL.g:3646:2: iv_ruleVoidTypeRule= ruleVoidTypeRule EOF
+            // InternalGeneratorDSL.g:3683:53: (iv_ruleVoidTypeRule= ruleVoidTypeRule EOF )
+            // InternalGeneratorDSL.g:3684:2: iv_ruleVoidTypeRule= ruleVoidTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getVoidTypeRuleRule()); 
@@ -10738,7 +10869,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleVoidTypeRule"
-    // InternalGeneratorDSL.g:3652:1: ruleVoidTypeRule returns [EObject current=null] : ( () otherlv_1= 'void' ) ;
+    // InternalGeneratorDSL.g:3690:1: ruleVoidTypeRule returns [EObject current=null] : ( () otherlv_1= 'void' ) ;
     public final EObject ruleVoidTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10748,14 +10879,14 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3658:2: ( ( () otherlv_1= 'void' ) )
-            // InternalGeneratorDSL.g:3659:2: ( () otherlv_1= 'void' )
+            // InternalGeneratorDSL.g:3696:2: ( ( () otherlv_1= 'void' ) )
+            // InternalGeneratorDSL.g:3697:2: ( () otherlv_1= 'void' )
             {
-            // InternalGeneratorDSL.g:3659:2: ( () otherlv_1= 'void' )
-            // InternalGeneratorDSL.g:3660:3: () otherlv_1= 'void'
+            // InternalGeneratorDSL.g:3697:2: ( () otherlv_1= 'void' )
+            // InternalGeneratorDSL.g:3698:3: () otherlv_1= 'void'
             {
-            // InternalGeneratorDSL.g:3660:3: ()
-            // InternalGeneratorDSL.g:3661:4: 
+            // InternalGeneratorDSL.g:3698:3: ()
+            // InternalGeneratorDSL.g:3699:4: 
             {
             if ( state.backtracking==0 ) {
 
@@ -10772,7 +10903,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            otherlv_1=(Token)match(input,65,FOLLOW_2); if (state.failed) return current;
+            otherlv_1=(Token)match(input,67,FOLLOW_2); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_1, grammarAccess.getVoidTypeRuleAccess().getVoidKeyword_1());
@@ -10803,7 +10934,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleArrayTypeRule"
-    // InternalGeneratorDSL.g:3678:1: entryRuleArrayTypeRule returns [EObject current=null] : iv_ruleArrayTypeRule= ruleArrayTypeRule EOF ;
+    // InternalGeneratorDSL.g:3716:1: entryRuleArrayTypeRule returns [EObject current=null] : iv_ruleArrayTypeRule= ruleArrayTypeRule EOF ;
     public final EObject entryRuleArrayTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10811,8 +10942,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3678:54: (iv_ruleArrayTypeRule= ruleArrayTypeRule EOF )
-            // InternalGeneratorDSL.g:3679:2: iv_ruleArrayTypeRule= ruleArrayTypeRule EOF
+            // InternalGeneratorDSL.g:3716:54: (iv_ruleArrayTypeRule= ruleArrayTypeRule EOF )
+            // InternalGeneratorDSL.g:3717:2: iv_ruleArrayTypeRule= ruleArrayTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getArrayTypeRuleRule()); 
@@ -10843,7 +10974,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleArrayTypeRule"
-    // InternalGeneratorDSL.g:3685:1: ruleArrayTypeRule returns [EObject current=null] : (otherlv_0= 'array' ( (lv_elements_1_0= ruleTypeRule ) ) ) ;
+    // InternalGeneratorDSL.g:3723:1: ruleArrayTypeRule returns [EObject current=null] : (otherlv_0= 'array' ( (lv_elements_1_0= ruleTypeRule ) ) ) ;
     public final EObject ruleArrayTypeRule() throws RecognitionException {
         EObject current = null;
 
@@ -10855,23 +10986,23 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3691:2: ( (otherlv_0= 'array' ( (lv_elements_1_0= ruleTypeRule ) ) ) )
-            // InternalGeneratorDSL.g:3692:2: (otherlv_0= 'array' ( (lv_elements_1_0= ruleTypeRule ) ) )
+            // InternalGeneratorDSL.g:3729:2: ( (otherlv_0= 'array' ( (lv_elements_1_0= ruleTypeRule ) ) ) )
+            // InternalGeneratorDSL.g:3730:2: (otherlv_0= 'array' ( (lv_elements_1_0= ruleTypeRule ) ) )
             {
-            // InternalGeneratorDSL.g:3692:2: (otherlv_0= 'array' ( (lv_elements_1_0= ruleTypeRule ) ) )
-            // InternalGeneratorDSL.g:3693:3: otherlv_0= 'array' ( (lv_elements_1_0= ruleTypeRule ) )
+            // InternalGeneratorDSL.g:3730:2: (otherlv_0= 'array' ( (lv_elements_1_0= ruleTypeRule ) ) )
+            // InternalGeneratorDSL.g:3731:3: otherlv_0= 'array' ( (lv_elements_1_0= ruleTypeRule ) )
             {
-            otherlv_0=(Token)match(input,66,FOLLOW_47); if (state.failed) return current;
+            otherlv_0=(Token)match(input,68,FOLLOW_47); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_0, grammarAccess.getArrayTypeRuleAccess().getArrayKeyword_0());
               		
             }
-            // InternalGeneratorDSL.g:3697:3: ( (lv_elements_1_0= ruleTypeRule ) )
-            // InternalGeneratorDSL.g:3698:4: (lv_elements_1_0= ruleTypeRule )
+            // InternalGeneratorDSL.g:3735:3: ( (lv_elements_1_0= ruleTypeRule ) )
+            // InternalGeneratorDSL.g:3736:4: (lv_elements_1_0= ruleTypeRule )
             {
-            // InternalGeneratorDSL.g:3698:4: (lv_elements_1_0= ruleTypeRule )
-            // InternalGeneratorDSL.g:3699:5: lv_elements_1_0= ruleTypeRule
+            // InternalGeneratorDSL.g:3736:4: (lv_elements_1_0= ruleTypeRule )
+            // InternalGeneratorDSL.g:3737:5: lv_elements_1_0= ruleTypeRule
             {
             if ( state.backtracking==0 ) {
 
@@ -10927,7 +11058,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleParameterRule"
-    // InternalGeneratorDSL.g:3720:1: entryRuleParameterRule returns [EObject current=null] : iv_ruleParameterRule= ruleParameterRule EOF ;
+    // InternalGeneratorDSL.g:3758:1: entryRuleParameterRule returns [EObject current=null] : iv_ruleParameterRule= ruleParameterRule EOF ;
     public final EObject entryRuleParameterRule() throws RecognitionException {
         EObject current = null;
 
@@ -10935,8 +11066,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3720:54: (iv_ruleParameterRule= ruleParameterRule EOF )
-            // InternalGeneratorDSL.g:3721:2: iv_ruleParameterRule= ruleParameterRule EOF
+            // InternalGeneratorDSL.g:3758:54: (iv_ruleParameterRule= ruleParameterRule EOF )
+            // InternalGeneratorDSL.g:3759:2: iv_ruleParameterRule= ruleParameterRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getParameterRuleRule()); 
@@ -10967,7 +11098,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleParameterRule"
-    // InternalGeneratorDSL.g:3727:1: ruleParameterRule returns [EObject current=null] : ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_type_1_0= ruleTypeRule ) ) ( (lv_name_2_0= ruleStringOrId ) ) ) ;
+    // InternalGeneratorDSL.g:3765:1: ruleParameterRule returns [EObject current=null] : ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_type_1_0= ruleTypeRule ) ) ( (lv_name_2_0= ruleStringOrId ) ) ) ;
     public final EObject ruleParameterRule() throws RecognitionException {
         EObject current = null;
 
@@ -10982,29 +11113,29 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3733:2: ( ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_type_1_0= ruleTypeRule ) ) ( (lv_name_2_0= ruleStringOrId ) ) ) )
-            // InternalGeneratorDSL.g:3734:2: ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_type_1_0= ruleTypeRule ) ) ( (lv_name_2_0= ruleStringOrId ) ) )
+            // InternalGeneratorDSL.g:3771:2: ( ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_type_1_0= ruleTypeRule ) ) ( (lv_name_2_0= ruleStringOrId ) ) ) )
+            // InternalGeneratorDSL.g:3772:2: ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_type_1_0= ruleTypeRule ) ) ( (lv_name_2_0= ruleStringOrId ) ) )
             {
-            // InternalGeneratorDSL.g:3734:2: ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_type_1_0= ruleTypeRule ) ) ( (lv_name_2_0= ruleStringOrId ) ) )
-            // InternalGeneratorDSL.g:3735:3: ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_type_1_0= ruleTypeRule ) ) ( (lv_name_2_0= ruleStringOrId ) )
+            // InternalGeneratorDSL.g:3772:2: ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_type_1_0= ruleTypeRule ) ) ( (lv_name_2_0= ruleStringOrId ) ) )
+            // InternalGeneratorDSL.g:3773:3: ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_type_1_0= ruleTypeRule ) ) ( (lv_name_2_0= ruleStringOrId ) )
             {
-            // InternalGeneratorDSL.g:3735:3: ( (lv_constraints_0_0= ruleConstraintRule ) )*
-            loop47:
+            // InternalGeneratorDSL.g:3773:3: ( (lv_constraints_0_0= ruleConstraintRule ) )*
+            loop48:
             do {
-                int alt47=2;
-                int LA47_0 = input.LA(1);
+                int alt48=2;
+                int LA48_0 = input.LA(1);
 
-                if ( (LA47_0==55) ) {
-                    alt47=1;
+                if ( (LA48_0==57) ) {
+                    alt48=1;
                 }
 
 
-                switch (alt47) {
+                switch (alt48) {
             	case 1 :
-            	    // InternalGeneratorDSL.g:3736:4: (lv_constraints_0_0= ruleConstraintRule )
+            	    // InternalGeneratorDSL.g:3774:4: (lv_constraints_0_0= ruleConstraintRule )
             	    {
-            	    // InternalGeneratorDSL.g:3736:4: (lv_constraints_0_0= ruleConstraintRule )
-            	    // InternalGeneratorDSL.g:3737:5: lv_constraints_0_0= ruleConstraintRule
+            	    // InternalGeneratorDSL.g:3774:4: (lv_constraints_0_0= ruleConstraintRule )
+            	    // InternalGeneratorDSL.g:3775:5: lv_constraints_0_0= ruleConstraintRule
             	    {
             	    if ( state.backtracking==0 ) {
 
@@ -11037,15 +11168,15 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
             	    break;
 
             	default :
-            	    break loop47;
+            	    break loop48;
                 }
             } while (true);
 
-            // InternalGeneratorDSL.g:3754:3: ( (lv_type_1_0= ruleTypeRule ) )
-            // InternalGeneratorDSL.g:3755:4: (lv_type_1_0= ruleTypeRule )
+            // InternalGeneratorDSL.g:3792:3: ( (lv_type_1_0= ruleTypeRule ) )
+            // InternalGeneratorDSL.g:3793:4: (lv_type_1_0= ruleTypeRule )
             {
-            // InternalGeneratorDSL.g:3755:4: (lv_type_1_0= ruleTypeRule )
-            // InternalGeneratorDSL.g:3756:5: lv_type_1_0= ruleTypeRule
+            // InternalGeneratorDSL.g:3793:4: (lv_type_1_0= ruleTypeRule )
+            // InternalGeneratorDSL.g:3794:5: lv_type_1_0= ruleTypeRule
             {
             if ( state.backtracking==0 ) {
 
@@ -11076,11 +11207,11 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
             }
 
-            // InternalGeneratorDSL.g:3773:3: ( (lv_name_2_0= ruleStringOrId ) )
-            // InternalGeneratorDSL.g:3774:4: (lv_name_2_0= ruleStringOrId )
+            // InternalGeneratorDSL.g:3811:3: ( (lv_name_2_0= ruleStringOrId ) )
+            // InternalGeneratorDSL.g:3812:4: (lv_name_2_0= ruleStringOrId )
             {
-            // InternalGeneratorDSL.g:3774:4: (lv_name_2_0= ruleStringOrId )
-            // InternalGeneratorDSL.g:3775:5: lv_name_2_0= ruleStringOrId
+            // InternalGeneratorDSL.g:3812:4: (lv_name_2_0= ruleStringOrId )
+            // InternalGeneratorDSL.g:3813:5: lv_name_2_0= ruleStringOrId
             {
             if ( state.backtracking==0 ) {
 
@@ -11136,7 +11267,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleImportRule"
-    // InternalGeneratorDSL.g:3796:1: entryRuleImportRule returns [EObject current=null] : iv_ruleImportRule= ruleImportRule EOF ;
+    // InternalGeneratorDSL.g:3834:1: entryRuleImportRule returns [EObject current=null] : iv_ruleImportRule= ruleImportRule EOF ;
     public final EObject entryRuleImportRule() throws RecognitionException {
         EObject current = null;
 
@@ -11144,8 +11275,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3796:51: (iv_ruleImportRule= ruleImportRule EOF )
-            // InternalGeneratorDSL.g:3797:2: iv_ruleImportRule= ruleImportRule EOF
+            // InternalGeneratorDSL.g:3834:51: (iv_ruleImportRule= ruleImportRule EOF )
+            // InternalGeneratorDSL.g:3835:2: iv_ruleImportRule= ruleImportRule EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getImportRuleRule()); 
@@ -11176,7 +11307,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleImportRule"
-    // InternalGeneratorDSL.g:3803:1: ruleImportRule returns [EObject current=null] : (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';' ) ;
+    // InternalGeneratorDSL.g:3841:1: ruleImportRule returns [EObject current=null] : (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';' ) ;
     public final EObject ruleImportRule() throws RecognitionException {
         EObject current = null;
 
@@ -11191,23 +11322,23 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3809:2: ( (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';' ) )
-            // InternalGeneratorDSL.g:3810:2: (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';' )
+            // InternalGeneratorDSL.g:3847:2: ( (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';' ) )
+            // InternalGeneratorDSL.g:3848:2: (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';' )
             {
-            // InternalGeneratorDSL.g:3810:2: (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';' )
-            // InternalGeneratorDSL.g:3811:3: otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';'
+            // InternalGeneratorDSL.g:3848:2: (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';' )
+            // InternalGeneratorDSL.g:3849:3: otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';'
             {
-            otherlv_0=(Token)match(input,67,FOLLOW_24); if (state.failed) return current;
+            otherlv_0=(Token)match(input,69,FOLLOW_24); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_0, grammarAccess.getImportRuleAccess().getImportKeyword_0());
               		
             }
-            // InternalGeneratorDSL.g:3815:3: ( (lv_language_1_0= RULE_STRING ) )
-            // InternalGeneratorDSL.g:3816:4: (lv_language_1_0= RULE_STRING )
+            // InternalGeneratorDSL.g:3853:3: ( (lv_language_1_0= RULE_STRING ) )
+            // InternalGeneratorDSL.g:3854:4: (lv_language_1_0= RULE_STRING )
             {
-            // InternalGeneratorDSL.g:3816:4: (lv_language_1_0= RULE_STRING )
-            // InternalGeneratorDSL.g:3817:5: lv_language_1_0= RULE_STRING
+            // InternalGeneratorDSL.g:3854:4: (lv_language_1_0= RULE_STRING )
+            // InternalGeneratorDSL.g:3855:5: lv_language_1_0= RULE_STRING
             {
             lv_language_1_0=(Token)match(input,RULE_STRING,FOLLOW_28); if (state.failed) return current;
             if ( state.backtracking==0 ) {
@@ -11239,11 +11370,11 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
               			newLeafNode(otherlv_2, grammarAccess.getImportRuleAccess().getFromKeyword_2());
               		
             }
-            // InternalGeneratorDSL.g:3837:3: ( (lv_importedNamespace_3_0= ruleQualifiedName ) )
-            // InternalGeneratorDSL.g:3838:4: (lv_importedNamespace_3_0= ruleQualifiedName )
+            // InternalGeneratorDSL.g:3875:3: ( (lv_importedNamespace_3_0= ruleQualifiedName ) )
+            // InternalGeneratorDSL.g:3876:4: (lv_importedNamespace_3_0= ruleQualifiedName )
             {
-            // InternalGeneratorDSL.g:3838:4: (lv_importedNamespace_3_0= ruleQualifiedName )
-            // InternalGeneratorDSL.g:3839:5: lv_importedNamespace_3_0= ruleQualifiedName
+            // InternalGeneratorDSL.g:3876:4: (lv_importedNamespace_3_0= ruleQualifiedName )
+            // InternalGeneratorDSL.g:3877:5: lv_importedNamespace_3_0= ruleQualifiedName
             {
             if ( state.backtracking==0 ) {
 
@@ -11305,7 +11436,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleQualifiedName"
-    // InternalGeneratorDSL.g:3864:1: entryRuleQualifiedName returns [String current=null] : iv_ruleQualifiedName= ruleQualifiedName EOF ;
+    // InternalGeneratorDSL.g:3902:1: entryRuleQualifiedName returns [String current=null] : iv_ruleQualifiedName= ruleQualifiedName EOF ;
     public final String entryRuleQualifiedName() throws RecognitionException {
         String current = null;
 
@@ -11313,8 +11444,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3864:53: (iv_ruleQualifiedName= ruleQualifiedName EOF )
-            // InternalGeneratorDSL.g:3865:2: iv_ruleQualifiedName= ruleQualifiedName EOF
+            // InternalGeneratorDSL.g:3902:53: (iv_ruleQualifiedName= ruleQualifiedName EOF )
+            // InternalGeneratorDSL.g:3903:2: iv_ruleQualifiedName= ruleQualifiedName EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getQualifiedNameRule()); 
@@ -11345,7 +11476,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleQualifiedName"
-    // InternalGeneratorDSL.g:3871:1: ruleQualifiedName returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()] : (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* ) ;
+    // InternalGeneratorDSL.g:3909:1: ruleQualifiedName returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()] : (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* ) ;
     public final AntlrDatatypeRuleToken ruleQualifiedName() throws RecognitionException {
         AntlrDatatypeRuleToken current = new AntlrDatatypeRuleToken();
 
@@ -11359,11 +11490,11 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3877:2: ( (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* ) )
-            // InternalGeneratorDSL.g:3878:2: (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* )
+            // InternalGeneratorDSL.g:3915:2: ( (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* ) )
+            // InternalGeneratorDSL.g:3916:2: (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* )
             {
-            // InternalGeneratorDSL.g:3878:2: (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* )
-            // InternalGeneratorDSL.g:3879:3: this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )*
+            // InternalGeneratorDSL.g:3916:2: (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* )
+            // InternalGeneratorDSL.g:3917:3: this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )*
             {
             if ( state.backtracking==0 ) {
 
@@ -11385,22 +11516,22 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
               			afterParserOrEnumRuleCall();
               		
             }
-            // InternalGeneratorDSL.g:3889:3: (kw= '.' this_StringOrId_2= ruleStringOrId )*
-            loop48:
+            // InternalGeneratorDSL.g:3927:3: (kw= '.' this_StringOrId_2= ruleStringOrId )*
+            loop49:
             do {
-                int alt48=2;
-                int LA48_0 = input.LA(1);
+                int alt49=2;
+                int LA49_0 = input.LA(1);
 
-                if ( (LA48_0==68) ) {
-                    alt48=1;
+                if ( (LA49_0==70) ) {
+                    alt49=1;
                 }
 
 
-                switch (alt48) {
+                switch (alt49) {
             	case 1 :
-            	    // InternalGeneratorDSL.g:3890:4: kw= '.' this_StringOrId_2= ruleStringOrId
+            	    // InternalGeneratorDSL.g:3928:4: kw= '.' this_StringOrId_2= ruleStringOrId
             	    {
-            	    kw=(Token)match(input,68,FOLLOW_4); if (state.failed) return current;
+            	    kw=(Token)match(input,70,FOLLOW_4); if (state.failed) return current;
             	    if ( state.backtracking==0 ) {
 
             	      				current.merge(kw);
@@ -11432,7 +11563,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
             	    break;
 
             	default :
-            	    break loop48;
+            	    break loop49;
                 }
             } while (true);
 
@@ -11461,7 +11592,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "entryRuleStringOrId"
-    // InternalGeneratorDSL.g:3910:1: entryRuleStringOrId returns [String current=null] : iv_ruleStringOrId= ruleStringOrId EOF ;
+    // InternalGeneratorDSL.g:3948:1: entryRuleStringOrId returns [String current=null] : iv_ruleStringOrId= ruleStringOrId EOF ;
     public final String entryRuleStringOrId() throws RecognitionException {
         String current = null;
 
@@ -11469,8 +11600,8 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
         try {
-            // InternalGeneratorDSL.g:3910:50: (iv_ruleStringOrId= ruleStringOrId EOF )
-            // InternalGeneratorDSL.g:3911:2: iv_ruleStringOrId= ruleStringOrId EOF
+            // InternalGeneratorDSL.g:3948:50: (iv_ruleStringOrId= ruleStringOrId EOF )
+            // InternalGeneratorDSL.g:3949:2: iv_ruleStringOrId= ruleStringOrId EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getStringOrIdRule()); 
@@ -11501,7 +11632,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleStringOrId"
-    // InternalGeneratorDSL.g:3917:1: ruleStringOrId returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()] : (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID ) ;
+    // InternalGeneratorDSL.g:3955:1: ruleStringOrId returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()] : (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID ) ;
     public final AntlrDatatypeRuleToken ruleStringOrId() throws RecognitionException {
         AntlrDatatypeRuleToken current = new AntlrDatatypeRuleToken();
 
@@ -11512,29 +11643,29 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3923:2: ( (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID ) )
-            // InternalGeneratorDSL.g:3924:2: (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID )
+            // InternalGeneratorDSL.g:3961:2: ( (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID ) )
+            // InternalGeneratorDSL.g:3962:2: (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID )
             {
-            // InternalGeneratorDSL.g:3924:2: (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID )
-            int alt49=2;
-            int LA49_0 = input.LA(1);
+            // InternalGeneratorDSL.g:3962:2: (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID )
+            int alt50=2;
+            int LA50_0 = input.LA(1);
 
-            if ( (LA49_0==RULE_QUOTED_ID) ) {
-                alt49=1;
+            if ( (LA50_0==RULE_QUOTED_ID) ) {
+                alt50=1;
             }
-            else if ( (LA49_0==RULE_ID) ) {
-                alt49=2;
+            else if ( (LA50_0==RULE_ID) ) {
+                alt50=2;
             }
             else {
                 if (state.backtracking>0) {state.failed=true; return current;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 49, 0, input);
+                    new NoViableAltException("", 50, 0, input);
 
                 throw nvae;
             }
-            switch (alt49) {
+            switch (alt50) {
                 case 1 :
-                    // InternalGeneratorDSL.g:3925:3: this_QUOTED_ID_0= RULE_QUOTED_ID
+                    // InternalGeneratorDSL.g:3963:3: this_QUOTED_ID_0= RULE_QUOTED_ID
                     {
                     this_QUOTED_ID_0=(Token)match(input,RULE_QUOTED_ID,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -11551,7 +11682,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 2 :
-                    // InternalGeneratorDSL.g:3933:3: this_ID_1= RULE_ID
+                    // InternalGeneratorDSL.g:3971:3: this_ID_1= RULE_ID
                     {
                     this_ID_1=(Token)match(input,RULE_ID,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -11592,7 +11723,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleComparisonOperatorRule"
-    // InternalGeneratorDSL.g:3944:1: ruleComparisonOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) ) ;
+    // InternalGeneratorDSL.g:3982:1: ruleComparisonOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) ) ;
     public final Enumerator ruleComparisonOperatorRule() throws RecognitionException {
         Enumerator current = null;
 
@@ -11607,58 +11738,58 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:3950:2: ( ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) ) )
-            // InternalGeneratorDSL.g:3951:2: ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) )
+            // InternalGeneratorDSL.g:3988:2: ( ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) ) )
+            // InternalGeneratorDSL.g:3989:2: ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) )
             {
-            // InternalGeneratorDSL.g:3951:2: ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) )
-            int alt50=6;
+            // InternalGeneratorDSL.g:3989:2: ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) )
+            int alt51=6;
             switch ( input.LA(1) ) {
-            case 69:
-                {
-                alt50=1;
-                }
-                break;
-            case 70:
-                {
-                alt50=2;
-                }
-                break;
             case 71:
                 {
-                alt50=3;
+                alt51=1;
                 }
                 break;
             case 72:
                 {
-                alt50=4;
+                alt51=2;
                 }
                 break;
             case 73:
                 {
-                alt50=5;
+                alt51=3;
                 }
                 break;
             case 74:
                 {
-                alt50=6;
+                alt51=4;
+                }
+                break;
+            case 75:
+                {
+                alt51=5;
+                }
+                break;
+            case 76:
+                {
+                alt51=6;
                 }
                 break;
             default:
                 if (state.backtracking>0) {state.failed=true; return current;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 50, 0, input);
+                    new NoViableAltException("", 51, 0, input);
 
                 throw nvae;
             }
 
-            switch (alt50) {
+            switch (alt51) {
                 case 1 :
-                    // InternalGeneratorDSL.g:3952:3: (enumLiteral_0= '>' )
+                    // InternalGeneratorDSL.g:3990:3: (enumLiteral_0= '>' )
                     {
-                    // InternalGeneratorDSL.g:3952:3: (enumLiteral_0= '>' )
-                    // InternalGeneratorDSL.g:3953:4: enumLiteral_0= '>'
+                    // InternalGeneratorDSL.g:3990:3: (enumLiteral_0= '>' )
+                    // InternalGeneratorDSL.g:3991:4: enumLiteral_0= '>'
                     {
-                    enumLiteral_0=(Token)match(input,69,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_0=(Token)match(input,71,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getComparisonOperatorRuleAccess().getGreaterThanEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
@@ -11672,12 +11803,12 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 2 :
-                    // InternalGeneratorDSL.g:3960:3: (enumLiteral_1= '>=' )
+                    // InternalGeneratorDSL.g:3998:3: (enumLiteral_1= '>=' )
                     {
-                    // InternalGeneratorDSL.g:3960:3: (enumLiteral_1= '>=' )
-                    // InternalGeneratorDSL.g:3961:4: enumLiteral_1= '>='
+                    // InternalGeneratorDSL.g:3998:3: (enumLiteral_1= '>=' )
+                    // InternalGeneratorDSL.g:3999:4: enumLiteral_1= '>='
                     {
-                    enumLiteral_1=(Token)match(input,70,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_1=(Token)match(input,72,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getComparisonOperatorRuleAccess().getGreaterEqualEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
@@ -11691,12 +11822,12 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 3 :
-                    // InternalGeneratorDSL.g:3968:3: (enumLiteral_2= '=' )
+                    // InternalGeneratorDSL.g:4006:3: (enumLiteral_2= '=' )
                     {
-                    // InternalGeneratorDSL.g:3968:3: (enumLiteral_2= '=' )
-                    // InternalGeneratorDSL.g:3969:4: enumLiteral_2= '='
+                    // InternalGeneratorDSL.g:4006:3: (enumLiteral_2= '=' )
+                    // InternalGeneratorDSL.g:4007:4: enumLiteral_2= '='
                     {
-                    enumLiteral_2=(Token)match(input,71,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_2=(Token)match(input,73,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getComparisonOperatorRuleAccess().getEqualEnumLiteralDeclaration_2().getEnumLiteral().getInstance();
@@ -11710,12 +11841,12 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 4 :
-                    // InternalGeneratorDSL.g:3976:3: (enumLiteral_3= '!=' )
+                    // InternalGeneratorDSL.g:4014:3: (enumLiteral_3= '!=' )
                     {
-                    // InternalGeneratorDSL.g:3976:3: (enumLiteral_3= '!=' )
-                    // InternalGeneratorDSL.g:3977:4: enumLiteral_3= '!='
+                    // InternalGeneratorDSL.g:4014:3: (enumLiteral_3= '!=' )
+                    // InternalGeneratorDSL.g:4015:4: enumLiteral_3= '!='
                     {
-                    enumLiteral_3=(Token)match(input,72,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_3=(Token)match(input,74,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getComparisonOperatorRuleAccess().getUnequalEnumLiteralDeclaration_3().getEnumLiteral().getInstance();
@@ -11729,12 +11860,12 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 5 :
-                    // InternalGeneratorDSL.g:3984:3: (enumLiteral_4= '<=' )
+                    // InternalGeneratorDSL.g:4022:3: (enumLiteral_4= '<=' )
                     {
-                    // InternalGeneratorDSL.g:3984:3: (enumLiteral_4= '<=' )
-                    // InternalGeneratorDSL.g:3985:4: enumLiteral_4= '<='
+                    // InternalGeneratorDSL.g:4022:3: (enumLiteral_4= '<=' )
+                    // InternalGeneratorDSL.g:4023:4: enumLiteral_4= '<='
                     {
-                    enumLiteral_4=(Token)match(input,73,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_4=(Token)match(input,75,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getComparisonOperatorRuleAccess().getLessEqualEnumLiteralDeclaration_4().getEnumLiteral().getInstance();
@@ -11748,12 +11879,12 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 6 :
-                    // InternalGeneratorDSL.g:3992:3: (enumLiteral_5= '<' )
+                    // InternalGeneratorDSL.g:4030:3: (enumLiteral_5= '<' )
                     {
-                    // InternalGeneratorDSL.g:3992:3: (enumLiteral_5= '<' )
-                    // InternalGeneratorDSL.g:3993:4: enumLiteral_5= '<'
+                    // InternalGeneratorDSL.g:4030:3: (enumLiteral_5= '<' )
+                    // InternalGeneratorDSL.g:4031:4: enumLiteral_5= '<'
                     {
-                    enumLiteral_5=(Token)match(input,74,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_5=(Token)match(input,76,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getComparisonOperatorRuleAccess().getLessThanEnumLiteralDeclaration_5().getEnumLiteral().getInstance();
@@ -11791,7 +11922,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleAddOrSubtractOperatorRule"
-    // InternalGeneratorDSL.g:4003:1: ruleAddOrSubtractOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) ) ;
+    // InternalGeneratorDSL.g:4041:1: ruleAddOrSubtractOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) ) ;
     public final Enumerator ruleAddOrSubtractOperatorRule() throws RecognitionException {
         Enumerator current = null;
 
@@ -11802,34 +11933,34 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:4009:2: ( ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) ) )
-            // InternalGeneratorDSL.g:4010:2: ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) )
+            // InternalGeneratorDSL.g:4047:2: ( ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) ) )
+            // InternalGeneratorDSL.g:4048:2: ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) )
             {
-            // InternalGeneratorDSL.g:4010:2: ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) )
-            int alt51=2;
-            int LA51_0 = input.LA(1);
+            // InternalGeneratorDSL.g:4048:2: ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) )
+            int alt52=2;
+            int LA52_0 = input.LA(1);
 
-            if ( (LA51_0==75) ) {
-                alt51=1;
+            if ( (LA52_0==77) ) {
+                alt52=1;
             }
-            else if ( (LA51_0==76) ) {
-                alt51=2;
+            else if ( (LA52_0==78) ) {
+                alt52=2;
             }
             else {
                 if (state.backtracking>0) {state.failed=true; return current;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 51, 0, input);
+                    new NoViableAltException("", 52, 0, input);
 
                 throw nvae;
             }
-            switch (alt51) {
+            switch (alt52) {
                 case 1 :
-                    // InternalGeneratorDSL.g:4011:3: (enumLiteral_0= '+' )
+                    // InternalGeneratorDSL.g:4049:3: (enumLiteral_0= '+' )
                     {
-                    // InternalGeneratorDSL.g:4011:3: (enumLiteral_0= '+' )
-                    // InternalGeneratorDSL.g:4012:4: enumLiteral_0= '+'
+                    // InternalGeneratorDSL.g:4049:3: (enumLiteral_0= '+' )
+                    // InternalGeneratorDSL.g:4050:4: enumLiteral_0= '+'
                     {
-                    enumLiteral_0=(Token)match(input,75,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_0=(Token)match(input,77,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getAddOrSubtractOperatorRuleAccess().getAddEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
@@ -11843,12 +11974,12 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 2 :
-                    // InternalGeneratorDSL.g:4019:3: (enumLiteral_1= '-' )
+                    // InternalGeneratorDSL.g:4057:3: (enumLiteral_1= '-' )
                     {
-                    // InternalGeneratorDSL.g:4019:3: (enumLiteral_1= '-' )
-                    // InternalGeneratorDSL.g:4020:4: enumLiteral_1= '-'
+                    // InternalGeneratorDSL.g:4057:3: (enumLiteral_1= '-' )
+                    // InternalGeneratorDSL.g:4058:4: enumLiteral_1= '-'
                     {
-                    enumLiteral_1=(Token)match(input,76,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_1=(Token)match(input,78,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getAddOrSubtractOperatorRuleAccess().getSubtractEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
@@ -11886,7 +12017,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleMultiplyDivideModuloOperatorRule"
-    // InternalGeneratorDSL.g:4030:1: ruleMultiplyDivideModuloOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) ) ;
+    // InternalGeneratorDSL.g:4068:1: ruleMultiplyDivideModuloOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) ) ;
     public final Enumerator ruleMultiplyDivideModuloOperatorRule() throws RecognitionException {
         Enumerator current = null;
 
@@ -11898,43 +12029,43 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:4036:2: ( ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) ) )
-            // InternalGeneratorDSL.g:4037:2: ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) )
+            // InternalGeneratorDSL.g:4074:2: ( ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) ) )
+            // InternalGeneratorDSL.g:4075:2: ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) )
             {
-            // InternalGeneratorDSL.g:4037:2: ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) )
-            int alt52=3;
+            // InternalGeneratorDSL.g:4075:2: ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) )
+            int alt53=3;
             switch ( input.LA(1) ) {
-            case 77:
-                {
-                alt52=1;
-                }
-                break;
-            case 78:
-                {
-                alt52=2;
-                }
-                break;
             case 79:
                 {
-                alt52=3;
+                alt53=1;
+                }
+                break;
+            case 80:
+                {
+                alt53=2;
+                }
+                break;
+            case 81:
+                {
+                alt53=3;
                 }
                 break;
             default:
                 if (state.backtracking>0) {state.failed=true; return current;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 52, 0, input);
+                    new NoViableAltException("", 53, 0, input);
 
                 throw nvae;
             }
 
-            switch (alt52) {
+            switch (alt53) {
                 case 1 :
-                    // InternalGeneratorDSL.g:4038:3: (enumLiteral_0= '*' )
+                    // InternalGeneratorDSL.g:4076:3: (enumLiteral_0= '*' )
                     {
-                    // InternalGeneratorDSL.g:4038:3: (enumLiteral_0= '*' )
-                    // InternalGeneratorDSL.g:4039:4: enumLiteral_0= '*'
+                    // InternalGeneratorDSL.g:4076:3: (enumLiteral_0= '*' )
+                    // InternalGeneratorDSL.g:4077:4: enumLiteral_0= '*'
                     {
-                    enumLiteral_0=(Token)match(input,77,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_0=(Token)match(input,79,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getMultiplyEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
@@ -11948,12 +12079,12 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 2 :
-                    // InternalGeneratorDSL.g:4046:3: (enumLiteral_1= '/' )
+                    // InternalGeneratorDSL.g:4084:3: (enumLiteral_1= '/' )
                     {
-                    // InternalGeneratorDSL.g:4046:3: (enumLiteral_1= '/' )
-                    // InternalGeneratorDSL.g:4047:4: enumLiteral_1= '/'
+                    // InternalGeneratorDSL.g:4084:3: (enumLiteral_1= '/' )
+                    // InternalGeneratorDSL.g:4085:4: enumLiteral_1= '/'
                     {
-                    enumLiteral_1=(Token)match(input,78,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_1=(Token)match(input,80,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getDivideEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
@@ -11967,12 +12098,12 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 3 :
-                    // InternalGeneratorDSL.g:4054:3: (enumLiteral_2= '%' )
+                    // InternalGeneratorDSL.g:4092:3: (enumLiteral_2= '%' )
                     {
-                    // InternalGeneratorDSL.g:4054:3: (enumLiteral_2= '%' )
-                    // InternalGeneratorDSL.g:4055:4: enumLiteral_2= '%'
+                    // InternalGeneratorDSL.g:4092:3: (enumLiteral_2= '%' )
+                    // InternalGeneratorDSL.g:4093:4: enumLiteral_2= '%'
                     {
-                    enumLiteral_2=(Token)match(input,79,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_2=(Token)match(input,81,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getModuloEnumLiteralDeclaration_2().getEnumLiteral().getInstance();
@@ -12007,555 +12138,6 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         return current;
     }
     // $ANTLR end "ruleMultiplyDivideModuloOperatorRule"
-
-
-    // $ANTLR start "ruleFactorRule"
-    // InternalGeneratorDSL.g:4065:1: ruleFactorRule returns [Enumerator current=null] : ( (enumLiteral_0= 'Y' ) | (enumLiteral_1= 'Z' ) | (enumLiteral_2= 'E' ) | (enumLiteral_3= 'P' ) | (enumLiteral_4= 'T' ) | (enumLiteral_5= 'G' ) | (enumLiteral_6= 'M' ) | (enumLiteral_7= 'k' ) | (enumLiteral_8= 'h' ) | (enumLiteral_9= 'da' ) | (enumLiteral_10= 'd' ) | (enumLiteral_11= 'c' ) | (enumLiteral_12= 'm' ) | (enumLiteral_13= '\\u00B5' ) | (enumLiteral_14= 'n' ) | (enumLiteral_15= 'p' ) | (enumLiteral_16= 'f' ) | (enumLiteral_17= 'a' ) | (enumLiteral_18= 'z' ) | (enumLiteral_19= 'y' ) ) ;
-    public final Enumerator ruleFactorRule() throws RecognitionException {
-        Enumerator current = null;
-
-        Token enumLiteral_0=null;
-        Token enumLiteral_1=null;
-        Token enumLiteral_2=null;
-        Token enumLiteral_3=null;
-        Token enumLiteral_4=null;
-        Token enumLiteral_5=null;
-        Token enumLiteral_6=null;
-        Token enumLiteral_7=null;
-        Token enumLiteral_8=null;
-        Token enumLiteral_9=null;
-        Token enumLiteral_10=null;
-        Token enumLiteral_11=null;
-        Token enumLiteral_12=null;
-        Token enumLiteral_13=null;
-        Token enumLiteral_14=null;
-        Token enumLiteral_15=null;
-        Token enumLiteral_16=null;
-        Token enumLiteral_17=null;
-        Token enumLiteral_18=null;
-        Token enumLiteral_19=null;
-
-
-        	enterRule();
-
-        try {
-            // InternalGeneratorDSL.g:4071:2: ( ( (enumLiteral_0= 'Y' ) | (enumLiteral_1= 'Z' ) | (enumLiteral_2= 'E' ) | (enumLiteral_3= 'P' ) | (enumLiteral_4= 'T' ) | (enumLiteral_5= 'G' ) | (enumLiteral_6= 'M' ) | (enumLiteral_7= 'k' ) | (enumLiteral_8= 'h' ) | (enumLiteral_9= 'da' ) | (enumLiteral_10= 'd' ) | (enumLiteral_11= 'c' ) | (enumLiteral_12= 'm' ) | (enumLiteral_13= '\\u00B5' ) | (enumLiteral_14= 'n' ) | (enumLiteral_15= 'p' ) | (enumLiteral_16= 'f' ) | (enumLiteral_17= 'a' ) | (enumLiteral_18= 'z' ) | (enumLiteral_19= 'y' ) ) )
-            // InternalGeneratorDSL.g:4072:2: ( (enumLiteral_0= 'Y' ) | (enumLiteral_1= 'Z' ) | (enumLiteral_2= 'E' ) | (enumLiteral_3= 'P' ) | (enumLiteral_4= 'T' ) | (enumLiteral_5= 'G' ) | (enumLiteral_6= 'M' ) | (enumLiteral_7= 'k' ) | (enumLiteral_8= 'h' ) | (enumLiteral_9= 'da' ) | (enumLiteral_10= 'd' ) | (enumLiteral_11= 'c' ) | (enumLiteral_12= 'm' ) | (enumLiteral_13= '\\u00B5' ) | (enumLiteral_14= 'n' ) | (enumLiteral_15= 'p' ) | (enumLiteral_16= 'f' ) | (enumLiteral_17= 'a' ) | (enumLiteral_18= 'z' ) | (enumLiteral_19= 'y' ) )
-            {
-            // InternalGeneratorDSL.g:4072:2: ( (enumLiteral_0= 'Y' ) | (enumLiteral_1= 'Z' ) | (enumLiteral_2= 'E' ) | (enumLiteral_3= 'P' ) | (enumLiteral_4= 'T' ) | (enumLiteral_5= 'G' ) | (enumLiteral_6= 'M' ) | (enumLiteral_7= 'k' ) | (enumLiteral_8= 'h' ) | (enumLiteral_9= 'da' ) | (enumLiteral_10= 'd' ) | (enumLiteral_11= 'c' ) | (enumLiteral_12= 'm' ) | (enumLiteral_13= '\\u00B5' ) | (enumLiteral_14= 'n' ) | (enumLiteral_15= 'p' ) | (enumLiteral_16= 'f' ) | (enumLiteral_17= 'a' ) | (enumLiteral_18= 'z' ) | (enumLiteral_19= 'y' ) )
-            int alt53=20;
-            switch ( input.LA(1) ) {
-            case 80:
-                {
-                alt53=1;
-                }
-                break;
-            case 81:
-                {
-                alt53=2;
-                }
-                break;
-            case 82:
-                {
-                alt53=3;
-                }
-                break;
-            case 83:
-                {
-                alt53=4;
-                }
-                break;
-            case 84:
-                {
-                alt53=5;
-                }
-                break;
-            case 85:
-                {
-                alt53=6;
-                }
-                break;
-            case 86:
-                {
-                alt53=7;
-                }
-                break;
-            case 87:
-                {
-                alt53=8;
-                }
-                break;
-            case 88:
-                {
-                alt53=9;
-                }
-                break;
-            case 89:
-                {
-                alt53=10;
-                }
-                break;
-            case 90:
-                {
-                alt53=11;
-                }
-                break;
-            case 91:
-                {
-                alt53=12;
-                }
-                break;
-            case 92:
-                {
-                alt53=13;
-                }
-                break;
-            case 93:
-                {
-                alt53=14;
-                }
-                break;
-            case 94:
-                {
-                alt53=15;
-                }
-                break;
-            case 95:
-                {
-                alt53=16;
-                }
-                break;
-            case 96:
-                {
-                alt53=17;
-                }
-                break;
-            case 97:
-                {
-                alt53=18;
-                }
-                break;
-            case 98:
-                {
-                alt53=19;
-                }
-                break;
-            case 99:
-                {
-                alt53=20;
-                }
-                break;
-            default:
-                if (state.backtracking>0) {state.failed=true; return current;}
-                NoViableAltException nvae =
-                    new NoViableAltException("", 53, 0, input);
-
-                throw nvae;
-            }
-
-            switch (alt53) {
-                case 1 :
-                    // InternalGeneratorDSL.g:4073:3: (enumLiteral_0= 'Y' )
-                    {
-                    // InternalGeneratorDSL.g:4073:3: (enumLiteral_0= 'Y' )
-                    // InternalGeneratorDSL.g:4074:4: enumLiteral_0= 'Y'
-                    {
-                    enumLiteral_0=(Token)match(input,80,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getYottaEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_0, grammarAccess.getFactorRuleAccess().getYottaEnumLiteralDeclaration_0());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 2 :
-                    // InternalGeneratorDSL.g:4081:3: (enumLiteral_1= 'Z' )
-                    {
-                    // InternalGeneratorDSL.g:4081:3: (enumLiteral_1= 'Z' )
-                    // InternalGeneratorDSL.g:4082:4: enumLiteral_1= 'Z'
-                    {
-                    enumLiteral_1=(Token)match(input,81,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getZettaEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_1, grammarAccess.getFactorRuleAccess().getZettaEnumLiteralDeclaration_1());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 3 :
-                    // InternalGeneratorDSL.g:4089:3: (enumLiteral_2= 'E' )
-                    {
-                    // InternalGeneratorDSL.g:4089:3: (enumLiteral_2= 'E' )
-                    // InternalGeneratorDSL.g:4090:4: enumLiteral_2= 'E'
-                    {
-                    enumLiteral_2=(Token)match(input,82,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getExaEnumLiteralDeclaration_2().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_2, grammarAccess.getFactorRuleAccess().getExaEnumLiteralDeclaration_2());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 4 :
-                    // InternalGeneratorDSL.g:4097:3: (enumLiteral_3= 'P' )
-                    {
-                    // InternalGeneratorDSL.g:4097:3: (enumLiteral_3= 'P' )
-                    // InternalGeneratorDSL.g:4098:4: enumLiteral_3= 'P'
-                    {
-                    enumLiteral_3=(Token)match(input,83,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getPetaEnumLiteralDeclaration_3().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_3, grammarAccess.getFactorRuleAccess().getPetaEnumLiteralDeclaration_3());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 5 :
-                    // InternalGeneratorDSL.g:4105:3: (enumLiteral_4= 'T' )
-                    {
-                    // InternalGeneratorDSL.g:4105:3: (enumLiteral_4= 'T' )
-                    // InternalGeneratorDSL.g:4106:4: enumLiteral_4= 'T'
-                    {
-                    enumLiteral_4=(Token)match(input,84,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getTeraEnumLiteralDeclaration_4().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_4, grammarAccess.getFactorRuleAccess().getTeraEnumLiteralDeclaration_4());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 6 :
-                    // InternalGeneratorDSL.g:4113:3: (enumLiteral_5= 'G' )
-                    {
-                    // InternalGeneratorDSL.g:4113:3: (enumLiteral_5= 'G' )
-                    // InternalGeneratorDSL.g:4114:4: enumLiteral_5= 'G'
-                    {
-                    enumLiteral_5=(Token)match(input,85,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getGigaEnumLiteralDeclaration_5().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_5, grammarAccess.getFactorRuleAccess().getGigaEnumLiteralDeclaration_5());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 7 :
-                    // InternalGeneratorDSL.g:4121:3: (enumLiteral_6= 'M' )
-                    {
-                    // InternalGeneratorDSL.g:4121:3: (enumLiteral_6= 'M' )
-                    // InternalGeneratorDSL.g:4122:4: enumLiteral_6= 'M'
-                    {
-                    enumLiteral_6=(Token)match(input,86,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getMegaEnumLiteralDeclaration_6().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_6, grammarAccess.getFactorRuleAccess().getMegaEnumLiteralDeclaration_6());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 8 :
-                    // InternalGeneratorDSL.g:4129:3: (enumLiteral_7= 'k' )
-                    {
-                    // InternalGeneratorDSL.g:4129:3: (enumLiteral_7= 'k' )
-                    // InternalGeneratorDSL.g:4130:4: enumLiteral_7= 'k'
-                    {
-                    enumLiteral_7=(Token)match(input,87,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getKiloEnumLiteralDeclaration_7().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_7, grammarAccess.getFactorRuleAccess().getKiloEnumLiteralDeclaration_7());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 9 :
-                    // InternalGeneratorDSL.g:4137:3: (enumLiteral_8= 'h' )
-                    {
-                    // InternalGeneratorDSL.g:4137:3: (enumLiteral_8= 'h' )
-                    // InternalGeneratorDSL.g:4138:4: enumLiteral_8= 'h'
-                    {
-                    enumLiteral_8=(Token)match(input,88,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getHectoEnumLiteralDeclaration_8().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_8, grammarAccess.getFactorRuleAccess().getHectoEnumLiteralDeclaration_8());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 10 :
-                    // InternalGeneratorDSL.g:4145:3: (enumLiteral_9= 'da' )
-                    {
-                    // InternalGeneratorDSL.g:4145:3: (enumLiteral_9= 'da' )
-                    // InternalGeneratorDSL.g:4146:4: enumLiteral_9= 'da'
-                    {
-                    enumLiteral_9=(Token)match(input,89,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getDekaEnumLiteralDeclaration_9().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_9, grammarAccess.getFactorRuleAccess().getDekaEnumLiteralDeclaration_9());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 11 :
-                    // InternalGeneratorDSL.g:4153:3: (enumLiteral_10= 'd' )
-                    {
-                    // InternalGeneratorDSL.g:4153:3: (enumLiteral_10= 'd' )
-                    // InternalGeneratorDSL.g:4154:4: enumLiteral_10= 'd'
-                    {
-                    enumLiteral_10=(Token)match(input,90,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getDeciEnumLiteralDeclaration_10().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_10, grammarAccess.getFactorRuleAccess().getDeciEnumLiteralDeclaration_10());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 12 :
-                    // InternalGeneratorDSL.g:4161:3: (enumLiteral_11= 'c' )
-                    {
-                    // InternalGeneratorDSL.g:4161:3: (enumLiteral_11= 'c' )
-                    // InternalGeneratorDSL.g:4162:4: enumLiteral_11= 'c'
-                    {
-                    enumLiteral_11=(Token)match(input,91,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getCentiEnumLiteralDeclaration_11().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_11, grammarAccess.getFactorRuleAccess().getCentiEnumLiteralDeclaration_11());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 13 :
-                    // InternalGeneratorDSL.g:4169:3: (enumLiteral_12= 'm' )
-                    {
-                    // InternalGeneratorDSL.g:4169:3: (enumLiteral_12= 'm' )
-                    // InternalGeneratorDSL.g:4170:4: enumLiteral_12= 'm'
-                    {
-                    enumLiteral_12=(Token)match(input,92,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getMilliEnumLiteralDeclaration_12().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_12, grammarAccess.getFactorRuleAccess().getMilliEnumLiteralDeclaration_12());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 14 :
-                    // InternalGeneratorDSL.g:4177:3: (enumLiteral_13= '\\u00B5' )
-                    {
-                    // InternalGeneratorDSL.g:4177:3: (enumLiteral_13= '\\u00B5' )
-                    // InternalGeneratorDSL.g:4178:4: enumLiteral_13= '\\u00B5'
-                    {
-                    enumLiteral_13=(Token)match(input,93,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getMicroEnumLiteralDeclaration_13().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_13, grammarAccess.getFactorRuleAccess().getMicroEnumLiteralDeclaration_13());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 15 :
-                    // InternalGeneratorDSL.g:4185:3: (enumLiteral_14= 'n' )
-                    {
-                    // InternalGeneratorDSL.g:4185:3: (enumLiteral_14= 'n' )
-                    // InternalGeneratorDSL.g:4186:4: enumLiteral_14= 'n'
-                    {
-                    enumLiteral_14=(Token)match(input,94,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getNanoEnumLiteralDeclaration_14().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_14, grammarAccess.getFactorRuleAccess().getNanoEnumLiteralDeclaration_14());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 16 :
-                    // InternalGeneratorDSL.g:4193:3: (enumLiteral_15= 'p' )
-                    {
-                    // InternalGeneratorDSL.g:4193:3: (enumLiteral_15= 'p' )
-                    // InternalGeneratorDSL.g:4194:4: enumLiteral_15= 'p'
-                    {
-                    enumLiteral_15=(Token)match(input,95,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getPikoEnumLiteralDeclaration_15().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_15, grammarAccess.getFactorRuleAccess().getPikoEnumLiteralDeclaration_15());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 17 :
-                    // InternalGeneratorDSL.g:4201:3: (enumLiteral_16= 'f' )
-                    {
-                    // InternalGeneratorDSL.g:4201:3: (enumLiteral_16= 'f' )
-                    // InternalGeneratorDSL.g:4202:4: enumLiteral_16= 'f'
-                    {
-                    enumLiteral_16=(Token)match(input,96,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getFemtoEnumLiteralDeclaration_16().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_16, grammarAccess.getFactorRuleAccess().getFemtoEnumLiteralDeclaration_16());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 18 :
-                    // InternalGeneratorDSL.g:4209:3: (enumLiteral_17= 'a' )
-                    {
-                    // InternalGeneratorDSL.g:4209:3: (enumLiteral_17= 'a' )
-                    // InternalGeneratorDSL.g:4210:4: enumLiteral_17= 'a'
-                    {
-                    enumLiteral_17=(Token)match(input,97,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getAttoEnumLiteralDeclaration_17().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_17, grammarAccess.getFactorRuleAccess().getAttoEnumLiteralDeclaration_17());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 19 :
-                    // InternalGeneratorDSL.g:4217:3: (enumLiteral_18= 'z' )
-                    {
-                    // InternalGeneratorDSL.g:4217:3: (enumLiteral_18= 'z' )
-                    // InternalGeneratorDSL.g:4218:4: enumLiteral_18= 'z'
-                    {
-                    enumLiteral_18=(Token)match(input,98,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getZeptoEnumLiteralDeclaration_18().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_18, grammarAccess.getFactorRuleAccess().getZeptoEnumLiteralDeclaration_18());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 20 :
-                    // InternalGeneratorDSL.g:4225:3: (enumLiteral_19= 'y' )
-                    {
-                    // InternalGeneratorDSL.g:4225:3: (enumLiteral_19= 'y' )
-                    // InternalGeneratorDSL.g:4226:4: enumLiteral_19= 'y'
-                    {
-                    enumLiteral_19=(Token)match(input,99,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getFactorRuleAccess().getYoctoEnumLiteralDeclaration_19().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_19, grammarAccess.getFactorRuleAccess().getYoctoEnumLiteralDeclaration_19());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-
-            }
-
-
-            }
-
-            if ( state.backtracking==0 ) {
-
-              	leaveRule();
-
-            }
-        }
-
-            catch (RecognitionException re) {
-                recover(input,re);
-                appendSkippedTokens();
-            }
-        finally {
-        }
-        return current;
-    }
-    // $ANTLR end "ruleFactorRule"
 
     // $ANTLR start synpred14_InternalGeneratorDSL
     public final void synpred14_InternalGeneratorDSL_fragment() throws RecognitionException {   
@@ -12639,22 +12221,22 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
     static final String dfa_1s = "\14\uffff";
     static final String dfa_2s = "\2\uffff\2\7\6\uffff\2\7";
     static final String dfa_3s = "\1\4\1\uffff\2\20\4\uffff\1\7\1\uffff\2\20";
-    static final String dfa_4s = "\1\66\1\uffff\2\117\4\uffff\1\10\1\uffff\2\117";
+    static final String dfa_4s = "\1\70\1\uffff\2\121\4\uffff\1\10\1\uffff\2\121";
     static final String dfa_5s = "\1\uffff\1\1\2\uffff\1\3\1\4\1\5\1\6\1\uffff\1\2\2\uffff";
     static final String dfa_6s = "\14\uffff}>";
     static final String[] dfa_7s = {
-            "\3\4\1\2\1\3\12\uffff\1\1\24\uffff\1\5\6\uffff\1\6\2\uffff\2\7\1\uffff\2\4",
+            "\3\4\1\3\1\2\12\uffff\1\1\24\uffff\1\5\6\uffff\1\6\2\uffff\2\7\3\uffff\2\4",
             "",
-            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\7\uffff\1\11\4\7\1\uffff\1\7\25\uffff\1\10\13\7",
-            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\7\uffff\1\11\4\7\1\uffff\1\7\25\uffff\1\10\13\7",
-            "",
-            "",
+            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\7\uffff\1\11\4\7\1\uffff\1\7\27\uffff\1\10\13\7",
+            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\7\uffff\1\11\4\7\1\uffff\1\7\27\uffff\1\10\13\7",
             "",
             "",
-            "\1\12\1\13",
             "",
-            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\7\uffff\1\11\4\7\1\uffff\1\7\25\uffff\1\10\13\7",
-            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\7\uffff\1\11\4\7\1\uffff\1\7\25\uffff\1\10\13\7"
+            "",
+            "\1\13\1\12",
+            "",
+            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\7\uffff\1\11\4\7\1\uffff\1\7\27\uffff\1\10\13\7",
+            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\7\uffff\1\11\4\7\1\uffff\1\7\27\uffff\1\10\13\7"
     };
 
     static final short[] dfa_1 = DFA.unpackEncodedString(dfa_1s);
@@ -12686,7 +12268,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
     public static final BitSet FOLLOW_1 = new BitSet(new long[]{0x0000000000000000L});
     public static final BitSet FOLLOW_2 = new BitSet(new long[]{0x0000000000000002L});
-    public static final BitSet FOLLOW_3 = new BitSet(new long[]{0x0000000000008000L,0x0000000000000008L});
+    public static final BitSet FOLLOW_3 = new BitSet(new long[]{0x0000000000008000L,0x0000000000000020L});
     public static final BitSet FOLLOW_4 = new BitSet(new long[]{0x0000000000000180L});
     public static final BitSet FOLLOW_5 = new BitSet(new long[]{0x0000000000010000L});
     public static final BitSet FOLLOW_6 = new BitSet(new long[]{0x0000000008040000L});
@@ -12702,37 +12284,37 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
     public static final BitSet FOLLOW_16 = new BitSet(new long[]{0x0000000004020000L});
     public static final BitSet FOLLOW_17 = new BitSet(new long[]{0x0000000430000180L});
     public static final BitSet FOLLOW_18 = new BitSet(new long[]{0x0000000040000000L});
-    public static final BitSet FOLLOW_19 = new BitSet(new long[]{0x006CA100000801F0L,0x0000000000001800L});
+    public static final BitSet FOLLOW_19 = new BitSet(new long[]{0x018CA100000801F0L,0x0000000000006000L});
     public static final BitSet FOLLOW_20 = new BitSet(new long[]{0x0000000080000000L});
     public static final BitSet FOLLOW_21 = new BitSet(new long[]{0x0000000100000000L});
     public static final BitSet FOLLOW_22 = new BitSet(new long[]{0x0000000200000000L});
     public static final BitSet FOLLOW_23 = new BitSet(new long[]{0x0000000000100000L});
     public static final BitSet FOLLOW_24 = new BitSet(new long[]{0x0000000000000010L});
     public static final BitSet FOLLOW_25 = new BitSet(new long[]{0x0000000800000000L});
-    public static final BitSet FOLLOW_26 = new BitSet(new long[]{0x00600010000001F0L});
+    public static final BitSet FOLLOW_26 = new BitSet(new long[]{0x01800010000001F0L});
     public static final BitSet FOLLOW_27 = new BitSet(new long[]{0x0000002000000000L});
     public static final BitSet FOLLOW_28 = new BitSet(new long[]{0x0000004000000000L});
     public static final BitSet FOLLOW_29 = new BitSet(new long[]{0x0000008000000000L});
     public static final BitSet FOLLOW_30 = new BitSet(new long[]{0x0000010000000000L});
-    public static final BitSet FOLLOW_31 = new BitSet(new long[]{0x006CA300000801F0L,0x0000000000001800L});
+    public static final BitSet FOLLOW_31 = new BitSet(new long[]{0x018CA300000801F0L,0x0000000000006000L});
     public static final BitSet FOLLOW_32 = new BitSet(new long[]{0x0000020001000000L});
     public static final BitSet FOLLOW_33 = new BitSet(new long[]{0x0000040000000002L});
     public static final BitSet FOLLOW_34 = new BitSet(new long[]{0x0000080000000002L});
     public static final BitSet FOLLOW_35 = new BitSet(new long[]{0x0000100000000002L});
-    public static final BitSet FOLLOW_36 = new BitSet(new long[]{0x0000000000000002L,0x00000000000007E0L});
-    public static final BitSet FOLLOW_37 = new BitSet(new long[]{0x0000000000000002L,0x0000000000001800L});
-    public static final BitSet FOLLOW_38 = new BitSet(new long[]{0x0000000000000002L,0x000000000000E000L});
+    public static final BitSet FOLLOW_36 = new BitSet(new long[]{0x0000000000000002L,0x0000000000001F80L});
+    public static final BitSet FOLLOW_37 = new BitSet(new long[]{0x0000000000000002L,0x0000000000006000L});
+    public static final BitSet FOLLOW_38 = new BitSet(new long[]{0x0000000000000002L,0x0000000000038000L});
     public static final BitSet FOLLOW_39 = new BitSet(new long[]{0x0000400000000002L});
-    public static final BitSet FOLLOW_40 = new BitSet(new long[]{0x006CA100001801F0L,0x0000000000001800L});
+    public static final BitSet FOLLOW_40 = new BitSet(new long[]{0x018CA100001801F0L,0x0000000000006000L});
     public static final BitSet FOLLOW_41 = new BitSet(new long[]{0x0000020000000000L});
     public static final BitSet FOLLOW_42 = new BitSet(new long[]{0x0000000000020180L});
     public static final BitSet FOLLOW_43 = new BitSet(new long[]{0x0010000000000000L});
-    public static final BitSet FOLLOW_44 = new BitSet(new long[]{0x0000000000000002L,0x0000000FFFFF0000L});
-    public static final BitSet FOLLOW_45 = new BitSet(new long[]{0x0080000000000180L});
-    public static final BitSet FOLLOW_46 = new BitSet(new long[]{0x0100000000000000L});
-    public static final BitSet FOLLOW_47 = new BitSet(new long[]{0xFE0C800000000000L,0x0000000000000007L});
+    public static final BitSet FOLLOW_44 = new BitSet(new long[]{0x0060000000000082L});
+    public static final BitSet FOLLOW_45 = new BitSet(new long[]{0x0200000000000180L});
+    public static final BitSet FOLLOW_46 = new BitSet(new long[]{0x0400000000000000L});
+    public static final BitSet FOLLOW_47 = new BitSet(new long[]{0xF80C800000000000L,0x000000000000001FL});
     public static final BitSet FOLLOW_48 = new BitSet(new long[]{0x0010000002000000L});
-    public static final BitSet FOLLOW_49 = new BitSet(new long[]{0xFE8C800000000180L,0x0000000000000007L});
-    public static final BitSet FOLLOW_50 = new BitSet(new long[]{0x0000000000000002L,0x0000000000000010L});
+    public static final BitSet FOLLOW_49 = new BitSet(new long[]{0xFA0C800000000180L,0x000000000000001FL});
+    public static final BitSet FOLLOW_50 = new BitSet(new long[]{0x0000000000000002L,0x0000000000000040L});
 
 }

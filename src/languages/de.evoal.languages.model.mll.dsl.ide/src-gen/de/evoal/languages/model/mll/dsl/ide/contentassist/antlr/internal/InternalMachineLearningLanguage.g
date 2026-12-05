@@ -1326,6 +1326,31 @@ finally {
 	restoreStackSize(stackSize);
 }
 
+// Entry rule entryRuleSiPrefix
+entryRuleSiPrefix
+:
+{ before(grammarAccess.getSiPrefixRule()); }
+	 ruleSiPrefix
+{ after(grammarAccess.getSiPrefixRule()); } 
+	 EOF 
+;
+
+// Rule SiPrefix
+ruleSiPrefix 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getSiPrefixAccess().getAlternatives()); }
+		(rule__SiPrefix__Alternatives)
+		{ after(grammarAccess.getSiPrefixAccess().getAlternatives()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
 // Entry rule entryRuleBooleanLiteralRule
 entryRuleBooleanLiteralRule
 :
@@ -1899,22 +1924,6 @@ finally {
 	restoreStackSize(stackSize);
 }
 
-// Rule FactorRule
-ruleFactorRule
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getAlternatives()); }
-		(rule__FactorRule__Alternatives)
-		{ after(grammarAccess.getFactorRuleAccess().getAlternatives()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
 rule__LiteralRule__Alternatives
 	@init {
 		int stackSize = keepStackSize();
@@ -2179,6 +2188,33 @@ finally {
 	restoreStackSize(stackSize);
 }
 
+rule__SiPrefix__Alternatives
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getSiPrefixAccess().getIDTerminalRuleCall_0()); }
+		RULE_ID
+		{ after(grammarAccess.getSiPrefixAccess().getIDTerminalRuleCall_0()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getSiPrefixAccess().getMicroSignKeyword_1()); }
+		'\u00B5'
+		{ after(grammarAccess.getSiPrefixAccess().getMicroSignKeyword_1()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getSiPrefixAccess().getGreekSmallLetterMuKeyword_2()); }
+		'\u03BC'
+		{ after(grammarAccess.getSiPrefixAccess().getGreekSmallLetterMuKeyword_2()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
 rule__BooleanLiteralRule__Alternatives_1
 	@init {
 		int stackSize = keepStackSize();
@@ -2404,135 +2440,6 @@ rule__MultiplyDivideModuloOperatorRule__Alternatives
 		{ before(grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getModuloEnumLiteralDeclaration_2()); }
 		('%')
 		{ after(grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getModuloEnumLiteralDeclaration_2()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__FactorRule__Alternatives
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getYottaEnumLiteralDeclaration_0()); }
-		('Y')
-		{ after(grammarAccess.getFactorRuleAccess().getYottaEnumLiteralDeclaration_0()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getZettaEnumLiteralDeclaration_1()); }
-		('Z')
-		{ after(grammarAccess.getFactorRuleAccess().getZettaEnumLiteralDeclaration_1()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getExaEnumLiteralDeclaration_2()); }
-		('E')
-		{ after(grammarAccess.getFactorRuleAccess().getExaEnumLiteralDeclaration_2()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getPetaEnumLiteralDeclaration_3()); }
-		('P')
-		{ after(grammarAccess.getFactorRuleAccess().getPetaEnumLiteralDeclaration_3()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getTeraEnumLiteralDeclaration_4()); }
-		('T')
-		{ after(grammarAccess.getFactorRuleAccess().getTeraEnumLiteralDeclaration_4()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getGigaEnumLiteralDeclaration_5()); }
-		('G')
-		{ after(grammarAccess.getFactorRuleAccess().getGigaEnumLiteralDeclaration_5()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getMegaEnumLiteralDeclaration_6()); }
-		('M')
-		{ after(grammarAccess.getFactorRuleAccess().getMegaEnumLiteralDeclaration_6()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getKiloEnumLiteralDeclaration_7()); }
-		('k')
-		{ after(grammarAccess.getFactorRuleAccess().getKiloEnumLiteralDeclaration_7()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getHectoEnumLiteralDeclaration_8()); }
-		('h')
-		{ after(grammarAccess.getFactorRuleAccess().getHectoEnumLiteralDeclaration_8()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getDekaEnumLiteralDeclaration_9()); }
-		('da')
-		{ after(grammarAccess.getFactorRuleAccess().getDekaEnumLiteralDeclaration_9()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getDeciEnumLiteralDeclaration_10()); }
-		('d')
-		{ after(grammarAccess.getFactorRuleAccess().getDeciEnumLiteralDeclaration_10()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getCentiEnumLiteralDeclaration_11()); }
-		('c')
-		{ after(grammarAccess.getFactorRuleAccess().getCentiEnumLiteralDeclaration_11()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getMilliEnumLiteralDeclaration_12()); }
-		('m')
-		{ after(grammarAccess.getFactorRuleAccess().getMilliEnumLiteralDeclaration_12()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getMicroEnumLiteralDeclaration_13()); }
-		('\u00B5')
-		{ after(grammarAccess.getFactorRuleAccess().getMicroEnumLiteralDeclaration_13()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getNanoEnumLiteralDeclaration_14()); }
-		('n')
-		{ after(grammarAccess.getFactorRuleAccess().getNanoEnumLiteralDeclaration_14()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getPikoEnumLiteralDeclaration_15()); }
-		('p')
-		{ after(grammarAccess.getFactorRuleAccess().getPikoEnumLiteralDeclaration_15()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getFemtoEnumLiteralDeclaration_16()); }
-		('f')
-		{ after(grammarAccess.getFactorRuleAccess().getFemtoEnumLiteralDeclaration_16()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getAttoEnumLiteralDeclaration_17()); }
-		('a')
-		{ after(grammarAccess.getFactorRuleAccess().getAttoEnumLiteralDeclaration_17()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getZeptoEnumLiteralDeclaration_18()); }
-		('z')
-		{ after(grammarAccess.getFactorRuleAccess().getZeptoEnumLiteralDeclaration_18()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getFactorRuleAccess().getYoctoEnumLiteralDeclaration_19()); }
-		('y')
-		{ after(grammarAccess.getFactorRuleAccess().getYoctoEnumLiteralDeclaration_19()); }
 	)
 ;
 finally {
@@ -12635,9 +12542,9 @@ rule__RealLiteralRule__FactorAssignment_1
 	}
 :
 	(
-		{ before(grammarAccess.getRealLiteralRuleAccess().getFactorFactorRuleEnumRuleCall_1_0()); }
-		ruleFactorRule
-		{ after(grammarAccess.getRealLiteralRuleAccess().getFactorFactorRuleEnumRuleCall_1_0()); }
+		{ before(grammarAccess.getRealLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0()); }
+		ruleSiPrefix
+		{ after(grammarAccess.getRealLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0()); }
 	)
 ;
 finally {
@@ -12665,9 +12572,9 @@ rule__IntegerLiteralRule__FactorAssignment_1
 	}
 :
 	(
-		{ before(grammarAccess.getIntegerLiteralRuleAccess().getFactorFactorRuleEnumRuleCall_1_0()); }
-		ruleFactorRule
-		{ after(grammarAccess.getIntegerLiteralRuleAccess().getFactorFactorRuleEnumRuleCall_1_0()); }
+		{ before(grammarAccess.getIntegerLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0()); }
+		ruleSiPrefix
+		{ after(grammarAccess.getIntegerLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0()); }
 	)
 ;
 finally {
@@ -12917,7 +12824,7 @@ finally {
 
 fragment RULE_DIGIT : '0'..'9';
 
-fragment RULE_EXPONENT : 'e' ('+'|'-')? RULE_DIGIT+;
+fragment RULE_EXPONENT : ('e'|'E') ('+'|'-')? RULE_DIGIT+;
 
 RULE_INT : RULE_DIGIT+;
 

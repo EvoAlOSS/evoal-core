@@ -992,7 +992,7 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	}
 	
 	//RealLiteralRule returns RealLiteral :
-	//    literal = DOUBLE (factor = FactorRule)?
+	//    literal = DOUBLE (factor = SiPrefix)?
 	//;
 	public BaseLanguageGrammarAccess.RealLiteralRuleElements getRealLiteralRuleAccess() {
 		return gaBaseLanguage.getRealLiteralRuleAccess();
@@ -1003,7 +1003,7 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	}
 	
 	//IntegerLiteralRule returns IntegerLiteral:
-	//    literal = INT (factor = FactorRule)?
+	//    literal = INT (factor = SiPrefix)?
 	//;
 	public BaseLanguageGrammarAccess.IntegerLiteralRuleElements getIntegerLiteralRuleAccess() {
 		return gaBaseLanguage.getIntegerLiteralRuleAccess();
@@ -1024,34 +1024,21 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 		return getStringLiteralRuleAccess().getRule();
 	}
 	
-	//enum FactorRule returns Factor:
-	//    Yotta = 'Y' |
-	//    Zetta = 'Z' |
-	//    Exa = 'E' |
-	//    Peta = 'P' |
-	//    Tera = 'T' |
-	//    Giga = 'G' |
-	//    Mega = 'M' |
-	//    Kilo = 'k' |
-	//    Hecto = 'h' |
-	//    Deka = 'da' |
-	//    Deci = 'd' |
-	//    Centi = 'c' |
-	//    Milli = 'm' |
-	//    Micro = 'µ' |
-	//    Nano = 'n' |
-	//    Piko = 'p' |
-	//    Femto = 'f' |
-	//    Atto = 'a' |
-	//    Zepto = 'z' |
-	//    Yocto = 'y'
+	///*
+	// * The SI prefix after a number, e.g. the 'k' of '2.5k' or '2.5 k'. The symbols are names, not
+	// * keywords, so that single letters stay free for names: SiPrefixConverter accepts exactly the 20
+	// * SI symbols. Micro can be written with the micro sign (U+00B5) or the Greek mu (U+03BC). 'E'
+	// * (exa) needs a space after the number, since '2E' starts an exponent.
+	// */
+	//SiPrefix returns Factor:
+	//    ID | 'µ' | 'μ'
 	//;
-	public BaseLanguageGrammarAccess.FactorRuleElements getFactorRuleAccess() {
-		return gaBaseLanguage.getFactorRuleAccess();
+	public BaseLanguageGrammarAccess.SiPrefixElements getSiPrefixAccess() {
+		return gaBaseLanguage.getSiPrefixAccess();
 	}
 	
-	public EnumRule getFactorRuleRule() {
-		return getFactorRuleAccess().getRule();
+	public ParserRule getSiPrefixRule() {
+		return getSiPrefixAccess().getRule();
 	}
 	
 	//BooleanLiteralRule returns BooleanLiteral:
@@ -1347,7 +1334,7 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 		return gaBaseLanguage.getDIGITRule();
 	}
 	
-	//terminal fragment EXPONENT: 'e' ('+'|'-')? DIGIT+;
+	//terminal fragment EXPONENT: ('e'|'E') ('+'|'-')? DIGIT+;
 	public TerminalRule getEXPONENTRule() {
 		return gaBaseLanguage.getEXPONENTRule();
 	}

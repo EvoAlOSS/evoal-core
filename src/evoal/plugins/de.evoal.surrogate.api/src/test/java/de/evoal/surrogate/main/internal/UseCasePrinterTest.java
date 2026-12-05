@@ -5,36 +5,56 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import de.evoal.languages.model.base.expressions.Factor;
 
 /**
- * The printer writes number literals with their metric prefix, e.g. {@code 100µ} (#372).
+ * The printer writes number literals with their SI prefix after a space, e.g. {@code 100 µ}
+ *   (#372, #395).
  */
 public class UseCasePrinterTest {
-    @Test
-    public void aLiteralWithoutPrefixHasNoSymbol() {
-        Assertions.assertEquals("", UseCasePrinter.symbol(Factor.NONE));
+    @Nested
+    @DisplayName("given a number literal without a prefix")
+    class WithoutPrefix {
+        @Test
+        public void nothingFollowsTheNumber() {
+            // when
+            final String prefix = UseCasePrinter.prefix(Factor.NONE);
+
+            // then
+            Assertions.assertEquals("", prefix);
+        }
     }
 
-    @Test
-    public void thePrefixesHaveTheSymbolsOfTheLanguages() {
-        Assertions.assertEquals("µ", UseCasePrinter.symbol(Factor.MICRO));
-        Assertions.assertEquals("m", UseCasePrinter.symbol(Factor.MILLI));
-        Assertions.assertEquals("k", UseCasePrinter.symbol(Factor.KILO));
-        Assertions.assertEquals("M", UseCasePrinter.symbol(Factor.MEGA));
-        Assertions.assertEquals("da", UseCasePrinter.symbol(Factor.DEKA));
-    }
+    @Nested
+    @DisplayName("given a number literal with a prefix")
+    class WithPrefix {
+        @Test
+        public void everyPrefixHasItsOwnSymbol() {
+            // when
+            final Set<String> prefixes = Arrays.stream(Factor.values())
+                                               .filter(factor -> factor != Factor.NONE)
+                                               .map(UseCasePrinter::prefix)
+                                               .collect(Collectors.toSet());
 
-    @Test
-    public void everyPrefixHasItsOwnSymbol() {
-        final Set<String> symbols = Arrays.stream(Factor.values())
-                                          .filter(factor -> factor != Factor.NONE)
-                                          .map(UseCasePrinter::symbol)
-                                          .collect(Collectors.toSet());
+            // then
+            Assertions.assertEquals(Factor.values().length - 1, prefixes.size());
+            Assertions.assertFalse(prefixes.contains(""));
+        }
 
-        Assertions.assertEquals(Factor.values().length - 1, symbols.size());
-        Assertions.assertFalse(symbols.contains(""));
+        @ParameterizedTest
+        @CsvSource({ "MICRO, ' µ'", "MILLI, ' m'", "KILO, ' k'", "MEGA, ' M'", "EXA, ' E'", "DEKA, ' da'" })
+        public void theSymbolOfTheLanguagesFollowsASpace(final Factor factor, final String expected) {
+            // when
+            final String prefix = UseCasePrinter.prefix(factor);
+
+            // then
+            Assertions.assertEquals(expected, prefix);
+        }
     }
 }

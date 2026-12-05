@@ -11,6 +11,7 @@ import de.evoal.languages.model.generator.PipelineDefinition;
 import de.evoal.languages.model.generator.PipelineStep;
 import de.evoal.languages.model.generator.Step;
 import de.evoal.languages.model.mll.MachineLearningModule;
+import de.evoal.languages.model.utils.converter.SiPrefixConverter;
 import org.eclipse.emf.ecore.EObject;
 
 import java.util.List;
@@ -117,9 +118,9 @@ class UseCasePrinter {
         } else if(expression instanceof StringLiteral literal) {
             return "\"" + literal.getLiteral() + "\"";
         } else if(expression instanceof IntegerLiteral literal) {
-            return Integer.toString(literal.getLiteral()) + symbol(literal.getFactor());
+            return Integer.toString(literal.getLiteral()) + prefix(literal.getFactor());
         } else if(expression instanceof RealLiteral literal) {
-            return Double.toString(literal.getLiteral()) + symbol(literal.getFactor());
+            return Double.toString(literal.getLiteral()) + prefix(literal.getFactor());
         } else if(expression instanceof BooleanLiteral literal) {
             return Boolean.toString(literal.isLiteral());
         } else if(expression instanceof Expression wrapped) {
@@ -147,33 +148,12 @@ class UseCasePrinter {
     }
 
     /**
-     * @return The symbol of a metric prefix as written in the languages, e.g. {@code µ} for
-     *   {@link Factor#MICRO}, or an empty string for {@link Factor#NONE}.
+     * @return The SI prefix of a number literal with a space before it, e.g. {@code " µ"} for
+     *   {@link Factor#MICRO}, or an empty string for {@link Factor#NONE}. The space keeps the
+     *   text valid for exa, since {@code 2E} starts an exponent.
      */
-    static String symbol(final Factor factor) {
-        return switch(factor) {
-            case YOTTA -> "Y";
-            case ZETTA -> "Z";
-            case EXA -> "E";
-            case PETA -> "P";
-            case TERA -> "T";
-            case GIGA -> "G";
-            case MEGA -> "M";
-            case KILO -> "k";
-            case HECTO -> "h";
-            case DEKA -> "da";
-            case NONE -> "";
-            case DECI -> "d";
-            case CENTI -> "c";
-            case MILLI -> "m";
-            case MICRO -> "µ";
-            case NANO -> "n";
-            case PIKO -> "p";
-            case FEMTO -> "f";
-            case ATTO -> "a";
-            case ZEPTO -> "z";
-            case YOCTO -> "y";
-        };
+    static String prefix(final Factor factor) {
+        return factor == null || factor == Factor.NONE ? "" : " " + SiPrefixConverter.symbolOf(factor);
     }
 
     private static String name(final String name) {

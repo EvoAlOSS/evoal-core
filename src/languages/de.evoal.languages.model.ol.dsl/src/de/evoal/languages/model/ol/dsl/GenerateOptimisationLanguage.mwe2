@@ -7,6 +7,13 @@ var rootPath = ".."
 
 Workflow {
 
+        // Maps platform:/resource to the projects next to this one, for runs outside Eclipse
+        // (mvn -P regenerate). Eclipse runs are unaffected.
+        bean = org.eclipse.emf.mwe.utils.StandaloneSetup {
+                platformUri = rootPath
+                scanClassPath = true
+        }
+
         component = XtextGenerator {
                 configuration = {
                         project = StandardProjectConfig {

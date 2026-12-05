@@ -44,10 +44,10 @@ its boundaries and scale; the boundaries belong to the problem, since a DL subty
 the annotations of its super type. A constant is an ephemeral random constant: its value is drawn
 when the tree is built and then changed only by mutation (`'gaussian-mutation'`,
 `'random-reset-mutation'`). A fixed constant (e.g. pi) has equal boundaries. A tree may contain
-every concrete subtype of `'expression'` of the loaded modules; the builder draws them uniformly.
+every concrete subtype of `'expression'` of the loaded modules, and the builder draws them
+uniformly.
 
-`'expression'` and `'c'` are quoted: `expression` is a DL keyword, and `c` is the unit prefix
-centi of the DSLs.
+`'expression'` is quoted because `expression` is a DL keyword.
 
 ## Evaluation
 

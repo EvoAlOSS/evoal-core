@@ -42,6 +42,7 @@ public class MachineLearningLanguageParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getSelfReferenceRuleAccess().getAlternatives(), "rule__SelfReferenceRule__Alternatives");
 			builder.put(grammarAccess.getTypeDefinitionReferenceRuleAccess().getAlternatives(), "rule__TypeDefinitionReferenceRule__Alternatives");
 			builder.put(grammarAccess.getNumberLiteralRuleAccess().getAlternatives(), "rule__NumberLiteralRule__Alternatives");
+			builder.put(grammarAccess.getSiPrefixAccess().getAlternatives(), "rule__SiPrefix__Alternatives");
 			builder.put(grammarAccess.getBooleanLiteralRuleAccess().getAlternatives_1(), "rule__BooleanLiteralRule__Alternatives_1");
 			builder.put(grammarAccess.getTypeRuleAccess().getAlternatives(), "rule__TypeRule__Alternatives");
 			builder.put(grammarAccess.getBaseTypeRuleAccess().getAlternatives(), "rule__BaseTypeRule__Alternatives");
@@ -49,7 +50,6 @@ public class MachineLearningLanguageParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getComparisonOperatorRuleAccess().getAlternatives(), "rule__ComparisonOperatorRule__Alternatives");
 			builder.put(grammarAccess.getAddOrSubtractOperatorRuleAccess().getAlternatives(), "rule__AddOrSubtractOperatorRule__Alternatives");
 			builder.put(grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getAlternatives(), "rule__MultiplyDivideModuloOperatorRule__Alternatives");
-			builder.put(grammarAccess.getFactorRuleAccess().getAlternatives(), "rule__FactorRule__Alternatives");
 			builder.put(grammarAccess.getMachineLearningModuleRuleAccess().getGroup(), "rule__MachineLearningModuleRule__Group__0");
 			builder.put(grammarAccess.getMachineLearningModuleRuleAccess().getGroup_10(), "rule__MachineLearningModuleRule__Group_10__0");
 			builder.put(grammarAccess.getMachineLearningModuleRuleAccess().getGroup_11(), "rule__MachineLearningModuleRule__Group_11__0");
