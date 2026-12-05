@@ -337,15 +337,15 @@ module de.evoal.surrogate.smile.ml {
 	@RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
 	type 'epsilon-svr' extends surrogate {
 		/**
-	     * The soft margin penalty parameter C: the weight of the training errors outside the
-	     *   ε-tube against the flatness of the model. A larger C fits the training data more
-	     *   closely.
+	     * The soft margin penalty parameter C > 0: the weight of the training errors outside
+	     *   the ε-tube against the flatness of the model. A larger C fits the training data more
+	     *   closely. C = 0 would ignore the training data and give a constant model.
 	     */
-		@LowerBoundary{ boundary := 0.0; inclusive := true; }
+		@LowerBoundary{ boundary := 0.0; inclusive := false; }
 		'soft-margin'   : real;
 
 		/**
-		 * The tolerance of the convergence test of the solver; training stops when the
+		 * The tolerance of the convergence test of the solver. Training stops when the
 		 *   optimality conditions hold up to this tolerance (e.g. 0.001).
 		 */
 		@LowerBoundary{ boundary := 0.0; inclusive := false; }
@@ -355,13 +355,18 @@ module de.evoal.surrogate.smile.ml {
 		 * The width of the ε-tube: errors up to ε are not penalised. The learner standardises
 		 *   the output (mean 0, standard deviation 1) before training, so ε is given in standard
 		 *   deviations of the training output. An ε of at least half the range of the
-		 *   standardised output gives a constant model; the learner warns about it.
+		 *   standardised output gives a constant model, and the learner warns about it.
 		 */
 		@LowerBoundary{ boundary := 0.0; inclusive := false; }
 		'ε'             : real;
 
 		/**
-		 * The kernel function that is used.
+		 * The kernel function that is used. The learner standardises every input (mean 0,
+		 *   standard deviation 1 of its training values, after the preparation steps) before
+		 *   training, so the kernel parameters such as σ are given in standard deviations of
+		 *   the prepared inputs. A constant input or a single training row has a standard
+		 *   deviation of 0, which is taken as 1, so the input is only shifted. The learner
+		 *   warns about it. The same holds for the output.
 		 */
 		kernel			: instance kernel;
 	}

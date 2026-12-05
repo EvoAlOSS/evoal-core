@@ -11,9 +11,12 @@ The SVR learns on prepared data. The `preparation` pipeline maps the temperature
 (`'min-max-normalisation'`) and the output to mean 0 and standard deviation 1
 (`'z-score-normalisation'`, both Han, Kamber and Pei 2012,
 https://doi.org/10.1016/B978-0-12-381479-1.00003-4). Their parameters are fitted on the
-training data while learning. The settings of the SVR refer to the prepared data: `'ε' := 0.05`
-is 0.05 standard deviations of the output, the Gaussian kernel's `'σ' := 0.2` is a fifth of the
-temperature range.
+training data while learning. The SVR standardises the prepared data once more (mean 0 and
+standard deviation 1 per feature), so its settings are in standard deviations of the prepared
+data: `'ε' := 0.05` is about 0.05 standard deviations of the output, and the Gaussian kernel's
+`'σ' := 0.2` is 0.2 standard deviations of the prepared temperature. The prepared training
+temperatures 0, 0.1, ..., 1 have a standard deviation of 0.33, so σ is about 0.066 of the
+temperature range, 6.6 K.
 
 The model file stores the prediction pipeline with the fitted parameters: it prepares the
 temperature, predicts and undoes the z-score normalisation of the output. Every prediction runs

@@ -5,7 +5,6 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 import lombok.NonNull;
 
-import java.util.Collections;
 import java.util.Map;
 
 import lombok.extern.slf4j.Slf4j;
@@ -40,25 +39,36 @@ public class SVRPSONReader extends AbstractPSONReader {
         final Map<String, Object> parameterMap = (Map<String, Object>)modelMap.get("parameters");
         final Map<String, Object> normalizationMap = (Map<String, Object>)modelMap.get("normalization");
 
-        final double gamma = (Double)parameterMap.get(KernelFactory.MLL_SOFT_MARGIN_PARAMETER);
+        final double softMargin = (Double)parameterMap.get(KernelFactory.MLL_SOFT_MARGIN_PARAMETER);
 
         final double[] sourceMeans = (double[]) normalizationMap.get("kernel-source-means");
         final double[] sourceSDs = (double[]) normalizationMap.get("kernel-source-sds");
         final double[] targetMeans = (double[]) normalizationMap.get("kernel-target-means");
         final double[] targetSDs = (double[]) normalizationMap.get("kernel-target-sds");
 
-        return toFunction(regression, getInput(), getOutput(), Collections.emptyMap(), gamma, sourceMeans, sourceSDs, targetMeans, targetSDs);
+        final Space input = getInput();
+        final Space output = getOutput();
+        return toFunction(regression, input, output, parameterMap, softMargin, sourceMeans, sourceSDs, targetMeans,
+                          targetSDs);
     }
 
+    /**
+     * Creates the model with the parameters read from the model file, so that a loaded model
+     *   that is written again keeps its kernel and its parameters.
+     *
+     * @param parameters The parameters of the learner as the model file stores them.
+     * @param softMargin The soft margin C.
+     */
     protected @NonNull KernelBasedSVRFunction toFunction(final @NonNull KernelMachine<double[]> regression,
                                                          final @NonNull Space input,
                                                          final @NonNull Space output,
-                                                         final @NonNull Map<Object, Object> objectObjectMap,
-                                                         final double gamma,
+                                                         final @NonNull Map<String, Object> parameters,
+                                                         final double softMargin,
                                                          final double @NonNull [] sourceMeans,
                                                          final double @NonNull [] sourceSDs,
                                                          final double @NonNull [] targetMeans,
                                                          final double @NonNull [] targetSDs) {
-        return new KernelBasedSVRFunction(getInput(), getOutput(), Collections.emptyMap(), regression, gamma, sourceMeans, sourceSDs, targetMeans, targetSDs);
+        return new KernelBasedSVRFunction(input, output, parameters, regression, softMargin, sourceMeans, sourceSDs,
+                                          targetMeans, targetSDs);
     }
 }

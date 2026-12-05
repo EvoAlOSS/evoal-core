@@ -36,8 +36,9 @@ module 'training' {
 		}
 	]
 
-	// ε and σ refer to the prepared data: 0.05 standard deviations of y:0 and 0.2 of the
-	// temperature range.
+	// The SVR standardises the prepared data once more, so ε and σ are in standard deviations
+	// of the prepared data: about 0.05 of y:0, and 0.2 of the prepared temperature (0.33), that
+	// is about 6.6 K.
 	specify model 'epsilon-svr' {
 		'ε' := 0.05;
 		'soft-margin' := 10.0;

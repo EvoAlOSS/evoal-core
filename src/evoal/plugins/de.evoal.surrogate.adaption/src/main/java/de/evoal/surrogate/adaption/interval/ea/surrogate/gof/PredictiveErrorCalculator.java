@@ -103,7 +103,9 @@ public class PredictiveErrorCalculator extends SurrogateInformationCalculator {
                      double kernelValue = calculateKernelValue(kernelFunction, kernelFunction.getInput(), index1, index2);
 
                      kernelTrainingsMatrixNotAdded.set(index1, index2, kernelValue);
-                     kernelTrainingsMatrix.set(index1, index2, index1.equals(index2) ? kernelValue + 1.0 / kernelFunction.getGamma() : kernelValue);
+                     final double softMargin = kernelFunction.getSoftMargin();
+                     final double entry = index1.equals(index2) ? kernelValue + 1.0 / softMargin : kernelValue;
+                     kernelTrainingsMatrix.set(index1, index2, entry);
                  });
 
 
