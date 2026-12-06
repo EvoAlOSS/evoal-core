@@ -1,13 +1,24 @@
 package de.evoal.core.api.random;
 
 import java.lang.reflect.Field;
+import java.util.List;
 import java.util.function.Function;
 import java.util.random.RandomGenerator;
 import java.util.stream.DoubleStream;
 
 import jakarta.enterprise.context.spi.Contextual;
 
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.cdi.TestScopes;
@@ -221,5 +232,112 @@ public class RandomServiceTest {
         Assertions.assertEquals(RandomService.deriveTask(42, 0, "a", 0), RandomService.deriveTask(42, 0, "a", 0));
         Assertions.assertNotEquals(RandomService.deriveTask(42, 0, "a", 0), RandomService.deriveTask(42, 0, "a", 1));
         Assertions.assertNotEquals(RandomService.deriveTask(42, 0, "a", 0), RandomService.derive(42, 0, "a"));
+    }
+
+    @Nested
+    @DisplayName("given two configurations of one component type")
+    public class GivenTwoConfigurationsOfOneComponentType {
+        private final EObject root = configurationTree();
+
+        private final EObject first = parts().get(0);
+
+        private final EObject second = parts().get(1);
+
+        @SuppressWarnings("unchecked")
+        private List<EObject> parts() {
+            final EStructuralFeature feature = root.eClass().getEStructuralFeature("parts");
+
+            return (List<EObject>) root.eGet(feature);
+        }
+
+        @Test
+        public void theStreamNamesHoldTheConfigurationPaths() {
+            // when
+            final String firstName = RandomService.streamName("noisy", first);
+            final String secondName = RandomService.streamName("noisy", second);
+
+            // then
+            Assertions.assertEquals("noisy@/parts[0]", firstName);
+            Assertions.assertEquals("noisy@/parts[1]", secondName);
+        }
+
+        @Test
+        public void bothConfigurationsDrawDifferentNumbers() {
+            // given
+            final RandomService service = RandomService.withSeed(42);
+            final String firstName = RandomService.streamName("noisy", first);
+            final String secondName = RandomService.streamName("noisy", second);
+
+            // when
+            final double[] firstNumbers = draw(service.random(firstName));
+            final double[] secondNumbers = draw(service.random(secondName));
+
+            // then
+            Assertions.assertFalse(java.util.Arrays.equals(firstNumbers, secondNumbers));
+        }
+
+        @Test
+        public void anotherServiceWithTheSeedDrawsTheSameNumbers() {
+            // given
+            final String firstName = RandomService.streamName("noisy", first);
+            final RandomService service = RandomService.withSeed(42);
+            final RandomService other = RandomService.withSeed(42);
+
+            // when
+            final double[] numbers = draw(service.random(firstName));
+            final double[] otherNumbers = draw(other.random(firstName));
+
+            // then
+            Assertions.assertArrayEquals(numbers, otherNumbers);
+        }
+
+        /**
+         * @return A root with a list {@code parts} of two contained objects.
+         */
+        private static EObject configurationTree() {
+            final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+            ePackage.setName("streams");
+            ePackage.setNsURI("urn:test:streams");
+
+            final EClass part = EcoreFactory.eINSTANCE.createEClass();
+            part.setName("Part");
+            ePackage.getEClassifiers().add(part);
+
+            final EClass mixed = EcoreFactory.eINSTANCE.createEClass();
+            mixed.setName("Mixed");
+            ePackage.getEClassifiers().add(mixed);
+
+            final EReference parts = EcoreFactory.eINSTANCE.createEReference();
+            parts.setName("parts");
+            parts.setEType(part);
+            parts.setContainment(true);
+            parts.setUpperBound(-1);
+            mixed.getEStructuralFeatures().add(parts);
+
+            final EObject root = EcoreUtil.create(mixed);
+            @SuppressWarnings("unchecked")
+            final List<EObject> list = (List<EObject>) root.eGet(parts);
+            final EObject firstPart = EcoreUtil.create(part);
+            final EObject secondPart = EcoreUtil.create(part);
+            list.add(firstPart);
+            list.add(secondPart);
+
+            return root;
+        }
+    }
+
+    @Nested
+    @DisplayName("given a chosen seed")
+    public class GivenAChosenSeed {
+        @Test
+        public void theMessageTellsHowToRepeatTheRun() {
+            // when
+            final String message = RandomService.chosenSeedMessage(123);
+
+            // then
+            Assertions.assertEquals("EvoAl uses the random seed 123. "
+                                    + "Pass -Bcore:seed=123 or set EVOAL_SEED=123 to repeat the run.",
+                                    message);
+        }
     }
 }

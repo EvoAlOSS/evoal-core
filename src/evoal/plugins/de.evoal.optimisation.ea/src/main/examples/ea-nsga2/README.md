@@ -65,7 +65,7 @@ example `EVOAL_SEED=42 ./01-run-search.sh`.
 - `output/search/best-candidate-per-iteration.csv`: the first front of every
   generation. Plot `f:2` against `f:1` for some generations together with the
   curve 1 - sqrt(`f:1`):
-  - after 50 generations, the front lies clearly above the curve, and only 62 of
+  - after 50 generations, the front lies clearly above the curve, and only 57 of
     the 100 candidates are in it;
   - after 250 generations, all 100 candidates are in the first front and spread
     over the whole curve from `f:1` = 0 to `f:1` = 1; on average they lie about

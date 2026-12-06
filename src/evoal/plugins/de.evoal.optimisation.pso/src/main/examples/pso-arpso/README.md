@@ -46,7 +46,7 @@ EVOAL_SEED=42 ./01-run-search.sh
 
 - The log: every switch is logged as `Repelling at iteration: …` and
   `Attracting at iteration: …`. With `EVOAL_SEED=42`, the swarm switches to
-  repulsion at iterations 92, 124, 155 and 190, and back to attraction 6 to 11
+  repulsion at iterations 79, 115, 150 and 184, and back to attraction 5 to 9
   iterations later each time.
 - `output/search/candidates-per-iteration.csv`: plot `x:0` against `x:1` for
   the generations around a switch. During repulsion, the particles fly apart;

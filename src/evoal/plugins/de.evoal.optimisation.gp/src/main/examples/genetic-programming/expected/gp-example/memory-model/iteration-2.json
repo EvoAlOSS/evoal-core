@@ -2,100 +2,116 @@
   "formatVersion" : "2027.4.0",
   "number" : 2,
   "individuals" : [ {
-    "id" : 78,
+    "id" : 73,
     "input" : {
       "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
+        "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
         "values" : {
           "left" : {
             "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
             "values" : {
               "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+                "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
                 "values" : {
                   "left" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
+                    "type" : "gp-example.c",
                     "values" : {
-                      "left" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      },
-                      "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-                        "values" : {
-                          "left" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          },
-                          "right" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      }
+                      "value" : -37.17070537921151
                     }
                   },
                   "right" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+                    "type" : "gp-example.c",
                     "values" : {
-                      "operand" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      }
+                      "value" : -5.52336783587041
                     }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
+                "values" : {
+                  "left" : {
+                    "type" : "gp-example.c",
+                    "values" : {
+                      "value" : -20.716027381609567
+                    }
+                  },
+                  "right" : {
+                    "type" : "gp-example.x",
+                    "values" : { }
                   }
                 }
               }
             }
           },
           "right" : {
+            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+            "values" : {
+              "operand" : {
+                "type" : "gp-example.c",
+                "values" : {
+                  "value" : 30.657645649293713
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "error" : 1.2549172421327205E12
+    },
+    "fitness" : [ 1.2549172421327205E12 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 59 ]
+    } ]
+  }, {
+    "id" : 103,
+    "input" : {
+      "regression-function" : {
+        "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+        "values" : {
+          "left" : {
             "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
             "values" : {
               "left" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+                "type" : "gp-example.x",
+                "values" : { }
+              },
+              "right" : {
+                "type" : "gp-example.x",
+                "values" : { }
+              }
+            }
+          },
+          "right" : {
+            "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
+            "values" : {
+              "left" : {
+                "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
                 "values" : {
-                  "operand" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+                  "left" : {
+                    "type" : "gp-example.c",
                     "values" : {
-                      "left" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-                        "values" : {
-                          "left" : {
-                            "type" : "gp-example.c",
-                            "values" : {
-                              "value" : 21.23921122169331
-                            }
-                          },
-                          "right" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      },
-                      "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                        "values" : {
-                          "operand" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      }
+                      "value" : -37.17070537921151
+                    }
+                  },
+                  "right" : {
+                    "type" : "gp-example.c",
+                    "values" : {
+                      "value" : -5.52336783587041
                     }
                   }
                 }
               },
               "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
+                "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
                 "values" : {
                   "left" : {
                     "type" : "gp-example.c",
                     "values" : {
-                      "value" : -18.591596924842055
+                      "value" : -20.716027381609567
                     }
                   },
                   "right" : {
@@ -110,52 +126,79 @@
       }
     },
     "output" : {
-      "error" : 1.2549886749256333E12
+      "error" : 1.254989147416695E12
     },
-    "fitness" : [ 1.2549886749256333E12 ],
+    "fitness" : [ 1.254989147416695E12 ],
     "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 61 ]
+      "kind" : "recombination",
+      "targets" : [ 54, 59 ],
+      "partner" : 102,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "regression-function" ]
+      }
     } ]
   }, {
-    "id" : 105,
+    "id" : 102,
     "input" : {
       "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
+        "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
         "values" : {
           "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
+            "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
             "values" : {
               "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
+                "type" : "gp-example.c",
+                "values" : {
+                  "value" : -36.636870114819146
+                }
               },
               "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+                "type" : "gp-example.x",
+                "values" : { }
+              }
+            }
+          },
+          "right" : {
+            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+            "values" : {
+              "operand" : {
+                "type" : "gp-example.c",
+                "values" : {
+                  "value" : 30.657645649293713
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "error" : 1.255002226672441E12
+    },
+    "fitness" : [ 1.255002226672441E12 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 59, 54 ],
+      "partner" : 103,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "regression-function" ]
+      }
+    } ]
+  }, {
+    "id" : 72,
+    "input" : {
+      "regression-function" : {
+        "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+        "values" : {
+          "left" : {
+            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
+            "values" : {
+              "left" : {
+                "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
                 "values" : {
                   "left" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-                    "values" : {
-                      "left" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      },
-                      "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-                        "values" : {
-                          "left" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          },
-                          "right" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "right" : {
                     "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
                     "values" : {
                       "operand" : {
@@ -163,43 +206,17 @@
                         "values" : { }
                       }
                     }
-                  }
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-            "values" : {
-              "left" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                "values" : {
-                  "operand" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+                  },
+                  "right" : {
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
                     "values" : {
                       "left" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-                        "values" : {
-                          "left" : {
-                            "type" : "gp-example.c",
-                            "values" : {
-                              "value" : 21.23921122169331
-                            }
-                          },
-                          "right" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
+                        "type" : "gp-example.x",
+                        "values" : { }
                       },
                       "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                        "values" : {
-                          "operand" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
+                        "type" : "gp-example.x",
+                        "values" : { }
                       }
                     }
                   }
@@ -209,9 +226,14 @@
                 "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
                 "values" : {
                   "left" : {
-                    "type" : "gp-example.c",
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
                     "values" : {
-                      "value" : -18.591596924842055
+                      "operand" : {
+                        "type" : "gp-example.c",
+                        "values" : {
+                          "value" : -43.31476463331143
+                        }
+                      }
                     }
                   },
                   "right" : {
@@ -221,76 +243,37 @@
                 }
               }
             }
+          },
+          "right" : {
+            "type" : "gp-example.c",
+            "values" : {
+              "value" : 32.586058712438515
+            }
           }
         }
       }
     },
     "output" : {
-      "error" : 1.2549886749256333E12
+      "error" : 1.255003073252482E12
     },
-    "fitness" : [ 1.2549886749256333E12 ],
+    "fitness" : [ 1.255003073252482E12 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 61 ]
+      "targets" : [ 23 ]
     } ]
   }, {
-    "id" : 109,
+    "id" : 91,
     "input" : {
       "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
+        "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
         "values" : {
           "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-                "values" : {
-                  "left" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-                    "values" : {
-                      "left" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      },
-                      "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-                        "values" : {
-                          "left" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          },
-                          "right" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "right" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                    "values" : {
-                      "operand" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "right" : {
             "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
             "values" : {
               "left" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+                "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
                 "values" : {
-                  "operand" : {
+                  "left" : {
                     "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
                     "values" : {
                       "left" : {
@@ -301,129 +284,6 @@
                             "values" : { }
                           },
                           "right" : {
-                            "type" : "gp-example.c",
-                            "values" : {
-                              "value" : 24.377917476268948
-                            }
-                          }
-                        }
-                      },
-                      "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                        "values" : {
-                          "operand" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-                "values" : {
-                  "left" : {
-                    "type" : "gp-example.c",
-                    "values" : {
-                      "value" : -18.591596924842055
-                    }
-                  },
-                  "right" : {
-                    "type" : "gp-example.x",
-                    "values" : { }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "error" : 1.2549911369152725E12
-    },
-    "fitness" : [ 1.2549911369152725E12 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 61, 57 ],
-      "partner" : 108,
-      "properties" : {
-        "operators" : [ "subtree-crossover" ],
-        "changed-features" : [ "regression-function" ]
-      }
-    } ]
-  }, {
-    "id" : 74,
-    "input" : {
-      "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-                "values" : {
-                  "left" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-                    "values" : {
-                      "left" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      },
-                      "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-                        "values" : {
-                          "left" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          },
-                          "right" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "right" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                    "values" : {
-                      "operand" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-            "values" : {
-              "left" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                "values" : {
-                  "operand" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-                    "values" : {
-                      "left" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-                        "values" : {
-                          "left" : {
-                            "type" : "gp-example.c",
-                            "values" : {
-                              "value" : 21.23921122169331
-                            }
-                          },
-                          "right" : {
                             "type" : "gp-example.x",
                             "values" : { }
                           }
@@ -433,426 +293,22 @@
                         "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
                         "values" : {
                           "operand" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-                "values" : {
-                  "left" : {
-                    "type" : "gp-example.c",
-                    "values" : {
-                      "value" : 22.793730480547268
-                    }
-                  },
-                  "right" : {
-                    "type" : "gp-example.c",
-                    "values" : {
-                      "value" : -19.21698743463311
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "error" : 1.2549918182042969E12
-    },
-    "fitness" : [ 1.2549918182042969E12 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 41 ]
-    } ]
-  }, {
-    "id" : 81,
-    "input" : {
-      "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-                "values" : {
-                  "left" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-                    "values" : {
-                      "left" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      },
-                      "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-                        "values" : {
-                          "left" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          },
-                          "right" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "right" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                    "values" : {
-                      "operand" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-            "values" : {
-              "left" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-power",
-                "values" : {
-                  "left" : {
-                    "type" : "gp-example.x",
-                    "values" : { }
-                  },
-                  "right" : {
-                    "type" : "gp-example.c",
-                    "values" : {
-                      "value" : -21.16033656111974
-                    }
-                  }
-                }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-                "values" : {
-                  "left" : {
-                    "type" : "gp-example.c",
-                    "values" : {
-                      "value" : 22.793730480547268
-                    }
-                  },
-                  "right" : {
-                    "type" : "gp-example.c",
-                    "values" : {
-                      "value" : -19.21698743463311
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "error" : 1.254991818305729E12
-    },
-    "fitness" : [ 1.254991818305729E12 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 63 ]
-    } ]
-  }, {
-    "id" : 106,
-    "input" : {
-      "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-                "values" : {
-                  "left" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-                    "values" : {
-                      "left" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      },
-                      "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-                        "values" : {
-                          "left" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          },
-                          "right" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "right" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                    "values" : {
-                      "operand" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-            "values" : {
-              "left" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                "values" : {
-                  "operand" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-                    "values" : {
-                      "left" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-                        "values" : {
-                          "left" : {
                             "type" : "gp-example.c",
                             "values" : {
-                              "value" : 21.23921122169331
+                              "value" : 45.83534457899225
                             }
-                          },
-                          "right" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      },
-                      "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                        "values" : {
-                          "operand" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
                           }
                         }
                       }
                     }
-                  }
-                }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-                "values" : {
-                  "left" : {
-                    "type" : "gp-example.x",
-                    "values" : { }
                   },
                   "right" : {
-                    "type" : "gp-example.x",
-                    "values" : { }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "error" : 1.2549918184278826E12
-    },
-    "fitness" : [ 1.2549918184278826E12 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 41, 29 ],
-      "partner" : 107,
-      "properties" : {
-        "operators" : [ "subtree-crossover" ],
-        "changed-features" : [ "regression-function" ]
-      }
-    } ]
-  }, {
-    "id" : 118,
-    "input" : {
-      "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-                "values" : {
-                  "left" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
                     "values" : {
-                      "left" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      },
-                      "right" : {
+                      "operand" : {
                         "type" : "gp-example.c",
                         "values" : {
-                          "value" : -2.7145676473355067
-                        }
-                      }
-                    }
-                  },
-                  "right" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                    "values" : {
-                      "operand" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-                "values" : {
-                  "left" : {
-                    "type" : "gp-example.x",
-                    "values" : { }
-                  },
-                  "right" : {
-                    "type" : "gp-example.x",
-                    "values" : { }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "error" : 1.2549923193085176E12
-    },
-    "fitness" : [ 1.2549923193085176E12 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 41, 61 ],
-      "properties" : {
-        "operators" : [ "subtree-crossover", "subtree-mutation" ],
-        "changed-features" : [ "regression-function" ]
-      }
-    } ]
-  }, {
-    "id" : 120,
-    "input" : {
-      "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-                "values" : {
-                  "left" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-                    "values" : {
-                      "left" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      },
-                      "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-                        "values" : {
-                          "left" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          },
-                          "right" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "right" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                    "values" : {
-                      "operand" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-            "values" : {
-              "left" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                "values" : {
-                  "operand" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-                    "values" : {
-                      "left" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-                        "values" : {
-                          "left" : {
-                            "type" : "gp-example.c",
-                            "values" : {
-                              "value" : 17.95258517079853
-                            }
-                          },
-                          "right" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      },
-                      "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                        "values" : {
-                          "operand" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
+                          "value" : 45.83534457899225
                         }
                       }
                     }
@@ -863,9 +319,14 @@
                 "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
                 "values" : {
                   "left" : {
-                    "type" : "gp-example.c",
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
                     "values" : {
-                      "value" : 22.793730480547268
+                      "operand" : {
+                        "type" : "gp-example.c",
+                        "values" : {
+                          "value" : -43.31476463331143
+                        }
+                      }
                     }
                   },
                   "right" : {
@@ -875,121 +336,62 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "output" : {
-      "error" : 1.254994175485382E12
-    },
-    "fitness" : [ 1.254994175485382E12 ],
-    "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 41 ],
-      "properties" : {
-        "operators" : [ "subtree-mutation", "gaussian-mutation" ],
-        "changed-features" : [ "regression-function" ]
-      }
-    } ]
-  }, {
-    "id" : 108,
-    "input" : {
-      "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.c",
-                "values" : {
-                  "value" : 21.23921122169331
-                }
-              },
-              "right" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              }
-            }
           },
           "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
+            "type" : "gp-example.c",
             "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              }
+              "value" : 32.586058712438515
             }
           }
         }
       }
     },
     "output" : {
-      "error" : 1.254994359289135E12
+      "error" : 1.2550039692620789E12
     },
-    "fitness" : [ 1.254994359289135E12 ],
+    "fitness" : [ 1.2550039692620789E12 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 57, 61 ],
-      "partner" : 109,
+      "targets" : [ 43 ],
       "properties" : {
         "operators" : [ "subtree-crossover" ],
         "changed-features" : [ "regression-function" ]
       }
     } ]
   }, {
-    "id" : 119,
+    "id" : 113,
     "input" : {
       "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
+        "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
         "values" : {
           "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
+            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
             "values" : {
               "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
                 "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
                 "values" : {
                   "left" : {
-                    "type" : "gp-example.c",
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
                     "values" : {
-                      "value" : -6.173667375467282
+                      "left" : {
+                        "type" : "gp-example.x",
+                        "values" : { }
+                      },
+                      "right" : {
+                        "type" : "gp-example.x",
+                        "values" : { }
+                      }
                     }
                   },
                   "right" : {
                     "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
                     "values" : {
                       "operand" : {
-                        "type" : "gp-example.x",
-                        "values" : { }
+                        "type" : "gp-example.c",
+                        "values" : {
+                          "value" : 49.980937015718915
+                        }
                       }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-            "values" : {
-              "left" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-power",
-                "values" : {
-                  "left" : {
-                    "type" : "gp-example.x",
-                    "values" : { }
-                  },
-                  "right" : {
-                    "type" : "gp-example.c",
-                    "values" : {
-                      "value" : -21.16033656111974
                     }
                   }
                 }
@@ -998,33 +400,277 @@
                 "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
                 "values" : {
                   "left" : {
-                    "type" : "gp-example.c",
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
                     "values" : {
-                      "value" : 22.793730480547268
+                      "operand" : {
+                        "type" : "gp-example.c",
+                        "values" : {
+                          "value" : -43.31476463331143
+                        }
+                      }
                     }
                   },
                   "right" : {
-                    "type" : "gp-example.c",
-                    "values" : {
-                      "value" : -19.21698743463311
-                    }
+                    "type" : "gp-example.x",
+                    "values" : { }
                   }
                 }
               }
+            }
+          },
+          "right" : {
+            "type" : "gp-example.c",
+            "values" : {
+              "value" : 33.27823860527167
             }
           }
         }
       }
     },
     "output" : {
-      "error" : 1.2549954122994285E12
+      "error" : 1.2550044618286052E12
     },
-    "fitness" : [ 1.2549954122994285E12 ],
+    "fitness" : [ 1.2550044618286052E12 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 63 ],
+      "targets" : [ 43 ],
       "properties" : {
-        "operators" : [ "subtree-mutation" ],
+        "operators" : [ "gaussian-mutation" ],
+        "changed-features" : [ "regression-function" ]
+      }
+    } ]
+  }, {
+    "id" : 70,
+    "input" : {
+      "regression-function" : {
+        "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+        "values" : {
+          "left" : {
+            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
+            "values" : {
+              "left" : {
+                "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+                "values" : {
+                  "left" : {
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+                    "values" : {
+                      "left" : {
+                        "type" : "gp-example.x",
+                        "values" : { }
+                      },
+                      "right" : {
+                        "type" : "gp-example.x",
+                        "values" : { }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+                    "values" : {
+                      "operand" : {
+                        "type" : "gp-example.c",
+                        "values" : {
+                          "value" : 45.83534457899225
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
+                "values" : {
+                  "left" : {
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+                    "values" : {
+                      "operand" : {
+                        "type" : "gp-example.c",
+                        "values" : {
+                          "value" : -43.31476463331143
+                        }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "gp-example.x",
+                    "values" : { }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "gp-example.c",
+            "values" : {
+              "value" : 32.586058712438515
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "error" : 1.2550044846316204E12
+    },
+    "fitness" : [ 1.2550044846316204E12 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 43 ]
+    } ]
+  }, {
+    "id" : 107,
+    "input" : {
+      "regression-function" : {
+        "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+        "values" : {
+          "left" : {
+            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
+            "values" : {
+              "left" : {
+                "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+                "values" : {
+                  "left" : {
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+                    "values" : {
+                      "left" : {
+                        "type" : "gp-example.x",
+                        "values" : { }
+                      },
+                      "right" : {
+                        "type" : "gp-example.x",
+                        "values" : { }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+                    "values" : {
+                      "operand" : {
+                        "type" : "gp-example.c",
+                        "values" : {
+                          "value" : 45.83534457899225
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
+                "values" : {
+                  "left" : {
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+                    "values" : {
+                      "operand" : {
+                        "type" : "gp-example.c",
+                        "values" : {
+                          "value" : -43.31476463331143
+                        }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "gp-example.x",
+                    "values" : { }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "gp-example.c",
+            "values" : {
+              "value" : 32.586058712438515
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "error" : 1.2550044846316204E12
+    },
+    "fitness" : [ 1.2550044846316204E12 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 43 ]
+    } ]
+  }, {
+    "id" : 111,
+    "input" : {
+      "regression-function" : {
+        "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+        "values" : {
+          "left" : {
+            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
+            "values" : {
+              "left" : {
+                "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+                "values" : {
+                  "left" : {
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+                    "values" : {
+                      "left" : {
+                        "type" : "gp-example.x",
+                        "values" : { }
+                      },
+                      "right" : {
+                        "type" : "gp-example.x",
+                        "values" : { }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+                    "values" : {
+                      "operand" : {
+                        "type" : "gp-example.c",
+                        "values" : {
+                          "value" : 44.07412745441388
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
+                "values" : {
+                  "left" : {
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+                    "values" : {
+                      "operand" : {
+                        "type" : "gp-example.c",
+                        "values" : {
+                          "value" : -43.31476463331143
+                        }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "gp-example.x",
+                    "values" : { }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "gp-example.c",
+            "values" : {
+              "value" : 33.00463295818283
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "error" : 1.255004494629855E12
+    },
+    "fitness" : [ 1.255004494629855E12 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 43 ],
+      "properties" : {
+        "operators" : [ "gaussian-mutation" ],
         "changed-features" : [ "regression-function" ]
       }
     } ]
@@ -1035,394 +681,130 @@
         "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
         "values" : {
           "left" : {
-            "type" : "gp-example.x",
-            "values" : { }
-          },
-          "right" : {
-            "type" : "gp-example.x",
-            "values" : { }
-          }
-        }
-      }
-    },
-    "output" : {
-      "error" : 1.255003998054E12
-    },
-    "fitness" : [ 1.255003998054E12 ],
-    "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 30 ],
-      "properties" : {
-        "operators" : [ "subtree-mutation" ],
-        "changed-features" : [ "regression-function" ]
-      }
-    } ]
-  }, {
-    "id" : 115,
-    "input" : {
-      "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
+            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
             "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "gp-example.c",
-                "values" : {
-                  "value" : 24.377917476268948
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-            "values" : {
-              "left" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
+              "operand" : {
+                "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
                 "values" : {
                   "left" : {
                     "type" : "gp-example.x",
                     "values" : { }
                   },
                   "right" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
                     "values" : {
-                      "left" : {
-                        "type" : "gp-example.c",
-                        "values" : {
-                          "value" : 29.21001562756028
-                        }
-                      },
-                      "right" : {
+                      "operand" : {
                         "type" : "gp-example.x",
                         "values" : { }
                       }
                     }
                   }
                 }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                "values" : {
-                  "operand" : {
-                    "type" : "gp-example.x",
-                    "values" : { }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "error" : 1.2550044988986772E12
-    },
-    "fitness" : [ 1.2550044988986772E12 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 49, 41 ],
-      "partner" : 114,
-      "properties" : {
-        "operators" : [ "subtree-crossover", "subtree-mutation" ],
-        "changed-features" : [ "regression-function" ]
-      }
-    } ]
-  }, {
-    "id" : 114,
-    "input" : {
-      "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-                "values" : {
-                  "left" : {
-                    "type" : "gp-example.x",
-                    "values" : { }
-                  },
-                  "right" : {
-                    "type" : "gp-example.x",
-                    "values" : { }
-                  }
-                }
               }
             }
           },
           "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-            "values" : {
-              "left" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                "values" : {
-                  "operand" : {
-                    "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-                    "values" : {
-                      "left" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
-                        "values" : {
-                          "left" : {
-                            "type" : "gp-example.c",
-                            "values" : {
-                              "value" : 21.23921122169331
-                            }
-                          },
-                          "right" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      },
-                      "right" : {
-                        "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-                        "values" : {
-                          "operand" : {
-                            "type" : "gp-example.x",
-                            "values" : { }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "right" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-                "values" : {
-                  "left" : {
-                    "type" : "gp-example.c",
-                    "values" : {
-                      "value" : 23.700400126748747
-                    }
-                  },
-                  "right" : {
-                    "type" : "gp-example.c",
-                    "values" : {
-                      "value" : -19.21698743463311
-                    }
-                  }
-                }
-              }
-            }
+            "type" : "gp-example.x",
+            "values" : { }
           }
         }
       }
     },
     "output" : {
-      "error" : 1.255004498954032E12
+      "error" : 1.2550044990466345E12
     },
-    "fitness" : [ 1.255004498954032E12 ],
+    "fitness" : [ 1.2550044990466345E12 ],
     "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 41, 49 ],
-      "partner" : 115,
+      "kind" : "mutation",
+      "targets" : [ 57 ],
       "properties" : {
-        "operators" : [ "subtree-crossover", "gaussian-mutation" ],
-        "changed-features" : [ "regression-function" ]
+        "operators" : [ "subtree-mutation" ],
+        "changed-features" : [ "regression-function" ],
+        "attempts" : 2
       }
     } ]
   }, {
-    "id" : 107,
+    "id" : 117,
     "input" : {
       "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "gp-example.c",
-                "values" : {
-                  "value" : 24.377917476268948
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.c",
-                "values" : {
-                  "value" : 22.793730480547268
-                }
-              },
-              "right" : {
-                "type" : "gp-example.c",
-                "values" : {
-                  "value" : -19.21698743463311
-                }
-              }
-            }
-          }
-        }
+        "type" : "gp-example.x",
+        "values" : { }
       }
     },
     "output" : {
-      "error" : 1.2550044990164292E12
+      "error" : 1.25500449905E12
     },
-    "fitness" : [ 1.2550044990164292E12 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 29, 41 ],
-      "partner" : 106,
-      "properties" : {
-        "operators" : [ "subtree-crossover" ],
-        "changed-features" : [ "regression-function" ]
-      }
-    } ]
-  }, {
-    "id" : 87,
-    "input" : {
-      "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "gp-example.c",
-                "values" : {
-                  "value" : 24.377917476268948
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "error" : 1.2550044990186216E12
-    },
-    "fitness" : [ 1.2550044990186216E12 ],
+    "fitness" : [ 1.25500449905E12 ],
     "relationships" : [ {
       "kind" : "identity",
       "targets" : [ 29 ]
     } ]
   }, {
-    "id" : 75,
+    "id" : 80,
     "input" : {
       "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "gp-example.c",
-                "values" : {
-                  "value" : 24.377917476268948
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              }
-            }
-          }
-        }
+        "type" : "gp-example.x",
+        "values" : { }
       }
     },
     "output" : {
-      "error" : 1.2550044990186216E12
+      "error" : 1.25500449905E12
     },
-    "fitness" : [ 1.2550044990186216E12 ],
+    "fitness" : [ 1.25500449905E12 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 35 ]
+    } ]
+  }, {
+    "id" : 74,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 1.25500449905E12
+    },
+    "fitness" : [ 1.25500449905E12 ],
     "relationships" : [ {
       "kind" : "identity",
       "targets" : [ 49 ]
     } ]
   }, {
-    "id" : 88,
+    "id" : 118,
     "input" : {
       "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.minus",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "gp-example.c",
-                "values" : {
-                  "value" : 24.377917476268948
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
-            "values" : {
-              "left" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              },
-              "right" : {
-                "type" : "gp-example.x",
-                "values" : { }
-              }
-            }
-          }
-        }
+        "type" : "gp-example.x",
+        "values" : { }
       }
     },
     "output" : {
-      "error" : 1.2550044990186216E12
+      "error" : 1.25500449905E12
     },
-    "fitness" : [ 1.2550044990186216E12 ],
+    "fitness" : [ 1.25500449905E12 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 55 ]
+    } ]
+  }, {
+    "id" : 86,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 1.25500449905E12
+    },
+    "fitness" : [ 1.25500449905E12 ],
     "relationships" : [ {
       "kind" : "identity",
       "targets" : [ 57 ]
     } ]
   }, {
-    "id" : 76,
+    "id" : 77,
     "input" : {
       "regression-function" : {
         "type" : "gp-example.x",
@@ -1435,10 +817,10 @@
     "fitness" : [ 1.25500449905E12 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 30 ]
+      "targets" : [ 61 ]
     } ]
   }, {
-    "id" : 83,
+    "id" : 94,
     "input" : {
       "regression-function" : {
         "type" : "gp-example.x",
@@ -1451,10 +833,10 @@
     "fitness" : [ 1.25500449905E12 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 72 ]
+      "targets" : [ 49 ]
     } ]
   }, {
-    "id" : 122,
+    "id" : 97,
     "input" : {
       "regression-function" : {
         "type" : "gp-example.x",
@@ -1467,59 +849,76 @@
     "fitness" : [ 1.25500449905E12 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 25 ]
+      "targets" : [ 61 ]
+    } ]
+  }, {
+    "id" : 100,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 1.25500449905E12
+    },
+    "fitness" : [ 1.25500449905E12 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 35 ]
+    } ]
+  }, {
+    "id" : 105,
+    "input" : {
+      "regression-function" : {
+        "type" : "gp-example.x",
+        "values" : { }
+      }
+    },
+    "output" : {
+      "error" : 1.25500449905E12
+    },
+    "fitness" : [ 1.25500449905E12 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 49 ]
     } ]
   } ],
   "steps" : [ ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 78, 105 ]
+    "members" : [ 73 ]
   }, {
     "number" : 1,
-    "members" : [ 109 ]
+    "members" : [ 103 ]
   }, {
     "number" : 2,
-    "members" : [ 74 ]
+    "members" : [ 102 ]
   }, {
     "number" : 3,
-    "members" : [ 81 ]
+    "members" : [ 72 ]
   }, {
     "number" : 4,
-    "members" : [ 106 ]
+    "members" : [ 91 ]
   }, {
     "number" : 5,
-    "members" : [ 118 ]
+    "members" : [ 113 ]
   }, {
     "number" : 6,
-    "members" : [ 120 ]
+    "members" : [ 70, 107 ]
   }, {
     "number" : 7,
-    "members" : [ 108 ]
+    "members" : [ 111 ]
   }, {
     "number" : 8,
-    "members" : [ 119 ]
-  }, {
-    "number" : 9,
     "members" : [ 116 ]
   }, {
-    "number" : 10,
-    "members" : [ 115 ]
-  }, {
-    "number" : 11,
-    "members" : [ 114 ]
-  }, {
-    "number" : 12,
-    "members" : [ 107 ]
-  }, {
-    "number" : 13,
-    "members" : [ 87, 75, 88 ]
-  }, {
-    "number" : 14,
-    "members" : [ 76, 83, 122 ]
+    "number" : 9,
+    "members" : [ 117, 80, 74, 118, 86, 77, 94, 97, 100, 105 ]
   } ],
-  "bestSoFar" : 61,
+  "bestSoFar" : 59,
   "metrics" : {
-    "evaluations.real" : 43,
+    "evaluations.real" : 47,
     "evaluations.surrogate" : 0
   }
 }

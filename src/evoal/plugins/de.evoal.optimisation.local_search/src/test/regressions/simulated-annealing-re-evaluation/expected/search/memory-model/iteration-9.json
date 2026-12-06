@@ -8,9 +8,9 @@
       "x:1" : 1.2
     },
     "output" : {
-      "y:0" : 0.17023622975418537
+      "y:0" : -0.31139567862056056
     },
-    "fitness" : [ 0.17023622975418537 ],
+    "fitness" : [ -0.31139567862056056 ],
     "relationships" : [ {
       "kind" : "identity",
       "targets" : [ 15 ],
@@ -19,8 +19,8 @@
       }
     } ],
     "properties" : {
-      "samples" : 4,
-      "objective-standard-deviations" : [ 0.42875250940247683 ]
+      "samples" : 9,
+      "objective-standard-deviations" : [ 0.36654409836350965 ]
     }
   } ],
   "steps" : [ ],

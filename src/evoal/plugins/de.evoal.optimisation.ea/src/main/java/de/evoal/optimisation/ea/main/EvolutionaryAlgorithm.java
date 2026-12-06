@@ -22,7 +22,6 @@ import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.optimisation.memory.PropertyScope;
 import de.evoal.models.v202704.optimisation.memory.PropertyValueType;
-
 import de.evoal.optimisation.api.checks.CheckPoint;
 import de.evoal.optimisation.api.correlations.Correlations;
 import de.evoal.optimisation.api.correlations.ProblemCorrelations;
@@ -36,6 +35,7 @@ import de.evoal.optimisation.api.steps.SampleCandidates;
 import de.evoal.optimisation.api.steps.Step;
 import de.evoal.optimisation.api.steps.Template;
 import de.evoal.optimisation.api.steps.TemplateAlgorithm;
+
 import de.evoal.optimisation.ea.api.genotype.BoundaryHandling;
 import de.evoal.optimisation.ea.api.genotype.Chromosome;
 import de.evoal.optimisation.ea.api.genotype.Genotype;
@@ -112,6 +112,11 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
     private SelectionMethod parentSelection;
 
     /**
+     * The name of the random stream of the parent selection ({@link RandomService#streamName}).
+     */
+    private String parentSelectionStream;
+
+    /**
      * The correlations of the DDL; their properties are defined if there are any.
      */
     @Inject
@@ -132,6 +137,11 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
     private ExecutionRecorder recorder;
 
     private ReplacementStrategy replacement;
+
+    /**
+     * The name of the random stream of the replacement ({@link RandomService#streamName}).
+     */
+    private String replacementStream;
 
     /**
      * The number of candidates in the population (N).
@@ -197,8 +207,10 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
 
         final EObject parentSelectionConfiguration = helper.lookup(configuration, "parent-selection");
         parentSelection = BeanFactory.createComponent(SelectionMethod.class, parentSelectionConfiguration);
+        parentSelectionStream = RandomService.streamName(OperatorPlan.STREAM, parentSelectionConfiguration);
         final EObject replacementConfiguration = helper.lookup(configuration, "replacement");
         replacement = BeanFactory.createComponent(ReplacementStrategy.class, replacementConfiguration);
+        replacementStream = RandomService.streamName(OperatorPlan.STREAM, replacementConfiguration);
         replacement.check(size, offspring);
 
         final EObject comparator = helper.lookup(configuration, "comparator");
@@ -360,13 +372,13 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
 
         final List<Step> generation = new ArrayList<>(reEvaluation(evaluator));
         generation.add(GenerationSteps.selectParents(parentSelection, offspring, order,
-                                                     randomService.random(OperatorPlan.STREAM + "/parent-selection")));
+                                                     randomService.random(parentSelectionStream)));
         generation.add(GenerationSteps.recombine(variation, offspring));
         generation.add(GenerationSteps.mutate(variation, offspring));
         generation.addAll(childChecks);
         generation.add(new EvaluateCandidates(evaluator));
         generation.add(GenerationSteps.replace(replacement, size, order,
-                                               randomService.random(OperatorPlan.STREAM + "/replacement")));
+                                               randomService.random(replacementStream)));
 
         final List<Step> checks = populationChecks(evaluator);
         generation.addAll(checks);

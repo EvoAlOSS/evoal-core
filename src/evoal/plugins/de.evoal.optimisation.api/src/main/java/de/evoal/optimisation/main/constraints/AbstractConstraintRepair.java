@@ -153,7 +153,7 @@ public abstract class AbstractConstraintRepair implements ConstraintRepair {
         }
 
         double upper = bounds.upper().doubleValue();
-        if(integer && !bounds.UpperIncluded()) {
+        if(integer && !bounds.upperIncluded()) {
             upper -= 1.0;
         }
 

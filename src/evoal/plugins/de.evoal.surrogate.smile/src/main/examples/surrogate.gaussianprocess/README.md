@@ -36,7 +36,7 @@ The output is written to `output/search/`. Repeat a run with its seed, for examp
 ## What to look at
 
 - `output/search/best-candidate-per-iteration.csv`: the EA finds the minimum of the model,
-  about x = 0.744 with a prediction of −3.70. The true function is −5.93 there (the last row
+  about x = 0.743 with a prediction of −3.70. The true function is −5.92 there (the last row
   of `reference-values-per-individual.csv` for that individual). The search
   finds the region of the true minimum, because the model bends down into the gap, but the
   model predicts it too shallow: it has no data in the gap. The search is only as good as the
@@ -46,8 +46,8 @@ The output is written to `output/search/`. Repeat a run with its seed, for examp
 - `output/search/reference-values-per-individual.csv`: the Forrester function at the same
   candidates, one row per row of `candidates-per-iteration.csv` and in the same order. Join both
   files by `individual-id` and `generation`; prediction minus true value is the error of the
-  model where the search goes. The mean absolute error of the population grows from 0.40 in
-  generation 0 to 1.91 in generation 10 (at most 2.5): the search leaves the regions with
+  model where the search goes. The mean absolute error of the population grows from 0.49 in
+  generation 0 to 1.81 in generation 10 (at most 2.5): the search leaves the regions with
   training data and gathers in the gap, where the model is worst. The reference
   evaluations are no evaluations of the run; with the writer `'memory-model'`, their number is
   the execution metric `evaluations.reference`.

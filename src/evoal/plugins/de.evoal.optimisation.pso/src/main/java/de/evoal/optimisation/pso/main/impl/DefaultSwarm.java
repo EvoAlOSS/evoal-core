@@ -17,34 +17,40 @@
  */
 package de.evoal.optimisation.pso.main.impl;
 
-import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
-import de.evoal.core.api.random.RandomService;
-import de.evoal.core.api.cdi.Component;
-import de.evoal.core.api.cdi.ConfigurationValue;
-import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
-import de.evoal.optimisation.pso.api.optimiser.Mover;
-import de.evoal.optimisation.pso.api.optimiser.Swarm;
-import de.evoal.optimisation.pso.api.swarm.Particle;
-import de.evoal.optimisation.pso.api.swarm.State;
-import de.evoal.optimisation.api.model.InitialCandidatesProvider;
-import de.evoal.optimisation.api.evaluation.EvaluationExecutor;
-import de.evoal.optimisation.api.fitness.BatchEvaluation;
-import de.evoal.optimisation.api.fitness.Evaluation;
-import de.evoal.optimisation.api.fitness.Evaluator;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
-
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.random.RandomGenerator;
+
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+
+import de.evoal.core.api.cdi.Component;
+import de.evoal.core.api.cdi.ConfigurationValue;
+import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
+import de.evoal.core.api.random.RandomService;
+import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
+import de.evoal.optimisation.api.evaluation.EvaluationExecutor;
+import de.evoal.optimisation.api.fitness.BatchEvaluation;
+import de.evoal.optimisation.api.fitness.Evaluation;
+import de.evoal.optimisation.api.fitness.Evaluator;
+import de.evoal.optimisation.api.model.InitialCandidatesProvider;
+
+import de.evoal.optimisation.pso.api.optimiser.Mover;
+import de.evoal.optimisation.pso.api.optimiser.Swarm;
+import de.evoal.optimisation.pso.api.swarm.Particle;
+import de.evoal.optimisation.pso.api.swarm.State;
 
 /**
  * The swarm of the basic particle swarm optimisation (DL type {@code 'default-swarm'}): a
@@ -58,6 +64,11 @@ import java.util.random.RandomGenerator;
 @Named("de.evoal.optimisation.pso.optimisation.default-swarm")
 @Slf4j
 public class DefaultSwarm implements Swarm {
+    /**
+     * The start of the names of the particles' random streams.
+     */
+    private static final String STREAM = "de.evoal.optimisation.pso";
+
     @Inject
     private AttributeHelper helper;
 
@@ -93,9 +104,25 @@ public class DefaultSwarm implements Swarm {
      */
     private boolean preparedForThreads;
 
+    /**
+     * The start of the names of the particles' random streams: {@link #STREAM} and the path of
+     *   the swarm's configuration ({@link RandomService#streamName}).
+     */
+    private String streamName = STREAM;
+
     @Inject
     @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "algorithm.size-of-population")
     private int sizeOfPopulation;
+
+    /**
+     * Names the random streams of the particles after the swarm's configuration.
+     */
+    @Override
+    public Swarm init(final EObject configuration) throws InitializationException {
+        streamName = RandomService.streamName(STREAM, configuration);
+
+        return this;
+    }
 
     /**
      * Moves the particles in the swarm, in parallel on the threads of the run.
@@ -216,7 +243,7 @@ public class DefaultSwarm implements Swarm {
      */
     private Particle toParticle(final int id, final TypedEObject candidate, final Evaluation evaluation) {
         final State start = new State(candidate, evaluation);
-        final RandomGenerator random = randomService.random("de.evoal.optimisation.pso/particle-" + id);
+        final RandomGenerator random = randomService.random(streamName + "/particle-" + id);
 
         return new Particle(id, start, mover, random);
     }

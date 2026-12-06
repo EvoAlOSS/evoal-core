@@ -1,27 +1,31 @@
 package de.evoal.optimisation.local_search.main.accepting;
 
-import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
-import de.evoal.models.core.exceptions.InitializationException;
+import java.util.random.RandomGenerator;
+
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-import java.util.random.RandomGenerator;
-
+import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.core.api.random.RandomService;
-
+import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
+
 import de.evoal.optimisation.local_search.api.accepting.AcceptingStrategy;
 import de.evoal.optimisation.local_search.api.cooling.DecreasingFunction;
 import de.evoal.optimisation.local_search.api.probability.AcceptanceProbabilityFunction;
-import org.eclipse.emf.ecore.EObject;
 
 
 @Named("de.evoal.optimisation.local_search.optimisation.simulated-annealing")
 @Dependent
 public class SimulatedAnnealingStrategy implements AcceptingStrategy {
+    /**
+     * The CDI name of the strategy, the start of the name of its random stream.
+     */
+    private static final String STREAM = "de.evoal.optimisation.local_search.optimisation.simulated-annealing";
 
     @Inject
     private RandomService randomService;
@@ -46,7 +50,8 @@ public class SimulatedAnnealingStrategy implements AcceptingStrategy {
     @Override
     public AcceptingStrategy init(final EObject configuration) throws InitializationException {
         temperature = initialTemperature;
-        random = randomService.random("de.evoal.optimisation.local_search.optimisation.simulated-annealing");
+        final String streamName = RandomService.streamName(STREAM, configuration);
+        random = randomService.random(streamName);
 
         return this;
     }

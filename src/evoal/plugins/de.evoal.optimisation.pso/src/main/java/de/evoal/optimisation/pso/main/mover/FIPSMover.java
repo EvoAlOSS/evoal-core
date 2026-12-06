@@ -17,26 +17,30 @@
  */
 package de.evoal.optimisation.pso.main.mover;
 
+import java.util.random.RandomGenerator;
+
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
 import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
+import de.evoal.core.api.math.EvoalMath;
+import de.evoal.languages.model.base.expressions.Instance;
+import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
+
 import de.evoal.optimisation.pso.api.BoundaryType;
 import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.optimiser.Mover;
 import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.api.swarm.State;
-import de.evoal.languages.model.base.expressions.Instance;
-import lombok.extern.slf4j.Slf4j;
-
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
-import java.util.random.RandomGenerator;
-import de.evoal.core.api.math.EvoalMath;
 
 /**
  *  Fully informed particle swarm (FIPS) mover of Rui Mendes.
@@ -50,12 +54,28 @@ public class FIPSMover implements Mover {
     private FeatureBoundaries boundaries;
 
     @Inject
+    @Named("search-space")
+    private Space searchSpace;
+
+    /**
+     * The boundaries of the search variables, read in {@link #init}.
+     */
+    private SearchSpaceBounds searchSpaceBounds;
+
+    @Inject
     private BoundaryType boundaryType;
 
     @Inject
     @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "algorithm.mover.phi")
     private double phi;
 
+
+    @Override
+    public Mover init(final EObject configuration) {
+        searchSpaceBounds = SearchSpaceBounds.of(searchSpace, boundaries);
+
+        return this;
+    }
 
     /**
      * Moves the particle.
@@ -85,9 +105,8 @@ public class FIPSMover implements Mover {
             double x = currentPosition.eGetAsDouble(feature);
             double v = currentVelocity[i];
 
-            final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
-            final double maximum = bounds.upper().doubleValue();
-            final double minimum = bounds.lower().doubleValue();
+            final double maximum = searchSpaceBounds.upper(i);
+            final double minimum = searchSpaceBounds.lower(i);
 
             double max_v = maximum - minimum;
 

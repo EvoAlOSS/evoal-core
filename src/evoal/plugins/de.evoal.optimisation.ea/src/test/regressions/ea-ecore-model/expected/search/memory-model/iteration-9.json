@@ -2,7 +2,7 @@
   "formatVersion" : "2027.4.0",
   "number" : 9,
   "individuals" : [ {
-    "id" : 338,
+    "id" : 365,
     "input" : {
       "policy" : {
         "type" : "http://evoal.de/test/policy#//Policy",
@@ -10,7 +10,158 @@
           "entries" : [ {
             "type" : "http://evoal.de/test/policy#//Entry",
             "values" : {
-              "action" : 3,
+              "action" : 1,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "less",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 2,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : true
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          } ],
+          "action" : 1
+        }
+      }
+    },
+    "output" : {
+      "size" : 25
+    },
+    "fitness" : [ -25.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 324 ]
+    } ]
+  }, {
+    "id" : 330,
+    "input" : {
+      "policy" : {
+        "type" : "http://evoal.de/test/policy#//Policy",
+        "values" : {
+          "entries" : [ {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 0,
               "condition" : {
                 "type" : "http://evoal.de/test/conditions#//OrExpression",
                 "values" : {
@@ -30,11 +181,31 @@
                           "rightOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 3
+                              "direction" : 0
                             }
                           }
                         }
                       }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : null
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
                         "type" : "http://evoal.de/test/conditions#//IntegerComparison",
                         "values" : {
                           "operator" : "less",
@@ -47,8 +218,18 @@
                           "rightOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 3
+                              "direction" : 1
                             }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
                           }
                         }
                       } ]
@@ -70,64 +251,33 @@
                       "comparisons" : [ {
                         "type" : "http://evoal.de/test/conditions#//BooleanComparison",
                         "values" : {
+                          "negated" : true,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : false
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
                           "negated" : false,
                           "leftOperand" : {
                             "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
                             "values" : {
-                              "value" : null
+                              "value" : false
                             }
                           },
                           "rightOperand" : {
                             "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
                             "values" : {
-                              "direction" : 0
+                              "direction" : 2
                             }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
-                            "values" : {
-                              "value" : null
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
-                            "values" : { }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 2,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
-                            "values" : { }
                           }
                         }
                       } ]
@@ -137,7 +287,7 @@
               }
             }
           } ],
-          "action" : 0
+          "action" : 1
         }
       }
     },
@@ -147,7 +297,7 @@
     "fitness" : [ -25.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 294 ]
+      "targets" : [ 298 ]
     } ]
   }, {
     "id" : 333,
@@ -177,23 +327,6 @@
                             }
                           }
                         }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
-                            "values" : {
-                              "value" : true
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          }
-                        }
                       } ]
                     }
                   }, {
@@ -202,35 +335,28 @@
                       "comparisons" : [ {
                         "type" : "http://evoal.de/test/conditions#//IntegerComparison",
                         "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
                           "operator" : "less",
                           "leftOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 2
+                              "direction" : 1
                             }
                           },
                           "rightOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 0
+                              "direction" : 2
                             }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
                           }
                         }
                       } ]
@@ -242,7 +368,7 @@
           }, {
             "type" : "http://evoal.de/test/policy#//Entry",
             "values" : {
-              "action" : 2,
+              "action" : 0,
               "condition" : {
                 "type" : "http://evoal.de/test/conditions#//OrExpression",
                 "values" : {
@@ -250,13 +376,30 @@
                     "type" : "http://evoal.de/test/conditions#//AndExpression",
                     "values" : {
                       "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : null
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          }
+                        }
+                      }, {
                         "type" : "http://evoal.de/test/conditions#//IntegerComparison",
                         "values" : {
                           "operator" : "greater",
                           "leftOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 0
+                              "direction" : 3
                             }
                           },
                           "rightOperand" : {
@@ -266,20 +409,25 @@
                             }
                           }
                         }
-                      }, {
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
                         "type" : "http://evoal.de/test/conditions#//BooleanComparison",
                         "values" : {
                           "negated" : false,
                           "leftOperand" : {
                             "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
                             "values" : {
-                              "value" : true
+                              "value" : false
                             }
                           },
                           "rightOperand" : {
                             "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
                             "values" : {
-                              "direction" : 1
+                              "direction" : 3
                             }
                           }
                         }
@@ -290,7 +438,7 @@
               }
             }
           } ],
-          "action" : 2
+          "action" : 0
         }
       }
     },
@@ -300,10 +448,10 @@
     "fitness" : [ -25.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 299 ]
+      "targets" : [ 290 ]
     } ]
   }, {
-    "id" : 337,
+    "id" : 366,
     "input" : {
       "policy" : {
         "type" : "http://evoal.de/test/policy#//Policy",
@@ -311,7 +459,7 @@
           "entries" : [ {
             "type" : "http://evoal.de/test/policy#//Entry",
             "values" : {
-              "action" : 0,
+              "action" : 2,
               "condition" : {
                 "type" : "http://evoal.de/test/conditions#//OrExpression",
                 "values" : {
@@ -326,7 +474,7 @@
                           "rightOperand" : {
                             "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
                             "values" : {
-                              "direction" : 0
+                              "direction" : 3
                             }
                           }
                         }
@@ -342,26 +490,24 @@
                           "leftOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 2
+                              "direction" : 1
                             }
                           },
                           "rightOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 0
+                              "direction" : 2
                             }
                           }
                         }
                       }, {
                         "type" : "http://evoal.de/test/conditions#//BooleanComparison",
                         "values" : {
-                          "negated" : true,
+                          "negated" : false,
                           "leftOperand" : null,
                           "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 1
-                            }
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
                           }
                         }
                       } ]
@@ -381,9 +527,26 @@
                     "type" : "http://evoal.de/test/conditions#//AndExpression",
                     "values" : {
                       "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          }
+                        }
+                      }, {
                         "type" : "http://evoal.de/test/conditions#//BooleanComparison",
                         "values" : {
-                          "negated" : true,
+                          "negated" : false,
                           "leftOperand" : {
                             "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
                             "values" : {
@@ -407,24 +570,7 @@
                           "leftOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 2
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
+                              "direction" : 1
                             }
                           },
                           "rightOperand" : {
@@ -451,10 +597,10 @@
     "fitness" : [ -25.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 327 ]
+      "targets" : [ 297 ]
     } ]
   }, {
-    "id" : 334,
+    "id" : 367,
     "input" : {
       "policy" : {
         "type" : "http://evoal.de/test/policy#//Policy",
@@ -476,7 +622,7 @@
                           "leftOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 2
+                              "direction" : 0
                             }
                           },
                           "rightOperand" : {
@@ -487,65 +633,18 @@
                           }
                         }
                       }, {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
                         "type" : "http://evoal.de/test/conditions#//BooleanComparison",
                         "values" : {
-                          "negated" : false,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
+                          "negated" : true,
                           "leftOperand" : {
                             "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
                             "values" : {
-                              "value" : true
+                              "value" : null
                             }
                           },
                           "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 2
-                            }
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
                           }
                         }
                       } ]
@@ -554,89 +653,13 @@
                     "type" : "http://evoal.de/test/conditions#//AndExpression",
                     "values" : {
                       "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
                         "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          },
+                          "negated" : true,
+                          "leftOperand" : null,
                           "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "less",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          } ],
-          "action" : 2
-        }
-      }
-    },
-    "output" : {
-      "size" : 25
-    },
-    "fitness" : [ -25.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 328 ]
-    } ]
-  }, {
-    "id" : 370,
-    "input" : {
-      "policy" : {
-        "type" : "http://evoal.de/test/policy#//Policy",
-        "values" : {
-          "entries" : [ {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 3,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
                           }
                         }
                       }, {
@@ -652,7 +675,7 @@
                           "rightOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 3
+                              "direction" : 1
                             }
                           }
                         }
@@ -675,918 +698,16 @@
                       "comparisons" : [ {
                         "type" : "http://evoal.de/test/conditions#//BooleanComparison",
                         "values" : {
-                          "negated" : false,
+                          "negated" : true,
                           "leftOperand" : {
                             "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
                             "values" : {
-                              "value" : true
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
-                            "values" : {
-                              "value" : null
+                              "value" : false
                             }
                           },
                           "rightOperand" : {
                             "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
                             "values" : { }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 2,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
-                            "values" : { }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          } ],
-          "action" : 0
-        }
-      }
-    },
-    "output" : {
-      "size" : 25
-    },
-    "fitness" : [ -25.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 291 ]
-    } ]
-  }, {
-    "id" : 332,
-    "input" : {
-      "policy" : {
-        "type" : "http://evoal.de/test/policy#//Policy",
-        "values" : {
-          "entries" : [ {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "less",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : true,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
-                            "values" : { }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          } ],
-          "action" : 3
-        }
-      }
-    },
-    "output" : {
-      "size" : 25
-    },
-    "fitness" : [ -25.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 293 ]
-    } ]
-  }, {
-    "id" : 371,
-    "input" : {
-      "policy" : {
-        "type" : "http://evoal.de/test/policy#//Policy",
-        "values" : {
-          "entries" : [ {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
-                            "values" : { }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
-                            "values" : {
-                              "value" : true
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "less",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : true,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          } ],
-          "action" : 0
-        }
-      }
-    },
-    "output" : {
-      "size" : 25
-    },
-    "fitness" : [ -25.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 300 ]
-    } ]
-  }, {
-    "id" : 336,
-    "input" : {
-      "policy" : {
-        "type" : "http://evoal.de/test/policy#//Policy",
-        "values" : {
-          "entries" : [ {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : true,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "less",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
-                            "values" : {
-                              "value" : null
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
-                            "values" : { }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          } ],
-          "action" : 0
-        }
-      }
-    },
-    "output" : {
-      "size" : 25
-    },
-    "fitness" : [ -25.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 329 ]
-    } ]
-  }, {
-    "id" : 372,
-    "input" : {
-      "policy" : {
-        "type" : "http://evoal.de/test/policy#//Policy",
-        "values" : {
-          "entries" : [ {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "less",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : true,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
-                            "values" : {
-                              "value" : null
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "less",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "less",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          } ],
-          "action" : 0
-        }
-      }
-    },
-    "output" : {
-      "size" : 25
-    },
-    "fitness" : [ -25.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 295 ]
-    } ]
-  }, {
-    "id" : 373,
-    "input" : {
-      "policy" : {
-        "type" : "http://evoal.de/test/policy#//Policy",
-        "values" : {
-          "entries" : [ {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "less",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : true,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : true,
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
-                            "values" : {
-                              "value" : null
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
-                            "values" : { }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          } ],
-          "action" : 0
-        }
-      }
-    },
-    "output" : {
-      "size" : 25
-    },
-    "fitness" : [ -25.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 330 ]
-    } ]
-  }, {
-    "id" : 335,
-    "input" : {
-      "policy" : {
-        "type" : "http://evoal.de/test/policy#//Policy",
-        "values" : {
-          "entries" : [ {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
-                        "values" : {
-                          "negated" : true,
-                          "leftOperand" : null,
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
-                            "values" : {
-                              "direction" : 3
-                            }
                           }
                         }
                       }, {
@@ -1608,51 +729,12 @@
                         }
                       } ]
                     }
-                  }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "less",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      } ]
-                    }
                   } ]
                 }
               }
             }
           } ],
-          "action" : 2
+          "action" : 1
         }
       }
     },
@@ -1662,10 +744,10 @@
     "fitness" : [ -25.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 298 ]
+      "targets" : [ 325 ]
     } ]
   }, {
-    "id" : 374,
+    "id" : 368,
     "input" : {
       "policy" : {
         "type" : "http://evoal.de/test/policy#//Policy",
@@ -1683,54 +765,18 @@
                       "comparisons" : [ {
                         "type" : "http://evoal.de/test/conditions#//BooleanComparison",
                         "values" : {
-                          "negated" : true,
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
-                            "values" : {
-                              "value" : null
-                            }
-                          },
+                          "negated" : false,
+                          "leftOperand" : null,
                           "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
-                            "values" : { }
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 2
+                            }
                           }
                         }
                       } ]
                     }
                   }, {
-                    "type" : "http://evoal.de/test/conditions#//AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "http://evoal.de/test/policy#//Entry",
-            "values" : {
-              "action" : 3,
-              "condition" : {
-                "type" : "http://evoal.de/test/conditions#//OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
                     "type" : "http://evoal.de/test/conditions#//AndExpression",
                     "values" : {
                       "comparisons" : [ {
@@ -1746,7 +792,7 @@
                           "rightOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 3
+                              "direction" : 1
                             }
                           }
                         }
@@ -1773,24 +819,63 @@
                           "leftOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 0
+                              "direction" : 2
                             }
                           },
                           "rightOperand" : {
                             "type" : "http://evoal.de/test/conditions#//ScoreGain",
                             "values" : {
-                              "direction" : 0
+                              "direction" : 1
                             }
                           }
                         }
                       }, {
                         "type" : "http://evoal.de/test/conditions#//BooleanComparison",
                         "values" : {
-                          "negated" : false,
+                          "negated" : true,
                           "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : true
+                            }
+                          },
                           "rightOperand" : {
                             "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
                             "values" : { }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 3
+                            }
                           }
                         }
                       } ]
@@ -1810,17 +895,913 @@
     "fitness" : [ -25.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 331 ]
+      "targets" : [ 292 ]
+    } ]
+  }, {
+    "id" : 331,
+    "input" : {
+      "policy" : {
+        "type" : "http://evoal.de/test/policy#//Policy",
+        "values" : {
+          "entries" : [ {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 1,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "less",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 2,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : true
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          } ],
+          "action" : 1
+        }
+      }
+    },
+    "output" : {
+      "size" : 25
+    },
+    "fitness" : [ -25.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 326 ]
+    } ]
+  }, {
+    "id" : 369,
+    "input" : {
+      "policy" : {
+        "type" : "http://evoal.de/test/policy#//Policy",
+        "values" : {
+          "entries" : [ {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 2,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : null
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 0,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : null
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : false
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          } ],
+          "action" : 0
+        }
+      }
+    },
+    "output" : {
+      "size" : 25
+    },
+    "fitness" : [ -25.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 287 ]
+    } ]
+  }, {
+    "id" : 339,
+    "input" : {
+      "policy" : {
+        "type" : "http://evoal.de/test/policy#//Policy",
+        "values" : {
+          "entries" : [ {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 0,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : null
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "less",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 1,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "less",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          } ],
+          "action" : 1
+        }
+      }
+    },
+    "output" : {
+      "size" : 25
+    },
+    "fitness" : [ -25.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 288 ]
+    } ]
+  }, {
+    "id" : 328,
+    "input" : {
+      "policy" : {
+        "type" : "http://evoal.de/test/policy#//Policy",
+        "values" : {
+          "entries" : [ {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 1,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "less",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 2,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : true
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          } ],
+          "action" : 1
+        }
+      }
+    },
+    "output" : {
+      "size" : 25
+    },
+    "fitness" : [ -25.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 289 ]
+    } ]
+  }, {
+    "id" : 332,
+    "input" : {
+      "policy" : {
+        "type" : "http://evoal.de/test/policy#//Policy",
+        "values" : {
+          "entries" : [ {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 0,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : null
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "less",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 1,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : false
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : false
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          } ],
+          "action" : 1
+        }
+      }
+    },
+    "output" : {
+      "size" : 25
+    },
+    "fitness" : [ -25.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 327 ]
+    } ]
+  }, {
+    "id" : 370,
+    "input" : {
+      "policy" : {
+        "type" : "http://evoal.de/test/policy#//Policy",
+        "values" : {
+          "entries" : [ {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 2,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : null
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "http://evoal.de/test/policy#//Entry",
+            "values" : {
+              "action" : 2,
+              "condition" : {
+                "type" : "http://evoal.de/test/conditions#//OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : null,
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//CanMoveInDirection",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "http://evoal.de/test/conditions#//AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "http://evoal.de/test/conditions#//BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//BooleanLiteral",
+                            "values" : {
+                              "value" : true
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//IsLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      }, {
+                        "type" : "http://evoal.de/test/conditions#//IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "http://evoal.de/test/conditions#//ScoreGain",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          } ],
+          "action" : 1
+        }
+      }
+    },
+    "output" : {
+      "size" : 25
+    },
+    "fitness" : [ -25.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 291 ]
     } ]
   } ],
   "steps" : [ ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 338, 333, 337, 334, 370, 332, 371, 336, 372, 373, 335, 374 ]
+    "members" : [ 365, 330, 333, 366, 367, 368, 331, 369, 339, 328, 332, 370 ]
   } ],
-  "bestSoFar" : 83,
+  "bestSoFar" : 82,
   "metrics" : {
-    "evaluations.real" : 118,
+    "evaluations.real" : 116,
     "evaluations.surrogate" : 0
   }
 }

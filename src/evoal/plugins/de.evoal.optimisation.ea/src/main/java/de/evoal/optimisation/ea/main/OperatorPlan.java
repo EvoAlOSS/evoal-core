@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.cdi.BeanFactory;
+import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.cdi.EvoalComponent;
 import de.evoal.models.core.exceptions.InitializationException;
@@ -33,7 +34,8 @@ import de.evoal.optimisation.ea.main.genotype.GenotypeFactory.ConfiguredChromoso
 public record OperatorPlan(List<OperatorUse<RecombinationOperator>> recombinations,
                            List<OperatorUse<MutationOperator>> mutations) {
     /**
-     * The prefix of the names of the random streams.
+     * The start of the names of the random streams, followed by the path of the operator's,
+     *   selection's or replacement's configuration ({@link RandomService#streamName}).
      */
     static final String STREAM = "de.evoal.optimisation.ea";
 
@@ -92,13 +94,12 @@ public record OperatorPlan(List<OperatorUse<RecombinationOperator>> recombinatio
 
         for(int c = 0; c < chromosomes.size(); ++c) {
             final ConfiguredChromosome configured = chromosomes.get(c);
-            final String prefix = "genotype.chromosomes[" + c + "]." + slot;
-
             final List<EObject> configurations = helper.lookup(configured.configuration(), slot);
             for(int i = 0; i < configurations.size(); ++i) {
                 final EObject configuration = configurations.get(i);
                 final T operator = BeanFactory.createComponent(type, configuration);
-                uses.add(new OperatorUse<>(operator, c, STREAM + "/" + prefix + "[" + i + "]"));
+                final String streamName = RandomService.streamName(STREAM, configuration);
+                uses.add(new OperatorUse<>(operator, c, streamName));
             }
         }
 

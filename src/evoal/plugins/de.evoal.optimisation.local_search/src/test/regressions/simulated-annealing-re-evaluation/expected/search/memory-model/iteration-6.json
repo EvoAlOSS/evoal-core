@@ -2,27 +2,31 @@
   "formatVersion" : "2027.4.0",
   "number" : 6,
   "individuals" : [ {
-    "id" : 12,
+    "id" : 11,
     "input" : {
       "x:0" : 1.1,
       "x:1" : 1.2
     },
     "output" : {
-      "y:0" : 0.2313693614332907
+      "y:0" : -0.34505212332429447
     },
-    "fitness" : [ 0.2313693614332907 ],
+    "fitness" : [ -0.34505212332429447 ],
     "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 9 ]
+      "kind" : "identity",
+      "targets" : [ 9 ],
+      "properties" : {
+        "re-evaluated" : true
+      }
     } ],
     "properties" : {
-      "samples" : 1
+      "samples" : 6,
+      "objective-standard-deviations" : [ 0.32858753205094443 ]
     }
   } ],
   "steps" : [ ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 12 ]
+    "members" : [ 11 ]
   } ],
   "bestSoFar" : 2,
   "metrics" : {

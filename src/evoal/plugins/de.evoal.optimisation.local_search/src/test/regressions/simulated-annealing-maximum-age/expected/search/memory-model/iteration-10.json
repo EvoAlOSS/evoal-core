@@ -2,18 +2,18 @@
   "formatVersion" : "2027.4.0",
   "number" : 10,
   "individuals" : [ {
-    "id" : 21,
+    "id" : 17,
     "input" : {
-      "x:0" : 3.796479442898308,
-      "x:1" : 1.009097128351447
+      "x:0" : 1.1437833677006681,
+      "x:1" : 2.834715581887581
     },
     "output" : {
-      "y:0" : 17974.968232783907
+      "y:0" : 233.0333241212445
     },
-    "fitness" : [ 17974.968232783907 ],
+    "fitness" : [ 233.0333241212445 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 20 ]
+      "targets" : [ 16 ]
     } ]
   } ],
   "steps" : [ {
@@ -23,11 +23,11 @@
   }, {
     "kind" : "unordered",
     "description" : "FitnessCalculation: evaluate the offered candidates until one is accepted",
-    "individuals" : [ 21 ]
+    "individuals" : [ 17 ]
   }, {
     "kind" : "unordered",
     "description" : "Acceptance: move to the accepted neighbour",
-    "individuals" : [ 21 ]
+    "individuals" : [ 17 ]
   }, {
     "kind" : "unordered",
     "description" : "ParameterAdjustment: adjust the accepting strategy",
@@ -35,15 +35,15 @@
   }, {
     "kind" : "unordered",
     "description" : "Check: maximum-age (replace): 0 of 1 candidates failed",
-    "individuals" : [ 21 ]
+    "individuals" : [ 17 ]
   } ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 21 ]
+    "members" : [ 17 ]
   } ],
   "bestSoFar" : 0,
   "metrics" : {
-    "evaluations.real" : 13,
+    "evaluations.real" : 12,
     "evaluations.surrogate" : 0
   }
 }

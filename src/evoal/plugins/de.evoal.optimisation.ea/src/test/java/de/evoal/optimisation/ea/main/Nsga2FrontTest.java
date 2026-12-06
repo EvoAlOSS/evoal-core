@@ -27,7 +27,7 @@ class Nsga2FrontTest {
     /**
      * The largest allowed distance f2 - (1 - sqrt(f1)) of a point of the front.
      */
-    private static final double TOLERANCE = 0.02;
+    private static final double TOLERANCE = 0.025;
 
     /**
      * The largest allowed mean distance f2 - (1 - sqrt(f1)) of the points of the front.

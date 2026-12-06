@@ -39,6 +39,11 @@ abstract class ModelLimitCheck extends AbstractCandidateCheck {
      */
     static final String REPAIR_NAME = "minimal-subtree-repair";
 
+    /**
+     * The end of the name of the random stream of the repair.
+     */
+    private static final String REPAIR_STREAM = "/repair";
+
     @Inject
     private AttributeHelper helper;
 
@@ -67,6 +72,12 @@ abstract class ModelLimitCheck extends AbstractCandidateCheck {
     private Repair repair;
 
     /**
+     * The name of the random stream of the repair: the check's name, its configuration path
+     *   ({@link RandomService#streamName}) and {@code /repair}.
+     */
+    private String repairStream;
+
+    /**
      * Creates a check that is configured by {@link #init(EObject)}.
      */
     ModelLimitCheck() {
@@ -88,6 +99,7 @@ abstract class ModelLimitCheck extends AbstractCandidateCheck {
         super(reaction, maximumAttempts);
         this.models = models;
         this.randomService = randomService;
+        this.repairStream = componentName() + REPAIR_STREAM;
         setUp(limit, fallback);
     }
 
@@ -100,8 +112,17 @@ abstract class ModelLimitCheck extends AbstractCandidateCheck {
     protected final void configure(final EObject configuration) throws InitializationException {
         final Integer configured = helper.lookup(configuration, limitAttribute());
         final EEnumLiteral fallback = helper.lookup(configuration, "repair-fallback");
+        final String checkStream = RandomService.streamName(componentName(), configuration);
+        repairStream = checkStream + REPAIR_STREAM;
 
         setUp(configured, CheckReaction.of(fallback));
+    }
+
+    /**
+     * @return The CDI name of the check.
+     */
+    private String componentName() {
+        return "de.evoal.optimisation.core." + name();
     }
 
     /**
@@ -152,7 +173,7 @@ abstract class ModelLimitCheck extends AbstractCandidateCheck {
     private TypedEObject repairCandidate(final TypedEObject input) {
         final TypedEObject copy = new TypedEObject(input);
         final ModelTypes types = models.types();
-        final RandomGenerator randomness = randomService.random("de.evoal.optimisation.core." + name() + "/repair");
+        final RandomGenerator randomness = randomService.random(repairStream);
         final ModelBuilder minimal = ModelBuilder.minimal(types, models.values(), randomness);
 
         for(final EReference feature : modelFeatures) {

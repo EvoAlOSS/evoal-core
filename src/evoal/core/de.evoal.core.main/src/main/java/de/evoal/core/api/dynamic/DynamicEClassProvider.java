@@ -731,6 +731,48 @@ public class DynamicEClassProvider {
     }
 
     /**
+     * Returns the classes that were already created for the concrete DL types that extend the
+     *   DL type of the class, from the modules loaded together with it (see
+     *   {@link #concreteSubclassesOf}), e.g. the classes of the nodes of a GP example that extend
+     *   the nodes of the GP library in another module. Unlike {@link #concreteSubclassesOf}, it
+     *   creates no class.
+     *
+     * @param type A class.
+     * @return The created classes of the concrete subtypes without the type itself, empty for a
+     *   class of no DL type.
+     */
+    public static List<EClass> createdSubclassesOf(final @NonNull EClass type) {
+        final Optional<ClassDefinition> definition = toClassDefinition(type);
+        if(definition.isEmpty()) {
+            return List.of();
+        }
+
+        final ClassDefinition root = definition.get();
+
+        return loadedClassDefinitions(root).stream()
+                                           .filter(candidate -> candidate != root && !candidate.isAbstract())
+                                           .filter(candidate -> isSubtypeOf(candidate, root))
+                                           .map(DynamicEClassProvider::createdClassOf)
+                                           .flatMap(Optional::stream)
+                                           .toList();
+    }
+
+    /**
+     * @return The class created for the DL type, empty if none was created yet.
+     */
+    private static Optional<EClass> createdClassOf(final ClassDefinition definition) {
+        return definition.getEAnnotations()
+                         .stream()
+                         .filter(annotation -> DynamicPackage.eNS_URI.equals(annotation.getSource()))
+                         .flatMap(annotation -> annotation.getContents().stream())
+                         .filter(ClassMapping.class::isInstance)
+                         .map(ClassMapping.class::cast)
+                         .map(ClassMapping::getTarget)
+                         .filter(Objects::nonNull)
+                         .findFirst();
+    }
+
+    /**
      * @return {@code true} if the feature belongs to a DL attribute declared {@code optional}.
      */
     public static boolean isOptional(final @NonNull EStructuralFeature feature) {

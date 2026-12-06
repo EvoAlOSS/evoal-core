@@ -25,7 +25,8 @@ import de.evoal.core.api.cdi.RunScoped;
  */
 public abstract class ScopedValueContext extends AbstractContext {
     /**
-     * The scope instance bound on the current thread.
+     * The scope instance bound on the current thread. A binding to {@code null} hides the
+     *   instance of an outer scope ({@link #whereInactive}).
      */
     private final ScopedValue<Instance> current = ScopedValue.newInstance();
 
@@ -65,19 +66,19 @@ public abstract class ScopedValueContext extends AbstractContext {
 
     @Override
     public boolean isActive() {
-        return current.isBound();
+        return current.isBound() && current.get() != null;
     }
 
     @Override
     protected ContextualStorage getContextualStorage(final Contextual<?> contextual, final boolean createIfNotExist) {
-        return current.isBound() ? current.get().storage() : null;
+        return isActive() ? current.get().storage() : null;
     }
 
     /**
      * @return The scope instance bound on the current thread, empty if the scope is not active.
      */
     public Optional<Instance> current() {
-        return current.isBound() ? Optional.of(current.get()) : Optional.empty();
+        return isActive() ? Optional.of(current.get()) : Optional.empty();
     }
 
     /**
@@ -99,6 +100,17 @@ public abstract class ScopedValueContext extends AbstractContext {
      */
     public ScopedValue.Carrier where(final ScopedValue.Carrier carrier, final Instance instance) {
         return carrier == null ? ScopedValue.where(current, instance) : carrier.where(current, instance);
+    }
+
+    /**
+     * Adds a binding that makes the scope inactive, e.g., the run of an outer evaluation inside
+     *   a nested evaluation.
+     *
+     * @param carrier The carrier of other bindings, {@code null} for none.
+     * @return The carrier with the binding.
+     */
+    public ScopedValue.Carrier whereInactive(final ScopedValue.Carrier carrier) {
+        return carrier == null ? ScopedValue.where(current, null) : carrier.where(current, null);
     }
 
     /**

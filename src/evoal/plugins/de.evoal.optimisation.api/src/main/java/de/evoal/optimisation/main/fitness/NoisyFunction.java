@@ -21,6 +21,7 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
 import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionImpl;
+
 import de.evoal.optimisation.api.evaluation.EvaluationSource;
 import de.evoal.optimisation.api.evaluation.EvaluationSourceProvider;
 
@@ -42,6 +43,11 @@ public class NoisyFunction extends OptimisationFunctionImpl implements Evaluatio
      * The name of the task stream.
      */
     private static final String STREAM = "de.evoal.optimisation.core.noisy-function";
+
+    /**
+     * The name of the task stream of this instance ({@link RandomService#streamName}).
+     */
+    private String streamName;
 
     @Inject
     private AttributeEvaluator evaluator;
@@ -74,7 +80,7 @@ public class NoisyFunction extends OptimisationFunctionImpl implements Evaluatio
     @Override
     public TypedEObject evaluate(final TypedEObject candidate) {
         final TypedEObject objectives = new TypedEObject(delegate.evaluate(candidate));
-        final RandomGenerator random = randomService.taskRandom(STREAM);
+        final RandomGenerator random = randomService.taskRandom(streamName);
 
         for(final EAttribute objective : objectives.eClass().getEAllAttributes()) {
             final double value = ((Number) objectives.eGet(objective)).doubleValue();
@@ -104,6 +110,8 @@ public class NoisyFunction extends OptimisationFunctionImpl implements Evaluatio
 
     @Override
     public NoisyFunction init(final EObject configuration) {
+        streamName = RandomService.streamName(STREAM, configuration);
+
         for(final var feature : optimisationSpace) {
             Requirements.requireTrue(EClassifierHelper.isReal(feature.getEType()),
                                      "The objective '" + feature.getName() + "' of a 'noisy-function' is not real-valued.");

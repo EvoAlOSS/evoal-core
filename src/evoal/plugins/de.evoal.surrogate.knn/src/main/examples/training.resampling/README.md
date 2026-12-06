@@ -52,9 +52,9 @@ seed 42:
 | Data set                         | RMSE mean | RMSE standard deviation | RMSE pooled | R² mean | R² pooled |
 |----------------------------------|----------:|------------------------:|------------:|--------:|----------:|
 | training                         |      0    |                         |             |    1    |           |
-| k-fold cross-validation          |      0.72 |                    0.41 |        0.80 |    0.98 |      0.99 |
+| k-fold cross-validation          |      0.79 |                    0.17 |        0.80 |    0.99 |      0.99 |
 | leave-one-out cross-validation   |      0.18 |                    0.52 |        0.54 |         |     0.995 |
-| bootstrap                        |      1.51 |                    0.63 |        1.65 |    0.96 |      0.96 |
+| bootstrap                        |      1.38 |                    0.42 |        1.45 |    0.96 |      0.96 |
 | block cross-validation           |      6.80 |                    4.94 |        8.13 |   −1.78 |     −0.08 |
 
 - The resampled errors estimate the error between the training points; the bootstrap error is

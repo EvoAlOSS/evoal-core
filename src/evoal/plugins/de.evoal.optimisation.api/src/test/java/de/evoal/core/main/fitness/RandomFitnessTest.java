@@ -1,5 +1,18 @@
 package de.evoal.core.main.fitness;
 
+import java.lang.reflect.Field;
+import java.util.Optional;
+
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EcorePackage;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import de.evoal.core.api.ecore.info.BoundaryExtractor.Bound;
 import de.evoal.core.api.ecore.info.BoundaryExtractor.Extracted;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
@@ -7,15 +20,14 @@ import de.evoal.core.api.random.EvaluationTask;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.optimisation.main.fitness.RandomFitness;
-import org.eclipse.emf.ecore.*;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RandomFitnessTest {
 
@@ -63,7 +75,7 @@ class RandomFitnessTest {
         randomFieldtestee.setAccessible(true);
         randomFieldtestee.set(testee, RandomService.withSeed(42));
 
-        testee.init(null);
+        testee.init(EcoreFactory.eINSTANCE.createEObject());
     }
 
     /**
@@ -135,7 +147,7 @@ class RandomFitnessTest {
         final Field randomFieldfitness = RandomFitness.class.getDeclaredField("randomService");
         randomFieldfitness.setAccessible(true);
         randomFieldfitness.set(fitness, RandomService.withSeed(42));
-        fitness.init(null);
+        fitness.init(EcoreFactory.eINSTANCE.createEObject());
 
         final TypedEObject result = evaluate(fitness, 0);
         assertTrue(Double.isFinite((double) result.eGet(real)));

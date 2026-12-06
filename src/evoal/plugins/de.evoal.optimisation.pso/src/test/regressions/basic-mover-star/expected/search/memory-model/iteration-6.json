@@ -2,53 +2,27 @@
   "formatVersion" : "2027.4.0",
   "number" : 6,
   "individuals" : [ {
-    "id" : 56,
+    "id" : 61,
     "input" : {
-      "x:0" : 0.32534482349568516,
-      "x:1" : -0.09894642936777209
+      "x:0" : -0.8076818622114785,
+      "x:1" : -0.24288306412708044
     },
     "output" : {
-      "y:0" : 2.461945193219489
+      "y:0" : 3.7460895764240374
     },
-    "fitness" : [ 2.461945193219489 ],
+    "fitness" : [ 3.7460895764240374 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 47 ]
+      "targets" : [ 52 ]
     }, {
       "kind" : "influence",
-      "targets" : [ 38 ],
+      "targets" : [ 52 ],
       "properties" : {
         "role" : "personal-best"
       }
     }, {
       "kind" : "influence",
-      "targets" : [ 38 ],
-      "properties" : {
-        "role" : "neighbourhood-best"
-      }
-    } ]
-  }, {
-    "id" : 55,
-    "input" : {
-      "x:0" : 1.389857967220332,
-      "x:1" : 0.6087344092492677
-    },
-    "output" : {
-      "y:0" : 6.118961025893576
-    },
-    "fitness" : [ 6.118961025893576 ],
-    "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 46 ]
-    }, {
-      "kind" : "influence",
-      "targets" : [ 1 ],
-      "properties" : {
-        "role" : "personal-best"
-      }
-    }, {
-      "kind" : "influence",
-      "targets" : [ 36 ],
+      "targets" : [ 52 ],
       "properties" : {
         "role" : "neighbourhood-best"
       }
@@ -56,77 +30,25 @@
   }, {
     "id" : 60,
     "input" : {
-      "x:0" : 1.3469786699587123,
-      "x:1" : -1.8994207834850236
+      "x:0" : -1.0702930725379614,
+      "x:1" : 3.182119704325063
     },
     "output" : {
-      "y:0" : 7.205408847850407
+      "y:0" : 8.345404170441451
     },
-    "fitness" : [ 7.205408847850407 ],
+    "fitness" : [ 8.345404170441451 ],
     "relationships" : [ {
-      "kind" : "identity",
+      "kind" : "mutation",
       "targets" : [ 51 ]
     }, {
       "kind" : "influence",
-      "targets" : [ 6 ],
+      "targets" : [ 51 ],
       "properties" : {
         "role" : "personal-best"
       }
-    }, {
-      "kind" : "influence",
-      "targets" : [ 6 ],
-      "properties" : {
-        "role" : "neighbourhood-best"
-      }
-    } ]
-  }, {
-    "id" : 54,
-    "input" : {
-      "x:0" : 1.5143289059258929,
-      "x:1" : 1.9108771104791602
-    },
-    "output" : {
-      "y:0" : 7.622806181325544
-    },
-    "fitness" : [ 7.622806181325544 ],
-    "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 45 ]
     }, {
       "kind" : "influence",
       "targets" : [ 36 ],
-      "properties" : {
-        "role" : "personal-best"
-      }
-    }, {
-      "kind" : "influence",
-      "targets" : [ 38 ],
-      "properties" : {
-        "role" : "neighbourhood-best"
-      }
-    } ]
-  }, {
-    "id" : 61,
-    "input" : {
-      "x:0" : 2.066409516359723,
-      "x:1" : 1.6915921404383027
-    },
-    "output" : {
-      "y:0" : 7.688988530334566
-    },
-    "fitness" : [ 7.688988530334566 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 52 ]
-    }, {
-      "kind" : "influence",
-      "targets" : [ 7 ],
-      "properties" : {
-        "role" : "personal-best"
-      }
-    }, {
-      "kind" : "influence",
-      "targets" : [ 7 ],
       "properties" : {
         "role" : "neighbourhood-best"
       }
@@ -134,13 +56,13 @@
   }, {
     "id" : 57,
     "input" : {
-      "x:0" : -0.8568119451853697,
-      "x:1" : -2.8016821035672095
+      "x:0" : -3.9407462674580467,
+      "x:1" : 1.1529901955426105
     },
     "output" : {
-      "y:0" : 7.90192515065252
+      "y:0" : 9.406600003193194
     },
-    "fitness" : [ 7.90192515065252 ],
+    "fitness" : [ 9.406600003193194 ],
     "relationships" : [ {
       "kind" : "mutation",
       "targets" : [ 48 ]
@@ -152,7 +74,33 @@
       }
     }, {
       "kind" : "influence",
-      "targets" : [ 48 ],
+      "targets" : [ 36 ],
+      "properties" : {
+        "role" : "neighbourhood-best"
+      }
+    } ]
+  }, {
+    "id" : 56,
+    "input" : {
+      "x:0" : 2.2456703580391184,
+      "x:1" : 2.7426111709043512
+    },
+    "output" : {
+      "y:0" : 9.612954105466695
+    },
+    "fitness" : [ 9.612954105466695 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 47 ]
+    }, {
+      "kind" : "influence",
+      "targets" : [ 47 ],
+      "properties" : {
+        "role" : "personal-best"
+      }
+    }, {
+      "kind" : "influence",
+      "targets" : [ 47 ],
       "properties" : {
         "role" : "neighbourhood-best"
       }
@@ -160,13 +108,13 @@
   }, {
     "id" : 62,
     "input" : {
-      "x:0" : 3.7593724261838193,
-      "x:1" : 1.1342252597457314
+      "x:0" : 0.5642218201180607,
+      "x:1" : 3.789838425207278
     },
     "output" : {
-      "y:0" : 9.804516299850604
+      "y:0" : 10.370474923582428
     },
-    "fitness" : [ 9.804516299850604 ],
+    "fitness" : [ 10.370474923582428 ],
     "relationships" : [ {
       "kind" : "mutation",
       "targets" : [ 53 ]
@@ -184,21 +132,21 @@
       }
     } ]
   }, {
-    "id" : 59,
+    "id" : 58,
     "input" : {
-      "x:0" : -1.6025048796523702,
-      "x:1" : -3.5197720381744677
+      "x:0" : -2.1951905003322754,
+      "x:1" : -4.939427127269119
     },
     "output" : {
-      "y:0" : 10.735640444263504
+      "y:0" : 11.522886726301223
     },
-    "fitness" : [ 10.735640444263504 ],
+    "fitness" : [ 11.522886726301223 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 50 ]
+      "targets" : [ 49 ]
     }, {
       "kind" : "influence",
-      "targets" : [ 23 ],
+      "targets" : [ 4 ],
       "properties" : {
         "role" : "personal-best"
       }
@@ -210,21 +158,73 @@
       }
     } ]
   }, {
-    "id" : 58,
+    "id" : 59,
     "input" : {
-      "x:0" : 2.3251995510879446,
-      "x:1" : -4.621882045677689
+      "x:0" : 0.7295255872118815,
+      "x:1" : -4.4614608541356
     },
     "output" : {
-      "y:0" : 12.540898507948116
+      "y:0" : 11.58811025956308
     },
-    "fitness" : [ 12.540898507948116 ],
+    "fitness" : [ 11.58811025956308 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 49 ]
+      "targets" : [ 50 ]
     }, {
       "kind" : "influence",
-      "targets" : [ 22 ],
+      "targets" : [ 5 ],
+      "properties" : {
+        "role" : "personal-best"
+      }
+    }, {
+      "kind" : "influence",
+      "targets" : [ 36 ],
+      "properties" : {
+        "role" : "neighbourhood-best"
+      }
+    } ]
+  }, {
+    "id" : 54,
+    "input" : {
+      "x:0" : 4.488173076931229,
+      "x:1" : 1.1908000309946856
+    },
+    "output" : {
+      "y:0" : 11.618516245809431
+    },
+    "fitness" : [ 11.618516245809431 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 45 ]
+    }, {
+      "kind" : "influence",
+      "targets" : [ 36 ],
+      "properties" : {
+        "role" : "personal-best"
+      }
+    }, {
+      "kind" : "influence",
+      "targets" : [ 47 ],
+      "properties" : {
+        "role" : "neighbourhood-best"
+      }
+    } ]
+  }, {
+    "id" : 55,
+    "input" : {
+      "x:0" : 4.16177136131198,
+      "x:1" : -4.588414687405466
+    },
+    "output" : {
+      "y:0" : 13.539088320785828
+    },
+    "fitness" : [ 13.539088320785828 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 46 ]
+    }, {
+      "kind" : "influence",
+      "targets" : [ 28 ],
       "properties" : {
         "role" : "personal-best"
       }
@@ -239,33 +239,33 @@
   "steps" : [ ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 56 ]
-  }, {
-    "number" : 1,
-    "members" : [ 55 ]
-  }, {
-    "number" : 2,
-    "members" : [ 60 ]
-  }, {
-    "number" : 3,
-    "members" : [ 54 ]
-  }, {
-    "number" : 4,
     "members" : [ 61 ]
   }, {
-    "number" : 5,
+    "number" : 1,
+    "members" : [ 60 ]
+  }, {
+    "number" : 2,
     "members" : [ 57 ]
   }, {
-    "number" : 6,
+    "number" : 3,
+    "members" : [ 56 ]
+  }, {
+    "number" : 4,
     "members" : [ 62 ]
   }, {
-    "number" : 7,
+    "number" : 5,
+    "members" : [ 58 ]
+  }, {
+    "number" : 6,
     "members" : [ 59 ]
   }, {
+    "number" : 7,
+    "members" : [ 54 ]
+  }, {
     "number" : 8,
-    "members" : [ 58 ]
+    "members" : [ 55 ]
   } ],
-  "bestSoFar" : 38,
+  "bestSoFar" : 61,
   "metrics" : {
     "evaluations.real" : 63,
     "evaluations.surrogate" : 0

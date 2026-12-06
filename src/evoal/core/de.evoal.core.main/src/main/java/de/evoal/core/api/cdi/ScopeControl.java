@@ -24,13 +24,21 @@ public class ScopeControl {
     private BeanManager beanManager;
 
     /**
-     * Runs the body in a new evaluation.
+     * Runs the body in a new evaluation. A run of an outer evaluation is not active in the
+     *   body, so its run-scoped beans are not visible until the body opens its own run.
      *
      * @param body The runs of the evaluation.
      * @throws X the exception of the body.
      */
     public <X extends Throwable> void inEvaluation(final Body<X> body) throws X {
-        inScope(extension().getEvaluationContext(), 0, body);
+        final ScopeExtension extension = extension();
+        final ScopedValueContext evaluations = extension.getEvaluationContext();
+        final ScopedValueContext.Instance instance = evaluations.open(0);
+        final ScopedValue.Carrier evaluation = evaluations.where(null, instance);
+        final ScopedValueContext runs = extension.getRunContext();
+        final ScopedValue.Carrier withoutRun = runs.whereInactive(evaluation);
+
+        run(withoutRun, instance, body);
     }
 
     /**
@@ -88,8 +96,18 @@ public class ScopeControl {
 
     private static <X extends Throwable> void inScope(final ScopedValueContext context, final long number, final Body<X> body) throws X {
         final ScopedValueContext.Instance instance = context.open(number);
+        final ScopedValue.Carrier carrier = context.where(null, instance);
 
-        context.where(null, instance).call(() -> {
+        run(carrier, instance, body);
+    }
+
+    /**
+     * Runs the body with the bindings of the carrier and closes the scope instance afterwards.
+     */
+    private static <X extends Throwable> void run(final ScopedValue.Carrier carrier,
+                                                  final ScopedValueContext.Instance instance,
+                                                  final Body<X> body) throws X {
+        carrier.call(() -> {
             try {
                 body.run();
             } finally {
@@ -152,6 +170,9 @@ public class ScopeControl {
             }
             if(run != null) {
                 carrier = runContext.where(carrier, run);
+            } else if(evaluation != null) {
+                // an evaluation without a run, e.g. a nested one, hides the run of the thread
+                carrier = runContext.whereInactive(carrier);
             }
 
             return carrier == null ? operation.call() : carrier.call(operation);

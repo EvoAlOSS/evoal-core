@@ -355,7 +355,7 @@ public class GradientBoostingTest {
         for(int i = 0; i < rows.length; ++i) {
             rows[i] = new double[] {data.sources()[i][0], data.sources()[i][1], data.targets()[i]};
         }
-        MathEx.setSeed(SEEDS.applyAsLong(GradientBoostingLearner.STREAM));
+        MathEx.setSeed(SEEDS.applyAsLong(""));
         final GradientTreeBoost leastSquares = GradientTreeBoost.fit(Formula.lhs("y"), DataFrame.of(rows, "x0", "x1", "y"),
                                                                      new GradientTreeBoost.Options(Loss.ls(), 50, 6, 16, 5, 0.1, 0.7, null, null));
 
@@ -390,11 +390,10 @@ public class GradientBoostingTest {
         final Settings shared = settings(true, 0.7, true);
         final Settings independent = settings(true, 0.7, false);
 
-        Assertions.assertEquals(List.of(GradientBoostingLearner.STREAM, GradientBoostingLearner.STREAM, GradientBoostingLearner.STREAM),
+        Assertions.assertEquals(List.of("", "", ""),
                                 List.of(GradientBoostingLearner.streamOf(shared, "prediction"), GradientBoostingLearner.streamOf(shared, "lower"),
                                         GradientBoostingLearner.streamOf(shared, "upper")));
-        Assertions.assertEquals(List.of(GradientBoostingLearner.STREAM + "/prediction", GradientBoostingLearner.STREAM + "/lower",
-                                        GradientBoostingLearner.STREAM + "/upper"),
+        Assertions.assertEquals(List.of("/prediction", "/lower", "/upper"),
                                 List.of(GradientBoostingLearner.streamOf(independent, "prediction"), GradientBoostingLearner.streamOf(independent, "lower"),
                                         GradientBoostingLearner.streamOf(independent, "upper")));
     }

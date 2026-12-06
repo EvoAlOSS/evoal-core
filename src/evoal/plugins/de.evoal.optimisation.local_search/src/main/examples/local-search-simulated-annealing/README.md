@@ -73,10 +73,10 @@ candidate found up to every iteration:
   neighbours and climbs over the hills between local minima.
 - Later, increases become rare and `y:0` settles in a local minimum. Many rows
   repeat the candidate, because the tested neighbour was rejected.
-- With `EVOAL_SEED=42`, the search visits the global minimum (0, 0) in iteration
-  353. The best candidate so far is then below the target 0.01, so
-  `'target-value'` ends the run after 354 evaluations, long before the 3000
-  iterations. Hill climbing from the same start ends at `y:0` = 41.
+- With `EVOAL_SEED=42`, the search does not visit the global minimum (0, 0).
+  The best candidate so far is (0, -1) with `y:0` = 1 from iteration 52 on, so
+  `'target-value'` does not end the run, and it takes all 3000 iterations with
+  3001 evaluations. Hill climbing from the same start ends at `y:0` = 41.
 - Other seeds reach the global minimum in most runs, after a different number of
   iterations: the result of a single run is random.
 
@@ -84,20 +84,20 @@ The three local search examples with `EVOAL_SEED=42`:
 
 | Example | Best `y:0` | Iterations | Evaluations |
 |---|---|---|---|
-| `local-search-hill-climbing` | 41, stuck in a local minimum | 2 | 7 |
-| `local-search-simulated-annealing` | 0, target reached | 353 | 354 |
-| `local-search-threshold-accepting` | 0, target reached | 85 | 134 |
+| `local-search-hill-climbing` | 41, stuck in a local minimum | 3 | 10 |
+| `local-search-simulated-annealing` | 1, target not reached | 3000 | 3001 |
+| `local-search-threshold-accepting` | 0, target reached | 63 | 89 |
 
 The log shows the acceptance probability of every worse neighbour
 (`Acceptance probability is …`).
 
 ## Try next
 
-- Remove `'target-value'` from `'stopping-criteria'`, so the run takes all 3000
-  iterations. With `EVOAL_SEED=42`, the search accepts 170 worse neighbours, most
-  of them in the first 500 iterations. It climbs out of (0, 0) again while the
-  temperature is still high and ends at (3, 1) with `y:0` = 10, while
-  `best-candidate-so-far.csv` keeps (0, 0) from iteration 353 on: the last
+- Compare `candidates-per-iteration.csv` with `best-candidate-so-far.csv`. With
+  `EVOAL_SEED=42`, the search accepts 194 worse neighbours, most of them in the
+  first 500 iterations. It climbs out of (0, -1) again while the
+  temperature is still high and ends at (-2, 0) with `y:0` = 4, while
+  `best-candidate-so-far.csv` keeps (0, -1) from iteration 52 on: the last
   candidate of simulated annealing is not necessarily its best one.
 - Add `'metrics-per-iteration' {}` to `document [...]`: its column
   `evaluations.real` counts the evaluations up to every iteration.
@@ -107,4 +107,6 @@ The log shows the acceptance probability of every worse neighbour
   after a few hundred iterations.
 - Use another cooling schedule, e.g., `'linear-decrease' { 'iterations' := 3000; }`,
   `'logarithmic-decrease' {}` or `'exponential-decrease' {}`.
+- Run it with other seeds (`EVOAL_SEED`). A run that reaches (0, 0) ends early
+  through `'target-value'`.
 - Compare many runs with the evaluation example `search-evaluation`.

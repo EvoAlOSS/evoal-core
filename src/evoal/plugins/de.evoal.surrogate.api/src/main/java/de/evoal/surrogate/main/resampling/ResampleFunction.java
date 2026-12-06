@@ -1,5 +1,23 @@
 package de.evoal.surrogate.main.resampling;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.random.RandomGenerator;
+
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EStructuralFeature;
+
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.cdi.EvoalBuiltinFunction;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
@@ -21,6 +39,7 @@ import de.evoal.pipeline.api.executor.StreamExecutor;
 import de.evoal.pipeline.api.model.PipelineComposite;
 import de.evoal.pipeline.api.values.PipelineValues;
 import de.evoal.pipeline.impl.internal.PipelineInstantiator;
+
 import de.evoal.surrogate.api.function.ModelFunctionData;
 import de.evoal.surrogate.api.training.GoodnessOfFit;
 import de.evoal.surrogate.api.training.PredictedValues;
@@ -28,20 +47,6 @@ import de.evoal.surrogate.api.training.ResampledValues;
 import de.evoal.surrogate.api.training.TrainingTaskHelper;
 import de.evoal.surrogate.main.gof.GofCalculatorFunction;
 import de.evoal.surrogate.main.internal.MLLProgramExecutionSwitch;
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalDouble;
 
 /**
  * {@code 'resample'(scheme, learning, assessment)}: assesses the learning with a resampling
@@ -320,12 +325,28 @@ public class ResampleFunction implements EvoalBuiltinFunction {
         final String name = scheme.getDefinition().getName();
 
         return switch(name) {
-            case KFoldCrossValidation.NAME -> new KFoldCrossValidation(integer(context, scheme, "k"), random.random(STREAM + name));
+            case KFoldCrossValidation.NAME -> new KFoldCrossValidation(integer(context, scheme, "k"),
+                                                                       streamOf(STREAM + name, scheme));
             case LeaveOneOutCrossValidation.NAME -> new LeaveOneOutCrossValidation();
-            case Bootstrap.NAME -> new Bootstrap(integer(context, scheme, "repetitions"), random.random(STREAM + name));
+            case Bootstrap.NAME -> new Bootstrap(integer(context, scheme, "repetitions"),
+                                                 streamOf(STREAM + name, scheme));
             case BlockCrossValidation.NAME -> new BlockCrossValidation(blocksOf(context, (Instance) value(context, scheme, "blocks")));
             default -> throw new IllegalArgumentException("Unknown resampling scheme '" + name + "'.");
         };
+    }
+
+    /**
+     * @param name The name of the stream of the scheme or block definition.
+     * @param instance Its instance in the parsed MLL file, the built-in function has no runtime
+     *   configuration.
+     * @return The random stream of this instance ({@link RandomService#streamName}), so two
+     *   schemes of one kind in one pipeline draw different numbers. A statement added before
+     *   the instance changes its path and so the numbers of a seed.
+     */
+    private RandomGenerator streamOf(final String name, final Instance instance) {
+        final String streamName = RandomService.streamName(name, instance);
+
+        return random.random(streamName);
     }
 
     /**
@@ -342,7 +363,8 @@ public class ResampleFunction implements EvoalBuiltinFunction {
 
         return switch(name) {
             case KMeansBlocks.NAME -> new KMeansBlocks(integer(context, blocks, "k"), inputs,
-                                                       random.random(STREAM + BlockCrossValidation.NAME + "/" + name));
+                                                       streamOf(STREAM + BlockCrossValidation.NAME + "/" + name,
+                                                                blocks));
             case GridBlocks.NAME -> new GridBlocks(integer(context, blocks, "intervals"), inputs);
             case GivenBlocks.NAME -> {
                 final DataDescription description = (DataDescription) value(context, blocks, "feature");

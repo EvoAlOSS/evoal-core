@@ -53,10 +53,10 @@ EVOAL_SEED=42 ./01-run-search.sh
 ## What to look at
 
 - `output/search/best-candidate-per-iteration.csv`: the best particle of every
-  iteration. `y:0` falls from about 8, and `x:0`, `x:1` approach 0. With
-  `EVOAL_SEED=42`, the best particle so far is below the target 0.01 in iteration 80
-  (`y:0` ≈ 0.0074), so `'target-value'` ends the run after 1620 evaluations.
-  Random search (example `random-search`) does not get below 4.2 with 2020
+  iteration. `y:0` falls from about 19, and `x:0`, `x:1` approach 0. With
+  `EVOAL_SEED=42`, the best particle so far is below the target 0.01 in iteration 88
+  (`y:0` ≈ 0.0056), so `'target-value'` ends the run after 1780 evaluations.
+  Random search (example `random-search`) does not get below 4.1 with 2020
   evaluations.
 - `output/search/candidates-per-iteration.csv`: all 20 particles of every
   iteration (`generation`). Plot `x:0` against `x:1` for some generations:

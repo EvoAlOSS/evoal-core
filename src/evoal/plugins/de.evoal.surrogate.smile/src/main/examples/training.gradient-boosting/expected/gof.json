@@ -1,20 +1,20 @@
 {
   "y:0" : {
     "de.evoal.surrogate.ml.rmse" : {
-      "training" : 2.0249478884937884,
-      "test" : 3.3412000292439687
+      "training" : 2.028864530342564,
+      "test" : 3.353193224032395
     },
     "de.evoal.surrogate.ml.R²" : {
-      "training" : 0.8603307098033897,
-      "test" : 0.846970152295916
+      "training" : 0.8597898923082195,
+      "test" : 0.8458695832315618
     },
     "de.evoal.surrogate.ml.picp" : {
-      "training" : 0.9177777777777778,
-      "test" : 0.805
+      "training" : 0.9111111111111111,
+      "test" : 0.79
     },
     "de.evoal.surrogate.ml.mpiw" : {
-      "training" : 5.538977477244442,
-      "test" : 9.863543982619163
+      "training" : 5.454461076796982,
+      "test" : 9.591090984425962
     }
   }
 }

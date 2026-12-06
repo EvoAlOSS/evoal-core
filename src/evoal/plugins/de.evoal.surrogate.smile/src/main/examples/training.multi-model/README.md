@@ -43,7 +43,7 @@ the search to `output/search/`.
 
 - `output/gof.json`: R² and RMSE per output, on the training and on the test data. The Gaussian
   process learns the linear `f:1` almost exactly. Gradient boosting learns `f:2` with
-  R² ≈ 0.999 on the test data.
+  R² ≈ 0.998 on the test data.
 - `model/multi-model.pson`, `state` → `parts`: one entry per part with its model, inputs,
   outputs and format. The Gaussian process is stored as PSON (`state`), gradient boosting as
   its ONNX model in Base64 (`content`), since gradient boosting can only be stored as ONNX.

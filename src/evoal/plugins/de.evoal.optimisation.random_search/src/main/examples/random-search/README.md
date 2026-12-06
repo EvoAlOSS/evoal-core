@@ -46,10 +46,10 @@ EVOAL_SEED=42 ./01-run-search.sh
 ## What to look at
 
 - `output/search/best-candidate-so-far.csv`: the best candidate found up to
-  every iteration. With `EVOAL_SEED=42`, it improves only four times (in the
-  iterations 0, 7, 36 and 58) and ends with `y:0` ≈ 4.2 after all 2020
+  every iteration. With `EVOAL_SEED=42`, it improves only seven times (in the
+  iterations 0, 1, 2, 4, 17, 26 and 81) and ends with `y:0` ≈ 4.1 after all 2020
   evaluations: it does not reach the target 0.01. The particle swarm of
-  `pso-basic` falls below the target in iteration 80, after 1620 evaluations.
+  `pso-basic` falls below the target in iteration 88, after 1780 evaluations.
 - `output/search/best-candidate-per-iteration.csv`: the best of the 20 samples
   of every iteration. It does not improve over time: every iteration starts
   from scratch.

@@ -23,6 +23,7 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.optimisation.api.model.InitialCandidatesProvider;
+
 import de.evoal.surrogate.api.SurrogateBlackboardEntries;
 import de.evoal.surrogate.api.TrainingData;
 
@@ -38,6 +39,11 @@ import de.evoal.surrogate.api.TrainingData;
 @Named("de.evoal.surrogate.optimisation.training-population")
 @Dependent
 public class TrainingInitialCandidates implements InitialCandidatesProvider {
+    /**
+     * The CDI name of the population, the start of the name of its random stream.
+     */
+    private static final String STREAM = "de.evoal.surrogate.optimisation.training-population";
+
     @Inject
     private Blackboard board;
 
@@ -60,8 +66,15 @@ public class TrainingInitialCandidates implements InitialCandidatesProvider {
      */
     private Supplier<List<TypedEObject>> trainingData;
 
+    /**
+     * The name of the random stream of this instance ({@link RandomService#streamName}).
+     */
+    private String streamName;
+
     @Override
     public InitialCandidatesProvider init(final EObject configuration) throws InitializationException {
+        streamName = RandomService.streamName(STREAM, configuration);
+
         final EStructuralFeature trainingFile = configuration.eClass().getEStructuralFeature("training-file");
         if(configuration.eIsSet(trainingFile)) {
             final String filename = helper.lookup(configuration, "training-file");
@@ -110,7 +123,7 @@ public class TrainingInitialCandidates implements InitialCandidatesProvider {
             throw new IllegalStateException("The training data of the 'training-population' has no data points.");
         }
 
-        final RandomGenerator random = randomService.random("de.evoal.surrogate.optimisation.training-population");
+        final RandomGenerator random = randomService.random(streamName);
         final Supplier<TypedEObject> draw = () -> candidates.get(random.nextInt(candidates.size()));
 
         return Stream.iterate(draw.get(), previous -> draw.get());

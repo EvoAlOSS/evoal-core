@@ -34,11 +34,11 @@ example `EVOAL_SEED=42 ./01-run-search.sh`.
 ## What to look at
 
 - `output/search/constraint-statistics.csv`: with the seed 42, the initial
-  population has two infeasible candidates (both replacements with
-  `x:0 = -4.82`, violation 5.82 each); from the first generation on, there are
-  none.
+  population has four infeasible candidates (all replacements with
+  `x:0 = -4.82`, violation 5.82 each), the generations 1 and 11 have one each,
+  and the other generations have none.
 - `output/search/best-candidate-per-iteration.csv`: the best candidate
-  approaches the constrained minimum `x:0 = 1` (`x:0` = 1.0039, `y:0` = 3.639
+  approaches the constrained minimum `x:0 = 1` (`x:0` = 1.0003, `y:0` = 3.6263
   with the seed 42).
 
 ## Try next

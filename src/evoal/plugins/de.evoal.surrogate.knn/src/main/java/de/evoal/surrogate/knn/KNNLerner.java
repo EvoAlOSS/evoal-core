@@ -4,6 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.ecore.stream.EObjectPairStreamFactory;
 import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
@@ -16,13 +26,6 @@ import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.training.AbstractModelLearner;
 import de.evoal.surrogate.api.training.ModelLearner;
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
 
 /**
  * Learner of the DL type {@code knn}. kNN has no training: the learner keeps the complete
@@ -53,6 +56,11 @@ public class KNNLerner extends AbstractModelLearner {
     private int k;
 
     private TieBreaking tieBreaking;
+
+    /**
+     * The name of the random stream of the tie breaking ({@link RandomService#streamName}).
+     */
+    private String tieNumbersStream = TIE_NUMBERS_STREAM;
 
     private final List<TypedEObject> trainingData = new ArrayList<>();
 
@@ -89,6 +97,7 @@ public class KNNLerner extends AbstractModelLearner {
         k = helper.lookup(configuration, KNNLerner.PARAMETER_K);
         final EObject rule = helper.lookup(configuration, KNNLerner.PARAMETER_TIE_BREAKING);
         tieBreaking = TieBreaking.fromDlType(DynamicEClassProvider.dlTypeOf(rule));
+        tieNumbersStream = RandomService.streamName(TIE_NUMBERS_STREAM, rule);
 
         return this;
     }
@@ -97,7 +106,7 @@ public class KNNLerner extends AbstractModelLearner {
      * kNN has no training. The learner keeps the complete training rows and warns if every
      *   prediction averages all of them. For the tie breaking by randomisation, it draws the
      *   number of the query and one number per complete training row from the random stream
-     *   {@link #TIE_NUMBERS_STREAM} of the run.
+     *   of its tie-breaking rule ({@link #TIE_NUMBERS_STREAM} and the path of the rule).
      *
      * @throws IllegalStateException if no complete training row is left.
      */
@@ -117,7 +126,7 @@ public class KNNLerner extends AbstractModelLearner {
         }
 
         final TieNumbers tieNumbers = tieBreaking == TieBreaking.RANDOMISATION
-                                      ? TieNumbers.draw(rows, random.random(TIE_NUMBERS_STREAM))
+                                      ? TieNumbers.draw(rows, random.random(tieNumbersStream))
                                       : null;
         function = new KNNFunction(inputFeatures, outputFeatures, pairStream, k, tieBreaking, tieNumbers);
 

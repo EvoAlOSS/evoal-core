@@ -68,11 +68,11 @@ without noise of the same individual. With the seed 42:
 
 | Run | Generations | Best value seen | Its value without noise |
 |---|---|---|---|
-| single evaluation | 134 | -2.03 (from generation 67 on) | 5.33 |
-| re-evaluation | 57 | 0.59 | 3.23 |
+| single evaluation | 142 | -3.07 (from generation 103 on) | 3.96 |
+| re-evaluation | 54 | 0.98 | 3.48 |
 
-With a single evaluation, one lucky evaluation of -2.03 stays the best value from generation
-67 to the end. With re-evaluation, the values
+With a single evaluation, one lucky evaluation of -3.07 stays the best value from generation
+103 to the end. With re-evaluation, the values
 seen are still too optimistic, since the selection prefers lucky samples, but the best
 candidate is better without noise, although the run had fewer generations.
 
@@ -81,17 +81,15 @@ after the last generation, with the seed 42:
 
 | Run | Best candidate so far | Its value seen | Its value without noise |
 |---|---|---|---|
-| re-evaluation (`'best-record'`) | individual 4326 | -3.33 | 3.23 |
-| confidence bound (`'best-confidence-bound'`) | individual 4144 | 0.41 | 3.07 |
+| re-evaluation (`'best-record'`) | individual 3226 | -0.94 | 4.39 |
+| confidence bound (`'best-confidence-bound'`) | individual 7229 | 1.06 | 3.48 |
 
-With `'best-record'`, the best candidate so far keeps the lucky mean of -3.33 that it had once,
+With `'best-record'`, the best candidate so far keeps the lucky mean of -0.94 that it had once,
 although later samples corrected it. With the confidence bound, the best candidate so far
-shows its latest mean, which is much closer to its value without noise, and it is a slightly
+shows its latest mean, which is much closer to its value without noise, and it is a
 better candidate. The first two generations have no best candidate so far, since a new
-candidate gets its third sample in its third generation. Individual 4144 was re-evaluated and
-left the population in the same generation, so it has a row in `best-candidate-so-far.csv`
-but none in `candidates-per-iteration.csv`. Find its value without noise by its values of
-`x:0` to `x:4`.
+candidate gets its third sample in its third generation. Individual 7229 is a member of the
+last generation, so its value without noise is in `reference-values-per-individual.csv`.
 
 ## Try next
 

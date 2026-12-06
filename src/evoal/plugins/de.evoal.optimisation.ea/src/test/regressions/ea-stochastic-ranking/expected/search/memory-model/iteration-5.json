@@ -2,18 +2,18 @@
   "formatVersion" : "2027.4.0",
   "number" : 5,
   "individuals" : [ {
-    "id" : 588,
+    "id" : 591,
     "input" : {
-      "x:0" : 0.8429355417851421,
-      "x:1" : 0.7022633290050774
+      "x:0" : 0.26006609868819136,
+      "x:1" : -0.1490135678169355
     },
     "output" : {
-      "y:0" : 0.03152011461599492
+      "y:0" : 5.241135320754454
     },
-    "fitness" : [ 0.03152011461599492 ],
+    "fitness" : [ 5.241135320754454 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 473 ],
+      "targets" : [ 474 ],
       "properties" : {
         "operators" : [ "gaussian-mutation" ],
         "changed-features" : [ "x:0", "x:1" ]
@@ -25,18 +25,18 @@
       "violation-2" : 0.0
     }
   }, {
-    "id" : 585,
+    "id" : 605,
     "input" : {
-      "x:0" : 0.6740454270002416,
-      "x:1" : 0.44664145864425275
+      "x:0" : 0.29638762587470363,
+      "x:1" : -0.17872865713723946
     },
     "output" : {
-      "y:0" : 0.11216888512528105
+      "y:0" : 7.601255150545886
     },
-    "fitness" : [ 0.11216888512528105 ],
+    "fitness" : [ 7.601255150545886 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 468 ],
+      "targets" : [ 474 ],
       "properties" : {
         "operators" : [ "gaussian-mutation" ],
         "changed-features" : [ "x:0", "x:1" ]
@@ -48,18 +48,18 @@
       "violation-2" : 0.0
     }
   }, {
-    "id" : 604,
+    "id" : 587,
     "input" : {
-      "x:0" : 0.6405069574429684,
-      "x:1" : 0.4104018097996736
+      "x:0" : 0.3904694522704639,
+      "x:1" : -0.2006112204775466
     },
     "output" : {
-      "y:0" : 0.12923757776571868
+      "y:0" : 12.83790761355944
     },
-    "fitness" : [ 0.12923757776571868 ],
+    "fitness" : [ 12.83790761355944 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 484 ],
+      "targets" : [ 458 ],
       "properties" : {
         "operators" : [ "gaussian-mutation" ],
         "changed-features" : [ "x:0", "x:1" ]
@@ -71,18 +71,18 @@
       "violation-2" : 0.0
     }
   }, {
-    "id" : 605,
+    "id" : 609,
     "input" : {
-      "x:0" : 0.5566206419823456,
-      "x:1" : 0.2987395761932321
+      "x:0" : 0.2322685552487856,
+      "x:1" : -0.3079078036300018
     },
     "output" : {
-      "y:0" : 0.20887732972326364
+      "y:0" : 13.683423172949054
     },
-    "fitness" : [ 0.20887732972326364 ],
+    "fitness" : [ 13.683423172949054 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 470 ],
+      "targets" : [ 489 ],
       "properties" : {
         "operators" : [ "gaussian-mutation" ],
         "changed-features" : [ "x:0", "x:1" ]
@@ -94,18 +94,18 @@
       "violation-2" : 0.0
     }
   }, {
-    "id" : 578,
+    "id" : 583,
     "input" : {
-      "x:0" : 0.851265204348552,
-      "x:1" : 0.7705868131968943
+      "x:0" : 0.3170045127119987,
+      "x:1" : -0.2918843173316689
     },
     "output" : {
-      "y:0" : 0.23311862880525464
+      "y:0" : 15.862389374132448
     },
-    "fitness" : [ 0.23311862880525464 ],
+    "fitness" : [ 15.862389374132448 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 453 ],
+      "targets" : [ 458 ],
       "properties" : {
         "operators" : [ "gaussian-mutation" ],
         "changed-features" : [ "x:0", "x:1" ]
@@ -117,18 +117,18 @@
       "violation-2" : 0.0
     }
   }, {
-    "id" : 601,
+    "id" : 582,
     "input" : {
-      "x:0" : 0.5695570584046495,
-      "x:1" : 0.34895893018130153
+      "x:0" : 0.20976594391004488,
+      "x:1" : -0.4461036751820163
     },
     "output" : {
-      "y:0" : 0.24561859985123155
+      "y:0" : 24.644802762712967
     },
-    "fitness" : [ 0.24561859985123155 ],
+    "fitness" : [ 24.644802762712967 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 473 ],
+      "targets" : [ 469 ],
       "properties" : {
         "operators" : [ "gaussian-mutation" ],
         "changed-features" : [ "x:0", "x:1" ]
@@ -140,18 +140,18 @@
       "violation-2" : 0.0
     }
   }, {
-    "id" : 587,
+    "id" : 595,
     "input" : {
-      "x:0" : 0.482672981319864,
-      "x:1" : 0.2103324401620164
+      "x:0" : 0.48429644902219554,
+      "x:1" : -0.2663583610375237
     },
     "output" : {
-      "y:0" : 0.31888767608767543
+      "y:0" : 25.356172564076687
     },
-    "fitness" : [ 0.31888767608767543 ],
+    "fitness" : [ 25.356172564076687 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 453 ],
+      "targets" : [ 474 ],
       "properties" : {
         "operators" : [ "gaussian-mutation" ],
         "changed-features" : [ "x:0", "x:1" ]
@@ -163,18 +163,18 @@
       "violation-2" : 0.0
     }
   }, {
-    "id" : 590,
+    "id" : 597,
     "input" : {
-      "x:0" : 0.7044786920779353,
-      "x:1" : 0.4300143912243313
+      "x:0" : 0.355123695764455,
+      "x:1" : -0.3791209277024561
     },
     "output" : {
-      "y:0" : 0.5265814920572256
+      "y:0" : 25.941981379047323
     },
-    "fitness" : [ 0.5265814920572256 ],
+    "fitness" : [ 25.941981379047323 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 453 ],
+      "targets" : [ 474 ],
       "properties" : {
         "operators" : [ "gaussian-mutation" ],
         "changed-features" : [ "x:0", "x:1" ]
@@ -186,18 +186,18 @@
       "violation-2" : 0.0
     }
   }, {
-    "id" : 572,
+    "id" : 594,
     "input" : {
-      "x:0" : 0.5418181014618921,
-      "x:1" : 0.35299315501476
+      "x:0" : 0.6629601666817684,
+      "x:1" : -0.08377904574101602
     },
     "output" : {
-      "y:0" : 0.5630791646394153
+      "y:0" : 27.497385450393903
     },
-    "fitness" : [ 0.5630791646394153 ],
+    "fitness" : [ 27.497385450393903 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 453 ],
+      "targets" : [ 469 ],
       "properties" : {
         "operators" : [ "gaussian-mutation" ],
         "changed-features" : [ "x:0", "x:1" ]
@@ -209,18 +209,18 @@
       "violation-2" : 0.0
     }
   }, {
-    "id" : 596,
+    "id" : 602,
     "input" : {
-      "x:0" : 0.2339440433365461,
-      "x:1" : 0.028141238798594814
+      "x:0" : 0.2040369289367466,
+      "x:1" : -0.5191368341699066
     },
     "output" : {
-      "y:0" : 0.6575369693757172
+      "y:0" : 32.07962126239023
     },
-    "fitness" : [ 0.6575369693757172 ],
+    "fitness" : [ 32.07962126239023 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 476 ],
+      "targets" : [ 485 ],
       "properties" : {
         "operators" : [ "gaussian-mutation" ],
         "changed-features" : [ "x:0", "x:1" ]
@@ -235,42 +235,42 @@
   "steps" : [ ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 588 ]
+    "members" : [ 591 ]
   }, {
     "number" : 1,
-    "members" : [ 585 ]
-  }, {
-    "number" : 2,
-    "members" : [ 604 ]
-  }, {
-    "number" : 3,
     "members" : [ 605 ]
   }, {
-    "number" : 4,
-    "members" : [ 578 ]
-  }, {
-    "number" : 5,
-    "members" : [ 601 ]
-  }, {
-    "number" : 6,
+    "number" : 2,
     "members" : [ 587 ]
   }, {
+    "number" : 3,
+    "members" : [ 609 ]
+  }, {
+    "number" : 4,
+    "members" : [ 583 ]
+  }, {
+    "number" : 5,
+    "members" : [ 582 ]
+  }, {
+    "number" : 6,
+    "members" : [ 595 ]
+  }, {
     "number" : 7,
-    "members" : [ 590 ]
+    "members" : [ 597 ]
   }, {
     "number" : 8,
-    "members" : [ 572 ]
+    "members" : [ 594 ]
   }, {
     "number" : 9,
-    "members" : [ 596 ]
+    "members" : [ 602 ]
   } ],
-  "bestSoFar" : 588,
+  "bestSoFar" : 249,
   "metrics" : {
     "constraint-evaluations" : 420,
     "evaluations.real" : 210,
     "evaluations.surrogate" : 0,
-    "stochastic-ranking-sweeps" : 31,
-    "stochastic-ranking-fitness-comparisons" : 0,
-    "stochastic-ranking-penalty-comparisons" : 0
+    "stochastic-ranking-sweeps" : 40,
+    "stochastic-ranking-fitness-comparisons" : 359,
+    "stochastic-ranking-penalty-comparisons" : 454
   }
 }

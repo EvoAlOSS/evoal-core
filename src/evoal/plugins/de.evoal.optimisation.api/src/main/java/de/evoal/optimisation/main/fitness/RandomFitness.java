@@ -1,6 +1,15 @@
 package de.evoal.optimisation.main.fitness;
 
-import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionImpl;
+import java.util.function.BiConsumer;
+import java.util.random.RandomGenerator;
+
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+
+import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
@@ -10,16 +19,7 @@ import de.evoal.languages.model.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
-
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
-import org.eclipse.emf.ecore.EClassifier;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
-import java.util.function.BiConsumer;
-import java.util.random.RandomGenerator;
+import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionImpl;
 
 /**
  * Optimisation function that assigns random values within their boundaries to the features
@@ -46,6 +46,11 @@ public class RandomFitness extends OptimisationFunctionImpl {
     private static final String STREAM = "de.evoal.optimisation.core.random-fitness";
 
     /**
+     * The name of the task stream of this instance ({@link RandomService#streamName}).
+     */
+    private String streamName;
+
+    /**
      * Sets random values for all features of the optimisation space.
      */
     private BiConsumer<TypedEObject, RandomGenerator> randomOptimisationValueProducer;
@@ -58,7 +63,7 @@ public class RandomFitness extends OptimisationFunctionImpl {
     public final TypedEObject evaluate(final TypedEObject candidate) {
         final TypedEObject optimisationValue = optimisationSpace.newEObject();
 
-        randomOptimisationValueProducer.accept(optimisationValue, randomService.taskRandom(STREAM));
+        randomOptimisationValueProducer.accept(optimisationValue, randomService.taskRandom(streamName));
 
         return optimisationValue;
     }
@@ -75,6 +80,7 @@ public class RandomFitness extends OptimisationFunctionImpl {
 
     @Override
     public RandomFitness init(final EObject configuration) {
+        streamName = RandomService.streamName(STREAM, configuration);
         checkFeatureTypes();
 
         randomOptimisationValueProducer = (object, randomness) -> {};
@@ -116,7 +122,7 @@ public class RandomFitness extends OptimisationFunctionImpl {
         }
 
         final long lower = bounds.lower().longValue() + (bounds.lowerIncluded() ? 0 : 1);
-        final long upper = bounds.upper().longValue() - (bounds.UpperIncluded() ? 0 : 1);
+        final long upper = bounds.upper().longValue() - (bounds.upperIncluded() ? 0 : 1);
         Requirements.requireTrue(lower <= upper, "Feature '" + feature.getName() + "' has no valid value.");
 
         return (object, randomness) -> {

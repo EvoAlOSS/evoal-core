@@ -22,6 +22,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.optimisation.api.builder.BuildSettings;
 import de.evoal.optimisation.api.builder.ModelBuilder;
 import de.evoal.optimisation.api.builder.ModelTypes;
@@ -46,6 +47,11 @@ public class RandomInitialCandidates implements InitialCandidatesProvider {
     private static final String STREAM = "de.evoal.optimisation.core.random-population";
 
     /**
+     * The name of the random stream of this instance ({@link RandomService#streamName}).
+     */
+    private String streamName;
+
+    /**
      * The model features of the search space, their DL types and the builder settings.
      */
     @Inject
@@ -66,7 +72,7 @@ public class RandomInitialCandidates implements InitialCandidatesProvider {
     @Override
     public Stream<TypedEObject> create() {
         final AtomicInteger counter = new AtomicInteger();
-        final RandomGenerator randomness = randomService.random(STREAM);
+        final RandomGenerator randomness = randomService.random(streamName);
         final ValueDrawer values = models.values();
         final ModelBuilder builder = modelBuilder(values, randomness).orElse(null);
 
@@ -86,6 +92,7 @@ public class RandomInitialCandidates implements InitialCandidatesProvider {
 
     @Override
     public InitialCandidatesProvider init(final EObject configuration) {
+        streamName = RandomService.streamName(STREAM, configuration);
         settings = ModelCandidates.optionalValue(configuration, "method")
                                   .map(EObject.class::cast)
                                   .map(ModelCandidates::settingsOf)

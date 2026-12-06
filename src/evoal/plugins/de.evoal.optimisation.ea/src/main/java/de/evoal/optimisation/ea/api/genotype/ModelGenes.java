@@ -13,7 +13,6 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
-
 import de.evoal.optimisation.api.builder.AttributeSlots;
 import de.evoal.optimisation.api.builder.AttributeSlots.Slot;
 import de.evoal.optimisation.api.builder.ModelTypes;
@@ -49,7 +48,7 @@ public final class ModelGenes implements Genes {
         public long[] integerBounds(final EAttribute attribute) {
             final FeatureBoundaries.Boundaries bounds = boundaries.get(attribute);
             final long lower = bounds.lower().longValue() + (bounds.lowerIncluded() ? 0 : 1);
-            final long upper = bounds.upper().longValue() - (bounds.UpperIncluded() ? 0 : 1);
+            final long upper = bounds.upper().longValue() - (bounds.upperIncluded() ? 0 : 1);
 
             return new long[] {lower, upper};
         }
@@ -61,7 +60,8 @@ public final class ModelGenes implements Genes {
         public double[] realBounds(final EAttribute attribute) {
             final FeatureBoundaries.Boundaries bounds = boundaries.get(attribute);
             final double lower = bounds.lowerIncluded() ? bounds.lower().doubleValue() : Math.nextUp(bounds.lower().doubleValue());
-            final double upper = bounds.UpperIncluded() ? bounds.upper().doubleValue() : Math.nextDown(bounds.upper().doubleValue());
+            final double upper = bounds.upperIncluded() ? bounds.upper().doubleValue()
+                                                        : Math.nextDown(bounds.upper().doubleValue());
 
             return new double[] {lower, upper};
         }

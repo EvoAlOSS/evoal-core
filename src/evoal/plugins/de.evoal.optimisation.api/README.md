@@ -769,7 +769,7 @@ The number of threads is logged, but not recorded in the memory model.
   a new generator per evaluation, derived from the seed, the run, the name and the index.
   They do not depend on which thread evaluates or when.
 - Parallel work of an algorithm uses one random stream per entity, e.g., one per particle
-  (`de.evoal.optimisation.pso/particle-<id>`), never a shared one.
+  (`de.evoal.optimisation.pso@<path of the swarm>/particle-<id>`), never a shared one.
 
 ### Thread-safe optimisation functions
 

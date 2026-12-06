@@ -132,8 +132,9 @@ Every probability has one unit (`Variation`):
   the wrapped one. See [Correlation-aware operators](#correlation-aware-operators).
 
 Every configured operator and selection draws from its own named stream of the
-`RandomService` (operators: `de.evoal.optimisation.ea/genotype.chromosomes[<c>].<slot>[<index>]`),
-so a run gives the same result with any number of evaluation threads.
+`RandomService`, named after the path of its configuration (operators:
+`de.evoal.optimisation.ea@/algorithm/genotype/chromosomes[<c>]/<slot>[<index>]`, see
+`RandomService.streamName`), so a run gives the same result with any number of evaluation threads.
 
 | Operator | Representations | Minimum scale |
 |---|---|---|

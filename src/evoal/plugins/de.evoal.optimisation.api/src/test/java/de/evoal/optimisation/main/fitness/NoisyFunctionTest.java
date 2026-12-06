@@ -54,6 +54,7 @@ public class NoisyFunctionTest {
         inject("delegate", delegate);
         inject("randomService", RandomService.withSeed(42));
         inject("standardDeviation", 0.5);
+        inject("streamName", "de.evoal.optimisation.core.noisy-function");
     }
 
     private void inject(final String name, final Object value) throws ReflectiveOperationException {

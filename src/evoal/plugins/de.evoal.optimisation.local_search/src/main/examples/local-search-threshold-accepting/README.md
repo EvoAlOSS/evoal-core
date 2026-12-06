@@ -66,7 +66,7 @@ the current candidate (`x:0`, `x:1`) and its value (`y:0`):
   candidate and the log says
   `No acceptable neighbour in generation … Terminating optimisation.`
 - With `EVOAL_SEED=42`, the search reaches the global minimum (0, 0) with
-  `y:0` = 0 in iteration 85, so `'target-value'` ends the run after 134
+  `y:0` = 0 in iteration 63, so `'target-value'` ends the run after 89
   evaluations. Hill climbing from the same start ends at `y:0` = 41. Other seeds
   end between 0 and 9, most of them at 0 or 1.
 
@@ -74,9 +74,9 @@ The three local search examples with `EVOAL_SEED=42`:
 
 | Example | Best `y:0` | Iterations | Evaluations |
 |---|---|---|---|
-| `local-search-hill-climbing` | 41, stuck in a local minimum | 2 | 7 |
-| `local-search-simulated-annealing` | 0, target reached | 353 | 354 |
-| `local-search-threshold-accepting` | 0, target reached | 85 | 134 |
+| `local-search-hill-climbing` | 41, stuck in a local minimum | 3 | 10 |
+| `local-search-simulated-annealing` | 1, target not reached | 3000 | 3001 |
+| `local-search-threshold-accepting` | 0, target reached | 63 | 89 |
 
 ## Try next
 

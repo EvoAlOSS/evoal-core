@@ -45,8 +45,8 @@ example `EVOAL_SEED=42 ./01-run-search.sh`.
 ## What to look at
 
 - `output/search/constraint-statistics.csv`: `infeasible-strict` is 0 in every
-  iteration. With the seed 42, the initial population has 6 candidates that
-  violate `vague` (sum 30.9); afterwards at most 3 with small violations
+  iteration. With the seed 42, the initial population has 9 candidates that
+  violate `vague` (sum 37.5). Afterwards at most 6 with small violations
   remain, since the penalty makes infeasible candidates worse.
 - `output/search/memory-model/iteration-*.json`: repaired individuals have the
   properties `repair` (`projection-repair`) and `attempts` on their

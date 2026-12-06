@@ -40,14 +40,15 @@ import de.evoal.surrogate.smile.utils.Converter;
  * Smile draws the rows of each tree from the random generator of the training thread, which
  *   the learner seeds before each fit with a seed of the {@link RandomService}: with
  *   {@code shared} rows all three fits use the same seed, so tree t of each model is fitted on
- *   the same rows; with {@code independent} rows each fit has its own seed.
+ *   the same rows, and with {@code independent} rows each fit has its own seed. The stream
+ *   is named after the configuration of the learner ({@link RandomService#streamName}).
  */
 @Dependent
 @Named("de.evoal.surrogate.smile.ml.gradient-boosting-learner")
 @Slf4j
 public class GradientBoostingLearner extends AbstractModelLearner {
     /**
-     * The name of the random stream of the fits, the DL type.
+     * The start of the name of the random stream of the fits, the DL type.
      */
     static final String STREAM = GradientBoostingFunction.MODEL_NAME;
 
@@ -82,6 +83,12 @@ public class GradientBoostingLearner extends AbstractModelLearner {
     private Settings settings;
 
     /**
+     * The name of the random stream of this learner ({@link RandomService#streamName}), so two
+     *   learners of one MLL file draw different rows.
+     */
+    private String stream;
+
+    /**
      * The training data to use.
      */
     private final List<TypedEObject> trainingData = new ArrayList<>();
@@ -100,6 +107,7 @@ public class GradientBoostingLearner extends AbstractModelLearner {
     public ModelLearner init(final EObject configuration) throws InitializationException {
         super.init(configuration);
 
+        stream = RandomService.streamName(STREAM, configuration);
         settings = new Settings(
                 IntervalONNXFunction.MEDIAN.equals(helper.<EEnumLiteral>lookup(configuration, "point-prediction").getName()),
                 helper.lookup(configuration, "number-trees"),
@@ -132,7 +140,8 @@ public class GradientBoostingLearner extends AbstractModelLearner {
         }
 
         log.info("Using {} points for regression.", sources.length);
-        function = fit(inputFeatures, outputFeatures, sources, targets, settings, random::seedFor);
+        final ToLongFunction<String> seeds = suffix -> random.seedFor(stream + suffix);
+        function = fit(inputFeatures, outputFeatures, sources, targets, settings, seeds);
     }
 
     /**
@@ -143,7 +152,7 @@ public class GradientBoostingLearner extends AbstractModelLearner {
      * @param sources The inputs of the training rows, in the order of the input space.
      * @param targets The output of the training rows.
      * @param settings The attributes of the model.
-     * @param seeds The seed of a named random stream.
+     * @param seeds The seed of the learner's random stream with a suffix ({@link #streamOf}).
      * @return The trained model.
      */
     static GradientBoostingFunction fit(final Space input, final Space output, final double[][] sources, final double[] targets,
@@ -167,11 +176,11 @@ public class GradientBoostingLearner extends AbstractModelLearner {
     }
 
     /**
-     * @return The name of the random stream of a model: the same for all three models with
-     *   shared rows, one per model otherwise.
+     * @return The suffix of the learner's random stream for a model: none for all three models
+     *   with shared rows, one per model otherwise.
      */
     static String streamOf(final Settings settings, final String model) {
-        return settings.sharedRows() ? STREAM : STREAM + "/" + model;
+        return settings.sharedRows() ? "" : "/" + model;
     }
 
     private static GradientTreeBoost fit(final Formula formula, final DataFrame data, final Loss loss, final Settings settings, final long seed) {

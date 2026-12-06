@@ -11,11 +11,15 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.api.cdi.ScopeControl;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
+import de.evoal.core.api.dynamic.ConfigurationPath;
 
 /**
  * Central source of random numbers. All random numbers of EvoAl have to be drawn from
@@ -24,14 +28,20 @@ import lombok.extern.slf4j.Slf4j;
  * <h2>Seed</h2>
  * The seed is read from the blackboard entry {@link CoreBlackboardEntries#SEED}
  *   ({@code -Bcore:seed=...}; the start scripts pass the environment variable
- *   {@code EVOAL_SEED}). Without a seed, a random seed is chosen. The seed is logged in
- *   both cases, so every run can be repeated afterwards.
+ *   {@code EVOAL_SEED}). Without a seed, a random seed is chosen and printed on standard
+ *   error, so the run can be repeated. The seed is logged in both cases.
  *
  * <h2>Named streams</h2>
- * Each component requests its own generator ({@link #random(String)}), e.g., using its
- *   CDI name. The generator is derived from the seed, the current run, and the name only.
- *   Therefore, additional random numbers drawn by one component do not change the random
- *   numbers of the other components.
+ * Each component instance requests its own generator ({@link #random(String)}). The generator
+ *   is derived from the seed, the current run, and the name only. Therefore, additional random
+ *   numbers drawn by one component do not change the random numbers of the other components.
+ * <p>
+ * A configured component names its stream with {@link #streamName(String, EObject)}: its CDI
+ *   name, {@code @} and the path of its configuration ({@link ConfigurationPath}), e.g.
+ *   {@code de.evoal.optimisation.core.noisy-function@/algorithm/problem/function/parts[1]/function}.
+ *   Two instances of one component type in one configuration, e.g. two noisy parts of a mixed
+ *   function, thus draw different numbers. Renaming an attribute on the path changes the
+ *   numbers of a seed.
  *
  * <h2>Runs</h2>
  * Within a run ({@link ScopeControl#inRun}), the generators are derived from the number of
@@ -58,8 +68,10 @@ import lombok.extern.slf4j.Slf4j;
  *
  * <h2>Threads</h2>
  * The generators are not thread-safe. A generator must only be used by one thread at a
- *   time. Parallel code requests one generator per processed entity (e.g., per particle or
- *   per evaluation), which also keeps the results independent of the thread scheduling.
+ *   time. A named stream is one generator per name and run, shared by everybody who asks for
+ *   the name, so it belongs to the loop thread of the algorithm. Parallel code requests one
+ *   generator per processed entity (e.g., per particle or per evaluation), which also keeps the
+ *   results independent of the thread scheduling.
  */
 @ApplicationScoped
 @Slf4j
@@ -116,6 +128,7 @@ public class RandomService {
         if(configured == null || configured.toString().isBlank()) {
             seed = new SecureRandom().nextLong();
             log.info("Using random seed {}. Pass -B{}={} (or set EVOAL_SEED={}) to repeat the execution.", seed, CoreBlackboardEntries.SEED, seed, seed);
+            System.err.println(chosenSeedMessage(seed));
 
             // make the chosen seed available, e.g., for writing it to the results
             board.bind(CoreBlackboardEntries.SEED, Long.toString(seed));
@@ -127,6 +140,28 @@ public class RandomService {
             }
             log.info("Using seed {} of {}.", seed, CoreBlackboardEntries.SEED);
         }
+    }
+
+    /**
+     * @param seed The chosen seed.
+     * @return The line that tells the user how to repeat a run with a chosen seed.
+     */
+    static String chosenSeedMessage(final long seed) {
+        return "EvoAl uses the random seed " + seed + ". Pass -B" + CoreBlackboardEntries.SEED + "=" + seed
+               + " or set EVOAL_SEED=" + seed + " to repeat the run.";
+    }
+
+    /**
+     * Names the stream of a configured component instance.
+     *
+     * @param name The CDI name of the component.
+     * @param configuration The configuration of the instance.
+     * @return The name, {@code @} and the path of the configuration ({@link ConfigurationPath}).
+     */
+    public static String streamName(final @NonNull String name, final @NonNull EObject configuration) {
+        final String path = ConfigurationPath.of(configuration);
+
+        return name + "@" + path;
     }
 
     /**

@@ -111,7 +111,7 @@ public final class ValueDrawer {
     private static long highestInteger(final FeatureBoundaries.Boundaries bounds) {
         final long upper = bounds.upper().longValue();
 
-        return bounds.UpperIncluded() ? upper : upper - 1;
+        return bounds.upperIncluded() ? upper : upper - 1;
     }
 
     private static long lowestInteger(final FeatureBoundaries.Boundaries bounds) {

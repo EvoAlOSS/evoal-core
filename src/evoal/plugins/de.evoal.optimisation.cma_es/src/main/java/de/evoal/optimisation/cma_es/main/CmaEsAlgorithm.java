@@ -26,7 +26,6 @@ import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.core.utils.FQNProvider;
 import de.evoal.models.v202704.optimisation.memory.PropertyScope;
 import de.evoal.models.v202704.optimisation.memory.PropertyValueType;
-
 import de.evoal.optimisation.api.checks.CheckPoint;
 import de.evoal.optimisation.api.checks.CheckReaction;
 import de.evoal.optimisation.api.correlations.LinkageGroup;
@@ -94,6 +93,11 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
     private static final FQNProvider NAMES = new FQNProvider();
 
     /**
+     * The CDI name of the algorithm, the start of the names of its random streams.
+     */
+    private static final String STREAM = "de.evoal.optimisation.cma_es.optimisation.cma-es";
+
+    /**
      * The bounds of the search features.
      */
     private BoundTransform bounds;
@@ -153,6 +157,12 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
     private Space searchSpace;
 
     /**
+     * The name of the random streams of this instance ({@link RandomService#streamName}),
+     *   followed by {@code /sampling} or {@code /restart}.
+     */
+    private String streamName = STREAM;
+
+    /**
      * The termination criteria of CMA-ES.
      */
     private TerminationCriteria termination;
@@ -206,6 +216,7 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
         // loaded (@RequiresRepresentation, @RequiresScale of 'cma-es')
         final List<EStructuralFeature> features = new ArrayList<>(searchSpace);
 
+        streamName = RandomService.streamName(STREAM, configuration);
         initialStepSize = helper.<Double>lookup(configuration, "initial-step-size");
         final Integer configuredPopulationSize = optional(configuration, "population-size");
         populationSize = configuredPopulationSize == null ? StrategyParameters.defaultPopulationSize(features.size())
@@ -422,8 +433,8 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
                             means,
                             restartStrategy.schedule(populationSize),
                             this::iterationLimitFor,
-                            randomService.random("de.evoal.optimisation.cma_es/sampling"),
-                            randomService.random("de.evoal.optimisation.cma_es/restart"));
+                            randomService.random(streamName + "/sampling"),
+                            randomService.random(streamName + "/restart"));
     }
 
     /**

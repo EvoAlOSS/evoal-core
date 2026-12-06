@@ -58,7 +58,7 @@ the current candidate (`x:0`, `x:1`) and its value (`y:0`):
   repeats the candidate and the log says
   `No acceptable neighbour in generation … Terminating optimisation.`
 - Which local minimum is reached depends on the order of the neighbours. With
-  `EVOAL_SEED=42`, the search ends after 2 iterations at (5, -4) with
+  `EVOAL_SEED=42`, the search ends after 3 iterations at (4, -5) with
   `y:0` = 41, far from the global minimum 0. It never reaches the target 0.01.
 
 Compare with the simulated annealing and threshold accepting examples, which
@@ -66,9 +66,9 @@ leave the local minimum. With `EVOAL_SEED=42`:
 
 | Example | Best `y:0` | Iterations | Evaluations |
 |---|---|---|---|
-| `local-search-hill-climbing` | 41, stuck in a local minimum | 2 | 7 |
-| `local-search-simulated-annealing` | 0, target reached | 353 | 354 |
-| `local-search-threshold-accepting` | 0, target reached | 85 | 134 |
+| `local-search-hill-climbing` | 41, stuck in a local minimum | 3 | 10 |
+| `local-search-simulated-annealing` | 1, target not reached | 3000 | 3001 |
+| `local-search-threshold-accepting` | 0, target reached | 63 | 89 |
 
 ## Try next
 

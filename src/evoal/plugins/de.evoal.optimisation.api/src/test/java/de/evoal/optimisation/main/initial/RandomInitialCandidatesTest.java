@@ -64,6 +64,7 @@ public class RandomInitialCandidatesTest {
         inject(provider, "searchSpace", space);
         inject(provider, "models", new ModelCandidates(space, new FeatureBoundaries(), dynamicClasses));
         inject(provider, "randomService", RandomService.withSeed(seed));
+        inject(provider, "streamName", "de.evoal.optimisation.core.random-population");
         return provider;
     }
 

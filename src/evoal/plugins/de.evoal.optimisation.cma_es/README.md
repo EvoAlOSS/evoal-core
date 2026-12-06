@@ -141,7 +141,8 @@ The diagonal model records no correlations. The statistics writer `'learned-link
 ## Numerics and repeatability
 
 - **Normal samples:** `de.evoal.core.api.random.Gaussian` (Box-Muller with `EvoalMath`),
-  drawn from the stream `de.evoal.optimisation.cma_es/sampling` on the run thread. Only the
+  drawn from the stream `de.evoal.optimisation.cma_es.optimisation.cma-es@<path>/sampling` on
+  the run thread, where `<path>` is the path of the algorithm's configuration. Only the
   evaluations run in parallel, so the results do not depend on the number of threads.
 - **Eigendecomposition:** `SymmetricEigensystem`, own code. It uses Householder
   tridiagonalisation and implicit symmetric QR steps (Golub, Van Loan). Only + - * / and

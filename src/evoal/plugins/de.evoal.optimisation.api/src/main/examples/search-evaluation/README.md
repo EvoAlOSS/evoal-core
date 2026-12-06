@@ -39,8 +39,8 @@ EVOAL_SEED=42 ./01-run-evaluation.sh
 
 - `output/search/best-candidate-so-far.csv` starts with the column
   `repetition` (0 to 9). The last row of every repetition is the best candidate
-  of that run. The results differ from run to run. With `EVOAL_SEED=42`, 8 of
-  the 10 runs find the global minimum 0 and 2 end at 1.
+  of that run. The results differ from run to run. With `EVOAL_SEED=42`, 6 of
+  the 10 runs find the global minimum 0 and 4 end at 1.
 - To compare configurations, compare the distribution of the results, e.g.,
   their median, not single runs.
 

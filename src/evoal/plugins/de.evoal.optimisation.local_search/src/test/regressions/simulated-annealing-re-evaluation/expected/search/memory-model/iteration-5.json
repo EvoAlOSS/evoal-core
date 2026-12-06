@@ -5,12 +5,12 @@
     "id" : 9,
     "input" : {
       "x:0" : 1.1,
-      "x:1" : 1.3
+      "x:1" : 1.2
     },
     "output" : {
-      "y:0" : 0.7400080833657477
+      "y:0" : -0.3230364216977203
     },
-    "fitness" : [ 0.7400080833657477 ],
+    "fitness" : [ -0.3230364216977203 ],
     "relationships" : [ {
       "kind" : "identity",
       "targets" : [ 7 ],
@@ -19,8 +19,8 @@
       }
     } ],
     "properties" : {
-      "samples" : 3,
-      "objective-standard-deviations" : [ 0.2327457185621123 ]
+      "samples" : 5,
+      "objective-standard-deviations" : [ 0.3623907068183944 ]
     }
   } ],
   "steps" : [ ],

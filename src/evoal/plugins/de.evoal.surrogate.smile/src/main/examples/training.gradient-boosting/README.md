@@ -41,15 +41,15 @@ The model is written to `model/gradient-boosting.onnx`, the goodness of fit to
 ## What to look at
 
 - `output/gof.json`, `picp` (prediction interval coverage probability): the share of the rows
-  inside their interval. On the training data it is about 0.92, close to the coverage 0.9; on
-  the test data (new points of the right segment) about 0.81.
+  inside their interval. On the training data it is about 0.91, close to the coverage 0.9, on
+  the test data (new points of the right segment) about 0.79.
 - `output/gof.json`, `mpiw` (mean prediction interval width): about 5.5 on the training data,
-  the mean over all three segments, and about 9.9 on the test data of the right segment. With
+  the mean over all three segments, and about 9.6 on the test data of the right segment. With
   normal noise, the 90 % interval of the right segment is 2 · 1.645 · 3.0 ≈ 9.9 wide, that of the
   left segment 2 · 1.645 · 0.5 ≈ 1.6: the interval follows the noise.
 - `output/predictions.csv`: the prediction of the stored model, the median of y. It follows the
-  Forrester function, whose minimum is f(0.757) ≈ −6.02; on the grid, the lowest prediction is
-  about −6.3 at x = 0.8, in the segment with the largest noise.
+  Forrester function, whose minimum is f(0.757) ≈ −6.02. On the grid, the lowest prediction is
+  about −6.3 at x = 0.75, in the segment with the largest noise.
 
 The adaption step `'prediction-interval'` uses the width of the interval to rate how reliable
 a prediction is (regression `hill-climbing-prediction-interval-gradient-boosting` of the plugin

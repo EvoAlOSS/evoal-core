@@ -4,13 +4,13 @@
   "individuals" : [ {
     "id" : 3,
     "input" : {
-      "x:0" : 1.2000000000000002,
-      "x:1" : 1.4000000000000001
+      "x:0" : 1.1,
+      "x:1" : 1.2
     },
     "output" : {
-      "y:0" : 0.002050518318908817
+      "y:0" : -0.5936381669477158
     },
-    "fitness" : [ 0.002050518318908817 ],
+    "fitness" : [ -0.5936381669477158 ],
     "relationships" : [ {
       "kind" : "identity",
       "targets" : [ 2 ],
@@ -20,7 +20,7 @@
     } ],
     "properties" : {
       "samples" : 2,
-      "objective-standard-deviations" : [ 0.1857246269355131 ]
+      "objective-standard-deviations" : [ 0.09720456810973836 ]
     }
   } ],
   "steps" : [ ],

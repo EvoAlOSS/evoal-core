@@ -1,6 +1,8 @@
 package de.evoal.optimisation.local_search.main.neighbour;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -14,15 +16,14 @@ import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
-
-import de.evoal.models.core.ecore.Space;
-import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.utils.VariableToEObjectHelper;
+import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.ecore.TypedEObject;
 
 import de.evoal.optimisation.local_search.api.neighbour.NeighbourChoosingStrategy;
 
@@ -118,7 +119,8 @@ public class ManualNeighbourChoosingStrategy implements NeighbourChoosingStrateg
 
         final EEnumLiteral order = helper.lookup(config, "neighbour-order");
         this.randomOrder = !FIXED_ORDER.equals(order.getName());
-        this.random = randomService.random(NAME);
+        final String streamName = RandomService.streamName(NAME, config);
+        this.random = randomService.random(streamName);
 
         return this;
     }
@@ -223,7 +225,7 @@ public class ManualNeighbourChoosingStrategy implements NeighbourChoosingStrateg
         final double upper = bounds.upper().doubleValue();
 
         return (bounds.lowerIncluded() ? lower <= value : lower < value)
-            && (bounds.UpperIncluded() ? value <= upper : value < upper);
+            && (bounds.upperIncluded() ? value <= upper : value < upper);
     }
 
     private boolean isWithinBoundaries(final EStructuralFeature feature, final long value) {
@@ -232,6 +234,6 @@ public class ManualNeighbourChoosingStrategy implements NeighbourChoosingStrateg
         final long upper = bounds.upper().longValue();
 
         return (bounds.lowerIncluded() ? lower <= value : lower < value)
-            && (bounds.UpperIncluded() ? value <= upper : value < upper);
+            && (bounds.upperIncluded() ? value <= upper : value < upper);
     }
 }

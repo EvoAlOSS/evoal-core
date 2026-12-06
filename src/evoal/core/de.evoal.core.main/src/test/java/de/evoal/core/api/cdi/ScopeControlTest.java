@@ -10,7 +10,10 @@ import jakarta.enterprise.context.spi.Contextual;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
@@ -226,5 +229,73 @@ public class ScopeControlTest {
 
         Assertions.assertFalse(context.isActive());
         Assertions.assertTrue(context.current().isEmpty());
+    }
+
+    @Nested
+    @DisplayName("given an open run of an outer evaluation")
+    public class GivenAnOpenRunOfAnOuterEvaluation {
+        @Test
+        public void theOuterRunIsNotActiveInANestedEvaluation() {
+            // given
+            final boolean[] runActive = new boolean[1];
+
+            // when
+            control.inEvaluation(() -> control.inRun(1, () -> control.inEvaluation(() -> {
+                runActive[0] = control.isRunActive();
+            })));
+
+            // then
+            Assertions.assertFalse(runActive[0]);
+        }
+
+        @Test
+        public void aRunScopedBeanCannotBeLookedUpInANestedEvaluation() {
+            // given
+            final Class<?>[] failure = new Class<?>[1];
+
+            // when
+            control.inEvaluation(() -> control.inRun(1, () -> control.inEvaluation(() -> {
+                try {
+                    runBean();
+                } catch(final ContextNotActiveException e) {
+                    failure[0] = e.getClass();
+                }
+            })));
+
+            // then
+            Assertions.assertEquals(ContextNotActiveException.class, failure[0]);
+        }
+
+        @Test
+        public void aNestedRunHasItsOwnInstanceAndTheOuterRunComesBack() {
+            // given
+            final List<Object> instances = new ArrayList<>();
+
+            // when
+            control.inEvaluation(() -> control.inRun(1, () -> {
+                instances.add(runBean());
+                control.inEvaluation(() -> control.inRun(2, () -> instances.add(runBean())));
+                instances.add(runBean());
+            }));
+
+            // then
+            Assertions.assertNotSame(instances.get(0), instances.get(1));
+            Assertions.assertSame(instances.get(0), instances.get(2));
+        }
+
+        @Test
+        public void noRunIsActiveInACapturedNestedEvaluation() {
+            // given
+            final boolean[] runActive = new boolean[1];
+
+            // when
+            control.inEvaluation(() -> control.inRun(1, () -> control.inEvaluation(() -> {
+                final ScopeControl.Bindings bindings = control.capture();
+                runActive[0] = bindings.call(control::isRunActive);
+            })));
+
+            // then
+            Assertions.assertFalse(runActive[0]);
+        }
     }
 }

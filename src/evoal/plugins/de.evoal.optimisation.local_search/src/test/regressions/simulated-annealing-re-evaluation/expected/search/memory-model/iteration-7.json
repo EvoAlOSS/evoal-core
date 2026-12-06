@@ -8,19 +8,19 @@
       "x:1" : 1.2
     },
     "output" : {
-      "y:0" : 0.4004227176343559
+      "y:0" : -0.40351177830479656
     },
-    "fitness" : [ 0.4004227176343559 ],
+    "fitness" : [ -0.40351177830479656 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 12 ],
+      "targets" : [ 11 ],
       "properties" : {
         "re-evaluated" : true
       }
     } ],
     "properties" : {
-      "samples" : 2,
-      "objective-standard-deviations" : [ 0.23907754910423615 ]
+      "samples" : 7,
+      "objective-standard-deviations" : [ 0.33748707235366926 ]
     }
   } ],
   "steps" : [ ],

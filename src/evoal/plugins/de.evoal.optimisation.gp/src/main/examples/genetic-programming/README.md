@@ -54,7 +54,7 @@ EVOAL_SEED=42 ./01-run-search.sh
 
 - `output/gp-example/memory-model/iteration-<n>.json`: the population of generation `n`, every
   candidate with its tree (`"input"`) and its error (`"output"`). With the seed 42, the
-  smallest error falls from about 1.25e12 to about 1.2e11 within the 20 generations; the
+  smallest error falls from about 1.25e12 to about 1.7e10 within the 20 generations, but the
   formula is not found in so few generations.
 - Some initial trees divide by expressions such as `x - x`: the protected division returns 1
   there. Trees whose values overflow have the error `Infinity` and are ranked worst.

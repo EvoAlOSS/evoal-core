@@ -3,11 +3,10 @@ package de.evoal.core.api.ecore.info;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.core.api.ecore.info.BoundaryExtractor.Bound;
-import de.evoal.core.api.ecore.info.BoundaryExtractor.Extracted;
 import de.evoal.languages.model.base.definitions.AttributeDefinition;
 import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.base.definitions.DataDescription;
@@ -22,6 +21,9 @@ import de.evoal.languages.model.base.expressions.RealLiteral;
 import de.evoal.languages.model.base.types.TypesFactory;
 import de.evoal.languages.model.dl.DefinitionModule;
 import de.evoal.languages.model.dl.DlFactory;
+
+import de.evoal.core.api.ecore.info.BoundaryExtractor.Bound;
+import de.evoal.core.api.ecore.info.BoundaryExtractor.Extracted;
 
 public class BoundaryExtractorTest {
     private static final DefinitionsFactory definitions = DefinitionsFactory.eINSTANCE;
@@ -175,7 +177,7 @@ public class BoundaryExtractorTest {
         Assertions.assertEquals(-5.12, boundaries.lower());
         Assertions.assertTrue(boundaries.lowerIncluded());
         Assertions.assertEquals(5.12, boundaries.upper());
-        Assertions.assertFalse(boundaries.UpperIncluded());
+        Assertions.assertFalse(boundaries.upperIncluded());
     }
 
     @Test

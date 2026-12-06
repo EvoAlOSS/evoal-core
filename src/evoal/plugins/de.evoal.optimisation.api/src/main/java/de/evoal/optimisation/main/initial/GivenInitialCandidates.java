@@ -17,6 +17,7 @@ import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 
 /**
@@ -46,9 +47,15 @@ public abstract class GivenInitialCandidates implements InitialCandidatesProvide
      */
     private boolean random;
 
+    /**
+     * The name of the random stream of this instance ({@link RandomService#streamName}).
+     */
+    private String streamName;
+
     @Override
     public InitialCandidatesProvider init(final EObject configuration) {
         random = helper.lookup(configuration, "random");
+        streamName = RandomService.streamName(stream(), configuration);
         streamSupplier = supplier(configuration);
 
         return this;
@@ -61,14 +68,14 @@ public abstract class GivenInitialCandidates implements InitialCandidatesProvide
     protected abstract EObjectStreamSupplier supplier(EObject configuration);
 
     /**
-     * @return The name of the random stream of the draws.
+     * @return The CDI name of the source, the start of the name of its random stream.
      */
     protected abstract String stream();
 
     @Override
     public Stream<TypedEObject> create() {
         final List<TypedEObject> candidates = streamSupplier.apply(searchSpace).toList();
-        final RandomGenerator generator = random ? randomService.random(stream()) : null;
+        final RandomGenerator generator = random ? randomService.random(streamName) : null;
 
         return order(candidates, generator, getClass().getSimpleName());
     }

@@ -33,7 +33,6 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
 import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionImpl;
-
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 import de.evoal.optimisation.api.cdi.OptimisationComponentProducer;
 import de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException;
@@ -50,6 +49,7 @@ import de.evoal.optimisation.api.fitness.FitnessPipeline;
 import de.evoal.optimisation.api.fitness.Goals;
 import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 import de.evoal.optimisation.api.model.OptimisationValueComparator;
+
 import de.evoal.optimisation.pso.api.BoundaryType;
 import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.swarm.Particle;
@@ -306,6 +306,7 @@ public class ParallelSwarmReproducibilityTest {
 
         final BasicMover mover = new BasicMover();
         inject(mover, BasicMover.class, "boundaries", boundaries);
+        inject(mover, BasicMover.class, "searchSpace", searchSpace);
         inject(mover, BasicMover.class, "boundaryType", BoundaryType.BOUNCE);
         inject(mover, BasicMover.class, "wstart", 0.9);
         inject(mover, BasicMover.class, "wend", 0.4);

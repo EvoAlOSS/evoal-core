@@ -1,9 +1,8 @@
 package de.evoal.core.api.ecore.info;
 
-import java.util.*;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
-import de.evoal.core.api.ecore.misc.EClassifierHelper;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import org.eclipse.emf.ecore.EAnnotation;
@@ -13,15 +12,30 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
+import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+
+import de.evoal.core.api.ecore.misc.EClassifierHelper;
+
+/**
+ * The boundaries of numeric features. A feature's boundaries come from its boundary annotation
+ *   ({@link #annotate}), a side without boundary uses the range of the feature's type.
+ * <p>
+ * The boundaries are cached per feature. The cache is safe for several threads, e.g., the
+ *   parallel movers of a particle swarm. Features are annotated when their class is built,
+ *   before any {@link #get}: a feature annotated after its first {@code get} keeps the cached
+ *   boundaries.
+ */
 @ApplicationScoped
 public class FeatureBoundaries {
     /**
      * Boundaries of a numeric feature.
      *
-     * @param lower The lower bound (might be empty)
-     * @param upper The upper bound (might be empty)
+     * @param lower The lower bound.
+     * @param lowerIncluded If the lower bound itself is a valid value.
+     * @param upper The upper bound.
+     * @param upperIncluded If the upper bound itself is a valid value.
      */
-    public record Boundaries(Number lower, boolean lowerIncluded, Number upper, boolean UpperIncluded) {}
+    public record Boundaries(Number lower, boolean lowerIncluded, Number upper, boolean upperIncluded) {}
 
     /**
      * Source of the annotation that stores the boundaries of a feature. Its details are
@@ -37,15 +51,26 @@ public class FeatureBoundaries {
     public static final String UPPER_INCLUSIVE = "upperInclusive";
 
     /**
-     * Cache for boundaries.
+     * The boundaries read so far, per feature.
      */
-    private final Map<EStructuralFeature, Boundaries> cache = new HashMap<>();
+    private final Map<EStructuralFeature, Boundaries> cache = new ConcurrentHashMap<>();
 
-    public void add(final EStructuralFeature specification, final Boundaries boundaries) {
-        cache.put(specification, boundaries);
+    /**
+     * Sets the boundaries of a feature without annotating it, for tests.
+     *
+     * @param feature The feature.
+     * @param boundaries Its boundaries.
+     */
+    public void add(final EStructuralFeature feature, final Boundaries boundaries) {
+        cache.put(feature, boundaries);
     }
 
-    public boolean contains(final EStructuralFeature specification) { return cache.containsKey(specification); }
+    /**
+     * @return {@code true} iff the boundaries of the feature are cached, for tests.
+     */
+    public boolean contains(final EStructuralFeature feature) {
+        return cache.containsKey(feature);
+    }
 
     /**
      * @return {@code true} if the feature has a lower and an upper boundary in its data
@@ -125,7 +150,7 @@ public class FeatureBoundaries {
         }
 
         Number upper = defaults.upper();
-        boolean upperIncluded = defaults.UpperIncluded();
+        boolean upperIncluded = defaults.upperIncluded();
         if(details.containsKey(UPPER)) {
             upper = (Number) EcoreUtil.createFromString(type, details.get(UPPER));
             upperIncluded = Boolean.parseBoolean(details.get(UPPER_INCLUSIVE));

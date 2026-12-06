@@ -2,403 +2,377 @@
   "formatVersion" : "2027.4.0",
   "number" : 15,
   "individuals" : [ {
-    "id" : 979,
-    "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.01414084077210731,
-      "x:2" : -0.9051160991453963
-    },
-    "output" : {
-      "y:0" : 2.1406667676096167
-    },
-    "fitness" : [ 2.1406667676096167 ],
-    "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 936 ],
-      "properties" : {
-        "operators" : [ "correlation-aware-mutation(bit-flip-mutation)" ],
-        "changed-features" : [ "x:2", "x:1" ],
-        "primary-features" : [ "x:1" ],
-        "propagated-features" : [ "x:2 from x:1 (0.9)" ]
-      }
-    } ]
-  }, {
     "id" : 998,
     "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.01414084077210731,
-      "x:2" : -0.9051160991453963
+      "x:0" : -0.010373230685893575,
+      "x:1" : -0.03304737926298973,
+      "x:2" : 0.004040649305158539
     },
     "output" : {
-      "y:0" : 2.1406667676096167
+      "y:0" : 0.10196456907482387
     },
-    "fitness" : [ 2.1406667676096167 ],
-    "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 936 ],
-      "properties" : {
-        "operators" : [ "correlation-aware-mutation(bit-flip-mutation)" ],
-        "changed-features" : [ "x:2", "x:1" ],
-        "primary-features" : [ "x:1" ],
-        "propagated-features" : [ "x:2 from x:1 (0.9)" ]
-      }
-    } ]
-  }, {
-    "id" : 940,
-    "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.02585976958877012,
-      "x:2" : -0.9156631350803928
-    },
-    "output" : {
-      "y:0" : 2.1406967051949235
-    },
-    "fitness" : [ 2.1406967051949235 ],
+    "fitness" : [ 0.10196456907482387 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 874 ]
+      "targets" : [ 937 ]
     } ]
   }, {
-    "id" : 947,
+    "id" : 948,
     "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.02585976958877012,
-      "x:2" : -0.9156631350803928
+      "x:0" : -0.010373230685893575,
+      "x:1" : -0.03304737926298973,
+      "x:2" : 0.004040649305158539
     },
     "output" : {
-      "y:0" : 2.1406967051949235
+      "y:0" : 0.10196456907482387
     },
-    "fitness" : [ 2.1406967051949235 ],
+    "fitness" : [ 0.10196456907482387 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 874 ]
-    } ]
-  }, {
-    "id" : 1000,
-    "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.02585976958877012,
-      "x:2" : -0.9156631350803928
-    },
-    "output" : {
-      "y:0" : 2.1406967051949235
-    },
-    "fitness" : [ 2.1406967051949235 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 936 ]
-    } ]
-  }, {
-    "id" : 938,
-    "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.02585976958877012,
-      "x:2" : -0.9156631350803928
-    },
-    "output" : {
-      "y:0" : 2.1406967051949235
-    },
-    "fitness" : [ 2.1406967051949235 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 936 ]
-    } ]
-  }, {
-    "id" : 944,
-    "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.02585976958877012,
-      "x:2" : -0.9156631350803928
-    },
-    "output" : {
-      "y:0" : 2.1406967051949235
-    },
-    "fitness" : [ 2.1406967051949235 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 936 ]
-    } ]
-  }, {
-    "id" : 939,
-    "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.02585976958877012,
-      "x:2" : -0.9156631350803928
-    },
-    "output" : {
-      "y:0" : 2.1406967051949235
-    },
-    "fitness" : [ 2.1406967051949235 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 936 ]
-    } ]
-  }, {
-    "id" : 949,
-    "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.02585976958877012,
-      "x:2" : -0.9156631350803928
-    },
-    "output" : {
-      "y:0" : 2.1406967051949235
-    },
-    "fitness" : [ 2.1406967051949235 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 874 ]
-    } ]
-  }, {
-    "id" : 1003,
-    "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.02585976958877012,
-      "x:2" : -0.9156631350803928
-    },
-    "output" : {
-      "y:0" : 2.1406967051949235
-    },
-    "fitness" : [ 2.1406967051949235 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 936 ]
-    } ]
-  }, {
-    "id" : 945,
-    "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : 0.02414099336232578,
-      "x:2" : -0.8616623110932098
-    },
-    "output" : {
-      "y:0" : 2.20746336398614
-    },
-    "fitness" : [ 2.20746336398614 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 928 ]
+      "targets" : [ 937 ]
     } ]
   }, {
     "id" : 1001,
     "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : 0.025859769588769232,
-      "x:2" : -0.8511152751582133
+      "x:0" : -0.010373230685893575,
+      "x:1" : -0.03304737926298973,
+      "x:2" : 0.004040649305158539
     },
     "output" : {
-      "y:0" : 2.2281828518382523
+      "y:0" : 0.10196456907482387
     },
-    "fitness" : [ 2.2281828518382523 ],
+    "fitness" : [ 0.10196456907482387 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 883 ]
+      "targets" : [ 937 ]
+    } ]
+  }, {
+    "id" : 940,
+    "input" : {
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.03414114595254425,
+      "x:2" : 0.004040649305158539
+    },
+    "output" : {
+      "y:0" : 0.10564645768912984
+    },
+    "fitness" : [ 0.10564645768912984 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 936 ]
+    } ]
+  }, {
+    "id" : 946,
+    "input" : {
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.034297398336766705,
+      "x:2" : 0.004040649305158539
+    },
+    "output" : {
+      "y:0" : 0.10617636992752866
+    },
+    "fitness" : [ 0.10617636992752866 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 878 ]
+    } ]
+  }, {
+    "id" : 956,
+    "input" : {
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.034297398336766705,
+      "x:2" : 0.004040649305158539
+    },
+    "output" : {
+      "y:0" : 0.10617636992752866
+    },
+    "fitness" : [ 0.10617636992752866 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 897 ]
+    } ]
+  }, {
+    "id" : 939,
+    "input" : {
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.034297398336766705,
+      "x:2" : 0.004040649305158539
+    },
+    "output" : {
+      "y:0" : 0.10617636992752866
+    },
+    "fitness" : [ 0.10617636992752866 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 890 ]
+    } ]
+  }, {
+    "id" : 1000,
+    "input" : {
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.034297398336766705,
+      "x:2" : 0.004040649305158539
+    },
+    "output" : {
+      "y:0" : 0.10617636992752866
+    },
+    "fitness" : [ 0.10617636992752866 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 878 ]
     } ]
   }, {
     "id" : 1002,
     "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : 0.014297093156328877,
-      "x:2" : -0.8356386768618063
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.034297398336766705,
+      "x:2" : 0.004040649305158539
     },
     "output" : {
-      "y:0" : 2.2510834598701845
+      "y:0" : 0.10617636992752866
     },
-    "fitness" : [ 2.2510834598701845 ],
+    "fitness" : [ 0.10617636992752866 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 934 ]
+      "targets" : [ 890 ]
     } ]
   }, {
-    "id" : 987,
+    "id" : 954,
     "input" : {
-      "x:0" : -0.04976510865164795,
-      "x:1" : -0.12101747158007203,
-      "x:2" : -1.122670392719082
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.044297550926985174,
+      "x:2" : 0.004040649305158539
     },
     "output" : {
-      "y:0" : 2.9446669991511887
+      "y:0" : 0.142038610694041
     },
-    "fitness" : [ 2.9446669991511887 ],
+    "fitness" : [ 0.142038610694041 ],
     "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 874 ],
-      "properties" : {
-        "operators" : [ "correlation-aware-mutation(polynomial-mutation)", "correlation-aware-mutation(bit-flip-mutation)" ],
-        "changed-features" : [ "x:0", "x:2", "x:1" ],
-        "primary-features" : [ "x:0", "x:2", "x:1" ],
-        "propagated-features" : [ "x:1 from x:2 (0.9)", "x:2 from x:1 (0.9)" ],
-        "linked-features" : [ "x:2 with x:1" ]
-      }
+      "kind" : "identity",
+      "targets" : [ 921 ]
     } ]
   }, {
-    "id" : 984,
+    "id" : 944,
     "input" : {
-      "x:0" : -0.14882834330378997,
-      "x:1" : -0.1841434348058293,
-      "x:2" : -1.059665332379546
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.04586007476920706,
+      "x:2" : 0.004040649305158539
     },
     "output" : {
-      "y:0" : 3.17448924523011
+      "y:0" : 0.1479743293234752
     },
-    "fitness" : [ 3.17448924523011 ],
+    "fitness" : [ 0.1479743293234752 ],
     "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 936, 928 ],
-      "properties" : {
-        "operators" : [ "single-point-crossover", "correlation-aware-mutation(polynomial-mutation)", "correlation-aware-mutation(bit-flip-mutation)" ],
-        "changed-features" : [ "x:0", "x:2", "x:1" ],
-        "primary-features" : [ "x:0", "x:1" ],
-        "propagated-features" : [ "x:2 from x:1 (0.9)" ],
-        "linked-features" : [ "x:2 with x:1" ]
-      }
+      "kind" : "identity",
+      "targets" : [ 888 ]
     } ]
   }, {
-    "id" : 994,
+    "id" : 953,
     "input" : {
-      "x:0" : 0.23067159738500398,
-      "x:1" : 0.17508079652094288,
-      "x:2" : -0.6795255759846849
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.04586007476920706,
+      "x:2" : 0.004040649305158539
     },
     "output" : {
-      "y:0" : 3.3034750044071655
+      "y:0" : 0.1479743293234752
     },
-    "fitness" : [ 3.3034750044071655 ],
+    "fitness" : [ 0.1479743293234752 ],
     "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 875, 935 ],
-      "properties" : {
-        "operators" : [ "single-point-crossover", "correlation-aware-mutation(polynomial-mutation)", "correlation-aware-mutation(bit-flip-mutation)" ],
-        "changed-features" : [ "x:0", "x:2", "x:1" ],
-        "primary-features" : [ "x:0", "x:1" ],
-        "propagated-features" : [ "x:2 from x:1 (0.9)" ],
-        "linked-features" : [ "x:2 with x:1" ]
-      }
+      "kind" : "identity",
+      "targets" : [ 888 ]
     } ]
   }, {
-    "id" : 992,
+    "id" : 950,
     "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.17414328221560993,
-      "x:2" : -1.1871725516385074
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.04789135576409542,
+      "x:2" : 0.004040649305158539
     },
     "output" : {
-      "y:0" : 3.4575338464792087
+      "y:0" : 0.15581948966431058
     },
-    "fitness" : [ 3.4575338464792087 ],
+    "fitness" : [ 0.15581948966431058 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 938 ]
+    } ]
+  }, {
+    "id" : 982,
+    "input" : {
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.03414114595254425,
+      "x:2" : 0.05126615599270106
+    },
+    "output" : {
+      "y:0" : 0.21214795060412017
+    },
+    "fitness" : [ 0.21214795060412017 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 935, 928 ],
+      "targets" : [ 890, 936 ],
       "properties" : {
-        "operators" : [ "single-point-crossover", "correlation-aware-mutation(polynomial-mutation)", "correlation-aware-mutation(bit-flip-mutation)" ],
+        "operators" : [ "single-point-crossover", "correlation-aware-mutation(polynomial-mutation)" ],
         "changed-features" : [ "x:2", "x:1" ],
-        "primary-features" : [ "x:2", "x:1" ],
-        "propagated-features" : [ "x:1 from x:2 (0.9)", "x:2 from x:1 (0.9)" ],
-        "linked-features" : [ "x:2 with x:1" ]
+        "primary-features" : [ "x:2" ]
       }
     } ]
   }, {
-    "id" : 978,
+    "id" : 957,
     "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.2941451132982369,
-      "x:2" : -1.1571199444189129
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.03539116502632211,
+      "x:2" : -0.2582397425735935
     },
     "output" : {
-      "y:0" : 3.763448982802704
+      "y:0" : 1.414296431444257
     },
-    "fitness" : [ 3.763448982802704 ],
-    "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 936 ],
-      "properties" : {
-        "operators" : [ "correlation-aware-mutation(bit-flip-mutation)" ],
-        "changed-features" : [ "x:2", "x:1" ],
-        "primary-features" : [ "x:1" ],
-        "propagated-features" : [ "x:2 from x:1 (0.9)" ]
-      }
-    } ]
-  }, {
-    "id" : 999,
-    "input" : {
-      "x:0" : -0.0047793761817562785,
-      "x:1" : -0.4369597924773023,
-      "x:2" : -1.356907875153714
-    },
-    "output" : {
-      "y:0" : 4.919960213025103
-    },
-    "fitness" : [ 4.919960213025103 ],
+    "fitness" : [ 1.414296431444257 ],
     "relationships" : [ {
       "kind" : "identity",
       "targets" : [ 918 ]
     } ]
   }, {
-    "id" : 983,
+    "id" : 978,
     "input" : {
-      "x:0" : 0.06139353580804782,
-      "x:1" : -2.505897611963073,
-      "x:2" : -3.146994057488267
+      "x:0" : -0.010373230685893575,
+      "x:1" : 0.03539116502632211,
+      "x:2" : -0.2582397425735935
     },
     "output" : {
-      "y:0" : 8.95687239194319
+      "y:0" : 1.414296431444257
     },
-    "fitness" : [ 8.95687239194319 ],
+    "fitness" : [ 1.414296431444257 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 936, 910 ],
+      "targets" : [ 938, 918 ],
+      "properties" : {
+        "operators" : [ "linkage-crossover(uniform-crossover)", "single-point-crossover" ],
+        "changed-features" : [ "x:2", "x:1" ]
+      }
+    } ]
+  }, {
+    "id" : 996,
+    "input" : {
+      "x:0" : -0.025002739434164867,
+      "x:1" : 0.2853949797817963,
+      "x:2" : 0.004040649305158539
+    },
+    "output" : {
+      "y:0" : 1.5670732064929926
+    },
+    "fitness" : [ 1.5670732064929926 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 897, 936 ],
       "properties" : {
         "operators" : [ "single-point-crossover", "correlation-aware-mutation(polynomial-mutation)", "correlation-aware-mutation(bit-flip-mutation)" ],
-        "changed-features" : [ "x:0", "x:2", "x:1" ],
-        "primary-features" : [ "x:0", "x:1" ],
-        "propagated-features" : [ "x:2 from x:1 (0.9)" ]
+        "changed-features" : [ "x:0", "x:1" ],
+        "primary-features" : [ "x:0", "x:1" ]
+      }
+    } ]
+  }, {
+    "id" : 991,
+    "input" : {
+      "x:0" : -0.010373230685893575,
+      "x:1" : 7.031357290001594E-4,
+      "x:2" : 0.3629460746670571
+    },
+    "output" : {
+      "y:0" : 1.9731044152937796
+    },
+    "fitness" : [ 1.9731044152937796 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 890 ],
+      "properties" : {
+        "operators" : [ "correlation-aware-mutation(polynomial-mutation)", "correlation-aware-mutation(bit-flip-mutation)" ],
+        "changed-features" : [ "x:2", "x:1" ],
+        "primary-features" : [ "x:2", "x:1" ]
+      }
+    } ]
+  }, {
+    "id" : 999,
+    "input" : {
+      "x:0" : -0.010373230685893575,
+      "x:1" : 7.031357290001594E-4,
+      "x:2" : 0.3629460746670571
+    },
+    "output" : {
+      "y:0" : 1.9731044152937796
+    },
+    "fitness" : [ 1.9731044152937796 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 890 ],
+      "properties" : {
+        "operators" : [ "correlation-aware-mutation(polynomial-mutation)", "correlation-aware-mutation(bit-flip-mutation)" ],
+        "changed-features" : [ "x:2", "x:1" ],
+        "primary-features" : [ "x:2", "x:1" ]
+      }
+    } ]
+  }, {
+    "id" : 992,
+    "input" : {
+      "x:0" : 0.32724071172297475,
+      "x:1" : 0.15429922941939456,
+      "x:2" : 0.004040649305158539
+    },
+    "output" : {
+      "y:0" : 2.0942549080471022
+    },
+    "fitness" : [ 2.0942549080471022 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 936 ],
+      "properties" : {
+        "operators" : [ "correlation-aware-mutation(polynomial-mutation)", "correlation-aware-mutation(bit-flip-mutation)" ],
+        "changed-features" : [ "x:0", "x:1" ],
+        "primary-features" : [ "x:0", "x:1" ]
       }
     } ]
   } ],
   "steps" : [ ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 979, 998 ]
+    "members" : [ 998, 948, 1001 ]
   }, {
     "number" : 1,
-    "members" : [ 940, 947, 1000, 938, 944, 939, 949, 1003 ]
+    "members" : [ 940 ]
   }, {
     "number" : 2,
-    "members" : [ 945 ]
+    "members" : [ 946, 956, 939, 1000, 1002 ]
   }, {
     "number" : 3,
-    "members" : [ 1001 ]
+    "members" : [ 954 ]
   }, {
     "number" : 4,
-    "members" : [ 1002 ]
+    "members" : [ 944, 953 ]
   }, {
     "number" : 5,
-    "members" : [ 987 ]
+    "members" : [ 950 ]
   }, {
     "number" : 6,
-    "members" : [ 984 ]
+    "members" : [ 982 ]
   }, {
     "number" : 7,
-    "members" : [ 994 ]
+    "members" : [ 957, 978 ]
   }, {
     "number" : 8,
-    "members" : [ 992 ]
+    "members" : [ 996 ]
   }, {
     "number" : 9,
-    "members" : [ 978 ]
+    "members" : [ 991, 999 ]
   }, {
     "number" : 10,
-    "members" : [ 999 ]
-  }, {
-    "number" : 11,
-    "members" : [ 983 ]
+    "members" : [ 992 ]
   } ],
-  "bestSoFar" : 979,
+  "bestSoFar" : 932,
   "metrics" : {
-    "evaluations.real" : 318,
+    "evaluations.real" : 316,
     "evaluations.surrogate" : 0,
-    "linkage-children-correlation-1" : 20,
-    "linkage-preserved-correlation-1" : 6,
-    "linkage-preserved-before-correlation-1" : 10,
+    "linkage-children-correlation-1" : 0,
+    "linkage-preserved-correlation-1" : 0,
+    "linkage-preserved-before-correlation-1" : 0,
     "linkage-children-correlation-2" : 0,
     "linkage-preserved-correlation-2" : 0,
     "linkage-preserved-before-correlation-2" : 0,

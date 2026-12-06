@@ -17,22 +17,25 @@
  */
 package de.evoal.optimisation.pso.main.impl;
 
-import de.evoal.core.api.cdi.ConfigurationValue;
-import de.evoal.core.api.ecore.info.FeatureBoundaries;
-import de.evoal.models.core.ecore.Space;
-import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
-import de.evoal.optimisation.pso.api.swarm.Particle;
-import de.evoal.models.core.exceptions.InitializationException;
-import de.evoal.optimisation.pso.api.optimiser.Swarm;
-import de.evoal.optimisation.pso.main.mover.ARPSOMover;
-import lombok.extern.slf4j.Slf4j;
-
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+
+import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.core.api.cdi.ConfigurationValue;
+import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.math.EvoalMath;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
+
+import de.evoal.optimisation.pso.api.optimiser.Swarm;
+import de.evoal.optimisation.pso.api.swarm.Particle;
+import de.evoal.optimisation.pso.main.mover.ARPSOMover;
 
 /**
  *  Implements the diversity enhanced particle movement scheme of Riget and Vesterstrom.
@@ -67,6 +70,7 @@ public class ARPSOSwarm extends DefaultSwarm {
      */
     @Override
     public Swarm init(final EObject configuration) throws InitializationException {
+        super.init(configuration);
         arpsoMover = (ARPSOMover) mover;
 
         return this;

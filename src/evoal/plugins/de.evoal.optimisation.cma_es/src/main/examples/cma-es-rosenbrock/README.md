@@ -49,19 +49,19 @@ The output is written to `output/search/`. Repeat a run with its seed, for examp
 
 All numbers are those of `EVOAL_SEED=42`.
 
-- `best-candidate-per-iteration.csv`: `y:0` falls from about 8000 to 4.2 (iteration 100),
-  0.019 (iteration 300) and 7.6e-11 in iteration 409. There, the target ends the search after
-  3280 evaluations, without a restart.
+- `best-candidate-per-iteration.csv`: `y:0` falls from about 27000 to 3.7 (iteration 100),
+  7.4e-5 (iteration 300) and 9.3e-11 in iteration 354. There, the target ends the search after
+  2840 evaluations, without a restart.
 - `metrics-per-iteration.csv`: the distribution of every iteration.
   - `sigma` falls while the distribution follows the valley. It grows again where the valley
-    bends (iterations 200-300). At the end it is 0.0013.
-  - `axis-ratio` grows to 44: C becomes a long, thin ellipsoid along the valley.
+    bends (iterations 100-260). At the end it is 0.00056.
+  - `axis-ratio` grows to 64: C becomes a long, thin ellipsoid along the valley.
   - `mean-x:0` … `mean-x:4` approach 1.
 - `learned-linkage.csv`:
-  - `learned-correlation-1`, the correlation of `x:0` and `x:1` that C implies, ends near 0.87
+  - `learned-correlation-1`, the correlation of `x:0` and `x:1` that C implies, ends near 0.95
     (declared: 0.5);
   - `within-building-block-1` approaches 0.99;
-  - `between-building-block-1` approaches 0.85.
+  - `between-building-block-1` approaches 0.96.
 
   Near the minimum, all variables of the Rosenbrock function are strongly correlated, so the
   block is not separated from the other variables: the declared linkage describes the problem

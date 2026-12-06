@@ -2,97 +2,270 @@
   "formatVersion" : "2027.4.0",
   "number" : 12,
   "individuals" : [ {
-    "id" : 781,
+    "id" : 719,
     "input" : {
-      "x:0" : -0.9614847374847377,
-      "x:1" : 0.9439804639804636,
-      "n:0" : 1,
-      "n:1" : 0
-    },
-    "output" : {
-      "y:0" : 3.7200267632631707
-    },
-    "fitness" : [ 3.7200267632631707 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 714 ]
-    } ]
-  }, {
-    "id" : 785,
-    "input" : {
-      "x:0" : -0.9614847374847377,
-      "x:1" : 0.9439804639804636,
-      "n:0" : 1,
-      "n:1" : 0
-    },
-    "output" : {
-      "y:0" : 3.7200267632631707
-    },
-    "fitness" : [ 3.7200267632631707 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 714 ]
-    } ]
-  }, {
-    "id" : 726,
-    "input" : {
-      "x:0" : -0.04126007326007386,
-      "x:1" : 1.906715506715507,
-      "n:0" : 0,
-      "n:1" : 0
-    },
-    "output" : {
-      "y:0" : 5.640517413962755
-    },
-    "fitness" : [ 5.640517413962755 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 681 ]
-    } ]
-  }, {
-    "id" : 782,
-    "input" : {
-      "x:0" : -0.04126007326007386,
-      "x:1" : 1.906715506715507,
-      "n:0" : 0,
-      "n:1" : 0
-    },
-    "output" : {
-      "y:0" : 5.640517413962755
-    },
-    "fitness" : [ 5.640517413962755 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 681 ]
-    } ]
-  }, {
-    "id" : 783,
-    "input" : {
-      "x:0" : 0.04126007326007297,
-      "x:1" : 1.8917118437118434,
-      "n:0" : 0,
-      "n:1" : 0
-    },
-    "output" : {
-      "y:0" : 6.141191640005381
-    },
-    "fitness" : [ 6.141191640005381 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 718 ]
-    } ]
-  }, {
-    "id" : 724,
-    "input" : {
-      "x:0" : -0.038759462759462515,
-      "x:1" : -1.9092161172161175,
+      "x:0" : 0.9939926739926737,
+      "x:1" : -0.0337582417582416,
       "n:0" : -1,
       "n:1" : 0
     },
     "output" : {
-      "y:0" : 6.524901117360386
+      "y:0" : 2.2203933152551514
     },
-    "fitness" : [ 6.524901117360386 ],
+    "fitness" : [ 2.2203933152551514 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 681 ]
+    } ]
+  }, {
+    "id" : 726,
+    "input" : {
+      "x:0" : 0.9939926739926737,
+      "x:1" : -0.0337582417582416,
+      "n:0" : 0,
+      "n:1" : -1
+    },
+    "output" : {
+      "y:0" : 2.2203933152551514
+    },
+    "fitness" : [ 2.2203933152551514 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 703 ]
+    } ]
+  }, {
+    "id" : 776,
+    "input" : {
+      "x:0" : 0.9939926739926737,
+      "x:1" : -0.0337582417582416,
+      "n:0" : -1,
+      "n:1" : 0
+    },
+    "output" : {
+      "y:0" : 2.2203933152551514
+    },
+    "fitness" : [ 2.2203933152551514 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 703, 706 ],
+      "partner" : 775,
+      "properties" : {
+        "operators" : [ "uniform-crossover", "creep-mutation" ],
+        "changed-features" : [ "n:0", "n:1" ]
+      }
+    } ]
+  }, {
+    "id" : 780,
+    "input" : {
+      "x:0" : 1.029001221001221,
+      "x:1" : 0.0337582417582416,
+      "n:0" : -1,
+      "n:1" : 0
+    },
+    "output" : {
+      "y:0" : 2.449654610943014
+    },
+    "fitness" : [ 2.449654610943014 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 714 ]
+    } ]
+  }, {
+    "id" : 778,
+    "input" : {
+      "x:0" : 0.9939926739926737,
+      "x:1" : -0.0337582417582416,
+      "n:0" : -1,
+      "n:1" : -1
+    },
+    "output" : {
+      "y:0" : 3.2203933152551514
+    },
+    "fitness" : [ 3.2203933152551514 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 684 ]
+    } ]
+  }, {
+    "id" : 781,
+    "input" : {
+      "x:0" : 0.9939926739926737,
+      "x:1" : -0.0337582417582416,
+      "n:0" : -1,
+      "n:1" : -1
+    },
+    "output" : {
+      "y:0" : 3.2203933152551514
+    },
+    "fitness" : [ 3.2203933152551514 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 665 ]
+    } ]
+  }, {
+    "id" : 770,
+    "input" : {
+      "x:0" : -0.9939926739926737,
+      "x:1" : -0.03625885225885206,
+      "n:0" : -1,
+      "n:1" : 1
+    },
+    "output" : {
+      "y:0" : 3.254850510438338
+    },
+    "fitness" : [ 3.254850510438338 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 673, 705 ],
+      "partner" : 771,
+      "properties" : {
+        "operators" : [ "multi-point-crossover", "bit-flip-mutation" ],
+        "changed-features" : [ "x:0", "x:1" ]
+      }
+    } ]
+  }, {
+    "id" : 722,
+    "input" : {
+      "x:0" : 0.9939926739926737,
+      "x:1" : -0.9939926739926737,
+      "n:0" : -1,
+      "n:1" : -1
+    },
+    "output" : {
+      "y:0" : 3.9902881383444537
+    },
+    "fitness" : [ 3.9902881383444537 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 696 ]
+    } ]
+  }, {
+    "id" : 761,
+    "input" : {
+      "x:0" : 0.9939926739926737,
+      "x:1" : -1.0990183150183146,
+      "n:0" : 0,
+      "n:1" : -1
+    },
+    "output" : {
+      "y:0" : 5.076714276103601
+    },
+    "fitness" : [ 5.076714276103601 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 706, 696 ],
+      "partner" : 762,
+      "properties" : {
+        "operators" : [ "multi-point-crossover", "uniform-crossover", "creep-mutation" ],
+        "changed-features" : [ "x:1", "n:0", "n:1" ]
+      }
+    } ]
+  }, {
+    "id" : 779,
+    "input" : {
+      "x:0" : 0.9939926739926737,
+      "x:1" : -0.0337582417582416,
+      "n:0" : -2,
+      "n:1" : 0
+    },
+    "output" : {
+      "y:0" : 5.220393315255151
+    },
+    "fitness" : [ 5.220393315255151 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 661 ]
+    } ]
+  }, {
+    "id" : 759,
+    "input" : {
+      "x:0" : 0.9939926739926737,
+      "x:1" : -0.0337582417582416,
+      "n:0" : 0,
+      "n:1" : 2
+    },
+    "output" : {
+      "y:0" : 5.220393315255151
+    },
+    "fitness" : [ 5.220393315255151 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 681, 673 ],
+      "partner" : 760,
+      "properties" : {
+        "operators" : [ "uniform-crossover", "creep-mutation" ],
+        "changed-features" : [ "n:0", "n:1" ]
+      }
+    } ]
+  }, {
+    "id" : 774,
+    "input" : {
+      "x:0" : 0.9939926739926737,
+      "x:1" : 0.0337582417582416,
+      "n:0" : -2,
+      "n:1" : -1
+    },
+    "output" : {
+      "y:0" : 6.220393315255151
+    },
+    "fitness" : [ 6.220393315255151 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 665 ],
+      "properties" : {
+        "operators" : [ "bit-flip-mutation", "creep-mutation" ],
+        "changed-features" : [ "x:1", "n:0" ]
+      }
+    } ]
+  }, {
+    "id" : 743,
+    "input" : {
+      "x:0" : 1.001494505494506,
+      "x:1" : 0.8439560439560445,
+      "n:0" : -1,
+      "n:1" : 1
+    },
+    "output" : {
+      "y:0" : 8.149231950067332
+    },
+    "fitness" : [ 8.149231950067332 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 707, 675 ],
+      "partner" : 763,
+      "properties" : {
+        "operators" : [ "multi-point-crossover", "uniform-crossover" ],
+        "changed-features" : [ "x:0", "x:1", "n:1" ]
+      }
+    } ]
+  }, {
+    "id" : 732,
+    "input" : {
+      "x:0" : 0.9939926739926737,
+      "x:1" : -0.0337582417582416,
+      "n:0" : -3,
+      "n:1" : 1
+    },
+    "output" : {
+      "y:0" : 11.220393315255151
+    },
+    "fitness" : [ 11.220393315255151 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 705 ]
+    } ]
+  }, {
+    "id" : 777,
+    "input" : {
+      "x:0" : 0.9939926739926737,
+      "x:1" : -0.0337582417582416,
+      "n:0" : -3,
+      "n:1" : 2
+    },
+    "output" : {
+      "y:0" : 14.220393315255151
+    },
+    "fitness" : [ 14.220393315255151 ],
     "relationships" : [ {
       "kind" : "identity",
       "targets" : [ 710 ]
@@ -100,391 +273,227 @@
   }, {
     "id" : 767,
     "input" : {
-      "x:0" : -0.04126007326007386,
-      "x:1" : 1.9092161172161166,
-      "n:0" : 0,
-      "n:1" : 1
+      "x:0" : 1.0064957264957268,
+      "x:1" : -0.03625885225885206,
+      "n:0" : -2,
+      "n:1" : 3
     },
     "output" : {
-      "y:0" : 6.56418380861264
+      "y:0" : 14.281067785717987
     },
-    "fitness" : [ 6.56418380861264 ],
+    "fitness" : [ 14.281067785717987 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 715, 681 ],
+      "targets" : [ 699, 706 ],
       "partner" : 766,
       "properties" : {
         "operators" : [ "multi-point-crossover", "uniform-crossover", "creep-mutation" ],
-        "changed-features" : [ "x:0", "x:1", "n:0", "n:1" ]
+        "changed-features" : [ "x:1", "n:0", "n:1" ]
       }
     } ]
   }, {
-    "id" : 765,
+    "id" : 763,
     "input" : {
-      "x:0" : -0.038759462759462515,
-      "x:1" : 1.934222222222222,
-      "n:0" : 1,
-      "n:1" : 1
-    },
-    "output" : {
-      "y:0" : 6.879768079663805
-    },
-    "fitness" : [ 6.879768079663805 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 707, 710 ],
-      "partner" : 764,
-      "properties" : {
-        "operators" : [ "multi-point-crossover", "uniform-crossover", "bit-flip-mutation", "creep-mutation" ],
-        "changed-features" : [ "x:0", "x:1", "n:0", "n:1" ]
-      }
-    } ]
-  }, {
-    "id" : 784,
-    "input" : {
-      "x:0" : -0.16128937728937665,
-      "x:1" : 0.9414798534798541,
-      "n:0" : 1,
-      "n:1" : 0
-    },
-    "output" : {
-      "y:0" : 7.291116693190226
-    },
-    "fitness" : [ 7.291116693190226 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 664 ]
-    } ]
-  }, {
-    "id" : 768,
-    "input" : {
-      "x:0" : -0.04126007326007386,
-      "x:1" : 1.906715506715507,
+      "x:0" : 0.9664859584859586,
+      "x:1" : 0.2863199023199021,
       "n:0" : -1,
-      "n:1" : 1
-    },
-    "output" : {
-      "y:0" : 7.640517413962755
-    },
-    "fitness" : [ 7.640517413962755 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 681, 668 ],
-      "partner" : 769,
-      "properties" : {
-        "operators" : [ "uniform-crossover", "creep-mutation" ],
-        "changed-features" : [ "n:0", "n:1" ]
-      }
-    } ]
-  }, {
-    "id" : 771,
-    "input" : {
-      "x:0" : 0.04126007326007297,
-      "x:1" : 1.879208791208792,
-      "n:0" : 1,
-      "n:1" : 1
-    },
-    "output" : {
-      "y:0" : 8.611723917395679
-    },
-    "fitness" : [ 8.611723917395679 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 675, 708 ],
-      "partner" : 770,
-      "properties" : {
-        "operators" : [ "multi-point-crossover", "uniform-crossover", "creep-mutation" ],
-        "changed-features" : [ "x:0", "n:0", "n:1" ]
-      }
-    } ]
-  }, {
-    "id" : 725,
-    "input" : {
-      "x:0" : -0.11877899877899889,
-      "x:1" : 1.906715506715507,
-      "n:0" : 0,
       "n:1" : -1
     },
     "output" : {
-      "y:0" : 8.976774095002625
+      "y:0" : 15.499256278953013
     },
-    "fitness" : [ 8.976774095002625 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 707 ]
-    } ]
-  }, {
-    "id" : 772,
-    "input" : {
-      "x:0" : -0.16128937728937665,
-      "x:1" : -1.9267203907203911,
-      "n:0" : 0,
-      "n:1" : 0
-    },
-    "output" : {
-      "y:0" : 9.489957224854919
-    },
-    "fitness" : [ 9.489957224854919 ],
+    "fitness" : [ 15.499256278953013 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 705, 710 ],
-      "partner" : 752,
+      "targets" : [ 675, 707 ],
+      "partner" : 743,
       "properties" : {
-        "operators" : [ "uniform-crossover", "bit-flip-mutation", "creep-mutation" ],
-        "changed-features" : [ "x:0", "x:1", "n:0", "n:1" ]
+        "operators" : [ "multi-point-crossover", "uniform-crossover", "bit-flip-mutation", "creep-mutation" ],
+        "changed-features" : [ "x:0", "x:1", "n:1" ]
       }
     } ]
   }, {
-    "id" : 779,
+    "id" : 760,
     "input" : {
-      "x:0" : -0.14378510378510345,
-      "x:1" : 1.911716727716728,
-      "n:0" : 0,
-      "n:1" : 1
+      "x:0" : -0.6864175824175822,
+      "x:1" : -0.0337582417582416,
+      "n:0" : -1,
+      "n:1" : 0
     },
     "output" : {
-      "y:0" : 9.98554377255897
+      "y:0" : 15.58599700640498
     },
-    "fitness" : [ 9.98554377255897 ],
+    "fitness" : [ 15.58599700640498 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 679, 688 ],
-      "partner" : 780,
+      "targets" : [ 673, 681 ],
+      "partner" : 759,
       "properties" : {
-        "operators" : [ "multi-point-crossover", "bit-flip-mutation", "creep-mutation" ],
+        "operators" : [ "uniform-crossover", "bit-flip-mutation" ],
         "changed-features" : [ "x:0", "n:1" ]
       }
     } ]
   }, {
-    "id" : 752,
+    "id" : 768,
     "input" : {
-      "x:0" : -0.038759462759462515,
-      "x:1" : -1.9092161172161175,
-      "n:0" : 2,
-      "n:1" : 1
-    },
-    "output" : {
-      "y:0" : 10.524901117360386
-    },
-    "fitness" : [ 10.524901117360386 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 710, 705 ],
-      "partner" : 772,
-      "properties" : {
-        "operators" : [ "uniform-crossover" ],
-        "changed-features" : [ "n:0", "n:1" ]
-      }
-    } ]
-  }, {
-    "id" : 734,
-    "input" : {
-      "x:0" : -0.08627106227106296,
-      "x:1" : -1.934222222222222,
-      "n:0" : 1,
-      "n:1" : -2
-    },
-    "output" : {
-      "y:0" : 11.024137331079448
-    },
-    "fitness" : [ 11.024137331079448 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 721 ]
-    } ]
-  }, {
-    "id" : 775,
-    "input" : {
-      "x:0" : -0.9189743589743591,
-      "x:1" : 1.906715506715507,
-      "n:0" : 0,
+      "x:0" : 1.0340024420024418,
+      "x:1" : 1.2365518925518932,
+      "n:0" : -1,
       "n:1" : 2
     },
     "output" : {
-      "y:0" : 11.417328243324192
+      "y:0" : 16.981608534144023
     },
-    "fitness" : [ 11.417328243324192 ],
+    "fitness" : [ 16.981608534144023 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 708, 722 ],
-      "partner" : 756,
+      "targets" : [ 675, 700 ],
+      "partner" : 769,
       "properties" : {
-        "operators" : [ "multi-point-crossover", "creep-mutation" ],
-        "changed-features" : [ "x:0", "n:0", "n:1" ]
+        "operators" : [ "multi-point-crossover", "bit-flip-mutation", "creep-mutation" ],
+        "changed-features" : [ "x:0", "x:1", "n:1" ]
       }
     } ]
   }, {
-    "id" : 776,
+    "id" : 764,
     "input" : {
-      "x:0" : -0.16128937728937665,
-      "x:1" : 1.8917118437118434,
+      "x:0" : 4.037235653235652,
+      "x:1" : -0.0337582417582416,
       "n:0" : 0,
       "n:1" : -1
     },
     "output" : {
-      "y:0" : 11.541651791421138
+      "y:0" : 17.7969577893886
     },
-    "fitness" : [ 11.541651791421138 ],
+    "fitness" : [ 17.7969577893886 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 715, 706 ],
-      "partner" : 759,
+      "targets" : [ 700, 703 ],
+      "partner" : 765,
       "properties" : {
-        "operators" : [ "multi-point-crossover", "bit-flip-mutation", "creep-mutation" ],
+        "operators" : [ "multi-point-crossover", "uniform-crossover", "bit-flip-mutation" ],
         "changed-features" : [ "x:0", "x:1", "n:0", "n:1" ]
       }
     } ]
   }, {
-    "id" : 777,
+    "id" : 762,
     "input" : {
-      "x:0" : -0.12127960927960846,
-      "x:1" : 1.911716727716728,
+      "x:0" : 0.996493284493285,
+      "x:1" : -0.9264761904761905,
       "n:0" : 0,
-      "n:1" : 2
+      "n:1" : 4
     },
     "output" : {
-      "y:0" : 11.934372060257878
+      "y:0" : 18.90199443291761
     },
-    "fitness" : [ 11.934372060257878 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 679 ]
-    } ]
-  }, {
-    "id" : 756,
-    "input" : {
-      "x:0" : 0.07126739926739933,
-      "x:1" : -1.8517020757020757,
-      "n:0" : -2,
-      "n:1" : 0
-    },
-    "output" : {
-      "y:0" : 12.455767007929829
-    },
-    "fitness" : [ 12.455767007929829 ],
+    "fitness" : [ 18.90199443291761 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 722, 708 ],
-      "partner" : 775,
+      "targets" : [ 696, 706 ],
+      "partner" : 761,
       "properties" : {
-        "operators" : [ "multi-point-crossover" ],
-        "changed-features" : [ "x:0" ]
-      }
-    } ]
-  }, {
-    "id" : 778,
-    "input" : {
-      "x:0" : 0.17629304029304027,
-      "x:1" : 1.911716727716728,
-      "n:0" : 0,
-      "n:1" : 2
-    },
-    "output" : {
-      "y:0" : 14.717789146873102
-    },
-    "fitness" : [ 14.717789146873102 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 668, 679 ],
-      "properties" : {
-        "operators" : [ "uniform-crossover", "bit-flip-mutation", "creep-mutation" ],
-        "changed-features" : [ "x:0", "n:0", "n:1" ]
+        "operators" : [ "multi-point-crossover", "uniform-crossover", "bit-flip-mutation", "creep-mutation" ],
+        "changed-features" : [ "x:0", "x:1", "n:0", "n:1" ]
       }
     } ]
   }, {
     "id" : 773,
     "input" : {
-      "x:0" : -0.11377777777777798,
-      "x:1" : -1.9467252747252748,
-      "n:0" : 0,
-      "n:1" : -3
+      "x:0" : 1.0064957264957268,
+      "x:1" : -0.0337582417582416,
+      "n:0" : -4,
+      "n:1" : 2
     },
     "output" : {
-      "y:0" : 15.806036461254124
+      "y:0" : 21.2466105905348
     },
-    "fitness" : [ 15.806036461254124 ],
+    "fitness" : [ 21.2466105905348 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 699 ],
+      "properties" : {
+        "operators" : [ "creep-mutation" ],
+        "changed-features" : [ "n:0", "n:1" ]
+      }
+    } ]
+  }, {
+    "id" : 765,
+    "input" : {
+      "x:0" : 0.2863199023199021,
+      "x:1" : 0.026256410256410234,
+      "n:0" : 0,
+      "n:1" : 3
+    },
+    "output" : {
+      "y:0" : 21.48073316122356
+    },
+    "fitness" : [ 21.48073316122356 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 721, 717 ],
-      "partner" : 774,
+      "targets" : [ 703, 700 ],
+      "partner" : 764,
+      "properties" : {
+        "operators" : [ "multi-point-crossover", "uniform-crossover", "bit-flip-mutation", "creep-mutation" ],
+        "changed-features" : [ "x:0", "x:1", "n:1" ]
+      }
+    } ]
+  }, {
+    "id" : 772,
+    "input" : {
+      "x:0" : 0.9664859584859586,
+      "x:1" : -1.2465543345543346,
+      "n:0" : -1,
+      "n:1" : 3
+    },
+    "output" : {
+      "y:0" : 22.492403158378423
+    },
+    "fitness" : [ 22.492403158378423 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 703, 706 ],
+      "partner" : 753,
       "properties" : {
         "operators" : [ "multi-point-crossover", "uniform-crossover", "bit-flip-mutation", "creep-mutation" ],
         "changed-features" : [ "x:0", "x:1", "n:0", "n:1" ]
       }
     } ]
   }, {
-    "id" : 770,
+    "id" : 753,
     "input" : {
-      "x:0" : -0.27881807081807075,
-      "x:1" : 1.906715506715507,
+      "x:0" : 0.9939926739926737,
+      "x:1" : -0.45886202686202715,
       "n:0" : -1,
       "n:1" : -1
     },
     "output" : {
-      "y:0" : 19.18320807087062
+      "y:0" : 22.873501038176222
     },
-    "fitness" : [ 19.18320807087062 ],
+    "fitness" : [ 22.873501038176222 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 708, 675 ],
-      "partner" : 771,
+      "targets" : [ 706, 703 ],
+      "partner" : 772,
       "properties" : {
-        "operators" : [ "multi-point-crossover", "uniform-crossover", "creep-mutation" ],
-        "changed-features" : [ "x:0", "n:1" ]
-      }
-    } ]
-  }, {
-    "id" : 729,
-    "input" : {
-      "x:0" : 0.17879365079365073,
-      "x:1" : 1.911716727716728,
-      "n:0" : -1,
-      "n:1" : 3
-    },
-    "output" : {
-      "y:0" : 20.859790738077187
-    },
-    "fitness" : [ 20.859790738077187 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 668 ]
-    } ]
-  }, {
-    "id" : 769,
-    "input" : {
-      "x:0" : -0.17879365079365073,
-      "x:1" : 1.8492014652014657,
-      "n:0" : 0,
-      "n:1" : 3
-    },
-    "output" : {
-      "y:0" : 22.2880724018504
-    },
-    "fitness" : [ 22.2880724018504 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 668, 681 ],
-      "partner" : 768,
-      "properties" : {
-        "operators" : [ "uniform-crossover", "bit-flip-mutation" ],
-        "changed-features" : [ "x:0", "x:1", "n:0" ]
+        "operators" : [ "multi-point-crossover", "uniform-crossover" ],
+        "changed-features" : [ "x:1", "n:1" ]
       }
     } ]
   }, {
     "id" : 766,
     "input" : {
-      "x:0" : -0.17879365079365073,
-      "x:1" : -1.7741831501831502,
-      "n:0" : -2,
+      "x:0" : 1.0064957264957268,
+      "x:1" : -0.8289523809523809,
+      "n:0" : -4,
       "n:1" : 1
     },
     "output" : {
-      "y:0" : 22.33980778517129
+      "y:0" : 23.948772479032485
     },
-    "fitness" : [ 22.33980778517129 ],
+    "fitness" : [ 23.948772479032485 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 681, 715 ],
+      "targets" : [ 706, 699 ],
       "partner" : 767,
       "properties" : {
         "operators" : [ "multi-point-crossover", "uniform-crossover", "bit-flip-mutation", "creep-mutation" ],
@@ -492,179 +501,168 @@
       }
     } ]
   }, {
-    "id" : 764,
+    "id" : 725,
     "input" : {
-      "x:0" : -0.11877899877899889,
-      "x:1" : -3.2120341880341883,
+      "x:0" : 4.154764346764348,
+      "x:1" : 0.0337582417582416,
       "n:0" : -1,
-      "n:1" : -1
+      "n:1" : 2
     },
     "output" : {
-      "y:0" : 22.626381154103385
+      "y:0" : 26.85424221764542
     },
-    "fitness" : [ 22.626381154103385 ],
+    "fitness" : [ 26.85424221764542 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 700 ]
+    } ]
+  }, {
+    "id" : 771,
+    "input" : {
+      "x:0" : 0.6739145299145299,
+      "x:1" : -0.0337582417582416,
+      "n:0" : -3,
+      "n:1" : 2
+    },
+    "output" : {
+      "y:0" : 28.279977492299622
+    },
+    "fitness" : [ 28.279977492299622 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 710, 707 ],
-      "partner" : 765,
+      "targets" : [ 705, 673 ],
+      "partner" : 770,
       "properties" : {
-        "operators" : [ "multi-point-crossover", "uniform-crossover", "bit-flip-mutation" ],
-        "changed-features" : [ "x:0", "x:1", "n:1" ]
+        "operators" : [ "multi-point-crossover", "bit-flip-mutation", "creep-mutation" ],
+        "changed-features" : [ "x:0", "n:1" ]
       }
     } ]
   }, {
-    "id" : 759,
+    "id" : 775,
     "input" : {
-      "x:0" : -0.058764346764346165,
-      "x:1" : -1.6141440781440783,
-      "n:0" : -1,
-      "n:1" : 1
+      "x:0" : 0.2863199023199021,
+      "x:1" : -0.8214505494505495,
+      "n:0" : 1,
+      "n:1" : 4
     },
     "output" : {
-      "y:0" : 22.819416252811465
+      "y:0" : 35.6789696862513
     },
-    "fitness" : [ 22.819416252811465 ],
+    "fitness" : [ 35.6789696862513 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 706, 715 ],
+      "targets" : [ 706, 703 ],
       "partner" : 776,
       "properties" : {
-        "operators" : [ "multi-point-crossover" ],
-        "changed-features" : [ "x:0", "x:1" ]
+        "operators" : [ "uniform-crossover", "bit-flip-mutation", "creep-mutation" ],
+        "changed-features" : [ "x:0", "n:0", "n:1" ]
       }
     } ]
   }, {
-    "id" : 780,
+    "id" : 769,
     "input" : {
-      "x:0" : 0.19879853479853438,
-      "x:1" : 1.8492014652014657,
-      "n:0" : 0,
+      "x:0" : 4.752410256410257,
+      "x:1" : 0.8339536019536018,
+      "n:0" : -2,
       "n:1" : 3
     },
     "output" : {
-      "y:0" : 23.46000261834132
+      "y:0" : 51.09573353956395
     },
-    "fitness" : [ 23.46000261834132 ],
+    "fitness" : [ 51.09573353956395 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 688, 679 ],
-      "partner" : 779,
+      "targets" : [ 700, 675 ],
+      "partner" : 768,
       "properties" : {
-        "operators" : [ "multi-point-crossover", "bit-flip-mutation" ],
-        "changed-features" : [ "x:0", "x:1" ]
-      }
-    } ]
-  }, {
-    "id" : 774,
-    "input" : {
-      "x:0" : -0.22130402930402937,
-      "x:1" : 1.9092161172161166,
-      "n:0" : 1,
-      "n:1" : 3
-    },
-    "output" : {
-      "y:0" : 23.484027819482584
-    },
-    "fitness" : [ 23.484027819482584 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 717, 721 ],
-      "partner" : 773,
-      "properties" : {
-        "operators" : [ "multi-point-crossover", "uniform-crossover", "bit-flip-mutation" ],
-        "changed-features" : [ "x:0", "x:1", "n:0" ]
+        "operators" : [ "multi-point-crossover", "bit-flip-mutation", "creep-mutation" ],
+        "changed-features" : [ "x:0", "x:1", "n:0", "n:1" ]
       }
     } ]
   } ],
   "steps" : [ ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 781, 785 ]
+    "members" : [ 719, 726, 776 ]
   }, {
     "number" : 1,
-    "members" : [ 726, 782 ]
-  }, {
-    "number" : 2,
-    "members" : [ 783 ]
-  }, {
-    "number" : 3,
-    "members" : [ 724 ]
-  }, {
-    "number" : 4,
-    "members" : [ 767 ]
-  }, {
-    "number" : 5,
-    "members" : [ 765 ]
-  }, {
-    "number" : 6,
-    "members" : [ 784 ]
-  }, {
-    "number" : 7,
-    "members" : [ 768 ]
-  }, {
-    "number" : 8,
-    "members" : [ 771 ]
-  }, {
-    "number" : 9,
-    "members" : [ 725 ]
-  }, {
-    "number" : 10,
-    "members" : [ 772 ]
-  }, {
-    "number" : 11,
-    "members" : [ 779 ]
-  }, {
-    "number" : 12,
-    "members" : [ 752 ]
-  }, {
-    "number" : 13,
-    "members" : [ 734 ]
-  }, {
-    "number" : 14,
-    "members" : [ 775 ]
-  }, {
-    "number" : 15,
-    "members" : [ 776 ]
-  }, {
-    "number" : 16,
-    "members" : [ 777 ]
-  }, {
-    "number" : 17,
-    "members" : [ 756 ]
-  }, {
-    "number" : 18,
-    "members" : [ 778 ]
-  }, {
-    "number" : 19,
-    "members" : [ 773 ]
-  }, {
-    "number" : 20,
-    "members" : [ 770 ]
-  }, {
-    "number" : 21,
-    "members" : [ 729 ]
-  }, {
-    "number" : 22,
-    "members" : [ 769 ]
-  }, {
-    "number" : 23,
-    "members" : [ 766 ]
-  }, {
-    "number" : 24,
-    "members" : [ 764 ]
-  }, {
-    "number" : 25,
-    "members" : [ 759 ]
-  }, {
-    "number" : 26,
     "members" : [ 780 ]
   }, {
-    "number" : 27,
+    "number" : 2,
+    "members" : [ 778, 781 ]
+  }, {
+    "number" : 3,
+    "members" : [ 770 ]
+  }, {
+    "number" : 4,
+    "members" : [ 722 ]
+  }, {
+    "number" : 5,
+    "members" : [ 761 ]
+  }, {
+    "number" : 6,
+    "members" : [ 779, 759 ]
+  }, {
+    "number" : 7,
     "members" : [ 774 ]
+  }, {
+    "number" : 8,
+    "members" : [ 743 ]
+  }, {
+    "number" : 9,
+    "members" : [ 732 ]
+  }, {
+    "number" : 10,
+    "members" : [ 777 ]
+  }, {
+    "number" : 11,
+    "members" : [ 767 ]
+  }, {
+    "number" : 12,
+    "members" : [ 763 ]
+  }, {
+    "number" : 13,
+    "members" : [ 760 ]
+  }, {
+    "number" : 14,
+    "members" : [ 768 ]
+  }, {
+    "number" : 15,
+    "members" : [ 764 ]
+  }, {
+    "number" : 16,
+    "members" : [ 762 ]
+  }, {
+    "number" : 17,
+    "members" : [ 773 ]
+  }, {
+    "number" : 18,
+    "members" : [ 765 ]
+  }, {
+    "number" : 19,
+    "members" : [ 772 ]
+  }, {
+    "number" : 20,
+    "members" : [ 753 ]
+  }, {
+    "number" : 21,
+    "members" : [ 766 ]
+  }, {
+    "number" : 22,
+    "members" : [ 725 ]
+  }, {
+    "number" : 23,
+    "members" : [ 771 ]
+  }, {
+    "number" : 24,
+    "members" : [ 775 ]
+  }, {
+    "number" : 25,
+    "members" : [ 769 ]
   } ],
-  "bestSoFar" : 714,
+  "bestSoFar" : 681,
   "metrics" : {
-    "evaluations.real" : 268,
+    "evaluations.real" : 260,
     "evaluations.surrogate" : 0
   }
 }

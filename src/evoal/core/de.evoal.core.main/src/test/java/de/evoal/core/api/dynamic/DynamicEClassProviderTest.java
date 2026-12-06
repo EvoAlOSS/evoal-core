@@ -4,42 +4,43 @@ import java.util.List;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.core.api.ecore.info.FeatureBoundaries;
-import de.evoal.core.api.ecore.info.FeatureScales;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.definitions.ScaleType;
-
 import de.evoal.languages.model.base.definitions.AttributeDefinition;
 import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.base.definitions.DefinitionsFactory;
-import de.evoal.languages.model.base.expressions.ExpressionsPackage;
 import de.evoal.languages.model.base.definitions.EnumDefinition;
 import de.evoal.languages.model.base.definitions.EnumLiteralDefinition;
+import de.evoal.languages.model.base.definitions.ScaleType;
+import de.evoal.languages.model.base.expressions.Expression;
+import de.evoal.languages.model.base.expressions.ExpressionsFactory;
+import de.evoal.languages.model.base.expressions.ExpressionsPackage;
+import de.evoal.languages.model.base.expressions.IntegerLiteral;
+import de.evoal.languages.model.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.model.base.types.ArrayType;
 import de.evoal.languages.model.base.types.EnumDefinitionReference;
 import de.evoal.languages.model.base.types.Type;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.ExpressionsFactory;
-import de.evoal.languages.model.base.expressions.IntegerLiteral;
-import de.evoal.languages.model.base.expressions.ValueDefinitionReference;
-import org.eclipse.emf.ecore.EEnum;
-import org.eclipse.emf.ecore.EEnumLiteral;
 import de.evoal.languages.model.base.types.TypesFactory;
 import de.evoal.languages.model.dl.DefinitionModule;
 import de.evoal.languages.model.dl.DlFactory;
 import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.core.CorePackage;
+
+import de.evoal.core.api.ecore.info.FeatureBoundaries;
+import de.evoal.core.api.ecore.info.FeatureScales;
 
 public class DynamicEClassProviderTest {
     /**
@@ -488,7 +489,7 @@ public class DynamicEClassProviderTest {
             final FeatureBoundaries.Boundaries weight = new FeatureBoundaries().get(part.getEStructuralFeature("weight"));
             Assertions.assertEquals(0.0, weight.lower().doubleValue());
             Assertions.assertEquals(1.0, weight.upper().doubleValue());
-            Assertions.assertFalse(weight.UpperIncluded());
+            Assertions.assertFalse(weight.upperIncluded());
 
             final FeatureBoundaries.Boundaries limit = new FeatureBoundaries().get(part.getEStructuralFeature("limit"));
             Assertions.assertEquals(1, limit.lower().intValue());

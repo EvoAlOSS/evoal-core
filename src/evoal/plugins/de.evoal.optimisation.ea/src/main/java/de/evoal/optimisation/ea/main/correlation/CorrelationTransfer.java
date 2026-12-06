@@ -17,7 +17,6 @@ import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.languages.model.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.TypedEObject;
-
 import de.evoal.optimisation.api.correlations.Correlation;
 import de.evoal.optimisation.api.correlations.CorrelationKind;
 
@@ -226,7 +225,7 @@ public final class CorrelationTransfer {
         final double lower = bounds.lower().doubleValue();
         final double upper = bounds.upper().doubleValue();
         final double lowest = integer && !bounds.lowerIncluded() ? lower + 1.0 : lower;
-        final double highest = integer && !bounds.UpperIncluded() ? upper - 1.0 : upper;
+        final double highest = integer && !bounds.upperIncluded() ? upper - 1.0 : upper;
 
         if(!(upper > lower) || Double.isInfinite(upper - lower)) {
             log.warn("The '{}' skips the {}: '{}' has no finite range.", operator, correlation, feature.getName());

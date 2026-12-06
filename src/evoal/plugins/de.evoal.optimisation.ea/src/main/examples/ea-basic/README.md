@@ -57,7 +57,7 @@ EVOAL_SEED=42 ./01-run-search.sh
 
 - `output/search/best-candidate-per-iteration.csv`: the best candidate of every
   generation; a generation has several rows if candidates are equally good,
-  e.g. a parent and its unchanged copy. With the seed 42, `y:0` falls from about 52 to about 0.01 within
+  e.g. a parent and its unchanged copy. With the seed 42, `y:0` falls from about 58 to about 0.004 within
   the 100 generations, and all variables approach 0.
 - `output/search/candidates-per-iteration.csv`: all 40 candidates of every
   generation. Plot `x:0` against `x:1` for some generations: first the

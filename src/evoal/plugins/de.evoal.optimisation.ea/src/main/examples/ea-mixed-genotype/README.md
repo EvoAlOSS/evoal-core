@@ -50,9 +50,9 @@ example `EVOAL_SEED=42 ./01-run-search.sh`.
 ## What to look at
 
 - `output/search/best-candidate-per-iteration.csv`: the best candidates of
-  every generation. With the seed 42, the integer variables reach 0 after 15
-  generations, and the real variables stay near (2, 1), a local minimum with the
-  value 5: roulette wheel selection hardly prefers a slightly
+  every generation. With the seed 42, the integer variables reach 0 after 13
+  generations, and the real variables end near (-1, 0), a local minimum with the
+  value 1: roulette wheel selection hardly prefers a slightly
   better candidate once the population is close together.
 - `output/search/memory-model/iteration-<n>.json`: every child refers to its
   parents (`Recombination`, `Mutation` or `Identity`). The property `operators`
