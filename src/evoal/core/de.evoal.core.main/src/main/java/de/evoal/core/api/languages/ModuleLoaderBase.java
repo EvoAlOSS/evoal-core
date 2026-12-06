@@ -1,30 +1,42 @@
 package de.evoal.core.api.languages;
 
-import de.evoal.core.api.provenance.RunRecord;
-import com.google.inject.Injector;
-import de.evoal.core.api.board.Blackboard;
-import de.evoal.core.api.utils.EvoAlShutDownException;
-import de.evoal.core.api.validation.components.MetaValidationComponent;
-import de.evoal.core.api.validation.model.Diagnostics;
-import de.evoal.languages.model.base.Import;
-import de.evoal.languages.model.utils.scoping.ClasspathGlobalScopeProvider;
+import java.io.File;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.Spliterator;
+import java.util.Spliterators;
+import java.util.stream.StreamSupport;
+
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.event.Reception;
-import lombok.NonNull;
+import jakarta.inject.Inject;
+
 import lombok.extern.slf4j.Slf4j;
+
+import com.google.inject.Injector;
+
+import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.xtext.resource.XtextResource;
 import org.eclipse.xtext.resource.XtextResourceSet;
 
-import jakarta.inject.Inject;
-import java.io.File;
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
+import de.evoal.languages.model.base.Import;
+import de.evoal.languages.model.utils.scoping.ClasspathGlobalScopeProvider;
+
+import de.evoal.core.api.board.Blackboard;
+import de.evoal.core.api.provenance.RunRecord;
+import de.evoal.core.api.utils.EvoAlShutDownException;
+import de.evoal.core.api.utils.EvoalIOException;
+import de.evoal.core.api.validation.components.MetaValidationComponent;
+import de.evoal.core.api.validation.model.Diagnostics;
 
 @Slf4j
 public abstract class ModuleLoaderBase<T extends EObject> {
@@ -74,13 +86,18 @@ public abstract class ModuleLoaderBase<T extends EObject> {
     protected abstract void initializeEMF();
 
     /**
-     * Parses the given generator file and returns the corresponding model.
+     * Parses the configuration file with its imports, validates them and returns the module.
+     *   The file and every file it imports, directly or indirectly, are parsed once: the
+     *   imports are followed with a work list, so imports that no reference points into are
+     *   loaded and validated as well, and cycles of imports need no special treatment.
      *
-     * @param modelURI The model file to read.
-     * @return The data validation model or an empty optional.
+     * @param modelURI The configuration file to read.
+     * @return The module of the configuration file.
+     * @throws IllegalArgumentException if a file cannot be read, with an {@link EvoalIOException}
+     *   that names the file as cause.
      */
     private T read(final URI modelURI) {
-        log.info("Reading model file {}.", modelURI);
+        log.debug("Reading model file {}.", modelURI);
 
         final Injector injector = setupInjector();
 
@@ -88,41 +105,137 @@ public abstract class ModuleLoaderBase<T extends EObject> {
         resourceSet.addLoadOption(XtextResource.OPTION_RESOLVE_ALL, Boolean.TRUE);
         resourceSet.addLoadOption(XtextResource.OPTION_ENCODING, "UTF-8");
 
+        final Resource root = loadWithImports(resourceSet, modelURI);
+        EcoreUtil.resolveAll(resourceSet);
+        importsFirst(resourceSet, root);
+
+        observedErrors = false;
+        validate(resourceSet);
+
+        // the files of the configuration (with their imports) belong to the provenance of the run
+        resourceSet.getResources()
+                   .forEach(loaded -> RunRecord.current().configuration(loaded.getURI()));
+
+        if(observedErrors) {
+            log.error("An error was found while validating '{}'. Please fix the shown errors and rerun EvoAl.",
+                      modelURI);
+            throw new EvoAlShutDownException(3);
+        }
+
+        return toModule(root);
+    }
+
+    /**
+     * Loads the file and every file it imports, directly or indirectly, each once.
+     *
+     * @param resourceSet The resource set to load into.
+     * @param modelURI The configuration file.
+     * @return The resource of the configuration file.
+     */
+    private static Resource loadWithImports(final ResourceSet resourceSet, final URI modelURI) {
+        final Resource root = load(resourceSet, modelURI, modelURI);
+        final Set<URI> visited = new HashSet<>();
+        final Deque<Resource> pending = new ArrayDeque<>();
+        visited.add(modelURI);
+        pending.add(root);
+
+        while(!pending.isEmpty()) {
+            final Resource resource = pending.poll();
+            final List<URI> imported = importsOf(resource);
+            for(final URI uri : imported) {
+                if(visited.add(uri)) {
+                    final Resource importedResource = load(resourceSet, uri, resource.getURI());
+                    pending.add(importedResource);
+                }
+            }
+        }
+
+        return root;
+    }
+
+    /**
+     * Orders the resources as the validation needs them: every file after the files it imports,
+     *   as far as cycles allow, and the configuration file last, also behind files that no
+     *   import names. The validation of the configuration creates the dynamic classes of the DL
+     *   types it uses and attaches their mapping to the parsed definitions, so the files of the
+     *   definitions must be validated before.
+     *
+     * @param resourceSet The loaded resources.
+     * @param root The resource of the configuration file.
+     */
+    static void importsFirst(final ResourceSet resourceSet, final Resource root) {
+        final List<Resource> order = new ArrayList<>();
+        final Set<Resource> visited = new HashSet<>();
+        addAfterImports(resourceSet, root, visited, order);
+
+        final EList<Resource> resources = resourceSet.getResources();
+        for(int index = 0; index < order.size(); ++index) {
+            final Resource resource = order.get(index);
+            resources.move(index, resource);
+        }
+
+        // a resource that no import names, e.g. one loaded through a reference, stays behind the
+        // ordered ones, so the configuration file is moved to the end
+        final int last = resources.size() - 1;
+        resources.move(last, root);
+    }
+
+    /**
+     * Adds the files the resource imports, depth first, and then the resource.
+     */
+    private static void addAfterImports(final ResourceSet resourceSet, final Resource resource,
+                                        final Set<Resource> visited,
+                                        final List<Resource> order) {
+        if(!visited.add(resource)) {
+            return;
+        }
+
+        for(final URI uri : importsOf(resource)) {
+            final Resource imported = resourceSet.getResource(uri, false);
+            if(imported != null) {
+                addAfterImports(resourceSet, imported, visited, order);
+            }
+        }
+
+        order.add(resource);
+    }
+
+    /**
+     * @return The files the resource imports.
+     */
+    private static List<URI> importsOf(final Resource resource) {
+        final Spliterator<EObject> contents = Spliterators.spliteratorUnknownSize(resource.getAllContents(),
+                                                                                  Spliterator.ORDERED);
+
+        return StreamSupport.stream(contents, false)
+                            .filter(Import.class::isInstance)
+                            .map(Import.class::cast)
+                            .map(imp -> importedUri(resource, imp))
+                            .toList();
+    }
+
+    /**
+     * Loads one file of the configuration.
+     *
+     * @param resourceSet The resource set to load into.
+     * @param uri The file.
+     * @param importer The file that imports it, the file itself for the configuration file.
+     * @return The resource.
+     * @throws IllegalArgumentException if the file cannot be read.
+     */
+    private static Resource load(final ResourceSet resourceSet, final URI uri, final URI importer) {
+        log.debug("Loading {}.", uri);
+
         try {
+            return resourceSet.getResource(uri, true);
+        } catch(final RuntimeException e) {
+            final String message = uri.equals(importer)
+                                   ? "Cannot read the configuration file '" + uri + "'."
+                                   : "Cannot read the file '" + uri + "' that '" + importer + "' imports.";
+            final Throwable cause = e.getCause() == null ? e : e.getCause();
+            final EvoalIOException failure = new EvoalIOException(message, cause);
 
-            final ArrayList<URI> loadingStack = new ArrayList<>();
-            loadingStack.add(modelURI);
-
-            log.info("Pre-Loading model URI {}", modelURI);
-            final ArrayList<URI> order = extractLoadingGraph(injector, loadingStack);
-
-            log.info("Loading the model and transitive resources.");
-
-            log.info("Loading model from URI {}.", modelURI);
-            Resource resource = null;
-            for (URI uri : order) {
-                resource = resourceSet.getResource(uri, true);
-            }
-            EcoreUtil.resolveAll(resource);
-
-            observedErrors = false;
-            validate(resourceSet);
-
-            // the files of the configuration (with their imports) belong to the provenance of the run
-            resourceSet.getResources()
-                       .forEach(loaded -> RunRecord.current().configuration(loaded.getURI()));
-
-            if (observedErrors) {
-                log.error("An error was found while validating '{}'. Please fix the shown errors and rerun EvoAl.", modelURI);
-                throw new EvoAlShutDownException(3);
-            }
-
-            return toModule(resource);
-        } catch (final EvoAlShutDownException e) {
-            throw e;
-        } catch (final Exception e) {
-            log.error("Unable to load configuration file '{}'.", modelURI, e);
-            throw new RuntimeException(e);
+            throw new IllegalArgumentException(message + " " + cause.getMessage(), failure);
         }
     }
 
@@ -169,115 +282,6 @@ public abstract class ModuleLoaderBase<T extends EObject> {
      */
     protected abstract T toModule(final Resource resource);
 
-    private @NonNull ArrayList<URI> extractLoadingGraph(final @NonNull Injector injector, final @NonNull ArrayList<URI> loadingStack) {
-        log.info("Extracting loading graph from {} initial files.", loadingStack.size());
-        loadingStack.forEach(u -> log.info("  {}", u));
-        final XtextResourceSet temporarySet = injector.getInstance(XtextResourceSet.class);
-        temporarySet.addLoadOption(XtextResource.OPTION_RESOLVE_ALL, Boolean.TRUE);
-        temporarySet.addLoadOption(XtextResource.OPTION_ENCODING, "UTF-8");
-
-        Resource eResource = null;
-        for(final URI uri : loadingStack) {
-            eResource = temporarySet.getResource(uri, true);
-        }
-
-        EcoreUtil.resolveAll(temporarySet);
-
-        // collect which resources are loading which resources
-        final Map<Resource, Set<Resource>> dependencies =
-                temporarySet.getResources()
-                        .stream()
-                        .collect(Collectors.toMap(
-                                Function.identity(),
-                                r -> StreamSupport.stream(
-                                                Spliterators.spliteratorUnknownSize(r.getAllContents(), Spliterator.ORDERED),
-                                                false)
-                                        .flatMap(e -> e.eCrossReferences().stream())
-                                        .map(EObject::eResource)
-                                        .collect(Collectors.toSet())
-                        ));
-
-        // remove self and null
-        dependencies.forEach((key, val) -> val.remove(key));
-        dependencies.forEach((key, val) -> val.remove(null));
-
-        // Search for imports that are missing, e.g., because no reference points into them (yet)
-        dependencies.forEach((resource, deps) -> {
-            StreamSupport.stream(
-                            Spliterators.spliteratorUnknownSize(resource.getAllContents(), Spliterator.ORDERED),
-                            false)
-                    .filter(Import.class::isInstance)
-                    .map(Import.class::cast)
-                    .filter(i -> deps.stream().noneMatch(dep -> dep.getURI().toString().endsWith(i.getFilename())))
-                    .forEach(i -> deps.add(temporarySet.getResource(importedUri(resource, i), true)));
-        });
-
-        // collect all files to load (transitively)
-        final ArrayList<Resource> loadingOrder = new ArrayList<>();
-        final ArrayList<Resource> workingList = new ArrayList<>();
-        workingList.add(eResource);
-
-        while(!workingList.isEmpty()) {
-            final Resource resource = workingList.remove(workingList.size() - 1);
-            if(loadingOrder.contains(resource)) {
-                continue;
-            }
-
-            loadingOrder.add(0, resource);
-            workingList.addAll(dependencies.getOrDefault(resource, Collections.emptySet()));
-        }
-
-        // do cycle detection
-        Map<Resource, List<Set<Resource>>> cycles = findCycles(loadingOrder, dependencies);
-        Map<Resource, Integer> cycleSizes = cycles.entrySet()
-                .stream()
-                .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().stream().mapToInt(Set::size).sum()));
-
-        // sort them so dependencies are loaded first
-        workingList.addAll(loadingOrder);
-        loadingOrder.clear();
-
-        while(!workingList.isEmpty()) {
-            List<Resource> toAdd = workingList.stream()
-                    .filter(r -> loadingOrder.containsAll(dependencies.getOrDefault(r, Collections.emptySet())))
-                    .toList();
-
-            if(toAdd.isEmpty()) {
-                log.info("Resolving cycle");
-                // We have a cycle that is blocking the ordering
-                int smallest = Integer.MAX_VALUE;
-                Resource smallestResource = null;
-
-                for(final Resource r : workingList) {
-                    if(!cycleSizes.containsKey(r)) {
-                        continue;
-                    }
-
-                    int size = cycleSizes.get(r);
-
-                    if(size < smallest) {
-                        smallest = size;
-                        smallestResource = r;
-                    }
-                }
-
-                toAdd = cycles.get(smallestResource)
-                        .stream()
-                        .flatMap(Collection::stream)
-                        .toList();
-            }
-
-            loadingOrder.addAll(toAdd);
-            workingList.removeAll(toAdd);
-        }
-
-        if(loadingStack.size() != loadingOrder.size()) {
-            return extractLoadingGraph(injector, new ArrayList<>(loadingOrder.stream().map(Resource::getURI).toList()));
-        }
-
-        return loadingStack;
-    }
-
     /**
      * Resolves an import the same way as the scoping of the languages
      *   ({@link ClasspathGlobalScopeProvider.CustomUriResolver}): a file on the search path,
@@ -291,40 +295,5 @@ public abstract class ModuleLoaderBase<T extends EObject> {
         final String resolved = new ClasspathGlobalScopeProvider.CustomUriResolver().apply(imp);
 
         return URI.createURI(resolved).resolve(resource.getURI());
-    }
-
-    private Map<Resource, List<Set<Resource>>> findCycles(final ArrayList<Resource> loadingOrder, Map<Resource, Set<Resource>> dependencies) {
-        final Map<Resource, List<Set<Resource>>> cycles = new HashMap<>();
-
-        for(final Resource resource : loadingOrder) {
-            cycles.put(resource, findCycles(resource, Collections.singleton(resource), resource, dependencies));
-        }
-
-        return cycles;
-    }
-
-    private List<Set<Resource>> findCycles(final Resource start, final Set<Resource> path, final Resource last, final Map<Resource, Set<Resource>> dependencies) {
-        // last dependency closed the cycle. Return the cycle.
-        if(start == last) {
-            return Collections.singletonList(path);
-        }
-
-        final Set<Resource> deps = dependencies.get(last);
-
-        // No outgoing edges for last node in path -> No path found
-        if(deps == null) {
-            return Collections.emptyList();
-        }
-
-        final List<Set<Resource>> cycles = new ArrayList<>();
-        for(final Resource dep : deps) {
-            final Set<Resource> nextPath = new HashSet<>(path);
-            nextPath.add(dep);
-
-            cycles.addAll(findCycles(start, nextPath, dep, dependencies));
-        }
-
-        return cycles;
-
     }
 }
