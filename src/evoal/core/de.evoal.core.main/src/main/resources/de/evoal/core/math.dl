@@ -1,11 +1,11 @@
 module 'de.evoal.core.math' {
-	/**
-	 * The one and only PI.
-	 */
-	const real PI := 3.1415926535;
+    /**
+     * The ratio of the circumference of a circle to its diameter, as a double (Math.PI).
+     */
+    const real PI := 3.141592653589793;
 
-	/**
-	 * The one and only PI.
-	 */
-	const real 'π' := 3.1415926535;
+    /**
+     * The constant PI under its Greek name.
+     */
+    const real 'π' := 3.141592653589793;
 }

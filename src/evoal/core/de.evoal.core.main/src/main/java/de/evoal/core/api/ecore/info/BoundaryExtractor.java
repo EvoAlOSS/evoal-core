@@ -1,18 +1,20 @@
 package de.evoal.core.api.ecore.info;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BinaryOperator;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 
 import de.evoal.languages.model.base.definitions.AttributeDefinition;
 import de.evoal.languages.model.base.definitions.Constrained;
 import de.evoal.languages.model.base.definitions.DataDescription;
+import de.evoal.languages.model.base.definitions.RepresentationType;
 import de.evoal.languages.model.base.definitions.TypedBaseDataDescription;
 import de.evoal.languages.model.base.expressions.Expression;
 import de.evoal.languages.model.base.expressions.Instance;
 import de.evoal.languages.model.interpreter.numeric.NumericConversions;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * Extracts the boundaries of a data description from its {@code @LowerBoundary} and
@@ -54,18 +56,28 @@ public final class BoundaryExtractor {
     }
 
     /**
-     * Extracts the boundaries of the given data description.
+     * Extracts the boundaries of the given data description: its own boundaries and those of
+     *   its data type, the tighter one on each side. The representation belongs to the data,
+     *   so one type serves real and integer data: for integer data, the boundaries of the type
+     *   are rounded inwards to whole numbers, e.g. {@code -273.15} to {@code -273} (inclusive),
+     *   which allows the same integers. The data's own boundaries are not rounded, since they
+     *   are written for that data.
      *
      * @throws IllegalStateException if the boundaries contradict each other.
      */
     public static Extracted extract(final @NonNull DataDescription description) {
-        final List<Expression> constraints = new ArrayList<>(description.getConstraints());
-
-        if(description instanceof TypedBaseDataDescription typed && typed.getType() != null) {
-            constraints.addAll(((Constrained) typed.getType()).getConstraints());
+        final String subject = "data '" + description.getName() + "'";
+        final Extracted own = extract(description.getConstraints(), subject);
+        if(!(description instanceof TypedBaseDataDescription typed) || typed.getType() == null) {
+            return own;
         }
 
-        return extract(constraints, "data '" + description.getName() + "'");
+        final List<Expression> typeConstraints = ((Constrained) typed.getType()).getConstraints();
+        final Extracted ofType = extract(typeConstraints, subject);
+        final boolean isInteger = typed.getRepresentation() == RepresentationType.INTEGER;
+        final Extracted forData = isInteger ? toWholeNumbers(ofType) : ofType;
+
+        return tighter(own, forData, subject);
     }
 
     /**
@@ -98,16 +110,66 @@ public final class BoundaryExtractor {
             upper = Optional.of(upper.map(b -> tighterUpper(b, bound)).orElse(bound));
         }
 
-        if(lower.isPresent() && upper.isPresent()) {
-            final Bound l = lower.get();
-            final Bound u = upper.get();
-
-            if(l.value() > u.value() || (l.value() == u.value() && !(l.inclusive() && u.inclusive()))) {
-                throw new IllegalStateException("The boundaries of " + subject + " are contradicting: lower " + l + ", upper " + u + ".");
-            }
-        }
+        requireConsistent(lower, upper, subject);
 
         return new Extracted(lower, upper);
+    }
+
+    private static void requireConsistent(final Optional<Bound> lower, final Optional<Bound> upper,
+                                          final String subject) {
+        if(lower.isEmpty() || upper.isEmpty()) {
+            return;
+        }
+
+        final Bound l = lower.get();
+        final Bound u = upper.get();
+        final boolean sameValueOneExcluded = l.value() == u.value() && !(l.inclusive() && u.inclusive());
+        if(l.value() > u.value() || sameValueOneExcluded) {
+            throw new IllegalStateException("The boundaries of " + subject
+                                            + " are contradicting: lower " + l + ", upper " + u + ".");
+        }
+    }
+
+    /**
+     * @return The tighter boundary of both on each side.
+     * @throws IllegalStateException if the result contradicts itself.
+     */
+    private static Extracted tighter(final Extracted first, final Extracted second, final String subject) {
+        final Optional<Bound> lower = tighter(first.lower(), second.lower(), BoundaryExtractor::tighterLower);
+        final Optional<Bound> upper = tighter(first.upper(), second.upper(), BoundaryExtractor::tighterUpper);
+        requireConsistent(lower, upper, subject);
+
+        return new Extracted(lower, upper);
+    }
+
+    private static Optional<Bound> tighter(final Optional<Bound> first, final Optional<Bound> second,
+                                           final BinaryOperator<Bound> choice) {
+        if(first.isEmpty()) {
+            return second;
+        }
+        if(second.isEmpty()) {
+            return first;
+        }
+
+        final Bound chosen = choice.apply(first.get(), second.get());
+
+        return Optional.of(chosen);
+    }
+
+    private static Bound tighterLower(final Bound a, final Bound b) {
+        if(a.value() != b.value()) {
+            return a.value() > b.value() ? a : b;
+        }
+
+        return a.inclusive() ? b : a;
+    }
+
+    private static Bound tighterUpper(final Bound a, final Bound b) {
+        if(a.value() != b.value()) {
+            return a.value() < b.value() ? a : b;
+        }
+
+        return a.inclusive() ? b : a;
     }
 
     private static Bound toBound(final Instance instance, final String subject) {
@@ -127,19 +189,31 @@ public final class BoundaryExtractor {
         return new Bound(value, inclusive == null || Boolean.TRUE.equals(inclusive));
     }
 
-    private static Bound tighterLower(final Bound a, final Bound b) {
-        if(a.value() != b.value()) {
-            return a.value() > b.value() ? a : b;
-        }
+    /**
+     * @return The boundaries rounded inwards to the nearest whole numbers, both inclusive.
+     */
+    static Extracted toWholeNumbers(final Extracted boundaries) {
+        final Optional<Bound> lower = boundaries.lower()
+                                                .map(BoundaryExtractor::wholeLower);
+        final Optional<Bound> upper = boundaries.upper()
+                                                .map(BoundaryExtractor::wholeUpper);
 
-        return a.inclusive() ? b : a;
+        return new Extracted(lower, upper);
     }
 
-    private static Bound tighterUpper(final Bound a, final Bound b) {
-        if(a.value() != b.value()) {
-            return a.value() < b.value() ? a : b;
-        }
+    private static Bound wholeLower(final Bound bound) {
+        final double rounded = Math.ceil(bound.value());
+        final boolean excludesRounded = rounded == bound.value() && !bound.inclusive();
+        final double smallest = excludesRounded ? rounded + 1.0 : rounded;
 
-        return a.inclusive() ? b : a;
+        return new Bound(smallest, true);
+    }
+
+    private static Bound wholeUpper(final Bound bound) {
+        final double rounded = Math.floor(bound.value());
+        final boolean excludesRounded = rounded == bound.value() && !bound.inclusive();
+        final double largest = excludesRounded ? rounded - 1.0 : rounded;
+
+        return new Bound(largest, true);
     }
 }

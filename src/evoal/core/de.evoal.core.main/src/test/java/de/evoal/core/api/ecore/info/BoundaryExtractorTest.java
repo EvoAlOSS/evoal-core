@@ -1,10 +1,14 @@
 package de.evoal.core.api.ecore.info;
 
+import java.util.Optional;
+
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.languages.model.base.definitions.AttributeDefinition;
@@ -212,5 +216,23 @@ public class BoundaryExtractorTest {
         fractional.setEType(EcorePackage.Literals.EINT);
         Assertions.assertThrows(IllegalStateException.class,
                 () -> FeatureBoundaries.annotate(fractional, BoundaryExtractor.extract(data(lower(0.5, null)))));
+    }
+
+    @Nested
+    @DisplayName("given boundaries of a type that are no whole numbers")
+    class GivenFractionalBoundaries {
+        @Test
+        void theBoundariesRoundedForIntegerDataSelectTheSameIntegers() {
+            // given
+            final Extracted boundaries = new Extracted(Optional.of(new Bound(-2.5, false)),
+                                                       Optional.of(new Bound(3.0, false)));
+
+            // when
+            final Extracted rounded = BoundaryExtractor.toWholeNumbers(boundaries);
+
+            // then
+            Assertions.assertEquals(Optional.of(new Bound(-2.0, true)), rounded.lower());
+            Assertions.assertEquals(Optional.of(new Bound(2.0, true)), rounded.upper());
+        }
     }
 }
