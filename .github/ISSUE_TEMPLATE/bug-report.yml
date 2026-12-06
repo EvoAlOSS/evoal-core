@@ -47,7 +47,7 @@ body:
         - Local search (optimisation.local_search)
         - Random search (optimisation.random_search)
         - Surrogates (surrogate.api, surrogate.adaption)
-        - Surrogate models (surrogate.knn, surrogate.simple, surrogate.smile, surrogate.ws)
+        - Surrogate models (surrogate.knn, surrogate.simple, surrogate.smile)
         - Not sure
   - type: textarea
     id: summary
