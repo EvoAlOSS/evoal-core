@@ -1,20 +1,17 @@
 package de.evoal.core.api.utils;
 
-import de.evoal.core.api.languages.AttributeEvaluator;
-import de.evoal.languages.model.ol.AlgorithmInstance;
-import de.evoal.languages.model.ol.OptimisationModule;
-import de.evoal.languages.model.ol.ProblemInstance;
-import de.evoal.models.core.ecore.TypedEObject;
-import jakarta.inject.Inject;
-import lombok.extern.slf4j.Slf4j;
+import java.util.Arrays;
+import java.util.List;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import java.util.Arrays;
-import java.util.LinkedList;
-import java.util.List;
+import de.evoal.core.api.languages.AttributeEvaluator;
 
 /**
  * Helper component for doing attribute lookups. It is a slightly advanced version of
@@ -29,106 +26,11 @@ public class AttributeHelper {
     @Inject
     private AttributeEvaluator evaluator;
 
-    public <T> T lookup(final OptimisationModule model, final String path) {
-        log.debug("Looking up '{}' in optimisation module", path);
-
-        requirePathIsNotNull(path);
-
-        if(path.isEmpty()) {
-            return (T)model;
-        }
-
-        final List<String> splittedPath = new LinkedList<>(Arrays.asList(path.split("\\.")));
-        final String firstPath = splittedPath.get(0);
-        splittedPath.remove(0);
-
-        if("problem".equals(firstPath)) {
-            ProblemInstance problem = model.getProblem();
-
-            if(problem == null) {
-                problem = model.getAlgorithm().getProblem();
-            }
-
-            return lookup(problem, splittedPath);
-        } else if("algorithm".equals(firstPath)) {
-            return lookup(model.getAlgorithm(), splittedPath);
-        }
-
-        log.error("Cannot lookup path '{}' in optimisation module.", path);
-        throw new IllegalArgumentException("Invalid path '" + path + "' for optimisation model.");
-    }
-
-    private <T> T lookup(final ProblemInstance problem, final List<String> path) {
-        log.debug("Looking up '{}':", path);
-
-        if(path.isEmpty()) {
-            return (T)problem;
-        }
-
-        Object value = null;
-        switch (path.get(0)) {
-            case "name":
-                value = problem.getName();
-                path.remove(0);
-                break;
-            case "documentation":
-                value = evaluator.evaluate(problem.getDocumentation());
-                path.remove(0);
-                break;
-            case "instance":
-                path.remove(0);
-            default:
-                value = problem;
-        }
-
-        if(path.isEmpty()) {
-            return (T)value;
-        }
-
-        if(value instanceof TypedEObject eObject) {
-            return lookup(eObject, path);
-        }
-
-        log.error("Lookup did not result in an instance: {}", value);
-        throw new IllegalStateException("Lookup resulted in a non-instance: " + value);
-
-    }
-
-    private <T> T lookup(final AlgorithmInstance algorithm, final List<String> path) {
-        if(path.isEmpty()) {
-            return (T)algorithm;
-        }
-
-        Object value = null;
-        switch (path.get(0)) {
-            case "problem":
-                value = algorithm.getProblem();
-                path.remove(0);
-                break;
-            case "documentation":
-                value = evaluator.evaluate(algorithm.getDocumentation());
-                path.remove(0);
-                break;
-            case "instance":
-                path.remove(0);
-            default:
-                value = algorithm;
-        }
-
-        if(path.isEmpty()) {
-            return (T)value;
-        }
-
-        if(value instanceof TypedEObject eObject) {
-            return lookup(eObject, path);
-        }
-
-        log.error("Lookup did not result in an instance: {}", value);
-        throw new IllegalStateException("Lookup resulted in a non-instance: " + value);
-    }
-
     /**
-     * Looks up the attribute reachable by following the given path.
+     * Looks up the attribute reachable by following the given path. The instance is an object
+     *   of the runtime model, e.g. the configuration of the optimisation or a component's
+     *   configuration: each step follows the feature of that name of the object's class. A
+     *   parsed module is no runtime object and has no such features.
      *
      * @param instance The instance to use.
      * @param path A attribute path, such as "name" or "attribute1.name".

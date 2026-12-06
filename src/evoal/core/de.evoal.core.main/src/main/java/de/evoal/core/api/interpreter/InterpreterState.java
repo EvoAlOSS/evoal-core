@@ -54,8 +54,7 @@ public class InterpreterState {
      * @return The value bound or {@code null}.
      */
     public Object get(final Variable variable) {
-        log.info("Looking up variable with name: {}", variable instanceof NamedVariable ? ((NamedVariable)variable).getName() : "<unnamed>" );
-        log.info("  in {}", bindings);
+        log.trace("Looking up variable {}.", variable instanceof NamedVariable named ? named.getName() : "<unnamed>");
         if(bindings.containsKey(variable)) {
             return bindings.get(variable);
         }
@@ -80,10 +79,8 @@ public class InterpreterState {
                         .findFirst();
 
         // Return found value. Then, ask parent context if one exists or return null otherwise
-        return value.orElse(
-                parentState.map(state -> state.getByName(name))
-                        .orElse(null)
-        );
+        return value.orElseGet(() -> parentState.map(state -> state.getByName(name))
+                                                .orElse(null));
     }
 
     /**

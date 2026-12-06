@@ -148,13 +148,11 @@ public class DynamicEClassProvider {
                     .add(toEClass(superClass));
         }
 
-        for(int i = 0; i < definition.getAttributes().size(); i++) {
-//        for(final AttributeDefinition attribute : definition.getAttributes()) {
-            log.info("  processing attribute {} of {} in {} -- {}", i, definition.getAttributes().size(), definition.getName(), definition.getAttributes());
-            final AttributeDefinition attribute = definition.getAttributes()
-                                                            .get(i);
+        for(final AttributeDefinition attribute : definition.getAttributes()) {
+            log.debug("  processing attribute {} of {}", attribute.getName(), definition.getName());
+            final EStructuralFeature feature = toEStructuralFeature(attribute);
             eClass.getEStructuralFeatures()
-                  .add(toEStructuralFeature(attribute));
+                  .add(feature);
         }
 
         return eClass;

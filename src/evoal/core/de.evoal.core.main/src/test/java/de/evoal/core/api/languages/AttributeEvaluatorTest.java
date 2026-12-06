@@ -13,6 +13,8 @@ import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 public class AttributeEvaluatorTest {
@@ -167,5 +169,47 @@ public class AttributeEvaluatorTest {
                 () -> evaluator.attributeToJava(object, "values", EcorePackage.Literals.ESTRING));
         Assertions.assertTrue(e.getMessage().contains("'values'"), e.getMessage());
         Assertions.assertTrue(e.getMessage().contains("index 1"), e.getMessage());
+    }
+
+    @Nested
+    @DisplayName("given a configuration without the attribute")
+    public class GivenAnUnknownAttribute {
+        @Test
+        public void theErrorNamesTheMissingAttributeAndTheKnownOnes() {
+            // given
+            attribute("size", EcorePackage.Literals.EINT, false);
+            final EObject object = EcoreUtil.create(eClass);
+
+            // when
+            final IllegalArgumentException exception = Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> evaluator.attributeToInteger(object, "sise"));
+
+            // then
+            Assertions.assertEquals("'component' has no attribute 'sise'. Its attributes are 'size'.",
+                                    exception.getMessage());
+        }
+    }
+
+    @Nested
+    @DisplayName("given a boolean attribute that holds a number")
+    public class GivenAWronglyTypedBoolean {
+        @Test
+        public void readingTheValueAsBooleanFailsNamingTheAttribute() {
+            // given
+            final EAttribute flag = attribute("flag", EcorePackage.Literals.EJAVA_OBJECT, false);
+            final EObject object = EcoreUtil.create(eClass);
+            object.eSet(flag, 1.0);
+
+            // when
+            final IllegalStateException exception = Assertions.assertThrows(
+                    IllegalStateException.class,
+                    () -> evaluator.attributeToBoolean(object, "flag"));
+
+            // then
+            Assertions.assertEquals("The value of attribute 'flag' is not a boolean value. "
+                                    + "Please check your configuration.",
+                                    exception.getMessage());
+        }
     }
 }

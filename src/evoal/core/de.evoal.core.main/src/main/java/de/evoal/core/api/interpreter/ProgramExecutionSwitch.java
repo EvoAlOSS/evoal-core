@@ -149,14 +149,17 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
         final InterpreterState currentSymbols = this.context;
 
         final Stream<?> loopElements = (Stream<?>)doSwitch(forLoop.getRange());
-        loopElements.forEach(e -> {
-            this.context = new InterpreterState(currentSymbols);
-            this.context.put(variable, e);
+        try {
+            loopElements.forEach(e -> {
+                this.context = new InterpreterState(currentSymbols);
+                this.context.put(variable, e);
 
-            doSwitch(forLoop.getBody());
-
+                doSwitch(forLoop.getBody());
+            });
+        } finally {
+            // the state of the loop body ends with the loop, also if the body fails
             this.context = currentSymbols;
-        });
+        }
 
         return Optional.empty();
     }

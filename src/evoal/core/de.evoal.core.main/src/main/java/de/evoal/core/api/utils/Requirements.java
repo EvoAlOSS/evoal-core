@@ -44,7 +44,7 @@ public final class Requirements {
      */
     public static void requireTrue(final boolean value) {
         if(!value) {
-            throw new IllegalArgumentException("Value expected to be false.");
+            throw new IllegalArgumentException("Value expected to be true.");
         }
     }
 
@@ -279,7 +279,8 @@ public final class Requirements {
         Objects.requireNonNull(type, "Type is not allowed to be null");
 
         if(!type.isAssignableFrom(object.getClass())) {
-            throw new IllegalArgumentException("Object of type " + object.getClass() + " is not assignable to type " + type.getClass());
+            throw new IllegalArgumentException("Object of type " + object.getClass().getName()
+                                               + " is not assignable to type " + type.getName() + ".");
         }
     }
 
@@ -305,10 +306,11 @@ public final class Requirements {
      * @param value The value to check.
      * @return The probability itself for further usage.
      *
-     * @throws IllegalArgumentException Iff the passed value is not a probability.
+     * @throws IllegalArgumentException Iff the passed value is not a probability or NaN.
      */
     public static double requireProbability(final double value) {
-        if(value < 0.0 || value > 1.0) {
+        final boolean isProbability = value >= 0.0 && value <= 1.0;
+        if(!isProbability) {
             throw new IllegalArgumentException("Passed value is not a probability: " + value);
         }
 
@@ -316,13 +318,15 @@ public final class Requirements {
     }
 
     /**
-     * Requires the value to be positive.
+     * Requires the value to be not negative.
      *
      * @param value The value to check.
-     * @return {@code p} itself for further usage.
+     * @return The value itself for further usage.
+     * @throws IllegalArgumentException iff the value is negative or NaN.
      */
     public static double nonNegative(final double value) {
-        if(value < 0.0) {
+        final boolean isNonNegative = value >= 0.0;
+        if(!isNonNegative) {
             throw new IllegalArgumentException("Passed value is negative: " + value);
         }
 

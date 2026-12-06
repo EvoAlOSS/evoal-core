@@ -1,8 +1,9 @@
 package de.evoal.core.api.cdi;
 
+import lombok.extern.slf4j.Slf4j;
+
 import de.evoal.languages.model.base.definitions.FunctionDefinition;
 import de.evoal.models.core.utils.FQNProvider;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * Deltaspike wrapper for reducing dependencies in extension.
@@ -12,15 +13,15 @@ public final class FunctionFactory {
     /**
      * For generating fully qualified names.
      */
-    private final static FQNProvider fqName = new FQNProvider();
+    private static final FQNProvider NAMES = new FQNProvider();
 
     private FunctionFactory() {
     }
 
     public static <T extends EvoalBuiltinFunction<T>> T createBuiltinFunction(final Class<T> type, final FunctionDefinition definition) {
-        final String name = new FQNProvider().get(definition);
+        final String name = NAMES.get(definition);
 
-        log.info("Creating EvoAl builtin function {}", name);
+        log.debug("Creating EvoAl builtin function {}", name);
 
         return BeanFactory.create(name, type);
     }

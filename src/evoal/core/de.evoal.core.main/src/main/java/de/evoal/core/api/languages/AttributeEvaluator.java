@@ -1,34 +1,37 @@
 package de.evoal.core.api.languages;
 
-import de.evoal.core.api.dynamic.DynamicArrays;
-import de.evoal.languages.model.base.expressions.*;
-import de.evoal.languages.model.interpreter.ConstantEvaluator;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EClassifier;
-import org.eclipse.emf.ecore.EObject;
-
-import jakarta.enterprise.context.ApplicationScoped;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import jakarta.enterprise.context.ApplicationScoped;
+
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+
+import de.evoal.core.api.dynamic.DynamicArrays;
 
 /**
- * The attribute evaluator helps client classes to do the attribute value lookup
- *   correctly. It provides dedicated functions that a) lookup default values if
- *   the actual value is not present, and b) cast the result to the correct type.
+ * Reads the attributes of a configuration, an object of the runtime model, and converts them
+ *   to the Java type the caller expects. The default values of the attributes are already
+ *   applied when the runtime model is built, so a missing value is a missing required value.
  */
 @ApplicationScoped
 @Slf4j
 public class AttributeEvaluator {
-    /**
-     * For evaluating expressions
-     */
-    private final ConstantEvaluator evaluator = new ConstantEvaluator();
-
     public boolean attributeToBoolean(final EObject instance, final String attributeName) {
-        return (Boolean) attributeToObject(instance, attributeName);
+        final Object result = attributeToObject(instance, attributeName);
+        if(!(result instanceof Boolean value)) {
+            throw new IllegalStateException(notOfKind(attributeName, "a boolean value"));
+        }
+
+        return value;
     }
 
     public double attributeToDouble(final EObject instance, final String attributeName) {
@@ -39,16 +42,14 @@ public class AttributeEvaluator {
         final Object result = attributeToObject(instance, attributeName);
 
         if(!(result instanceof List<?> resultList)) {
-            log.error("Expression did not evaluate to a list for attribute {} which was expected.", attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
+            throw new IllegalStateException(notOfKind(attributeName, "a list"));
         }
 
         final boolean allNumbers = resultList.stream()
                 .allMatch(Number.class::isInstance);
 
         if(!allNumbers) {
-            log.error("Expression did not evaluate to a list of numbers for attribute {} which was expected.", attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
+            throw new IllegalStateException(notOfKind(attributeName, "a list of numbers"));
         }
 
         return resultList.stream()
@@ -60,16 +61,14 @@ public class AttributeEvaluator {
         final Object result = attributeToObject(instance, attributeName);
 
         if(!(result instanceof List<?> resultList)) {
-            log.error("Expression did not evaluate to a list for attribute {} which was expected.", attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
+            throw new IllegalStateException(notOfKind(attributeName, "a list"));
         }
 
         final boolean allLists = resultList.stream()
                 .allMatch(List.class::isInstance);
 
         if(!allLists) {
-            log.error("Expression did not evaluate to a list of lists for attribute {} which was expected.", attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
+            throw new IllegalStateException(notOfKind(attributeName, "a list of lists"));
         }
 
         final boolean allListList = resultList.stream()
@@ -77,8 +76,7 @@ public class AttributeEvaluator {
                 .allMatch(l -> l.stream().allMatch(Number.class::isInstance));
 
         if(!allListList) {
-            log.error("Expression did not evaluate to a list of numbers for attribute {} which was expected.", attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
+            throw new IllegalStateException(notOfKind(attributeName, "a list of lists of numbers"));
         }
 
         final Function<List<?>, double []> conversion = l -> l.stream()
@@ -101,8 +99,7 @@ public class AttributeEvaluator {
         final Object result = attributeToObject(instance, attributeName);
 
         if(!(result instanceof EObject eObject)) {
-            log.error("Expression did not evaluate to an instance for attribute {} which was expected.", attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
+            throw new IllegalStateException(notOfKind(attributeName, "an instance"));
         }
 
         return eObject;
@@ -118,16 +115,14 @@ public class AttributeEvaluator {
         final Object result = attributeToObject(instance, attributeName);
 
         if(!(result instanceof List<?> resultList)) {
-            log.error("Expression did not evaluate to a list for attribute {} which was expected.", attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
+            throw new IllegalStateException(notOfKind(attributeName, "a list"));
         }
 
         final boolean allEObjects = resultList.stream()
                 .allMatch(EObject.class::isInstance);
 
         if(!allEObjects) {
-            log.error("Expression did not evaluate to a list of instances for attribute {} which was expected.", attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
+            throw new IllegalStateException(notOfKind(attributeName, "a list of instances"));
         }
 
         return resultList.stream()
@@ -147,7 +142,6 @@ public class AttributeEvaluator {
         try {
             return conversion.apply(value);
         } catch(final IllegalArgumentException e) {
-            log.error("Invalid value for attribute {}: {}", attributeName, e.getMessage());
             throw new IllegalStateException("Invalid value for attribute '" + attributeName + "': " + e.getMessage() + " Please check your configuration.", e);
         }
     }
@@ -156,8 +150,7 @@ public class AttributeEvaluator {
         final Object result = attributeToObject(instance, attributeName);
 
         if(!(result instanceof Number number)) {
-            log.error("Expression did not evaluate to a number value for attribute {} which was expected.", attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
+            throw new IllegalStateException(notOfKind(attributeName, "a number"));
         }
 
         return number;
@@ -168,42 +161,42 @@ public class AttributeEvaluator {
         final Object result = attributeToObject(instance, attributeName);
 
         if(!(result instanceof String string)) {
-            log.error("Expression did not evaluate to a string value for attribute {} which was expected.", attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
+            throw new IllegalStateException(notOfKind(attributeName, "a string"));
         }
 
         return string;
     }
 
-    private Object attributeToObject(final EObject instance, final String attributeName) {
-        log.info("Attribute to object: {}", attributeName);
-        final EStructuralFeature feature = instance.eClass().getEStructuralFeature(attributeName);
-        final Object value = instance.eGet(feature);
+    /**
+     * @return The message for an attribute whose value is not of the expected kind.
+     */
+    private static String notOfKind(final String attributeName, final String kind) {
+        return "The value of attribute '" + attributeName + "' is not " + kind + ". Please check your configuration.";
+    }
 
+    private Object attributeToObject(final EObject instance, final String attributeName) {
+        log.debug("Reading attribute {}.", attributeName);
+        final EClass eClass = instance.eClass();
+        final EStructuralFeature feature = eClass.getEStructuralFeature(attributeName);
+        if(feature == null) {
+            final String attributes = eClass.getEAllStructuralFeatures()
+                                            .stream()
+                                            .map(EStructuralFeature::getName)
+                                            .map(name -> "'" + name + "'")
+                                            .collect(Collectors.joining(", "));
+            throw new IllegalArgumentException("'" + eClass.getName() + "' has no attribute '" + attributeName
+                                               + "'. Its attributes are " + attributes + ".");
+        }
+
+        final Object value = instance.eGet(feature);
         if(value == null) {
             // default values are assigned when creating the runtime object, so this is a missing required value
-            log.error("No value for attribute '{}' of '{}'.", attributeName, instance.eClass().getName());
-            throw new IllegalStateException("No value for attribute '" + attributeName + "' of '" + instance.eClass().getName() + "'. Please check your configuration.");
+            throw new IllegalStateException("No value for attribute '" + attributeName + "' of '" + eClass.getName()
+                                            + "'. Please check your configuration.");
         }
 
         // converts array objects of multi-dimensional arrays into nested lists
         return DynamicArrays.toJava(value);
-    }
-
-    /**
-     * @deprecated
-     */
-    public Object evaluate(final Object current) {
-        if(current == null ) {
-            log.info("Skipping evaluation of null value");
-            return null;
-        }
-
-        if(!(current instanceof EObject)) {
-            throw new IllegalArgumentException("Expression " + current.getClass().getSimpleName() + " did not evaluate to an EObject instance.");
-        }
-
-        return evaluator.doSwitch((EObject) current);
     }
 
     /**
@@ -269,7 +262,6 @@ public class AttributeEvaluator {
         if(value instanceof List<?> list) {
             for(int index = 0; index < list.size(); ++index) {
                 if(!type.isInstance(list.get(index))) {
-                    log.error("Element at index {} of attribute {} did not evaluate to a {} value which was expected.", index, attributeName, kind);
                     throw new IllegalStateException("Element at index " + index + " of attribute '" + attributeName + "' is not a " + kind + " value. Please check your configuration.");
                 }
             }
@@ -278,8 +270,7 @@ public class AttributeEvaluator {
         }
 
         if(!type.isInstance(value)) {
-            log.error("Expression did not evaluate to a {} value for attribute {} which was expected.", kind, attributeName);
-            throw new IllegalStateException("Expression evaluation error. Please check your configuration.");
+            throw new IllegalStateException(notOfKind(attributeName, "a " + kind + " value"));
         }
 
         return value;

@@ -1,14 +1,8 @@
 package de.evoal.core.api.cdi;
 
-import de.evoal.models.core.cdi.EvoalComponent;
-import de.evoal.models.core.utils.FQNProvider;
-import de.evoal.models.v202704.core.Configuration;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -16,15 +10,23 @@ import java.util.stream.Collectors;
 
 import jakarta.enterprise.inject.spi.Bean;
 
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
 import org.apache.deltaspike.core.api.provider.BeanProvider;
 
-import de.evoal.models.core.exceptions.InitializationException;
+import org.eclipse.emf.ecore.EObject;
 
+import de.evoal.models.core.cdi.EvoalComponent;
+import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.models.core.utils.FQNProvider;
+import de.evoal.models.v202704.core.Configuration;
+
+import de.evoal.core.api.dynamic.ConfigurationPath;
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.utils.Requirements;
 import de.evoal.core.api.validation.model.Validator;
-import org.eclipse.emf.ecore.EObject;
 
 
 /**
@@ -33,9 +35,14 @@ import org.eclipse.emf.ecore.EObject;
 @Slf4j
 public final class BeanFactory {
     /**
+     * Orders beans by the fully-qualified name of their bean class.
+     */
+    static final Comparator<Bean<?>> BY_CLASS_NAME = Comparator.comparing(bean -> bean.getBeanClass().getName());
+
+    /**
      * For generating fully qualified names.
      */
-    private final static FQNProvider fqName = new FQNProvider();
+    private static final FQNProvider NAMES = new FQNProvider();
 
     private BeanFactory() {
     }
@@ -51,22 +58,38 @@ public final class BeanFactory {
     public static <T> @NonNull T create(final Class<T> type) {
         Requirements.requireNotNull(type);
 
-        log.info("Creating bean of type {}.", type);
+        log.debug("Creating bean of type {}.", type);
         try {
             return BeanProvider.getContextualReference(type);
         } catch(final IllegalStateException | IllegalArgumentException e) {
-            log.error("Failed to create contextual reference of type '{}'.", type, e);
-
-            logInstantiationError(type, e);
-            throw e;
+            final String message = "Cannot create a bean of type '" + type.getName() + "'. " + knownBeansOf(type);
+            throw failure(e, message);
         }
     }
 
-    private static <T> void logInstantiationError(Class<T> type, Exception e) {
-        final Set<Bean<T>> beans = BeanProvider.getBeanDefinitions(type, true, true);
+    /**
+     * @return The same kind of exception as the cause, with the message.
+     */
+    private static RuntimeException failure(final RuntimeException cause, final String message) {
+        if(cause instanceof IllegalArgumentException) {
+            return new IllegalArgumentException(message, cause);
+        }
 
-        final String existingBeans = beans.stream().map(Bean::getName).collect(Collectors.joining(", "));
-        log.error("  existing beans are: {}", existingBeans);
+        return new IllegalStateException(message, cause);
+    }
+
+    /**
+     * @return The sentence that names the known beans of the type, for an error message.
+     */
+    private static <T> String knownBeansOf(final Class<T> type) {
+        final Set<Bean<T>> beans = BeanProvider.getBeanDefinitions(type, true, true);
+        final String names = beans.stream()
+                                  .map(Bean::getName)
+                                  .filter(Objects::nonNull)
+                                  .sorted()
+                                  .collect(Collectors.joining(", "));
+
+        return "Known beans of type '" + type.getName() + "': " + names + ".";
     }
 
     /**
@@ -82,115 +105,102 @@ public final class BeanFactory {
         Requirements.requireNotNull(name);
         Requirements.requireNotNull(type);
 
-        log.info("Creating bean of type '{}' with name '{}'.", type, name);
+        log.debug("Creating bean of type '{}' with name '{}'.", type, name);
 
         try {
             return BeanProvider.getContextualReference(name, false, type);
         } catch(final IllegalStateException | IllegalArgumentException e) {
-            log.error("Failed to create contextual reference of type '{}' with name '{}'.", type, name);
-            logInstantiationError(type, e);
-            throw e;
+            final String message = "Cannot create the bean '" + name + "' of type '" + type.getName() + "'. "
+                                   + knownBeansOf(type);
+            throw failure(e, message);
         }
     }
 
+    /**
+     * Creates the component of the given name and initialises it with its configuration.
+     *
+     * @param type The component type.
+     * @param name The CDI name of the component.
+     * @param configuration The configuration of the component.
+     * @return The initialised component, the result of its {@code init}.
+     * @throws IllegalArgumentException if the configuration cannot configure the component type.
+     * @throws IllegalStateException if the component cannot be initialised, with the
+     *   {@link InitializationException} as cause.
+     */
     public static <T extends EvoalComponent<T>> T createComponent(final Class<T> type, final String name, final EObject configuration) {
+        return createComponent(type, name, configuration, BeanFactory::noPreparation);
+    }
+
+    /**
+     * Creates the component of the given name, prepares it and initialises it with its
+     *   configuration.
+     *
+     * @param type The component type.
+     * @param name The CDI name of the component.
+     * @param configuration The configuration of the component.
+     * @param preInit Prepares the component before its {@code init}.
+     * @return The initialised component, the result of its {@code init}.
+     * @throws IllegalArgumentException if the configuration cannot configure the component type.
+     * @throws IllegalStateException if the component cannot be initialised, with the
+     *   {@link InitializationException} as cause.
+     */
+    public static <T extends EvoalComponent<T>> T createComponent(final Class<T> type, final String name,
+                                                                  final EObject configuration,
+                                                                  final Consumer<T> preInit) {
         Requirements.requireNotNull(configuration);
+        Requirements.requireNotNull(preInit);
+
+        final T instance = create(name, type);
+        checkConfiguration(type, configuration);
+        preInit.accept(instance);
 
         try {
-            final T instance = create(name, type);
-            checkConfiguration(type, configuration);
-
             return instance.init(configuration);
-        } catch (final InitializationException e) {
-            log.error("Failed to create contextual reference of type '{}' with name '{}'.", type, name);
-            logInstantiationError(type, e);
-
-            throw new RuntimeException("Failed to instantiate component due to an error.", e);
+        } catch(final InitializationException e) {
+            final String path = ConfigurationPath.of(configuration);
+            throw new IllegalStateException("Cannot initialise the component '" + name
+                                            + "' of the configuration '" + path + "': "
+                                            + e.getMessage(), e);
         }
     }
 
-    public static <T extends EvoalComponent<T>> T createComponent(final Class<T> type, final String name, final EObject configuration, final Consumer<T> preInit) {
-        Requirements.requireNotNull(preInit);
+    public static <T extends EvoalComponent<T>> T createComponent(final Class<T> type, final EObject configuration,
+                                                                  final String suffix,
+                                                                  final Consumer<T> preInit) {
+        final String name = nameOf(configuration) + suffix;
 
-        try {
-            final T instance = create(name, type);
-            checkConfiguration(type, configuration);
-            preInit.accept(instance);
-            instance.init(configuration);
-
-            return instance;
-        } catch (final InitializationException e) {
-            log.error("Failed to create contextual reference of type '{}' with name '{}'.", type, name);
-            logInstantiationError(type, e);
-
-            throw new RuntimeException("Failed to instantiate component due to an error.", e);
-        }
-    }
-
-    public static <T extends EvoalComponent<T>> T createComponent(final Class<T> type, final EObject configuration, final String suffix, final Consumer<T> preInit) {
-        Requirements.requireNotNull(preInit);
-        final String name = fqName.get(configuration) + suffix;
-
-        try {
-            final T instance = create(name, type);
-            checkConfiguration(type, configuration);
-            preInit.accept(instance);
-            instance.init(configuration);
-
-            return instance;
-        } catch (final InitializationException e) {
-            log.error("Failed to create contextual reference of type '{}' with name '{}'.", type, name);
-            logInstantiationError(type, e);
-
-            throw new RuntimeException("Failed to instantiate component due to an error.", e);
-        }
+        return createComponent(type, name, configuration, preInit);
     }
 
     public static <T extends EvoalComponent<T>> T createComponent(final Class<T> type, final EObject configuration) {
-        Requirements.requireNotNull(configuration);
-
-        final String name = fqName.get(configuration);
+        final String name = nameOf(configuration);
 
         return createComponent(type, name, configuration);
     }
 
     public static <T extends EvoalComponent<T>> T createComponent(final Class<T> type, final EObject configuration, final Consumer<T> preInit) {
-        Requirements.requireNotNull(configuration);
-
-        final String name = fqName.get(configuration);
+        final String name = nameOf(configuration);
 
         return createComponent(type, name, configuration, preInit);
     }
 
     public static <T extends EvoalComponent<T>> T createComponent(final Class<T> type, final EObject configuration, final String nameSuffix) {
-        Requirements.requireNotNull(configuration);
-
-        final String name = fqName.get(configuration) + nameSuffix;
+        final String name = nameOf(configuration) + nameSuffix;
 
         return createComponent(type, name, configuration);
     }
 
-    public static <S extends EvoalComponent<S>, T extends EvoalComponentProvider<S>> S createComponent(final Class<S> type, final Class<T> provider, final EObject configuration) {
-        Requirements.requireNotNull(type);
+    /**
+     * @return The CDI name of the component that the configuration configures, the fully
+     *   qualified name of its DL type.
+     */
+    private static String nameOf(final EObject configuration) {
         Requirements.requireNotNull(configuration);
 
-        final String name = fqName.get(configuration);
-        Requirements.requireNotNull(name);
+        return NAMES.get(configuration);
+    }
 
-        log.info("Creating bean for instance of type {}.", name);
-        checkConfiguration(type, configuration);
-
-        try {
-            log.info("Testing component provider of type {} with name {}.", provider, name);
-            return BeanProvider.getContextualReference(name, false, provider)
-                    .create(configuration)
-                    .init(configuration);
-        } catch (final IllegalStateException | IllegalArgumentException | InitializationException e) {
-            log.error("Failed to create contextual reference of type '{}' with name '{}'.", provider, name);
-            logInstantiationError(provider, e);
-
-            return createComponent(type, configuration);
-        }
+    private static <T> void noPreparation(final T instance) {
     }
 
     public static <T extends EvoalComponent<T>> T createComponentForAttribute(final Class<T> type, final EObject configuration, final String attributeName) {
@@ -231,11 +241,6 @@ public final class BeanFactory {
     }
 
     /**
-     * Orders beans by the fully-qualified name of their bean class.
-     */
-    static final Comparator<Bean<?>> BY_CLASS_NAME = Comparator.comparing(bean -> bean.getBeanClass().getName());
-
-    /**
      * Creates a reference to every bean of a validator type.
      *
      * @param clazz The validator type.
@@ -243,11 +248,14 @@ public final class BeanFactory {
      *   on the order in which the CDI container finds the beans.
      */
     public static <T extends Validator> List<? extends T> createComponents(final Class<T> clazz) {
-        return BeanProvider.getBeanDefinitions(clazz, true, true)
-                .stream()
-                .sorted(BY_CLASS_NAME)
-                .peek(b -> log.info("Creating bean {}.", b.getBeanClass().getSimpleName()))
-                .map(bean -> BeanProvider.getContextualReference(clazz, bean))
-                .toList();
+        final List<Bean<T>> beans = BeanProvider.getBeanDefinitions(clazz, true, true)
+                                                .stream()
+                                                .sorted(BY_CLASS_NAME)
+                                                .toList();
+        beans.forEach(bean -> log.debug("Creating bean {}.", bean.getBeanClass().getSimpleName()));
+
+        return beans.stream()
+                    .map(bean -> BeanProvider.getContextualReference(clazz, bean))
+                    .toList();
     }
 }
