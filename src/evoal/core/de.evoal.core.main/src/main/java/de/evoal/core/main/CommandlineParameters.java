@@ -73,7 +73,7 @@ final class CommandlineParameters {
      * @param parameters The parameters by application, see {@link #byApplication(Collection)}.
      * @param applications The names of the installed applications.
      * @return The names of the parameters by the application they name that is not installed,
-     *   sorted by application; empty if every parameter names an installed application or is
+     *   sorted by application, or empty if every parameter names an installed application or is
      *   general.
      */
     static SortedMap<String, List<String>> unknownApplications(final Map<String, List<Commandline>> parameters,

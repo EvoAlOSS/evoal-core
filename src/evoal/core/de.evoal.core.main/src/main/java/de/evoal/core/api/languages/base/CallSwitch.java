@@ -1,9 +1,19 @@
 package de.evoal.core.api.languages.base;
 
-import de.evoal.languages.model.base.expressions.*;
-import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
-
 import java.util.Objects;
+
+import de.evoal.languages.model.base.expressions.AddOrSubtractExpression;
+import de.evoal.languages.model.base.expressions.AndExpression;
+import de.evoal.languages.model.base.expressions.Call;
+import de.evoal.languages.model.base.expressions.ComparisonExpression;
+import de.evoal.languages.model.base.expressions.MultiplyDivideModuloExpression;
+import de.evoal.languages.model.base.expressions.NotExpression;
+import de.evoal.languages.model.base.expressions.OrExpression;
+import de.evoal.languages.model.base.expressions.Parantheses;
+import de.evoal.languages.model.base.expressions.PowerOfExpression;
+import de.evoal.languages.model.base.expressions.UnaryAddOrSubtractExpression;
+import de.evoal.languages.model.base.expressions.XorExpression;
+import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
 
 public class CallSwitch extends ExpressionsSwitch<Call> {
     @Override

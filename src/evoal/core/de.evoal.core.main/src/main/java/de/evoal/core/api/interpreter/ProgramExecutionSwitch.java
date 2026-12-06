@@ -1,23 +1,35 @@
 package de.evoal.core.api.interpreter;
 
-import de.evoal.core.api.utils.EvoAlEvaluationException;
-import de.evoal.core.api.cdi.EvoalBuiltinFunction;
-import de.evoal.core.api.cdi.FunctionFactory;
-import de.evoal.languages.model.base.definitions.FunctionDefinition;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.ValueReference;
-import de.evoal.languages.model.execution.*;
-import de.evoal.languages.model.execution.util.ExecutionSwitch;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EObject;
-
 import java.util.Iterator;
 import java.util.Optional;
 import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+
+import de.evoal.languages.model.base.definitions.FunctionDefinition;
+import de.evoal.languages.model.base.expressions.Expression;
+import de.evoal.languages.model.base.expressions.ValueReference;
+import de.evoal.languages.model.execution.Block;
+import de.evoal.languages.model.execution.CallBuiltinFunction;
+import de.evoal.languages.model.execution.CallModelFunction;
+import de.evoal.languages.model.execution.CounterRange;
+import de.evoal.languages.model.execution.ForStatement;
+import de.evoal.languages.model.execution.ModelFunction;
+import de.evoal.languages.model.execution.Program;
+import de.evoal.languages.model.execution.ValueRange;
+import de.evoal.languages.model.execution.Variable;
+import de.evoal.languages.model.execution.VariableReference;
+import de.evoal.languages.model.execution.util.ExecutionSwitch;
+import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+
+import de.evoal.core.api.cdi.EvoalBuiltinFunction;
+import de.evoal.core.api.cdi.FunctionFactory;
+import de.evoal.core.api.utils.EvoAlEvaluationException;
 
 @Slf4j
 public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
@@ -46,7 +58,7 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
     @Override
     public Object caseCallBuiltinFunction(final CallBuiltinFunction call) {
         final FunctionDefinition fDefinition = call.getDefinition();
-        log.info("Calling built-in function {}.", fDefinition.getName());
+        log.debug("Calling built-in function {}.", fDefinition.getName());
 
         final EvoalBuiltinFunction<?> function = FunctionFactory.createBuiltinFunction(EvoalBuiltinFunction.class, fDefinition);
 
@@ -62,7 +74,7 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
         try {
             return function.call(context, parameters);
         } catch (final EvoAlEvaluationException e) {
-            throw  new RuntimeException("Failed to call builtin function " + fDefinition.getName(), e);
+            throw new IllegalStateException("Failed to call the built-in function '" + fDefinition.getName() + "'.", e);
         }
     }
 
@@ -75,7 +87,7 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
     public Object caseCounterRange(final CounterRange range) {
         final ExpressionInterpreter helper = new ExpressionInterpreter(context);
 
-        // the bounds are expressions; a quotient is a real, so convert instead of casting
+        // the bounds are expressions and a quotient is a real, so convert instead of casting
         final int start = NumericConversions.toInteger(helper.execute(range.getStart()));
         final int end = NumericConversions.toInteger(helper.execute(range.getEnd()));
         final int increment = NumericConversions.toInteger(helper.execute(range.getIncrement()));
@@ -166,7 +178,7 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
 
     @Override
     public Object caseModelFunction(final ModelFunction function) {
-        log.info("Executing function {}.", function.getName());
+        log.debug("Executing function {}.", function.getName());
 
         // preserve local state for returning
         final InterpreterState localState = context;
@@ -211,7 +223,7 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
 
     @Override
     public Object caseVariable(final Variable variable) {
-        log.info("Registering variable {} in context.", variable);
+        log.debug("Registering variable {} in context.", variable);
         context.put(variable, variable);
 
         return variable;

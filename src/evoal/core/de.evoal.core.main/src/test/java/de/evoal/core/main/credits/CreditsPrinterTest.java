@@ -6,9 +6,12 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -21,18 +24,6 @@ public class CreditsPrinterTest {
     @TempDir
     private Path temporaryFolder;
 
-    @Test
-    public void bibTeXContainsAllCitationsEvoalFirst() {
-        final String bibtex = print(out -> CreditsPrinter.printBibTeX(out, credits));
-
-        final List<String> keys = BibTeXParser.parse(bibtex)
-                                              .stream()
-                                              .map(BibTeXEntry::key)
-                                              .toList();
-
-        Assertions.assertEquals(List.of("evoal", "paper"), keys);
-    }
-
     @BeforeEach
     public void collectCredits() throws IOException {
         final TestInstallation installation = TestInstallation.example(temporaryFolder);
@@ -41,48 +32,68 @@ public class CreditsPrinterTest {
         credits = CreditsCollector.collect(installation.jars(), coreFolder);
     }
 
-    @Test
-    public void creditsListEvoalAndTheLibraries() {
-        final String text = print(out -> CreditsPrinter.printCredits(out, credits));
-
-        final String evoal = """
-                EvoAl 2.0
-
-                If you use EvoAl, please cite:
-                  Ada Lovelace, Alan Turing. EvoAl - Optimisation. Proceedings, pp. 1-9, 2024. \
-                https://doi.org/10.1/evoal
-                """;
-        Assertions.assertTrue(text.startsWith(evoal), text);
-        Assertions.assertTrue(text.contains("""
-
-                The plugin suite contains third-party code:
-                  ported benchmark (BSD-2-Clause, https://example.org/benchmark)
-                  solver (GPL-3.0-or-later)
-
-                EvoAl uses the following 3 libraries."""), text);
-        Assertions.assertTrue(text.contains("""
-                  plugin-lib 1.0 (org.example:plugin-lib)
-                      Licence:  EPL-2.0 (https://spdx.org/licenses/EPL-2.0.html)
-                      Project:  https://example.org/plugin-lib
-                      Used by:  arff: Reads files.
-                      Cite:     Grace Hopper. The Library. Online, 2016.
-                      Bundles:  native (MIT, https://example.org/native)
-                """), text);
-        Assertions.assertTrue(text.contains("""
-                      Used by:  core: Shares things.
-                      Used by:  other: Shares more.
-                      Contains: inner-lib 1.0 (org.example:inner-lib)
-                """), text);
-    }
-
     /**
      * @return What the printer writes.
      */
-    private static String print(final java.util.function.Consumer<PrintStream> printer) {
+    private static String print(final Consumer<PrintStream> printer) {
         final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         final PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
         printer.accept(out);
 
         return bytes.toString(StandardCharsets.UTF_8);
+    }
+
+    @Nested
+    @DisplayName("given the credits of the example installation")
+    public class GivenTheExampleCredits {
+        @Test
+        public void theBibTeXContainsAllCitationsWithEvoalFirst() {
+            // when
+            final String bibtex = print(out -> CreditsPrinter.printBibTeX(out, credits));
+
+            // then
+            final List<String> keys = BibTeXParser.parse(bibtex)
+                                                  .stream()
+                                                  .map(BibTeXEntry::key)
+                                                  .toList();
+
+            Assertions.assertEquals(List.of("evoal", "paper"), keys);
+        }
+
+        @Test
+        public void theCreditsListEvoalAndTheLibraries() {
+            // when
+            final String text = print(out -> CreditsPrinter.printCredits(out, credits));
+
+            // then
+            final String evoal = """
+                    EvoAl 2.0
+
+                    If you use EvoAl, please cite:
+                      Ada Lovelace, Alan Turing. EvoAl - Optimisation. Proceedings, pp. 1-9, 2024. \
+                    https://doi.org/10.1/evoal
+                    """;
+            Assertions.assertTrue(text.startsWith(evoal), text);
+            Assertions.assertTrue(text.contains("""
+
+                    The plugin suite contains third-party code:
+                      ported benchmark (BSD-2-Clause, https://example.org/benchmark)
+                      solver (GPL-3.0-or-later)
+
+                    EvoAl uses the following 3 libraries."""), text);
+            Assertions.assertTrue(text.contains("""
+                      plugin-lib 1.0 (org.example:plugin-lib)
+                          Licence:  EPL-2.0 (https://spdx.org/licenses/EPL-2.0.html)
+                          Project:  https://example.org/plugin-lib
+                          Used by:  arff: Reads files.
+                          Cite:     Grace Hopper. The Library. Online, 2016.
+                          Bundles:  native (MIT, https://example.org/native)
+                    """), text);
+            Assertions.assertTrue(text.contains("""
+                          Used by:  core: Shares things.
+                          Used by:  other: Shares more.
+                          Contains: inner-lib 1.0 (org.example:inner-lib)
+                    """), text);
+        }
     }
 }

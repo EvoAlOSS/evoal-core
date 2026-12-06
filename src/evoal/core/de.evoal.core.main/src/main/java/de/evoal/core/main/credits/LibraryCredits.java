@@ -9,9 +9,9 @@ import java.util.List;
  * @param library The Maven coordinates without version, {@code groupId:artifactId}.
  * @param purpose What EvoAl uses the library for.
  * @param licenses The SPDX ids of the licences under which EvoAl uses the library. Empty if
- *   the SBOM states exactly one SPDX id; required if the POM states no licence, a licence
+ *   the SBOM states exactly one SPDX id. Required if the POM states no licence, a licence
  *   without SPDX id, or several licences to choose from.
- * @param url The project link, if the SBOM has none or a wrong one; {@code null} otherwise.
+ * @param url The project link, if the SBOM has none or a wrong one, or {@code null} otherwise.
  * @param citations The keys of the entries in {@value CreditsFiles#CITATIONS_FILE} that the
  *   authors of the library ask users to cite.
  * @param bundled Native code inside the jar that has its own licence.

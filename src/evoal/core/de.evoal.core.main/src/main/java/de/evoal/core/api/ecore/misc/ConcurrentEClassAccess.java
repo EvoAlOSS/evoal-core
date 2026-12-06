@@ -25,7 +25,7 @@ import de.evoal.core.api.dynamic.DynamicEClassProvider;
  *   of all features, the feature ids, the map from names to features and the setting
  *   delegates of the features. If several threads use a class for the first time at once,
  *   they build these caches concurrently. {@link #prepare(EClass)} builds them on the calling
- *   thread for the class and every class that its instances can contain; afterwards, creating
+ *   thread for the class and every class that its instances can contain. Afterwards, creating
  *   instances of these classes and reading and writing their features only reads the caches.
  *   Threads that are started (or receive tasks) after the preparation see the caches.
  */

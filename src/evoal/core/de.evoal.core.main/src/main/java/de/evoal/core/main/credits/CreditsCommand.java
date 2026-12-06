@@ -10,8 +10,8 @@ import java.util.Set;
  * The switches {@code --credits}, {@code --praise} and {@code --licenses} of EvoAl, which run
  *   without the CDI container:
  * <ul>
- *   <li>{@code --credits}: lists the libraries of the installation ({@link CreditsPrinter});</li>
- *   <li>{@code --credits bibtex}: prints the citations as BibTeX;</li>
+ *   <li>{@code --credits}: lists the libraries of the installation ({@link CreditsPrinter}).</li>
+ *   <li>{@code --credits bibtex}: prints the citations as BibTeX.</li>
  *   <li>{@code --credits release-files <folder>}: writes the licence files of a release
  *     ({@link ReleaseFiles}).</li>
  * </ul>
@@ -30,7 +30,7 @@ public final class CreditsCommand {
     public static final String RELEASE_FILES = "release-files";
 
     /**
-     * The switches that run this command; they are aliases.
+     * The switches that run this command, which are aliases.
      */
     public static final Set<String> SWITCHES = Set.of("--credits", "--praise", "--licenses");
 

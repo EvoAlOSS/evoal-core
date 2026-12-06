@@ -77,7 +77,7 @@ abstract class FeatureRequirementChecker implements ConstraintCheckerComponent {
 
     /**
      * @return Where the path starts: the annotated instance, or for an annotation on a
-     *   parameter of a {@code def} the data of the argument (each element for an array of data);
+     *   parameter of a {@code def} the data of the argument (each element for an array of data),
      *   empty if the value is only known during the run.
      */
     private static List<EObject> startsOf(final Object value) {
@@ -117,7 +117,7 @@ abstract class FeatureRequirementChecker implements ConstraintCheckerComponent {
     /**
      * @param data A selected data description.
      * @return Why the data does not meet the requirement, e.g. "needs cardinal features, but
-     *   'colour' is nominal"; empty if it meets it.
+     *   'colour' is nominal", empty if it meets it.
      */
     protected abstract Optional<String> problemOf(final DataDescription data);
 }

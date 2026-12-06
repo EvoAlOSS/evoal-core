@@ -15,8 +15,8 @@ import lombok.extern.slf4j.Slf4j;
  * <p>
  * Every note is logged as a warning when it is reported for the first time. The
  *   optimisation applications write the notes into the description of a run (the
- *   {@code reproducibility} of {@code execution-information.json} in the memory model);
- *   components report while they are set up, i.e. before the run starts.
+ *   {@code reproducibility} of {@code execution-information.json} in the memory model).
+ *   Components report while they are set up, i.e. before the run starts.
  */
 @ApplicationScoped
 @Slf4j

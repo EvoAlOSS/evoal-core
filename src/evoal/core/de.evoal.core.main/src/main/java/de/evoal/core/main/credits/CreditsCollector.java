@@ -28,7 +28,7 @@ import java.util.zip.ZipFile;
  * <p>
  * A library that several modules ship appears once, with the purposes of all of them. Libraries
  *   whose code is inside another library's jar ({@link LibraryCredits#contains()}) have no jar of
- *   their own; they appear with the library that contains them. Third-party code inside a
+ *   their own. They appear with the library that contains them. Third-party code inside a
  *   module's jars ({@link ModuleCredits#bundled()}) appears with the module.
  */
 public final class CreditsCollector {
@@ -41,7 +41,7 @@ public final class CreditsCollector {
     }
 
     /**
-     * @return The entries of the keys, in the order of the keys; unknown keys are skipped (the
+     * @return The entries of the keys, in the order of the keys. Unknown keys are skipped (the
      *   build check reports them).
      */
     private static List<BibTeXEntry> citationsOf(final List<String> keys, final List<BibTeXEntry> entries) {
@@ -59,8 +59,8 @@ public final class CreditsCollector {
      * Collects the credits of the jars.
      *
      * @param jars The jars of the installation, e.g. the module path.
-     * @param coreFolder The folder of core.main, whose module is named {@value #CORE_MODULE};
-     *   the module of another folder is named after the folder.
+     * @param coreFolder The folder of core.main, whose module is named {@value #CORE_MODULE}.
+     *   The module of another folder is named after the folder.
      * @throws IOException if a jar cannot be read.
      * @throws tools.jackson.core.JacksonException if an SBOM or credits file is not valid.
      * @throws IllegalArgumentException if a BibTeX file is not valid.

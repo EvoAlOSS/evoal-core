@@ -44,9 +44,9 @@ import de.evoal.languages.model.base.types.Type;
  *
  * <ul>
  *   <li>{@code instance 'T'}: the value is an instance of {@code 'T'} or of a subtype of it,
- *     e.g. {@code crossover : instance 'gene-exchange'} rejects {@code 'sbx-crossover' {}};</li>
+ *     e.g. {@code crossover : instance 'gene-exchange'} rejects {@code 'sbx-crossover' {}}.</li>
  *   <li>{@code enum 'E'}: the value is a literal of {@code 'E'}, e.g.
- *     {@code 'check-reaction.warn'}, not a string or a literal of another enum;</li>
+ *     {@code 'check-reaction.warn'}, not a string or a literal of another enum.</li>
  *   <li>{@code array T}: every element of an array value fits {@code T}.</li>
  * </ul>
  *

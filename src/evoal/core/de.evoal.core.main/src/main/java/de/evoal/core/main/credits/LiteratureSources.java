@@ -58,9 +58,9 @@ public record LiteratureSources(Map<String, List<String>> dlCitations,
     /**
      * Reads the DL files of the module and the citations of its dependencies.
      *
-     * @param classesFolder The output folder of the module ({@code target/classes}); its DL
+     * @param classesFolder The output folder of the module ({@code target/classes}). Its DL
      *   files are read, its own {@value CreditsFiles#CITATIONS_FILE} is not a dependency.
-     * @param classpath The class loader with the module and its dependencies; DL imports and the
+     * @param classpath The class loader with the module and its dependencies. DL imports and the
      *   citations of the dependencies are resolved with it.
      */
     public static LiteratureSources read(final Path classesFolder, final ClassLoader classpath) throws IOException {
@@ -134,7 +134,7 @@ public record LiteratureSources(Map<String, List<String>> dlCitations,
     }
 
     /**
-     * Reports an annotation {@code @Literature} whose type cannot be resolved; its keys would
+     * Reports an annotation {@code @Literature} whose type cannot be resolved. Its keys would
      *   be lost silently otherwise.
      */
     private static void checkAnnotations(final Definition definition,
@@ -157,7 +157,7 @@ public record LiteratureSources(Map<String, List<String>> dlCitations,
 
     /**
      * @return The keys of the citations files on the class path except the module's own one,
-     *   each with the file; the first file wins if two define the same key.
+     *   each with the file. The first file wins if two define the same key.
      */
     private static Map<String, String> readDependencyEntries(final Path classesFolder, final ClassLoader classpath) throws IOException {
         final Map<String, String> entries = new LinkedHashMap<>();

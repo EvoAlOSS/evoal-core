@@ -1,11 +1,11 @@
 module 'de.evoal.core.constraints' {
     /**
      * How serious the violation of a constraint is:
-     *   - error: the value cannot work, e.g. a parameter the library rejects; a configuration
+     *   - error: the value cannot work, e.g. a parameter the library rejects. A configuration
      *     with such a value does not start, and 'constraint-validation' drops such a row by
      *     default.
      *   - warning: the value works but is likely a mistake, e.g. a kernel that is likely not
-     *     positive definite; the run reports it and continues, and 'constraint-validation'
+     *     positive definite. The run reports it and continues, and 'constraint-validation'
      *     keeps such a row by default.
      */
     nominal enum Severity ( error, warning );
@@ -87,12 +87,12 @@ module 'de.evoal.core.constraints' {
     def boolean exists(path selection);
 
     /**
-     * The largest number the path expression selects; an error if it selects nothing.
+     * The largest number the path expression selects, an error if it selects nothing.
      */
     def real max(path selection);
 
     /**
-     * The smallest number the path expression selects; an error if it selects nothing.
+     * The smallest number the path expression selects, an error if it selects nothing.
      */
     def real min(path selection);
 
@@ -110,7 +110,7 @@ module 'de.evoal.core.constraints' {
 
     /**
      * Constraint that specifies a maximum number of elements for arrays. On an attribute of a DL
-     *   type it is also the upper multiplicity of the attribute; the random builder of model
+     *   type it is also the upper multiplicity of the attribute. The random builder of model
      *   candidates needs it for every array of a model.
      */
     type MaximumNumberOfElements extends Constraint {
@@ -125,7 +125,7 @@ module 'de.evoal.core.constraints' {
      *   {@code @Scale { scale := 'measurement-scale.cardinal'; }} on a real attribute whose
      *   differences are meaningful. It plays the role the scale of DDL data plays: operators that
      *   change the attribute in a model candidate depend on it. An attribute without @Scale is
-     *   nominal; an attribute of an enum type has the scale of its enum.
+     *   nominal. An attribute of an enum type has the scale of its enum.
      */
     type Scale extends Constraint {
         /**
@@ -175,7 +175,7 @@ module 'de.evoal.core.constraints' {
 
     /**
      * The selected data needs a lower and/or an upper boundary ({@code @LowerBoundary},
-     *   {@code @UpperBoundary} of the data or of its type); the range of the representation does
+     *   {@code @UpperBoundary} of the data or of its type). The range of the representation does
      *   not count, except for boolean data, which is always bounded (false and true).
      */
     type RequiresBoundaries extends FeatureRequirement {

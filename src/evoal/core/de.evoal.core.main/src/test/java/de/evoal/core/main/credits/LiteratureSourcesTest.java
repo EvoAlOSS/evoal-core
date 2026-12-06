@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -16,96 +18,114 @@ public class LiteratureSourcesTest {
     @TempDir
     private Path classesFolder;
 
+    private LiteratureSources read() throws IOException {
+        return LiteratureSources.read(classesFolder, LiteratureSourcesTest.class.getClassLoader());
+    }
+
     private void writeDl(final String name, final String text) throws IOException {
         final Path file = classesFolder.resolve("de/example").resolve(name);
         Files.createDirectories(file.getParent());
         Files.writeString(file, text);
     }
 
-    private LiteratureSources read() throws IOException {
-        return LiteratureSources.read(classesFolder, LiteratureSourcesTest.class.getClassLoader());
-    }
+    @Nested
+    @DisplayName("given a DL file with @Literature annotations")
+    public class GivenADlFileWithLiterature {
+        @Test
+        public void anAnnotationWithoutTheImportOfItsTypeIsReported() throws IOException {
+            // given
+            writeDl("broken.dl", """
+                    module de.example.broken {
+                        @Literature { keys := ["deb2002fast"]; }
+                        type 'nsga2-selection' {}
+                    }
+                    """);
 
-    @Test
-    public void theKeysOfTypesAndDeclarationsAreCollectedWithTheirDefinitions() throws IOException {
-        // given
-        writeDl("operators.dl", """
-                import "definitions" from 'de.evoal.core.constraints';
+            // when
+            final LiteratureSources literature = read();
 
-                module de.example.operators {
-                    @Literature { keys := ["deb2002fast"]; }
-                    type 'nsga2-selection' {}
-
-                    @Literature { keys := ["deb2002fast", "harik1996learning"]; }
-                    type 'crowded-comparator' {}
-
-                    @Literature { keys := ["harik1996learning"]; }
-                    def void 'building-block'(array data features);
-
-                    type plain {}
-                }
-                """);
-
-        // when
-        final LiteratureSources literature = read();
-
-        // then
-        Assertions.assertEquals(List.of(), literature.problems());
-        Assertions.assertEquals(Map.of("deb2002fast", List.of("'de.example.operators.nsga2-selection'",
-                                                              "'de.example.operators.crowded-comparator'"),
-                                       "harik1996learning", List.of("'de.example.operators.crowded-comparator'",
-                                                                    "'de.example.operators.building-block'")),
-                                literature.dlCitations());
-    }
-
-    @Test
-    public void anAnnotationWithoutTheImportOfItsTypeIsReported() throws IOException {
-        // given
-        writeDl("broken.dl", """
-                module de.example.broken {
-                    @Literature { keys := ["deb2002fast"]; }
-                    type 'nsga2-selection' {}
-                }
-                """);
-
-        // when
-        final LiteratureSources literature = read();
-
-        // then
-        Assertions.assertEquals(1, literature.problems().size(), literature.problems().toString());
-        Assertions.assertTrue(literature.problems().getFirst().startsWith("The @Literature of "
-                                                                         + "'de.example.broken.nsga2-selection' in "),
-                              literature.problems().toString());
-    }
-
-    @Test
-    public void theCitationsOfTheClassPathAreDependenciesButTheModulesOwnAreNot() throws IOException {
-        // given
-        final Path ownCitations = classesFolder.resolve(CreditsFiles.FOLDER).resolve(CreditsFiles.CITATIONS_FILE);
-        Files.createDirectories(ownCitations.getParent());
-        Files.writeString(ownCitations, "@misc{own2026, title = {Own}}");
-
-        // when: the module's output folder is on the class path, as in the build
-        final LiteratureSources literature;
-        try(URLClassLoader classpath = new URLClassLoader(new URL[] {classesFolder.toUri().toURL()},
-                                                          LiteratureSourcesTest.class.getClassLoader())) {
-            literature = LiteratureSources.read(classesFolder, classpath);
+            // then
+            final List<String> problems = literature.problems();
+            Assertions.assertEquals(1, problems.size(), problems.toString());
+            Assertions.assertTrue(problems.getFirst().startsWith("The @Literature of "
+                                                                 + "'de.example.broken.nsga2-selection' in "),
+                                  problems.toString());
         }
 
-        // then: core.main's citations are on the class path of the test
-        Assertions.assertTrue(literature.dependencyEntries().containsKey("berger2024evoal"),
-                              literature.dependencyEntries().toString());
-        Assertions.assertFalse(literature.dependencyEntries().containsKey("own2026"),
-                               literature.dependencyEntries().toString());
+        @Test
+        public void theKeysOfTypesAndDeclarationsAreCollectedWithTheirDefinitions()
+                throws IOException {
+            // given
+            writeDl("operators.dl", """
+                    import "definitions" from 'de.evoal.core.constraints';
+
+                    module de.example.operators {
+                        @Literature { keys := ["deb2002fast"]; }
+                        type 'nsga2-selection' {}
+
+                        @Literature { keys := ["deb2002fast", "harik1996learning"]; }
+                        type 'crowded-comparator' {}
+
+                        @Literature { keys := ["harik1996learning"]; }
+                        def void 'building-block'(array data features);
+
+                        type plain {}
+                    }
+                    """);
+
+            // when
+            final LiteratureSources literature = read();
+
+            // then
+            final List<String> debDefinitions = List.of("'de.example.operators.nsga2-selection'",
+                                                        "'de.example.operators.crowded-comparator'");
+            final List<String> harikDefinitions = List.of("'de.example.operators.crowded-comparator'",
+                                                          "'de.example.operators.building-block'");
+            final Map<String, List<String>> expected = Map.of("deb2002fast", debDefinitions,
+                                                              "harik1996learning", harikDefinitions);
+            Assertions.assertEquals(List.of(), literature.problems());
+            Assertions.assertEquals(expected, literature.dlCitations());
+        }
     }
 
-    @Test
-    public void aModuleWithoutDlFilesHasNoDlCitations() throws IOException {
-        // when
-        final LiteratureSources literature = read();
+    @Nested
+    @DisplayName("given a citations file of the module itself")
+    public class GivenOwnCitations {
+        @Test
+        public void theCitationsOfTheClassPathAreDependenciesButNotTheModulesOwn()
+                throws IOException {
+            // given
+            final Path ownCitations = classesFolder.resolve(CreditsFiles.FOLDER)
+                                                   .resolve(CreditsFiles.CITATIONS_FILE);
+            Files.createDirectories(ownCitations.getParent());
+            Files.writeString(ownCitations, "@misc{own2026, title = {Own}}");
 
-        // then
-        Assertions.assertEquals(Map.of(), literature.dlCitations());
-        Assertions.assertEquals(List.of(), literature.problems());
+            // when (the module's output folder is on the class path, as in the build)
+            final URL classesUrl = classesFolder.toUri().toURL();
+            final ClassLoader parent = LiteratureSourcesTest.class.getClassLoader();
+            final LiteratureSources literature;
+            try(URLClassLoader classpath = new URLClassLoader(new URL[] {classesUrl}, parent)) {
+                literature = LiteratureSources.read(classesFolder, classpath);
+            }
+
+            // then (core.main's citations are on the class path of the test)
+            final Map<String, String> dependencies = literature.dependencyEntries();
+            Assertions.assertTrue(dependencies.containsKey("berger2024evoal"), dependencies.toString());
+            Assertions.assertFalse(dependencies.containsKey("own2026"), dependencies.toString());
+        }
+    }
+
+    @Nested
+    @DisplayName("given a module without DL files")
+    public class GivenNoDlFiles {
+        @Test
+        public void noDlCitationsAreFound() throws IOException {
+            // when
+            final LiteratureSources literature = read();
+
+            // then
+            Assertions.assertEquals(Map.of(), literature.dlCitations());
+            Assertions.assertEquals(List.of(), literature.problems());
+        }
     }
 }

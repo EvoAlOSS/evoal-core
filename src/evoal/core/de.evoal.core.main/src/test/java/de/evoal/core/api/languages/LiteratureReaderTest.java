@@ -11,10 +11,13 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.xtext.resource.XtextResourceSet;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.base.definitions.Definition;
+import de.evoal.languages.model.base.definitions.EnumDefinition;
 import de.evoal.languages.model.dl.DefinitionModule;
 import de.evoal.languages.model.dl.dsl.DefinitionLanguageStandaloneSetup;
 
@@ -48,6 +51,14 @@ public class LiteratureReaderTest {
             }
             """;
 
+    private static Definition function(final DefinitionModule module, final String name) {
+        return module.getFunctions()
+                     .stream()
+                     .filter(function -> name.equals(function.getName()))
+                     .findFirst()
+                     .orElseThrow();
+    }
+
     private static DefinitionModule parse() throws Exception {
         final XtextResourceSet resourceSet = new DefinitionLanguageStandaloneSetup()
                 .createInjectorAndDoEMFRegistration()
@@ -68,75 +79,81 @@ public class LiteratureReaderTest {
                      .orElseThrow();
     }
 
-    private static Definition function(final DefinitionModule module, final String name) {
-        return module.getFunctions()
-                     .stream()
-                     .filter(function -> name.equals(function.getName()))
-                     .findFirst()
-                     .orElseThrow();
+    @Nested
+    @DisplayName("given types with and without literature")
+    public class GivenTypes {
+        @Test
+        public void aTypeWithoutLiteratureInItsHierarchyHasNoKeys() throws Exception {
+            // given
+            final DefinitionModule module = parse();
+            final ClassDefinition plain = type(module, "plain");
+
+            // when
+            final List<String> keys = LiteratureReader.keysOf(plain);
+
+            // then
+            Assertions.assertEquals(List.of(), keys);
+        }
+
+        @Test
+        public void theOwnKeysOfAnAnnotatedTypeComeBeforeThoseOfItsSuperTypesEachOnce() throws Exception {
+            // given
+            final DefinitionModule module = parse();
+            final ClassDefinition exponentialRanking = type(module, "exponential-ranking");
+
+            // when
+            final List<String> keys = LiteratureReader.keysOf(exponentialRanking);
+
+            // then
+            Assertions.assertEquals(List.of("blickle1995mathematical", "baker1985adaptive"), keys);
+        }
+
+        @Test
+        public void aTypeWithoutAnnotationHasTheKeysOfItsSuperType() throws Exception {
+            // given
+            final DefinitionModule module = parse();
+            final ClassDefinition linearRanking = type(module, "linear-ranking");
+
+            // when
+            final List<String> keys = LiteratureReader.keysOf(linearRanking);
+            final List<String> ownKeys = LiteratureReader.ownKeysOf(linearRanking);
+
+            // then
+            Assertions.assertEquals(List.of("baker1985adaptive"), keys);
+            Assertions.assertEquals(List.of(), ownKeys);
+        }
     }
 
-    @Test
-    public void aTypeHasItsOwnKeysFirstAndThenThoseOfItsSuperTypesEachOnce() throws Exception {
-        // given
-        final DefinitionModule module = parse();
+    @Nested
+    @DisplayName("given declarations with and without literature")
+    public class GivenDeclarations {
+        @Test
+        public void anAnnotatedDeclarationHasTheKeysOfItsAnnotation() throws Exception {
+            // given
+            final DefinitionModule module = parse();
+            final Definition buildingBlock = function(module, "building-block");
+            final Definition correlation = function(module, "correlation");
 
-        // when
-        final List<String> keys = LiteratureReader.keysOf(type(module, "exponential-ranking"));
+            // when
+            final List<String> keys = LiteratureReader.keysOf(buildingBlock);
+            final List<String> none = LiteratureReader.keysOf(correlation);
 
-        // then
-        Assertions.assertEquals(List.of("blickle1995mathematical", "baker1985adaptive"), keys);
-    }
+            // then
+            Assertions.assertEquals(List.of("harik1996learning"), keys);
+            Assertions.assertEquals(List.of(), none);
+        }
 
-    @Test
-    public void aTypeWithoutAnnotationHasTheKeysOfItsSuperType() throws Exception {
-        // given
-        final DefinitionModule module = parse();
+        @Test
+        public void anAnnotatedEnumerationNamesItsLiterature() throws Exception {
+            // given
+            final DefinitionModule module = parse();
+            final EnumDefinition representation = module.getEnums().getFirst();
 
-        // when
-        final List<String> keys = LiteratureReader.keysOf(type(module, "linear-ranking"));
-        final List<String> ownKeys = LiteratureReader.ownKeysOf(type(module, "linear-ranking"));
+            // when
+            final List<String> keys = LiteratureReader.keysOf(representation);
 
-        // then
-        Assertions.assertEquals(List.of("baker1985adaptive"), keys);
-        Assertions.assertEquals(List.of(), ownKeys);
-    }
-
-    @Test
-    public void aTypeWithoutLiteratureHasNoKeys() throws Exception {
-        // given
-        final DefinitionModule module = parse();
-
-        // when
-        final List<String> keys = LiteratureReader.keysOf(type(module, "plain"));
-
-        // then
-        Assertions.assertEquals(List.of(), keys);
-    }
-
-    @Test
-    public void aDeclarationHasTheKeysOfItsAnnotation() throws Exception {
-        // given
-        final DefinitionModule module = parse();
-
-        // when
-        final List<String> keys = LiteratureReader.keysOf(function(module, "building-block"));
-        final List<String> none = LiteratureReader.keysOf(function(module, "correlation"));
-
-        // then
-        Assertions.assertEquals(List.of("harik1996learning"), keys);
-        Assertions.assertEquals(List.of(), none);
-    }
-
-    @Test
-    public void anEnumerationCanNameItsLiterature() throws Exception {
-        // given
-        final DefinitionModule module = parse();
-
-        // when
-        final List<String> keys = LiteratureReader.keysOf(module.getEnums().getFirst());
-
-        // then
-        Assertions.assertEquals(List.of("deb2002fast"), keys);
+            // then
+            Assertions.assertEquals(List.of("deb2002fast"), keys);
+        }
     }
 }

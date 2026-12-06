@@ -6,6 +6,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -26,91 +28,112 @@ public class CreditsCollectorTest {
         credits = CreditsCollector.collect(installation.jars(), coreFolder);
     }
 
-    @Test
-    public void bundledCodeAppearsWithItsModule() {
-        final InstalledModule suite = credits.modules().get(3);
+    @Nested
+    @DisplayName("given the credits of an example installation")
+    public class GivenTheCreditsOfAnInstallation {
+        @Test
+        public void aLibraryInsideAJarAppearsWithItsContainer() {
+            // when
+            final InstalledLibrary shared = credits.libraries().get(2);
 
-        Assertions.assertEquals(List.of(new BundledCredits("ported benchmark",
-                                                           List.of("BSD-2-Clause"),
-                                                           "https://example.org/benchmark",
-                                                           "Copyright 2013, Jane Doe"),
-                                        new BundledCredits("solver",
-                                                           List.of("GPL-3.0-or-later"),
-                                                           null,
-                                                           "Copyright 2001, John Doe")),
-                                suite.bundled());
-        Assertions.assertEquals(List.of(), credits.modules().get(0).bundled());
-    }
+            // then
+            final List<String> contained = shared.contained()
+                                                 .stream()
+                                                 .map(component -> component.coordinates() + " "
+                                                                   + component.licenseIds())
+                                                 .toList();
 
-    @Test
-    public void evoalLibrariesAreNoThirdPartyLibraries() {
-        final List<String> names = credits.evoalComponents()
-                                          .stream()
-                                          .map(SbomComponent::name)
-                                          .toList();
+            Assertions.assertEquals(List.of("org.example:inner-lib [BSD-3-Clause]"), contained);
+        }
 
-        Assertions.assertEquals(List.of("language", "binding"), names);
-    }
+        @Test
+        public void aLibraryUsedBySeveralModulesAppearsOnce() {
+            // when
+            final InstalledLibrary shared = credits.libraries().get(2);
 
-    @Test
-    public void librariesAreSortedByName() {
-        final List<String> names = credits.libraries()
-                                          .stream()
-                                          .map(library -> library.component().name())
-                                          .toList();
+            // then
+            Assertions.assertEquals(List.of(new LibraryUse("core", "Shares things."),
+                                            new LibraryUse("other", "Shares more.")),
+                                    shared.uses());
+            Assertions.assertEquals(List.of("Apache-2.0"), shared.licenses());
+            Assertions.assertEquals("https://example.org/shared-lib", shared.website());
+        }
 
-        Assertions.assertEquals(List.of("gpl-lib", "plugin-lib", "shared-lib"), names);
-    }
+        @Test
+        public void theLicenceAndCitationsChosenByAPluginAreUsed() {
+            // when
+            final InstalledLibrary pluginLibrary = credits.libraries().get(1);
 
-    @Test
-    public void libraryOfSeveralModulesAppearsOnce() {
-        final InstalledLibrary shared = credits.libraries().get(2);
+            // then
+            Assertions.assertEquals(List.of("EPL-2.0"), pluginLibrary.licenses());
+            Assertions.assertEquals(List.of(new LibraryUse("arff", "Reads files.")), pluginLibrary.uses());
+            Assertions.assertEquals("paper", pluginLibrary.citations().get(0).key());
+            Assertions.assertEquals("native", pluginLibrary.bundled().get(0).name());
+        }
 
-        Assertions.assertEquals(List.of(new LibraryUse("core", "Shares things."),
-                                        new LibraryUse("other", "Shares more.")),
-                                shared.uses());
-        Assertions.assertEquals(List.of("Apache-2.0"), shared.licenses());
-        Assertions.assertEquals("https://example.org/shared-lib", shared.website());
-    }
+        @Test
+        public void bundledCodeAppearsWithItsModule() {
+            // when
+            final InstalledModule suite = credits.modules().get(3);
 
-    @Test
-    public void libraryInsideAJarAppearsWithItsContainer() {
-        final InstalledLibrary shared = credits.libraries().get(2);
+            // then
+            Assertions.assertEquals(List.of(new BundledCredits("ported benchmark",
+                                                               List.of("BSD-2-Clause"),
+                                                               "https://example.org/benchmark",
+                                                               "Copyright 2013, Jane Doe"),
+                                            new BundledCredits("solver",
+                                                               List.of("GPL-3.0-or-later"),
+                                                               null,
+                                                               "Copyright 2001, John Doe")),
+                                    suite.bundled());
+            Assertions.assertEquals(List.of(), credits.modules().get(0).bundled());
+        }
 
-        final List<String> contained = shared.contained()
-                                             .stream()
-                                             .map(component -> component.coordinates() + " " + component.licenseIds())
-                                             .toList();
+        @Test
+        public void aLicenceNamedInTheCreditsReplacesTheOneOfTheSbom() {
+            // when
+            final InstalledLibrary gplLibrary = credits.libraries().get(0);
 
-        Assertions.assertEquals(List.of("org.example:inner-lib [BSD-3-Clause]"), contained);
-    }
+            // then
+            Assertions.assertEquals(List.of("GPL-3.0-or-later"), gplLibrary.licenses());
+        }
 
-    @Test
-    public void licenceChoiceAndCitationsOfThePluginAreUsed() {
-        final InstalledLibrary pluginLibrary = credits.libraries().get(1);
+        @Test
+        public void evoalComponentsAreNoThirdPartyLibraries() {
+            // when
+            final List<String> names = credits.evoalComponents()
+                                              .stream()
+                                              .map(SbomComponent::name)
+                                              .toList();
 
-        Assertions.assertEquals(List.of("EPL-2.0"), pluginLibrary.licenses());
-        Assertions.assertEquals(List.of(new LibraryUse("arff", "Reads files.")), pluginLibrary.uses());
-        Assertions.assertEquals("paper", pluginLibrary.citations().get(0).key());
-        Assertions.assertEquals("native", pluginLibrary.bundled().get(0).name());
-    }
+            // then
+            Assertions.assertEquals(List.of("language", "binding"), names);
+        }
 
-    @Test
-    public void licenceOfTheCreditsReplacesTheOneOfTheSbom() {
-        final InstalledLibrary gplLibrary = credits.libraries().get(0);
+        @Test
+        public void theLibrariesAreSortedByName() {
+            // when
+            final List<String> names = credits.libraries()
+                                              .stream()
+                                              .map(library -> library.component().name())
+                                              .toList();
 
-        Assertions.assertEquals(List.of("GPL-3.0-or-later"), gplLibrary.licenses());
-    }
+            // then
+            Assertions.assertEquals(List.of("gpl-lib", "plugin-lib", "shared-lib"), names);
+        }
 
-    @Test
-    public void modulesStartWithCore() {
-        final List<String> names = credits.modules()
-                                          .stream()
-                                          .map(InstalledModule::name)
-                                          .toList();
+        @Test
+        public void theModulesStartWithCore() {
+            // when
+            final List<String> names = credits.modules()
+                                              .stream()
+                                              .map(InstalledModule::name)
+                                              .toList();
 
-        Assertions.assertEquals(List.of("core", "arff", "other", "suite"), names);
-        Assertions.assertEquals("evoal", credits.modules().get(0).citations().get(0).key());
-        Assertions.assertEquals("2.0", credits.modules().get(0).component().version());
+            // then
+            Assertions.assertEquals(List.of("core", "arff", "other", "suite"), names);
+            Assertions.assertEquals("evoal", credits.modules().get(0).citations().get(0).key());
+            Assertions.assertEquals("2.0", credits.modules().get(0).component().version());
+        }
     }
 }

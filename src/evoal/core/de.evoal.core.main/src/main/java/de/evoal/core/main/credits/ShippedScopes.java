@@ -55,7 +55,7 @@ public final class ShippedScopes {
      * @param json The content of {@value CreditsFiles#SBOM_FILE}.
      * @param shipped The coordinates ({@code groupId:artifactId}) of the shipped libraries,
      *   including the ones inside a shipped jar.
-     * @return The SBOM with the scope of every component set; the rest of the document is
+     * @return The SBOM with the scope of every component set. The rest of the document is
      *   unchanged.
      * @throws tools.jackson.core.JacksonException if the content is no JSON.
      */
@@ -76,7 +76,7 @@ public final class ShippedScopes {
     }
 
     /**
-     * Marks the components of the SBOM file; the file is only written if its content changes.
+     * Marks the components of the SBOM file. The file is only written if its content changes.
      *
      * @param sbom The SBOM file.
      * @param shipped The coordinates of the shipped libraries, see {@link #mark(String, Set)}.

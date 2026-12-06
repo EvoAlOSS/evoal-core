@@ -47,7 +47,7 @@ public final class FeatureScales {
     }
 
     /**
-     * @return The scale of the feature; nominal if the feature has no scale annotation.
+     * @return The scale of the feature, nominal if the feature has no scale annotation.
      */
     public static ScaleType scaleOf(final @NonNull EStructuralFeature feature) {
         final EAnnotation annotation = feature.getEAnnotation(SCALE_SOURCE);

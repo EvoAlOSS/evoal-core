@@ -10,6 +10,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -35,24 +37,32 @@ public class CitationFileTest {
         return matcher.group(1);
     }
 
-    @Test
-    public void titleAndDoiAgree() throws IOException {
-        final String cff = Files.readString(CITATION_FILE);
+    @Nested
+    @DisplayName("given CITATION.cff and core.main's citations file")
+    public class GivenBothCitations {
+        @Test
+        public void titleAndDoiAgree() throws IOException {
+            // given
+            final String cff = Files.readString(CITATION_FILE);
 
-        final String resource = "/" + CreditsFiles.FOLDER + "/" + CreditsFiles.CITATIONS_FILE;
-        final String bib;
-        try(InputStream stream = CitationFileTest.class.getResourceAsStream(resource)) {
-            Assertions.assertNotNull(stream, "core.main has no " + CreditsFiles.CITATIONS_FILE + ".");
-            bib = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+            final String resource = "/" + CreditsFiles.FOLDER + "/" + CreditsFiles.CITATIONS_FILE;
+            final String bib;
+            try(InputStream stream = CitationFileTest.class.getResourceAsStream(resource)) {
+                Assertions.assertNotNull(stream, "core.main has no " + CreditsFiles.CITATIONS_FILE + ".");
+                bib = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+            }
+
+            // when
+            final List<BibTeXEntry> entries = BibTeXParser.parse(bib);
+
+            // then
+            Assertions.assertEquals(1, entries.size());
+
+            final BibTeXEntry evoal = entries.get(0);
+            final String bibTitle = evoal.fields().get("title").replace("{", "").replace("}", "");
+
+            Assertions.assertEquals(preferredCitationValue(cff, "title"), bibTitle);
+            Assertions.assertEquals(preferredCitationValue(cff, "doi"), evoal.fields().get("doi"));
         }
-
-        final List<BibTeXEntry> entries = BibTeXParser.parse(bib);
-        Assertions.assertEquals(1, entries.size());
-
-        final BibTeXEntry evoal = entries.get(0);
-        final String bibTitle = evoal.fields().get("title").replace("{", "").replace("}", "");
-
-        Assertions.assertEquals(preferredCitationValue(cff, "title"), bibTitle);
-        Assertions.assertEquals(preferredCitationValue(cff, "doi"), evoal.fields().get("doi"));
     }
 }

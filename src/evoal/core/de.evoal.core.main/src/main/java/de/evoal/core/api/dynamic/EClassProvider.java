@@ -13,6 +13,8 @@ import jakarta.inject.Inject;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.apache.commons.math3.util.Pair;
+
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
@@ -25,8 +27,6 @@ import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.Diagnostician;
 import org.eclipse.emf.ecore.util.EcoreUtil;
-
-import org.apache.commons.math3.util.Pair;
 
 import de.evoal.languages.model.base.definitions.BaseDataDescription;
 import de.evoal.languages.model.base.definitions.DataDescription;
@@ -69,7 +69,7 @@ import de.evoal.core.api.utils.Requirements;
  *   <li>The attribute has the name of the data description and an Ecore type
  *     that matches its representation (boolean, integer, real or string).
  *     Structured data ({@code data 'x' of instance T}) becomes a containment
- *     reference to the class of the DL type instead; its value is a model. With an
+ *     reference to the class of the DL type instead. Its value is a model. With an
  *     {@code @EcoreType} annotation, the class comes from an Ecore metamodel instead
  *     (see {@link EcoreModels}).</li>
  *   <li>The attribute is unsettable, so {@code eIsSet} tells whether a value was
@@ -99,14 +99,14 @@ public class EClassProvider {
     private static final DynamicFactory dynFactory = DynamicFactory.eINSTANCE;
 
     /**
-     * Creates the classes of the DL types of structured data; looked up through CDI when it is
-     *   needed and was not given.
+     * Creates the classes of the DL types of structured data. It is looked up through CDI when
+     *   it is needed and was not given.
      */
     @Inject
     private DynamicEClassProvider dynamicClasses;
 
     /**
-     * Loads the classes of structured data with an {@code @EcoreType} annotation; looked up
+     * Loads the classes of structured data with an {@code @EcoreType} annotation. It is looked up
      *   through CDI when it is needed and was not given.
      */
     @Inject
@@ -332,13 +332,13 @@ public class EClassProvider {
         result.setName("Space");
 
         for(final DataDescription ref : descriptions) {
-            log.info("Creating attribute for '{}'.", ref.getName());
+            log.debug("Creating attribute for '{}'.", ref.getName());
 
             final EStructuralFeature attr = toFeature(ref);
             attr.setName(ref.getName());
             attr.setLowerBound(0);
             attr.setUpperBound(1);
-            // a set 0.0 counts as set; only a missing value is unset (#355)
+            // a set 0.0 counts as set and only a missing value is unset (#355)
             attr.setUnsettable(true);
 
             result.getEStructuralFeatures()
@@ -364,7 +364,7 @@ public class EClassProvider {
 
         final Diagnostic diagnostics = Diagnostician.INSTANCE.validate(result);
         for(final Diagnostic diag : diagnostics.getChildren()) {
-            log.info(severityToString(diag.getSeverity()) + " " + diag.getMessage()            );
+            log.debug("{} {}", severityToString(diag.getSeverity()), diag.getMessage());
         }
 
         pkg.getEClassifiers().add(result);
@@ -385,9 +385,9 @@ public class EClassProvider {
 
     /**
      * Creates the unnamed feature of a data description: an attribute for base data, with the
-     *   boundaries of its {@code @LowerBoundary}/{@code @UpperBoundary} constraints and its scale;
-     *   a containment reference to the class of the DL type for structured data
-     *   ({@code data 'x' of instance T}), whose value is a model; with an {@code @EcoreType}
+     *   boundaries of its {@code @LowerBoundary}/{@code @UpperBoundary} constraints and its scale,
+     *   or a containment reference to the class of the DL type for structured data
+     *   ({@code data 'x' of instance T}), whose value is a model. With an {@code @EcoreType}
      *   annotation, the class is the one it names in an Ecore metamodel.
      */
     private EStructuralFeature toFeature(final DataDescription description) {
@@ -411,7 +411,7 @@ public class EClassProvider {
     }
 
     /**
-     * @return The provider of the classes of DL types; looked up if it was not given.
+     * @return The provider of the classes of DL types, looked up if it was not given.
      */
     private DynamicEClassProvider dynamicClasses() {
         if(dynamicClasses == null) {
@@ -422,7 +422,7 @@ public class EClassProvider {
     }
 
     /**
-     * @return The loader of the classes of Ecore metamodels; looked up if it was not given.
+     * @return The loader of the classes of Ecore metamodels, looked up if it was not given.
      */
     private EcoreModels ecoreModels() {
         if(ecoreModels == null) {

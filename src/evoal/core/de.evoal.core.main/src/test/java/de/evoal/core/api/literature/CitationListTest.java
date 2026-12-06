@@ -15,16 +15,24 @@ import org.eclipse.xtext.resource.XtextResourceSet;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import de.evoal.core.main.credits.BibTeXEntry;
-import de.evoal.core.main.credits.BibTeXParser;
 import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.dl.DefinitionModule;
 import de.evoal.languages.model.dl.dsl.DefinitionLanguageStandaloneSetup;
 
+import de.evoal.core.main.credits.BibTeXEntry;
+import de.evoal.core.main.credits.BibTeXParser;
+
 public class CitationListTest {
+    /**
+     * The URI of the DL file of the module operators.
+     */
+    private static final String OPERATORS = "classpath:/de/example/operators.dl";
+
     /**
      * The class loader with the two plugins of the test and core.main.
      */
@@ -32,6 +40,27 @@ public class CitationListTest {
 
     @TempDir
     private Path folder;
+
+    @AfterEach
+    public void closeClasspath() throws IOException {
+        classpath.close();
+    }
+
+    private ClassDefinition loadType(final String uri, final String name) {
+        final XtextResourceSet resourceSet = new DefinitionLanguageStandaloneSetup()
+                .createInjectorAndDoEMFRegistration()
+                .getInstance(XtextResourceSet.class);
+        resourceSet.setClasspathURIContext(classpath);
+        final Resource resource = resourceSet.getResource(URI.createURI(uri), true);
+        EcoreUtil.resolveAll(resource);
+        Assertions.assertEquals(List.of(), resource.getErrors());
+
+        return ((DefinitionModule) resource.getContents().getFirst()).getTypes()
+                                                                   .stream()
+                                                                   .filter(type -> name.equals(type.getName()))
+                                                                   .findFirst()
+                                                                   .orElseThrow();
+    }
 
     /**
      * Writes a module with an SBOM, credits files and DL files into a folder of the class path.
@@ -90,78 +119,77 @@ public class CitationListTest {
                                        CitationListTest.class.getClassLoader());
     }
 
-    @AfterEach
-    public void closeClasspath() throws IOException {
-        classpath.close();
-    }
+    @Nested
+    @DisplayName("given two modules with credits and literature on the class path")
+    public class GivenTwoModulesWithLiterature {
+        @Test
+        public void aDefinitionOutsideOfTheModulesAddsOnlyItsOwnKeys() throws IOException {
+            // given
+            final Path standalone = folder.resolve("standalone.dl");
+            final Path file = Files.writeString(standalone, """
+                    import "definitions" from 'de.evoal.core.constraints';
 
-    private ClassDefinition loadType(final String uri, final String name) {
-        final XtextResourceSet resourceSet = new DefinitionLanguageStandaloneSetup()
-                .createInjectorAndDoEMFRegistration()
-                .getInstance(XtextResourceSet.class);
-        resourceSet.setClasspathURIContext(classpath);
-        final Resource resource = resourceSet.getResource(URI.createURI(uri), true);
-        EcoreUtil.resolveAll(resource);
-        Assertions.assertEquals(List.of(), resource.getErrors());
+                    module standalone {
+                        @Literature { keys := ["unknown2000key"]; }
+                        type operator {}
+                    }
+                    """);
+            final LiteratureIndex index = LiteratureIndex.load(classpath);
+            final CitationList citations = new CitationList(index);
+            final String uri = file.toUri().toString();
+            final ClassDefinition operator = loadType(uri, "operator");
 
-        return ((DefinitionModule) resource.getContents().getFirst()).getTypes()
-                                                                   .stream()
-                                                                   .filter(type -> name.equals(type.getName()))
-                                                                   .findFirst()
-                                                                   .orElseThrow();
-    }
+            // when
+            citations.add(operator);
 
-    @Test
-    public void theListStartsWithEvoAlAndAddsTheTypeItsSuperTypesItsModuleAndItsLibraries() {
-        // given
-        final LiteratureIndex index = LiteratureIndex.load(classpath);
-        final CitationList citations = new CitationList(index);
+            // then: the unknown key has no entry and is left out of the BibTeX
+            Assertions.assertEquals(List.of("berger2024evoal", "unknown2000key"), citations.keys());
+            final String bibtex = citations.toBibTeX();
+            final List<String> bibtexKeys = BibTeXParser.parse(bibtex)
+                                                        .stream()
+                                                        .map(BibTeXEntry::key)
+                                                        .toList();
+            Assertions.assertEquals(List.of("berger2024evoal"), bibtexKeys);
+        }
 
-        // when
-        citations.add(loadType("classpath:/de/example/operators.dl", "linkage-crossover"));
-        citations.add(loadType("classpath:/de/example/operators.dl", "crossover"));
+        @Test
+        public void theBibTeXHoldsEveryEntryOnceAndPrefersTheEntryOfTheCitingModule() {
+            // given
+            final LiteratureIndex index = LiteratureIndex.load(classpath);
+            final CitationList citations = new CitationList(index);
+            final ClassDefinition linkageCrossover = loadType(OPERATORS, "linkage-crossover");
+            citations.add(linkageCrossover);
 
-        // then
-        Assertions.assertEquals(List.of("berger2024evoal", "harik1996learning", "plugin2026paper", "tool2020library"),
-                                citations.keys());
-    }
+            // when
+            final String bibtex = citations.toBibTeX();
+            final List<BibTeXEntry> entries = BibTeXParser.parse(bibtex);
 
-    @Test
-    public void theBibTeXHoldsEveryEntryOnceAndPrefersTheEntryOfTheCitingModule() {
-        // given
-        final LiteratureIndex index = LiteratureIndex.load(classpath);
-        final CitationList citations = new CitationList(index);
-        citations.add(loadType("classpath:/de/example/operators.dl", "linkage-crossover"));
+            // then
+            final List<String> keys = entries.stream()
+                                             .map(BibTeXEntry::key)
+                                             .toList();
+            Assertions.assertEquals(List.of("berger2024evoal", "harik1996learning", "plugin2026paper",
+                                            "tool2020library"),
+                                    keys);
+            Assertions.assertEquals("Learning linkage", entries.get(1).fields().get("title"));
+        }
 
-        // when
-        final List<BibTeXEntry> entries = BibTeXParser.parse(citations.toBibTeX());
+        @Test
+        public void theKeysStartWithEvoAlFollowedByTypesSuperTypesModulesAndLibraries() {
+            // given
+            final LiteratureIndex index = LiteratureIndex.load(classpath);
+            final CitationList citations = new CitationList(index);
+            final ClassDefinition linkageCrossover = loadType(OPERATORS, "linkage-crossover");
+            final ClassDefinition crossover = loadType(OPERATORS, "crossover");
 
-        // then
-        Assertions.assertEquals(List.of("berger2024evoal", "harik1996learning", "plugin2026paper", "tool2020library"),
-                                entries.stream().map(BibTeXEntry::key).toList());
-        Assertions.assertEquals("Learning linkage", entries.get(1).fields().get("title"));
-    }
+            // when
+            citations.add(linkageCrossover);
+            citations.add(crossover);
 
-    @Test
-    public void aDefinitionOutsideOfTheModulesAddsOnlyItsOwnKeys() throws IOException {
-        // given
-        final Path file = Files.writeString(folder.resolve("standalone.dl"), """
-                import "definitions" from 'de.evoal.core.constraints';
-
-                module standalone {
-                    @Literature { keys := ["unknown2000key"]; }
-                    type operator {}
-                }
-                """);
-        final LiteratureIndex index = LiteratureIndex.load(classpath);
-        final CitationList citations = new CitationList(index);
-
-        // when
-        citations.add(loadType(file.toUri().toString(), "operator"));
-
-        // then: the unknown key has no entry and is left out of the BibTeX
-        Assertions.assertEquals(List.of("berger2024evoal", "unknown2000key"), citations.keys());
-        Assertions.assertEquals(List.of("berger2024evoal"),
-                                BibTeXParser.parse(citations.toBibTeX()).stream().map(BibTeXEntry::key).toList());
+            // then
+            Assertions.assertEquals(List.of("berger2024evoal", "harik1996learning", "plugin2026paper",
+                                            "tool2020library"),
+                                    citations.keys());
+        }
     }
 }

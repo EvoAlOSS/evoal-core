@@ -28,7 +28,7 @@ import de.evoal.languages.model.base.expressions.Instance;
  * Collects the literature of a configuration by walking its runtime model: every configuration
  *   of a DL type adds its definition ({@code @Literature} with that of its super types, and the
  *   citations of its module) and then the values of all its attributes, as the components read
- *   them (defaults applied, {@link AttributeEvaluator#readAttribute}); objects of the given
+ *   them (defaults applied, {@link AttributeEvaluator#readAttribute}). Objects of the given
  *   runtime model packages are entered through their references. An instance literal that is
  *   not converted into a configuration (e.g. an argument of a builtin function) adds the
  *   definition of its DL type, and its attribute values are entered. Other objects (e.g. data
@@ -166,7 +166,7 @@ public final class ConfigurationLiterature {
     }
 
     /**
-     * @return The value of the attribute as the components read it; the stored value if it
+     * @return The value of the attribute as the components read it, or the stored value if it
      *   cannot be read so.
      */
     private Object read(final EObject configuration, final EStructuralFeature attribute) {

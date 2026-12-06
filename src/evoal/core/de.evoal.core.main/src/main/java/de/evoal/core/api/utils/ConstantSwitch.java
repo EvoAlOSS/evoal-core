@@ -1,6 +1,22 @@
 package de.evoal.core.api.utils;
 
-import de.evoal.languages.model.base.expressions.*;
+import de.evoal.languages.model.base.expressions.AddOrSubtractExpression;
+import de.evoal.languages.model.base.expressions.AddOrSubtractOperator;
+import de.evoal.languages.model.base.expressions.AndExpression;
+import de.evoal.languages.model.base.expressions.BooleanLiteral;
+import de.evoal.languages.model.base.expressions.Call;
+import de.evoal.languages.model.base.expressions.ComparisonExpression;
+import de.evoal.languages.model.base.expressions.Expression;
+import de.evoal.languages.model.base.expressions.IntegerLiteral;
+import de.evoal.languages.model.base.expressions.MultiplyDivideModuloExpression;
+import de.evoal.languages.model.base.expressions.NotExpression;
+import de.evoal.languages.model.base.expressions.OrExpression;
+import de.evoal.languages.model.base.expressions.Parantheses;
+import de.evoal.languages.model.base.expressions.PowerOfExpression;
+import de.evoal.languages.model.base.expressions.RealLiteral;
+import de.evoal.languages.model.base.expressions.StringLiteral;
+import de.evoal.languages.model.base.expressions.UnaryAddOrSubtractExpression;
+import de.evoal.languages.model.base.expressions.XorExpression;
 import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
 import de.evoal.languages.model.interpreter.numeric.ArithmeticNumberOperations;
 
@@ -64,7 +80,7 @@ public class ConstantSwitch extends ExpressionsSwitch<Object> {
 
     /**
      * Applies the signs to the constant: numbers have no sign of their own, so {@code -4} is a
-     *   unary minus applied to 4; each minus negates the value, a plus keeps it.
+     *   unary minus applied to 4. Each minus negates the value, a plus keeps it.
      */
     @Override
     public Object caseUnaryAddOrSubtractExpression(final UnaryAddOrSubtractExpression object) {

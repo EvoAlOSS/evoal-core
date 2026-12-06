@@ -15,7 +15,7 @@ public class ResourceContext extends DiagnosticsContext {
     }
 
     /**
-     * @return The file relative to the working directory, e.g. {@code File: "search.ol"}; for
+     * @return The file relative to the working directory, e.g. {@code File: "search.ol"}, or for
      *   a file in an archive (e.g. the DL file of a plugin) its path in the archive, e.g.
      *   {@code File: "de/evoal/optimisation/ea/optimisation.dl"}.
      */

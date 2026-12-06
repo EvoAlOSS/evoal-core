@@ -1,12 +1,16 @@
 package de.evoal.core.api.validation.components;
 
-import de.evoal.core.api.cdi.BeanFactory;
-import de.evoal.core.api.validation.model.Validator;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import de.evoal.core.api.cdi.BeanFactory;
+import de.evoal.core.api.validation.model.Validator;
 
 /**
  * Base class for validation components.

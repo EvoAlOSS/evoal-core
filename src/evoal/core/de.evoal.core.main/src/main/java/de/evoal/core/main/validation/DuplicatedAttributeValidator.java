@@ -1,20 +1,25 @@
 package de.evoal.core.main.validation;
 
-import de.evoal.core.api.validation.context.EObjectContext;
-import de.evoal.core.api.validation.context.ResourceContext;
-import de.evoal.core.api.validation.model.Diagnostics;
-import de.evoal.core.api.validation.model.MetaValidator;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.common.util.TreeIterator;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.resource.Resource;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
-import java.util.*;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.common.util.TreeIterator;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
+
+import de.evoal.languages.model.base.definitions.ClassDefinition;
+
+import de.evoal.core.api.validation.context.EObjectContext;
+import de.evoal.core.api.validation.context.ResourceContext;
+import de.evoal.core.api.validation.model.Diagnostics;
+import de.evoal.core.api.validation.model.MetaValidator;
 
 /**
  * Reports an attribute name that exists more than once in a DL type, counting the attributes

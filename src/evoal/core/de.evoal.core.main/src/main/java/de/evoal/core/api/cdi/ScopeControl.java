@@ -9,7 +9,7 @@ import de.evoal.core.main.cdi.ScopedValueContext;
 
 /**
  * Opens the {@link EvaluationScoped} and {@link RunScoped} scopes. A scope is open while its
- *   body runs ({@link #inEvaluation}, {@link #inRun}); when the body ends, normally or by an
+ *   body runs ({@link #inEvaluation}, {@link #inRun}). When the body ends, normally or by an
  *   exception, the beans of the scope are destroyed and their {@code @PreDestroy} methods are
  *   called.
  * <p>
@@ -44,7 +44,7 @@ public class ScopeControl {
     /**
      * Runs the body in a new run of the current evaluation.
      *
-     * @param number The number of the run; it determines the random numbers of the run.
+     * @param number The number of the run. It determines the random numbers of the run.
      * @param body The run.
      * @throws IllegalStateException if no evaluation is open.
      * @throws X the exception of the body.

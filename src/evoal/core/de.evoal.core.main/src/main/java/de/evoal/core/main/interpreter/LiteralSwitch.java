@@ -1,13 +1,20 @@
 package de.evoal.core.main.interpreter;
 
-import de.evoal.core.api.interpreter.InterpreterState;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+
 import de.evoal.languages.model.base.definitions.AttributeDefinition;
 import de.evoal.languages.model.base.definitions.ConstantDefinition;
-import de.evoal.languages.model.base.expressions.*;
+import de.evoal.languages.model.base.expressions.Attribute;
+import de.evoal.languages.model.base.expressions.Instance;
+import de.evoal.languages.model.base.expressions.SelfReference;
+import de.evoal.languages.model.base.expressions.ValueDefinitionReference;
+import de.evoal.languages.model.base.expressions.ValueReference;
 import de.evoal.languages.model.execution.VariableReference;
 import de.evoal.languages.model.interpreter.AbstractExpressionEvaluator;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EObject;
+
+import de.evoal.core.api.interpreter.InterpreterState;
 
 @Slf4j
 public class LiteralSwitch extends AbstractExpressionEvaluator {
@@ -19,7 +26,7 @@ public class LiteralSwitch extends AbstractExpressionEvaluator {
 
     @Override
     public Object caseValueReference(final ValueReference reference) {
-        log.info("Looking up value reference {}.", reference);
+        log.debug("Looking up value reference {}.", reference);
 
         if(reference instanceof VariableReference varReference) {
             return state.get(varReference.getVariable());

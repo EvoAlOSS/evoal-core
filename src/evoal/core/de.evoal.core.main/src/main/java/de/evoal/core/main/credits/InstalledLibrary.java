@@ -11,13 +11,13 @@ import java.util.List;
  * @param jar The jar of the library.
  * @param licenses The licences under which EvoAl uses the library: the choice of the credits
  *   file, else the licences of the SBOM.
- * @param website The project link: the one of the credits file, else the one of the SBOM;
- *   {@code null} if neither has one.
+ * @param website The project link: the one of the credits file, else the one of the SBOM,
+ *   or {@code null} if neither has one.
  * @param uses What the modules use the library for.
  * @param citations The entries that the authors of the library ask users to cite.
  * @param bundled Native code inside the jar with a licence of its own.
  * @param contained The libraries whose code is inside the jar ({@link LibraryCredits#contains()}),
- *   as their SBOM lists them; they are used under the licences of their SBOM entry.
+ *   as their SBOM lists them. They are used under the licences of their SBOM entry.
  */
 public record InstalledLibrary(SbomComponent component,
                                Path jar,

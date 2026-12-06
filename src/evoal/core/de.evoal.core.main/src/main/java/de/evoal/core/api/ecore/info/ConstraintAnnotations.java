@@ -74,7 +74,7 @@ public final class ConstraintAnnotations {
 
     /**
      * @return The value of the attribute of the annotation or, if it is not specified, its
-     *   default value; {@code null} if it has neither.
+     *   default value, or {@code null} if it has neither.
      *
      * @param annotation The annotation.
      * @param name The name of the attribute.
@@ -97,7 +97,7 @@ public final class ConstraintAnnotations {
     }
 
     /**
-     * @return The largest number of elements of the attribute ({@code @MaximumNumberOfElements});
+     * @return The largest number of elements of the attribute ({@code @MaximumNumberOfElements}),
      *   the smallest one if it is annotated several times.
      */
     public static OptionalInt maximumNumberOfElements(final @NonNull AttributeDefinition attribute) {
@@ -109,7 +109,7 @@ public final class ConstraintAnnotations {
     }
 
     /**
-     * @return The smallest number of elements of the attribute ({@code @MinimumNumberOfElements});
+     * @return The smallest number of elements of the attribute ({@code @MinimumNumberOfElements}),
      *   the largest one if it is annotated several times.
      */
     public static OptionalInt minimumNumberOfElements(final @NonNull AttributeDefinition attribute) {

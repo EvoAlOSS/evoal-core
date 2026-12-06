@@ -35,7 +35,7 @@ public class EObjectPairStreamFactory {
     public static EObjectPairStreamSupplier createFromList(final @NonNull Space first,
                                                            final @NonNull Space second,
                                                            final @NonNull EObjectStreamSupplier base) {
-        log.info("Creating supplier for {} and {}.", first, second);
+        log.debug("Creating supplier for {} and {}.", first, second);
 
         if(first.getEClass() == second.getEClass()) {
             final List<EStructuralFeature> features = featuresOf(first, second);
@@ -70,7 +70,7 @@ public class EObjectPairStreamFactory {
     public static EObjectPairStreamSupplier createFromList(final @NonNull Space first,
                                                            final @NonNull Space second,
                                                            final @NonNull EObjectPairStreamSupplier base) {
-        log.info("Creating supplier for {} and {}.", first, second);
+        log.debug("Creating supplier for {} and {}.", first, second);
 
         if(first.getEClass() == second.getEClass()) {
             final AtomicBoolean reported = new AtomicBoolean();
@@ -90,7 +90,7 @@ public class EObjectPairStreamFactory {
     public static EObjectPairStreamSupplier createFromList(final @NonNull Space first,
                                                            final @NonNull Space second,
                                                            final @NonNull List<EObjectPair> base) {
-        log.info("Creating supplier for {} and {}.", first, second);
+        log.debug("Creating supplier for {} and {}.", first, second);
 
         if(first.getEClass() == second.getEClass()) {
             final AtomicBoolean reported = new AtomicBoolean();

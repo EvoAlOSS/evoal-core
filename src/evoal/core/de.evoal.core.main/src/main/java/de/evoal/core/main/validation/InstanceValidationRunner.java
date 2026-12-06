@@ -20,7 +20,7 @@ import jakarta.inject.Inject;
  */
 @Slf4j
 @ApplicationScoped
-public class InstanceValidator implements MetaValidator {
+public class InstanceValidationRunner implements MetaValidator {
     @Inject
     private InstanceValidationComponent instanceValidator;
 

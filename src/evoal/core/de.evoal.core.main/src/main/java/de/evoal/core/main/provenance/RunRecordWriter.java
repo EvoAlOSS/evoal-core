@@ -33,9 +33,9 @@ import de.evoal.core.main.credits.InstalledJars.InstalledJar;
  *   <li>{@value #ENVIRONMENT}: EvoAl's version and build identity, the application and its
  *     arguments, the seed, start and end, Java, the operating system, the {@code EVOAL_*}
  *     environment variables and every jar of the installation with its module, version and
- *     SHA-256;</li>
+ *     SHA-256.</li>
  *   <li>{@value #FILES}: every configuration, input and output file with its role, size and
- *     SHA-256;</li>
+ *     SHA-256.</li>
  *   <li>{@value #CONFIGURATION}: copies of the configuration files.</li>
  * </ul>
  * Paths are relative to the execution folder (the working directory) and the jars relative to
@@ -75,7 +75,7 @@ public final class RunRecordWriter {
     }
 
     /**
-     * Writes the record into its folder; does nothing if the application named no folder.
+     * Writes the record into its folder, or does nothing if the application named no folder.
      *
      * @param record The record.
      * @param application The name of the application ({@code core:main}).
@@ -201,7 +201,7 @@ public final class RunRecordWriter {
     }
 
     /**
-     * @return The files with role, size and SHA-256; a file that does not exist (any more) has
+     * @return The files with role, size and SHA-256. A file that does not exist (any more) has
      *   neither size nor hash.
      */
     static ArrayNode files(final Map<Path, RunRecord.Role> files, final RecordedPaths paths) {

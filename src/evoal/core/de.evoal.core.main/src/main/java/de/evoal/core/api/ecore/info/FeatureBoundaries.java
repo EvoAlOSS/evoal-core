@@ -74,7 +74,7 @@ public class FeatureBoundaries {
 
     /**
      * @return {@code true} if the feature has a lower and an upper boundary in its data
-     *   description; the range of the feature's type does not count as a boundary.
+     *   description. The range of the feature's type does not count as a boundary.
      */
     public static boolean isBounded(final EStructuralFeature feature) {
         final EAnnotation annotation = feature.getEAnnotation(BOUNDARIES_SOURCE);

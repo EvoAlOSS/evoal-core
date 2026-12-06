@@ -21,10 +21,10 @@ import tools.jackson.databind.json.JsonMapper;
  * The files that describe the third-party libraries of a module. They lie in the folder
  *   {@value #FOLDER} of the module jar:
  * <ul>
- *   <li>{@value #SBOM_FILE}: the CycloneDX SBOM that the build generates;</li>
+ *   <li>{@value #SBOM_FILE}: the CycloneDX SBOM that the build generates.</li>
  *   <li>{@value #CREDITS_FILE}: the hand-written purpose, licence choice and citations per
  *     shipped library and the third-party code inside the module's jars ({@link ModuleCredits}),
- *     optional for a module without third-party libraries and code;</li>
+ *     optional for a module without third-party libraries and code.</li>
  *   <li>{@value #CITATIONS_FILE}: the BibTeX entries that the citations name, optional.</li>
  * </ul>
  * core.main also holds the generic licence texts in {@value #LICENSES_FOLDER}, one file
@@ -52,7 +52,7 @@ public final class CreditsFiles {
     public static final String LICENSES_FOLDER = FOLDER + "/licenses";
 
     /**
-     * Reads the credits file; unknown properties are errors, so a misspelt field is reported.
+     * Reads the credits file. Unknown properties are errors, so a misspelt field is reported.
      */
     private static final JsonMapper MAPPER = JsonMapper.builder()
                                                        .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)

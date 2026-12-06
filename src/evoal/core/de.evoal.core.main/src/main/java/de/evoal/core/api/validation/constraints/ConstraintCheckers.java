@@ -20,7 +20,7 @@ import de.evoal.models.core.exceptions.InitializationException;
 /**
  * Creates the configured {@link ConstraintCheckerComponent} of a constraint annotation, e.g.
  *   {@code @LowerBoundary { boundary := 0.0; }}. The checker is the component named by the
- *   fully-qualified name of the annotation's type; it is configured with the annotation,
+ *   fully-qualified name of the annotation's type. It is configured with the annotation,
  *   converted like any other DL instance. The configuration checks use it, and so does data
  *   generation, which checks the annotations of data descriptions on every row. The checker
  *   comes with the {@code severity} of the annotation, which every constraint has.
@@ -67,7 +67,7 @@ public class ConstraintCheckers {
 
     /**
      * @param configuration The converted annotation.
-     * @return The severity of the annotation; {@code error} for an annotation type that does not
+     * @return The severity of the annotation, {@code error} for an annotation type that does not
      *   extend {@code Constraint}.
      * @throws InitializationException if the severity is no literal of {@code Severity}.
      */

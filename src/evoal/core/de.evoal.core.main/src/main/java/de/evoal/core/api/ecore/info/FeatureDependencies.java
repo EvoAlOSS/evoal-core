@@ -1,9 +1,14 @@
 package de.evoal.core.api.ecore.info;
 
-import de.evoal.models.core.ecore.Space;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import java.util.*;
+import de.evoal.models.core.ecore.Space;
 
 /**
  * Small utility class for calculating the dependencies between input and output properties.

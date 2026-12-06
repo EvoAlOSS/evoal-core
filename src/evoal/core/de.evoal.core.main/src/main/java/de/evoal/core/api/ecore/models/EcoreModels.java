@@ -69,13 +69,13 @@ import de.evoal.core.api.ecore.info.FeatureBoundaries;
  *     working directory.</li>
  *   <li>A file whose namespace URI is the one of a package of an {@link EcorePackages} bean is
  *     only checked against that generated package (classes, features, types and multiplicities
- *     by name); references to the file then lead to the generated classes.</li>
+ *     by name). References to the file then lead to the generated classes.</li>
  *   <li>After loading, every reference between the files must resolve, and the files must not
  *     refer to files that are not listed.</li>
  *   <li>The number boundaries of an attribute come from the facets {@code minInclusive},
  *     {@code maxInclusive}, {@code minExclusive} and {@code maxExclusive} of its data type
  *     ({@link ExtendedMetaData}), following the base types for a side without facet. They are
- *     attached to the attribute as {@link FeatureBoundaries} (in memory; the files are never
+ *     attached to the attribute as {@link FeatureBoundaries} (in memory: the files are never
  *     saved). The scale is the annotation of {@code FeatureScales} that the metamodel writes on
  *     the attribute.</li>
  * </ul>
@@ -101,18 +101,18 @@ public class EcoreModels {
     public static final String MODEL_TYPE = "ecore-model";
 
     /**
-     * The generated packages of the plugins; looked up when they are first needed.
+     * The generated packages of the plugins, looked up when they are first needed.
      */
     @Inject
     private jakarta.enterprise.inject.Instance<EcorePackages> packageBeans;
 
     /**
-     * The generated packages by namespace URI; {@code null} until they are first needed.
+     * The generated packages by namespace URI, {@code null} until they are first needed.
      */
     private Map<String, EPackage> generatedPackages;
 
     /**
-     * The resource set with all loaded files; {@code null} until the first file is loaded.
+     * The resource set with all loaded files, {@code null} until the first file is loaded.
      */
     private ResourceSetImpl resources;
 
@@ -127,7 +127,7 @@ public class EcoreModels {
     private final Map<URI, EPackage> filePackages = new LinkedHashMap<>();
 
     /**
-     * Creates the bean; the generated packages are looked up through CDI.
+     * Creates the bean. The generated packages are looked up through CDI.
      */
     public EcoreModels() {
     }
@@ -179,8 +179,8 @@ public class EcoreModels {
      *
      * @param files The files of the metamodels.
      * @param root The class as {@code <file>#//<class>}, the file written as in {@code files}.
-     * @param base The URI the files are resolved against first (the DDL file); {@code null} to
-     *   resolve them against the working directory only.
+     * @param base The URI the files are resolved against first (the DDL file), or {@code null}
+     *   to resolve them against the working directory only.
      * @param what What names the files, for the messages.
      * @return The class.
      *
@@ -412,8 +412,8 @@ public class EcoreModels {
     }
 
     /**
-     * Resolves every reference between the loaded files; reports references that do not resolve
-     *   and files that are loaded on demand although they are not listed.
+     * Resolves every reference between the loaded files. It reports references that do not
+     *   resolve and files that are loaded on demand although they are not listed.
      */
     private void checkReferences(final List<String> problems) {
         final ResourceSetImpl set = resources();
@@ -437,7 +437,7 @@ public class EcoreModels {
 
     /**
      * @return The class that {@code root} names ({@code <file>#<fragment>}, the file written as in
-     *   'files'); {@code null} after adding a problem.
+     *   'files'), or {@code null} after adding a problem.
      */
     private EClass rootClassOf(final String root, final Map<String, URI> files, final List<String> problems) {
         final int hash = root.indexOf('#');
@@ -495,7 +495,7 @@ public class EcoreModels {
 
     /**
      * @return The bound of the first type along the base types that has the inclusive or the
-     *   exclusive facet; the inclusive one if a type has both.
+     *   exclusive facet, the inclusive one if a type has both.
      */
     private static Optional<BoundaryExtractor.Bound> boundOf(final EDataType type,
                                                              final Function<EDataType, String> inclusive,

@@ -14,7 +14,7 @@ import de.evoal.languages.model.base.definitions.Definition;
 public interface LiteratureContributor {
     /**
      * @param configuration A configuration of a DL type.
-     * @return The further DL types and declarations whose literature the configuration uses;
+     * @return The further DL types and declarations whose literature the configuration uses,
      *   empty if the contributor does not know the configuration.
      */
     List<Definition> definitionsOf(EObject configuration);

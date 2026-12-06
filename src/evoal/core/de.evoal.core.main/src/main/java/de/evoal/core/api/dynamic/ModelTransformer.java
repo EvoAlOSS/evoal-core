@@ -1,7 +1,5 @@
 package de.evoal.core.api.dynamic;
 
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -9,12 +7,18 @@ import java.util.Map;
 import jakarta.annotation.PostConstruct;
 import jakarta.inject.Inject;
 
-import org.eclipse.emf.ecore.*;
+import lombok.extern.slf4j.Slf4j;
 
-import de.evoal.models.core.ecore.Space;
-import de.evoal.languages.model.base.expressions.*;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
 import de.evoal.languages.model.base.definitions.ClassDefinition;
+import de.evoal.languages.model.base.expressions.Instance;
 import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.models.core.ecore.Space;
 
 @Slf4j
 public abstract class ModelTransformer {

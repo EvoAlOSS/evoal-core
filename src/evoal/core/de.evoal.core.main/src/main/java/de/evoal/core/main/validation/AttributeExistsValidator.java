@@ -1,21 +1,26 @@
 package de.evoal.core.main.validation;
 
-import de.evoal.core.api.validation.context.EObjectContext;
-import de.evoal.core.api.validation.context.ResourceContext;
-import de.evoal.core.api.validation.model.Diagnostics;
-import de.evoal.core.api.validation.model.MetaValidator;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.expressions.Instance;
+import java.util.Objects;
+
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
+import jakarta.inject.Inject;
+
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import java.util.Objects;
+import de.evoal.languages.model.base.definitions.AttributeDefinition;
+import de.evoal.languages.model.base.definitions.ClassDefinition;
+import de.evoal.languages.model.base.expressions.Instance;
+
+import de.evoal.core.api.validation.context.EObjectContext;
+import de.evoal.core.api.validation.context.ResourceContext;
+import de.evoal.core.api.validation.model.Diagnostics;
+import de.evoal.core.api.validation.model.MetaValidator;
 
 /**
  * Reports a required attribute that an instance does not set: an attribute of the instance's
@@ -61,7 +66,16 @@ public class AttributeExistsValidator implements MetaValidator {
                   .filter(a -> Objects.isNull(a.getInitialisation()))
                   .filter(a -> !a.isOptional())
                   .filter(a -> instance.findAttribute(a) == null)
-                  .peek(a -> log.info("Attribute {} is missing.", a.getName()))
-                  .forEach(a -> events.fire(new Diagnostics(Diagnostics.Level.Error, context.child(a.getName(), instance), "Required attribute '" + a.getName() + "' not specified.")));
+                  .forEach(a -> reportMissing(context, instance, a));
+    }
+
+    private void reportMissing(final EObjectContext context, final Instance instance,
+                               final AttributeDefinition attribute) {
+        final String name = attribute.getName();
+        log.debug("Attribute {} is missing.", name);
+
+        final EObjectContext attributeContext = context.child(name, instance);
+        final String message = "Required attribute '" + name + "' not specified.";
+        events.fire(new Diagnostics(Diagnostics.Level.Error, attributeContext, message));
     }
 }

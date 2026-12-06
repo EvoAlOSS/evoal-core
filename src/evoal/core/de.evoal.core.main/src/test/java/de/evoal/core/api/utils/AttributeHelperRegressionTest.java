@@ -1,17 +1,22 @@
 package de.evoal.core.api.utils;
 
-import de.evoal.core.junit.dsl.LanguageHelper;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import de.evoal.languages.model.base.definitions.AttributeDefinition;
+import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.base.expressions.Attribute;
+import de.evoal.languages.model.base.types.ArrayType;
+import de.evoal.languages.model.base.types.RealType;
 import de.evoal.languages.model.dl.DefinitionModule;
 import de.evoal.languages.model.generator.ConcreteStep;
 import de.evoal.languages.model.generator.GeneratorModule;
-import de.evoal.languages.model.generator.Step;
-import de.evoal.languages.model.base.types.*;
-import de.evoal.languages.model.base.definitions.*;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
 
-import java.util.Optional;
+import de.evoal.core.junit.dsl.LanguageHelper;
 
 public class AttributeHelperRegressionTest {
     private void assertAttributeTypeOfA(final AttributeDefinition attribute) {
@@ -36,46 +41,74 @@ public class AttributeHelperRegressionTest {
         Assertions.assertInstanceOf(RealType.class, attribute.getType());
     }
 
-    @Test
-    public void testDefinitionLanguageParser() {
-        final DefinitionModule model = LanguageHelper.loadFromClasspath("de/evoal/core/api/utils/regressions/generator.dl");
-
-        Assertions.assertNotNull(model);
-        Assertions.assertNotNull(model.getTypes());
-        Assertions.assertEquals(1, model.getTypes().size());
-
-        final ClassDefinition type = model.getTypes().get(0);
-        Assertions.assertEquals("shekel", type.getName());
-        Assertions.assertNull(type.getSuperType());
-        Assertions.assertEquals(3, type.getAttributes().size());
-
-        final Optional<AttributeDefinition> attributeA = type.getAttributes().stream().map(AttributeDefinition.class::cast).filter(a -> "a".equals(a.getName())).findFirst();
-        final Optional<AttributeDefinition> attributeC = type.getAttributes().stream().map(AttributeDefinition.class::cast).filter(a -> "c".equals(a.getName())).findFirst();
-        final Optional<AttributeDefinition> attributeM = type.getAttributes().stream().map(AttributeDefinition.class::cast).filter(a -> "m".equals(a.getName())).findFirst();
-
-        assertAttributeTypeOfA(attributeA.get());
-        assertAttributeTypeOfC(attributeC.get());
-        assertAttributeTypeOfM(attributeM.get());
+    /**
+     * @return The attribute of the type with the given name.
+     */
+    private Optional<AttributeDefinition> attributeNamed(final ClassDefinition type, final String name) {
+        return type.getAttributes()
+                   .stream()
+                   .map(AttributeDefinition.class::cast)
+                   .filter(attribute -> name.equals(attribute.getName()))
+                   .findFirst();
     }
 
-    @Test
-    public void testLoading() {
-        final GeneratorModule configuration = LanguageHelper.loadFromClasspath("de/evoal/core/api/utils/regressions/shekel.generator");
+    @Nested
+    @DisplayName("given the definition module of the shekel generator")
+    public class GivenTheDefinitionModule {
+        @Test
+        public void theShekelTypeHasItsThreeAttributes() {
+            // given
+            final String path = "de/evoal/core/api/utils/regressions/generator.dl";
 
-        // fetch step configuration for testee
-        final ConcreteStep step = (ConcreteStep)configuration.getPipelines().get(0).getSteps().get(0);
+            // when
+            final DefinitionModule model = LanguageHelper.loadFromClasspath(path);
 
-        Assertions.assertNotNull(step);
-        Assertions.assertNotNull(step.getInstance());
-        Assertions.assertEquals(3, step.getInstance().getAttributes().size());
+            // then
+            Assertions.assertNotNull(model);
+            Assertions.assertNotNull(model.getTypes());
+            Assertions.assertEquals(1, model.getTypes().size());
 
-        final Attribute attributeA = step.getInstance().findAttribute("a");
-        final Attribute attributeC = step.getInstance().findAttribute("c");
-        final Attribute attributeM = step.getInstance().findAttribute("m");
+            final ClassDefinition type = model.getTypes().get(0);
+            Assertions.assertEquals("shekel", type.getName());
+            Assertions.assertNull(type.getSuperType());
+            Assertions.assertEquals(3, type.getAttributes().size());
 
-        assertAttributeTypeOfA(attributeA.getDefinition());
-        assertAttributeTypeOfC(attributeC.getDefinition());
-        assertAttributeTypeOfM(attributeM.getDefinition());
+            final Optional<AttributeDefinition> attributeA = attributeNamed(type, "a");
+            final Optional<AttributeDefinition> attributeC = attributeNamed(type, "c");
+            final Optional<AttributeDefinition> attributeM = attributeNamed(type, "m");
 
+            assertAttributeTypeOfA(attributeA.get());
+            assertAttributeTypeOfC(attributeC.get());
+            assertAttributeTypeOfM(attributeM.get());
+        }
+    }
+
+    @Nested
+    @DisplayName("given the configuration of the shekel generator")
+    public class GivenTheGeneratorConfiguration {
+        @Test
+        public void theAttributesOfTheStepHaveTheirDefinitions() {
+            // given
+            final String path = "de/evoal/core/api/utils/regressions/shekel.generator";
+
+            // when
+            final GeneratorModule configuration = LanguageHelper.loadFromClasspath(path);
+
+            // then
+            // fetch step configuration for testee
+            final ConcreteStep step = (ConcreteStep) configuration.getPipelines().get(0).getSteps().get(0);
+
+            Assertions.assertNotNull(step);
+            Assertions.assertNotNull(step.getInstance());
+            Assertions.assertEquals(3, step.getInstance().getAttributes().size());
+
+            final Attribute attributeA = step.getInstance().findAttribute("a");
+            final Attribute attributeC = step.getInstance().findAttribute("c");
+            final Attribute attributeM = step.getInstance().findAttribute("m");
+
+            assertAttributeTypeOfA(attributeA.getDefinition());
+            assertAttributeTypeOfC(attributeC.getDefinition());
+            assertAttributeTypeOfM(attributeM.getDefinition());
+        }
     }
 }

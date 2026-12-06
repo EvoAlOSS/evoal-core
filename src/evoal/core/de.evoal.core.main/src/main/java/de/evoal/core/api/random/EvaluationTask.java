@@ -4,7 +4,7 @@ import java.util.Optional;
 
 /**
  * The evaluation that the current thread computes. The evaluating code binds it around the
- *   call of the optimisation function ({@link #call}); {@link RandomService#taskRandom(String)}
+ *   call of the optimisation function ({@link #call}). {@link RandomService#taskRandom(String)}
  *   derives its generators from it.
  * <p>
  * The context is a {@link ScopedValue}: it is visible only on the thread that binds it and

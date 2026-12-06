@@ -1,17 +1,5 @@
 package de.evoal.core.api.dynamic;
 
-import de.evoal.core.api.utils.Requirements;
-import de.evoal.languages.model.base.definitions.Definition;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.ExpressionsPackage;
-import de.evoal.languages.model.base.types.*;
-import de.evoal.languages.model.dynamic.*;
-import de.evoal.languages.model.interpreter.ConstantEvaluator;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
-import de.evoal.models.core.cdi.ConfiguredBy;
-import de.evoal.models.core.utils.FQNProvider;
-import jakarta.enterprise.context.ApplicationScoped;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,24 +10,66 @@ import java.util.OptionalInt;
 import java.util.TreeMap;
 import java.util.function.Supplier;
 
+import jakarta.enterprise.context.ApplicationScoped;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EAnnotation;
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EDataType;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
+import org.eclipse.emf.ecore.EModelElement;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.ETypedElement;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+
+import de.evoal.languages.model.base.Module;
+import de.evoal.languages.model.base.definitions.AttributeDefinition;
+import de.evoal.languages.model.base.definitions.ClassDefinition;
+import de.evoal.languages.model.base.definitions.Definition;
+import de.evoal.languages.model.base.definitions.EnumDefinition;
+import de.evoal.languages.model.base.definitions.EnumLiteralDefinition;
+import de.evoal.languages.model.base.definitions.ScaleType;
+import de.evoal.languages.model.base.expressions.Expression;
+import de.evoal.languages.model.base.expressions.ExpressionsPackage;
+import de.evoal.languages.model.base.types.ArrayType;
+import de.evoal.languages.model.base.types.BooleanType;
+import de.evoal.languages.model.base.types.ClassDefinitionReference;
+import de.evoal.languages.model.base.types.DataType;
+import de.evoal.languages.model.base.types.DefinitionReference;
+import de.evoal.languages.model.base.types.EnumDefinitionReference;
+import de.evoal.languages.model.base.types.ExpressionType;
+import de.evoal.languages.model.base.types.IntType;
+import de.evoal.languages.model.base.types.LiteralType;
+import de.evoal.languages.model.base.types.PathType;
+import de.evoal.languages.model.base.types.RealType;
+import de.evoal.languages.model.base.types.StringType;
+import de.evoal.languages.model.base.types.Type;
+import de.evoal.languages.model.dynamic.AttributeMapping;
+import de.evoal.languages.model.dynamic.ClassMapping;
+import de.evoal.languages.model.dynamic.DynamicFactory;
+import de.evoal.languages.model.dynamic.DynamicPackage;
+import de.evoal.languages.model.dynamic.Mapping;
+import de.evoal.languages.model.interpreter.ConstantEvaluator;
+import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.models.core.cdi.ConfiguredBy;
+import de.evoal.models.core.utils.FQNProvider;
 
 import de.evoal.core.api.ecore.info.BoundaryExtractor;
 import de.evoal.core.api.ecore.info.ConstraintAnnotations;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.ecore.info.FeatureScales;
-import de.evoal.languages.model.base.definitions.ScaleType;
-
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.*;
-
-import de.evoal.languages.model.base.Module;
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.EnumDefinition;
-import de.evoal.languages.model.base.definitions.EnumLiteralDefinition;
-import org.eclipse.emf.ecore.util.EcoreUtil;
+import de.evoal.core.api.utils.Requirements;
 
 @ApplicationScoped
 @Slf4j
@@ -121,7 +151,7 @@ public class DynamicEClassProvider {
         }
 
         // create new eclass and put it into the cache
-        log.info("Creating EClass for {}", definition.getName());
+        log.debug("Creating EClass for {}", definition.getName());
         final EClass eClass = eFactory.createEClass();
         eClass.setName(definition.getName());
 
@@ -143,7 +173,7 @@ public class DynamicEClassProvider {
 
         final ClassDefinition superClass = definition.getSuperType();
         if(superClass != null) {
-            log.info("  processing super class {}", superClass.getName());
+            log.debug("  processing super class {}", superClass.getName());
             eClass.getESuperTypes()
                     .add(toEClass(superClass));
         }
@@ -316,14 +346,14 @@ public class DynamicEClassProvider {
      * @param moduleName The full name of the module.
      */
     private EPackage toEPackage(final String moduleName) {
-        log.info("Fetching EPackage for module {}", moduleName);
+        log.debug("Fetching EPackage for module {}", moduleName);
         EPackage ePackage = ePackageCache.get(moduleName);
 
         if(ePackage != null) {
             return ePackage;
         }
 
-        log.info("  creating EPackage");
+        log.debug("  creating EPackage");
 
         final int last = moduleName.lastIndexOf('.');
 
@@ -342,7 +372,7 @@ public class DynamicEClassProvider {
     }
 
     private EStructuralFeature toEStructuralFeature(final AttributeDefinition definition) {
-        log.info("  fetching EStructuralFeature for {}", definition.getName());
+        log.debug("  fetching EStructuralFeature for {}", definition.getName());
 
         final Optional<AttributeMapping> oMapping = findMapping(definition, AttributeMapping.class);
 
@@ -354,9 +384,9 @@ public class DynamicEClassProvider {
 
         final Type type = definition.getType();
         if (type instanceof DefinitionReference ref) {
-            log.info("    creating EStructuralFeature -- {} --> {}", type, ref.getDefinition());
+            log.debug("    creating EStructuralFeature -- {} --> {}", type, ref.getDefinition());
         } else {
-            log.info("    creating EStructuralFeature -- {}", type);
+            log.debug("    creating EStructuralFeature -- {}", type);
         }
 
         if(type instanceof ArrayType arrayType) {
@@ -565,7 +595,7 @@ public class DynamicEClassProvider {
             return cached;
         }
 
-        log.info("Creating array class {}", name);
+        log.debug("Creating array class {}", name);
         final EClass eClass = eFactory.createEClass();
         eClass.setName(name);
 
@@ -630,7 +660,7 @@ public class DynamicEClassProvider {
             return cached;
         }
 
-        log.info("Creating EEnum for {}", definition.getName());
+        log.debug("Creating EEnum for {}", definition.getName());
         final EEnum eEnum = eFactory.createEEnum();
         eEnum.setName(definition.getName());
 
@@ -705,7 +735,7 @@ public class DynamicEClassProvider {
      *
      * @param type The class of a DL type.
      * @return The classes of the concrete subtypes, including the type itself if it is
-     *   concrete; the class itself if it is no class of a DL type.
+     *   concrete, or the class itself if it is no class of a DL type.
      */
     public List<EClass> concreteSubclassesOf(final @NonNull EClass type) {
         final Optional<ClassDefinition> definition = toClassDefinition(type);
@@ -800,7 +830,7 @@ public class DynamicEClassProvider {
     }
 
     /**
-     * @return The DL types of the modules loaded together with the type; the types of its own
+     * @return The DL types of the modules loaded together with the type, or the types of its own
      *   module if it was not loaded from a resource.
      */
     private static List<ClassDefinition> loadedClassDefinitions(final ClassDefinition type) {
@@ -847,7 +877,7 @@ public class DynamicEClassProvider {
     }
 
     public EObject getEObject(final EClass clazz) {
-        log.info("Creating EObject for {}", clazz.getName());
+        log.debug("Creating EObject for {}", clazz.getName());
         return clazz
                 .getEPackage()
                 .getEFactoryInstance()
@@ -869,7 +899,7 @@ public class DynamicEClassProvider {
 
 
     private <T extends Mapping> Optional<T> findMapping(final Definition object, final Class<T> clazz) {
-        log.info("Looking up mapping for {}", object);
+        log.debug("Looking up mapping for {}", object);
         return object
                 .getEAnnotations()
                 .stream()

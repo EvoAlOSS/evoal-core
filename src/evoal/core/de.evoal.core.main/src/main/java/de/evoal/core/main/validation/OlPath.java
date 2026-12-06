@@ -22,10 +22,10 @@ public final class OlPath {
      * Walks from the element up to its module:
      *
      * <ul>
-     *   <li>an attribute adds {@code .name};</li>
-     *   <li>an array adds {@code [index]} of the element that contains the path so far;</li>
-     *   <li>a DL attribute definition adds {@code .name};</li>
-     *   <li>a DL type definition adds {@code Type} and ends the path;</li>
+     *   <li>an attribute adds {@code .name}.</li>
+     *   <li>an array adds {@code [index]} of the element that contains the path so far.</li>
+     *   <li>a DL attribute definition adds {@code .name}.</li>
+     *   <li>a DL type definition adds {@code Type} and ends the path.</li>
      *   <li>a module ends the path with the name of its feature that holds the element, e.g.
      *     {@code algorithm}.</li>
      * </ul>

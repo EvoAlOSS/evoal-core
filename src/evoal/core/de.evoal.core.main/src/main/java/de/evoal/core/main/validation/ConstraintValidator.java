@@ -35,9 +35,9 @@ import de.evoal.models.core.exceptions.InitializationException;
  *
  * <ul>
  *   <li>an annotation on an attribute against the value of the attribute, computed by the
- *     languages' interpreter ({@link ConstantEvaluator}); attributes the instance does not
+ *     languages' interpreter ({@link ConstantEvaluator}). Attributes the instance does not
  *     set are skipped (their DL defaults are checked by
- *     {@link DefaultValueConstraintValidator});</li>
+ *     {@link DefaultValueConstraintValidator}).</li>
  *   <li>an annotation on a type, or on one of its super types, against the instance.</li>
  * </ul>
  *

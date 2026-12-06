@@ -27,7 +27,7 @@ import de.evoal.core.api.dynamic.ConfigurationPath;
  *
  * <h2>Seed</h2>
  * The seed is read from the blackboard entry {@link CoreBlackboardEntries#SEED}
- *   ({@code -Bcore:seed=...}; the start scripts pass the environment variable
+ *   ({@code -Bcore:seed=...}, and the start scripts pass the environment variable
  *   {@code EVOAL_SEED}). Without a seed, a random seed is chosen and printed on standard
  *   error, so the run can be repeated. The seed is logged in both cases.
  *
@@ -180,7 +180,7 @@ public class RandomService {
 
     /**
      * Returns the generator for the given name. Within a run, the same name always returns
-     *   the same generator instance; outside a run, the application always gets the same one.
+     *   the same generator instance. Outside a run, the application always gets the same one.
      *
      * @param name A stable name, e.g., the CDI name of the component, optionally followed by a key
      *   such as {@code "/particle-3"}.

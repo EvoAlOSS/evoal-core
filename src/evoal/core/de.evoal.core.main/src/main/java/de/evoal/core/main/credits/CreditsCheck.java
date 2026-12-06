@@ -29,7 +29,7 @@ import tools.jackson.core.JacksonException;
  * Citations are named by the module, by its libraries and by its DL types and declarations
  *   ({@code @Literature}, {@link LiteratureSources}). A key may be defined in the module's own
  *   {@value CreditsFiles#CITATIONS_FILE} or in the one of a module it depends on (e.g. the
- *   EvoAl paper in core.main); an own entry must not redefine a key of a dependency. Every own
+ *   EvoAl paper in core.main). An own entry must not redefine a key of a dependency. Every own
  *   entry must be cited, must have a supported entry type and the required fields of that type
  *   ({@link #REQUIRED_FIELDS}).
  * <p>
@@ -53,7 +53,7 @@ import tools.jackson.core.JacksonException;
 public final class CreditsCheck {
     /**
      * The supported BibTeX entry types with their required fields, as in the BibTeX
-     *   documentation ({@code btxdoc}); each element lists alternatives, one of which is
+     *   documentation ({@code btxdoc}). Each element lists alternatives, one of which is
      *   required (e.g. author or editor of a book).
      */
     static final Map<String, List<List<String>>> REQUIRED_FIELDS = requiredFields();
@@ -145,7 +145,7 @@ public final class CreditsCheck {
     }
 
     /**
-     * @return A collector into a map by the key; the first component wins if two have the same
+     * @return A collector into a map by the key. The first component wins if two have the same
      *   key (the SBOM lists a library once).
      */
     private static Collector<SbomComponent, ?, Map<String, SbomComponent>> byKey(
@@ -437,7 +437,7 @@ public final class CreditsCheck {
      * @param arguments The Maven packaging of the module, the folder with the files of
      *   {@link CreditsFiles}, the folder with the module jar and the jars it ships, and the file
      *   name of the module jar. A module with packaging {@code pom} ships nothing and is not
-     *   checked; such a module is e.g. the parent of the plugins, which passes the check on.
+     *   checked. Such a module is e.g. the parent of the plugins, which passes the check on.
      * @throws IllegalArgumentException if the number of arguments is wrong.
      * @throws IllegalStateException with the list of problems.
      */
@@ -568,7 +568,7 @@ public final class CreditsCheck {
     }
 
     /**
-     * @return The jars in {@link #shippedFolder} except the module jar, sorted by name; none if
+     * @return The jars in {@link #shippedFolder} except the module jar, sorted by name, or none if
      *   the folder does not exist. The check runs before the module jar is packed, so the folder
      *   is missing in a clean build of a module that ships no library.
      */
@@ -586,7 +586,7 @@ public final class CreditsCheck {
     }
 
     /**
-     * @return The single SPDX id that the SBOM states for the library; reports a missing,
+     * @return The single SPDX id that the SBOM states for the library. It reports a missing,
      *   unnamed or ambiguous licence with the hint and returns an empty list then.
      */
     private List<String> singleSbomLicense(final SbomComponent component, final String library, final String hint) {

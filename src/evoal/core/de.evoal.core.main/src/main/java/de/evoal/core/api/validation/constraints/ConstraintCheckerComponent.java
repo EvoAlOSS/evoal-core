@@ -5,7 +5,7 @@ import de.evoal.models.core.cdi.EvoalComponent;
 /**
  * Checks one DL constraint annotation, e.g., {@code @LowerBoundary { boundary := 0.0; }}.
  *   The checker of an annotation type is the component named by the fully-qualified name
- *   of the type (e.g., {@code de.evoal.core.constraints.LowerBoundary}); it is configured
+ *   of the type (e.g., {@code de.evoal.core.constraints.LowerBoundary}). It is configured
  *   with the annotation, converted like any other DL instance.
  *
  * <p>The {@link de.evoal.core.main.validation.ConstraintValidator} calls the checkers when a

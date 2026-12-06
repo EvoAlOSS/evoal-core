@@ -14,8 +14,8 @@ import org.eclipse.emf.common.util.URI;
 
 /**
  * The provenance of the current EvoAl execution: the folder the record is written to, and the
- *   files the execution used. The application names the folder ({@link #setFolder(Path)});
- *   the loaders report the configuration files, the readers and writers the data files. After
+ *   files the execution used. The application names the folder ({@link #setFolder(Path)}).
+ *   The loaders report the configuration files, the readers and writers the data files. After
  *   the application finished, core's main class writes the record (environment, copies of the
  *   configuration files, the files with their hashes).
  * <p>

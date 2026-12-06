@@ -11,6 +11,8 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.xtext.resource.XtextResourceSet;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.languages.model.base.expressions.Expression;
@@ -38,33 +40,41 @@ public class ExpressionTextTest {
         throw new IllegalStateException("The text has no expression.");
     }
 
-    @Test
-    public void aParsedExpressionIsItsSourceTextWithoutComments() throws Exception {
-        // given
-        final Expression expression = firstExpressionOf("""
-                module test {
-                    data:
-                        @Boundary { 'boundary' := 2.5   * /* factor */ 2.0; }
-                        quotient real data 'x';
-                }
-                """);
+    @Nested
+    @DisplayName("given an expression parsed from a DDL text")
+    public class GivenAParsedExpression {
+        @Test
+        public void theTextIsTheSourceTextWithoutComments() throws Exception {
+            // given
+            final Expression expression = firstExpressionOf("""
+                    module test {
+                        data:
+                            @Boundary { 'boundary' := 2.5   * /* factor */ 2.0; }
+                            quotient real data 'x';
+                    }
+                    """);
 
-        // when
-        final String text = ExpressionText.of(expression);
+            // when
+            final String text = ExpressionText.of(expression);
 
-        // then
-        Assertions.assertEquals("Boundary { 'boundary' := 2.5 * 2.0; }", text);
+            // then
+            Assertions.assertEquals("Boundary { 'boundary' := 2.5 * 2.0; }", text);
+        }
     }
 
-    @Test
-    public void anExpressionWithoutSourceIsItsToString() {
-        // given
-        final Expression expression = ExpressionsFactory.eINSTANCE.createIntegerLiteral();
+    @Nested
+    @DisplayName("given an expression without source text")
+    public class GivenAnExpressionWithoutSource {
+        @Test
+        public void theTextIsTheToStringOfTheExpression() {
+            // given
+            final Expression expression = ExpressionsFactory.eINSTANCE.createIntegerLiteral();
 
-        // when
-        final String text = ExpressionText.of(expression);
+            // when
+            final String text = ExpressionText.of(expression);
 
-        // then
-        Assertions.assertEquals(expression.toString(), text);
+            // then
+            Assertions.assertEquals(expression.toString(), text);
+        }
     }
 }

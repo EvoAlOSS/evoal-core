@@ -27,13 +27,13 @@ import tools.jackson.databind.node.ObjectNode;
  *   ({@code evoal-credits.sh release-files <folder>}, called by {@code ci/create-release.sh}):
  * <ul>
  *   <li>{@value #LICENSES_FOLDER}{@code /<SPDX id>.txt}: the text of every licence of the
- *     release, EvoAl's own (Apache-2.0) included;</li>
+ *     release, EvoAl's own (Apache-2.0) included.</li>
  *   <li>{@value #NOTICE_FILE}: EvoAl's notice, a statement if libraries or bundled code under
  *     the GPL are part of the release, the copyright notices of the third-party code inside the
  *     modules' jars ({@link ModuleCredits#bundled()}), and the notice files of the libraries
- *     with the copyright notices of their bundled code;</li>
+ *     with the copyright notices of their bundled code.</li>
  *   <li>{@value #SBOM_FILE}: the CycloneDX SBOM of the release, with the licences under which
- *     EvoAl uses the libraries; a library inside another library's jar
+ *     EvoAl uses the libraries. A library inside another library's jar
  *     ({@link LibraryCredits#contains()}) is a component of its own, after its container.</li>
  * </ul>
  * EvoAl's licence ({@code LICENSE.md}) is copied by the release script.

@@ -18,7 +18,7 @@ import de.evoal.models.core.exceptions.InitializationException;
 /**
  * Checks {@code @RequiresScale}: every selected data has at least the {@code minimum} scale
  *   (nominal < ordinal < cardinal < quotient). Data without a scale is nominal, the default of
- *   the DDL; typed data has the scale of its type. Structured data (a model) meets every
+ *   the DDL. Typed data has the scale of its type. Structured data (a model) meets every
  *   requirement: its attributes have their own scales, which the components that change them
  *   check.
  */
@@ -69,7 +69,7 @@ public class RequiresScaleChecker extends FeatureRequirementChecker {
     }
 
     /**
-     * @return The scale of the data; nominal for data without a scale.
+     * @return The scale of the data, nominal for data without a scale.
      */
     private static ScaleType scaleOf(final DataDescription data) {
         final ScaleType scale = data instanceof BaseDataDescription base ? base.getScale() : null;

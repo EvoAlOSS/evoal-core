@@ -1,18 +1,20 @@
 package de.evoal.core.api.dynamic;
 
-import de.evoal.languages.model.dynamic.DefinitionMapping;
-import de.evoal.models.core.ecore.Space;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.dynamic.DynamicPackage;
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
-import jakarta.enterprise.context.ApplicationScoped;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import jakarta.enterprise.context.ApplicationScoped;
+
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.languages.model.base.definitions.DataDescription;
+import de.evoal.languages.model.dynamic.DefinitionMapping;
+import de.evoal.languages.model.dynamic.DynamicPackage;
+import de.evoal.models.core.ecore.Space;
 
 @ApplicationScoped
 public class EAnnotationHelper {
@@ -80,7 +82,8 @@ public class EAnnotationHelper {
             return feature;
         }
 
-        throw new RuntimeException("No feature found for " + description);
+        throw new IllegalArgumentException("No feature of a space class holds the data '"
+                                           + description.getName() + "'.");
     }
 
     public EStructuralFeature featureOf(final EClass clazz, final DataDescription description) {
@@ -90,7 +93,8 @@ public class EAnnotationHelper {
             return feature.get();
         }
 
-        throw new RuntimeException("No feature found for " + description);
+        throw new IllegalArgumentException("No feature of a space class holds the data '"
+                                           + description.getName() + "'.");
     }
 
     /**

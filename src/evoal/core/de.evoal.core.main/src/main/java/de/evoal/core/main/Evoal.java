@@ -73,7 +73,7 @@ public final class Evoal {
     public static void main(final String ... args) {
         installJavaLoggingToSLF4JBridge();
 
-        // the credits need no CDI container; their output is not mixed with log messages
+        // the credits need no CDI container and their output is not mixed with log messages
         final boolean isCreditsSwitch = args.length > 0 && CreditsCommand.isCreditsSwitch(args[0]);
         if(isCreditsSwitch) {
             final int exitCode = CreditsCommand.run(List.of(args), System.out);

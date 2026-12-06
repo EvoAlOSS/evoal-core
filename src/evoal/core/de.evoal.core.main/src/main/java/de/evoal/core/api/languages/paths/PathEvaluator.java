@@ -34,29 +34,29 @@ import de.evoal.core.api.languages.base.ElementSwitch;
  *   objects:
  *
  * <ul>
- *   <li>a DL instance (e.g. {@code 'arpso-swarm' { … }}) has its DL attributes as children;
- *     an attribute that the instance does not set has its DL default, and an attribute
- *     without either has no value;</li>
+ *   <li>a DL instance (e.g. {@code 'arpso-swarm' { … }}) has its DL attributes as children.
+ *     An attribute that the instance does not set has its DL default, and an attribute
+ *     without either has no value.</li>
  *   <li>any other object of the languages (a language construct, e.g. a module, a problem or a
  *     generator step) has its ecore features as children, e.g. {@code problem} of the
  *     {@code configure} block. The {@code configure} block is both: a DL attribute wins over
- *     an ecore feature of the same name;</li>
+ *     an ecore feature of the same name.</li>
  *   <li>a value of an array is each of its elements, a reference to data is the data
- *     description, a constant (number, string, boolean, enum literal) is its value;</li>
+ *     description, a constant (number, string, boolean, enum literal) is its value.</li>
  *   <li>{@code ..} is the nearest containing instance or construct (attributes and expressions
- *     around a value are skipped), {@code /} the module of the file. A value has no parent;</li>
+ *     around a value are skipped), {@code /} the module of the file. A value has no parent.</li>
  *   <li>{@code *} and {@code //} follow only what an object contains: the DL attributes of an
  *     instance and the containment features of a construct, not references such as
  *     {@code problem}.</li>
  * </ul>
  *
- * The result keeps the order of the selection; an object is selected at most once, a value as
+ * The result keeps the order of the selection. An object is selected at most once, a value as
  *   often as it is reached. A type filter has to name a DL type of a DL module in the resource
  *   set of the selected objects.
  */
 public final class PathEvaluator {
     /**
-     * The most rounds of a {@code (p)*} or {@code (p)+}; the configuration tree is finite, so a
+     * The most rounds of a {@code (p)*} or {@code (p)+}. The configuration tree is finite, so a
      *   repetition ends long before.
      */
     private static final int MAXIMUM_REPETITIONS = 10_000;
@@ -186,7 +186,7 @@ public final class PathEvaluator {
     }
 
     /**
-     * @return The selection with every object once; values (e.g. numbers) are kept as often as
+     * @return The selection with every object once. Values (e.g. numbers) are kept as often as
      *   they are selected.
      */
     private static List<Object> distinct(final List<Object> selection) {

@@ -18,10 +18,10 @@ import java.util.List;
  * name     := an unquoted name of letters, digits, '_' and '-' | a name in single quotes
  * </pre>
  *
- * A '/' at the start is the module of the file; '//' selects the objects and all objects below
- *   them before the next step. Whitespace between the tokens is ignored. A '*' directly after a
- *   group is the repetition, everywhere else it selects all children. A sequence without a step
- *   (only '/' or '//') is allowed at the start of a path.
+ * A '/' at the start is the module of the file, and '//' selects the objects and all objects
+ *   below them before the next step. Whitespace between the tokens is ignored. A '*' directly
+ *   after a group is the repetition, everywhere else it selects all children. A sequence
+ *   without a step (only '/' or '//') is allowed at the start of a path.
  */
 public final class PathParser {
     /**

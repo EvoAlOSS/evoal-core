@@ -52,10 +52,10 @@ import de.evoal.languages.model.base.expressions.PowerOfExpression;
 import de.evoal.languages.model.base.expressions.ReadExpression;
 import de.evoal.languages.model.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.model.base.expressions.UnaryAddOrSubtractExpression;
-import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
 import de.evoal.languages.model.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.model.base.expressions.ValueReference;
 import de.evoal.languages.model.base.expressions.XorExpression;
+import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
 import de.evoal.languages.model.interpreter.ConstantEvaluator;
 import de.evoal.languages.model.interpreter.LogicalOperations;
 import de.evoal.languages.model.interpreter.numeric.ArithmeticNumberOperations;
@@ -115,7 +115,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     }
 
     public Object convert(final EObject eObject) {
-        log.info("Converting {} to {}.", eObject,  targetType);
+        log.debug("Converting {} to {}.", eObject,  targetType);
 
         if(targetType != null && targetType.getEType() == ExpressionsPackage.Literals.EXPRESSION) {
             // expressions are stored unevaluated and evaluated later by the component
@@ -139,7 +139,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
         }
 
         final Object value = toTargetType(doSwitch(eObject));
-        log.info("Converted {} ({}) to {}.", eObject, targetType, value);
+        log.debug("Converted {} ({}) to {}.", eObject, targetType, value);
         return value;
     }
 
@@ -341,7 +341,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
     @Override
     public Object caseInstance(final Instance instance) {
-        log.info("Converting instance {}.", instance.getDefinition().getName());
+        log.debug("Converting instance {}.", instance.getDefinition().getName());
 
         final EClass clazz = provider.toEClass(instance.getDefinition());
         final EObject object =  provider.getEObject(clazz);
@@ -377,7 +377,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
                 continue;
             }
 
-            log.info("Using default value for {}.{}", definition.getName(), attribute.getName());
+            log.debug("Using default value for {}.{}", definition.getName(), attribute.getName());
             assign(object, provider.getFeature(attribute), attribute.getInitialisation());
         }
     }
@@ -425,7 +425,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
     @Override
     public Object caseLiteral(final Literal object) {
-        log.info("Vising {}", object);
+        log.debug("Vising {}", object);
 
         return object.getValue();
     }

@@ -34,7 +34,7 @@ import de.evoal.languages.model.base.definitions.Definition;
  * The literature of the EvoAl modules on the class or module path: the BibTeX entries of every
  *   module ({@code META-INF/evoal/credits.bib}) and the citations that its
  *   {@code credits.json} names for the module and its libraries. Every EvoAl module carries an
- *   SBOM ({@code META-INF/evoal/sbom.cdx.json}); its location (jar or folder) identifies the
+ *   SBOM ({@code META-INF/evoal/sbom.cdx.json}). Its location (jar or folder) identifies the
  *   module, and a DL type belongs to the module whose location holds its DL file.
  */
 @Slf4j
@@ -107,7 +107,7 @@ public final class LiteratureIndex {
     /**
      * @param definition A DL type or declaration.
      * @return The keys that the credits of the module declaring the definition name for the
-     *   module and its libraries; none if the module is unknown.
+     *   module and its libraries, none if the module is unknown.
      */
     public List<String> moduleCitationsOf(final @NonNull Definition definition) {
         return moduleOf(definition).map(ModuleLiterature::citations)
@@ -134,7 +134,7 @@ public final class LiteratureIndex {
 
     /**
      * @param key A BibTeX key.
-     * @param owner The DL definition that cites the key, or {@code null}; if several modules
+     * @param owner The DL definition that cites the key, or {@code null}. If several modules
      *   define the key differently, the entry of the owner's module wins.
      * @return The entry as BibTeX, empty if no module defines the key.
      */

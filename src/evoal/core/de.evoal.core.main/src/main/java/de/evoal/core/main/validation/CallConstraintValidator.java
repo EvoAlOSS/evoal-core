@@ -23,7 +23,7 @@ import de.evoal.languages.model.base.expressions.Expression;
 /**
  * Checks every call of a DL function ({@code def}) against the annotations of its parameters,
  *   e.g. {@code correlation(data 'x', data 'y', 1.5)} against the bounds of
- *   {@code coefficient}, when a file is loaded; see {@link ConstraintValidator#checkArgument}.
+ *   {@code coefficient}, when a file is loaded, see {@link ConstraintValidator#checkArgument}.
  */
 @Slf4j
 @ApplicationScoped

@@ -1,22 +1,28 @@
 package de.evoal.core.main.validation;
 
-import de.evoal.core.api.validation.context.EObjectContext;
-import de.evoal.core.api.validation.context.ResourceContext;
-import de.evoal.core.api.validation.model.Diagnostics;
-import de.evoal.core.api.validation.model.MetaValidator;
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Instance;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.common.util.TreeIterator;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.resource.Resource;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
-import java.util.*;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.common.util.TreeIterator;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
+
+import de.evoal.languages.model.base.definitions.AttributeDefinition;
+import de.evoal.languages.model.base.expressions.Attribute;
+import de.evoal.languages.model.base.expressions.Instance;
+
+import de.evoal.core.api.validation.context.EObjectContext;
+import de.evoal.core.api.validation.context.ResourceContext;
+import de.evoal.core.api.validation.model.Diagnostics;
+import de.evoal.core.api.validation.model.MetaValidator;
 
 /**
  * Reports an attribute that is assigned more than once in the same instance.
@@ -47,7 +53,7 @@ public class MultipleAttributeValidator implements MetaValidator {
     }
 
     /**
-     * Checks that no attribute is assigned twice; each such attribute is reported once.
+     * Checks that no attribute is assigned twice. Each such attribute is reported once.
      *
      * @param context The context of the instance.
      * @param instance The instance to validate.

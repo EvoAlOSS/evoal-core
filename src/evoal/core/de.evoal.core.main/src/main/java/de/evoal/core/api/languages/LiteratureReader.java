@@ -48,7 +48,7 @@ public final class LiteratureReader {
     /**
      * @param definition A DL type or declaration.
      * @return The keys of its annotations and, for a type, those of all its super types, the
-     *   type's own first; each key once.
+     *   type's own first, each key once.
      */
     public static List<String> keysOf(final @NonNull Definition definition) {
         final Set<String> keys = new LinkedHashSet<>();

@@ -2,14 +2,16 @@ package de.evoal.core.api.languages.base;
 
 import java.util.Map;
 
-import de.evoal.languages.model.interpreter.AbstractExpressionEvaluator;
-import de.evoal.languages.model.interpreter.ConstantEvaluator;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
-import de.evoal.languages.model.base.expressions.*;
-import de.evoal.languages.model.base.definitions.DataDescription;
 import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.languages.model.base.definitions.DataDescription;
+import de.evoal.languages.model.base.expressions.Expression;
+import de.evoal.languages.model.base.expressions.ValueReference;
+import de.evoal.languages.model.interpreter.AbstractExpressionEvaluator;
+import de.evoal.languages.model.interpreter.ConstantEvaluator;
 
 /**
  * Evaluates (parsed) expressions against a symbol table that contains the current value

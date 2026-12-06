@@ -2,12 +2,15 @@ package de.evoal.core.api.utils;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -60,39 +63,19 @@ public class AttributeHelper {
         Object current = instance;
 
         for(final String part : path) {
-            try {
-                if(current == null) {
-                    log.error("Unable to select child on null value.");
-                    throw new IllegalStateException("Unable to select child on null value.");
-                } else if(!(current instanceof EObject)) {
-                    log.error("Failed to lookup part '{}' of path '{}' in '{}'.", part, path, current);
-                    throw new IllegalStateException("Configuration is not valid.");
-                }
+            if(current == null) {
+                throw new IllegalStateException("The part '" + part + "' of the path " + path + " follows no value.");
+            }
+            if(!(current instanceof EObject currentAsEObject)) {
+                throw new IllegalStateException("The part '" + part + "' of the path " + path
+                                                + " follows the value '" + current
+                                                + "', which is no configuration.");
+            }
 
-                final EObject currentAsEObject = (EObject)current;
-
-                if("name".equals(part)) {
-                    current = currentAsEObject.eClass().getName();
-                } else {
-                    final EStructuralFeature definition = currentAsEObject.eClass().getEStructuralFeature(part);
-
-                    if(definition == null) {
-                        log.warn("Failed to lookup part '{}' of path '{}'. Returning null.", part, path);
-                        log.warn("Current instance is: {}", ((EObject) current).eClass().getName());
-                        log.warn("Available attributes:");
-                        for(final EStructuralFeature f : ((EObject) current).eClass().getEAllStructuralFeatures()) {
-                            log.warn("  {}",f.getName());
-                        }
-
-                        log.error("Selecting non-existing path '{}'.", path);
-                        throw new IllegalStateException("Selecting non-existing field: " + part);
-                    }
-
-                    current = evaluator.attributeToJava(currentAsEObject, part, definition.getEType());
-                }
-            } catch(final NullPointerException e) {
-                log.error("Failed to lookup part '{}' of path '{}'.", part, path);
-                throw e;
+            if("name".equals(part)) {
+                current = currentAsEObject.eClass().getName();
+            } else {
+                current = valueOf(currentAsEObject, part, path);
             }
         }
 
@@ -100,9 +83,29 @@ public class AttributeHelper {
         return (T) current;
     }
 
+    /**
+     * @return The value of the attribute {@code part} of the configuration.
+     * @throws IllegalStateException if the configuration has no such attribute.
+     */
+    private Object valueOf(final EObject configuration, final String part, final List<String> path) {
+        final EClass eClass = configuration.eClass();
+        final EStructuralFeature definition = eClass.getEStructuralFeature(part);
+        if(definition == null) {
+            final String attributes = eClass.getEAllStructuralFeatures()
+                                            .stream()
+                                            .map(EStructuralFeature::getName)
+                                            .collect(Collectors.joining(", "));
+            throw new IllegalStateException("The path " + path + " selects '" + part + "', which '" + eClass.getName()
+                                            + "' does not have. Its attributes are " + attributes + ".");
+        }
+
+        final EClassifier type = definition.getEType();
+
+        return evaluator.attributeToJava(configuration, part, type);
+    }
+
     private void requirePathIsNotNull(final Object path) {
         if(path == null) {
-            log.warn("Asking for a null-path.");
             throw new IllegalArgumentException("Path is not allowed to be null");
         }
     }

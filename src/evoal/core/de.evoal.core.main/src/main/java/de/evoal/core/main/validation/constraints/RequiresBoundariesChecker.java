@@ -84,7 +84,7 @@ public class RequiresBoundariesChecker extends FeatureRequirementChecker {
 
     @Override
     protected Optional<String> problemOf(final DataDescription data) {
-        // a model has no boundaries itself; its attributes have their own, which the components
+        // a model has no boundaries itself: its attributes have their own, which the components
         // that change them check
         if(data instanceof StructuredDataDescription) {
             return Optional.empty();
