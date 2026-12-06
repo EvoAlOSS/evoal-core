@@ -55,6 +55,14 @@ public class CommandlineParametersTest {
         Assertions.assertTrue(CommandlineParameters.unknownApplications(parameters, Set.of()).isEmpty());
     }
 
+    @Test
+    public void theKeysAreTheDocumentedParametersAndTheApplication() {
+        final Map<String, List<Commandline>> parameters = CommandlineParameters.byApplication(List.of(SearchEntries.class, GeneralEntries.class));
+
+        Assertions.assertEquals(Set.of("search:configuration-file", "search:output-folder", "core:seed", "search:misspelt", "core:main"),
+                                CommandlineParameters.keys(parameters));
+    }
+
     /**
      * @return The sorted names (the order of {@code getDeclaredFields} is not specified).
      */

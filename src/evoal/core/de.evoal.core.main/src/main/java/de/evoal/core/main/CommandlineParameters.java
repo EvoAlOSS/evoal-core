@@ -9,7 +9,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.api.cdi.Commandline;
 
 /**
@@ -48,6 +51,22 @@ final class CommandlineParameters {
         }
 
         return parameters;
+    }
+
+    /**
+     * @param parameters The parameters by application, see {@link #byApplication(Collection)}.
+     * @return The keys that the command line may set: the documented parameters and
+     *   {@link CoreBlackboardEntries#MAIN}.
+     */
+    static Set<String> keys(final Map<String, List<Commandline>> parameters) {
+        final Stream<String> documented = parameters.values()
+                                                    .stream()
+                                                    .flatMap(List::stream)
+                                                    .map(Commandline::name);
+        final Stream<String> main = Stream.of(CoreBlackboardEntries.MAIN);
+
+        return Stream.concat(documented, main)
+                     .collect(Collectors.toUnmodifiableSet());
     }
 
     /**

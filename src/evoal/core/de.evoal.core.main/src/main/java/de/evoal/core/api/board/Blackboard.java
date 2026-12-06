@@ -1,17 +1,21 @@
 package de.evoal.core.api.board;
 
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.SequencedMap;
+
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
+import jakarta.inject.Inject;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
-import jakarta.enterprise.event.Event;
-import jakarta.inject.Inject;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.slf4j.LoggerFactory;
 
-import java.util.HashMap;
-import java.util.Map;
+import org.slf4j.LoggerFactory;
 
 /**
  * The blackboard is a large map of {@link BlackboardEntry} to arbitrary objects.
@@ -22,6 +26,17 @@ import java.util.Map;
 @Slf4j
 @ApplicationScoped
 public class Blackboard {
+
+    /**
+     * The logging levels by their names in upper case.
+     */
+    private static final Map<String, Level> LEVELS = Map.of("TRACE", Level.TRACE,
+                                                            "DEBUG", Level.DEBUG,
+                                                            "INFO", Level.INFO,
+                                                            "WARN", Level.WARN,
+                                                            "WARNING", Level.WARN,
+                                                            "ERROR", Level.ERROR,
+                                                            "OFF", Level.OFF);
 
     /**
      * The internal map.
@@ -99,58 +114,56 @@ public class Blackboard {
         entryEvent.fire(BlackboardEntry.of(entry));
     }
 
-    private static void logLoadedPlugins() {
-        log.info("Logging all loaded modules for:");
+    /**
+     * Reads a logging level of {@link CoreBlackboardEntries#LOGGING_LEVEL}.
+     *
+     * @param name The name of the level in any case, empty for the default {@code ERROR}.
+     * @return The level.
+     * @throws IllegalArgumentException if the name is no level.
+     */
+    public static Level loggingLevelOf(final @NonNull String name) {
+        final String trimmed = name.trim();
+        if(trimmed.isEmpty()) {
+            return Level.ERROR;
+        }
 
-        ModuleLayer.boot()
-                .configuration()
-                .modules()
-                .stream()
-                .forEach(m -> {
-                    log.info("Loaded module " + m.name());
-                });
+        final String upperCase = trimmed.toUpperCase(Locale.ROOT);
+        final Level level = LEVELS.get(upperCase);
+        if(level == null) {
+            throw new IllegalArgumentException("The logging level '" + name + "' of "
+                                               + CoreBlackboardEntries.LOGGING_LEVEL
+                                               + " is unknown. Use TRACE, DEBUG, INFO, WARN, ERROR or OFF.");
+        }
+
+        return level;
     }
 
     /**
-     * Parses all arguments from the passed command line arguments.
+     * Binds the command line arguments. The logging level is set first, so that binding the
+     *   other entries is logged at the chosen level.
      *
-     * @param args The command line arguments.
+     * @param arguments The values by key, in the order of the command line.
+     * @throws IllegalArgumentException if the logging level is unknown.
      */
-    public void readArguments(final String[] args) {
-        for(String arg : args) {
-            if(!arg.startsWith("-B")) {
-                continue;
-            }
-
-            arg = arg.substring(2);
-            final int colonIndex = arg.indexOf('=');
-
-            final String entry = arg.substring(0, colonIndex);
-            final String value = arg.substring(colonIndex + 1);
-
-            if(CoreBlackboardEntries.LOGGING_LEVEL.equals(entry)) {
-                final Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
-                final Level level = Level.toLevel(value);
-                root.setLevel(level);
-            }
+    public void bindArguments(final @NonNull SequencedMap<String, String> arguments) {
+        final String levelName = arguments.get(CoreBlackboardEntries.LOGGING_LEVEL);
+        if(levelName != null) {
+            final Level level = loggingLevelOf(levelName);
+            final Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+            root.setLevel(level);
         }
 
         logLoadedPlugins();
 
-        for(String arg : args) {
-            if(!arg.startsWith("-B")) {
-                continue;
-            }
+        arguments.forEach(this::bind);
+    }
 
-            log.info("Setting blackboard entry from argument: '{}'.", arg);
+    private static void logLoadedPlugins() {
+        log.info("Logging all loaded modules for:");
 
-            arg = arg.substring(2);
-            final int colonIndex = arg.indexOf('=');
-
-            final String entry = arg.substring(0, colonIndex);
-            final String value = arg.substring(colonIndex + 1);
-
-            bind(entry, value);
-        }
+        ModuleLayer.boot()
+                   .configuration()
+                   .modules()
+                   .forEach(module -> log.info("Loaded module {}", module.name()));
     }
 }
