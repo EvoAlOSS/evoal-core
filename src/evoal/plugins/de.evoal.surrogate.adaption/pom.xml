@@ -19,13 +19,6 @@
 		</dependency>
 
 		<dependency>
-			<groupId>de.evoal</groupId>
-			<artifactId>core.junit</artifactId>
-			<version>${project.version}</version>
-			<scope>test</scope>
-		</dependency>
-
-		<dependency>
 			<groupId>${project.groupId}</groupId>
 			<artifactId>optimisation.api</artifactId>
 			<version>${project.version}</version>
