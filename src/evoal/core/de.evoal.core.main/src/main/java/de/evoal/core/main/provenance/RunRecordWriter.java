@@ -1,5 +1,6 @@
 package de.evoal.core.main.provenance;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -64,11 +65,6 @@ public final class RunRecordWriter {
     private static final List<String> EXCLUDED_VARIABLES = List.of("EVOAL_HOME");
 
     /**
-     * The sub-folder of {@value #CONFIGURATION} for configuration files outside the execution folder.
-     */
-    private static final String EXTERNAL = "external";
-
-    /**
      * The file with the used files.
      */
     public static final String FILES = "files.json";
@@ -96,56 +92,58 @@ public final class RunRecordWriter {
         final Path executionFolder = Path.of("").toAbsolutePath();
 
         try {
+            final Path installation = InstalledJars.coreFolder().getParent();
+            final Path userHome = Path.of(System.getProperty("user.home"));
+            final RecordedPaths paths = new RecordedPaths(executionFolder, installation, userHome);
+            final Map<String, String> variables = System.getenv();
+            final List<InstalledJar> jars = InstalledJars.bootLayerJars();
+
             Files.createDirectories(folder);
             final JsonMapper mapper = JsonMapper.builder().build();
 
-            final ObjectNode environment = environment(record, application, arguments, seed, System.getenv(), InstalledJars.coreFolder().getParent(),
-                                                       InstalledJars.bootLayerJars());
-            mapper.writerWithDefaultPrettyPrinter().writeValue(folder.resolve(ENVIRONMENT).toFile(), environment);
+            final ObjectNode environment = environment(record, application, arguments, seed, variables, paths, jars);
+            final File environmentFile = folder.resolve(ENVIRONMENT).toFile();
+            mapper.writerWithDefaultPrettyPrinter().writeValue(environmentFile, environment);
 
-            final ArrayNode files = files(record.files(), executionFolder);
-            mapper.writerWithDefaultPrettyPrinter().writeValue(folder.resolve(FILES).toFile(), files);
+            final ArrayNode files = files(record.files(), paths);
+            final File filesFile = folder.resolve(FILES).toFile();
+            mapper.writerWithDefaultPrettyPrinter().writeValue(filesFile, files);
 
-            copyConfiguration(record.configurationFiles(), executionFolder, folder.resolve(CONFIGURATION));
+            final Path configuration = folder.resolve(CONFIGURATION);
+            copyConfiguration(record.configurationFiles(), paths, configuration);
 
-            log.info("Wrote the provenance of the execution to '{}'.", executionFolder.relativize(folder));
-        } catch(final IOException | UncheckedIOException e) {
+            log.info("Wrote the provenance of the execution to '{}'.", paths.relative(folder));
+        } catch(final Exception e) {
+            // the record must not fail a run that succeeded
             log.error("Failed to write the provenance of the execution to '{}'.", folder, e);
         }
     }
 
     /**
      * Copies the configuration files into the folder, keeping their paths relative to the
-     *   execution folder; a file outside it goes to {@value #EXTERNAL} under its name.
+     *   execution folder. A file outside it goes below {@code external}, see
+     *   {@link RecordedPaths#copyOf}.
      */
-    static void copyConfiguration(final List<Path> configurationFiles, final Path executionFolder, final Path target) throws IOException {
+    static void copyConfiguration(final List<Path> configurationFiles, final RecordedPaths paths, final Path target)
+            throws IOException {
         for(final Path file : configurationFiles) {
             if(!Files.isRegularFile(file)) {
                 continue;
             }
 
-            final Path copy = target.resolve(copyPath(file, executionFolder));
+            final Path relative = paths.copyOf(file);
+            final Path copy = target.resolve(relative);
             Files.createDirectories(copy.getParent());
             Files.copy(file, copy, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
     /**
-     * @return The path of the copy of a configuration file below {@value #CONFIGURATION}.
-     */
-    static Path copyPath(final Path file, final Path executionFolder) {
-        if(file.startsWith(executionFolder)) {
-            return executionFolder.relativize(file);
-        }
-
-        return Path.of(EXTERNAL).resolve(file.getFileName());
-    }
-
-    /**
      * @return The environment of the execution.
      */
     static ObjectNode environment(final RunRecord record, final String application, final List<String> arguments, final String seed,
-                                  final Map<String, String> variables, final Path installation, final List<InstalledJar> jars) {
+                                  final Map<String, String> variables, final RecordedPaths paths,
+                                  final List<InstalledJar> jars) {
         final ObjectNode root = NODES.objectNode();
 
         final ObjectNode evoal = root.putObject("evoal");
@@ -164,7 +162,9 @@ public final class RunRecordWriter {
 
         root.put("application", application);
         final ArrayNode argumentsNode = root.putArray("arguments");
-        arguments.forEach(argumentsNode::add);
+        arguments.stream()
+                 .map(paths::rewrite)
+                 .forEach(argumentsNode::add);
         root.put("seed", seed);
         root.put("start", record.start().toString());
         root.put("end", record.now().toString());
@@ -183,14 +183,15 @@ public final class RunRecordWriter {
         final ObjectNode environment = root.putObject("environment");
         new TreeMap<>(variables).forEach((name, value) -> {
             if(name.startsWith("EVOAL_") && !EXCLUDED_VARIABLES.contains(name)) {
-                environment.put(name, value);
+                final String recorded = paths.rewrite(value);
+                environment.put(name, recorded);
             }
         });
 
         final ArrayNode modules = root.putArray("modules");
         for(final InstalledJar jar : jars) {
             final ObjectNode module = modules.addObject();
-            module.put("file", relative(jar.file(), installation));
+            module.put("file", paths.inInstallation(jar.file()));
             module.put("module", jar.module());
             module.put("version", jar.version().orElse(null));
             module.put("sha256", sha256(jar.file()));
@@ -203,12 +204,12 @@ public final class RunRecordWriter {
      * @return The files with role, size and SHA-256; a file that does not exist (any more) has
      *   neither size nor hash.
      */
-    static ArrayNode files(final Map<Path, RunRecord.Role> files, final Path executionFolder) {
+    static ArrayNode files(final Map<Path, RunRecord.Role> files, final RecordedPaths paths) {
         final ArrayNode array = NODES.arrayNode();
 
         files.forEach((file, role) -> {
             final ObjectNode node = array.addObject();
-            node.put("path", relative(file, executionFolder));
+            node.put("path", paths.relative(file));
             node.put("role", role.name().toLowerCase());
 
             if(Files.isRegularFile(file)) {
@@ -225,17 +226,6 @@ public final class RunRecordWriter {
         });
 
         return array;
-    }
-
-    /**
-     * @return The path relative to the base folder, with {@code /} as separator.
-     */
-    static String relative(final Path file, final Path base) {
-        return base.toAbsolutePath()
-                   .normalize()
-                   .relativize(file.toAbsolutePath().normalize())
-                   .toString()
-                   .replace('\\', '/');
     }
 
     /**

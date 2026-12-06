@@ -1,5 +1,6 @@
 package de.evoal.core.main.provenance;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -79,8 +80,10 @@ public class RunRecordWriterTest {
     class Files_ {
         @Test
         public void pathsAreRelativeToTheExecutionFolder() {
-            Assertions.assertEquals("output/data.csv", RunRecordWriter.relative(folder.resolve("output/data.csv"), folder));
-            Assertions.assertEquals("../data.csv", RunRecordWriter.relative(folder.getParent().resolve("data.csv"), folder));
+            final RecordedPaths paths = new RecordedPaths(folder, folder.resolve("evoal"), folder.resolve("home"));
+
+            Assertions.assertEquals("output/data.csv", paths.relative(folder.resolve("output/data.csv")));
+            Assertions.assertEquals("../data.csv", paths.relative(folder.getParent().resolve("data.csv")));
         }
 
         @Test
@@ -93,7 +96,8 @@ public class RunRecordWriterTest {
             files.put(folder.resolve("missing.csv"), RunRecord.Role.OUTPUT);
 
             // when
-            final ArrayNode array = RunRecordWriter.files(files, folder);
+            final RecordedPaths paths = new RecordedPaths(folder, folder.resolve("evoal"), folder.resolve("home"));
+            final ArrayNode array = RunRecordWriter.files(files, paths);
 
             // then: SHA-256 of "abc"
             Assertions.assertEquals("data.csv", array.get(0).get("path").asString());
@@ -115,11 +119,96 @@ public class RunRecordWriterTest {
             final Path target = folder.resolve("record/configuration");
 
             // when
-            RunRecordWriter.copyConfiguration(List.of(inside, outside), execution, target);
+            RunRecordWriter.copyConfiguration(List.of(inside, outside), pathsOf(execution), target);
 
             // then
             Assertions.assertEquals("ol", Files.readString(target.resolve("model/search.ol")));
-            Assertions.assertEquals("ddl", Files.readString(target.resolve("external/shared.ddl")));
+            Assertions.assertEquals("ddl", Files.readString(target.resolve("external/up-1/shared.ddl")));
+        }
+
+        @Test
+        public void externalFilesOfOneNameKeepTheirFolders() throws IOException {
+            // given
+            final Path execution = Files.createDirectories(folder.resolve("execution"));
+            final Path first = Files.createDirectories(folder.resolve("a")).resolve("data.ddl");
+            final Path second = Files.createDirectories(folder.resolve("b")).resolve("data.ddl");
+            Files.writeString(first, "first");
+            Files.writeString(second, "second");
+            final Path target = folder.resolve("record/configuration");
+
+            // when
+            RunRecordWriter.copyConfiguration(List.of(first, second), pathsOf(execution), target);
+
+            // then
+            Assertions.assertEquals("first", Files.readString(target.resolve("external/up-1/a/data.ddl")));
+            Assertions.assertEquals("second", Files.readString(target.resolve("external/up-1/b/data.ddl")));
+        }
+
+        @Test
+        public void externalFilesWhosePathsLookAlikeKeepApart() throws IOException {
+            // given: '../up/data.ddl' and '../../data.ddl'
+            final Path execution = Files.createDirectories(folder.resolve("x/execution"));
+            final Path first = Files.createDirectories(folder.resolve("x/up")).resolve("data.ddl");
+            final Path second = folder.resolve("data.ddl");
+            Files.writeString(first, "first");
+            Files.writeString(second, "second");
+            final Path target = folder.resolve("record/configuration");
+
+            // when
+            RunRecordWriter.copyConfiguration(List.of(first, second), pathsOf(execution), target);
+
+            // then
+            Assertions.assertEquals("first", Files.readString(target.resolve("external/up-1/up/data.ddl")));
+            Assertions.assertEquals("second", Files.readString(target.resolve("external/up-2/data.ddl")));
+        }
+
+        @Test
+        public void aFileOfTheHomeIsCopiedBelowHomeIfTheExecutionFolderIsOutsideIt() {
+            // given
+            final Path home = folder.resolve("users/someone");
+            final RecordedPaths paths = new RecordedPaths(folder.resolve("run"), folder.resolve("evoal"), home);
+
+            // when
+            final Path copy = paths.copyOf(home.resolve("data.ddl"));
+
+            // then
+            Assertions.assertEquals(Path.of("external", "home", "data.ddl"), copy);
+        }
+
+        @Test
+        public void aFileOfTheInstallationIsCopiedBelowInstallationIfTheExecutionFolderIsOutsideIt() {
+            // given
+            final Path installation = folder.resolve("evoal");
+            final RecordedPaths paths = new RecordedPaths(folder.resolve("run"), installation, folder.resolve("home"));
+
+            // when
+            final Path copy = paths.copyOf(installation.resolve("definitions/data.ddl"));
+
+            // then
+            Assertions.assertEquals(Path.of("external", "installation", "definitions", "data.ddl"), copy);
+        }
+
+        @Test
+        public void theCopyOfAnExternalFileMirrorsItsPathInFilesJson() {
+            // given
+            final Path execution = folder.resolve("execution");
+            final Path file = folder.resolve("shared/x.ddl");
+
+            // when
+            final Path copy = pathsOf(execution).copyOf(file);
+
+            // then
+            Assertions.assertEquals(Path.of("external", "up-1", "shared", "x.ddl"), copy);
+        }
+
+        /**
+         * @return The paths of a record whose installation and home lie outside the files.
+         */
+        private RecordedPaths pathsOf(final Path execution) {
+            final Path installation = folder.resolve("installation");
+            final Path home = folder.resolve("home");
+
+            return new RecordedPaths(execution, installation, home);
         }
     }
 
@@ -134,8 +223,10 @@ public class RunRecordWriterTest {
             final Map<String, String> variables = Map.of("EVOAL_SEED", "42", "EVOAL_HOME", "/home/someone/evoal", "USER", "someone");
 
             // when
+            final RecordedPaths paths = new RecordedPaths(folder.resolve("execution"), folder,
+                                                          Path.of("/home/someone"));
             final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", List.of("-Bcore:seed=42"), "42",
-                                                                       variables, folder,
+                                                                       variables, paths,
                                                                        List.of(new InstalledJar(jar, "x", Optional.of("1.0"))));
 
             // then
@@ -152,6 +243,147 @@ public class RunRecordWriterTest {
 
             Assertions.assertEquals("2026-11-23T10:00:00Z", environment.get("start").asString());
             Assertions.assertEquals("42", environment.get("seed").asString());
+        }
+    }
+
+    @Nested
+    @DisplayName("given an execution folder, an installation and a home folder")
+    class Paths {
+        private final Path home = Path.of("/home/someone");
+
+        private final Path installation = home.resolve("evoal");
+
+        private final Path execution = home.resolve("runs/one");
+
+        private final RecordedPaths paths = new RecordedPaths(execution, installation, home);
+
+        @Test
+        public void aFileOfTheExecutionFolderIsRecordedAsRelativePath() {
+            // when
+            final String recorded = paths.rewrite("-Boptimisation:optimisation-configuration-file="
+                                                  + execution.resolve("search.ol"));
+
+            // then
+            Assertions.assertEquals("-Boptimisation:optimisation-configuration-file=search.ol", recorded);
+        }
+
+        @Test
+        public void everyPathOfAVariableWithSeveralOptionsIsRewritten() {
+            // given
+            final String vm = "-javaagent:" + installation.resolve("lib/jacoco.jar") + "=destfile="
+                              + home.resolve("a.exec")
+                              + " -Xmx2g -Dfile=/scratch/someone/b.txt";
+
+            // when
+            final String recorded = paths.rewrite(vm);
+
+            // then
+            Assertions.assertEquals("-javaagent:${EVOAL_HOME}/lib/jacoco.jar=destfile=~/a.exec "
+                                    + "-Xmx2g -Dfile=<absolute>/b.txt", recorded);
+        }
+
+        @Test
+        public void eachEntryOfASearchPathIsRewritten() {
+            // given
+            final String searchPath = execution.resolve("ddl") + File.pathSeparator + home.resolve("shared");
+
+            // when
+            final String recorded = paths.rewrite("-Bcore:search-path=" + searchPath);
+
+            // then
+            Assertions.assertEquals("-Bcore:search-path=ddl" + File.pathSeparator + "~/shared", recorded);
+        }
+
+        @Test
+        public void aFileAboveTheExecutionFolderInTheHomeIsRecordedAsRelativePath() {
+            // when
+            final String recorded = paths.relative(home.resolve("runs/shared/x.ddl"));
+
+            // then
+            Assertions.assertEquals("../shared/x.ddl", recorded);
+        }
+
+        @Test
+        public void aFolderThatOnlyStartsLikeTheHomeIsNoPathOfTheHome() {
+            // when
+            final String recorded = paths.rewrite("-Bx=/home/someoneelse/x.ol");
+
+            // then
+            Assertions.assertEquals("-Bx=<absolute>/x.ol", recorded);
+        }
+
+        @Test
+        public void theRecordHoldsNoUserName() {
+            // given
+            final Map<String, String> variables = Map.of("EVOAL_VM", "-Dx=" + home.resolve("x"));
+            final List<String> arguments = List.of("-Boptimisation:evaluation-output-folder=" + home.resolve("out"));
+
+            // when
+            final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", arguments, null,
+                                                                       variables, paths, List.of());
+
+            // then
+            Assertions.assertFalse(environment.toString().contains("someone"), environment.toString());
+        }
+    }
+
+    @Nested
+    @DisplayName("given an execution folder outside a home folder with a space")
+    class ExecutionOutsideTheHome {
+        private final Path home = Path.of("/Users/Some One");
+
+        private final RecordedPaths paths = new RecordedPaths(Path.of("/tmp/run"), Path.of("/opt/evoal"), home);
+
+        @Test
+        public void anArgumentWithAPathOfTheHomeIsRecordedBelowTheHome() {
+            // when
+            final String recorded = paths.rewrite("-Boptimisation:optimisation-configuration-file="
+                                                  + home.resolve("a b/x.ol"));
+
+            // then
+            Assertions.assertEquals("-Boptimisation:optimisation-configuration-file=~/a b/x.ol", recorded);
+        }
+
+        @Test
+        public void aFileOfTheHomeIsRecordedBelowTheHome() {
+            // when
+            final String recorded = paths.relative(home.resolve("data.csv"));
+
+            // then
+            Assertions.assertEquals("~/data.csv", recorded);
+        }
+
+        @Test
+        public void aFileOutsideTheHomeIsRecordedAsRelativePath() {
+            // when
+            final String recorded = paths.relative(Path.of("/tmp/shared/data.csv"));
+
+            // then
+            Assertions.assertEquals("../shared/data.csv", recorded);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a run that wrote a record")
+    class Written {
+        @Test
+        public void theThreeFilesOfTheRecordExist() throws IOException {
+            // given
+            final RunRecord record = record();
+            final Path recordFolder = folder.resolve("provenance");
+            record.setFolder(recordFolder);
+            final Path configuration = folder.resolve("search.ol");
+            Files.writeString(configuration, "ol");
+            final URI configurationUri = URI.createFileURI(configuration.toString());
+            record.configuration(configurationUri);
+
+            // when
+            RunRecordWriter.write(record, "heuristic-search", List.of(), "42");
+
+            // then
+            Assertions.assertTrue(Files.isRegularFile(recordFolder.resolve(RunRecordWriter.ENVIRONMENT)));
+            Assertions.assertTrue(Files.isRegularFile(recordFolder.resolve(RunRecordWriter.FILES)));
+            Assertions.assertTrue(Files.isDirectory(recordFolder.resolve(RunRecordWriter.CONFIGURATION)));
         }
     }
 }
