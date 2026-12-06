@@ -57,9 +57,8 @@ public final class MissingValuesData {
         s = space.find("s").orElseThrow();
 
         this.folder = folder;
-        final File target = folder.toFile();
         final ClassLoader classLoader = getClass().getClassLoader();
-        ResourceUtils.unpack(classLoader, target, "missing/input.arff");
+        ResourceUtils.copyFromClasspath(classLoader, folder, "missing/input.arff");
     }
 
     /**

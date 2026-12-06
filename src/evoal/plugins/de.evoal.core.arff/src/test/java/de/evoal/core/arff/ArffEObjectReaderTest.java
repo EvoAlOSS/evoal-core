@@ -73,14 +73,14 @@ public class ArffEObjectReaderTest {
         void everyRowIsRead() throws Exception {
             // given
             final ClassLoader classLoader = getClass().getClassLoader();
-            ResourceUtils.unpack(classLoader, folder.toFile(), "simple/input.arff");
+            final List<Path> copies = ResourceUtils.copyFromClasspath(classLoader, folder, "simple/input.arff");
             final DataDescriptionModule model = LanguageHelper.loadFromClasspath("simple/specification.ddl");
             final EClass eClass = new EClassProvider().eClassFor(model);
             final Space space = new Space(eClass);
             final EStructuralFeature sepalLength = space.find("sepallength").orElseThrow();
             final EStructuralFeature petalWidth = space.find("petalwidth").orElseThrow();
             final EStructuralFeature category = space.find("class").orElseThrow();
-            final File file = folder.resolve("simple/input.arff").toFile();
+            final File file = copies.getFirst().toFile();
 
             // when
             final List<TypedEObject> rows = readAll(file, space);
