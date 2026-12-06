@@ -7,11 +7,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.xtext.resource.XtextResourceSet;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,18 +15,18 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.dl.DefinitionModule;
-import de.evoal.languages.model.dl.dsl.DefinitionLanguageStandaloneSetup;
 
 import de.evoal.core.main.credits.BibTeXEntry;
 import de.evoal.core.main.credits.BibTeXParser;
 
 public class CitationListTest {
     /**
-     * The URI of the DL file of the module operators.
+     * The path of the DL file of the module operators on the class path.
      */
-    private static final String OPERATORS = "classpath:/de/example/operators.dl";
+    private static final String OPERATORS = "de/example/operators.dl";
 
     /**
      * The class loader with the two plugins of the test and core.main.
@@ -46,20 +41,23 @@ public class CitationListTest {
         classpath.close();
     }
 
-    private ClassDefinition loadType(final String uri, final String name) {
-        final XtextResourceSet resourceSet = new DefinitionLanguageStandaloneSetup()
-                .createInjectorAndDoEMFRegistration()
-                .getInstance(XtextResourceSet.class);
-        resourceSet.setClasspathURIContext(classpath);
-        final Resource resource = resourceSet.getResource(URI.createURI(uri), true);
-        EcoreUtil.resolveAll(resource);
-        Assertions.assertEquals(List.of(), resource.getErrors());
+    /**
+     * @param path The DL file on the class path of the jar that the test builds.
+     * @param name The name of the type.
+     * @return The type of the DL file, loaded from the class path of the jar.
+     */
+    private ClassDefinition loadType(final String path, final String name) {
+        final DefinitionModule module = LanguageHelper.loadFromClasspath(path, classpath);
 
-        return ((DefinitionModule) resource.getContents().getFirst()).getTypes()
-                                                                   .stream()
-                                                                   .filter(type -> name.equals(type.getName()))
-                                                                   .findFirst()
-                                                                   .orElseThrow();
+        return typeOf(module, name);
+    }
+
+    private static ClassDefinition typeOf(final DefinitionModule module, final String name) {
+        return module.getTypes()
+                     .stream()
+                     .filter(type -> name.equals(type.getName()))
+                     .findFirst()
+                     .orElseThrow();
     }
 
     /**
@@ -93,7 +91,8 @@ public class CitationListTest {
                 """, """
                 @misc{plugin2026paper, title = {The plugin}}
                 @misc{tool2020library, title = {The tool}}
-                @article{harik1996learning, author = {G. R. Harik}, title = {Learning linkage}, journal = {FOGA}, year = 1996}
+                @article{harik1996learning, author = {G. R. Harik}, title = {Learning linkage},
+                         journal = {FOGA}, year = 1996}
                 """, "de/example/operators.dl", """
                 import "definitions" from 'de.evoal.core.constraints';
 
@@ -136,8 +135,8 @@ public class CitationListTest {
                     """);
             final LiteratureIndex index = LiteratureIndex.load(classpath);
             final CitationList citations = new CitationList(index);
-            final String uri = file.toUri().toString();
-            final ClassDefinition operator = loadType(uri, "operator");
+            final DefinitionModule module = LanguageHelper.loadFromFile(file);
+            final ClassDefinition operator = typeOf(module, "operator");
 
             // when
             citations.add(operator);

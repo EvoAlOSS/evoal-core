@@ -1,18 +1,12 @@
 package de.evoal.core.api.languages;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 
 import org.eclipse.emf.common.util.TreeIterator;
-import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.xtext.resource.XtextResourceSet;
 import org.eclipse.xtext.resource.XtextSyntaxDiagnostic;
 
 import org.junit.jupiter.api.Assertions;
@@ -23,9 +17,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.model.base.expressions.Attribute;
 import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
+import de.evoal.languages.model.ddl.DataDescriptionModule;
 import de.evoal.languages.model.interpreter.ConstantEvaluator;
 import de.evoal.languages.model.interpreter.LogicalOperations;
 import de.evoal.languages.model.interpreter.NonBooleanOperandException;
@@ -51,7 +46,7 @@ public class LogicalOperationsTest {
     /**
      * @return The value of the expression, which both evaluators have to agree on.
      */
-    private static Object evaluate(final String expression) throws IOException {
+    private static Object evaluate(final String expression) {
         final Expression parsed = parse(expression);
         final Object interpreted = new ConstantEvaluator().doSwitch(parsed);
         final Object converted = new ValueConverter().doSwitch(parsed);
@@ -64,7 +59,7 @@ public class LogicalOperationsTest {
     /**
      * @return The message of the exception that both evaluators throw for the expression.
      */
-    private static String failureOf(final String expression) throws IOException {
+    private static String failureOf(final String expression) {
         final Expression parsed = parse(expression);
         final ConstantEvaluator interpreter = new ConstantEvaluator();
         final ValueConverter converter = new ValueConverter();
@@ -87,14 +82,10 @@ public class LogicalOperationsTest {
      *   expression. Fails on syntax errors. Unresolved references (the annotation type) do not
      *   matter here.
      */
-    private static Expression parse(final String expression) throws IOException {
-        final DataDescriptionLanguageStandaloneSetup setup = new DataDescriptionLanguageStandaloneSetup();
-        final XtextResourceSet resourceSet = setup.createInjectorAndDoEMFRegistration()
-                                                  .getInstance(XtextResourceSet.class);
-        final Resource resource = resourceSet.createResource(URI.createURI("test.ddl"));
-        final byte[] text = DDL.formatted(expression)
-                               .getBytes(StandardCharsets.UTF_8);
-        resource.load(new ByteArrayInputStream(text), Map.of());
+    private static Expression parse(final String expression) {
+        final String text = DDL.formatted(expression);
+        final DataDescriptionModule module = LanguageHelper.parseAllowingErrors("test.ddl", text);
+        final Resource resource = module.eResource();
 
         final List<String> syntaxErrors = resource.getErrors()
                                                   .stream()
@@ -123,8 +114,7 @@ public class LogicalOperationsTest {
                 "true XOR true, false",
                 "false XOR false, false"
         })
-        public void twoOperandsGiveTheTruthTable(final String expression, final boolean expected)
-                throws IOException {
+        public void twoOperandsGiveTheTruthTable(final String expression, final boolean expected) {
             // when
             final Object result = evaluate(expression);
 
@@ -140,8 +130,7 @@ public class LogicalOperationsTest {
                 "false XOR false XOR false, false"
         })
         public void moreOperandsAreTrueForAnOddNumberOfTrueOperands(final String expression,
-                                                                     final boolean expected)
-                throws IOException {
+                                                                     final boolean expected) {
             // when
             final Object result = evaluate(expression);
 
@@ -150,7 +139,7 @@ public class LogicalOperationsTest {
         }
 
         @Test
-        public void aComparisonCanBeAnOperand() throws IOException {
+        public void aComparisonCanBeAnOperand() {
             // when
             final Object result = evaluate("1 < 2 XOR 3 < 2");
 
@@ -163,7 +152,7 @@ public class LogicalOperationsTest {
     @DisplayName("given AND, OR or NOT")
     class AndOrAndNot {
         @Test
-        public void andIsTrueOnlyIfEveryOperandIs() throws IOException {
+        public void andIsTrueOnlyIfEveryOperandIs() {
             // when
             final Object allTrue = evaluate("true AND true AND true");
             final Object oneFalse = evaluate("true AND false AND true");
@@ -174,7 +163,7 @@ public class LogicalOperationsTest {
         }
 
         @Test
-        public void orIsTrueIfOneOperandIs() throws IOException {
+        public void orIsTrueIfOneOperandIs() {
             // when
             final Object oneTrue = evaluate("false OR false OR true");
             final Object noneTrue = evaluate("false OR false");
@@ -185,7 +174,7 @@ public class LogicalOperationsTest {
         }
 
         @Test
-        public void notNegatesABoolean() throws IOException {
+        public void notNegatesABoolean() {
             // when
             final Object literal = evaluate("! true");
             final Object comparison = evaluate("! 2 < 1");
@@ -196,7 +185,7 @@ public class LogicalOperationsTest {
         }
 
         @Test
-        public void andAndOrStopAtTheDecidingOperand() throws IOException {
+        public void andAndOrStopAtTheDecidingOperand() {
             // when
             final Object and = evaluate("false AND 1");
             final Object or = evaluate("true OR 1");
@@ -219,7 +208,7 @@ public class LogicalOperationsTest {
                 "2 != 2.5, true",
                 "4 / 2 = 2, true"
         })
-        public void numbersAreEqualByValue(final String expression, final boolean expected) throws IOException {
+        public void numbersAreEqualByValue(final String expression, final boolean expected) {
             // when
             final Object result = evaluate(expression);
 
@@ -228,7 +217,7 @@ public class LogicalOperationsTest {
         }
 
         @Test
-        public void stringsAreEqualByContent() throws IOException {
+        public void stringsAreEqualByContent() {
             // when
             final Object same = evaluate("\"a\" = \"a\"");
             final Object different = evaluate("\"a\" = \"b\"");
@@ -239,7 +228,7 @@ public class LogicalOperationsTest {
         }
 
         @Test
-        public void aNumberIsNotEqualToAString() throws IOException {
+        public void aNumberIsNotEqualToAString() {
             // when
             final Object result = evaluate("1 = \"1\"");
 
@@ -318,7 +307,7 @@ public class LogicalOperationsTest {
     class OperandsThatAreNotBoolean {
         @ParameterizedTest(name = "{0}")
         @ValueSource(strings = {"1 AND 0", "true AND 1", "false OR 1", "1 XOR true", "! 1"})
-        public void areRejected(final String expression) throws IOException {
+        public void areRejected(final String expression) {
             // when
             final String message = failureOf(expression);
 
@@ -327,7 +316,7 @@ public class LogicalOperationsTest {
         }
 
         @Test
-        public void theMessageNamesTheOperatorAndTheValue() throws IOException {
+        public void theMessageNamesTheOperatorAndTheValue() {
             // when
             final String message = failureOf("true AND 1");
 

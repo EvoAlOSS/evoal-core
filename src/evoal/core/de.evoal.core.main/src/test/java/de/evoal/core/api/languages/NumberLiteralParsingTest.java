@@ -1,19 +1,12 @@
 package de.evoal.core.api.languages;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 
 import org.eclipse.emf.common.util.TreeIterator;
-import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.xtext.ISetup;
-import org.eclipse.xtext.resource.XtextResourceSet;
 import org.eclipse.xtext.resource.XtextSyntaxDiagnostic;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -22,12 +15,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.model.base.expressions.Attribute;
 import de.evoal.languages.model.base.expressions.Expression;
 import de.evoal.languages.model.base.expressions.Factor;
 import de.evoal.languages.model.base.expressions.NumberLiteral;
-import de.evoal.languages.model.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
-import de.evoal.languages.model.dl.dsl.DefinitionLanguageStandaloneSetup;
+import de.evoal.languages.model.ddl.DataDescriptionModule;
+import de.evoal.languages.model.dl.DefinitionModule;
 import de.evoal.languages.model.interpreter.ConstantEvaluator;
 
 /**
@@ -52,31 +46,31 @@ public class NumberLiteralParsingTest {
     }
 
     /**
-     * @return The resource of a DDL module whose annotation holds the expression.
+     * @return The resource of a DDL module whose annotation holds the expression. Unresolved
+     *   references (the annotation type) do not matter here.
      */
-    private static Resource ddl(final String expression) throws IOException {
-        final DataDescriptionLanguageStandaloneSetup setup = new DataDescriptionLanguageStandaloneSetup();
+    private static Resource ddl(final String expression) {
         final String text = DDL.formatted(expression);
 
-        return load(setup, "ddl", text);
+        return ddlModule(text);
     }
 
-    private static Resource ddlModule(final String text) throws IOException {
-        final DataDescriptionLanguageStandaloneSetup setup = new DataDescriptionLanguageStandaloneSetup();
+    private static Resource ddlModule(final String text) {
+        final DataDescriptionModule module = LanguageHelper.parseAllowingErrors("test.ddl", text);
 
-        return load(setup, "ddl", text);
+        return module.eResource();
     }
 
-    private static Resource dlModule(final String text) throws IOException {
-        final DefinitionLanguageStandaloneSetup setup = new DefinitionLanguageStandaloneSetup();
+    private static Resource dlModule(final String text) {
+        final DefinitionModule module = LanguageHelper.parseAllowingErrors("test.dl", text);
 
-        return load(setup, "dl", text);
+        return module.eResource();
     }
 
     /**
      * @return The value of the expression, which must parse without syntax errors.
      */
-    private static Object evaluate(final String expression) throws IOException {
+    private static Object evaluate(final String expression) {
         final Resource resource = ddl(expression);
         assertNoSyntaxErrors(expression, resource);
 
@@ -89,7 +83,7 @@ public class NumberLiteralParsingTest {
     /**
      * @return The factor of the first number literal of the expression.
      */
-    private static Factor factorOf(final String expression) throws IOException {
+    private static Factor factorOf(final String expression) {
         final Resource resource = ddl(expression);
         assertNoSyntaxErrors(expression, resource);
 
@@ -108,23 +102,6 @@ public class NumberLiteralParsingTest {
         throw new IllegalStateException("The text has no " + type.getSimpleName() + ".");
     }
 
-    /**
-     * @return The resource of the text, parsed by the language of the setup. Unresolved
-     *   references do not matter here.
-     */
-    private static Resource load(final ISetup setup, final String extension, final String text) throws IOException {
-        final XtextResourceSet resourceSet = setup.createInjectorAndDoEMFRegistration()
-                                                  .getInstance(XtextResourceSet.class);
-        final URI uri = URI.createURI("test." + extension);
-        final Resource resource = resourceSet.createResource(uri);
-        final byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
-        final InputStream input = new ByteArrayInputStream(bytes);
-        final Map<String, Object> options = Map.of();
-        resource.load(input, options);
-
-        return resource;
-    }
-
     private static List<String> syntaxErrorsOf(final Resource resource) {
         return resource.getErrors()
                        .stream()
@@ -138,8 +115,7 @@ public class NumberLiteralParsingTest {
     class Exponent {
         @ParameterizedTest
         @CsvSource({ "1E-7, 1.0E-7", "1e-7, 1.0E-7", "1E7, 1.0E7", "1E+7, 1.0E7", "1e+7, 1.0E7", "2.5E-3, 2.5E-3" })
-        public void bothSpellingsOfTheExponentAreRead(final String expression, final double expected)
-                throws IOException {
+        public void bothSpellingsOfTheExponentAreRead(final String expression, final double expected) {
             // when
             final Object value = evaluate(expression);
 
@@ -148,7 +124,7 @@ public class NumberLiteralParsingTest {
         }
 
         @Test
-        public void aCapitalExponentIsNoPrefix() throws IOException {
+        public void aCapitalExponentIsNoPrefix() {
             // when
             final Factor factor = factorOf("1E-7");
 
@@ -162,7 +138,7 @@ public class NumberLiteralParsingTest {
     class Prefix {
         @ParameterizedTest
         @CsvSource({ "100M, 100000000", "100 M, 100000000", "5k, 5000", "2da, 20" })
-        public void aWholeScaledValueIsAnInteger(final String expression, final int expected) throws IOException {
+        public void aWholeScaledValueIsAnInteger(final String expression, final int expected) {
             // when
             final Object value = evaluate(expression);
 
@@ -172,7 +148,7 @@ public class NumberLiteralParsingTest {
 
         @ParameterizedTest
         @CsvSource({ "2.5k, 2500.0", "2.5 k, 2500.0", "280µ, 2.8E-4", "100 µ, 1.0E-4", "2 E, 2.0E18" })
-        public void anyOtherScaledValueIsAReal(final String expression, final double expected) throws IOException {
+        public void anyOtherScaledValueIsAReal(final String expression, final double expected) {
             // when
             final Object value = evaluate(expression);
 
@@ -182,7 +158,7 @@ public class NumberLiteralParsingTest {
 
         @ParameterizedTest
         @ValueSource(strings = { "280µ", "280 µ", "280μ", "280 μ" })
-        public void microHasTwoSpellings(final String expression) throws IOException {
+        public void microHasTwoSpellings(final String expression) {
             // when
             final Factor factor = factorOf(expression);
 
@@ -196,7 +172,7 @@ public class NumberLiteralParsingTest {
     class NoPrefix {
         @ParameterizedTest
         @ValueSource(strings = { "2E", "1.5E", "2^k", "2^x", "100 kg" })
-        public void theNumberIsASyntaxError(final String expression) throws IOException {
+        public void theNumberIsASyntaxError(final String expression) {
             // given
             final Resource resource = ddl(expression);
 
@@ -208,7 +184,7 @@ public class NumberLiteralParsingTest {
         }
 
         @Test
-        public void theErrorNamesTheTextAndTheSymbols() throws IOException {
+        public void theErrorNamesTheTextAndTheSymbols() {
             // given
             final Resource resource = ddl("100 kg");
 
@@ -222,7 +198,7 @@ public class NumberLiteralParsingTest {
         }
 
         @Test
-        public void theErrorOfAnEscapedNameSuggestsAPower() throws IOException {
+        public void theErrorOfAnEscapedNameSuggestsAPower() {
             // given
             final Resource resource = ddl("2^x");
 
@@ -236,7 +212,7 @@ public class NumberLiteralParsingTest {
         }
 
         @Test
-        public void theErrorOfAnotherNameAsksForAMissingSemicolon() throws IOException {
+        public void theErrorOfAnotherNameAsksForAMissingSemicolon() {
             // given
             final Resource resource = ddl("100 kg");
 
@@ -255,7 +231,7 @@ public class NumberLiteralParsingTest {
     class SingleLetters {
         @ParameterizedTest
         @ValueSource(strings = { "2 * k", "k * 2", "E + 1", "c", "1k * k" })
-        public void theyAreNamesInExpressions(final String expression) throws IOException {
+        public void theyAreNamesInExpressions(final String expression) {
             // when
             final Resource resource = ddl(expression);
 
@@ -264,7 +240,7 @@ public class NumberLiteralParsingTest {
         }
 
         @Test
-        public void theyAreNamesOfData() throws IOException {
+        public void theyAreNamesOfData() {
             // given
             final String text = """
                     module test {
@@ -282,7 +258,7 @@ public class NumberLiteralParsingTest {
         }
 
         @Test
-        public void theyAreNamesOfTypesEnumsAndAttributes() throws IOException {
+        public void theyAreNamesOfTypesEnumsAndAttributes() {
             // given
             final String text = """
                     module test {

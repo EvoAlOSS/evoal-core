@@ -1,25 +1,17 @@
 package de.evoal.core.api.languages;
 
-import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
-
-import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.xtext.resource.XtextResourceSet;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.base.definitions.Definition;
 import de.evoal.languages.model.base.definitions.EnumDefinition;
 import de.evoal.languages.model.dl.DefinitionModule;
-import de.evoal.languages.model.dl.dsl.DefinitionLanguageStandaloneSetup;
 
 public class LiteratureReaderTest {
     /**
@@ -59,18 +51,6 @@ public class LiteratureReaderTest {
                      .orElseThrow();
     }
 
-    private static DefinitionModule parse() throws Exception {
-        final XtextResourceSet resourceSet = new DefinitionLanguageStandaloneSetup()
-                .createInjectorAndDoEMFRegistration()
-                .getInstance(XtextResourceSet.class);
-        final Resource resource = resourceSet.createResource(URI.createURI("test.dl"));
-        resource.load(new ByteArrayInputStream(MODULE.getBytes(StandardCharsets.UTF_8)), Map.of());
-        EcoreUtil.resolveAll(resource);
-
-        Assertions.assertEquals(List.of(), resource.getErrors(), "The module has errors.");
-        return (DefinitionModule) resource.getContents().getFirst();
-    }
-
     private static ClassDefinition type(final DefinitionModule module, final String name) {
         return module.getTypes()
                      .stream()
@@ -83,9 +63,9 @@ public class LiteratureReaderTest {
     @DisplayName("given types with and without literature")
     public class GivenTypes {
         @Test
-        public void aTypeWithoutLiteratureInItsHierarchyHasNoKeys() throws Exception {
+        public void aTypeWithoutLiteratureInItsHierarchyHasNoKeys() {
             // given
-            final DefinitionModule module = parse();
+            final DefinitionModule module = LanguageHelper.parse("test.dl", MODULE);
             final ClassDefinition plain = type(module, "plain");
 
             // when
@@ -96,9 +76,9 @@ public class LiteratureReaderTest {
         }
 
         @Test
-        public void theOwnKeysOfAnAnnotatedTypeComeBeforeThoseOfItsSuperTypesEachOnce() throws Exception {
+        public void theOwnKeysOfAnAnnotatedTypeComeBeforeThoseOfItsSuperTypesEachOnce() {
             // given
-            final DefinitionModule module = parse();
+            final DefinitionModule module = LanguageHelper.parse("test.dl", MODULE);
             final ClassDefinition exponentialRanking = type(module, "exponential-ranking");
 
             // when
@@ -109,9 +89,9 @@ public class LiteratureReaderTest {
         }
 
         @Test
-        public void aTypeWithoutAnnotationHasTheKeysOfItsSuperType() throws Exception {
+        public void aTypeWithoutAnnotationHasTheKeysOfItsSuperType() {
             // given
-            final DefinitionModule module = parse();
+            final DefinitionModule module = LanguageHelper.parse("test.dl", MODULE);
             final ClassDefinition linearRanking = type(module, "linear-ranking");
 
             // when
@@ -128,9 +108,9 @@ public class LiteratureReaderTest {
     @DisplayName("given declarations with and without literature")
     public class GivenDeclarations {
         @Test
-        public void anAnnotatedDeclarationHasTheKeysOfItsAnnotation() throws Exception {
+        public void anAnnotatedDeclarationHasTheKeysOfItsAnnotation() {
             // given
-            final DefinitionModule module = parse();
+            final DefinitionModule module = LanguageHelper.parse("test.dl", MODULE);
             final Definition buildingBlock = function(module, "building-block");
             final Definition correlation = function(module, "correlation");
 
@@ -144,9 +124,9 @@ public class LiteratureReaderTest {
         }
 
         @Test
-        public void anAnnotatedEnumerationNamesItsLiterature() throws Exception {
+        public void anAnnotatedEnumerationNamesItsLiterature() {
             // given
-            final DefinitionModule module = parse();
+            final DefinitionModule module = LanguageHelper.parse("test.dl", MODULE);
             final EnumDefinition representation = module.getEnums().getFirst();
 
             // when

@@ -1,11 +1,22 @@
 package de.evoal.core.junit.dsl;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -13,6 +24,20 @@ import de.evoal.languages.model.base.Module;
 
 public class LanguageHelperTest {
     private static final String FIXTURES = "de/evoal/core/junit/dsl/";
+
+    /**
+     * @param name The name of the fixture below the fixture folder, e.g. {@code valid/data.ddl}.
+     * @return The text of the fixture.
+     */
+    private static String fixture(final String name) throws IOException {
+        final ClassLoader loader = LanguageHelperTest.class.getClassLoader();
+        try(final InputStream input = loader.getResourceAsStream(FIXTURES + name)) {
+            Assertions.assertNotNull(input, name);
+            final byte[] bytes = input.readAllBytes();
+
+            return new String(bytes, StandardCharsets.UTF_8);
+        }
+    }
 
     @Nested
     @DisplayName("given a valid file")
@@ -43,8 +68,10 @@ public class LanguageHelperTest {
 
             // then
             final String message = error.getMessage();
-            Assertions.assertTrue(message.contains("'" + name + "'"), message);
-            Assertions.assertTrue(message.contains(name + ":"), message);
+            final boolean namesTheFile = message.contains("'" + name + "'");
+            final boolean namesTheLine = message.contains(name + ":");
+            Assertions.assertTrue(namesTheFile, message);
+            Assertions.assertTrue(namesTheLine, message);
         }
 
         @Test
@@ -55,8 +82,10 @@ public class LanguageHelperTest {
 
             // then
             final String message = error.getMessage();
-            Assertions.assertTrue(message.contains("syntax.generator:3: "), message);
-            Assertions.assertTrue(message.contains("'begin'"), message);
+            final boolean namesTheLine = message.contains("syntax.generator:3: ");
+            final boolean namesTheToken = message.contains("'begin'");
+            Assertions.assertTrue(namesTheLine, message);
+            Assertions.assertTrue(namesTheToken, message);
         }
     }
 
@@ -75,8 +104,10 @@ public class LanguageHelperTest {
 
             // then
             final String message = error.getMessage();
-            Assertions.assertTrue(message.contains("'" + name + "'"), message);
-            Assertions.assertTrue(message.contains("'unknown'"), message);
+            final boolean namesTheFile = message.contains("'" + name + "'");
+            final boolean namesTheReference = message.contains("'unknown'");
+            Assertions.assertTrue(namesTheFile, message);
+            Assertions.assertTrue(namesTheReference, message);
         }
     }
 
@@ -96,7 +127,8 @@ public class LanguageHelperTest {
 
             // then
             final String message = error.getMessage();
-            Assertions.assertTrue(message.contains("unknown extension"), message);
+            final boolean namesTheExtension = message.contains("unknown extension");
+            Assertions.assertTrue(namesTheExtension, message);
         }
     }
 
@@ -115,7 +147,8 @@ public class LanguageHelperTest {
 
             // then
             final String message = error.getMessage();
-            Assertions.assertTrue(message.contains("'" + name + "'"), message);
+            final boolean namesTheFile = message.contains("'" + name + "'");
+            Assertions.assertTrue(namesTheFile, message);
         }
     }
 
@@ -126,6 +159,153 @@ public class LanguageHelperTest {
         public void thePartialModuleIsReturned() {
             // when
             final EObject module = LanguageHelper.loadFromClasspathAllowingErrors(FIXTURES + "linking/linking.dl");
+
+            // then
+            Assertions.assertInstanceOf(Module.class, module);
+        }
+    }
+
+    @Nested
+    @DisplayName("given the text of a valid file")
+    class ValidText {
+        @ParameterizedTest
+        @ValueSource(strings = {"data.ddl", "types.dl", "pipeline.generator", "training.mll", "search.ol"})
+        public void itsModuleIsReturned(final String file) throws IOException {
+            // given
+            final String text = fixture("valid/" + file);
+
+            // when
+            final EObject module = LanguageHelper.parse(file, text);
+
+            // then
+            Assertions.assertInstanceOf(Module.class, module);
+        }
+
+        @Test
+        public void theFileNameIsTheUriOfTheResource() throws IOException {
+            // given
+            final String text = fixture("valid/data.ddl");
+
+            // when
+            final EObject module = LanguageHelper.parse("renamed.ddl", text);
+
+            // then
+            final Resource resource = module.eResource();
+            final URI uri = resource.getURI();
+            final String uriText = uri.toString();
+            Assertions.assertEquals("renamed.ddl", uriText);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a text with a syntax error")
+    class TextWithSyntaxError {
+        @ParameterizedTest
+        @ValueSource(strings = {"ddl", "dl", "generator", "mll", "ol"})
+        public void theErrorIsReportedWithFileAndLine(final String extension) throws IOException {
+            // given
+            final String text = fixture("syntax/syntax." + extension);
+            final String fileName = "broken." + extension;
+
+            // when
+            final IllegalStateException error = Assertions.assertThrows(IllegalStateException.class,
+                                                                        () -> LanguageHelper.parse(fileName, text));
+
+            // then
+            final String message = error.getMessage();
+            final boolean namesTheLine = message.contains(fileName + ":");
+            Assertions.assertTrue(namesTheLine, message);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a text with an unresolved reference")
+    class TextWithLinkingError {
+        @Test
+        public void parsingAllowingErrorsReturnsTheModuleWithTheErrorsInItsResource() throws IOException {
+            // given
+            final String text = fixture("linking/linking.ddl");
+
+            // when
+            final EObject module = LanguageHelper.parseAllowingErrors("linking.ddl", text);
+
+            // then
+            final Resource resource = module.eResource();
+            final boolean noErrors = resource.getErrors().isEmpty();
+            Assertions.assertInstanceOf(Module.class, module);
+            Assertions.assertFalse(noErrors);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"ddl", "dl", "generator", "mll", "ol"})
+        public void theUnresolvedNameIsReported(final String extension) throws IOException {
+            // given
+            final String text = fixture("linking/linking." + extension);
+            final String fileName = "linking." + extension;
+
+            // when
+            final IllegalStateException error = Assertions.assertThrows(IllegalStateException.class,
+                                                                        () -> LanguageHelper.parse(fileName, text));
+
+            // then
+            final String message = error.getMessage();
+            final boolean namesTheReference = message.contains("'unknown'");
+            Assertions.assertTrue(namesTheReference, message);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a text whose file name has an unknown extension")
+    class TextWithUnknownExtension {
+        @Test
+        public void theTextIsRejected() {
+            // when
+            final IllegalArgumentException error = Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> LanguageHelper.parse("data.txt", ""));
+
+            // then
+            final String message = error.getMessage();
+            final boolean namesTheExtension = message.contains("unknown extension");
+            Assertions.assertTrue(namesTheExtension, message);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a valid file outside the class path")
+    class FileOutsideTheClasspath {
+        @TempDir
+        Path folder;
+
+        @Test
+        public void aFileOfTheClassPathOfAClassLoaderIsLoaded() throws IOException {
+            // given
+            final Path file = folder.resolve("other/data.ddl");
+            final Path parent = file.getParent();
+            Files.createDirectories(parent);
+            final String text = fixture("valid/data.ddl");
+            Files.writeString(file, text);
+            final URL root = folder.toUri().toURL();
+
+            // when
+            final EObject module;
+            try(final URLClassLoader classpath = new URLClassLoader(new URL[] {root}, null)) {
+                module = LanguageHelper.loadFromClasspath("other/data.ddl", classpath);
+            }
+
+            // then
+            Assertions.assertInstanceOf(Module.class, module);
+        }
+
+        @Test
+        public void aFileOfTheFileSystemIsLoaded() throws IOException {
+            // given
+            final Path file = folder.resolve("data.ddl");
+            final String text = fixture("valid/data.ddl");
+            Files.writeString(file, text);
+
+            // when
+            final EObject module = LanguageHelper.loadFromFile(file);
 
             // then
             Assertions.assertInstanceOf(Module.class, module);

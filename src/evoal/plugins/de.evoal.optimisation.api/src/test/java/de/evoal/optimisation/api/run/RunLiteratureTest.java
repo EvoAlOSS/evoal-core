@@ -1,15 +1,11 @@
 package de.evoal.optimisation.api.run;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 
-import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -17,9 +13,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
-import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.xtext.resource.XtextResourceSet;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,12 +23,12 @@ import org.mockito.Mockito;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.literature.LiteratureContributor;
+import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.base.definitions.FunctionDefinition;
 import de.evoal.languages.model.base.expressions.Call;
 import de.evoal.languages.model.base.expressions.ExpressionsFactory;
 import de.evoal.languages.model.dl.DefinitionModule;
-import de.evoal.languages.model.dl.dsl.DefinitionLanguageStandaloneSetup;
 import de.evoal.languages.model.dynamic.ClassMapping;
 import de.evoal.languages.model.dynamic.DynamicFactory;
 import de.evoal.languages.model.dynamic.DynamicPackage;
@@ -95,13 +89,7 @@ public class RunLiteratureTest {
 
     @BeforeEach
     public void setUp() throws Exception {
-        final XtextResourceSet resourceSet = new DefinitionLanguageStandaloneSetup()
-                .createInjectorAndDoEMFRegistration()
-                .getInstance(XtextResourceSet.class);
-        final Resource resource = resourceSet.createResource(URI.createURI("test.dl"));
-        resource.load(new ByteArrayInputStream(DL.getBytes(StandardCharsets.UTF_8)), Map.of());
-        EcoreUtil.resolveAll(resource);
-        module = (DefinitionModule) resource.getContents().getFirst();
+        module = LanguageHelper.parse("test.dl", DL);
 
         // the components read the attributes with their defaults; the test stores them directly
         final AttributeEvaluator evaluator = Mockito.mock(AttributeEvaluator.class);
@@ -199,8 +187,9 @@ public class RunLiteratureTest {
         final List<String> keys = literature.collect(configuration()).keys();
 
         // then: right after the algorithm's own literature
-        Assertions.assertEquals(List.of("berger2024evoal", "algorithm2000paper", "block2003paper", "operator2001paper", "base2002paper"),
-                                keys);
+        final List<String> expected = List.of("berger2024evoal", "algorithm2000paper", "block2003paper",
+                                              "operator2001paper", "base2002paper");
+        Assertions.assertEquals(expected, keys);
     }
 
     @Test
@@ -220,7 +209,11 @@ public class RunLiteratureTest {
     }
 
     private FunctionDefinition function(final String name) {
-        return module.getFunctions().stream().filter(function -> name.equals(function.getName())).findFirst().orElseThrow();
+        return module.getFunctions()
+                     .stream()
+                     .filter(function -> name.equals(function.getName()))
+                     .findFirst()
+                     .orElseThrow();
     }
 
     private static Call call(final FunctionDefinition function) {

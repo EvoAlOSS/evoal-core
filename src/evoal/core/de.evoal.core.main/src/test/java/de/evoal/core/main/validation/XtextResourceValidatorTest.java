@@ -1,16 +1,10 @@
 package de.evoal.core.main.validation;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 
 import jakarta.enterprise.event.Event;
 
-import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.xtext.resource.XtextResourceSet;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -24,7 +18,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import de.evoal.languages.model.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
+import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.model.ddl.DataDescriptionModule;
 
 import de.evoal.core.api.utils.EvoalIOException;
 import de.evoal.core.api.validation.context.XtextResourceContext;
@@ -62,33 +57,19 @@ public class XtextResourceValidatorTest {
         return ((XtextResourceContext) diagnostic.context()).getLine();
     }
 
-    /**
-     * @return The DDL text, parsed as a resource with the given file name.
-     */
-    private static Resource parse(final String fileName, final String text) throws IOException {
-        final XtextResourceSet resourceSet = new DataDescriptionLanguageStandaloneSetup()
-                .createInjectorAndDoEMFRegistration()
-                .getInstance(XtextResourceSet.class);
-        final URI uri = URI.createURI(fileName);
-        final Resource resource = resourceSet.createResource(uri);
-        final byte[] content = text.getBytes(StandardCharsets.UTF_8);
-        resource.load(new ByteArrayInputStream(content), Map.of());
-
-        return resource;
-    }
-
     @Nested
     @DisplayName("given a module whose name does not match the file name")
     public class GivenAModuleNameThatDoesNotMatchTheFileName {
         @Test
-        public void validationFailsWithOneErrorAtItsLine() throws IOException {
+        public void validationFailsWithOneErrorAtItsLine() {
             // given
-            final Resource resource = parse("renamed.ddl", """
+            final DataDescriptionModule module = LanguageHelper.parse("renamed.ddl", """
                     module other {
                         data:
                             quotient real data 'x';
                     }
                     """);
+            final Resource resource = module.eResource();
 
             // when
             Assertions.assertThrows(EvoalIOException.class, () -> validator.validate(resource));
@@ -108,9 +89,9 @@ public class XtextResourceValidatorTest {
     @DisplayName("given a constraint that compares a nominal value")
     public class GivenANominalComparison {
         @Test
-        public void validationFailsWithOneErrorAtItsLine() throws IOException {
+        public void validationFailsWithOneErrorAtItsLine() {
             // given
-            final Resource resource = parse("scale.ddl", """
+            final DataDescriptionModule module = LanguageHelper.parse("scale.ddl", """
                     module scale {
                         data:
                             quotient real data 'x'
@@ -118,6 +99,7 @@ public class XtextResourceValidatorTest {
                             ;
                     }
                     """);
+            final Resource resource = module.eResource();
 
             // when
             Assertions.assertThrows(EvoalIOException.class, () -> validator.validate(resource));
@@ -137,14 +119,15 @@ public class XtextResourceValidatorTest {
     @DisplayName("given a module with a syntax error")
     public class GivenASyntaxError {
         @Test
-        public void theParserErrorIsStillAnError() throws IOException {
+        public void theParserErrorIsStillAnError() {
             // given
-            final Resource resource = parse("broken.ddl", """
+            final DataDescriptionModule module = LanguageHelper.parseAllowingErrors("broken.ddl", """
                     module broken {
                         data:
                             quotient real 'x';
                     }
                     """);
+            final Resource resource = module.eResource();
 
             // when
             Assertions.assertThrows(EvoalIOException.class, () -> validator.validate(resource));
@@ -162,9 +145,9 @@ public class XtextResourceValidatorTest {
     @DisplayName("given a valid module")
     public class GivenAValidModule {
         @Test
-        public void validationReportsNoDiagnostics() throws IOException {
+        public void validationReportsNoDiagnostics() {
             // given
-            final Resource resource = parse("valid.ddl", """
+            final DataDescriptionModule module = LanguageHelper.parse("valid.ddl", """
                     module valid {
                         data:
                             quotient real data 'x'
@@ -172,6 +155,7 @@ public class XtextResourceValidatorTest {
                             ;
                     }
                     """);
+            final Resource resource = module.eResource();
 
             // when
             validator.validate(resource);

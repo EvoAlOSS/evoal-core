@@ -8,15 +8,17 @@ import java.util.List;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceImpl;
-import org.eclipse.xtext.resource.XtextResource;
-import org.eclipse.xtext.resource.XtextResourceSet;
+
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -24,27 +26,23 @@ import org.junit.jupiter.api.io.TempDir;
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
+import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.model.base.definitions.DataDescription;
 import de.evoal.languages.model.base.definitions.StructuredDataDescription;
 import de.evoal.languages.model.ddl.DataDescriptionModule;
-import de.evoal.languages.model.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
-import de.evoal.languages.model.dl.dsl.DefinitionLanguageStandaloneSetup;
 
 public class EcoreModelsTest {
-    @TempDir
-    private Path folder;
-
     /**
-     * @return A metamodel with the given namespace URI and classifiers (XMI text).
+     * A branch in its own file that extends the node of {@code nodes.ecore}.
      */
-    private static String metamodel(final String name, final String nsURI, final String classifiers) {
-        return """
-               <?xml version="1.0" encoding="UTF-8"?>
-               <ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                   xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="%s" nsURI="%s" nsPrefix="%s">
-               %s
-               </ecore:EPackage>
-               """.formatted(name, nsURI, name, classifiers);
-    }
+    private static final String BRANCH = metamodel("branch", "http://evoal.de/test/branch", """
+              <eClassifiers xsi:type="ecore:EClass" name="Branch" eSuperTypes="nodes.ecore#//Node">
+                <eStructuralFeatures xsi:type="ecore:EReference" name="children" lowerBound="1" upperBound="3"
+                    eType="ecore:EClass nodes.ecore#//Node" containment="true"/>
+              </eClassifiers>
+            """);
+
+    private static final List<EPackage> NO_GENERATED_PACKAGES = List.of();
 
     /**
      * A tree of nodes: an abstract node, a leaf in this file and a branch in {@code branch.ecore}.
@@ -65,140 +63,305 @@ public class EcoreModelsTest {
               </eSubpackages>
             """);
 
-    private static final String BRANCH = metamodel("branch", "http://evoal.de/test/branch", """
-              <eClassifiers xsi:type="ecore:EClass" name="Branch" eSuperTypes="nodes.ecore#//Node">
-                <eStructuralFeatures xsi:type="ecore:EReference" name="children" lowerBound="1" upperBound="3"
-                    eType="ecore:EClass nodes.ecore#//Node" containment="true"/>
-              </eClassifiers>
-            """);
+    @TempDir
+    private Path folder;
 
+    /**
+     * @return The URI of a data description in the folder of the test, which the files are relative to.
+     */
+    private URI base() {
+        final Path file = folder.resolve("search.ddl");
+        final String path = file.toString();
+
+        return URI.createFileURI(path);
+    }
+
+    /**
+     * @param models The models that load the files.
+     * @param root The root class, e.g. {@code nodes.ecore#//Leaf}.
+     * @param files The metamodel files.
+     * @return The failure of loading the root class.
+     */
+    private IllegalStateException failureOf(final EcoreModels models, final String root, final String... files) {
+        return Assertions.assertThrows(IllegalStateException.class, () -> load(models, root, files));
+    }
+
+    /**
+     * @param models The models that load the files.
+     * @param root The root class, e.g. {@code nodes.ecore#//Leaf}.
+     * @param files The metamodel files.
+     * @return The root class, loaded relative to {@link #base()}.
+     */
+    private EClass load(final EcoreModels models, final String root, final String... files) {
+        final List<String> names = List.of(files);
+        final URI base = base();
+
+        return models.classOf(names, root, base, "the test");
+    }
+
+    /**
+     * @param name The name and the namespace prefix of the package.
+     * @param nsURI The namespace URI of the package.
+     * @param classifiers The classifiers of the package (XMI text).
+     * @return A metamodel with the given namespace URI and classifiers (XMI text).
+     */
+    private static String metamodel(final String name, final String nsURI, final String classifiers) {
+        return """
+               <?xml version="1.0" encoding="UTF-8"?>
+               <ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="%s" nsURI="%s" nsPrefix="%s">
+               %s
+               </ecore:EPackage>
+               """.formatted(name, nsURI, name, classifiers);
+    }
+
+    /**
+     * Writes a file into the folder of the test.
+     *
+     * @param name The name of the file, relative to the folder.
+     * @param text The text of the file.
+     * @return The file.
+     */
     private Path write(final String name, final String text) throws IOException {
         final Path file = folder.resolve(name);
-        Files.createDirectories(file.getParent());
+        final Path parent = file.getParent();
+        Files.createDirectories(parent);
         Files.writeString(file, text);
 
         return file;
     }
 
-    private URI base() {
-        return URI.createFileURI(folder.resolve("search.ddl").toString());
-    }
+    @Nested
+    @DisplayName("given a branch metamodel that extends the nodes metamodel")
+    class NodesAndBranch {
+        private final EcoreModels models = new EcoreModels(NO_GENERATED_PACKAGES);
 
-    private static IllegalStateException failureOf(final Runnable loading) {
-        return Assertions.assertThrows(IllegalStateException.class, loading::run);
+        @Test
+        public void aFileNamedTwiceIsLoadedOnce() {
+            // when
+            final EClass branch = load(models, "branch.ecore#//Branch", "nodes.ecore", "branch.ecore");
+            final EClass leaf = load(models, "nodes.ecore#//Leaf", "nodes.ecore");
+
+            // then
+            final EPackage nodesOfTheBranch = branch.getESuperTypes()
+                                                    .getFirst()
+                                                    .getEPackage();
+            final EPackage nodesOfTheLeaf = leaf.getEPackage();
+            Assertions.assertSame(nodesOfTheBranch, nodesOfTheLeaf);
+        }
+
+        @Test
+        public void aReferenceToAFileThatIsNotListedIsReported() {
+            // when
+            final IllegalStateException failure = failureOf(models, "branch.ecore#//Branch", "branch.ecore");
+
+            // then
+            final String message = failure.getMessage();
+            final boolean namesTheFile = message.contains("nodes.ecore, which is not in 'files'");
+            Assertions.assertTrue(namesTheFile, message);
+        }
+
+        @Test
+        public void classesOfSeveralFilesAreLoadedTogether() {
+            // when
+            final EClass branch = load(models, "branch.ecore#//Branch", "nodes.ecore", "branch.ecore");
+
+            // then
+            final String name = branch.getName();
+            final EReference children = (EReference) branch.getEStructuralFeature("children");
+            final EClass node = children.getEReferenceType();
+            final EClass superType = branch.getESuperTypes()
+                                           .getFirst();
+            final List<String> subclasses = models.concreteSubclassesOf(node)
+                                                  .stream()
+                                                  .map(EcoreModels::typeNameOf)
+                                                  .toList();
+            final List<String> expected = List.of("http://evoal.de/test/branch#//Branch",
+                                                  "http://evoal.de/test/nodes#//Leaf",
+                                                  "http://evoal.de/test/nodes#//extra/Marker");
+            Assertions.assertEquals("Branch", name);
+            Assertions.assertSame(node, superType);
+            Assertions.assertEquals(expected, subclasses);
+        }
+
+        @BeforeEach
+        public void writeMetamodels() throws IOException {
+            write("nodes.ecore", NODES);
+            write("branch.ecore", BRANCH);
+        }
     }
 
     @Nested
-    class Loading {
+    @DisplayName("given the nodes metamodel")
+    class Nodes {
+        private final EcoreModels models = new EcoreModels(NO_GENERATED_PACKAGES);
+
         @Test
-        public void classesOfSeveralFilesAreLoadedTogether() throws IOException {
-            write("nodes.ecore", NODES);
-            write("branch.ecore", BRANCH);
-            final EcoreModels models = new EcoreModels(List.of());
+        public void aRootOfAnotherFileOrNoClassIsReported() {
+            // when
+            final IllegalStateException otherFile = failureOf(models, "tree.ecore#//Leaf", "nodes.ecore");
+            final IllegalStateException noClass = failureOf(models, "nodes.ecore#//Weight", "nodes.ecore");
+            final IllegalStateException noHash = failureOf(models, "nodes.ecore", "nodes.ecore");
 
-            final EClass branch = models.classOf(List.of("nodes.ecore", "branch.ecore"), "branch.ecore#//Branch", base(), "the test");
-            final EClass node = ((EReference) branch.getEStructuralFeature("children")).getEReferenceType();
-
-            Assertions.assertEquals("Branch", branch.getName());
-            Assertions.assertSame(node, branch.getESuperTypes().getFirst());
-            Assertions.assertEquals(List.of("http://evoal.de/test/branch#//Branch",
-                                            "http://evoal.de/test/nodes#//Leaf",
-                                            "http://evoal.de/test/nodes#//extra/Marker"),
-                                    models.concreteSubclassesOf(node).stream().map(EcoreModels::typeNameOf).toList());
+            // then
+            final String otherFileMessage = otherFile.getMessage();
+            final String noClassMessage = noClass.getMessage();
+            final String noHashMessage = noHash.getMessage();
+            final boolean namesTheOtherFile = otherFileMessage.contains("names the file 'tree.ecore', which is not in "
+                                                                        + "'files'");
+            final boolean namesNoClass = noClassMessage.contains("is no class of");
+            final boolean namesNoHash = noHashMessage.contains("has no '#'");
+            Assertions.assertTrue(namesTheOtherFile, otherFileMessage);
+            Assertions.assertTrue(namesNoClass, noClassMessage);
+            Assertions.assertTrue(namesNoHash, noHashMessage);
         }
 
         @Test
-        public void aFileNamedTwiceIsLoadedOnce() throws IOException {
-            write("nodes.ecore", NODES);
-            write("branch.ecore", BRANCH);
-            final EcoreModels models = new EcoreModels(List.of());
-
-            final EClass branch = models.classOf(List.of("nodes.ecore", "branch.ecore"), "branch.ecore#//Branch", base(), "the test");
-            final EClass leaf = models.classOf(List.of("nodes.ecore"), "nodes.ecore#//Leaf", base(), "the test");
-
-            Assertions.assertSame(branch.getESuperTypes().getFirst().getEPackage(), leaf.getEPackage());
-        }
-
-        @Test
-        public void boundariesComeFromTheFacets() throws IOException {
-            write("nodes.ecore", NODES);
-            final EClass leaf = new EcoreModels(List.of()).classOf(List.of("nodes.ecore"), "nodes.ecore#//Leaf", base(), "the test");
+        public void boundariesComeFromTheFacets() {
+            // given
+            final EClass leaf = load(models, "nodes.ecore#//Leaf", "nodes.ecore");
             final EAttribute weight = (EAttribute) leaf.getEStructuralFeature("weight");
 
+            // when
             final FeatureBoundaries.Boundaries boundaries = new FeatureBoundaries().get(weight);
 
-            Assertions.assertEquals(new FeatureBoundaries.Boundaries(0.0, false, 1.0, true), boundaries);
+            // then
+            final FeatureBoundaries.Boundaries expected = new FeatureBoundaries.Boundaries(0.0, false, 1.0, true);
+            Assertions.assertEquals(expected, boundaries);
         }
 
-        @Test
-        public void aFileNotBesideTheDdlFileIsSearchedInTheWorkingDirectory() throws IOException {
-            write("models/nodes.ecore", NODES);
-            final Path relative = Path.of("").toAbsolutePath().relativize(folder.resolve("models/nodes.ecore"));
-            final URI elsewhere = URI.createFileURI(folder.resolve("configuration/search.ddl").toString());
-
-            final EClass leaf = new EcoreModels(List.of()).classOf(List.of(relative.toString()), relative + "#//Leaf", elsewhere, "the test");
-
-            Assertions.assertEquals("Leaf", leaf.getName());
+        @BeforeEach
+        public void writeMetamodel() throws IOException {
+            write("nodes.ecore", NODES);
         }
     }
 
     @Nested
-    class Problems {
+    @DisplayName("given missing or broken metamodel files")
+    class BrokenFiles {
+        private final EcoreModels models = new EcoreModels(NO_GENERATED_PACKAGES);
+
         @Test
         public void aMissingFileIsReportedWithBothPlaces() {
-            final IllegalStateException failure = failureOf(() -> new EcoreModels(List.of()).classOf(List.of("missing.ecore"), "missing.ecore#//X", base(), "the test"));
+            // when
+            final IllegalStateException failure = failureOf(models, "missing.ecore#//X", "missing.ecore");
 
-            Assertions.assertTrue(failure.getMessage().startsWith("The test cannot be loaded: the file 'missing.ecore' is found neither at "), failure.getMessage());
-            Assertions.assertTrue(failure.getMessage().contains(" nor at "), failure.getMessage());
-        }
-
-        @Test
-        public void aReferenceToAFileThatIsNotListedIsReported() throws IOException {
-            write("nodes.ecore", NODES);
-            write("branch.ecore", BRANCH);
-
-            final IllegalStateException failure = failureOf(() -> new EcoreModels(List.of()).classOf(List.of("branch.ecore"), "branch.ecore#//Branch", base(), "the test"));
-
-            Assertions.assertTrue(failure.getMessage().contains("nodes.ecore, which is not in 'files'"), failure.getMessage());
-        }
-
-        @Test
-        public void aReferenceThatDoesNotResolveIsReported() throws IOException {
-            write("nodes.ecore", NODES);
-            write("branch.ecore", BRANCH.replace("nodes.ecore#//Node\"", "nodes.ecore#//Tree\""));
-
-            final IllegalStateException failure = failureOf(() -> new EcoreModels(List.of()).classOf(List.of("nodes.ecore", "branch.ecore"), "branch.ecore#//Branch", base(), "the test"));
-
-            Assertions.assertTrue(failure.getMessage().contains("nodes.ecore#//Tree does not resolve"), failure.getMessage());
-        }
-
-        @Test
-        public void aRootOfAnotherFileOrNoClassIsReported() throws IOException {
-            write("nodes.ecore", NODES);
-            final EcoreModels models = new EcoreModels(List.of());
-
-            final IllegalStateException otherFile = failureOf(() -> models.classOf(List.of("nodes.ecore"), "tree.ecore#//Leaf", base(), "the test"));
-            final IllegalStateException noClass = failureOf(() -> models.classOf(List.of("nodes.ecore"), "nodes.ecore#//Weight", base(), "the test"));
-            final IllegalStateException noHash = failureOf(() -> models.classOf(List.of("nodes.ecore"), "nodes.ecore", base(), "the test"));
-
-            Assertions.assertTrue(otherFile.getMessage().contains("names the file 'tree.ecore', which is not in 'files'"), otherFile.getMessage());
-            Assertions.assertTrue(noClass.getMessage().contains("is no class of"), noClass.getMessage());
-            Assertions.assertTrue(noHash.getMessage().contains("has no '#'"), noHash.getMessage());
+            // then
+            final String message = failure.getMessage();
+            final boolean namesTheFile = message.startsWith("The test cannot be loaded: the file 'missing.ecore' is "
+                                                            + "found neither at ");
+            final boolean namesTheSecondPlace = message.contains(" nor at ");
+            Assertions.assertTrue(namesTheFile, message);
+            Assertions.assertTrue(namesTheSecondPlace, message);
         }
 
         @Test
         public void aPackageWithoutNamespaceIsReported() throws IOException {
-            write("nodes.ecore", NODES.replace(" nsURI=\"http://evoal.de/test/nodes\"", ""));
+            // given
+            final String withoutNamespace = NODES.replace(" nsURI=\"http://evoal.de/test/nodes\"", "");
+            write("nodes.ecore", withoutNamespace);
 
-            final IllegalStateException failure = failureOf(() -> new EcoreModels(List.of()).classOf(List.of("nodes.ecore"), "nodes.ecore#//Leaf", base(), "the test"));
+            // when
+            final IllegalStateException failure = failureOf(models, "nodes.ecore#//Leaf", "nodes.ecore");
 
-            Assertions.assertTrue(failure.getMessage().contains("has no namespace URI"), failure.getMessage());
+            // then
+            final String message = failure.getMessage();
+            final boolean namesTheProblem = message.contains("has no namespace URI");
+            Assertions.assertTrue(namesTheProblem, message);
+        }
+
+        @Test
+        public void aReferenceThatDoesNotResolveIsReported() throws IOException {
+            // given
+            final String unresolved = BRANCH.replace("nodes.ecore#//Node\"", "nodes.ecore#//Tree\"");
+            write("nodes.ecore", NODES);
+            write("branch.ecore", unresolved);
+
+            // when
+            final IllegalStateException failure = failureOf(models, "branch.ecore#//Branch", "nodes.ecore",
+                                                            "branch.ecore");
+
+            // then
+            final String message = failure.getMessage();
+            final boolean namesTheReference = message.contains("nodes.ecore#//Tree does not resolve");
+            Assertions.assertTrue(namesTheReference, message);
         }
     }
 
     @Nested
-    class GeneratedPackages {
+    @DisplayName("given a metamodel file that is not beside the data description")
+    class FileInAnotherFolder {
+        @Test
+        public void theFileIsSearchedInTheWorkingDirectory() throws IOException {
+            // given
+            final Path file = write("models/nodes.ecore", NODES);
+            final Path workingDirectory = Path.of("").toAbsolutePath();
+            final Path relative = workingDirectory.relativize(file);
+            final String name = relative.toString();
+            final Path description = folder.resolve("configuration/search.ddl");
+            final String descriptionPath = description.toString();
+            final URI elsewhere = URI.createFileURI(descriptionPath);
+            final List<String> files = List.of(name);
+            final EcoreModels models = new EcoreModels(NO_GENERATED_PACKAGES);
+
+            // when
+            final EClass leaf = models.classOf(files, name + "#//Leaf", elsewhere, "the test");
+
+            // then
+            final String leafName = leaf.getName();
+            Assertions.assertEquals("Leaf", leafName);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a generated package with the namespace of the nodes metamodel")
+    class GeneratedPackage {
+        @Test
+        public void aFileThatDiffersFromItIsReported() {
+            // given
+            final EPackage generated = generated(false);
+            final List<EPackage> packages = List.of(generated);
+            final EcoreModels models = new EcoreModels(packages);
+
+            // when
+            final IllegalStateException failure = failureOf(models, "nodes.ecore#//Leaf", "nodes.ecore");
+
+            // then
+            final String message = failure.getMessage();
+            final boolean namesTheDifference = message.contains("differs from the generated package "
+                                                                + "http://evoal.de/test/nodes: 'Leaf.weight' is "
+                                                                + "missing");
+            Assertions.assertTrue(namesTheDifference, message);
+        }
+
+        @Test
+        public void aFileWithItsNamespaceLeadsToItsClasses() throws IOException {
+            // given
+            write("branch.ecore", BRANCH);
+            final EPackage generated = generated(true);
+            final List<EPackage> packages = List.of(generated);
+            final EcoreModels models = new EcoreModels(packages);
+
+            // when
+            final EClass branch = load(models, "branch.ecore#//Branch", "nodes.ecore", "branch.ecore");
+
+            // then
+            final EClass node = (EClass) generated.getEClassifier("Node");
+            final EClassifier leaf = generated.getEClassifier("Leaf");
+            final EClass superType = branch.getESuperTypes()
+                                           .getFirst();
+            final EReference children = (EReference) branch.getEStructuralFeature("children");
+            final EClass childType = children.getEReferenceType();
+            final List<EClass> subclasses = models.concreteSubclassesOf(node);
+            final boolean leafIsASubclass = subclasses.contains(leaf);
+            Assertions.assertSame(node, superType);
+            Assertions.assertSame(node, childType);
+            Assertions.assertTrue(leafIsASubclass);
+        }
+
         /**
+         * @param withWeight Whether the leaf has the attribute {@code weight} of the file.
          * @return A package as a plugin's generated code gives it: the classes of {@code nodes.ecore}
          *   and a resource with the namespace URI.
          */
@@ -237,57 +400,49 @@ public class EcoreModelsTest {
             marker.getESuperTypes().add(node);
             extra.getEClassifiers().add(marker);
 
-            ePackage.getEClassifiers().addAll(List.of(node, leaf, weightType));
+            final List<EClassifier> classifiers = List.of(node, leaf, weightType);
+            ePackage.getEClassifiers().addAll(classifiers);
             ePackage.getESubpackages().add(extra);
 
-            final Resource resource = new XMIResourceImpl(URI.createURI(ePackage.getNsURI()));
+            final String nsURI = ePackage.getNsURI();
+            final URI uri = URI.createURI(nsURI);
+            final Resource resource = new XMIResourceImpl(uri);
             resource.getContents().add(ePackage);
 
             return ePackage;
         }
 
-        @Test
-        public void aFileWithTheNamespaceOfAGeneratedPackageLeadsToItsClasses() throws IOException {
+        @BeforeEach
+        public void writeMetamodel() throws IOException {
             write("nodes.ecore", NODES);
-            write("branch.ecore", BRANCH);
-            final EPackage generated = generated(true);
-            final EcoreModels models = new EcoreModels(List.of(generated));
-
-            final EClass branch = models.classOf(List.of("nodes.ecore", "branch.ecore"), "branch.ecore#//Branch", base(), "the test");
-
-            Assertions.assertSame(generated.getEClassifier("Node"), branch.getESuperTypes().getFirst());
-            Assertions.assertSame(generated.getEClassifier("Node"), ((EReference) branch.getEStructuralFeature("children")).getEReferenceType());
-            Assertions.assertTrue(models.concreteSubclassesOf((EClass) generated.getEClassifier("Node")).contains(generated.getEClassifier("Leaf")));
-        }
-
-        @Test
-        public void aGeneratedPackageThatDiffersFromTheFileIsReported() throws IOException {
-            write("nodes.ecore", NODES);
-
-            final IllegalStateException failure = failureOf(() -> new EcoreModels(List.of(generated(false))).classOf(List.of("nodes.ecore"), "nodes.ecore#//Leaf", base(), "the test"));
-
-            Assertions.assertTrue(failure.getMessage().contains("differs from the generated package http://evoal.de/test/nodes: 'Leaf.weight' is missing"), failure.getMessage());
         }
     }
 
     @Nested
-    class Annotation {
-        private StructuredDataDescription parse(final String ddl) throws IOException {
-            final Path file = write("search.ddl", ddl);
-            DefinitionLanguageStandaloneSetup.doSetup();
-            final XtextResourceSet resourceSet = new DataDescriptionLanguageStandaloneSetup()
-                    .createInjectorAndDoEMFRegistration()
-                    .getInstance(XtextResourceSet.class);
-            resourceSet.addLoadOption(XtextResource.OPTION_RESOLVE_ALL, Boolean.TRUE);
-            final Resource resource = resourceSet.getResource(URI.createFileURI(file.toString()), true);
-            Assertions.assertEquals(List.of(), resource.getErrors());
-            final DataDescriptionModule module = (DataDescriptionModule) resource.getContents().getFirst();
+    @DisplayName("given a data description of an 'ecore-model' instance")
+    class EcoreModelData {
+        @Test
+        public void dataWithoutTheAnnotationKeepsItsDlType() throws IOException {
+            // given
+            final StructuredDataDescription tree = parse("""
+                    import "definitions" from 'de.evoal.core.ecore';
 
-            return (StructuredDataDescription) module.getDescriptions().getFirst();
+                    module search {
+                        data:
+                            data 'tree' of instance 'ecore-model';
+                    }
+                    """);
+
+            // when
+            final boolean hasEcoreType = EcoreModels.hasEcoreType(tree);
+
+            // then
+            Assertions.assertFalse(hasEcoreType);
         }
 
         @Test
-        public void structuredDataWithTheAnnotationIsAContainmentOfTheNamedClass() throws IOException {
+        public void dataWithTheAnnotationIsAContainmentOfTheNamedClass() throws IOException {
+            // given
             write("nodes.ecore", NODES);
             write("branch.ecore", BRANCH);
             final StructuredDataDescription tree = parse("""
@@ -299,40 +454,55 @@ public class EcoreModelsTest {
                             data 'tree' of instance 'ecore-model';
                     }
                     """);
-            final EcoreModels models = new EcoreModels(List.of());
+            final EcoreModels models = new EcoreModels(NO_GENERATED_PACKAGES);
+            final DynamicEClassProvider dynamicClasses = new DynamicEClassProvider();
+            final EClassProvider provider = new EClassProvider(dynamicClasses, models);
+            final List<DataDescription> descriptions = List.of(tree);
 
-            final EClass space = new EClassProvider(new DynamicEClassProvider(), models)
-                    .eClassForConfigurationData(List.of(tree));
+            // when
+            final EClass space = provider.eClassForConfigurationData(descriptions);
+
+            // then
+            final boolean hasEcoreType = EcoreModels.hasEcoreType(tree);
             final EReference feature = (EReference) space.getEStructuralFeature("tree");
-
-            Assertions.assertTrue(EcoreModels.hasEcoreType(tree));
-            Assertions.assertTrue(feature.isContainment());
-            Assertions.assertEquals("http://evoal.de/test/branch#//Branch", EcoreModels.typeNameOf(feature.getEReferenceType()));
+            final EClass type = feature.getEReferenceType();
+            final String typeName = EcoreModels.typeNameOf(type);
+            final boolean containment = feature.isContainment();
+            Assertions.assertTrue(hasEcoreType);
+            Assertions.assertTrue(containment);
+            Assertions.assertEquals("http://evoal.de/test/branch#//Branch", typeName);
         }
 
-        @Test
-        public void dataWithoutTheAnnotationKeepsItsDlType() throws IOException {
-            final StructuredDataDescription tree = parse("""
-                    import "definitions" from 'de.evoal.core.ecore';
+        /**
+         * @param ddl The text of the data description.
+         * @return The first data of the description, loaded from a file in the folder of the test.
+         */
+        private StructuredDataDescription parse(final String ddl) throws IOException {
+            final Path file = write("search.ddl", ddl);
+            final DataDescriptionModule module = LanguageHelper.loadFromFile(file);
 
-                    module search {
-                        data:
-                            data 'tree' of instance 'ecore-model';
-                    }
-                    """);
-
-            Assertions.assertFalse(EcoreModels.hasEcoreType(tree));
+            return (StructuredDataDescription) module.getDescriptions().getFirst();
         }
     }
 
-    @Test
-    public void classesOfDlTypesAndWithoutNamespaceKeepTheirDlNames() {
-        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
-        eClass.setName("Entry");
-        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
-        ePackage.setName("model");
-        ePackage.getEClassifiers().add(eClass);
+    @Nested
+    @DisplayName("given a class of a package without namespace")
+    class ClassWithoutNamespace {
+        @Test
+        public void itKeepsItsDlName() {
+            // given
+            final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+            eClass.setName("Entry");
+            final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+            ePackage.setName("model");
+            ePackage.getEClassifiers().add(eClass);
 
-        Assertions.assertEquals(DynamicEClassProvider.dlTypeOf(eClass), EcoreModels.typeNameOf(eClass));
+            // when
+            final String typeName = EcoreModels.typeNameOf(eClass);
+
+            // then
+            final String dlType = DynamicEClassProvider.dlTypeOf(eClass);
+            Assertions.assertEquals(dlType, typeName);
+        }
     }
 }
