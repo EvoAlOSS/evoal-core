@@ -13,16 +13,15 @@ import jakarta.inject.Named;
 import org.eclipse.emf.ecore.EObject;
 
 /**
- * Exponential acceptance function determines acceptance probability according to formula:
- * <p>
- * P(f(s), f(s'), T) = 1 if s' is better than s<br>
- * P(f(s), f(s'), T) = exp(-|f(s') - f(s)| / T(k)) otherwise<br>
- * The probability decreases with the deterioration and with the temperature.
+ * The Metropolis criterion: a neighbour s' that is not worse than the current candidate s is always
+ *   accepted, a worse one with the probability exp(-|f(s') - f(s)| / T). The probability falls
+ *   with the deterioration and with the temperature. At a temperature of 0, no worse neighbour
+ *   is accepted.
  */
 @Slf4j
 @Dependent
-@Named("de.evoal.optimisation.local_search.optimisation.exponential-probability")
-public class ExponentialProbabilityFunction implements AcceptanceProbabilityFunction {
+@Named("de.evoal.optimisation.local_search.optimisation.metropolis-criterion")
+public class MetropolisCriterion implements AcceptanceProbabilityFunction {
     @Inject
     private AttributeEvaluator evaluator;
 
@@ -31,8 +30,8 @@ public class ExponentialProbabilityFunction implements AcceptanceProbabilityFunc
         log.info("current value is {}, neighbour value is {}", currentFitness, neighbourFitness);
         log.info("  temp passed to acceptance function is {}", temperature);
 
-        if (neighbourFitness.isBetter(currentFitness)) {
-            log.info("neighbour value better than current value. Taking neighbouring solution.");
+        if(!currentFitness.isBetter(neighbourFitness)) {
+            log.info("The neighbour is not worse than the current candidate.");
             return 1.0;
         }
 
@@ -41,8 +40,7 @@ public class ExponentialProbabilityFunction implements AcceptanceProbabilityFunc
             return 0.0;
         }
 
-        // the neighbour is not better, so the probability is exp(-delta / T) which is in (0, 1];
-        //   delta is the (non-negative) distance of the fitness values
+        // delta is the (non-negative) distance of the fitness values
         final double delta = distanceBetween(neighbourFitness, currentFitness);
         final double probability = EvoalMath.exp(-delta / temperature);
         log.info("Acceptance probability is {}", probability);
@@ -64,10 +62,10 @@ public class ExponentialProbabilityFunction implements AcceptanceProbabilityFunc
 
     /**
      * That the fitness has one component is checked when the run builds its fitness pipeline
-     * ({@code @RequiresFitnessComponents} of {@code 'exponential-probability'}).
+     * ({@code @RequiresFitnessComponents} of {@code 'metropolis-criterion'}).
      */
     @Override
-    public ExponentialProbabilityFunction init(final EObject config) {
+    public MetropolisCriterion init(final EObject config) {
         return this;
     }
 }

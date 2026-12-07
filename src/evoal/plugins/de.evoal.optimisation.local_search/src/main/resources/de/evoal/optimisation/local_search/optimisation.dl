@@ -32,19 +32,24 @@ module de.evoal.optimisation.local_search.optimisation {
 	 *   neighbour is better, the search ends. With noise, a later evaluation could find a
 	 *   neighbour better after all, but the search also ends with the evaluation strategies
 	 *   'resampling' and 're-evaluation'.
+	 *
+	 * Hoos and Stützle (2005) call this iterative improvement with the first-improvement rule.
 	 */
+    @Literature { keys := ["hoos2005sls"]; }
     type 'hill-climber' extends 'accepting-strategy' {
     }
 
     /**
-     * Accepts a neighbour that is better, equal, or worse by less than a threshold
-     *   (|difference| < threshold). The threshold decreases over time. The neighbours are
+     * Accepts a neighbour that is better, or worse by less than a threshold
+     *   (|difference| < threshold). An equal neighbour is accepted while the threshold is
+     *   above 0. The threshold decreases after every accepted neighbour. The neighbours are
      *   offered in the order of the neighbour choosing strategy. If all of them are
-     *   rejected, the search ends, because the threshold only falls (Dueck and Scheuer
-     *   1990). With noise, a later evaluation could be accepted after all, but the search
+     *   rejected, the search ends, because the threshold only falls (Nissen and Paul
+     *   1995). The original version tests one random neighbour at a time and keeps the
+     *   threshold for several trials (Dueck and Scheuer 1990). With noise, a later evaluation could be accepted after all, but the search
      *   also ends with the evaluation strategies 'resampling' and 're-evaluation'.
      */
-    @Literature { keys := ["dueck1990threshold"]; }
+    @Literature { keys := ["dueck1990threshold", "nissen1995modification"]; }
     type 'threshold-accepting' extends 'accepting-strategy' {
     	/**
     	 * The threshold value to start with.
@@ -58,16 +63,17 @@ module de.evoal.optimisation.local_search.optimisation {
     }
 
     /**
-     * Simulated annealing (Kirkpatrick et al. 1983) is an acceptance probability function.
-     *   The probability is affected by the temperature, which decreases according to a
+     * Simulated annealing (Kirkpatrick et al. 1983, Černý 1985) accepts worse neighbours with
+     *   a probability that depends on the temperature, which decreases according to a
      *   cooling schedule.
      *
-     * As in the textbook version, every iteration tests a single neighbour, chosen at
-     *   random from all neighbours (the 'neighbour-order' is not used). A better
-     *   neighbour is always accepted, a worse one with the acceptance probability. If the
-     *   neighbour is rejected, the candidate stays and the next iteration tries again.
+     * Every iteration tests a single neighbour, chosen at random from all neighbours (the
+     *   'neighbour-order' is not used). A better neighbour is always accepted, a worse one
+     *   with the acceptance probability. If the neighbour is rejected, the candidate stays
+     *   and the next iteration tries again. The temperature decreases after every iteration,
+     *   while Kirkpatrick et al. and Černý test many neighbours at each temperature.
      */
-    @Literature { keys := ["kirkpatrick1983optimization"]; }
+    @Literature { keys := ["kirkpatrick1983optimization", "cerny1985thermodynamical"]; }
     type 'simulated-annealing' extends 'accepting-strategy'{
     	/**
     	 * The temperature value to start with.
@@ -92,8 +98,10 @@ module de.evoal.optimisation.local_search.optimisation {
 	}
 
     /**
-    * This strategy tries moving the given step size
-    * in all possible directions until improvement is found.
+    * The Moore neighbourhood: the given step sizes in all possible directions.
+    * The name comes from cellular automata, where it is the neighbourhood
+    * {-1, 0, 1}^n without the origin (Zaitsev 2017). Pattern search uses the same
+    * steps for real variables (Lewis and Torczon 1999).
     *
     * Each numeric variable (integer, real) is decreased by its step size,
     * kept, or increased by its step size. All combinations except the
@@ -106,7 +114,8 @@ module de.evoal.optimisation.local_search.optimisation {
     * Neighbours outside of the boundaries of a variable (@LowerBoundary,
     * @UpperBoundary) are skipped. A search without any neighbour ends.
     */
-	type 'manual-strategy' extends 'choosing-strategy' {
+    @Literature { keys := ["zaitsev2017generalized", "lewis1999pattern"]; }
+	type 'moore-neighbourhood' extends 'choosing-strategy' {
 	    /**
 	    * specify a step size for each variable of the
 	    * search space. The step size has to fit the type of the
@@ -128,7 +137,7 @@ module de.evoal.optimisation.local_search.optimisation {
 	}
 
 	/**
-	 * Order of the neighbours of the 'manual-strategy'.
+	 * Order of the neighbours of the 'moore-neighbourhood'.
 	 *
 	 *   random: a new random order in every iteration. Threshold accepting then
 	 *           accepts a random acceptable neighbour, hill climbing moves to a
@@ -148,7 +157,9 @@ module de.evoal.optimisation.local_search.optimisation {
 
     /**
      * Decreases the value linearly, so that it reaches 0 after the given number
-     *   of iterations and stays 0: T(k) = T_0 - k * T_0 / iterations.
+     *   of iterations and stays 0: T(k) = T_0 - k * T_0 / iterations (Nourani and Andresen
+     *   1998). 'arithmetic-decrease' also decreases linearly, but states the amount per
+     *   iteration.
      *
      * The 'iterations' must not exceed the 'maximum-iterations' of an 'iteration-count'
      *   stopping criterion that bounds the run: one of the 'stopping-criteria' of the
@@ -159,6 +170,7 @@ module de.evoal.optimisation.local_search.optimisation {
         'expression' := count(path "/algorithm/stopping-criteria([any-of]/criteria)*[iteration-count]") = 0
                         OR self.'iterations' <= min(path "/algorithm/stopping-criteria([any-of]/criteria)*[iteration-count]/maximum-iterations");
     }
+    @Literature { keys := ["nourani1998comparison"]; }
     type 'linear-decrease' extends 'decreasing-strategy' {
         /**
          * Number of iterations until the value reaches 0.
@@ -168,26 +180,29 @@ module de.evoal.optimisation.local_search.optimisation {
     }
 
     /**
-    * T(k) = T(k-1) * cooling_rate
+    * Multiplies the value by the same rate in every iteration, also called exponential
+    * cooling: T(k) = T(k-1) * 'decrease-rate' (Kirkpatrick et al. 1983).
     */
+    @Literature { keys := ["kirkpatrick1983optimization"]; }
     type 'geometric-decrease' extends 'decreasing-strategy' {
         'decrease-rate' : real;
     }
 
     /**
-    * T(k) = T_0 / ln(k + e). The shift by e makes T(0) = T_0, and the value falls
-    *   from the first iteration on.
+    * T(k) = T_0 / ln(k + e). The shift by e is EvoAl's: it makes T(0) = T_0, and the value
+    *   falls from the first iteration on. The literature uses c / ln(k + 1) (Geman and Geman
+    *   1984, Hajek 1988), so the initial value is the constant c.
     */
+    @Literature { keys := ["geman1984stochastic", "hajek1988cooling"]; }
     type 'logarithmic-decrease' extends 'decreasing-strategy' {}
 
     /**
-    * T(k) = T_0 * exp(-k^(1/N))
+    * Decreases the value by the same amount in every iteration until it is 0:
+    * T(k) = max(T(k-1) - rate, 0) (Franzin and Stützle 2019). The value can still be above 0
+    * at the end of the run. 'linear-decrease' also decreases linearly, but states
+    * the number of iterations until the value is 0.
     */
-    type 'exponential-decrease' extends 'decreasing-strategy' {}
-
-    /**
-    * T(k) = T(k-1) - (rate*k)
-    */
+    @Literature { keys := ["franzin2019revisiting"]; }
     type 'arithmetic-decrease' extends 'decreasing-strategy' {
         'rate' : real;
     }
@@ -199,11 +214,13 @@ module de.evoal.optimisation.local_search.optimisation {
     abstract type 'probability-acceptance-function' extends configuration {}
 
     /**
-    * Exponential acceptance function determines acceptance probability according to formula:
-    * P(f(s), f(s'), T) = exp(max( (f(s')-f(s)/T(k)), 0) for maximisation
-    * P(f(s), f(s'), T) = exp(max( -(f(s')-f(s)/T(k)), 0) for minimisation
+    * The Metropolis criterion (Metropolis et al. 1953): a neighbour s' that is better than
+    * the current candidate s or equal to it is always accepted, a worse one with the
+    * probability exp(-|f(s') - f(s)| / T(k)). At a temperature of 0, no worse neighbour is
+    * accepted.
     */
+    @Literature { keys := ["metropolis1953equation"]; }
     @RequiresFitnessComponents { minimum := 1; maximum := 1; }
-    type 'exponential-probability' extends 'probability-acceptance-function' {}
+    type 'metropolis-criterion' extends 'probability-acceptance-function' {}
 
 }

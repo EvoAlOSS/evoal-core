@@ -108,7 +108,7 @@
         }
       },
       "neighbour-choosing-strategy" : {
-        "type" : "de.evoal.optimisation.local_search.optimisation.manual-strategy",
+        "type" : "de.evoal.optimisation.local_search.optimisation.moore-neighbourhood",
         "attributes" : {
           "step-size" : [ {
             "type" : "de.evoal.optimisation.core.variable",
@@ -137,7 +137,7 @@
             }
           },
           "acceptance-probability" : {
-            "type" : "de.evoal.optimisation.local_search.optimisation.exponential-probability",
+            "type" : "de.evoal.optimisation.local_search.optimisation.metropolis-criterion",
             "attributes" : { }
           }
         }
@@ -157,7 +157,7 @@
       "steps" : false
     }
   } ],
-  "citations" : [ "berger2024evoal", "jin2005evolutionary", "kirkpatrick1983optimization", "rosenbrock1960automatic" ],
+  "citations" : [ "berger2024evoal", "jin2005evolutionary", "zaitsev2017generalized", "lewis1999pattern", "kirkpatrick1983optimization", "cerny1985thermodynamical", "metropolis1953equation", "rosenbrock1960automatic" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

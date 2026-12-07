@@ -29,10 +29,10 @@ import de.evoal.optimisation.local_search.api.neighbour.NeighbourChoosingStrateg
 
 
 /**
- * The neighbours of a candidate differ in its numeric features: each one is decreased by its
- *   step size, kept or increased by its step size. All combinations except the unchanged
- *   candidate are neighbours. Non-numeric features and features with a step size of 0 keep their
- *   value in every neighbour, so m other features give 3<sup>m</sup> - 1 neighbours.
+ * The Moore neighbourhood of a candidate: each numeric feature is decreased by its step size,
+ *   kept or increased by its step size. All combinations except the unchanged candidate are
+ *   neighbours. Non-numeric features and features with a step size of 0 keep their value in
+ *   every neighbour, so m other features give 3<sup>m</sup> - 1 neighbours.
  * <p>
  * Neighbour values have the type of their feature. Neighbours outside of the boundaries of
  *   a feature ({@link FeatureBoundaries}) are skipped. At most 19 features are supported.
@@ -42,18 +42,24 @@ import de.evoal.optimisation.local_search.api.neighbour.NeighbourChoosingStrateg
  * {@code 'neighbour-order'}). The local search moves to the first accepted neighbour.
  * {@link #randomNeighbour(TypedEObject)} always chooses at random.
  */
-@Named(ManualNeighbourChoosingStrategy.NAME)
+@Named(MooreNeighbourhoodStrategy.NAME)
 @Dependent
-public class ManualNeighbourChoosingStrategy implements NeighbourChoosingStrategy {
-    /**
-     * The CDI name of the strategy, also the name of its random stream.
-     */
-    static final String NAME = "de.evoal.optimisation.local_search.optimisation.manual-strategy";
-
+public class MooreNeighbourhoodStrategy implements NeighbourChoosingStrategy {
     /**
      * The name of the literal {@code fixed} of the DL enum {@code 'neighbour-order'}.
      */
     private static final String FIXED_ORDER = "fixed";
+
+    /**
+     * The CDI name of the strategy.
+     */
+    static final String NAME = "de.evoal.optimisation.local_search.optimisation.moore-neighbourhood";
+
+    /**
+     * The start of the name of the random stream: the name of the type before 2027.4.0, so that a
+     *   run with the same seed still visits the same neighbours, if every feature can change.
+     */
+    static final String STREAM = "de.evoal.optimisation.local_search.optimisation.manual-strategy";
 
     @Inject
     protected AttributeHelper helper;
@@ -110,19 +116,19 @@ public class ManualNeighbourChoosingStrategy implements NeighbourChoosingStrateg
                                                 : IntStream.range(0, numberOfCombinations);
 
         return indices.mapToObj(index -> toOperations(index, numberOfFeatures))
-                      .filter(ManualNeighbourChoosingStrategy::changesCandidate)
+                      .filter(MooreNeighbourhoodStrategy::changesCandidate)
                       .map(operations -> toNeighbour(currentBestCandidate, variableFeatures, operations))
                       .flatMap(Optional::stream);
     }
 
     @Override
-    public ManualNeighbourChoosingStrategy init(final EObject config) {
+    public MooreNeighbourhoodStrategy init(final EObject config) {
         final  List<EObject> sv = helper.lookup(config, "step-size");
         this.stepValues = variableHelper.fromVariables(sv, space);
 
         final EEnumLiteral order = helper.lookup(config, "neighbour-order");
         this.randomOrder = !FIXED_ORDER.equals(order.getName());
-        final String streamName = RandomService.streamName(NAME, config);
+        final String streamName = RandomService.streamName(STREAM, config);
         this.random = randomService.random(streamName);
 
         return this;

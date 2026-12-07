@@ -25,10 +25,10 @@ import de.evoal.core.api.random.RandomService;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 
-public class ManualNeighbourChoosingStrategyTest {
+public class MooreNeighbourhoodStrategyTest {
     private final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
 
-    public ManualNeighbourChoosingStrategyTest() {
+    public MooreNeighbourhoodStrategyTest() {
         EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
     }
 
@@ -41,7 +41,7 @@ public class ManualNeighbourChoosingStrategyTest {
     }
 
     private static void inject(final Object target, final String name, final Object value) throws Exception {
-        final Field field = ManualNeighbourChoosingStrategy.class.getDeclaredField(name);
+        final Field field = MooreNeighbourhoodStrategy.class.getDeclaredField(name);
         field.setAccessible(true);
         field.set(target, value);
     }
@@ -50,13 +50,13 @@ public class ManualNeighbourChoosingStrategyTest {
      * Creates the strategy with the fixed neighbour order. The values are pairs of
      *   feature and step size.
      */
-    private ManualNeighbourChoosingStrategy strategy(final Space space, final Object... steps) throws Exception {
+    private MooreNeighbourhoodStrategy strategy(final Space space, final Object... steps) throws Exception {
         final TypedEObject stepValues = space.newEObject();
         for(int i = 0; i < steps.length; i += 2) {
             stepValues.eSet((EAttribute) steps[i], steps[i + 1]);
         }
 
-        final ManualNeighbourChoosingStrategy strategy = new ManualNeighbourChoosingStrategy();
+        final MooreNeighbourhoodStrategy strategy = new MooreNeighbourhoodStrategy();
         inject(strategy, "space", space);
         inject(strategy, "stepValues", stepValues);
         inject(strategy, "boundaries", new FeatureBoundaries());
@@ -67,17 +67,17 @@ public class ManualNeighbourChoosingStrategyTest {
      * Creates the strategy with the fixed neighbour order and the random generator of the
      *   given seed, which only {@code randomNeighbour} uses.
      */
-    private ManualNeighbourChoosingStrategy fixedStrategy(final long seed, final Space space, final Object... steps) throws Exception {
-        final ManualNeighbourChoosingStrategy strategy = strategy(space, steps);
-        inject(strategy, "random", RandomService.withSeed(seed).random(ManualNeighbourChoosingStrategy.NAME));
+    private MooreNeighbourhoodStrategy fixedStrategy(final long seed, final Space space, final Object... steps) throws Exception {
+        final MooreNeighbourhoodStrategy strategy = strategy(space, steps);
+        inject(strategy, "random", RandomService.withSeed(seed).random(MooreNeighbourhoodStrategy.STREAM));
         return strategy;
     }
 
     /**
      * Creates the strategy with the random neighbour order of the given seed.
      */
-    private ManualNeighbourChoosingStrategy randomStrategy(final long seed, final Space space, final Object... steps) throws Exception {
-        final ManualNeighbourChoosingStrategy strategy = fixedStrategy(seed, space, steps);
+    private MooreNeighbourhoodStrategy randomStrategy(final long seed, final Space space, final Object... steps) throws Exception {
+        final MooreNeighbourhoodStrategy strategy = fixedStrategy(seed, space, steps);
         inject(strategy, "randomOrder", true);
         return strategy;
     }
@@ -143,7 +143,7 @@ public class ManualNeighbourChoosingStrategyTest {
         @Test
         public void theRandomOrderChangesBetweenCalls() throws Exception {
             // given
-            final ManualNeighbourChoosingStrategy strategy = randomStrategy(42, space, x, 0.5, y, 1.0);
+            final MooreNeighbourhoodStrategy strategy = randomStrategy(42, space, x, 0.5, y, 1.0);
 
             // when
             final List<List<Object>> first = valuesOf(strategy.neighbours(base).toList(), x, y);
@@ -156,7 +156,7 @@ public class ManualNeighbourChoosingStrategyTest {
         @Test
         public void aRandomNeighbourIsRandomEvenWithTheFixedOrder() throws Exception {
             // given
-            final ManualNeighbourChoosingStrategy strategy = fixedStrategy(42, space, x, 0.5, y, 1.0);
+            final MooreNeighbourhoodStrategy strategy = fixedStrategy(42, space, x, 0.5, y, 1.0);
             final Set<List<Object>> allNeighbours = valuesOf(strategy.neighbours(base).toList(), x, y).stream()
                                                                                                    .collect(Collectors.toSet());
 
@@ -236,7 +236,7 @@ public class ManualNeighbourChoosingStrategyTest {
         @Test
         public void onlyTheRealFeatureIsChanged() throws Exception {
             // given
-            final ManualNeighbourChoosingStrategy strategy = strategy(space, x, 0.5);
+            final MooreNeighbourhoodStrategy strategy = strategy(space, x, 0.5);
 
             // when
             final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
@@ -250,7 +250,7 @@ public class ManualNeighbourChoosingStrategyTest {
         @Test
         public void thereIsNoNeighbourIfTheStepSizeIsZero() throws Exception {
             // given
-            final ManualNeighbourChoosingStrategy strategy = randomStrategy(42, space, x, 0.0);
+            final MooreNeighbourhoodStrategy strategy = randomStrategy(42, space, x, 0.0);
 
             // when
             final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
@@ -272,7 +272,7 @@ public class ManualNeighbourChoosingStrategyTest {
             final Space space = new Space(eClass);
             final TypedEObject base = space.newEObject();
             base.eSet(flag, true);
-            final ManualNeighbourChoosingStrategy strategy = randomStrategy(42, space);
+            final MooreNeighbourhoodStrategy strategy = randomStrategy(42, space);
 
             // when
             final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
@@ -306,7 +306,7 @@ public class ManualNeighbourChoosingStrategyTest {
         @Test
         public void allCombinationsExceptTheCandidateAreGenerated() throws Exception {
             // given
-            final ManualNeighbourChoosingStrategy strategy = strategy(space, m, 1, n, 2);
+            final MooreNeighbourhoodStrategy strategy = strategy(space, m, 1, n, 2);
 
             // when
             final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
@@ -324,7 +324,7 @@ public class ManualNeighbourChoosingStrategyTest {
         @Test
         public void aFeatureWithAStepSizeOfZeroStaysFixed() throws Exception {
             // given
-            final ManualNeighbourChoosingStrategy strategy = strategy(space, m, 0, n, 2);
+            final MooreNeighbourhoodStrategy strategy = strategy(space, m, 0, n, 2);
 
             // when
             final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
@@ -367,7 +367,7 @@ public class ManualNeighbourChoosingStrategyTest {
             base.eSet(x, 0.5);
 
             // when
-            final ManualNeighbourChoosingStrategy strategy = fixedStrategy(42, space, x, 0.5);
+            final MooreNeighbourhoodStrategy strategy = fixedStrategy(42, space, x, 0.5);
 
             // then: the only neighbour within the boundaries is 0.0
             for(int i = 0; i < 10; ++i) {

@@ -26,7 +26,7 @@ module 'search' {
 
 	configure 'local-search' for 'rastrigin' {
 		// neighbours: every combination of -0.5, 0 and +0.5 per variable, offered in random order
-		'neighbour-choosing-strategy' := 'manual-strategy' {
+		'neighbour-choosing-strategy' := 'moore-neighbourhood' {
 			'step-size' := [
 				'variable' { var := data 'x:0'; val := 0.5; },
 				'variable' { var := data 'x:1'; val := 0.5; }

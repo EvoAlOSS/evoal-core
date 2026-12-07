@@ -27,7 +27,7 @@ differ only in the accepting strategy:
 - `search.ol`: the problem (`specify problem`) and the configuration of the
   local search (`configure 'local-search'`).
   - `'accepting-strategy' := 'hill-climber' {}` accepts only better neighbours.
-  - `'manual-strategy'` with step size 0.5 creates the 8 neighbours of a candidate.
+  - `'moore-neighbourhood'` with step size 0.5 creates the 8 neighbours of a candidate.
   - `'stopping-criteria'`: the run stops after 300 iterations (`'iteration-count'`)
     or as soon as the best candidate so far is below 0.01 (`'target-value'`), i.e.,
     close to the global minimum 0. The three local search examples use the same
@@ -75,7 +75,7 @@ leave the local minimum. With `EVOAL_SEED=42`:
 - Use a smaller step size (e.g., 0.1). The search takes more iterations, but it
   still ends in a local minimum.
 - Start at another point (`'specify-candidates'`), e.g., (0.4, 0.4).
-- Set `'neighbour-order' := 'neighbour-order.fixed';` in the `'manual-strategy'`.
+- Set `'neighbour-order' := 'neighbour-order.fixed';` in the `'moore-neighbourhood'`.
   The neighbours are then always offered in the same order, so the search
   always takes the same path.
 - Add `'metrics-per-iteration' {}` to `document [...]`: its column

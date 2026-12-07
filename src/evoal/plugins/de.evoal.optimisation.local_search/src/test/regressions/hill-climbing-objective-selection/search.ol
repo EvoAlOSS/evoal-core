@@ -35,7 +35,7 @@ module 'search' {
     }
 
     configure 'local-search' for 'regression' {
-        'neighbour-choosing-strategy' := 'manual-strategy' {
+        'neighbour-choosing-strategy' := 'moore-neighbourhood' {
             'step-size' := [
                 'variable' { var := data 'x:0'; val := 0.1; },
                 'variable' { var := data 'x:1'; val := 0.1; }

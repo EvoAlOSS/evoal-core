@@ -66,7 +66,7 @@
         "attributes" : { }
       },
       "neighbour-choosing-strategy" : {
-        "type" : "de.evoal.optimisation.local_search.optimisation.manual-strategy",
+        "type" : "de.evoal.optimisation.local_search.optimisation.moore-neighbourhood",
         "attributes" : {
           "step-size" : [ {
             "type" : "de.evoal.optimisation.core.variable",
@@ -97,7 +97,7 @@
       "steps" : false
     }
   } ],
-  "citations" : [ "berger2024evoal", "friedman2001greedy", "friedman2002stochastic", "koenker1978regression", "chernozhukov2010quantile", "han2012datapreprocessing" ],
+  "citations" : [ "berger2024evoal", "friedman2001greedy", "friedman2002stochastic", "koenker1978regression", "chernozhukov2010quantile", "han2012datapreprocessing", "zaitsev2017generalized", "lewis1999pattern", "hoos2005sls" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

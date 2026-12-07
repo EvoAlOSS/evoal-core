@@ -30,7 +30,7 @@ module 'search' {
     }
 
     configure 'local-search' for 'regression' {
-        'neighbour-choosing-strategy' := 'manual-strategy' {
+        'neighbour-choosing-strategy' := 'moore-neighbourhood' {
             'step-size' := [
                 'variable' { var := data 'x:0'; val := 0.1; },
                 'variable' { var := data 'x:1'; val := 0.1; }
@@ -38,9 +38,9 @@ module 'search' {
             'neighbour-order' := 'neighbour-order.fixed';
         };
         'accepting-strategy' := 'simulated-annealing' {
-            'initial-temperature' := 50000.0;
-            'decreasing-function' := 'exponential-decrease' {};
-            'acceptance-probability' := 'exponential-probability' {};
+            'initial-temperature' := 5000.0;
+            'decreasing-function' := 'geometric-decrease' { 'decrease-rate' := 0.9; };
+            'acceptance-probability' := 'metropolis-criterion' {};
         };
         'initialisation' := 'specify-candidates' {
             'candidate-list' := [

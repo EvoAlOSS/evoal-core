@@ -10,8 +10,8 @@ import jakarta.inject.Named;
 import org.eclipse.emf.ecore.EObject;
 
 /**
- * Arithmetic cooling schedule decreases temperature according to decreasing arithmetic series.
- * T(k) = T(k-1) - (rate*k)
+ * Decreases the value (temperature or threshold) by the same amount in every iteration until it
+ *   is 0: T(k) = max(T(k-1) - rate, 0).
  */
 @Slf4j
 @Dependent
@@ -25,7 +25,7 @@ public class ArithmeticDecreaseFunction implements DecreasingFunction {
 
     @Override
     public double decrease(double currentTemp, double initialTemp, int iteration) {
-        double newTemp = currentTemp - (iteration * this.rate);
+        double newTemp = currentTemp - this.rate;
         log.info("reducing temperature to {}", newTemp);
         return Math.max(newTemp, 0);
     }

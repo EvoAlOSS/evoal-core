@@ -106,7 +106,7 @@ The log shows the acceptance probability of every worse neighbour
 - Cool faster (`'decrease-rate' := 0.98`). The search freezes in a local minimum
   after a few hundred iterations.
 - Use another cooling schedule, e.g., `'linear-decrease' { 'iterations' := 3000; }`,
-  `'logarithmic-decrease' {}` or `'exponential-decrease' {}`.
+  `'arithmetic-decrease' { 'rate' := 0.01; }` or `'logarithmic-decrease' {}`.
 - Run it with other seeds (`EVOAL_SEED`). A run that reaches (0, 0) ends early
   through `'target-value'`.
 - Compare many runs with the evaluation example `search-evaluation`.

@@ -19,7 +19,7 @@ module 'search' {
     }
 
     configure 'local-search' for 'example-search' {
-        'neighbour-choosing-strategy' := 'manual-strategy' {
+        'neighbour-choosing-strategy' := 'moore-neighbourhood' {
             'step-size' := ['variable' { var := data 'x:0'; val := 0.02; }];
             'neighbour-order' := 'neighbour-order.fixed';
         };

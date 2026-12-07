@@ -27,7 +27,7 @@ module 'search' {
 
 	configure 'local-search' for 'rastrigin' {
 		// neighbours: every combination of -0.5, 0 and +0.5 per variable, offered in random order
-		'neighbour-choosing-strategy' := 'manual-strategy' {
+		'neighbour-choosing-strategy' := 'moore-neighbourhood' {
 			'step-size' := [
 				'variable' { var := data 'x:0'; val := 0.5; },
 				'variable' { var := data 'x:1'; val := 0.5; }
@@ -40,7 +40,7 @@ module 'search' {
 
 			// the temperature falls by 0.2% per iteration (to about 0.1 after 3000 iterations)
 			'decreasing-function' := 'geometric-decrease' { 'decrease-rate' := 0.998; };
-			'acceptance-probability' := 'exponential-probability' {};
+			'acceptance-probability' := 'metropolis-criterion' {};
 		};
 
 		// all local search examples start at the same point
