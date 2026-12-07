@@ -8,8 +8,10 @@ import java.util.stream.IntStream;
  *   when the {@link FitnessPipeline} is built and is shared by the fitness of all
  *   candidates, so the names are not stored per candidate.
  * <p>
- * Steps and comparators resolve a component by name ({@link #indexOf(String)}) once, when
- *   they are built, and use the index at run time.
+ * Steps and comparators resolve a component by name ({@link #indexOf(String)}) once and use
+ *   the index at run time: a step when the pipeline is built ({@link FitnessStep#layout}), a
+ *   comparator when the {@link Evaluator} binds it
+ *   ({@link de.evoal.optimisation.api.model.OptimisationValueComparator#bind}).
  */
 public final class FitnessLayout {
     /**

@@ -131,17 +131,12 @@ public class OptimisationModelTransformer extends ModelTransformer {
      */
     private de.evoal.models.v202704.optimisation.model.OptimisationGoal transform(final OptimisationGoal goal,
                                                                                   final EClass classifier) {
-        final de.evoal.models.v202704.optimisation.model.OptimisationGoal result;
-
-        if(goal.getDirection().equals(Direction.MAXIMISE)) {
-            result = factory.createMaximiseGoal();
-        } else if(goal.getDirection().equals(Direction.MINIMISE)) {
-            result = factory.createMinimiseGoal();
-        } else if(goal.getDirection().equals(Direction.TARGET)) {
-            result = transform((de.evoal.languages.model.ol.TargetGoal) goal);
-        } else {
-            throw new InternalError();
-        }
+        final Direction direction = goal.getDirection();
+        final de.evoal.models.v202704.optimisation.model.OptimisationGoal result = switch(direction) {
+            case MAXIMISE -> factory.createMaximiseGoal();
+            case MINIMISE -> factory.createMinimiseGoal();
+            case TARGET -> transform((de.evoal.languages.model.ol.TargetGoal) goal);
+        };
 
         final DataDescription description = (DataDescription) goal.getData().getDefinition();
         final EStructuralFeature feature = eAnnotationHelper.featureOf(classifier, description);

@@ -1,5 +1,6 @@
 package de.evoal.optimisation.api.fitness;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -9,6 +10,7 @@ import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -153,6 +155,42 @@ public class ObjectiveSamplesTest {
             // then
             Assertions.assertSame(outputs.get(0), samples.aggregate());
             Assertions.assertEquals(Map.of(ObjectiveSamples.SAMPLES, 1L), samples.toProperties());
+        }
+    }
+
+    @Nested
+    @DisplayName("given several samples of a float objective")
+    class FloatObjective {
+        private final EAttribute objective = EcoreFactory.eINSTANCE.createEAttribute();
+
+        private final List<TypedEObject> outputs = new ArrayList<>();
+
+        @BeforeEach
+        public void createTheSamples() {
+            final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+            eClass.setName("FloatObjectives");
+            objective.setName("f");
+            objective.setEType(EcorePackage.Literals.EFLOAT);
+            eClass.getEStructuralFeatures().add(objective);
+            EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+            final Space space = new Space(eClass);
+
+            for(final float value : new float[] {1.0f, 2.0f}) {
+                final TypedEObject output = space.newEObject();
+                output.eSet(objective, value);
+                outputs.add(output);
+            }
+        }
+
+        @Test
+        public void theAggregateKeepsTheTypeOfTheObjective() {
+            // when
+            final ObjectiveSamples samples = ObjectiveSamples.of(outputs, SampleAggregation.MEAN);
+
+            // then
+            final TypedEObject aggregate = samples.aggregate();
+            final Object value = aggregate.eGet(objective);
+            Assertions.assertEquals(1.5f, value);
         }
     }
 }

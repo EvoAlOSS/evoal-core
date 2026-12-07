@@ -52,14 +52,10 @@ public class WeightedSumStep implements Scalarisation {
     private boolean normalise;
 
     /**
-     * The layout {@link #resolvedWeights} was resolved for; all candidates of a run share it.
+     * The weights resolved for the last layout, {@code null} before the first. All candidates of
+     *   a run share the layout, which the pipeline resolves when it is built.
      */
-    private FitnessLayout resolvedLayout;
-
-    /**
-     * The weight of every component of {@link #resolvedLayout}, normalised if configured.
-     */
-    private double[] resolvedWeights;
+    private Resolution resolution;
 
     /**
      * The weight of each component, by the name of the component.
@@ -115,13 +111,21 @@ public class WeightedSumStep implements Scalarisation {
         return OUTPUT_LAYOUT;
     }
 
+    /**
+     * @return The weight of every component of the layout, normalised if configured.
+     * @throws IllegalArgumentException if a component has no weight, or a weight belongs to a
+     *   component that is not part of the layout.
+     */
     private double[] weightsOf(final FitnessLayout layout) {
-        if(layout != resolvedLayout) {
-            final double[] componentWeights = ComponentValues.forEveryComponent(layout, weights, COMPONENT_NAME, "a weight");
-
-            resolvedWeights = normalise ? normalised(componentWeights) : componentWeights;
-            resolvedLayout = layout;
+        final Resolution last = resolution;
+        if(last != null && last.layout() == layout) {
+            return last.weights();
         }
+
+        final double[] componentWeights = ComponentValues.forEveryComponent(layout, weights, COMPONENT_NAME,
+                                                                            "a weight");
+        final double[] resolvedWeights = normalise ? normalised(componentWeights) : componentWeights;
+        resolution = new Resolution(layout, resolvedWeights);
 
         return resolvedWeights;
     }
@@ -137,5 +141,15 @@ public class WeightedSumStep implements Scalarisation {
     @Override
     public String toString() {
         return "weighted-sum " + weights + (normalise ? " (normalised)" : "");
+    }
+
+    /**
+     * The weights resolved for a layout. The step replaces the whole resolution, so a thread
+     *   never combines the weights of one layout with another layout.
+     *
+     * @param layout The layout the weights are resolved for.
+     * @param weights The weight of every component of the layout, never changed.
+     */
+    private record Resolution(FitnessLayout layout, double[] weights) {
     }
 }

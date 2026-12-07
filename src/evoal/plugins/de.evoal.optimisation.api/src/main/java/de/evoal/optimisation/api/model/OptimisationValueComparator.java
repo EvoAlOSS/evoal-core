@@ -6,12 +6,27 @@ import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 
 import de.evoal.optimisation.api.constraints.ViolationRecord;
 import de.evoal.optimisation.api.fitness.Fitness;
+import de.evoal.optimisation.api.fitness.FitnessLayout;
 
 /**
  * Creates the optimisation value of a candidate (DL type {@code comparator}): the value the
  *   algorithms compare. A comparator compares the canonical fitness, where smaller is better.
  */
 public interface OptimisationValueComparator extends EvoalComponent<OptimisationValueComparator> {
+    /**
+     * Binds the comparator to the layout of the fitness it compares. The
+     *   {@link de.evoal.optimisation.api.fitness.Evaluator} calls it once, when it is created,
+     *   with the layout of its pipeline, before the first {@link #toValue}. A comparator that
+     *   finds fitness components by name resolves them here, so a missing component fails when
+     *   the algorithm is created and not at the first evaluation. The default does nothing.
+     *
+     * @param layout The layout of the fitness pipeline.
+     * @throws IllegalArgumentException if the layout lacks a component that the comparator
+     *   compares.
+     */
+    default void bind(final FitnessLayout layout) {
+    }
+
     /**
      * Creates the optimisation value of a candidate from its objectives and its canonical
      *   fitness.

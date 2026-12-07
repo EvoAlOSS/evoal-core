@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClassifier;
 
+import de.evoal.languages.model.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.optimisation.api.evaluation.SampleAggregation;
 import lombok.NonNull;
@@ -143,13 +145,20 @@ public final class ObjectiveSamples {
     }
 
     /**
-     * @return A copy of the first sample whose objectives are the aggregates.
+     * @return A copy of the first sample whose objectives are the aggregates, converted to the
+     *   type of each objective.
+     * @throws IllegalArgumentException if an aggregate does not fit the type of its objective,
+     *   e.g. the mean of the samples of an integer objective that is no integer.
      */
     private static TypedEObject aggregate(final List<TypedEObject> samples, final SampleAggregation aggregation) {
         final TypedEObject aggregate = new TypedEObject(samples.getFirst());
 
         for(final EAttribute objective : objectivesOf(aggregate)) {
-            aggregate.eSet(objective, aggregation.apply(valuesOf(samples, objective)));
+            final double[] values = valuesOf(samples, objective);
+            final double aggregatedValue = aggregation.apply(values);
+            final EClassifier type = objective.getEType();
+            final Object convertedValue = NumericConversions.toType(aggregatedValue, type);
+            aggregate.eSet(objective, convertedValue);
         }
 
         return aggregate;

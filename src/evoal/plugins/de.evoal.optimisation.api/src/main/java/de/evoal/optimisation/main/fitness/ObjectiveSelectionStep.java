@@ -32,19 +32,10 @@ public class ObjectiveSelectionStep implements FitnessStep {
     private String objective;
 
     /**
-     * The position of the selected component in {@link #resolvedLayout}.
+     * The selected component resolved for the last layout, {@code null} before the first. All
+     *   candidates of a run share the layout, which the pipeline resolves when it is built.
      */
-    private int index;
-
-    /**
-     * The layout the step returns: the selected component only.
-     */
-    private FitnessLayout outputLayout;
-
-    /**
-     * The layout {@link #index} was resolved for; all candidates of a run share it.
-     */
-    private FitnessLayout resolvedLayout;
+    private Resolution resolution;
 
     /**
      * Creates the step without configuration. CDI uses it before {@link #init(EObject)}.
@@ -61,9 +52,11 @@ public class ObjectiveSelectionStep implements FitnessStep {
 
     @Override
     public Fitness apply(final FitnessContext context, final Fitness current) {
-        resolve(current.layout());
-
+        final FitnessLayout layout = current.layout();
+        final Resolution resolved = resolve(layout);
+        final int index = resolved.index();
         final double value = current.value(index);
+        final FitnessLayout outputLayout = resolved.outputLayout();
 
         return new Fitness(outputLayout, new double[] {value});
     }
@@ -81,24 +74,45 @@ public class ObjectiveSelectionStep implements FitnessStep {
      */
     @Override
     public FitnessLayout layout(final FitnessLayout input) {
-        resolve(input);
+        final Resolution resolved = resolve(input);
 
-        return outputLayout;
+        return resolved.outputLayout();
     }
 
-    private void resolve(final FitnessLayout layout) {
-        if(layout == resolvedLayout) {
-            return;
+    /**
+     * @return The position of the selected component in the layout and the layout the step
+     *   returns.
+     * @throws IllegalArgumentException if the selected component is not part of the layout.
+     */
+    private Resolution resolve(final FitnessLayout layout) {
+        final Resolution last = resolution;
+        if(last != null && last.layout() == layout) {
+            return last;
         }
 
-        index = layout.indexOf(objective);
+        final int index = layout.indexOf(objective);
         final FitnessComponent component = layout.component(index);
-        outputLayout = new FitnessLayout(List.of(component));
-        resolvedLayout = layout;
+        final List<FitnessComponent> components = List.of(component);
+        final FitnessLayout outputLayout = new FitnessLayout(components);
+        final Resolution resolved = new Resolution(layout, index, outputLayout);
+        resolution = resolved;
+
+        return resolved;
     }
 
     @Override
     public String toString() {
         return "objective-selection " + objective;
+    }
+
+    /**
+     * The selected component resolved for a layout. The step replaces the whole resolution, so
+     *   a thread never combines the position of one layout with another layout.
+     *
+     * @param layout The layout the component is resolved for.
+     * @param index The position of the selected component in the layout.
+     * @param outputLayout The layout the step returns: the selected component only.
+     */
+    private record Resolution(FitnessLayout layout, int index, FitnessLayout outputLayout) {
     }
 }

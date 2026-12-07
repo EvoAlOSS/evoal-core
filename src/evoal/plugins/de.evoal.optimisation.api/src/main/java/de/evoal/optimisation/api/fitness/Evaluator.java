@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 
@@ -39,6 +40,10 @@ import de.evoal.optimisation.main.evaluation.SingleEvaluation;
  *   ({@link EvaluationService#evaluateAll(List)}); the aggregates, violation records, the
  *   fitness and the optimisation values are computed afterwards on the calling thread, in
  *   input order.
+ * <p>
+ * The evaluator binds its comparator to the layout of its pipeline when it is created
+ *   ({@link OptimisationValueComparator#bind}), so a comparator that does not fit the fitness
+ *   fails when the algorithm is created.
  */
 @Dependent
 public class Evaluator {
@@ -91,6 +96,7 @@ public class Evaluator {
      * @param evaluationService Evaluates and counts the candidates.
      * @param pipeline Computes the fitness from the objectives.
      * @param comparator Computes the optimisation value from the objectives and the fitness.
+     * @throws IllegalArgumentException if the comparator does not fit the layout of the pipeline.
      */
     public Evaluator(final EvaluationService evaluationService,
                      final FitnessPipeline pipeline,
@@ -98,6 +104,7 @@ public class Evaluator {
         this.evaluationService = evaluationService;
         this.pipeline = pipeline;
         this.comparator = comparator;
+        bindComparator();
     }
 
     /**
@@ -130,6 +137,17 @@ public class Evaluator {
                      final EvaluationStrategy strategy) {
         this(evaluationService, pipeline, comparator);
         this.givenStrategy = strategy;
+    }
+
+    /**
+     * Binds the comparator to the layout of the pipeline, once the parts are injected or given.
+     *
+     * @throws IllegalArgumentException if the comparator does not fit the layout.
+     */
+    @PostConstruct
+    private void bindComparator() {
+        final FitnessLayout layout = pipeline.layout();
+        comparator.bind(layout);
     }
 
     /**

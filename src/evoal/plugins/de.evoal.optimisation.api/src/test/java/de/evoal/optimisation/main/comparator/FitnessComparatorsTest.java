@@ -27,8 +27,12 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 
+import de.evoal.optimisation.api.evaluation.EvaluationService;
+import de.evoal.optimisation.api.fitness.Evaluator;
 import de.evoal.optimisation.api.fitness.Fitness;
 import de.evoal.optimisation.api.fitness.FitnessLayout;
+import de.evoal.optimisation.api.fitness.FitnessPipeline;
+import de.evoal.optimisation.api.fitness.FitnessStep;
 import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.api.fitness.Goals;
 
@@ -142,6 +146,7 @@ public class FitnessComparatorsTest {
             final Field field = HierarchicalComparator.class.getDeclaredField("dimensionOrder");
             field.setAccessible(true);
             field.set(comparator, List.of(b, a));
+            comparator.bind(layout);
         }
 
         private FitnessValue valueOf(final double valueOfA, final double valueOfB) {
@@ -218,8 +223,58 @@ public class FitnessComparatorsTest {
         }
 
         @Test
+        public void anObjectiveWithoutFitnessComponentIsRejectedWhenTheComparatorIsBound() throws Exception {
+            // given
+            final HierarchicalComparator comparator = comparator("b", "a");
+            final List<Goal> goalsOfA = List.of(new Goal.Minimise(a));
+            final Goals goals = new Goals(goalsOfA);
+            final FitnessLayout layoutOfA = FitnessLayout.of(goals);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> comparator.bind(layoutOfA));
+
+            // then
+            final String message = e.getMessage();
+            final boolean namesTheObjective = message.contains("'b'");
+            Assertions.assertTrue(namesTheObjective, message);
+        }
+
+        @Test
+        public void anObjectiveWithoutFitnessComponentIsRejectedWhenTheEvaluatorIsCreated() throws Exception {
+            // given
+            final HierarchicalComparator comparator = comparator("b", "a");
+            final List<Goal> goalsOfA = List.of(new Goal.Minimise(a));
+            final Goals goals = new Goals(goalsOfA);
+            final List<FitnessStep> steps = List.of();
+            final FitnessPipeline pipeline = new FitnessPipeline(goals, steps);
+            final EvaluationService evaluationService = Mockito.mock(EvaluationService.class);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new Evaluator(evaluationService, pipeline, comparator));
+
+            // then
+            final String message = e.getMessage();
+            final boolean namesTheObjective = message.contains("'b'");
+            Assertions.assertTrue(namesTheObjective, message);
+        }
+
+        @Test
+        public void anUnboundComparatorCreatesNoValue() throws Exception {
+            // given
+            final HierarchicalComparator comparator = comparator("b", "a");
+            final TypedEObject objectives = objectives(1.0, 2.0);
+            final Fitness fitness = new Fitness(layout, new double[] {1.0, 2.0});
+
+            // when, then
+            Assertions.assertThrows(IllegalStateException.class, () -> comparator.toValue(objectives, fitness));
+        }
+
+        @Test
         public void theObjectivesAreComparedInTheConfiguredOrder() throws Exception {
             final HierarchicalComparator comparator = comparator("b", "a");
+            comparator.bind(layout);
             final FitnessValue better = comparator.toValue(objectives(9.0, 1.0), new Fitness(layout, new double[] {9.0, 1.0}));
             final FitnessValue worse = comparator.toValue(objectives(0.0, 2.0), new Fitness(layout, new double[] {0.0, 2.0}));
 

@@ -70,20 +70,11 @@ public class TchebycheffStep implements Scalarisation {
     private double augmentation;
 
     /**
-     * The layout {@link #resolvedWeights} and {@link #resolvedReferencePoint} were resolved
-     *   for; all candidates of a run share it.
+     * The weights and the reference point resolved for the last layout, {@code null} before the
+     *   first. All candidates of a run share the layout, which the pipeline resolves when it is
+     *   built.
      */
-    private FitnessLayout resolvedLayout;
-
-    /**
-     * The weight of every component of {@link #resolvedLayout}.
-     */
-    private double[] resolvedWeights;
-
-    /**
-     * The reference value of every component of {@link #resolvedLayout}.
-     */
-    private double[] resolvedReferencePoint;
+    private Resolution resolution;
 
     /**
      * Creates the step without configuration. CDI uses it before {@link #init(EObject)}.
@@ -157,9 +148,12 @@ public class TchebycheffStep implements Scalarisation {
 
     @Override
     public Fitness apply(final FitnessContext context, final Fitness current) {
-        resolve(current.layout());
-
-        final double result = value(current.values(), resolvedWeights, resolvedReferencePoint, augmentation);
+        final FitnessLayout layout = current.layout();
+        final Resolution resolved = resolve(layout);
+        final double[] values = current.values();
+        final double[] weightsOfLayout = resolved.weights();
+        final double[] referencePointOfLayout = resolved.referencePoint();
+        final double result = value(values, weightsOfLayout, referencePointOfLayout, augmentation);
 
         return new Fitness(outputLayout, new double[] {result});
     }
@@ -202,12 +196,25 @@ public class TchebycheffStep implements Scalarisation {
         return name;
     }
 
-    private void resolve(final FitnessLayout layout) {
-        if(layout != resolvedLayout) {
-            resolvedWeights = ComponentValues.forEveryComponent(layout, weights, name(), "a weight");
-            resolvedReferencePoint = ComponentValues.forEveryComponent(layout, referencePoint, name(), "a reference value");
-            resolvedLayout = layout;
+    /**
+     * @return The weights and the reference point of every component of the layout.
+     * @throws IllegalArgumentException if a component has no weight or no reference value, or
+     *   one belongs to a component that is not part of the layout.
+     */
+    private Resolution resolve(final FitnessLayout layout) {
+        final Resolution last = resolution;
+        if(last != null && last.layout() == layout) {
+            return last;
         }
+
+        final String stepName = name();
+        final double[] resolvedWeights = ComponentValues.forEveryComponent(layout, weights, stepName, "a weight");
+        final double[] resolvedReferencePoint = ComponentValues.forEveryComponent(layout, referencePoint, stepName,
+                                                                                  "a reference value");
+        final Resolution resolved = new Resolution(layout, resolvedWeights, resolvedReferencePoint);
+        resolution = resolved;
+
+        return resolved;
     }
 
     private Map<String, Double> requireFinite(final Map<String, Double> values) {
@@ -235,5 +242,16 @@ public class TchebycheffStep implements Scalarisation {
     public String toString() {
         return name() + " weights " + weights + ", reference point " + referencePoint
                + (augmentation == 0.0 ? "" : ", augmentation " + augmentation);
+    }
+
+    /**
+     * The weights and the reference point resolved for a layout. The step replaces the whole
+     *   resolution, so a thread never combines the values of one layout with another layout.
+     *
+     * @param layout The layout the values are resolved for.
+     * @param weights The weight of every component of the layout, never changed.
+     * @param referencePoint The reference value of every component of the layout, never changed.
+     */
+    private record Resolution(FitnessLayout layout, double[] weights, double[] referencePoint) {
     }
 }

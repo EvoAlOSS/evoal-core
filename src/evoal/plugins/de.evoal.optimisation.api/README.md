@@ -705,7 +705,10 @@ literature) with the layout of the pipeline. The components themselves do not ch
    fitness that `apply` returns must have exactly this layout, otherwise the pipeline
    throws. New components are created with `FitnessComponent.named(name)`.
 
-`ObjectiveSelectionStep` is a short example of a step that changes the layout.
+`ObjectiveSelectionStep` is a short example of a step that changes the layout. A step that
+finds components by name resolves them in `layout(input)`, which the pipeline calls once
+when it is built, and keeps the result in one field that holds an immutable resolution, so
+no thread sees a resolution half written.
 
 ### Scalarisation or comparator?
 
@@ -718,13 +721,19 @@ sum, Tchebycheff, achievement scalarising functions). It is a step, a `Scalarisa
 | DL type | Class | Compares |
 |---|---|---|
 | `'numeric-comparator'` | `NumericOptimisationComparator` | the only component (one goal, or after a scalarisation or `'objective-selection'`) |
-| `'hierarchical-comparator'` | `HierarchicalComparator` | the components of the objectives in `order`; the next one only if the previous ones are equal. Data in `order` that is not optimisation data is rejected when the run starts |
+| `'hierarchical-comparator'` | `HierarchicalComparator` | the components of the objectives in `order`; the next one only if the previous ones are equal. Data in `order` that is not optimisation data is rejected when the run starts, an objective without a fitness component when the algorithm is created |
 
 A comparator creates a `FitnessValue` from the objectives and the fitness. Its
 `compareTo` is reversed, because `OptimisationValue` treats a greater value as better;
 `distanceFrom` (used by simulated annealing and threshold accepting) is the sum of the
 absolute differences of the compared components. The evolutionary algorithm does not use
 the pipeline yet; it is rebuilt on it.
+
+The `Evaluator` binds its comparator to the layout of its pipeline when it is created
+(`OptimisationValueComparator.bind(layout)`, a no-op by default). A comparator that finds
+components by name, like `HierarchicalComparator`, resolves them there, so a pipeline that
+removes or combines a compared objective fails when the algorithm is created. The comparator
+does not create a pipeline of its own.
 
 ## Noisy evaluation
 

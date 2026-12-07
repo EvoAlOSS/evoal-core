@@ -36,14 +36,10 @@ public class ScalingStep implements ChangesUnits {
     private Map<String, Double> references = Map.of();
 
     /**
-     * The divisor of every component of {@link #resolvedLayout}, 1 for unlisted ones.
+     * The divisors resolved for the last layout, {@code null} before the first. All candidates
+     *   of a run share the layout, which the pipeline resolves when it is built.
      */
-    private double[] divisors;
-
-    /**
-     * The layout {@link #divisors} was resolved for; all candidates of a run share it.
-     */
-    private FitnessLayout resolvedLayout;
+    private Resolution resolution;
 
     /**
      * Creates the step without configuration. CDI uses it before {@link #init(EObject)}.
@@ -91,21 +87,28 @@ public class ScalingStep implements ChangesUnits {
         return input;
     }
 
+    /**
+     * @return The divisor of every component of the layout, 1 for unlisted ones.
+     * @throws IllegalArgumentException if a scaled component is not part of the layout.
+     */
     private double[] divisorsOf(final FitnessLayout layout) {
-        if(layout != resolvedLayout) {
-            final double[] resolved = new double[layout.size()];
-            Arrays.fill(resolved, 1.0);
-
-            for(final Map.Entry<String, Double> reference : references.entrySet()) {
-                final int index = layout.indexOf(reference.getKey());
-                resolved[index] = reference.getValue();
-            }
-
-            divisors = resolved;
-            resolvedLayout = layout;
+        final Resolution last = resolution;
+        if(last != null && last.layout() == layout) {
+            return last.divisors();
         }
 
-        return divisors;
+        final double[] resolved = new double[layout.size()];
+        Arrays.fill(resolved, 1.0);
+
+        for(final Map.Entry<String, Double> reference : references.entrySet()) {
+            final String name = reference.getKey();
+            final int index = layout.indexOf(name);
+            resolved[index] = reference.getValue();
+        }
+
+        resolution = new Resolution(layout, resolved);
+
+        return resolved;
     }
 
     private static Map<String, Double> requirePositive(final Map<String, Double> references) {
@@ -125,5 +128,15 @@ public class ScalingStep implements ChangesUnits {
     @Override
     public String toString() {
         return "scaling " + references;
+    }
+
+    /**
+     * The divisors resolved for a layout. The step replaces the whole resolution, so a thread
+     *   never combines the divisors of one layout with another layout.
+     *
+     * @param layout The layout the divisors are resolved for.
+     * @param divisors The divisor of every component of the layout, never changed.
+     */
+    private record Resolution(FitnessLayout layout, double[] divisors) {
     }
 }

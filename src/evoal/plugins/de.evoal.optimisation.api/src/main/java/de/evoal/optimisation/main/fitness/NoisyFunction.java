@@ -8,6 +8,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 
@@ -17,6 +18,7 @@ import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.utils.Requirements;
+import de.evoal.languages.model.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
@@ -85,8 +87,11 @@ public class NoisyFunction extends OptimisationFunctionImpl implements Evaluatio
         for(final EAttribute objective : objectives.eClass().getEAllAttributes()) {
             final double value = ((Number) objectives.eGet(objective)).doubleValue();
             final double noise = standardDeviation * random.nextGaussian();
+            final double noisyValue = multiplicative ? value * (1.0 + noise) : value + noise;
+            final EClassifier type = objective.getEType();
+            final Object convertedValue = NumericConversions.toType(noisyValue, type);
 
-            objectives.eSet(objective, multiplicative ? value * (1.0 + noise) : value + noise);
+            objectives.eSet(objective, convertedValue);
         }
 
         return objectives;

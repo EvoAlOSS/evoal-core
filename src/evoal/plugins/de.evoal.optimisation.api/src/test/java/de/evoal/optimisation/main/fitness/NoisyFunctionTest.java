@@ -10,6 +10,8 @@ import org.eclipse.emf.ecore.EcorePackage;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -111,5 +113,42 @@ public class NoisyFunctionTest {
     @Test
     public void theNoiseNeedsAnEvaluation() {
         Assertions.assertThrows(IllegalStateException.class, () -> function.evaluate(Mockito.mock(TypedEObject.class)));
+    }
+
+    @Nested
+    @DisplayName("given a function that returns a float objective")
+    class FloatObjective {
+        private final EAttribute objective = EcoreFactory.eINSTANCE.createEAttribute();
+
+        @BeforeEach
+        public void returnAFloatObjective() {
+            final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+            eClass.setName("FloatObjectives");
+            objective.setName("f");
+            objective.setEType(EcorePackage.Literals.EFLOAT);
+            eClass.getEStructuralFeatures().add(objective);
+            EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+            final Space floatSpace = new Space(eClass);
+
+            final TypedEObject floatOutput = floatSpace.newEObject();
+            floatOutput.eSet(objective, 10.0f);
+            Mockito.when(delegate.evaluate(Mockito.any()))
+                   .thenReturn(floatOutput);
+        }
+
+        @Test
+        public void theNoisyObjectiveKeepsItsType() {
+            // given
+            final EvaluationTask task = new EvaluationTask(0, 3);
+            final TypedEObject candidate = Mockito.mock(TypedEObject.class);
+
+            // when
+            final TypedEObject result = task.call(() -> function.evaluate(candidate));
+
+            // then
+            final Object value = result.eGet(objective);
+            Assertions.assertInstanceOf(Float.class, value);
+            Assertions.assertNotEquals(10.0f, value);
+        }
     }
 }
