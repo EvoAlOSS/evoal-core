@@ -25,7 +25,8 @@ public class OptimisationBlackboardEntries implements BlackboardEntries {
      *   run from {@link de.evoal.optimisation.api.run.CurrentRun}.
      */
     @Commandline(main = {HeuristicSearchMain.NAME, HeuristicSearchEvaluation.NAME}, name = "optimisation:evaluation-output-folder",
-                 doc = "Folder for the output; the statistics of a run go to <folder>/<name of the OL file without extension>.")
+                 doc = "Folder for the output. The statistics of a run go to "
+                       + "<folder>/<name of the OL file without .ol>.")
     public static final String EVALUATION_OUTPUT_FOLDER = "optimisation:evaluation-output-folder";
 
     /**

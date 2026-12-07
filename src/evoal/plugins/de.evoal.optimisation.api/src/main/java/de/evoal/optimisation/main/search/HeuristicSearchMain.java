@@ -19,7 +19,7 @@ import de.evoal.optimisation.api.run.SearchRunner;
 /**
  * Runs a single heuristic search for the problem and algorithm of an OL file: an
  *   evaluation with one run (run 0). Unlike {@link HeuristicSearchEvaluation}, the
- *   statistics contain no {@code run} or {@code target} columns.
+ *   statistics contain no {@code repetition} or {@code target} columns.
  */
 @Application(
         name = HeuristicSearchMain.NAME,

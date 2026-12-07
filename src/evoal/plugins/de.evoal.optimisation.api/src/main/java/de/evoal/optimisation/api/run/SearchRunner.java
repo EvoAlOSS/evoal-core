@@ -105,7 +105,8 @@ public class SearchRunner {
      *
      * @param configuration The runtime model of {@link #setUp}.
      * @param parameters The parameters of the run.
-     * @throws IllegalStateException if no evaluation is open ({@link #evaluate}).
+     * @throws IllegalStateException if no evaluation is open ({@link #evaluate}) or if the algorithm
+     *   does not fit the fitness of the problem, with the {@link InitializationException} as cause.
      */
     public void run(final OptimisationModule configuration, final @NonNull RunParameters parameters) {
         scopes.inRun(parameters.number(), () -> {
@@ -124,8 +125,8 @@ public class SearchRunner {
         try {
             FitnessComponentRequirements.check(literature.definitionsOf(configuration.getAlgorithm()), layout);
         } catch(final InitializationException e) {
-            log.error("The configuration does not fit the fitness of the problem: {}", e.getMessage());
-            throw new RuntimeException("The configuration does not fit the fitness of the problem.", e);
+            final String reason = e.getMessage();
+            throw new IllegalStateException("The configuration does not fit the fitness of the problem: " + reason, e);
         }
 
         final OptimisationAlgorithm algorithm =

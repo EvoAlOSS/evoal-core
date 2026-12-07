@@ -114,6 +114,13 @@ runner.evaluate(outputFolder, () -> {
   on another thread sees the beans of its run; a run-scoped bean that these threads use has
   to be thread-safe.
 
+`heuristic-search` and `heuristic-search-evaluation` write into
+`<optimisation:evaluation-output-folder>/<name of the OL file>`, the name without a trailing
+`.ol` in any case (`search.v2.ol` writes into `search.v2/`). A name without `.ol` is kept whole.
+`heuristic-search-evaluation` runs the search `optimisation:evaluation-iterations` times per
+target point (at least once, otherwise it fails with an `IllegalArgumentException`) and logs the
+average duration of a run at level INFO.
+
 The `ExecutionRecorder` of a run starts in the definition phase: when it is created, every
 `MetricContributor` defines its metrics (`contributeDefinitions`), ordered by the name of
 its class.

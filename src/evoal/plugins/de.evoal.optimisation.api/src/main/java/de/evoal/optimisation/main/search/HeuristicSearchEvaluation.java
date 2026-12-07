@@ -85,8 +85,39 @@ public class HeuristicSearchEvaluation implements MainClass {
 
     private OptimisationModule algorithmConfiguration;
 
+    /**
+     * Logs the average duration of a run, over all runs of all targets.
+     *
+     * @param duration The duration of all runs in milliseconds.
+     */
+    private void logAverageDuration(final long duration) {
+        if(runCounter == 0) {
+            log.info("No run was executed.");
+
+            return;
+        }
+
+        final long average = duration / runCounter;
+        log.info("A run of the heuristic search took {} ms on average ({} runs).", average, runCounter);
+    }
+
+    /**
+     * Checks the number of runs per target.
+     *
+     * @throws IllegalArgumentException if {@code optimisation:evaluation-iterations} is less than 1.
+     */
+    private void requireIterations() {
+        if(iterations < 1) {
+            throw new IllegalArgumentException("The number of runs '"
+                                               + OptimisationBlackboardEntries.EVALUATION_ITERATIONS
+                                               + "' must be at least 1, but is " + iterations + ".");
+        }
+    }
+
     @Override
     public void run() {
+        requireIterations();
+
         final String targetFile = board.getOrNull(OptimisationBlackboardEntries.TARGET_POINTS_FILE);
 
         log.info("Running heuristic search evaluation with the following configuration:");
@@ -109,7 +140,8 @@ public class HeuristicSearchEvaluation implements MainClass {
         runner.evaluate(outputBaseDir, this::process);
         final long endTime = System.currentTimeMillis();
 
-        System.err.println("Calculation of heuristic search took in average " + (endTime - startTime)/iterations + " ms.");
+        final long duration = endTime - startTime;
+        logAverageDuration(duration);
     }
 
     private void process() {
