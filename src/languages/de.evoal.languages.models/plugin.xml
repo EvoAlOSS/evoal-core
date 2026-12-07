@@ -6,6 +6,62 @@
 
 <plugin>
    <extension point="org.eclipse.emf.ecore.generated_package">
+      <!-- @generated base -->
+      <package
+            uri="https://www.evoal.de/languages/base/1.0.0"
+            class="de.evoal.languages.model.base.BasePackage"
+            genModel="model/base.genmodel"/>
+   </extension>
+
+   <extension point="org.eclipse.emf.ecore.generated_package">
+      <!-- @generated types -->
+      <package
+            uri="https://www.evoal.de/languages/base/types/1.0.0"
+            class="de.evoal.languages.model.base.types.TypesPackage"
+            genModel="model/types.genmodel"/>
+   </extension>
+
+   <extension point="org.eclipse.emf.ecore.generated_package">
+      <!-- @generated definitions -->
+      <package
+            uri="https://www.evoal.de/languages/base/definitions/1.0.0"
+            class="de.evoal.languages.model.base.definitions.DefinitionsPackage"
+            genModel="model/definitions.genmodel"/>
+   </extension>
+
+   <extension point="org.eclipse.emf.ecore.generated_package">
+      <!-- @generated expressions -->
+      <package
+            uri="https://www.evoal.de/languages/base/expressions/1.0.0"
+            class="de.evoal.languages.model.base.expressions.ExpressionsPackage"
+            genModel="model/expressions.genmodel"/>
+   </extension>
+
+   <extension point="org.eclipse.emf.ecore.generated_package">
+      <!-- @generated dl -->
+      <package
+            uri="https://www.evoal.de/languages/dl/1.0.0"
+            class="de.evoal.languages.model.dl.DlPackage"
+            genModel="model/dl.genmodel"/>
+   </extension>
+
+   <extension point="org.eclipse.emf.ecore.generated_package">
+      <!-- @generated ddl -->
+      <package
+            uri="https://www.evoal.de/languages/ddl/1.0.0"
+            class="de.evoal.languages.model.ddl.DdlPackage"
+            genModel="model/ddl.genmodel"/>
+   </extension>
+
+   <extension point="org.eclipse.emf.ecore.generated_package">
+      <!-- @generated ol -->
+      <package
+            uri="https://www.evoal.de/languages/ol/1.0.0"
+            class="de.evoal.languages.model.ol.OLPackage"
+            genModel="model/ol.genmodel"/>
+   </extension>
+
+   <extension point="org.eclipse.emf.ecore.generated_package">
       <!-- @generated execution -->
       <package
             uri="https://www.evoal.de/languages/execution/1.0.0"

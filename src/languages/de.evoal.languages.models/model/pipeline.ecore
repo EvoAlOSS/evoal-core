@@ -8,7 +8,7 @@
     <details key="exec" value="execution.ecore#/"/>
     <details key="expr" value="platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/"/>
   </eAnnotations>
-  <eClassifiers xsi:type="ecore:EClass" name="PipelineModule" eSuperTypes="../../de.evoal.languages.model.base/model/model.ecore#//Module">
+  <eClassifiers xsi:type="ecore:EClass" name="PipelineModule" eSuperTypes="base.ecore#//Module">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
       <details key="documentation" value="&#xA;A pipeline module that may contains several pipelines and execute them.&#xA;"/>
     </eAnnotations>
@@ -33,7 +33,7 @@
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="Step" abstract="true" eSuperTypes="../../de.evoal.languages.model.base/model/expressions.ecore#//Literal">
+  <eClassifiers xsi:type="ecore:EClass" name="Step" abstract="true" eSuperTypes="expressions.ecore#//Literal">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
       <details key="documentation" value="&#xA;A processing step.&#xA;"/>
     </eAnnotations>

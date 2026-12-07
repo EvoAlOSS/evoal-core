@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<genmodel:GenModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
+    xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel" copyrightText="(c) EvoAl Project" modelDirectory="/de.evoal.languages.models/src-gen"
+    editDirectory="" editorDirectory=""
+    modelPluginID="de.evoal.languages.models" modelName="Ddl" editPluginClass="de.evoal.languages.model.ddl.provider.DdlEditPlugin"
+    editorPluginClass="de.evoal.languages.model.ddl.presentation.DdlEditorPlugin"
+    rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container" testsDirectory=""
+    testSuiteClass="de.evoal.languages.model.ddl.tests.DvmAllTests" importerID="org.eclipse.emf.importer.ecore"
+    complianceLevel="21.0" copyrightFields="false" editPluginID="de.evoal.languages.model.ddl.edit"
+    editorPluginID="de.evoal.languages.model.ddl.editor" usedGenPackages="definitions.genmodel#//definitions expressions.genmodel#//expressions base.genmodel#//base types.genmodel#//types"
+    importOrganizing="true">
+  <foreignModel>ddl.ecore</foreignModel>
+  <genPackages prefix="Ddl" basePackage="de.evoal.languages.model" disposableProviderFactory="true"
+      ecorePackage="ddl.ecore#/">
+    <genClasses ecoreClass="ddl.ecore#//DataDescriptionModule">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ddl.ecore#//DataDescriptionModule/types"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ddl.ecore#//DataDescriptionModule/descriptions"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ddl.ecore#//DataDescriptionModule/constraints"/>
+    </genClasses>
+  </genPackages>
+</genmodel:GenModel>

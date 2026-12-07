@@ -40,11 +40,11 @@ Workflow {
 			name = "de.evoal.languages.model.generator.dsl.GeneratorDSL"
 			fileExtensions = "generator"
 
-			referencedResource = "platform:/resource/de.evoal.languages.model.base/model/model.genmodel"
-			referencedResource = "platform:/resource/de.evoal.languages.model.base/model/definitions.genmodel"
-			referencedResource = "platform:/resource/de.evoal.languages.model.base/model/expressions.genmodel"
-			referencedResource = "platform:/resource/de.evoal.languages.model.base/model/types.genmodel"
-			referencedResource = "platform:/resource/de.evoal.languages.model.ddl/model/model.genmodel"
+			referencedResource = "platform:/resource/de.evoal.languages.models/model/base.genmodel"
+			referencedResource = "platform:/resource/de.evoal.languages.models/model/definitions.genmodel"
+			referencedResource = "platform:/resource/de.evoal.languages.models/model/expressions.genmodel"
+			referencedResource = "platform:/resource/de.evoal.languages.models/model/types.genmodel"
+			referencedResource = "platform:/resource/de.evoal.languages.models/model/ddl.genmodel"
 			referencedResource = "platform:/resource/de.evoal.languages.models/model/generator.genmodel"
 
             parserGenerator = {

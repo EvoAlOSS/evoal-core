@@ -133,35 +133,7 @@
 		<!-- dependencies to language models -->
 		<dependency>
 			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.model.ddl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>compile</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.model.dl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>compile</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
 			<artifactId>de.evoal.languages.models</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>compile</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.model.ol</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>compile</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.model.base</artifactId>
 			<version>${evoal.languages.version}</version>
 			<scope>compile</scope>
 		</dependency>
@@ -207,13 +179,6 @@
 			<artifactId>de.evoal.languages.model.mll.dsl</artifactId>
 			<version>${evoal.languages.version}</version>
 			<scope>runtime</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.model.interpreter</artifactId>
-			<version>${evoal.languages.version}</version>
-            <scope>compile</scope>
 		</dependency>
 
 		<dependency>

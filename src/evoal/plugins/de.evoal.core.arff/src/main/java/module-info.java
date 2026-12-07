@@ -16,8 +16,6 @@ module de.evoal.core.arff {
 
     // EvoAl
     requires de.evoal.core.main;
-    requires de.evoal.languages.model.base;
-    requires de.evoal.languages.model.ddl;
     requires de.evoal.languages.models;
 
     opens de.evoal.core.arff.io to weld.core.impl;

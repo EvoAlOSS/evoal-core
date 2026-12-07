@@ -9,9 +9,6 @@ module de.evoal.optimisation.pso {
     requires org.eclipse.emf.ecore;
     requires org.eclipse.emf.common;
 
-    requires de.evoal.languages.model.base;
-    requires de.evoal.languages.model.ddl;
-    requires de.evoal.languages.model.ol;
 
     requires de.evoal.core.main;
     requires de.evoal.optimisation.api;

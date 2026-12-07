@@ -9,7 +9,7 @@ Bundle-ActivationPolicy: lazy
 Require-Bundle: org.eclipse.xtext.testing,
  org.eclipse.xtext.xbase.testing,
  org.eclipse.xtext.xbase.lib;bundle-version="2.14.0",
- de.evoal.languages.model.dl;bundle-version="1.0.0",
+ de.evoal.languages.models;bundle-version="2027.4.0",
  de.evoal.languages.model.ddl.dsl;bundle-version="1.0.0",
  de.evoal.languages.model.dl.dsl;bundle-version="1.0.0",
  de.evoal.languages.model.generator.dsl;bundle-version="2027.4.0"

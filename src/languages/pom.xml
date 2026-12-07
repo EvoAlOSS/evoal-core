@@ -240,21 +240,19 @@
 	<modules>
 		<module>de.evoal.languages.releng.target</module>
 
+		<module>de.evoal.languages.models</module>
 		<module>de.evoal.languages.model.utils</module>
 		<module>de.evoal.ui.core</module>
 
-		<module>de.evoal.languages.model.base</module>
 		<module>de.evoal.languages.model.base.dsl</module>
 		<module>de.evoal.languages.model.base.dsl.ide</module>
 		<module>de.evoal.languages.model.base.dsl.ui</module>
 
-		<module>de.evoal.languages.model.dl</module>
 		<module>de.evoal.languages.model.dl.dsl</module>
 		<module>de.evoal.languages.model.dl.dsl.tests</module>
 		<module>de.evoal.languages.model.dl.dsl.ide</module>
 		<module>de.evoal.languages.model.dl.dsl.ui</module>
 
-		<module>de.evoal.languages.model.ddl</module>
 		<module>de.evoal.languages.model.ddl.dsl</module>
 		<module>de.evoal.languages.model.ddl.dsl.ide</module>
 		<module>de.evoal.languages.model.ddl.dsl.ui</module>
@@ -263,7 +261,6 @@
 		<module>de.evoal.languages.model.mll.dsl.ide</module>
 		<module>de.evoal.languages.model.mll.dsl.ui</module>
 
-		<module>de.evoal.languages.model.ol</module>
 		<module>de.evoal.languages.model.ol.dsl</module>
 		<module>de.evoal.languages.model.ol.dsl.ide</module>
 		<module>de.evoal.languages.model.ol.dsl.ui</module>
@@ -273,10 +270,6 @@
 		<module>de.evoal.languages.model.generator.dsl.ide</module>
 		<module>de.evoal.languages.model.generator.dsl.ui</module>
 
-		<module>de.evoal.languages.models</module>
-
-		<module>de.evoal.languages.model.interpreter</module>
-		
 		<module>de.evoal.languages.releng.feature</module>
 		<module>de.evoal.languages.releng.site</module>
 	</modules>
@@ -291,8 +284,8 @@
 
 		  Always the whole reactor and never with -T: a language reads the grammars it inherits
 		  from the reactor, and the workflows run in Maven's JVM. Each *.dsl module names its
-		  workflow in mwe2.workflow and sets mwe2.skip to false. So does de.evoal.languages.model.base:
-		  its workflow generates the code of all models, before the first of them is compiled.
+		  workflow in mwe2.workflow and sets mwe2.skip to false. So does de.evoal.languages.models,
+		  whose workflow generates the code of all models.
 
 		  Generate the model code only this way: "Generate Model Code" in Eclipse formats it
 		  differently.

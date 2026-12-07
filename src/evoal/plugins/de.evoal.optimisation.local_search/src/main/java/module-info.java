@@ -1,8 +1,6 @@
 module de.evoal.optimisation.local_search {
     // declare dependencies to EvoAl
     requires de.evoal.core.main;
-    requires de.evoal.languages.model.base;
-    requires de.evoal.languages.model.ddl;
     requires de.evoal.languages.model.utils;
     requires de.evoal.optimisation.api;
 
@@ -13,11 +11,9 @@ module de.evoal.optimisation.local_search {
     // logging
     requires org.slf4j;
     requires static lombok;
-    requires de.evoal.languages.model.interpreter;
     requires de.evoal.languages.models;
     requires org.eclipse.emf.ecore;
     requires deltaspike.cdictrl.api;
-    requires de.evoal.languages.model.ol;
     requires commons.math3;
 
     exports de.evoal.optimisation.local_search.api.neighbour;

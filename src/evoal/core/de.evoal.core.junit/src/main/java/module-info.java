@@ -14,11 +14,7 @@ module de.evoal.core.junit {
     requires transitive org.eclipse.emf.ecore;
     requires org.eclipse.xtext;
 
-    // the metamodels of the languages, registered before parsing (the generator and MLL
-    // metamodels are part of de.evoal.languages.models)
-    requires de.evoal.languages.model.ddl;
-    requires de.evoal.languages.model.dl;
-    requires de.evoal.languages.model.ol;
+    // the metamodels of the languages, registered before parsing
     requires de.evoal.languages.models;
 
     // the Xtext set-ups of the languages

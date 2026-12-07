@@ -17,11 +17,7 @@ module de.evoal.generator.main {
     requires org.eclipse.emf.ecore;
     requires org.eclipse.xtext;
 
-    requires de.evoal.languages.model.base;
-    requires de.evoal.languages.model.ddl;
-    requires de.evoal.languages.model.dl;
     requires de.evoal.languages.models;
-    requires de.evoal.languages.model.interpreter;
 
     requires de.evoal.languages.model.ddl.dsl;
     requires de.evoal.languages.model.dl.dsl;
@@ -32,7 +28,6 @@ module de.evoal.generator.main {
 
     requires de.evoal.core.main;
     requires de.evoal.optimisation.api;
-    requires de.evoal.languages.model.ol;
 
     exports de.evoal.pipeline.api.board;
     exports de.evoal.pipeline.api.cdi;

@@ -2,8 +2,6 @@ module de.evoal.optimisation.gp {
     // EvoAl
     requires de.evoal.core.main;
     requires de.evoal.languages.models;
-    requires de.evoal.languages.model.base;
-    requires de.evoal.languages.model.interpreter;
     requires de.evoal.optimisation.api;
 
     // CDI

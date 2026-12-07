@@ -34,11 +34,11 @@ Workflow {
 		language = StandardLanguage {
 			name = "de.evoal.languages.model.ddl.dsl.DataDescriptionLanguage"
 			fileExtensions = "ddl"
-			referencedResource = "platform:/resource/de.evoal.languages.model.base/model/model.genmodel"
-			referencedResource = "platform:/resource/de.evoal.languages.model.base/model/definitions.genmodel"
-			referencedResource = "platform:/resource/de.evoal.languages.model.base/model/types.genmodel"
-			referencedResource = "platform:/resource/de.evoal.languages.model.dl/model/model.genmodel"
-			referencedResource = "platform:/resource/de.evoal.languages.model.ddl/model/model.genmodel"
+			referencedResource = "platform:/resource/de.evoal.languages.models/model/base.genmodel"
+			referencedResource = "platform:/resource/de.evoal.languages.models/model/definitions.genmodel"
+			referencedResource = "platform:/resource/de.evoal.languages.models/model/types.genmodel"
+			referencedResource = "platform:/resource/de.evoal.languages.models/model/dl.genmodel"
+			referencedResource = "platform:/resource/de.evoal.languages.models/model/ddl.genmodel"
 			
 			fragment = ecore2xtext.Ecore2XtextValueConverterServiceFragment2 auto-inject {}
 			fragment = scoping.ImportNamespacesScopingFragment2 auto-inject {}

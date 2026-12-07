@@ -15,7 +15,6 @@ module de.evoal.surrogate.smile {
     // the ONNX classes of surrogate.api, for the ONNX writers
     requires com.google.protobuf;
     requires org.eclipse.emf.ecore;
-    requires de.evoal.languages.model.base;
     requires de.evoal.languages.models;
 
     // export API for down-stream plugins

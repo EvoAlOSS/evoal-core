@@ -7,7 +7,7 @@
     rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container" testsDirectory=""
     testSuiteClass="de.evoal.languages.model.mll.tests.MllAllTests" importerID="org.eclipse.emf.importer.ecore"
     complianceLevel="21.0" copyrightFields="false" editPluginID="de.evoal.languages.model.mll.edit"
-    editorPluginID="de.evoal.languages.model.mll.editor" usedGenPackages="../../de.evoal.languages.model.base/model/definitions.genmodel#//definitions ../../de.evoal.languages.model.base/model/expressions.genmodel#//expressions ../../de.evoal.languages.model.base/model/model.genmodel#//base ../../de.evoal.languages.model.base/model/types.genmodel#//types execution.genmodel#//execution generator.genmodel#//generator"
+    editorPluginID="de.evoal.languages.model.mll.editor" usedGenPackages="definitions.genmodel#//definitions expressions.genmodel#//expressions base.genmodel#//base types.genmodel#//types execution.genmodel#//execution generator.genmodel#//generator"
     importOrganizing="true">
   <foreignModel>mll.ecore</foreignModel>
   <genPackages prefix="Mll" basePackage="de.evoal.languages.model" disposableProviderFactory="true"

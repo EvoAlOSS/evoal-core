@@ -7,11 +7,9 @@ module de.evoal.surrogate.simple {
 
     requires commons.math3;
 
-    requires de.evoal.languages.model.ddl;
 
     requires de.evoal.core.main;
     requires de.evoal.surrogate.api;
-    requires de.evoal.languages.model.base;
     requires org.eclipse.emf.ecore;
     requires de.evoal.languages.models;
 

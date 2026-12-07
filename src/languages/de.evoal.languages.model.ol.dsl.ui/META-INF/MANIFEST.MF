@@ -8,7 +8,7 @@ Bundle-SymbolicName: de.evoal.languages.model.ol.dsl.ui; singleton:=true
 Bundle-ActivationPolicy: lazy
 Require-Bundle: de.evoal.languages.model.ol.dsl,
  de.evoal.languages.model.ol.dsl.ide,
- de.evoal.languages.model.ol,
+ de.evoal.languages.models;bundle-version="2027.4.0",
  org.eclipse.xtext.ui,
  org.eclipse.xtext.ui.shared,
  org.eclipse.xtext.ui.codetemplates.ui,

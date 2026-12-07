@@ -4,7 +4,7 @@
     modelPluginID="de.evoal.languages.models" forceOverwrite="true" modelName="generator"
     updateClasspath="false" rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container"
     importerID="org.eclipse.emf.importer.ecore" complianceLevel="21.0" copyrightFields="false"
-    runtimeVersion="2.44" usedGenPackages="../../de.evoal.languages.model.base/model/definitions.genmodel#//definitions ../../de.evoal.languages.model.base/model/expressions.genmodel#//expressions ../../de.evoal.languages.model.base/model/model.genmodel#//base ../../de.evoal.languages.model.base/model/types.genmodel#//types execution.genmodel#//execution">
+    runtimeVersion="2.44" usedGenPackages="definitions.genmodel#//definitions expressions.genmodel#//expressions base.genmodel#//base types.genmodel#//types execution.genmodel#//execution">
   <foreignModel>generator.ecore</foreignModel>
   <genPackages prefix="Generator" basePackage="de.evoal.languages.model" disposableProviderFactory="true"
       fileExtensions="generator" ecorePackage="generator.ecore#/">

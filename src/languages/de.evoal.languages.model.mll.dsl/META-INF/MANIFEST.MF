@@ -9,13 +9,11 @@ Bundle-ActivationPolicy: lazy
 Require-Bundle: org.eclipse.xtext,
  org.eclipse.xtext.xbase,
  org.eclipse.equinox.common;bundle-version="3.5.0",
- de.evoal.languages.model.dl;bundle-version="1.0.0",
- de.evoal.languages.model.ddl;bundle-version="1.0.0",
+ de.evoal.languages.models;bundle-version="2027.4.0",
  org.eclipse.xtext.xbase.lib;bundle-version="2.14.0",
  org.eclipse.xtext.util,
  org.antlr.runtime;bundle-version="[3.2.0,3.2.1)",
  de.evoal.languages.model.utils;bundle-version="1.0.0",
- de.evoal.languages.models;bundle-version="2027.4.0",
  de.evoal.languages.model.generator.dsl;bundle-version="2027.4.0"
 Bundle-RequiredExecutionEnvironment: JavaSE-21
 Export-Package: de.evoal.languages.model.mll.dsl,
