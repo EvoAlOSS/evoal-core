@@ -91,25 +91,25 @@ module de.evoal.optimisation.local_search.optimisation {
     * This strategy tries moving the given step size
     * in all possible directions until improvement is found.
     *
-    * Each variable is decreased by its step size, kept, or increased by
-    * its step size. All combinations except the unchanged candidate are
-    * neighbours, i.e., 3^n - 1 neighbours for n variables. The number grows
+    * Each numeric variable (integer, real) is decreased by its step size,
+    * kept, or increased by its step size. All combinations except the
+    * unchanged candidate are neighbours. Other variables, e.g., boolean ones,
+    * and variables with a step size of 0 keep their value in every neighbour.
+    * The other m variables give 3^m - 1 neighbours. The number grows
     * quickly with the size of the search space and the strategy supports
-    * at most 19 variables.
+    * at most 19 variables, including those that keep their value.
     *
     * Neighbours outside of the boundaries of a variable (@LowerBoundary,
-    * @UpperBoundary) are skipped.
-    *
-    * Only numeric variables (integer, real) are changed. Other variables,
-    * e.g., boolean ones, keep their value in every neighbour.
+    * @UpperBoundary) are skipped. A search without any neighbour ends.
     */
 	type 'manual-strategy' extends 'choosing-strategy' {
 	    /**
 	    * specify a step size for each variable of the
 	    * search space. The step size has to fit the type of the
 	    * variable, e.g., integer variables require integral step
-	    * sizes. Non-numeric variables need an entry as well, its
-	    * value is not used. At most 19 variables are supported.
+	    * sizes. A variable with a step size of 0 stays fixed. Non-numeric
+	    * variables need an entry as well, its value is not used. At most
+	    * 19 variables are supported.
 	    */
 	    @MaximumNumberOfElements { bound := 19; }
     	'step-size' : array instance variable;

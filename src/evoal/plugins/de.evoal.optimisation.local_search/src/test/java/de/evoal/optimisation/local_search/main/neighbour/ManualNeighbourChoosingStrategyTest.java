@@ -215,6 +215,128 @@ public class ManualNeighbourChoosingStrategyTest {
     }
 
     @Nested
+    @DisplayName("given a real and a boolean feature")
+    class RealAndBooleanFeature {
+        private EAttribute flag;
+        private EAttribute x;
+        private Space space;
+        private TypedEObject base;
+
+        @BeforeEach
+        public void setUp() {
+            flag = feature("flag", EcorePackage.Literals.EBOOLEAN);
+            x = feature("x", EcorePackage.Literals.EDOUBLE);
+            space = new Space(eClass);
+
+            base = space.newEObject();
+            base.eSet(flag, true);
+            base.eSet(x, 1.0);
+        }
+
+        @Test
+        public void onlyTheRealFeatureIsChanged() throws Exception {
+            // given
+            final ManualNeighbourChoosingStrategy strategy = strategy(space, x, 0.5);
+
+            // when
+            final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
+
+            // then: no copies of the candidate and no neighbour twice
+            final List<List<Object>> values = valuesOf(neighbours, flag, x);
+            final List<List<Object>> expected = List.of(List.of(true, 1.5), List.of(true, 0.5));
+            Assertions.assertEquals(expected, values);
+        }
+
+        @Test
+        public void thereIsNoNeighbourIfTheStepSizeIsZero() throws Exception {
+            // given
+            final ManualNeighbourChoosingStrategy strategy = randomStrategy(42, space, x, 0.0);
+
+            // when
+            final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
+            final Optional<TypedEObject> randomNeighbour = strategy.randomNeighbour(base);
+
+            // then
+            Assertions.assertTrue(neighbours.isEmpty());
+            Assertions.assertTrue(randomNeighbour.isEmpty());
+        }
+    }
+
+    @Nested
+    @DisplayName("given only a boolean feature")
+    class OnlyABooleanFeature {
+        @Test
+        public void thereIsNoNeighbour() throws Exception {
+            // given
+            final EAttribute flag = feature("flag", EcorePackage.Literals.EBOOLEAN);
+            final Space space = new Space(eClass);
+            final TypedEObject base = space.newEObject();
+            base.eSet(flag, true);
+            final ManualNeighbourChoosingStrategy strategy = randomStrategy(42, space);
+
+            // when
+            final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
+            final Optional<TypedEObject> randomNeighbour = strategy.randomNeighbour(base);
+
+            // then
+            Assertions.assertTrue(neighbours.isEmpty());
+            Assertions.assertTrue(randomNeighbour.isEmpty());
+        }
+    }
+
+    @Nested
+    @DisplayName("given two integer features")
+    class TwoIntegerFeatures {
+        private EAttribute m;
+        private EAttribute n;
+        private Space space;
+        private TypedEObject base;
+
+        @BeforeEach
+        public void setUp() {
+            m = feature("m", EcorePackage.Literals.EINT);
+            n = feature("n", EcorePackage.Literals.EINT);
+            space = new Space(eClass);
+
+            base = space.newEObject();
+            base.eSet(m, 10);
+            base.eSet(n, 20);
+        }
+
+        @Test
+        public void allCombinationsExceptTheCandidateAreGenerated() throws Exception {
+            // given
+            final ManualNeighbourChoosingStrategy strategy = strategy(space, m, 1, n, 2);
+
+            // when
+            final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
+
+            // then
+            final List<List<Object>> values = valuesOf(neighbours, m, n);
+            final List<List<Object>> expected = List.of(List.of(11, 18), List.of(9, 20), List.of(11, 20), List.of(9, 22),
+                                                        List.of(10, 22), List.of(11, 22), List.of(9, 18), List.of(10, 18));
+            final Set<List<Object>> distinctValues = Set.copyOf(values);
+            final Set<List<Object>> expectedValues = Set.copyOf(expected);
+            Assertions.assertEquals(8, values.size());
+            Assertions.assertEquals(expectedValues, distinctValues);
+        }
+
+        @Test
+        public void aFeatureWithAStepSizeOfZeroStaysFixed() throws Exception {
+            // given
+            final ManualNeighbourChoosingStrategy strategy = strategy(space, m, 0, n, 2);
+
+            // when
+            final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
+
+            // then
+            final List<List<Object>> values = valuesOf(neighbours, m, n);
+            final List<List<Object>> expected = List.of(List.of(10, 22), List.of(10, 18));
+            Assertions.assertEquals(expected, values);
+        }
+    }
+
+    @Nested
     @DisplayName("given a candidate near its boundaries")
     class NearBoundaries {
         @Test

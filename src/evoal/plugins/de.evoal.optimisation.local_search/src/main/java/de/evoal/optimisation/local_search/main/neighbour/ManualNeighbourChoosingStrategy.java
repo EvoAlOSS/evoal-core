@@ -29,14 +29,14 @@ import de.evoal.optimisation.local_search.api.neighbour.NeighbourChoosingStrateg
 
 
 /**
- * The manual neighbour-choosing strategy generates neighbours in numeric search spaces.
- * All possible permutations (addition of step size, subtraction of step size, identity) are
- * generated as neighbours of the current point, except the unchanged point itself. For n
- * features, there are 3<sup>n</sup> - 1 neighbours, so at most 19 features are supported.
- *
+ * The neighbours of a candidate differ in its numeric features: each one is decreased by its
+ *   step size, kept or increased by its step size. All combinations except the unchanged
+ *   candidate are neighbours. Non-numeric features and features with a step size of 0 keep their
+ *   value in every neighbour, so m other features give 3<sup>m</sup> - 1 neighbours.
+ * <p>
  * Neighbour values have the type of their feature. Neighbours outside of the boundaries of
- * a feature ({@link FeatureBoundaries}) are skipped. Non-numeric features are copied unchanged.
- *
+ *   a feature ({@link FeatureBoundaries}) are skipped. At most 19 features are supported.
+ * <p>
  * The neighbours are generated in a new random order for every call of
  * {@link #neighbours(TypedEObject)} (default) or in a fixed order (configuration
  * {@code 'neighbour-order'}). The local search moves to the first accepted neighbour.
@@ -101,15 +101,18 @@ public class ManualNeighbourChoosingStrategy implements NeighbourChoosingStrateg
     }
 
     private Stream<TypedEObject> neighbours(final TypedEObject currentBestCandidate, final boolean inRandomOrder) {
-        final EStructuralFeature[] orderedFeatures = space.toArray(new EStructuralFeature[0]);
-        final int numberOfNeighbours = powerOfThree(orderedFeatures.length);
-        final IntStream indices = inRandomOrder ? RandomOrder.of(numberOfNeighbours, random)
-                                                : IntStream.range(0, numberOfNeighbours);
+        final List<EStructuralFeature> variableFeatures = space.stream()
+                                                               .filter(this::isVariable)
+                                                               .toList();
+        final int numberOfFeatures = variableFeatures.size();
+        final int numberOfCombinations = powerOfThree(numberOfFeatures);
+        final IntStream indices = inRandomOrder ? RandomOrder.of(numberOfCombinations, random)
+                                                : IntStream.range(0, numberOfCombinations);
 
-        return indices.mapToObj(index -> toOperations(index, orderedFeatures.length))
-                        .filter(ManualNeighbourChoosingStrategy::changesCandidate)
-                        .map(operations -> toNeighbour(currentBestCandidate, orderedFeatures, operations))
-                        .flatMap(Optional::stream);
+        return indices.mapToObj(index -> toOperations(index, numberOfFeatures))
+                      .filter(ManualNeighbourChoosingStrategy::changesCandidate)
+                      .map(operations -> toNeighbour(currentBestCandidate, variableFeatures, operations))
+                      .flatMap(Optional::stream);
     }
 
     @Override
@@ -140,8 +143,8 @@ public class ManualNeighbourChoosingStrategy implements NeighbourChoosingStrateg
 
     /**
      * Calculates the combination of -1, 0, and 1 for the given neighbour index (a number
-     *   in the base 3). The order is the same as before: the first feature changes fastest
-     *   and the all -1 combination comes last.
+     *   in the base 3). The first feature changes fastest and the all -1 combination comes
+     *   last.
      */
     private static int[] toOperations(final int index, final int length) {
         final int[] operations = new int[length];
@@ -163,16 +166,52 @@ public class ManualNeighbourChoosingStrategy implements NeighbourChoosingStrateg
     }
 
     /**
+     * @return A new candidate with the values of the given one.
+     */
+    private TypedEObject copyOf(final TypedEObject candidate) {
+        final TypedEObject copy = space.newEObject();
+
+        for(final EStructuralFeature feature : space) {
+            final Object value = candidate.eGet(feature);
+            copy.eSet(feature, value);
+        }
+
+        return copy;
+    }
+
+    /**
+     * @return Whether the neighbours differ in the feature: it is numeric and has a step size
+     *   other than 0.
+     */
+    private boolean isVariable(final EStructuralFeature feature) {
+        final EClassifier type = feature.getEType();
+        final boolean isNumeric = EClassifierHelper.isReal(type) || EClassifierHelper.isLongOrShorter(type);
+        if(!isNumeric) {
+            return false;
+        }
+
+        final Object stepValue = stepValues.eGet(feature);
+
+        return NumericConversions.toDouble(stepValue) != 0.0;
+    }
+
+    /**
      * Creates the neighbour for the given operations.
      *
+     * @param base The candidate.
+     * @param features The features that the operations change.
+     * @param operations The operation (-1, 0 or 1) for every one of the features.
      * @return The neighbour or nothing if a value is outside of the boundaries of its feature.
      */
-    private Optional<TypedEObject> toNeighbour(final TypedEObject base, final EStructuralFeature[] features, final int[] operations) {
-        final TypedEObject neighbour = space.newEObject();
+    private Optional<TypedEObject> toNeighbour(final TypedEObject base,
+                                               final List<EStructuralFeature> features,
+                                               final int[] operations) {
+        final TypedEObject neighbour = copyOf(base);
 
-        for(int i = 0; i < features.length; i++) {
-            final EStructuralFeature feature = features[i];
-            final Optional<Object> value = neighbourValue(feature, base.eGet(feature), operations[i]);
+        for(int i = 0; i < operations.length; i++) {
+            final EStructuralFeature feature = features.get(i);
+            final Object baseValue = base.eGet(feature);
+            final Optional<Object> value = neighbourValue(feature, baseValue, operations[i]);
 
             if(value.isEmpty()) {
                 return Optional.empty();
@@ -185,38 +224,39 @@ public class ManualNeighbourChoosingStrategy implements NeighbourChoosingStrateg
     }
 
     /**
-     * Calculates {@code base + operation * step} for a single feature.
+     * Calculates {@code base + operation * step} for a single numeric feature.
      *
      * @return The value in the type of the feature or nothing if it is outside of the boundaries.
      */
     private Optional<Object> neighbourValue(final EStructuralFeature feature, final Object base, final int operation) {
         final EClassifier type = feature.getEType();
+        final Object stepValue = stepValues.eGet(feature);
 
         if(EClassifierHelper.isReal(type)) {
-            final double value = NumericConversions.toDouble(base) + operation * NumericConversions.toDouble(stepValues.eGet(feature));
+            final double step = NumericConversions.toDouble(stepValue);
+            final double value = NumericConversions.toDouble(base) + operation * step;
             if(!isWithinBoundaries(feature, value)) {
                 return Optional.empty();
             }
 
             return Optional.of(NumericConversions.toType(value, type));
-        } else if(EClassifierHelper.isLongOrShorter(type)) {
-            final long value;
-            try {
-                // long arithmetic does not overflow silently like int arithmetic
-                value = Math.addExact(NumericConversions.toLong(base), operation * NumericConversions.toLong(stepValues.eGet(feature)));
-            } catch(final ArithmeticException e) {
-                return Optional.empty();
-            }
-
-            if(!isWithinBoundaries(feature, value)) {
-                return Optional.empty();
-            }
-
-            return Optional.of(NumericConversions.toType(value, type));
-        } else {
-            // non-numeric features are not changed
-            return Optional.of(base);
         }
+
+        final long baseValue = NumericConversions.toLong(base);
+        final long step = NumericConversions.toLong(stepValue);
+        final long value;
+        try {
+            // long arithmetic does not overflow silently like int arithmetic
+            value = Math.addExact(baseValue, operation * step);
+        } catch(final ArithmeticException e) {
+            return Optional.empty();
+        }
+
+        if(!isWithinBoundaries(feature, value)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(NumericConversions.toType(value, type));
     }
 
     private boolean isWithinBoundaries(final EStructuralFeature feature, final double value) {
