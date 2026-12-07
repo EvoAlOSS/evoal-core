@@ -18,7 +18,6 @@ module de.evoal.surrogate.api {
     requires de.evoal.languages.dl.dsl;
     requires de.evoal.languages.base.dsl;
     requires de.evoal.languages.mll.dsl;
-    requires de.evoal.languages.utils;
 
     requires de.evoal.core.main;
     requires de.evoal.optimisation.api;

@@ -22,7 +22,6 @@ import org.eclipse.emf.ecore.EReference;
  * <!-- end-user-doc -->
  * @see de.evoal.languages.v202704.base.definitions.DefinitionsFactory
  * @model kind="package"
- *        annotation="http://www.eclipse.org/OCL/Import ecore='http://www.eclipse.org/emf/2002/Ecore' expr='expressions.ecore#/' types='types.ecore#/'"
  * @generated
  */
 public interface DefinitionsPackage extends EPackage
@@ -1124,53 +1123,6 @@ public interface DefinitionsPackage extends EPackage
 	int CONSTANT_DEFINITION_FEATURE_COUNT = LITERAL_DEFINITION_FEATURE_COUNT + 2;
 
 	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.definitions.impl.FunctionNameImpl <em>Function Name</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.definitions.impl.FunctionNameImpl
-	 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getFunctionName()
-	 * @generated
-	 */
-	int FUNCTION_NAME = 20;
-
-	/**
-	 * The number of structural features of the '<em>Function Name</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int FUNCTION_NAME_FEATURE_COUNT = 0;
-
-	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.definitions.impl.DefinedFunctionNameImpl <em>Defined Function Name</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.definitions.impl.DefinedFunctionNameImpl
-	 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getDefinedFunctionName()
-	 * @generated
-	 */
-	int DEFINED_FUNCTION_NAME = 21;
-
-	/**
-	 * The feature id for the '<em><b>Definition</b></em>' reference.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DEFINED_FUNCTION_NAME__DEFINITION = FUNCTION_NAME_FEATURE_COUNT + 0;
-
-	/**
-	 * The number of structural features of the '<em>Defined Function Name</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DEFINED_FUNCTION_NAME_FEATURE_COUNT = FUNCTION_NAME_FEATURE_COUNT + 1;
-
-	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.definitions.ScaleType <em>Scale Type</em>}' enum.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1178,7 +1130,7 @@ public interface DefinitionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getScaleType()
 	 * @generated
 	 */
-	int SCALE_TYPE = 22;
+	int SCALE_TYPE = 20;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.definitions.RepresentationType <em>Representation Type</em>}' enum.
@@ -1188,7 +1140,7 @@ public interface DefinitionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getRepresentationType()
 	 * @generated
 	 */
-	int REPRESENTATION_TYPE = 23;
+	int REPRESENTATION_TYPE = 21;
 
 
 	/**
@@ -1601,37 +1553,6 @@ public interface DefinitionsPackage extends EPackage
 	EReference getConstantDefinition_Value();
 
 	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.definitions.FunctionName <em>Function Name</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Function Name</em>'.
-	 * @see de.evoal.languages.v202704.base.definitions.FunctionName
-	 * @generated
-	 */
-	EClass getFunctionName();
-
-	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.definitions.DefinedFunctionName <em>Defined Function Name</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Defined Function Name</em>'.
-	 * @see de.evoal.languages.v202704.base.definitions.DefinedFunctionName
-	 * @generated
-	 */
-	EClass getDefinedFunctionName();
-
-	/**
-	 * Returns the meta object for the reference '{@link de.evoal.languages.v202704.base.definitions.DefinedFunctionName#getDefinition <em>Definition</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the reference '<em>Definition</em>'.
-	 * @see de.evoal.languages.v202704.base.definitions.DefinedFunctionName#getDefinition()
-	 * @see #getDefinedFunctionName()
-	 * @generated
-	 */
-	EReference getDefinedFunctionName_Definition();
-
-	/**
 	 * Returns the meta object for enum '{@link de.evoal.languages.v202704.base.definitions.ScaleType <em>Scale Type</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2025,34 +1946,6 @@ public interface DefinitionsPackage extends EPackage
 		 * @generated
 		 */
 		EReference CONSTANT_DEFINITION__VALUE = eINSTANCE.getConstantDefinition_Value();
-
-		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.definitions.impl.FunctionNameImpl <em>Function Name</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.definitions.impl.FunctionNameImpl
-		 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getFunctionName()
-		 * @generated
-		 */
-		EClass FUNCTION_NAME = eINSTANCE.getFunctionName();
-
-		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.definitions.impl.DefinedFunctionNameImpl <em>Defined Function Name</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.definitions.impl.DefinedFunctionNameImpl
-		 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getDefinedFunctionName()
-		 * @generated
-		 */
-		EClass DEFINED_FUNCTION_NAME = eINSTANCE.getDefinedFunctionName();
-
-		/**
-		 * The meta object literal for the '<em><b>Definition</b></em>' reference feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference DEFINED_FUNCTION_NAME__DEFINITION = eINSTANCE.getDefinedFunctionName_Definition();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.definitions.ScaleType <em>Scale Type</em>}' enum.

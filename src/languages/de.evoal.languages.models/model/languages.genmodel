@@ -99,10 +99,6 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//ConstantDefinition/type"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//ConstantDefinition/value"/>
     </genClasses>
-    <genClasses ecoreClass="definitions.ecore#//FunctionName"/>
-    <genClasses ecoreClass="definitions.ecore#//DefinedFunctionName">
-      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference definitions.ecore#//DefinedFunctionName/definition"/>
-    </genClasses>
   </genPackages>
   <genPackages prefix="Expressions" basePackage="de.evoal.languages.v202704.base" ecorePackage="expressions.ecore#/">
     <genEnums typeSafeEnumCompatible="false" ecoreEnum="expressions.ecore#//ComparisonOperator">
@@ -122,34 +118,37 @@
       <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//MultiplyDivideModuloOperator/Divide"/>
       <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//MultiplyDivideModuloOperator/Modulo"/>
     </genEnums>
-    <genEnums typeSafeEnumCompatible="false" ecoreEnum="expressions.ecore#//Factor">
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Yotta"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Zetta"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Exa"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Peta"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Tera"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Giga"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Mega"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Kilo"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Hecto"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Deka"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/None"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Deci"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Centi"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Milli"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Micro"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Nano"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Piko"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Femto"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Atto"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Zepto"/>
-      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Yocto"/>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="expressions.ecore#//SiPrefix">
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Quetta"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Ronna"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Yotta"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Zetta"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Exa"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Peta"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Tera"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Giga"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Mega"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Kilo"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Hecto"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Deca"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/None"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Deci"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Centi"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Milli"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Micro"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Nano"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Pico"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Femto"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Atto"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Zepto"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Yocto"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Ronto"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//SiPrefix/Quecto"/>
     </genEnums>
     <genDataTypes ecoreDataType="expressions.ecore#//Number"/>
     <genClasses image="false" ecoreClass="expressions.ecore#//Expression"/>
     <genClasses image="false" ecoreClass="expressions.ecore#//ReadExpression"/>
     <genClasses image="false" ecoreClass="expressions.ecore#//ConstantExpression"/>
-    <genClasses image="false" ecoreClass="expressions.ecore#//WriteExpression"/>
     <genClasses ecoreClass="expressions.ecore#//OrExpression">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//OrExpression/subExpressions"/>
     </genClasses>
@@ -193,17 +192,17 @@
       <genOperations ecoreOperation="expressions.ecore#//Literal/getValue"/>
     </genClasses>
     <genClasses image="false" ecoreClass="expressions.ecore#//NumberLiteral">
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//NumberLiteral/factor"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//NumberLiteral/prefix"/>
       <genOperations ecoreOperation="expressions.ecore#//NumberLiteral/getValue"/>
     </genClasses>
     <genClasses ecoreClass="expressions.ecore#//IntegerLiteral">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//IntegerLiteral/literal"/>
       <genOperations ecoreOperation="expressions.ecore#//IntegerLiteral/getValue"
-          body="// scale exactly, e.g. 100&#xB5; is 1.0E-4 and 3000m is 3&#xA;final java.math.BigDecimal value = java.math.BigDecimal.valueOf(literal).scaleByPowerOfTen(getFactor().getValue());&#xA;try {&#xA;  // a whole number in the range of int stays an integer&#xA;  return value.intValueExact();&#xA;} catch(final ArithmeticException e) {&#xA;  // a fraction or a number beyond the range of int becomes a real number&#xA;  return value.doubleValue();&#xA;}&#xA;"/>
+          body="// scale exactly, e.g. 100&#xB5; is 1.0E-4 and 3000m is 3&#xA;final java.math.BigDecimal value = java.math.BigDecimal.valueOf(literal).scaleByPowerOfTen(getPrefix().getValue());&#xA;try {&#xA;  // a whole number in the range of int stays an integer&#xA;  return value.intValueExact();&#xA;} catch(final ArithmeticException e) {&#xA;  // a fraction or a number beyond the range of int becomes a real number&#xA;  return value.doubleValue();&#xA;}&#xA;"/>
     </genClasses>
     <genClasses ecoreClass="expressions.ecore#//RealLiteral">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//RealLiteral/literal"/>
-      <genOperations ecoreOperation="expressions.ecore#//RealLiteral/getValue" body="// scale exactly, e.g. 100.0&#xB5; is 1.0E-4 and not 9.999999999999999E-5&#xA;return java.math.BigDecimal.valueOf(literal).scaleByPowerOfTen(getFactor().getValue()).doubleValue();&#xA;"/>
+      <genOperations ecoreOperation="expressions.ecore#//RealLiteral/getValue" body="// scale exactly, e.g. 100.0&#xB5; is 1.0E-4 and not 9.999999999999999E-5&#xA;return java.math.BigDecimal.valueOf(literal).scaleByPowerOfTen(getPrefix().getValue()).doubleValue();&#xA;"/>
     </genClasses>
     <genClasses ecoreClass="expressions.ecore#//StringLiteral">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//StringLiteral/literal"/>
@@ -240,8 +239,6 @@
       <genOperations ecoreOperation="expressions.ecore#//ValueDefinitionReference/isAttributeReference"
           body="return this.getDefinition() instanceof &lt;%de.evoal.languages.v202704.base.definitions.AttributeDefinition%>;&#xA;"/>
     </genClasses>
-    <genClasses ecoreClass="expressions.ecore#//AttributeDefinitionReference"/>
-    <genClasses ecoreClass="expressions.ecore#//LiteralDefinitionReference"/>
     <genClasses ecoreClass="expressions.ecore#//TypeDefinitionReference">
       <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference expressions.ecore#//TypeDefinitionReference/definition"/>
     </genClasses>
@@ -257,8 +254,8 @@
     <genClasses ecoreClass="expressions.ecore#//PathExpression">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//PathExpression/path"/>
     </genClasses>
-    <genClasses ecoreClass="expressions.ecore#//Parantheses">
-      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//Parantheses/subExpression"/>
+    <genClasses ecoreClass="expressions.ecore#//Parentheses">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//Parentheses/subExpression"/>
     </genClasses>
     <genClasses ecoreClass="expressions.ecore#//Array">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//Array/values"/>
@@ -343,9 +340,6 @@
     </genClasses>
   </genPackages>
   <genPackages prefix="Execution" basePackage="de.evoal.languages.v202704" ecorePackage="execution.ecore#/">
-    <genClasses ecoreClass="execution.ecore#//ExecutionModule">
-      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//ExecutionModule/program"/>
-    </genClasses>
     <genClasses ecoreClass="execution.ecore#//Program">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//Program/functions"/>
       <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference execution.ecore#//Program/main"/>

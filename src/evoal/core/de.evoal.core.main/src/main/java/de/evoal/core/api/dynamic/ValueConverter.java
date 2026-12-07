@@ -22,7 +22,6 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import de.evoal.languages.interpreter.ConstantEvaluator;
 import de.evoal.languages.interpreter.LogicalOperations;
 import de.evoal.languages.interpreter.numeric.ArithmeticNumberOperations;
 import de.evoal.languages.interpreter.numeric.BooleanNumberOperations;
@@ -46,11 +45,10 @@ import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.Literal;
-import de.evoal.languages.v202704.base.expressions.LiteralDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
@@ -93,16 +91,6 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
      * The target type to generate
      */
     private EStructuralFeature targetType = null;
-
-    /**
-     * For evaluating constants.
-     */
-    private Optional<ConstantEvaluator> constantEvaluator = Optional.empty();
-
-    public ValueConverter setConstantEvaluator(final ConstantEvaluator evaluator) {
-        this.constantEvaluator = Optional.of(evaluator);
-        return this;
-    }
 
     public ValueConverter setSpace(final Space space) {
         this.space = space;
@@ -327,19 +315,6 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     }
 
     @Override
-    public Object caseLiteralDefinitionReference(final LiteralDefinitionReference object) {
-        if (object.getDefinition() instanceof ConstantDefinition) {
-            if (constantEvaluator.isEmpty()) {
-                throw new IllegalStateException("There is no constant evaluator");
-            }
-
-            return constantEvaluator.get().evaluate(object);
-        }
-
-        return super.caseLiteralDefinitionReference(object);
-    }
-
-    @Override
     public Object caseInstance(final Instance instance) {
         log.debug("Converting instance {}.", instance.getDefinition().getName());
 
@@ -471,7 +446,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     }
 
     @Override
-    public Object caseParantheses(final Parantheses object) {
+    public Object caseParentheses(final Parentheses object) {
         return doSwitch(object.getSubExpression());
     }
 

@@ -86,13 +86,11 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 			case ExpressionsPackage.SELF_REFERENCE: return createSelfReference();
 			case ExpressionsPackage.CONFIGURATION_REFERENCE: return createConfigurationReference();
 			case ExpressionsPackage.VALUE_DEFINITION_REFERENCE: return createValueDefinitionReference();
-			case ExpressionsPackage.ATTRIBUTE_DEFINITION_REFERENCE: return createAttributeDefinitionReference();
-			case ExpressionsPackage.LITERAL_DEFINITION_REFERENCE: return createLiteralDefinitionReference();
 			case ExpressionsPackage.TYPE_DEFINITION_REFERENCE: return createTypeDefinitionReference();
 			case ExpressionsPackage.BOOLEAN_LITERAL: return createBooleanLiteral();
 			case ExpressionsPackage.CALL: return createCall();
 			case ExpressionsPackage.PATH_EXPRESSION: return createPathExpression();
-			case ExpressionsPackage.PARANTHESES: return createParantheses();
+			case ExpressionsPackage.PARENTHESES: return createParentheses();
 			case ExpressionsPackage.ARRAY: return createArray();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
@@ -115,8 +113,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 				return createAddOrSubtractOperatorFromString(eDataType, initialValue);
 			case ExpressionsPackage.MULTIPLY_DIVIDE_MODULO_OPERATOR:
 				return createMultiplyDivideModuloOperatorFromString(eDataType, initialValue);
-			case ExpressionsPackage.FACTOR:
-				return createFactorFromString(eDataType, initialValue);
+			case ExpressionsPackage.SI_PREFIX:
+				return createSiPrefixFromString(eDataType, initialValue);
 			default:
 				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
@@ -138,8 +136,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 				return convertAddOrSubtractOperatorToString(eDataType, instanceValue);
 			case ExpressionsPackage.MULTIPLY_DIVIDE_MODULO_OPERATOR:
 				return convertMultiplyDivideModuloOperatorToString(eDataType, instanceValue);
-			case ExpressionsPackage.FACTOR:
-				return convertFactorToString(eDataType, instanceValue);
+			case ExpressionsPackage.SI_PREFIX:
+				return convertSiPrefixToString(eDataType, instanceValue);
 			default:
 				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
@@ -391,30 +389,6 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public AttributeDefinitionReference createAttributeDefinitionReference()
-	{
-		AttributeDefinitionReferenceImpl attributeDefinitionReference = new AttributeDefinitionReferenceImpl();
-		return attributeDefinitionReference;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public LiteralDefinitionReference createLiteralDefinitionReference()
-	{
-		LiteralDefinitionReferenceImpl literalDefinitionReference = new LiteralDefinitionReferenceImpl();
-		return literalDefinitionReference;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
 	public TypeDefinitionReference createTypeDefinitionReference()
 	{
 		TypeDefinitionReferenceImpl typeDefinitionReference = new TypeDefinitionReferenceImpl();
@@ -463,10 +437,10 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public Parantheses createParantheses()
+	public Parentheses createParentheses()
 	{
-		ParanthesesImpl parantheses = new ParanthesesImpl();
-		return parantheses;
+		ParenthesesImpl parentheses = new ParenthesesImpl();
+		return parentheses;
 	}
 
 	/**
@@ -552,9 +526,9 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Factor createFactorFromString(EDataType eDataType, String initialValue)
+	public SiPrefix createSiPrefixFromString(EDataType eDataType, String initialValue)
 	{
-		Factor result = Factor.get(initialValue);
+		SiPrefix result = SiPrefix.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
 	}
@@ -564,7 +538,7 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertFactorToString(EDataType eDataType, Object instanceValue)
+	public String convertSiPrefixToString(EDataType eDataType, Object instanceValue)
 	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}

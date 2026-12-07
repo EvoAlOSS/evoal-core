@@ -20,7 +20,6 @@ import org.eclipse.emf.ecore.EPackage;
  * <!-- end-user-doc -->
  * @see de.evoal.models.v202704.optimisation.OptimisationFactory
  * @model kind="package"
- *        annotation="http://www.eclipse.org/OCL/Import core='core.ecore#/' ecore='http://www.eclipse.org/emf/2002/Ecore'"
  * @generated
  */
 public interface OptimisationPackage extends EPackage

@@ -122,7 +122,7 @@ public final class ParetoValue extends OptimisationValueWithDistanceImpl {
     }
 
     @Override
-    public TypedEObject toOptmisationSpace() {
+    public TypedEObject toOptimisationSpace() {
         return objectives;
     }
 

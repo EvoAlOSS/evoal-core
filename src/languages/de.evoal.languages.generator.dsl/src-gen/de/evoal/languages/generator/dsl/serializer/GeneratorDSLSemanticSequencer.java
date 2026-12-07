@@ -29,7 +29,7 @@ import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
@@ -181,8 +181,8 @@ public class GeneratorDSLSemanticSequencer extends BaseLanguageSemanticSequencer
 			case ExpressionsPackage.OR_EXPRESSION:
 				sequence_OrExpressionRule(context, (OrExpression) semanticObject); 
 				return; 
-			case ExpressionsPackage.PARANTHESES:
-				sequence_ParanthesesRule(context, (Parantheses) semanticObject); 
+			case ExpressionsPackage.PARENTHESES:
+				sequence_ParenthesesRule(context, (Parentheses) semanticObject); 
 				return; 
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION:
 				sequence_PartialComparisonExpressionRule(context, (PartialComparisonExpression) semanticObject); 

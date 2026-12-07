@@ -232,7 +232,7 @@ public class ScaleValidator extends ExpressionsSwitch<ScaleType> {
 	}
 
 	@Override
-	public ScaleType caseParantheses(final Parantheses object) {
+	public ScaleType caseParentheses(final Parentheses object) {
 		return doSwitch(object.getSubExpression());
 	}
 

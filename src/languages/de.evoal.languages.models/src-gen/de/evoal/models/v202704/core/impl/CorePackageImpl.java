@@ -294,28 +294,8 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage
 		createResource(eNS_URI);
 
 		// Create annotations
-		// http://www.eclipse.org/OCL/Import
-		createImportAnnotations();
 		// https://evoal.de/v202704/models/core/DL-Mapping
 		createDLMappingAnnotations();
-	}
-
-	/**
-	 * Initializes the annotations for <b>http://www.eclipse.org/OCL/Import</b>.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	protected void createImportAnnotations()
-	{
-		String source = "http://www.eclipse.org/OCL/Import";
-		addAnnotation
-		  (this,
-		   source,
-		   new String[]
-		   {
-			   "expr", "platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/"
-		   });
 	}
 
 	/**

@@ -130,7 +130,7 @@ public class FitnessComparatorsTest {
             final FitnessValue value = comparator.toValue(objectives, fitness);
 
             // then
-            final TypedEObject optimisationSpaceValue = value.toOptmisationSpace();
+            final TypedEObject optimisationSpaceValue = value.toOptimisationSpace();
             final Fitness valueFitness = value.getFitness();
             Assertions.assertSame(objectives, optimisationSpaceValue);
             Assertions.assertSame(fitness, valueFitness);

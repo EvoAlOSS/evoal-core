@@ -13,14 +13,12 @@ import de.evoal.languages.v202704.base.definitions.Constrained;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.DataTypeDefinition;
 import de.evoal.languages.v202704.base.definitions.DataTypeTypeDefinition;
-import de.evoal.languages.v202704.base.definitions.DefinedFunctionName;
 import de.evoal.languages.v202704.base.definitions.Definition;
 import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
 import de.evoal.languages.v202704.base.definitions.DefinitionsPackage;
 import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
-import de.evoal.languages.v202704.base.definitions.FunctionName;
 import de.evoal.languages.v202704.base.definitions.LiteralDefinition;
 import de.evoal.languages.v202704.base.definitions.Parameter;
 import de.evoal.languages.v202704.base.definitions.RepresentationType;
@@ -222,20 +220,6 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	private EClass constantDefinitionEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	private EClass functionNameEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	private EClass definedFunctionNameEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -786,39 +770,6 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getFunctionName()
-	{
-		return functionNameEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EClass getDefinedFunctionName()
-	{
-		return definedFunctionNameEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getDefinedFunctionName_Definition()
-	{
-		return (EReference)definedFunctionNameEClass.getEStructuralFeatures().get(0);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
 	public EEnum getScaleType()
 	{
 		return scaleTypeEEnum;
@@ -925,11 +876,6 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		createEReference(constantDefinitionEClass, CONSTANT_DEFINITION__TYPE);
 		createEReference(constantDefinitionEClass, CONSTANT_DEFINITION__VALUE);
 
-		functionNameEClass = createEClass(FUNCTION_NAME);
-
-		definedFunctionNameEClass = createEClass(DEFINED_FUNCTION_NAME);
-		createEReference(definedFunctionNameEClass, DEFINED_FUNCTION_NAME__DEFINITION);
-
 		// Create enums
 		scaleTypeEEnum = createEEnum(SCALE_TYPE);
 		representationTypeEEnum = createEEnum(REPRESENTATION_TYPE);
@@ -990,7 +936,6 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		functionDefinitionEClass.getESuperTypes().add(this.getDefinition());
 		parameterEClass.getESuperTypes().add(this.getDefinition());
 		constantDefinitionEClass.getESuperTypes().add(this.getLiteralDefinition());
-		definedFunctionNameEClass.getESuperTypes().add(this.getFunctionName());
 
 		// Initialize classes and features; add operations and parameters
 		initEClass(constrainedEClass, Constrained.class, "Constrained", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
@@ -998,7 +943,7 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 
 		initEClass(definitionEClass, Definition.class, "Definition", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getDefinition_Name(), ecorePackage.getEString(), "name", null, 0, 1, Definition.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getDefinition_EAnnotations(), ecorePackage.getEAnnotation(), null, "eAnnotations", null, 0, -1, Definition.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
+		initEReference(getDefinition_EAnnotations(), ecorePackage.getEAnnotation(), null, "eAnnotations", null, 0, -1, Definition.class, IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
 
 		initEClass(valueDefinitionEClass, ValueDefinition.class, "ValueDefinition", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
@@ -1007,7 +952,7 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		initEClass(literalDefinitionEClass, LiteralDefinition.class, "LiteralDefinition", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
 		initEClass(scaledDefinitionEClass, ScaledDefinition.class, "ScaledDefinition", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getScaledDefinition_Scale(), this.getScaleType(), "scale", null, 0, 1, ScaledDefinition.class, IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getScaledDefinition_Scale(), this.getScaleType(), "scale", null, 0, 1, ScaledDefinition.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(classDefinitionEClass, ClassDefinition.class, "ClassDefinition", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getClassDefinition_Attributes(), this.getAttributeDefinition(), null, "attributes", null, 0, -1, ClassDefinition.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
@@ -1061,11 +1006,6 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		initEReference(getConstantDefinition_Type(), theTypesPackage.getType(), null, "type", null, 1, 1, ConstantDefinition.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getConstantDefinition_Value(), theExpressionsPackage.getExpression(), null, "value", null, 1, 1, ConstantDefinition.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
-		initEClass(functionNameEClass, FunctionName.class, "FunctionName", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-
-		initEClass(definedFunctionNameEClass, DefinedFunctionName.class, "DefinedFunctionName", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEReference(getDefinedFunctionName_Definition(), this.getFunctionDefinition(), null, "definition", null, 1, 1, DefinedFunctionName.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-
 		// Initialize enums and add enum literals
 		initEEnum(scaleTypeEEnum, ScaleType.class, "ScaleType");
 		addEEnumLiteral(scaleTypeEEnum, ScaleType.NOMINAL);
@@ -1084,30 +1024,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		createResource(eNS_URI);
 
 		// Create annotations
-		// http://www.eclipse.org/OCL/Import
-		createImportAnnotations();
 		// http://www.eclipse.org/OCL/Collection
 		createCollectionAnnotations();
-	}
-
-	/**
-	 * Initializes the annotations for <b>http://www.eclipse.org/OCL/Import</b>.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	protected void createImportAnnotations()
-	{
-		String source = "http://www.eclipse.org/OCL/Import";
-		addAnnotation
-		  (this,
-		   source,
-		   new String[]
-		   {
-			   "ecore", "http://www.eclipse.org/emf/2002/Ecore",
-			   "expr", "expressions.ecore#/",
-			   "types", "types.ecore#/"
-		   });
 	}
 
 	/**

@@ -86,7 +86,7 @@ public abstract class OptimisationValueImpl extends ComparableImpl<OptimisationV
 	 * @generated
 	 */
 	@Override
-	public TypedEObject toOptmisationSpace()
+	public TypedEObject toOptimisationSpace()
 	{
 		// TODO: implement this method
 		// Ensure that you remove @generated or mark it @generated NOT

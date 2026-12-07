@@ -12,7 +12,7 @@ import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
 import de.evoal.languages.v202704.base.expressions.SelfReference;
@@ -86,8 +86,8 @@ public class DataReferenceSwitch extends ExpressionsSwitch<DataDescription> {
     }
     /*
         @Override
-        public DataDescription caseCallOrLiteralOrReferenceOrParantheses(CallOrLiteralOrReferenceOrParantheses object) {
-            return super.caseCallOrLiteralOrReferenceOrParantheses(object);
+        public DataDescription caseCallOrLiteralOrReferenceOrParentheses(CallOrLiteralOrReferenceOrParentheses object) {
+            return super.caseCallOrLiteralOrReferenceOrParentheses(object);
         }
     */
 
@@ -117,7 +117,7 @@ public class DataReferenceSwitch extends ExpressionsSwitch<DataDescription> {
     }
 
     @Override
-    public DataDescription caseParantheses(Parantheses object) {
+    public DataDescription caseParentheses(Parentheses object) {
         return this.doSwitch(object.getSubExpression());
     }
 

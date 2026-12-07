@@ -123,24 +123,6 @@ public interface DefinitionsFactory extends EFactory
 	ConstantDefinition createConstantDefinition();
 
 	/**
-	 * Returns a new object of class '<em>Function Name</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Function Name</em>'.
-	 * @generated
-	 */
-	FunctionName createFunctionName();
-
-	/**
-	 * Returns a new object of class '<em>Defined Function Name</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Defined Function Name</em>'.
-	 * @generated
-	 */
-	DefinedFunctionName createDefinedFunctionName();
-
-	/**
 	 * Returns the package supported by this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

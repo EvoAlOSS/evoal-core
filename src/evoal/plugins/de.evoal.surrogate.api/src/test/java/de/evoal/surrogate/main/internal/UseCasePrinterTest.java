@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import de.evoal.languages.v202704.base.expressions.Factor;
+import de.evoal.languages.v202704.base.expressions.SiPrefix;
 
 /**
  * The printer writes number literals with their SI prefix after a space, e.g. {@code 100 µ}
@@ -24,7 +24,7 @@ public class UseCasePrinterTest {
         @Test
         public void nothingFollowsTheNumber() {
             // when
-            final String prefix = UseCasePrinter.prefix(Factor.NONE);
+            final String prefix = UseCasePrinter.prefix(SiPrefix.NONE);
 
             // then
             Assertions.assertEquals("", prefix);
@@ -37,24 +37,25 @@ public class UseCasePrinterTest {
         @Test
         public void everyPrefixHasItsOwnSymbol() {
             // when
-            final Set<String> prefixes = Arrays.stream(Factor.values())
-                                               .filter(factor -> factor != Factor.NONE)
+            final Set<String> prefixes = Arrays.stream(SiPrefix.values())
+                                               .filter(prefix -> prefix != SiPrefix.NONE)
                                                .map(UseCasePrinter::prefix)
                                                .collect(Collectors.toSet());
 
             // then
-            Assertions.assertEquals(Factor.values().length - 1, prefixes.size());
+            Assertions.assertEquals(SiPrefix.values().length - 1, prefixes.size());
             Assertions.assertFalse(prefixes.contains(""));
         }
 
         @ParameterizedTest
-        @CsvSource({ "MICRO, ' µ'", "MILLI, ' m'", "KILO, ' k'", "MEGA, ' M'", "EXA, ' E'", "DEKA, ' da'" })
-        public void theSymbolOfTheLanguagesFollowsASpace(final Factor factor, final String expected) {
+        @CsvSource({ "MICRO, ' µ'", "MILLI, ' m'", "KILO, ' k'", "MEGA, ' M'", "EXA, ' E'", "DECA, ' da'",
+                     "QUETTA, ' Q'", "RONNA, ' R'", "RONTO, ' r'", "QUECTO, ' q'" })
+        public void theSymbolOfTheLanguagesFollowsASpace(final SiPrefix prefix, final String expected) {
             // when
-            final String prefix = UseCasePrinter.prefix(factor);
+            final String printed = UseCasePrinter.prefix(prefix);
 
             // then
-            Assertions.assertEquals(expected, prefix);
+            Assertions.assertEquals(expected, printed);
         }
     }
 }

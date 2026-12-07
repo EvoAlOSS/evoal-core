@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="ddl" nsURI="https://evoal.de/v202704/languages/ddl" nsPrefix="ddl">
-  <eAnnotations source="http://www.eclipse.org/OCL/Import">
-    <details key="base" value="platform:/resource/de.evoal.languages.model.base/model/model.ecore#/"/>
-    <details key="defs" value="platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/"/>
-    <details key="dl" value="platform:/resource/de.evoal.languages.model.dl/model/model.ecore#/"/>
-    <details key="ecore" value="http://www.eclipse.org/emf/2002/Ecore"/>
-    <details key="exprs" value="platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/"/>
-  </eAnnotations>
   <eClassifiers xsi:type="ecore:EClass" name="DataDescriptionModule" eSuperTypes="base.ecore#//Module">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
       <details key="documentation" value="&#xA;A data description module corresponds to a 'ddl' file.&#xA;"/>

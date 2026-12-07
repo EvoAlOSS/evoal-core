@@ -176,16 +176,6 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl
 				return createConstantDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseFunctionName(FunctionName object)
-			{
-				return createFunctionNameAdapter();
-			}
-			@Override
-			public Adapter caseDefinedFunctionName(DefinedFunctionName object)
-			{
-				return createDefinedFunctionNameAdapter();
-			}
-			@Override
 			public Adapter defaultCase(EObject object)
 			{
 				return createEObjectAdapter();
@@ -503,36 +493,6 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl
 	 * @generated
 	 */
 	public Adapter createConstantDefinitionAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.definitions.FunctionName <em>Function Name</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.definitions.FunctionName
-	 * @generated
-	 */
-	public Adapter createFunctionNameAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.definitions.DefinedFunctionName <em>Defined Function Name</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.definitions.DefinedFunctionName
-	 * @generated
-	 */
-	public Adapter createDefinedFunctionNameAdapter()
 	{
 		return null;
 	}

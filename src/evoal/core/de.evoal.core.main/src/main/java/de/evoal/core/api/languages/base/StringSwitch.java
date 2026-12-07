@@ -11,7 +11,7 @@ import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
@@ -82,8 +82,8 @@ public class StringSwitch extends ExpressionsSwitch<String> {
     }
     /*
         @Override
-        public String caseCallOrLiteralOrReferenceOrParantheses(CallOrLiteralOrReferenceOrParantheses object) {
-            return super.caseCallOrLiteralOrReferenceOrParantheses(object);
+        public String caseCallOrLiteralOrReferenceOrParentheses(CallOrLiteralOrReferenceOrParentheses object) {
+            return super.caseCallOrLiteralOrReferenceOrParentheses(object);
         }
     */
 
@@ -113,7 +113,7 @@ public class StringSwitch extends ExpressionsSwitch<String> {
     }
 
     @Override
-    public String caseParantheses(Parantheses object) {
+    public String caseParentheses(Parentheses object) {
         return this.doSwitch(object.getSubExpression());
     }
 }

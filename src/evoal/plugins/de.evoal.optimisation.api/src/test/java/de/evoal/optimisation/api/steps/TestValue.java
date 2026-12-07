@@ -38,7 +38,7 @@ final class TestValue extends MinimalEObjectImpl.Container implements Optimisati
     }
 
     @Override
-    public TypedEObject toOptmisationSpace() {
+    public TypedEObject toOptimisationSpace() {
         return null;
     }
 

@@ -25,13 +25,13 @@ import de.evoal.languages.v202704.base.expressions.Array;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
-import de.evoal.languages.v202704.base.expressions.Factor;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
+import de.evoal.languages.v202704.base.expressions.SiPrefix;
 import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.types.EnumDefinitionReference;
@@ -129,7 +129,7 @@ public class ValueConverterTest {
         public void anIntegerWithAPrefixIsScaled() {
             // given
             final IntegerLiteral literal = integer(100);
-            literal.setFactor(Factor.MICRO);
+            literal.setPrefix(SiPrefix.MICRO);
 
             // when
             final Object value = converter.convert(literal);
@@ -186,7 +186,7 @@ public class ValueConverterTest {
         public void anIntegerWithAPrefixThatIsNoWholeNumberIsRejected() {
             // given
             final IntegerLiteral literal = integer(1500);
-            literal.setFactor(Factor.MILLI);
+            literal.setPrefix(SiPrefix.MILLI);
 
             // when and then
             Assertions.assertThrows(IllegalArgumentException.class, () -> converter.convert(literal));

@@ -88,11 +88,6 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl
 				return createTerminationCriterionAdapter();
 			}
 			@Override
-			public Adapter caseSelection(Selection object)
-			{
-				return createSelectionAdapter();
-			}
-			@Override
 			public Adapter caseOptimisationValue(OptimisationValue object)
 			{
 				return createOptimisationValueAdapter();
@@ -160,21 +155,6 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl
 	 * @generated
 	 */
 	public Adapter createTerminationCriterionAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.models.v202704.optimisation.execution.Selection <em>Selection</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.models.v202704.optimisation.execution.Selection
-	 * @generated
-	 */
-	public Adapter createSelectionAdapter()
 	{
 		return null;
 	}

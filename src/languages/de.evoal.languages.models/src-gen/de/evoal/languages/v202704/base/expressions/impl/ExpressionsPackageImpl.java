@@ -14,7 +14,6 @@ import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
 import de.evoal.languages.v202704.base.expressions.AndExpression;
 import de.evoal.languages.v202704.base.expressions.Array;
 import de.evoal.languages.v202704.base.expressions.Attribute;
-import de.evoal.languages.v202704.base.expressions.AttributeDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
 import de.evoal.languages.v202704.base.expressions.Call;
@@ -25,29 +24,27 @@ import de.evoal.languages.v202704.base.expressions.ConstantExpression;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
-import de.evoal.languages.v202704.base.expressions.Factor;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.languages.v202704.base.expressions.Literal;
-import de.evoal.languages.v202704.base.expressions.LiteralDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.NumberLiteral;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.ReadExpression;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
 import de.evoal.languages.v202704.base.expressions.SelfReference;
+import de.evoal.languages.v202704.base.expressions.SiPrefix;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.ValueReference;
-import de.evoal.languages.v202704.base.expressions.WriteExpression;
 import de.evoal.languages.v202704.base.expressions.XorExpression;
 
 import de.evoal.languages.v202704.base.impl.BasePackageImpl;
@@ -118,13 +115,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	private EClass constantExpressionEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	private EClass writeExpressionEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -285,20 +275,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private EClass attributeDefinitionReferenceEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	private EClass literalDefinitionReferenceEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
 	private EClass typeDefinitionReferenceEClass = null;
 
 	/**
@@ -327,7 +303,7 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private EClass paranthesesEClass = null;
+	private EClass parenthesesEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -362,7 +338,7 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private EEnum factorEEnum = null;
+	private EEnum siPrefixEEnum = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -502,17 +478,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	public EClass getConstantExpression()
 	{
 		return constantExpressionEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EClass getWriteExpression()
-	{
-		return writeExpressionEClass;
 	}
 
 	/**
@@ -862,7 +827,7 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getNumberLiteral_Factor()
+	public EAttribute getNumberLiteral_Prefix()
 	{
 		return (EAttribute)numberLiteralEClass.getEStructuralFeatures().get(0);
 	}
@@ -1104,28 +1069,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getAttributeDefinitionReference()
-	{
-		return attributeDefinitionReferenceEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EClass getLiteralDefinitionReference()
-	{
-		return literalDefinitionReferenceEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
 	public EClass getTypeDefinitionReference()
 	{
 		return typeDefinitionReferenceEClass;
@@ -1225,9 +1168,9 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getParantheses()
+	public EClass getParentheses()
 	{
-		return paranthesesEClass;
+		return parenthesesEClass;
 	}
 
 	/**
@@ -1236,9 +1179,9 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getParantheses_SubExpression()
+	public EReference getParentheses_SubExpression()
 	{
-		return (EReference)paranthesesEClass.getEStructuralFeatures().get(0);
+		return (EReference)parenthesesEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -1302,9 +1245,9 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EEnum getFactor()
+	public EEnum getSiPrefix()
 	{
-		return factorEEnum;
+		return siPrefixEEnum;
 	}
 
 	/**
@@ -1355,8 +1298,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 
 		constantExpressionEClass = createEClass(CONSTANT_EXPRESSION);
 
-		writeExpressionEClass = createEClass(WRITE_EXPRESSION);
-
 		orExpressionEClass = createEClass(OR_EXPRESSION);
 		createEReference(orExpressionEClass, OR_EXPRESSION__SUB_EXPRESSIONS);
 
@@ -1399,7 +1340,7 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		literalEClass = createEClass(LITERAL);
 
 		numberLiteralEClass = createEClass(NUMBER_LITERAL);
-		createEAttribute(numberLiteralEClass, NUMBER_LITERAL__FACTOR);
+		createEAttribute(numberLiteralEClass, NUMBER_LITERAL__PREFIX);
 
 		integerLiteralEClass = createEClass(INTEGER_LITERAL);
 		createEAttribute(integerLiteralEClass, INTEGER_LITERAL__LITERAL);
@@ -1432,10 +1373,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		valueDefinitionReferenceEClass = createEClass(VALUE_DEFINITION_REFERENCE);
 		createEReference(valueDefinitionReferenceEClass, VALUE_DEFINITION_REFERENCE__DEFINITION);
 
-		attributeDefinitionReferenceEClass = createEClass(ATTRIBUTE_DEFINITION_REFERENCE);
-
-		literalDefinitionReferenceEClass = createEClass(LITERAL_DEFINITION_REFERENCE);
-
 		typeDefinitionReferenceEClass = createEClass(TYPE_DEFINITION_REFERENCE);
 		createEReference(typeDefinitionReferenceEClass, TYPE_DEFINITION_REFERENCE__DEFINITION);
 
@@ -1449,8 +1386,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		pathExpressionEClass = createEClass(PATH_EXPRESSION);
 		createEAttribute(pathExpressionEClass, PATH_EXPRESSION__PATH);
 
-		paranthesesEClass = createEClass(PARANTHESES);
-		createEReference(paranthesesEClass, PARANTHESES__SUB_EXPRESSION);
+		parenthesesEClass = createEClass(PARENTHESES);
+		createEReference(parenthesesEClass, PARENTHESES__SUB_EXPRESSION);
 
 		arrayEClass = createEClass(ARRAY);
 		createEReference(arrayEClass, ARRAY__VALUES);
@@ -1459,7 +1396,7 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		comparisonOperatorEEnum = createEEnum(COMPARISON_OPERATOR);
 		addOrSubtractOperatorEEnum = createEEnum(ADD_OR_SUBTRACT_OPERATOR);
 		multiplyDivideModuloOperatorEEnum = createEEnum(MULTIPLY_DIVIDE_MODULO_OPERATOR);
-		factorEEnum = createEEnum(FACTOR);
+		siPrefixEEnum = createEEnum(SI_PREFIX);
 
 		// Create data types
 		numberEDataType = createEDataType(NUMBER);
@@ -1499,7 +1436,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		// Add supertypes to classes
 		readExpressionEClass.getESuperTypes().add(this.getExpression());
 		constantExpressionEClass.getESuperTypes().add(this.getReadExpression());
-		writeExpressionEClass.getESuperTypes().add(this.getExpression());
 		orExpressionEClass.getESuperTypes().add(this.getReadExpression());
 		xorExpressionEClass.getESuperTypes().add(this.getReadExpression());
 		andExpressionEClass.getESuperTypes().add(this.getReadExpression());
@@ -1521,13 +1457,11 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		selfReferenceEClass.getESuperTypes().add(this.getValueReference());
 		configurationReferenceEClass.getESuperTypes().add(this.getValueReference());
 		valueDefinitionReferenceEClass.getESuperTypes().add(this.getValueReference());
-		attributeDefinitionReferenceEClass.getESuperTypes().add(this.getValueDefinitionReference());
-		literalDefinitionReferenceEClass.getESuperTypes().add(this.getValueDefinitionReference());
 		typeDefinitionReferenceEClass.getESuperTypes().add(this.getValueReference());
 		booleanLiteralEClass.getESuperTypes().add(this.getLiteral());
 		callEClass.getESuperTypes().add(this.getReadExpression());
 		pathExpressionEClass.getESuperTypes().add(this.getReadExpression());
-		paranthesesEClass.getESuperTypes().add(this.getReadExpression());
+		parenthesesEClass.getESuperTypes().add(this.getReadExpression());
 		arrayEClass.getESuperTypes().add(this.getReadExpression());
 
 		// Initialize classes and features; add operations and parameters
@@ -1536,8 +1470,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		initEClass(readExpressionEClass, ReadExpression.class, "ReadExpression", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
 		initEClass(constantExpressionEClass, ConstantExpression.class, "ConstantExpression", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-
-		initEClass(writeExpressionEClass, WriteExpression.class, "WriteExpression", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
 		initEClass(orExpressionEClass, OrExpression.class, "OrExpression", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getOrExpression_SubExpressions(), this.getXorExpression(), null, "subExpressions", null, 1, -1, OrExpression.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1583,7 +1515,7 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		addEOperation(literalEClass, ecorePackage.getEJavaObject(), "getValue", 1, 1, IS_UNIQUE, IS_ORDERED);
 
 		initEClass(numberLiteralEClass, NumberLiteral.class, "NumberLiteral", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getNumberLiteral_Factor(), this.getFactor(), "factor", "None", 1, 1, NumberLiteral.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNumberLiteral_Prefix(), this.getSiPrefix(), "prefix", "None", 1, 1, NumberLiteral.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		addEOperation(numberLiteralEClass, this.getNumber(), "getValue", 1, 1, IS_UNIQUE, IS_ORDERED);
 
@@ -1634,10 +1566,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 
 		addEOperation(valueDefinitionReferenceEClass, ecorePackage.getEBoolean(), "isAttributeReference", 1, 1, IS_UNIQUE, IS_ORDERED);
 
-		initEClass(attributeDefinitionReferenceEClass, AttributeDefinitionReference.class, "AttributeDefinitionReference", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-
-		initEClass(literalDefinitionReferenceEClass, LiteralDefinitionReference.class, "LiteralDefinitionReference", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-
 		initEClass(typeDefinitionReferenceEClass, TypeDefinitionReference.class, "TypeDefinitionReference", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getTypeDefinitionReference_Definition(), theDefinitionsPackage.getTypeDefinition(), null, "definition", null, 0, 1, TypeDefinitionReference.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
@@ -1653,8 +1581,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		initEClass(pathExpressionEClass, PathExpression.class, "PathExpression", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getPathExpression_Path(), ecorePackage.getEString(), "path", null, 1, 1, PathExpression.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
-		initEClass(paranthesesEClass, Parantheses.class, "Parantheses", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEReference(getParantheses_SubExpression(), this.getExpression(), null, "subExpression", null, 1, 1, Parantheses.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEClass(parenthesesEClass, Parentheses.class, "Parentheses", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getParentheses_SubExpression(), this.getExpression(), null, "subExpression", null, 1, 1, Parentheses.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(arrayEClass, Array.class, "Array", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getArray_Values(), this.getReadExpression(), null, "values", null, 0, -1, Array.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1677,28 +1605,32 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		addEEnumLiteral(multiplyDivideModuloOperatorEEnum, MultiplyDivideModuloOperator.DIVIDE);
 		addEEnumLiteral(multiplyDivideModuloOperatorEEnum, MultiplyDivideModuloOperator.MODULO);
 
-		initEEnum(factorEEnum, Factor.class, "Factor");
-		addEEnumLiteral(factorEEnum, Factor.YOTTA);
-		addEEnumLiteral(factorEEnum, Factor.ZETTA);
-		addEEnumLiteral(factorEEnum, Factor.EXA);
-		addEEnumLiteral(factorEEnum, Factor.PETA);
-		addEEnumLiteral(factorEEnum, Factor.TERA);
-		addEEnumLiteral(factorEEnum, Factor.GIGA);
-		addEEnumLiteral(factorEEnum, Factor.MEGA);
-		addEEnumLiteral(factorEEnum, Factor.KILO);
-		addEEnumLiteral(factorEEnum, Factor.HECTO);
-		addEEnumLiteral(factorEEnum, Factor.DEKA);
-		addEEnumLiteral(factorEEnum, Factor.NONE);
-		addEEnumLiteral(factorEEnum, Factor.DECI);
-		addEEnumLiteral(factorEEnum, Factor.CENTI);
-		addEEnumLiteral(factorEEnum, Factor.MILLI);
-		addEEnumLiteral(factorEEnum, Factor.MICRO);
-		addEEnumLiteral(factorEEnum, Factor.NANO);
-		addEEnumLiteral(factorEEnum, Factor.PIKO);
-		addEEnumLiteral(factorEEnum, Factor.FEMTO);
-		addEEnumLiteral(factorEEnum, Factor.ATTO);
-		addEEnumLiteral(factorEEnum, Factor.ZEPTO);
-		addEEnumLiteral(factorEEnum, Factor.YOCTO);
+		initEEnum(siPrefixEEnum, SiPrefix.class, "SiPrefix");
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.QUETTA);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.RONNA);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.YOTTA);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.ZETTA);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.EXA);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.PETA);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.TERA);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.GIGA);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.MEGA);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.KILO);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.HECTO);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.DECA);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.NONE);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.DECI);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.CENTI);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.MILLI);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.MICRO);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.NANO);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.PICO);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.FEMTO);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.ATTO);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.ZEPTO);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.YOCTO);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.RONTO);
+		addEEnumLiteral(siPrefixEEnum, SiPrefix.QUECTO);
 
 		// Initialize data types
 		initEDataType(numberEDataType, Number.class, "Number", !IS_SERIALIZABLE, !IS_GENERATED_INSTANCE_CLASS);
@@ -1707,30 +1639,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		createResource(eNS_URI);
 
 		// Create annotations
-		// http://www.eclipse.org/OCL/Import
-		createImportAnnotations();
 		// http://www.eclipse.org/OCL/Collection
 		createCollectionAnnotations();
-	}
-
-	/**
-	 * Initializes the annotations for <b>http://www.eclipse.org/OCL/Import</b>.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	protected void createImportAnnotations()
-	{
-		String source = "http://www.eclipse.org/OCL/Import";
-		addAnnotation
-		  (this,
-		   source,
-		   new String[]
-		   {
-			   "defs", "definitions.ecore#/",
-			   "ecore", "http://www.eclipse.org/emf/2002/Ecore",
-			   "types", "types.ecore#/"
-		   });
 	}
 
 	/**

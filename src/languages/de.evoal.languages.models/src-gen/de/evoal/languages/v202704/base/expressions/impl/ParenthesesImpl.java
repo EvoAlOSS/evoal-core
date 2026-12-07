@@ -1,13 +1,11 @@
 /**
  * (c) EvoAl Project
  */
-package de.evoal.languages.v202704.execution.impl;
+package de.evoal.languages.v202704.base.expressions.impl;
 
-import de.evoal.languages.v202704.base.impl.ModuleImpl;
-
-import de.evoal.languages.v202704.execution.ExecutionModule;
-import de.evoal.languages.v202704.execution.ExecutionPackage;
-import de.evoal.languages.v202704.execution.Program;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
+import de.evoal.languages.v202704.base.expressions.Parentheses;
 
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.NotificationChain;
@@ -19,35 +17,35 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
 
 /**
  * <!-- begin-user-doc -->
- * An implementation of the model object '<em><b>Module</b></em>'.
+ * An implementation of the model object '<em><b>Parentheses</b></em>'.
  * <!-- end-user-doc -->
  * <p>
  * The following features are implemented:
  * </p>
  * <ul>
- *   <li>{@link de.evoal.languages.v202704.execution.impl.ExecutionModuleImpl#getProgram <em>Program</em>}</li>
+ *   <li>{@link de.evoal.languages.v202704.base.expressions.impl.ParenthesesImpl#getSubExpression <em>Sub Expression</em>}</li>
  * </ul>
  *
  * @generated
  */
-public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule
+public class ParenthesesImpl extends ReadExpressionImpl implements Parentheses
 {
 	/**
-	 * The cached value of the '{@link #getProgram() <em>Program</em>}' containment reference.
+	 * The cached value of the '{@link #getSubExpression() <em>Sub Expression</em>}' containment reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see #getProgram()
+	 * @see #getSubExpression()
 	 * @generated
 	 * @ordered
 	 */
-	protected Program program;
+	protected Expression subExpression;
 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ExecutionModuleImpl()
+	protected ParenthesesImpl()
 	{
 		super();
 	}
@@ -60,7 +58,7 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule
 	@Override
 	protected EClass eStaticClass()
 	{
-		return ExecutionPackage.Literals.EXECUTION_MODULE;
+		return ExpressionsPackage.Literals.PARENTHESES;
 	}
 
 	/**
@@ -69,9 +67,9 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule
 	 * @generated
 	 */
 	@Override
-	public Program getProgram()
+	public Expression getSubExpression()
 	{
-		return program;
+		return subExpression;
 	}
 
 	/**
@@ -79,13 +77,13 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetProgram(Program newProgram, NotificationChain msgs)
+	public NotificationChain basicSetSubExpression(Expression newSubExpression, NotificationChain msgs)
 	{
-		Program oldProgram = program;
-		program = newProgram;
+		Expression oldSubExpression = subExpression;
+		subExpression = newSubExpression;
 		if (eNotificationRequired())
 		{
-			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExecutionPackage.EXECUTION_MODULE__PROGRAM, oldProgram, newProgram);
+			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExpressionsPackage.PARENTHESES__SUB_EXPRESSION, oldSubExpression, newSubExpression);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
 		return msgs;
@@ -97,20 +95,20 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule
 	 * @generated
 	 */
 	@Override
-	public void setProgram(Program newProgram)
+	public void setSubExpression(Expression newSubExpression)
 	{
-		if (newProgram != program)
+		if (newSubExpression != subExpression)
 		{
 			NotificationChain msgs = null;
-			if (program != null)
-				msgs = ((InternalEObject)program).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExecutionPackage.EXECUTION_MODULE__PROGRAM, null, msgs);
-			if (newProgram != null)
-				msgs = ((InternalEObject)newProgram).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - ExecutionPackage.EXECUTION_MODULE__PROGRAM, null, msgs);
-			msgs = basicSetProgram(newProgram, msgs);
+			if (subExpression != null)
+				msgs = ((InternalEObject)subExpression).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExpressionsPackage.PARENTHESES__SUB_EXPRESSION, null, msgs);
+			if (newSubExpression != null)
+				msgs = ((InternalEObject)newSubExpression).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - ExpressionsPackage.PARENTHESES__SUB_EXPRESSION, null, msgs);
+			msgs = basicSetSubExpression(newSubExpression, msgs);
 			if (msgs != null) msgs.dispatch();
 		}
 		else if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, ExecutionPackage.EXECUTION_MODULE__PROGRAM, newProgram, newProgram));
+			eNotify(new ENotificationImpl(this, Notification.SET, ExpressionsPackage.PARENTHESES__SUB_EXPRESSION, newSubExpression, newSubExpression));
 	}
 
 	/**
@@ -123,8 +121,8 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule
 	{
 		switch (featureID)
 		{
-			case ExecutionPackage.EXECUTION_MODULE__PROGRAM:
-				return basicSetProgram(null, msgs);
+			case ExpressionsPackage.PARENTHESES__SUB_EXPRESSION:
+				return basicSetSubExpression(null, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -139,8 +137,8 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule
 	{
 		switch (featureID)
 		{
-			case ExecutionPackage.EXECUTION_MODULE__PROGRAM:
-				return getProgram();
+			case ExpressionsPackage.PARENTHESES__SUB_EXPRESSION:
+				return getSubExpression();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -155,8 +153,8 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule
 	{
 		switch (featureID)
 		{
-			case ExecutionPackage.EXECUTION_MODULE__PROGRAM:
-				setProgram((Program)newValue);
+			case ExpressionsPackage.PARENTHESES__SUB_EXPRESSION:
+				setSubExpression((Expression)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -172,8 +170,8 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule
 	{
 		switch (featureID)
 		{
-			case ExecutionPackage.EXECUTION_MODULE__PROGRAM:
-				setProgram((Program)null);
+			case ExpressionsPackage.PARENTHESES__SUB_EXPRESSION:
+				setSubExpression((Expression)null);
 				return;
 		}
 		super.eUnset(featureID);
@@ -189,10 +187,10 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule
 	{
 		switch (featureID)
 		{
-			case ExecutionPackage.EXECUTION_MODULE__PROGRAM:
-				return program != null;
+			case ExpressionsPackage.PARENTHESES__SUB_EXPRESSION:
+				return subExpression != null;
 		}
 		return super.eIsSet(featureID);
 	}
 
-} //ExecutionModuleImpl
+} //ParenthesesImpl

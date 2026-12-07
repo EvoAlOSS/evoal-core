@@ -91,11 +91,6 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 				return createConstantExpressionAdapter();
 			}
 			@Override
-			public Adapter caseWriteExpression(WriteExpression object)
-			{
-				return createWriteExpressionAdapter();
-			}
-			@Override
 			public Adapter caseOrExpression(OrExpression object)
 			{
 				return createOrExpressionAdapter();
@@ -206,16 +201,6 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 				return createValueDefinitionReferenceAdapter();
 			}
 			@Override
-			public Adapter caseAttributeDefinitionReference(AttributeDefinitionReference object)
-			{
-				return createAttributeDefinitionReferenceAdapter();
-			}
-			@Override
-			public Adapter caseLiteralDefinitionReference(LiteralDefinitionReference object)
-			{
-				return createLiteralDefinitionReferenceAdapter();
-			}
-			@Override
 			public Adapter caseTypeDefinitionReference(TypeDefinitionReference object)
 			{
 				return createTypeDefinitionReferenceAdapter();
@@ -236,9 +221,9 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 				return createPathExpressionAdapter();
 			}
 			@Override
-			public Adapter caseParantheses(Parantheses object)
+			public Adapter caseParentheses(Parentheses object)
 			{
-				return createParanthesesAdapter();
+				return createParenthesesAdapter();
 			}
 			@Override
 			public Adapter caseArray(Array object)
@@ -308,21 +293,6 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 	 * @generated
 	 */
 	public Adapter createConstantExpressionAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.WriteExpression <em>Write Expression</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.WriteExpression
-	 * @generated
-	 */
-	public Adapter createWriteExpressionAdapter()
 	{
 		return null;
 	}
@@ -658,36 +628,6 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.AttributeDefinitionReference <em>Attribute Definition Reference</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.AttributeDefinitionReference
-	 * @generated
-	 */
-	public Adapter createAttributeDefinitionReferenceAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.LiteralDefinitionReference <em>Literal Definition Reference</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.LiteralDefinitionReference
-	 * @generated
-	 */
-	public Adapter createLiteralDefinitionReferenceAdapter()
-	{
-		return null;
-	}
-
-	/**
 	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.TypeDefinitionReference <em>Type Definition Reference</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
@@ -748,16 +688,16 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.Parantheses <em>Parantheses</em>}'.
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.Parentheses <em>Parentheses</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.Parantheses
+	 * @see de.evoal.languages.v202704.base.expressions.Parentheses
 	 * @generated
 	 */
-	public Adapter createParanthesesAdapter()
+	public Adapter createParenthesesAdapter()
 	{
 		return null;
 	}

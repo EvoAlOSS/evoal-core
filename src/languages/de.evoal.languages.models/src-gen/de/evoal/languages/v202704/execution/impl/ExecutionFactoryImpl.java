@@ -65,7 +65,6 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	{
 		switch (eClass.getClassifierID())
 		{
-			case ExecutionPackage.EXECUTION_MODULE: return createExecutionModule();
 			case ExecutionPackage.PROGRAM: return createProgram();
 			case ExecutionPackage.MODEL_FUNCTION: return createModelFunction();
 			case ExecutionPackage.STATEMENT: return createStatement();
@@ -82,18 +81,6 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public ExecutionModule createExecutionModule()
-	{
-		ExecutionModuleImpl executionModule = new ExecutionModuleImpl();
-		return executionModule;
 	}
 
 	/**

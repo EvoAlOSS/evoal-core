@@ -26,7 +26,6 @@ import org.eclipse.emf.ecore.EReference;
  * <!-- end-user-doc -->
  * @see de.evoal.languages.v202704.ol.OLFactory
  * @model kind="package"
- *        annotation="http://www.eclipse.org/OCL/Import ddl='platform:/resource/de.evoal.languages.model.ddl/model/model.ecore#/' el='platform:/resource/de.evoal.languages.model.base/model/model.ecore#/' expr='platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/'"
  * @generated
  */
 public interface OLPackage extends EPackage

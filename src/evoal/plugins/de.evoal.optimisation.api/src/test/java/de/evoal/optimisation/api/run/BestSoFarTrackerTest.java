@@ -414,7 +414,7 @@ public class BestSoFarTrackerTest {
         }
 
         @Override
-        public TypedEObject toOptmisationSpace() {
+        public TypedEObject toOptimisationSpace() {
             return null;
         }
 

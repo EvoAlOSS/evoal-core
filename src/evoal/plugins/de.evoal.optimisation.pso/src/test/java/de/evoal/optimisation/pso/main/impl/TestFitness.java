@@ -57,7 +57,7 @@ final class TestFitness extends MinimalEObjectImpl.Container implements Optimisa
     }
 
     @Override
-    public TypedEObject toOptmisationSpace() {
+    public TypedEObject toOptimisationSpace() {
         return null;
     }
 

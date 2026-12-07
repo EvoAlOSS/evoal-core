@@ -102,7 +102,7 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	public Number getValue()
 	{
 		// scale exactly, e.g. 100µ is 1.0E-4 and 3000m is 3
-		final java.math.BigDecimal value = java.math.BigDecimal.valueOf(literal).scaleByPowerOfTen(getFactor().getValue());
+		final java.math.BigDecimal value = java.math.BigDecimal.valueOf(literal).scaleByPowerOfTen(getPrefix().getValue());
 		try {
 		  // a whole number in the range of int stays an integer
 		  return value.intValueExact();

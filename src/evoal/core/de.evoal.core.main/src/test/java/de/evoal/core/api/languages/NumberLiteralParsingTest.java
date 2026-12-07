@@ -13,20 +13,21 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.interpreter.ConstantEvaluator;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Expression;
-import de.evoal.languages.v202704.base.expressions.Factor;
 import de.evoal.languages.v202704.base.expressions.NumberLiteral;
+import de.evoal.languages.v202704.base.expressions.SiPrefix;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 
 /**
  * Tests how the languages read number literals (#395): both {@code e} and {@code E} start an
- *   exponent, the SI prefix after a number is a name that has to be one of the 20 SI symbols,
+ *   exponent, the SI prefix after a number is a name that has to be one of the 24 SI symbols,
  *   and single letters such as {@code k} are names everywhere else.
  */
 public class NumberLiteralParsingTest {
@@ -81,13 +82,13 @@ public class NumberLiteralParsingTest {
     }
 
     /**
-     * @return The factor of the first number literal of the expression.
+     * @return The SI prefix of the first number literal of the expression.
      */
-    private static Factor factorOf(final String expression) {
+    private static SiPrefix prefixOf(final String expression) {
         final Resource resource = ddl(expression);
         assertNoSyntaxErrors(expression, resource);
 
-        return first(resource, NumberLiteral.class).getFactor();
+        return first(resource, NumberLiteral.class).getPrefix();
     }
 
     private static <T extends EObject> T first(final Resource resource, final Class<T> type) {
@@ -126,10 +127,10 @@ public class NumberLiteralParsingTest {
         @Test
         public void aCapitalExponentIsNoPrefix() {
             // when
-            final Factor factor = factorOf("1E-7");
+            final SiPrefix prefix = prefixOf("1E-7");
 
             // then
-            Assertions.assertEquals(Factor.NONE, factor);
+            Assertions.assertEquals(SiPrefix.NONE, prefix);
         }
     }
 
@@ -157,13 +158,40 @@ public class NumberLiteralParsingTest {
         }
 
         @ParameterizedTest
+        @CsvSource({ "Q, 30", "R, 27", "Y, 24", "Z, 21", "E, 18", "P, 15", "T, 12", "G, 9", "M, 6", "k, 3", "h, 2",
+                     "da, 1", "d, -1", "c, -2", "m, -3", "µ, -6", "n, -9", "p, -12", "f, -15", "a, -18", "z, -21",
+                     "y, -24", "r, -27", "q, -30" })
+        public void everySymbolScalesByItsPowerOfTen(final String symbol, final int exponent) {
+            // when
+            final Number value = (Number) evaluate("2.5 " + symbol);
+
+            // then
+            final double scaled = value.doubleValue();
+            final double expected = Double.parseDouble("2.5E" + exponent);
+            Assertions.assertEquals(expected, scaled);
+        }
+
+        @ParameterizedTest
+        @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = "NONE")
+        public void everyPrefixIsReadFromItsLiteral(final SiPrefix expected) {
+            // given
+            final String symbol = expected.getLiteral();
+
+            // when
+            final SiPrefix prefix = prefixOf("2 " + symbol);
+
+            // then
+            Assertions.assertEquals(expected, prefix);
+        }
+
+        @ParameterizedTest
         @ValueSource(strings = { "280µ", "280 µ", "280μ", "280 μ" })
         public void microHasTwoSpellings(final String expression) {
             // when
-            final Factor factor = factorOf(expression);
+            final SiPrefix prefix = prefixOf(expression);
 
             // then
-            Assertions.assertEquals(Factor.MICRO, factor);
+            Assertions.assertEquals(SiPrefix.MICRO, prefix);
         }
     }
 
@@ -171,7 +199,7 @@ public class NumberLiteralParsingTest {
     @DisplayName("given a name after a number that is no SI prefix")
     class NoPrefix {
         @ParameterizedTest
-        @ValueSource(strings = { "2E", "1.5E", "2^k", "2^x", "100 kg" })
+        @ValueSource(strings = { "2E", "1.5E", "2^k", "2^x", "100 kg", "2 None", "2 NONE", "2 Kilo", "2 K" })
         public void theNumberIsASyntaxError(final String expression) {
             // given
             final Resource resource = ddl(expression);

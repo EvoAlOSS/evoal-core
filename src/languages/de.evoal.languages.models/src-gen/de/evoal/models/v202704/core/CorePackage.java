@@ -20,7 +20,6 @@ import org.eclipse.emf.ecore.EPackage;
  * <!-- end-user-doc -->
  * @see de.evoal.models.v202704.core.CoreFactory
  * @model kind="package"
- *        annotation="http://www.eclipse.org/OCL/Import expr='platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/'"
  * @generated
  */
 public interface CorePackage extends EPackage

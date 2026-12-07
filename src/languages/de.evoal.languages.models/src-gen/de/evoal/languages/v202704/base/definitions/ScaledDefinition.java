@@ -40,7 +40,7 @@ public interface ScaledDefinition extends EObject
 	 * @see de.evoal.languages.v202704.base.definitions.ScaleType
 	 * @see #setScale(ScaleType)
 	 * @see de.evoal.languages.v202704.base.definitions.DefinitionsPackage#getScaledDefinition_Scale()
-	 * @model transient="true"
+	 * @model
 	 * @generated
 	 */
 	ScaleType getScale();

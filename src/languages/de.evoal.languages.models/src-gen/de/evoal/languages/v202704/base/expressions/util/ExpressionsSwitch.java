@@ -97,14 +97,6 @@ public class ExpressionsSwitch<T> extends Switch<T>
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.WRITE_EXPRESSION:
-			{
-				WriteExpression writeExpression = (WriteExpression)theEObject;
-				T result = caseWriteExpression(writeExpression);
-				if (result == null) result = caseExpression(writeExpression);
-				if (result == null) result = defaultCase(theEObject);
-				return result;
-			}
 			case ExpressionsPackage.OR_EXPRESSION:
 			{
 				OrExpression orExpression = (OrExpression)theEObject;
@@ -321,30 +313,6 @@ public class ExpressionsSwitch<T> extends Switch<T>
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.ATTRIBUTE_DEFINITION_REFERENCE:
-			{
-				AttributeDefinitionReference attributeDefinitionReference = (AttributeDefinitionReference)theEObject;
-				T result = caseAttributeDefinitionReference(attributeDefinitionReference);
-				if (result == null) result = caseValueDefinitionReference(attributeDefinitionReference);
-				if (result == null) result = caseValueReference(attributeDefinitionReference);
-				if (result == null) result = caseConstantExpression(attributeDefinitionReference);
-				if (result == null) result = caseReadExpression(attributeDefinitionReference);
-				if (result == null) result = caseExpression(attributeDefinitionReference);
-				if (result == null) result = defaultCase(theEObject);
-				return result;
-			}
-			case ExpressionsPackage.LITERAL_DEFINITION_REFERENCE:
-			{
-				LiteralDefinitionReference literalDefinitionReference = (LiteralDefinitionReference)theEObject;
-				T result = caseLiteralDefinitionReference(literalDefinitionReference);
-				if (result == null) result = caseValueDefinitionReference(literalDefinitionReference);
-				if (result == null) result = caseValueReference(literalDefinitionReference);
-				if (result == null) result = caseConstantExpression(literalDefinitionReference);
-				if (result == null) result = caseReadExpression(literalDefinitionReference);
-				if (result == null) result = caseExpression(literalDefinitionReference);
-				if (result == null) result = defaultCase(theEObject);
-				return result;
-			}
 			case ExpressionsPackage.TYPE_DEFINITION_REFERENCE:
 			{
 				TypeDefinitionReference typeDefinitionReference = (TypeDefinitionReference)theEObject;
@@ -385,12 +353,12 @@ public class ExpressionsSwitch<T> extends Switch<T>
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.PARANTHESES:
+			case ExpressionsPackage.PARENTHESES:
 			{
-				Parantheses parantheses = (Parantheses)theEObject;
-				T result = caseParantheses(parantheses);
-				if (result == null) result = caseReadExpression(parantheses);
-				if (result == null) result = caseExpression(parantheses);
+				Parentheses parentheses = (Parentheses)theEObject;
+				T result = caseParentheses(parentheses);
+				if (result == null) result = caseReadExpression(parentheses);
+				if (result == null) result = caseExpression(parentheses);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
@@ -451,22 +419,6 @@ public class ExpressionsSwitch<T> extends Switch<T>
 	 * @generated
 	 */
 	public T caseConstantExpression(ConstantExpression object)
-	{
-		return null;
-	}
-
-	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Write Expression</em>'.
-	 * <!-- begin-user-doc -->
-	 * This implementation returns null;
-	 * returning a non-null result will terminate the switch.
-	 * <!-- end-user-doc -->
-	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Write Expression</em>'.
-	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
-	 * @generated
-	 */
-	public T caseWriteExpression(WriteExpression object)
 	{
 		return null;
 	}
@@ -824,38 +776,6 @@ public class ExpressionsSwitch<T> extends Switch<T>
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Attribute Definition Reference</em>'.
-	 * <!-- begin-user-doc -->
-	 * This implementation returns null;
-	 * returning a non-null result will terminate the switch.
-	 * <!-- end-user-doc -->
-	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Attribute Definition Reference</em>'.
-	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
-	 * @generated
-	 */
-	public T caseAttributeDefinitionReference(AttributeDefinitionReference object)
-	{
-		return null;
-	}
-
-	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Literal Definition Reference</em>'.
-	 * <!-- begin-user-doc -->
-	 * This implementation returns null;
-	 * returning a non-null result will terminate the switch.
-	 * <!-- end-user-doc -->
-	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Literal Definition Reference</em>'.
-	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
-	 * @generated
-	 */
-	public T caseLiteralDefinitionReference(LiteralDefinitionReference object)
-	{
-		return null;
-	}
-
-	/**
 	 * Returns the result of interpreting the object as an instance of '<em>Type Definition Reference</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
@@ -920,17 +840,17 @@ public class ExpressionsSwitch<T> extends Switch<T>
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Parantheses</em>'.
+	 * Returns the result of interpreting the object as an instance of '<em>Parentheses</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
 	 * returning a non-null result will terminate the switch.
 	 * <!-- end-user-doc -->
 	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Parantheses</em>'.
+	 * @return the result of interpreting the object as an instance of '<em>Parentheses</em>'.
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseParantheses(Parantheses object)
+	public T caseParentheses(Parentheses object)
 	{
 		return null;
 	}

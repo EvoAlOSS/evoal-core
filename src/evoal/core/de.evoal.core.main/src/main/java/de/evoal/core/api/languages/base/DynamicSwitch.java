@@ -8,7 +8,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.languages.interpreter.AbstractExpressionEvaluator;
-import de.evoal.languages.interpreter.ConstantEvaluator;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ValueReference;
@@ -39,7 +38,6 @@ public class DynamicSwitch extends AbstractExpressionEvaluator {
     public DynamicSwitch(final @NonNull Map<EStructuralFeature, Object> symbolTable, final @NonNull Map<DataDescription, EStructuralFeature> features) {
         this.symbolTable = symbolTable;
         this.features = features;
-        setConstantEvaluator(new ConstantEvaluator());
     }
 
     @Override

@@ -134,8 +134,8 @@ public final class FeasibilityValue extends OptimisationValueWithDistanceImpl {
     }
 
     @Override
-    public TypedEObject toOptmisationSpace() {
-        return fitness.toOptmisationSpace();
+    public TypedEObject toOptimisationSpace() {
+        return fitness.toOptimisationSpace();
     }
 
     /**

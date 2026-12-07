@@ -26,7 +26,7 @@ import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.NumberLiteral;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
@@ -204,7 +204,7 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
     }
 
     @Override
-    public Term caseParantheses(final Parantheses object) {
+    public Term caseParentheses(final Parentheses object) {
         final Expression subExpression = object.getSubExpression();
 
         return doSwitch(subExpression);

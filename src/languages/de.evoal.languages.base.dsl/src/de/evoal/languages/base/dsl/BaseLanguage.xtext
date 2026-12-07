@@ -72,7 +72,7 @@ ReadExpressionRule returns ReadExpression:
 	ArrayRule
 	| CallRule
 	| LiteralRule
-	| ParanthesesRule
+	| ParenthesesRule
 	| PathExpressionRule
 	| ReferenceRule;
 
@@ -85,7 +85,7 @@ ArrayRule returns Array:
 	'[' (values += OrExpressionRule (',' values += OrExpressionRule)* )? ']'
 ;
 
-ParanthesesRule returns Parantheses:
+ParenthesesRule returns Parentheses:
 	'(' subExpression = ExpressionRule ')'
 ;
 
@@ -165,11 +165,11 @@ NumberLiteralRule returns NumberLiteral:
 ;
 
 RealLiteralRule returns RealLiteral :
-	literal = DOUBLE (factor = SiPrefix)?
+	literal = DOUBLE (prefix = SiPrefixRule)?
 ;
 
 IntegerLiteralRule returns IntegerLiteral:
-	literal = INT (factor = SiPrefix)?
+	literal = INT (prefix = SiPrefixRule)?
 ;
 
 StringLiteralRule returns StringLiteral:
@@ -178,11 +178,11 @@ StringLiteralRule returns StringLiteral:
 
 /*
  * The SI prefix after a number, e.g. the 'k' of '2.5k' or '2.5 k'. The symbols are names, not
- * keywords, so that single letters stay free for names: SiPrefixConverter accepts exactly the 20
+ * keywords, so that single letters stay free for names: SiPrefixConverter accepts exactly the 24
  * SI symbols. Micro can be written with the micro sign (U+00B5) or the Greek mu (U+03BC). 'E'
  * (exa) needs a space after the number, since '2E' starts an exponent.
  */
-SiPrefix returns Factor:
+SiPrefixRule returns SiPrefix:
 	ID | 'µ' | 'μ'
 ;
 

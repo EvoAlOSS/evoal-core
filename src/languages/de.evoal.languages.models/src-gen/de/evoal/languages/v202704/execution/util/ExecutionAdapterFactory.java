@@ -81,11 +81,6 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl
 		new ExecutionSwitch<Adapter>()
 		{
 			@Override
-			public Adapter caseExecutionModule(ExecutionModule object)
-			{
-				return createExecutionModuleAdapter();
-			}
-			@Override
 			public Adapter caseProgram(Program object)
 			{
 				return createProgramAdapter();
@@ -161,11 +156,6 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl
 				return createNamedVariableAdapter();
 			}
 			@Override
-			public Adapter caseModule(de.evoal.languages.v202704.base.Module object)
-			{
-				return createModuleAdapter();
-			}
-			@Override
 			public Adapter caseExpression(Expression object)
 			{
 				return createExpressionAdapter();
@@ -206,21 +196,6 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.execution.ExecutionModule <em>Module</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.execution.ExecutionModule
-	 * @generated
-	 */
-	public Adapter createExecutionModuleAdapter()
-	{
-		return null;
-	}
 
 	/**
 	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.execution.Program <em>Program</em>}'.
@@ -443,21 +418,6 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl
 	 * @generated
 	 */
 	public Adapter createNamedVariableAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.Module <em>Module</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.Module
-	 * @generated
-	 */
-	public Adapter createModuleAdapter()
 	{
 		return null;
 	}

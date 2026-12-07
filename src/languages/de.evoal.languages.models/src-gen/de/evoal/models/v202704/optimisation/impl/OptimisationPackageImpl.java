@@ -364,29 +364,6 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 
 		// Create resource
 		createResource(eNS_URI);
-
-		// Create annotations
-		// http://www.eclipse.org/OCL/Import
-		createImportAnnotations();
-	}
-
-	/**
-	 * Initializes the annotations for <b>http://www.eclipse.org/OCL/Import</b>.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	protected void createImportAnnotations()
-	{
-		String source = "http://www.eclipse.org/OCL/Import";
-		addAnnotation
-		  (this,
-		   source,
-		   new String[]
-		   {
-			   "core", "core.ecore#/",
-			   "ecore", "http://www.eclipse.org/emf/2002/Ecore"
-		   });
 	}
 
 } //OptimisationPackageImpl

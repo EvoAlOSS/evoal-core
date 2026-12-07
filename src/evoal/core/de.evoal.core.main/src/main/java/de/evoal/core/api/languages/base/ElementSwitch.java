@@ -11,7 +11,7 @@ import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.ReadExpression;
 import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
@@ -98,7 +98,7 @@ public final class ElementSwitch extends ExpressionsSwitch<Optional<ReadExpressi
     }
 
     @Override
-    public Optional<ReadExpression> caseParantheses(final Parantheses object) {
+    public Optional<ReadExpression> caseParentheses(final Parentheses object) {
         return doSwitch(object.getSubExpression());
     }
 

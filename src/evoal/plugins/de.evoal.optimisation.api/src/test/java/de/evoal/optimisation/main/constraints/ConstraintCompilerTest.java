@@ -32,7 +32,7 @@ import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
-import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.ReadExpression;
@@ -197,8 +197,8 @@ public class ConstraintCompilerTest {
     /**
      * @return The expression in parentheses, usable as an operand.
      */
-    private static Parantheses parentheses(final Expression expression) {
-        final Parantheses parentheses = EXPRESSIONS.createParantheses();
+    private static Parentheses parentheses(final Expression expression) {
+        final Parentheses parentheses = EXPRESSIONS.createParentheses();
         parentheses.setSubExpression(expression);
 
         return parentheses;
@@ -335,7 +335,7 @@ public class ConstraintCompilerTest {
             final TypeDefinitionReference x1Reference = data(x1);
             final AddOrSubtractExpression twoTimesX1 = product(two, MultiplyDivideModuloOperator.MULTIPLY, x1Reference);
             final TypeDefinitionReference x0Reference = data(x0);
-            final Parantheses parenthesisedProduct = parentheses(twoTimesX1);
+            final Parentheses parenthesisedProduct = parentheses(twoTimesX1);
             final AddOrSubtractExpression left = sum(x0Reference, AddOrSubtractOperator.ADD, parenthesisedProduct);
             final RealLiteral three = number(3.0);
             final AddOrSubtractExpression right = term(three);

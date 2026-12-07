@@ -26,7 +26,6 @@ import de.evoal.models.v202704.optimisation.execution.ExecutionPackage;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
 import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 import de.evoal.models.v202704.optimisation.execution.OptimisationValueWithDistance;
-import de.evoal.models.v202704.optimisation.execution.Selection;
 import de.evoal.models.v202704.optimisation.execution.TerminationCriterion;
 
 import de.evoal.models.v202704.optimisation.impl.OptimisationPackageImpl;
@@ -71,13 +70,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	private EClass terminationCriterionEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	private EClass selectionEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -216,17 +208,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getSelection()
-	{
-		return selectionEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
 	public EClass getOptimisationValue()
 	{
 		return optimisationValueEClass;
@@ -277,8 +258,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		optimisationFunctionEClass = createEClass(OPTIMISATION_FUNCTION);
 
 		terminationCriterionEClass = createEClass(TERMINATION_CRITERION);
-
-		selectionEClass = createEClass(SELECTION);
 
 		optimisationValueEClass = createEClass(OPTIMISATION_VALUE);
 
@@ -349,11 +328,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		op = addEOperation(terminationCriterionEClass, ecorePackage.getEBoolean(), "shouldContinue", 1, 1, IS_UNIQUE, IS_ORDERED);
 		addEParameter(op, theMemoryPackage.getIteration(), "iteration", 1, 1, IS_UNIQUE, IS_ORDERED);
 
-		initEClass(selectionEClass, Selection.class, "Selection", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-
-		op = addEOperation(selectionEClass, theMemoryPackage.getIterationStep(), "select", 1, 1, IS_UNIQUE, IS_ORDERED);
-		addEParameter(op, theMemoryPackage.getIterationStep(), "input", 1, 1, IS_UNIQUE, IS_ORDERED);
-
 		initEClass(optimisationValueEClass, OptimisationValue.class, "OptimisationValue", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
 		op = addEOperation(optimisationValueEClass, ecorePackage.getEBoolean(), "isBetter", 1, 1, IS_UNIQUE, IS_ORDERED);
@@ -365,7 +339,7 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		op = addEOperation(optimisationValueEClass, ecorePackage.getEBoolean(), "isWorse", 1, 1, IS_UNIQUE, IS_ORDERED);
 		addEParameter(op, this.getOptimisationValue(), "other", 1, 1, IS_UNIQUE, IS_ORDERED);
 
-		addEOperation(optimisationValueEClass, theOptimisationPackage.getTypedEObject(), "toOptmisationSpace", 1, 1, IS_UNIQUE, IS_ORDERED);
+		addEOperation(optimisationValueEClass, theOptimisationPackage.getTypedEObject(), "toOptimisationSpace", 1, 1, IS_UNIQUE, IS_ORDERED);
 
 		op = addEOperation(optimisationValueEClass, null, "toStatistics", 1, 1, IS_UNIQUE, IS_ORDERED);
 		g1 = createEGenericType(theOptimisationPackage.getList());

@@ -487,32 +487,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage
 		createResource(eNS_URI);
 
 		// Create annotations
-		// http://www.eclipse.org/OCL/Import
-		createImportAnnotations();
 		// http://www.eclipse.org/OCL/Collection
 		createCollectionAnnotations();
-	}
-
-	/**
-	 * Initializes the annotations for <b>http://www.eclipse.org/OCL/Import</b>.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	protected void createImportAnnotations()
-	{
-		String source = "http://www.eclipse.org/OCL/Import";
-		addAnnotation
-		  (this,
-		   source,
-		   new String[]
-		   {
-			   "base", "platform:/resource/de.evoal.languages.model.base/model/model.ecore#/",
-			   "defs", "platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/",
-			   "exec", "execution.ecore#/",
-			   "expr", "platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/",
-			   "generator", "generator.ecore#/"
-		   });
 	}
 
 	/**

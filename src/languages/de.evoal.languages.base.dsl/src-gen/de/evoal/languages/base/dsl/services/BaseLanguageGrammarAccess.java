@@ -381,7 +381,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		private final RuleCall cArrayRuleParserRuleCall_0 = (RuleCall)cAlternatives.eContents().get(0);
 		private final RuleCall cCallRuleParserRuleCall_1 = (RuleCall)cAlternatives.eContents().get(1);
 		private final RuleCall cLiteralRuleParserRuleCall_2 = (RuleCall)cAlternatives.eContents().get(2);
-		private final RuleCall cParanthesesRuleParserRuleCall_3 = (RuleCall)cAlternatives.eContents().get(3);
+		private final RuleCall cParenthesesRuleParserRuleCall_3 = (RuleCall)cAlternatives.eContents().get(3);
 		private final RuleCall cPathExpressionRuleParserRuleCall_4 = (RuleCall)cAlternatives.eContents().get(4);
 		private final RuleCall cReferenceRuleParserRuleCall_5 = (RuleCall)cAlternatives.eContents().get(5);
 		
@@ -389,7 +389,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//    ArrayRule
 		//    | CallRule
 		//    | LiteralRule
-		//    | ParanthesesRule
+		//    | ParenthesesRule
 		//    | PathExpressionRule
 		//    | ReferenceRule;
 		@Override public ParserRule getRule() { return rule; }
@@ -397,7 +397,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//ArrayRule
 		//| CallRule
 		//| LiteralRule
-		//| ParanthesesRule
+		//| ParenthesesRule
 		//| PathExpressionRule
 		//| ReferenceRule
 		public Alternatives getAlternatives() { return cAlternatives; }
@@ -411,8 +411,8 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//LiteralRule
 		public RuleCall getLiteralRuleParserRuleCall_2() { return cLiteralRuleParserRuleCall_2; }
 		
-		//ParanthesesRule
-		public RuleCall getParanthesesRuleParserRuleCall_3() { return cParanthesesRuleParserRuleCall_3; }
+		//ParenthesesRule
+		public RuleCall getParenthesesRuleParserRuleCall_3() { return cParenthesesRuleParserRuleCall_3; }
 		
 		//PathExpressionRule
 		public RuleCall getPathExpressionRuleParserRuleCall_4() { return cPathExpressionRuleParserRuleCall_4; }
@@ -478,15 +478,15 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//']'
 		public Keyword getRightSquareBracketKeyword_3() { return cRightSquareBracketKeyword_3; }
 	}
-	public class ParanthesesRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ParanthesesRule");
+	public class ParenthesesRuleElements extends AbstractParserRuleElementFinder {
+		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ParenthesesRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
 		private final Keyword cLeftParenthesisKeyword_0 = (Keyword)cGroup.eContents().get(0);
 		private final Assignment cSubExpressionAssignment_1 = (Assignment)cGroup.eContents().get(1);
 		private final RuleCall cSubExpressionExpressionRuleParserRuleCall_1_0 = (RuleCall)cSubExpressionAssignment_1.eContents().get(0);
 		private final Keyword cRightParenthesisKeyword_2 = (Keyword)cGroup.eContents().get(2);
 		
-		//ParanthesesRule returns Parantheses:
+		//ParenthesesRule returns Parentheses:
 		//    '(' subExpression = ExpressionRule ')'
 		//;
 		@Override public ParserRule getRule() { return rule; }
@@ -969,15 +969,15 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		private final Group cGroup = (Group)rule.eContents().get(1);
 		private final Assignment cLiteralAssignment_0 = (Assignment)cGroup.eContents().get(0);
 		private final RuleCall cLiteralDOUBLETerminalRuleCall_0_0 = (RuleCall)cLiteralAssignment_0.eContents().get(0);
-		private final Assignment cFactorAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cFactorSiPrefixParserRuleCall_1_0 = (RuleCall)cFactorAssignment_1.eContents().get(0);
+		private final Assignment cPrefixAssignment_1 = (Assignment)cGroup.eContents().get(1);
+		private final RuleCall cPrefixSiPrefixRuleParserRuleCall_1_0 = (RuleCall)cPrefixAssignment_1.eContents().get(0);
 		
 		//RealLiteralRule returns RealLiteral :
-		//    literal = DOUBLE (factor = SiPrefix)?
+		//    literal = DOUBLE (prefix = SiPrefixRule)?
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//literal = DOUBLE (factor = SiPrefix)?
+		//literal = DOUBLE (prefix = SiPrefixRule)?
 		public Group getGroup() { return cGroup; }
 		
 		//literal = DOUBLE
@@ -986,26 +986,26 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//DOUBLE
 		public RuleCall getLiteralDOUBLETerminalRuleCall_0_0() { return cLiteralDOUBLETerminalRuleCall_0_0; }
 		
-		//(factor = SiPrefix)?
-		public Assignment getFactorAssignment_1() { return cFactorAssignment_1; }
+		//(prefix = SiPrefixRule)?
+		public Assignment getPrefixAssignment_1() { return cPrefixAssignment_1; }
 		
-		//SiPrefix
-		public RuleCall getFactorSiPrefixParserRuleCall_1_0() { return cFactorSiPrefixParserRuleCall_1_0; }
+		//SiPrefixRule
+		public RuleCall getPrefixSiPrefixRuleParserRuleCall_1_0() { return cPrefixSiPrefixRuleParserRuleCall_1_0; }
 	}
 	public class IntegerLiteralRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.IntegerLiteralRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
 		private final Assignment cLiteralAssignment_0 = (Assignment)cGroup.eContents().get(0);
 		private final RuleCall cLiteralINTTerminalRuleCall_0_0 = (RuleCall)cLiteralAssignment_0.eContents().get(0);
-		private final Assignment cFactorAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cFactorSiPrefixParserRuleCall_1_0 = (RuleCall)cFactorAssignment_1.eContents().get(0);
+		private final Assignment cPrefixAssignment_1 = (Assignment)cGroup.eContents().get(1);
+		private final RuleCall cPrefixSiPrefixRuleParserRuleCall_1_0 = (RuleCall)cPrefixAssignment_1.eContents().get(0);
 		
 		//IntegerLiteralRule returns IntegerLiteral:
-		//    literal = INT (factor = SiPrefix)?
+		//    literal = INT (prefix = SiPrefixRule)?
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//literal = INT (factor = SiPrefix)?
+		//literal = INT (prefix = SiPrefixRule)?
 		public Group getGroup() { return cGroup; }
 		
 		//literal = INT
@@ -1014,11 +1014,11 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//INT
 		public RuleCall getLiteralINTTerminalRuleCall_0_0() { return cLiteralINTTerminalRuleCall_0_0; }
 		
-		//(factor = SiPrefix)?
-		public Assignment getFactorAssignment_1() { return cFactorAssignment_1; }
+		//(prefix = SiPrefixRule)?
+		public Assignment getPrefixAssignment_1() { return cPrefixAssignment_1; }
 		
-		//SiPrefix
-		public RuleCall getFactorSiPrefixParserRuleCall_1_0() { return cFactorSiPrefixParserRuleCall_1_0; }
+		//SiPrefixRule
+		public RuleCall getPrefixSiPrefixRuleParserRuleCall_1_0() { return cPrefixSiPrefixRuleParserRuleCall_1_0; }
 	}
 	public class StringLiteralRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.StringLiteralRule");
@@ -1036,8 +1036,8 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//STRING
 		public RuleCall getLiteralSTRINGTerminalRuleCall_0() { return cLiteralSTRINGTerminalRuleCall_0; }
 	}
-	public class SiPrefixElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.SiPrefix");
+	public class SiPrefixRuleElements extends AbstractParserRuleElementFinder {
+		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.SiPrefixRule");
 		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
 		private final RuleCall cIDTerminalRuleCall_0 = (RuleCall)cAlternatives.eContents().get(0);
 		private final Keyword cMicroSignKeyword_1 = (Keyword)cAlternatives.eContents().get(1);
@@ -1045,11 +1045,11 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		
 		///*
 		// * The SI prefix after a number, e.g. the 'k' of '2.5k' or '2.5 k'. The symbols are names, not
-		// * keywords, so that single letters stay free for names: SiPrefixConverter accepts exactly the 20
+		// * keywords, so that single letters stay free for names: SiPrefixConverter accepts exactly the 24
 		// * SI symbols. Micro can be written with the micro sign (U+00B5) or the Greek mu (U+03BC). 'E'
 		// * (exa) needs a space after the number, since '2E' starts an exponent.
 		// */
-		//SiPrefix returns Factor:
+		//SiPrefixRule returns SiPrefix:
 		//    ID | 'µ' | 'μ'
 		//;
 		@Override public ParserRule getRule() { return rule; }
@@ -2051,7 +2051,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	private final UnaryAddOrSubtractExpressionRuleElements pUnaryAddOrSubtractExpressionRule;
 	private final ReadExpressionRuleElements pReadExpressionRule;
 	private final ArrayRuleElements pArrayRule;
-	private final ParanthesesRuleElements pParanthesesRule;
+	private final ParenthesesRuleElements pParenthesesRule;
 	private final PathExpressionRuleElements pPathExpressionRule;
 	private final CallRuleElements pCallRule;
 	private final ReferenceRuleElements pReferenceRule;
@@ -2069,7 +2069,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	private final RealLiteralRuleElements pRealLiteralRule;
 	private final IntegerLiteralRuleElements pIntegerLiteralRule;
 	private final StringLiteralRuleElements pStringLiteralRule;
-	private final SiPrefixElements pSiPrefix;
+	private final SiPrefixRuleElements pSiPrefixRule;
 	private final BooleanLiteralRuleElements pBooleanLiteralRule;
 	private final ClassDefinitionRuleElements pClassDefinitionRule;
 	private final ConstraintRuleElements pConstraintRule;
@@ -2126,7 +2126,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		this.pUnaryAddOrSubtractExpressionRule = new UnaryAddOrSubtractExpressionRuleElements();
 		this.pReadExpressionRule = new ReadExpressionRuleElements();
 		this.pArrayRule = new ArrayRuleElements();
-		this.pParanthesesRule = new ParanthesesRuleElements();
+		this.pParenthesesRule = new ParenthesesRuleElements();
 		this.pPathExpressionRule = new PathExpressionRuleElements();
 		this.pCallRule = new CallRuleElements();
 		this.pReferenceRule = new ReferenceRuleElements();
@@ -2144,7 +2144,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		this.pRealLiteralRule = new RealLiteralRuleElements();
 		this.pIntegerLiteralRule = new IntegerLiteralRuleElements();
 		this.pStringLiteralRule = new StringLiteralRuleElements();
-		this.pSiPrefix = new SiPrefixElements();
+		this.pSiPrefixRule = new SiPrefixRuleElements();
 		this.pBooleanLiteralRule = new BooleanLiteralRuleElements();
 		this.pClassDefinitionRule = new ClassDefinitionRuleElements();
 		this.pConstraintRule = new ConstraintRuleElements();
@@ -2367,7 +2367,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	//    ArrayRule
 	//    | CallRule
 	//    | LiteralRule
-	//    | ParanthesesRule
+	//    | ParenthesesRule
 	//    | PathExpressionRule
 	//    | ReferenceRule;
 	public ReadExpressionRuleElements getReadExpressionRuleAccess() {
@@ -2394,15 +2394,15 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getArrayRuleAccess().getRule();
 	}
 	
-	//ParanthesesRule returns Parantheses:
+	//ParenthesesRule returns Parentheses:
 	//    '(' subExpression = ExpressionRule ')'
 	//;
-	public ParanthesesRuleElements getParanthesesRuleAccess() {
-		return pParanthesesRule;
+	public ParenthesesRuleElements getParenthesesRuleAccess() {
+		return pParenthesesRule;
 	}
 	
-	public ParserRule getParanthesesRuleRule() {
-		return getParanthesesRuleAccess().getRule();
+	public ParserRule getParenthesesRuleRule() {
+		return getParenthesesRuleAccess().getRule();
 	}
 	
 	///**
@@ -2576,7 +2576,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	}
 	
 	//RealLiteralRule returns RealLiteral :
-	//    literal = DOUBLE (factor = SiPrefix)?
+	//    literal = DOUBLE (prefix = SiPrefixRule)?
 	//;
 	public RealLiteralRuleElements getRealLiteralRuleAccess() {
 		return pRealLiteralRule;
@@ -2587,7 +2587,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	}
 	
 	//IntegerLiteralRule returns IntegerLiteral:
-	//    literal = INT (factor = SiPrefix)?
+	//    literal = INT (prefix = SiPrefixRule)?
 	//;
 	public IntegerLiteralRuleElements getIntegerLiteralRuleAccess() {
 		return pIntegerLiteralRule;
@@ -2610,19 +2610,19 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	
 	///*
 	// * The SI prefix after a number, e.g. the 'k' of '2.5k' or '2.5 k'. The symbols are names, not
-	// * keywords, so that single letters stay free for names: SiPrefixConverter accepts exactly the 20
+	// * keywords, so that single letters stay free for names: SiPrefixConverter accepts exactly the 24
 	// * SI symbols. Micro can be written with the micro sign (U+00B5) or the Greek mu (U+03BC). 'E'
 	// * (exa) needs a space after the number, since '2E' starts an exponent.
 	// */
-	//SiPrefix returns Factor:
+	//SiPrefixRule returns SiPrefix:
 	//    ID | 'µ' | 'μ'
 	//;
-	public SiPrefixElements getSiPrefixAccess() {
-		return pSiPrefix;
+	public SiPrefixRuleElements getSiPrefixRuleAccess() {
+		return pSiPrefixRule;
 	}
 	
-	public ParserRule getSiPrefixRule() {
-		return getSiPrefixAccess().getRule();
+	public ParserRule getSiPrefixRuleRule() {
+		return getSiPrefixRuleAccess().getRule();
 	}
 	
 	//BooleanLiteralRule returns BooleanLiteral:

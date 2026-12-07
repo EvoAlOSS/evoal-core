@@ -39,7 +39,7 @@ public class DefinitionLanguageParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getTypeDefinitionReferenceRuleAccess().getAlternatives(), "rule__TypeDefinitionReferenceRule__Alternatives");
 			builder.put(grammarAccess.getLiteralRuleAccess().getAlternatives(), "rule__LiteralRule__Alternatives");
 			builder.put(grammarAccess.getNumberLiteralRuleAccess().getAlternatives(), "rule__NumberLiteralRule__Alternatives");
-			builder.put(grammarAccess.getSiPrefixAccess().getAlternatives(), "rule__SiPrefix__Alternatives");
+			builder.put(grammarAccess.getSiPrefixRuleAccess().getAlternatives(), "rule__SiPrefixRule__Alternatives");
 			builder.put(grammarAccess.getBooleanLiteralRuleAccess().getAlternatives_1(), "rule__BooleanLiteralRule__Alternatives_1");
 			builder.put(grammarAccess.getTypeRuleAccess().getAlternatives(), "rule__TypeRule__Alternatives");
 			builder.put(grammarAccess.getBaseTypeRuleAccess().getAlternatives(), "rule__BaseTypeRule__Alternatives");
@@ -72,7 +72,7 @@ public class DefinitionLanguageParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getArrayRuleAccess().getGroup(), "rule__ArrayRule__Group__0");
 			builder.put(grammarAccess.getArrayRuleAccess().getGroup_2(), "rule__ArrayRule__Group_2__0");
 			builder.put(grammarAccess.getArrayRuleAccess().getGroup_2_1(), "rule__ArrayRule__Group_2_1__0");
-			builder.put(grammarAccess.getParanthesesRuleAccess().getGroup(), "rule__ParanthesesRule__Group__0");
+			builder.put(grammarAccess.getParenthesesRuleAccess().getGroup(), "rule__ParenthesesRule__Group__0");
 			builder.put(grammarAccess.getPathExpressionRuleAccess().getGroup(), "rule__PathExpressionRule__Group__0");
 			builder.put(grammarAccess.getCallRuleAccess().getGroup(), "rule__CallRule__Group__0");
 			builder.put(grammarAccess.getCallRuleAccess().getGroup_2(), "rule__CallRule__Group_2__0");
@@ -151,7 +151,7 @@ public class DefinitionLanguageParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionAssignment_1(), "rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1");
 			builder.put(grammarAccess.getArrayRuleAccess().getValuesAssignment_2_0(), "rule__ArrayRule__ValuesAssignment_2_0");
 			builder.put(grammarAccess.getArrayRuleAccess().getValuesAssignment_2_1_1(), "rule__ArrayRule__ValuesAssignment_2_1_1");
-			builder.put(grammarAccess.getParanthesesRuleAccess().getSubExpressionAssignment_1(), "rule__ParanthesesRule__SubExpressionAssignment_1");
+			builder.put(grammarAccess.getParenthesesRuleAccess().getSubExpressionAssignment_1(), "rule__ParenthesesRule__SubExpressionAssignment_1");
 			builder.put(grammarAccess.getPathExpressionRuleAccess().getPathAssignment_1(), "rule__PathExpressionRule__PathAssignment_1");
 			builder.put(grammarAccess.getCallRuleAccess().getFunctionAssignment_0(), "rule__CallRule__FunctionAssignment_0");
 			builder.put(grammarAccess.getCallRuleAccess().getParametersAssignment_2_0(), "rule__CallRule__ParametersAssignment_2_0");
@@ -167,9 +167,9 @@ public class DefinitionLanguageParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getAttributeRuleAccess().getDefinitionAssignment_0(), "rule__AttributeRule__DefinitionAssignment_0");
 			builder.put(grammarAccess.getAttributeRuleAccess().getValueAssignment_2(), "rule__AttributeRule__ValueAssignment_2");
 			builder.put(grammarAccess.getRealLiteralRuleAccess().getLiteralAssignment_0(), "rule__RealLiteralRule__LiteralAssignment_0");
-			builder.put(grammarAccess.getRealLiteralRuleAccess().getFactorAssignment_1(), "rule__RealLiteralRule__FactorAssignment_1");
+			builder.put(grammarAccess.getRealLiteralRuleAccess().getPrefixAssignment_1(), "rule__RealLiteralRule__PrefixAssignment_1");
 			builder.put(grammarAccess.getIntegerLiteralRuleAccess().getLiteralAssignment_0(), "rule__IntegerLiteralRule__LiteralAssignment_0");
-			builder.put(grammarAccess.getIntegerLiteralRuleAccess().getFactorAssignment_1(), "rule__IntegerLiteralRule__FactorAssignment_1");
+			builder.put(grammarAccess.getIntegerLiteralRuleAccess().getPrefixAssignment_1(), "rule__IntegerLiteralRule__PrefixAssignment_1");
 			builder.put(grammarAccess.getStringLiteralRuleAccess().getLiteralAssignment(), "rule__StringLiteralRule__LiteralAssignment");
 			builder.put(grammarAccess.getBooleanLiteralRuleAccess().getLiteralAssignment_1_0(), "rule__BooleanLiteralRule__LiteralAssignment_1_0");
 			builder.put(grammarAccess.getClassDefinitionRuleAccess().getConstraintsAssignment_0(), "rule__ClassDefinitionRule__ConstraintsAssignment_0");

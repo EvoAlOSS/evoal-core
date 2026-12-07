@@ -27,7 +27,6 @@ import org.eclipse.emf.ecore.EReference;
  * <!-- end-model-doc -->
  * @see de.evoal.languages.v202704.base.expressions.ExpressionsFactory
  * @model kind="package"
- *        annotation="http://www.eclipse.org/OCL/Import defs='definitions.ecore#/' ecore='http://www.eclipse.org/emf/2002/Ecore' types='types.ecore#/'"
  * @generated
  */
 public interface ExpressionsPackage extends EPackage
@@ -122,25 +121,6 @@ public interface ExpressionsPackage extends EPackage
 	int CONSTANT_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.WriteExpressionImpl <em>Write Expression</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.expressions.impl.WriteExpressionImpl
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getWriteExpression()
-	 * @generated
-	 */
-	int WRITE_EXPRESSION = 3;
-
-	/**
-	 * The number of structural features of the '<em>Write Expression</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int WRITE_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 0;
-
-	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.OrExpressionImpl <em>Or Expression</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -148,7 +128,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getOrExpression()
 	 * @generated
 	 */
-	int OR_EXPRESSION = 4;
+	int OR_EXPRESSION = 3;
 
 	/**
 	 * The feature id for the '<em><b>Sub Expressions</b></em>' containment reference list.
@@ -176,7 +156,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getXorExpression()
 	 * @generated
 	 */
-	int XOR_EXPRESSION = 5;
+	int XOR_EXPRESSION = 4;
 
 	/**
 	 * The feature id for the '<em><b>Sub Expressions</b></em>' containment reference list.
@@ -204,7 +184,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAndExpression()
 	 * @generated
 	 */
-	int AND_EXPRESSION = 6;
+	int AND_EXPRESSION = 5;
 
 	/**
 	 * The feature id for the '<em><b>Sub Expressions</b></em>' containment reference list.
@@ -232,7 +212,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getNotExpression()
 	 * @generated
 	 */
-	int NOT_EXPRESSION = 7;
+	int NOT_EXPRESSION = 6;
 
 	/**
 	 * The feature id for the '<em><b>Negated</b></em>' attribute.
@@ -269,7 +249,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getComparisonExpression()
 	 * @generated
 	 */
-	int COMPARISON_EXPRESSION = 8;
+	int COMPARISON_EXPRESSION = 7;
 
 	/**
 	 * The feature id for the '<em><b>Left Operand</b></em>' containment reference.
@@ -306,7 +286,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getPartialComparisonExpression()
 	 * @generated
 	 */
-	int PARTIAL_COMPARISON_EXPRESSION = 9;
+	int PARTIAL_COMPARISON_EXPRESSION = 8;
 
 	/**
 	 * The feature id for the '<em><b>Operator</b></em>' attribute.
@@ -343,7 +323,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAddOrSubtractExpression()
 	 * @generated
 	 */
-	int ADD_OR_SUBTRACT_EXPRESSION = 10;
+	int ADD_OR_SUBTRACT_EXPRESSION = 9;
 
 	/**
 	 * The feature id for the '<em><b>Left Operand</b></em>' containment reference.
@@ -389,7 +369,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getMultiplyDivideModuloExpression()
 	 * @generated
 	 */
-	int MULTIPLY_DIVIDE_MODULO_EXPRESSION = 11;
+	int MULTIPLY_DIVIDE_MODULO_EXPRESSION = 10;
 
 	/**
 	 * The feature id for the '<em><b>Left Operand</b></em>' containment reference.
@@ -435,7 +415,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getPowerOfExpression()
 	 * @generated
 	 */
-	int POWER_OF_EXPRESSION = 12;
+	int POWER_OF_EXPRESSION = 11;
 
 	/**
 	 * The feature id for the '<em><b>Left Operand</b></em>' containment reference.
@@ -472,7 +452,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getUnaryAddOrSubtractExpression()
 	 * @generated
 	 */
-	int UNARY_ADD_OR_SUBTRACT_EXPRESSION = 13;
+	int UNARY_ADD_OR_SUBTRACT_EXPRESSION = 12;
 
 	/**
 	 * The feature id for the '<em><b>Operators</b></em>' attribute list.
@@ -509,7 +489,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getLiteral()
 	 * @generated
 	 */
-	int LITERAL = 14;
+	int LITERAL = 13;
 
 	/**
 	 * The number of structural features of the '<em>Literal</em>' class.
@@ -528,16 +508,16 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getNumberLiteral()
 	 * @generated
 	 */
-	int NUMBER_LITERAL = 15;
+	int NUMBER_LITERAL = 14;
 
 	/**
-	 * The feature id for the '<em><b>Factor</b></em>' attribute.
+	 * The feature id for the '<em><b>Prefix</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int NUMBER_LITERAL__FACTOR = LITERAL_FEATURE_COUNT + 0;
+	int NUMBER_LITERAL__PREFIX = LITERAL_FEATURE_COUNT + 0;
 
 	/**
 	 * The number of structural features of the '<em>Number Literal</em>' class.
@@ -556,16 +536,16 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getIntegerLiteral()
 	 * @generated
 	 */
-	int INTEGER_LITERAL = 16;
+	int INTEGER_LITERAL = 15;
 
 	/**
-	 * The feature id for the '<em><b>Factor</b></em>' attribute.
+	 * The feature id for the '<em><b>Prefix</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int INTEGER_LITERAL__FACTOR = NUMBER_LITERAL__FACTOR;
+	int INTEGER_LITERAL__PREFIX = NUMBER_LITERAL__PREFIX;
 
 	/**
 	 * The feature id for the '<em><b>Literal</b></em>' attribute.
@@ -593,16 +573,16 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getRealLiteral()
 	 * @generated
 	 */
-	int REAL_LITERAL = 17;
+	int REAL_LITERAL = 16;
 
 	/**
-	 * The feature id for the '<em><b>Factor</b></em>' attribute.
+	 * The feature id for the '<em><b>Prefix</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int REAL_LITERAL__FACTOR = NUMBER_LITERAL__FACTOR;
+	int REAL_LITERAL__PREFIX = NUMBER_LITERAL__PREFIX;
 
 	/**
 	 * The feature id for the '<em><b>Literal</b></em>' attribute.
@@ -630,7 +610,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getStringLiteral()
 	 * @generated
 	 */
-	int STRING_LITERAL = 18;
+	int STRING_LITERAL = 17;
 
 	/**
 	 * The feature id for the '<em><b>Literal</b></em>' attribute.
@@ -658,7 +638,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getInstance()
 	 * @generated
 	 */
-	int INSTANCE = 19;
+	int INSTANCE = 18;
 
 	/**
 	 * The feature id for the '<em><b>Definition</b></em>' reference.
@@ -695,7 +675,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAttribute()
 	 * @generated
 	 */
-	int ATTRIBUTE = 20;
+	int ATTRIBUTE = 19;
 
 	/**
 	 * The feature id for the '<em><b>Definition</b></em>' reference.
@@ -732,7 +712,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getValueReference()
 	 * @generated
 	 */
-	int VALUE_REFERENCE = 21;
+	int VALUE_REFERENCE = 20;
 
 	/**
 	 * The number of structural features of the '<em>Value Reference</em>' class.
@@ -751,7 +731,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAttributeReference()
 	 * @generated
 	 */
-	int ATTRIBUTE_REFERENCE = 22;
+	int ATTRIBUTE_REFERENCE = 21;
 
 	/**
 	 * The feature id for the '<em><b>Self</b></em>' containment reference.
@@ -788,7 +768,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getSelfReference()
 	 * @generated
 	 */
-	int SELF_REFERENCE = 23;
+	int SELF_REFERENCE = 22;
 
 	/**
 	 * The number of structural features of the '<em>Self Reference</em>' class.
@@ -807,7 +787,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getConfigurationReference()
 	 * @generated
 	 */
-	int CONFIGURATION_REFERENCE = 24;
+	int CONFIGURATION_REFERENCE = 23;
 
 	/**
 	 * The feature id for the '<em><b>Reference</b></em>' attribute.
@@ -835,7 +815,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getValueDefinitionReference()
 	 * @generated
 	 */
-	int VALUE_DEFINITION_REFERENCE = 25;
+	int VALUE_DEFINITION_REFERENCE = 24;
 
 	/**
 	 * The feature id for the '<em><b>Definition</b></em>' reference.
@@ -856,62 +836,6 @@ public interface ExpressionsPackage extends EPackage
 	int VALUE_DEFINITION_REFERENCE_FEATURE_COUNT = VALUE_REFERENCE_FEATURE_COUNT + 1;
 
 	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.AttributeDefinitionReferenceImpl <em>Attribute Definition Reference</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.expressions.impl.AttributeDefinitionReferenceImpl
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAttributeDefinitionReference()
-	 * @generated
-	 */
-	int ATTRIBUTE_DEFINITION_REFERENCE = 26;
-
-	/**
-	 * The feature id for the '<em><b>Definition</b></em>' reference.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int ATTRIBUTE_DEFINITION_REFERENCE__DEFINITION = VALUE_DEFINITION_REFERENCE__DEFINITION;
-
-	/**
-	 * The number of structural features of the '<em>Attribute Definition Reference</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int ATTRIBUTE_DEFINITION_REFERENCE_FEATURE_COUNT = VALUE_DEFINITION_REFERENCE_FEATURE_COUNT + 0;
-
-	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.LiteralDefinitionReferenceImpl <em>Literal Definition Reference</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.expressions.impl.LiteralDefinitionReferenceImpl
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getLiteralDefinitionReference()
-	 * @generated
-	 */
-	int LITERAL_DEFINITION_REFERENCE = 27;
-
-	/**
-	 * The feature id for the '<em><b>Definition</b></em>' reference.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int LITERAL_DEFINITION_REFERENCE__DEFINITION = VALUE_DEFINITION_REFERENCE__DEFINITION;
-
-	/**
-	 * The number of structural features of the '<em>Literal Definition Reference</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int LITERAL_DEFINITION_REFERENCE_FEATURE_COUNT = VALUE_DEFINITION_REFERENCE_FEATURE_COUNT + 0;
-
-	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.TypeDefinitionReferenceImpl <em>Type Definition Reference</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -919,7 +843,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getTypeDefinitionReference()
 	 * @generated
 	 */
-	int TYPE_DEFINITION_REFERENCE = 28;
+	int TYPE_DEFINITION_REFERENCE = 25;
 
 	/**
 	 * The feature id for the '<em><b>Definition</b></em>' reference.
@@ -947,7 +871,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getBooleanLiteral()
 	 * @generated
 	 */
-	int BOOLEAN_LITERAL = 29;
+	int BOOLEAN_LITERAL = 26;
 
 	/**
 	 * The feature id for the '<em><b>Literal</b></em>' attribute.
@@ -975,7 +899,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getCall()
 	 * @generated
 	 */
-	int CALL = 30;
+	int CALL = 27;
 
 	/**
 	 * The feature id for the '<em><b>Function</b></em>' reference.
@@ -1012,7 +936,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getPathExpression()
 	 * @generated
 	 */
-	int PATH_EXPRESSION = 31;
+	int PATH_EXPRESSION = 28;
 
 	/**
 	 * The feature id for the '<em><b>Path</b></em>' attribute.
@@ -1033,14 +957,14 @@ public interface ExpressionsPackage extends EPackage
 	int PATH_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ParanthesesImpl <em>Parantheses</em>}' class.
+	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ParenthesesImpl <em>Parentheses</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ParanthesesImpl
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getParantheses()
+	 * @see de.evoal.languages.v202704.base.expressions.impl.ParenthesesImpl
+	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getParentheses()
 	 * @generated
 	 */
-	int PARANTHESES = 32;
+	int PARENTHESES = 29;
 
 	/**
 	 * The feature id for the '<em><b>Sub Expression</b></em>' containment reference.
@@ -1049,16 +973,16 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int PARANTHESES__SUB_EXPRESSION = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int PARENTHESES__SUB_EXPRESSION = READ_EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
-	 * The number of structural features of the '<em>Parantheses</em>' class.
+	 * The number of structural features of the '<em>Parentheses</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int PARANTHESES_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int PARENTHESES_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ArrayImpl <em>Array</em>}' class.
@@ -1068,7 +992,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getArray()
 	 * @generated
 	 */
-	int ARRAY = 33;
+	int ARRAY = 30;
 
 	/**
 	 * The feature id for the '<em><b>Values</b></em>' containment reference list.
@@ -1096,7 +1020,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getComparisonOperator()
 	 * @generated
 	 */
-	int COMPARISON_OPERATOR = 34;
+	int COMPARISON_OPERATOR = 31;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator <em>Add Or Subtract Operator</em>}' enum.
@@ -1106,7 +1030,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAddOrSubtractOperator()
 	 * @generated
 	 */
-	int ADD_OR_SUBTRACT_OPERATOR = 35;
+	int ADD_OR_SUBTRACT_OPERATOR = 32;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator <em>Multiply Divide Modulo Operator</em>}' enum.
@@ -1116,17 +1040,17 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getMultiplyDivideModuloOperator()
 	 * @generated
 	 */
-	int MULTIPLY_DIVIDE_MODULO_OPERATOR = 36;
+	int MULTIPLY_DIVIDE_MODULO_OPERATOR = 33;
 
 	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.Factor <em>Factor</em>}' enum.
+	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.SiPrefix <em>Si Prefix</em>}' enum.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.expressions.Factor
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getFactor()
+	 * @see de.evoal.languages.v202704.base.expressions.SiPrefix
+	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getSiPrefix()
 	 * @generated
 	 */
-	int FACTOR = 37;
+	int SI_PREFIX = 34;
 
 	/**
 	 * The meta object id for the '<em>Number</em>' data type.
@@ -1136,7 +1060,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getNumber()
 	 * @generated
 	 */
-	int NUMBER = 38;
+	int NUMBER = 35;
 
 
 	/**
@@ -1168,16 +1092,6 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 */
 	EClass getConstantExpression();
-
-	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.WriteExpression <em>Write Expression</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Write Expression</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.WriteExpression
-	 * @generated
-	 */
-	EClass getWriteExpression();
 
 	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.OrExpression <em>Or Expression</em>}'.
@@ -1509,15 +1423,15 @@ public interface ExpressionsPackage extends EPackage
 	EClass getNumberLiteral();
 
 	/**
-	 * Returns the meta object for the attribute '{@link de.evoal.languages.v202704.base.expressions.NumberLiteral#getFactor <em>Factor</em>}'.
+	 * Returns the meta object for the attribute '{@link de.evoal.languages.v202704.base.expressions.NumberLiteral#getPrefix <em>Prefix</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Factor</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.NumberLiteral#getFactor()
+	 * @return the meta object for the attribute '<em>Prefix</em>'.
+	 * @see de.evoal.languages.v202704.base.expressions.NumberLiteral#getPrefix()
 	 * @see #getNumberLiteral()
 	 * @generated
 	 */
-	EAttribute getNumberLiteral_Factor();
+	EAttribute getNumberLiteral_Prefix();
 
 	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.IntegerLiteral <em>Integer Literal</em>}'.
@@ -1741,26 +1655,6 @@ public interface ExpressionsPackage extends EPackage
 	EReference getValueDefinitionReference_Definition();
 
 	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.AttributeDefinitionReference <em>Attribute Definition Reference</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Attribute Definition Reference</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.AttributeDefinitionReference
-	 * @generated
-	 */
-	EClass getAttributeDefinitionReference();
-
-	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.LiteralDefinitionReference <em>Literal Definition Reference</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Literal Definition Reference</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.LiteralDefinitionReference
-	 * @generated
-	 */
-	EClass getLiteralDefinitionReference();
-
-	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.TypeDefinitionReference <em>Type Definition Reference</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1856,25 +1750,25 @@ public interface ExpressionsPackage extends EPackage
 	EAttribute getPathExpression_Path();
 
 	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.Parantheses <em>Parantheses</em>}'.
+	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.Parentheses <em>Parentheses</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Parantheses</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.Parantheses
+	 * @return the meta object for class '<em>Parentheses</em>'.
+	 * @see de.evoal.languages.v202704.base.expressions.Parentheses
 	 * @generated
 	 */
-	EClass getParantheses();
+	EClass getParentheses();
 
 	/**
-	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.base.expressions.Parantheses#getSubExpression <em>Sub Expression</em>}'.
+	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.base.expressions.Parentheses#getSubExpression <em>Sub Expression</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the containment reference '<em>Sub Expression</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.Parantheses#getSubExpression()
-	 * @see #getParantheses()
+	 * @see de.evoal.languages.v202704.base.expressions.Parentheses#getSubExpression()
+	 * @see #getParentheses()
 	 * @generated
 	 */
-	EReference getParantheses_SubExpression();
+	EReference getParentheses_SubExpression();
 
 	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.Array <em>Array</em>}'.
@@ -1928,14 +1822,14 @@ public interface ExpressionsPackage extends EPackage
 	EEnum getMultiplyDivideModuloOperator();
 
 	/**
-	 * Returns the meta object for enum '{@link de.evoal.languages.v202704.base.expressions.Factor <em>Factor</em>}'.
+	 * Returns the meta object for enum '{@link de.evoal.languages.v202704.base.expressions.SiPrefix <em>Si Prefix</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for enum '<em>Factor</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.Factor
+	 * @return the meta object for enum '<em>Si Prefix</em>'.
+	 * @see de.evoal.languages.v202704.base.expressions.SiPrefix
 	 * @generated
 	 */
-	EEnum getFactor();
+	EEnum getSiPrefix();
 
 	/**
 	 * Returns the meta object for data type '{@link java.lang.Number <em>Number</em>}'.
@@ -2000,16 +1894,6 @@ public interface ExpressionsPackage extends EPackage
 		 * @generated
 		 */
 		EClass CONSTANT_EXPRESSION = eINSTANCE.getConstantExpression();
-
-		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.WriteExpressionImpl <em>Write Expression</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.expressions.impl.WriteExpressionImpl
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getWriteExpression()
-		 * @generated
-		 */
-		EClass WRITE_EXPRESSION = eINSTANCE.getWriteExpression();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.OrExpressionImpl <em>Or Expression</em>}' class.
@@ -2284,12 +2168,12 @@ public interface ExpressionsPackage extends EPackage
 		EClass NUMBER_LITERAL = eINSTANCE.getNumberLiteral();
 
 		/**
-		 * The meta object literal for the '<em><b>Factor</b></em>' attribute feature.
+		 * The meta object literal for the '<em><b>Prefix</b></em>' attribute feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute NUMBER_LITERAL__FACTOR = eINSTANCE.getNumberLiteral_Factor();
+		EAttribute NUMBER_LITERAL__PREFIX = eINSTANCE.getNumberLiteral_Prefix();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.IntegerLiteralImpl <em>Integer Literal</em>}' class.
@@ -2480,26 +2364,6 @@ public interface ExpressionsPackage extends EPackage
 		EReference VALUE_DEFINITION_REFERENCE__DEFINITION = eINSTANCE.getValueDefinitionReference_Definition();
 
 		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.AttributeDefinitionReferenceImpl <em>Attribute Definition Reference</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.expressions.impl.AttributeDefinitionReferenceImpl
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAttributeDefinitionReference()
-		 * @generated
-		 */
-		EClass ATTRIBUTE_DEFINITION_REFERENCE = eINSTANCE.getAttributeDefinitionReference();
-
-		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.LiteralDefinitionReferenceImpl <em>Literal Definition Reference</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.expressions.impl.LiteralDefinitionReferenceImpl
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getLiteralDefinitionReference()
-		 * @generated
-		 */
-		EClass LITERAL_DEFINITION_REFERENCE = eINSTANCE.getLiteralDefinitionReference();
-
-		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.TypeDefinitionReferenceImpl <em>Type Definition Reference</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -2580,14 +2444,14 @@ public interface ExpressionsPackage extends EPackage
 		EAttribute PATH_EXPRESSION__PATH = eINSTANCE.getPathExpression_Path();
 
 		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.ParanthesesImpl <em>Parantheses</em>}' class.
+		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.ParenthesesImpl <em>Parentheses</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ParanthesesImpl
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getParantheses()
+		 * @see de.evoal.languages.v202704.base.expressions.impl.ParenthesesImpl
+		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getParentheses()
 		 * @generated
 		 */
-		EClass PARANTHESES = eINSTANCE.getParantheses();
+		EClass PARENTHESES = eINSTANCE.getParentheses();
 
 		/**
 		 * The meta object literal for the '<em><b>Sub Expression</b></em>' containment reference feature.
@@ -2595,7 +2459,7 @@ public interface ExpressionsPackage extends EPackage
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EReference PARANTHESES__SUB_EXPRESSION = eINSTANCE.getParantheses_SubExpression();
+		EReference PARENTHESES__SUB_EXPRESSION = eINSTANCE.getParentheses_SubExpression();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.ArrayImpl <em>Array</em>}' class.
@@ -2646,14 +2510,14 @@ public interface ExpressionsPackage extends EPackage
 		EEnum MULTIPLY_DIVIDE_MODULO_OPERATOR = eINSTANCE.getMultiplyDivideModuloOperator();
 
 		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.Factor <em>Factor</em>}' enum.
+		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.SiPrefix <em>Si Prefix</em>}' enum.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.expressions.Factor
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getFactor()
+		 * @see de.evoal.languages.v202704.base.expressions.SiPrefix
+		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getSiPrefix()
 		 * @generated
 		 */
-		EEnum FACTOR = eINSTANCE.getFactor();
+		EEnum SI_PREFIX = eINSTANCE.getSiPrefix();
 
 		/**
 		 * The meta object literal for the '<em>Number</em>' data type.

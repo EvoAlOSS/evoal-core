@@ -33,7 +33,6 @@ import de.evoal.languages.v202704.execution.CallModelFunction;
 import de.evoal.languages.v202704.execution.CallStatement;
 import de.evoal.languages.v202704.execution.CounterRange;
 import de.evoal.languages.v202704.execution.ExecutionFactory;
-import de.evoal.languages.v202704.execution.ExecutionModule;
 import de.evoal.languages.v202704.execution.ExecutionPackage;
 import de.evoal.languages.v202704.execution.ForStatement;
 import de.evoal.languages.v202704.execution.Function;
@@ -73,13 +72,6 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  */
 public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPackage
 {
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	private EClass executionModuleEClass = null;
-
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -283,28 +275,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		// Update the registry and return the package
 		EPackage.Registry.INSTANCE.put(ExecutionPackage.eNS_URI, theExecutionPackage);
 		return theExecutionPackage;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EClass getExecutionModule()
-	{
-		return executionModuleEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getExecutionModule_Program()
-	{
-		return (EReference)executionModuleEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -712,9 +682,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		isCreated = true;
 
 		// Create classes and their features
-		executionModuleEClass = createEClass(EXECUTION_MODULE);
-		createEReference(executionModuleEClass, EXECUTION_MODULE__PROGRAM);
-
 		programEClass = createEClass(PROGRAM);
 		createEReference(programEClass, PROGRAM__FUNCTIONS);
 		createEReference(programEClass, PROGRAM__MAIN);
@@ -790,7 +757,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		setNsURI(eNS_URI);
 
 		// Obtain other dependent packages
-		BasePackage theBasePackage = (BasePackage)EPackage.Registry.INSTANCE.getEPackage(BasePackage.eNS_URI);
 		DefinitionsPackage theDefinitionsPackage = (DefinitionsPackage)EPackage.Registry.INSTANCE.getEPackage(DefinitionsPackage.eNS_URI);
 		ExpressionsPackage theExpressionsPackage = (ExpressionsPackage)EPackage.Registry.INSTANCE.getEPackage(ExpressionsPackage.eNS_URI);
 
@@ -799,7 +765,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		// Set bounds for type parameters
 
 		// Add supertypes to classes
-		executionModuleEClass.getESuperTypes().add(theBasePackage.getModule());
 		modelFunctionEClass.getESuperTypes().add(this.getFunction());
 		callStatementEClass.getESuperTypes().add(this.getStatement());
 		callModelFunctionEClass.getESuperTypes().add(this.getCallStatement());
@@ -812,9 +777,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		namedVariableEClass.getESuperTypes().add(this.getVariable());
 
 		// Initialize classes and features; add operations and parameters
-		initEClass(executionModuleEClass, ExecutionModule.class, "ExecutionModule", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEReference(getExecutionModule_Program(), this.getProgram(), null, "program", null, 1, 1, ExecutionModule.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-
 		initEClass(programEClass, Program.class, "Program", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getProgram_Functions(), this.getFunction(), null, "functions", null, 0, -1, Program.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
 		initEReference(getProgram_Main(), this.getModelFunction(), null, "main", null, 1, 1, Program.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -868,31 +830,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		createResource(eNS_URI);
 
 		// Create annotations
-		// http://www.eclipse.org/OCL/Import
-		createImportAnnotations();
 		// http://www.eclipse.org/OCL/Collection
 		createCollectionAnnotations();
-	}
-
-	/**
-	 * Initializes the annotations for <b>http://www.eclipse.org/OCL/Import</b>.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	protected void createImportAnnotations()
-	{
-		String source = "http://www.eclipse.org/OCL/Import";
-		addAnnotation
-		  (this,
-		   source,
-		   new String[]
-		   {
-			   "base", "platform:/resource/de.evoal.languages.model.base/model/model.ecore#/",
-			   "defs", "platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/",
-			   "ecore", "http://www.eclipse.org/emf/2002/Ecore",
-			   "expr", "platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/"
-		   });
 	}
 
 	/**

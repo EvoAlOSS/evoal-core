@@ -1574,23 +1574,23 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
     // $ANTLR end "ruleArrayRule"
 
 
-    // $ANTLR start "entryRuleParanthesesRule"
-    // InternalDefinitionLanguage.g:480:1: entryRuleParanthesesRule : ruleParanthesesRule EOF ;
-    public final void entryRuleParanthesesRule() throws RecognitionException {
+    // $ANTLR start "entryRuleParenthesesRule"
+    // InternalDefinitionLanguage.g:480:1: entryRuleParenthesesRule : ruleParenthesesRule EOF ;
+    public final void entryRuleParenthesesRule() throws RecognitionException {
         try {
-            // InternalDefinitionLanguage.g:481:1: ( ruleParanthesesRule EOF )
-            // InternalDefinitionLanguage.g:482:1: ruleParanthesesRule EOF
+            // InternalDefinitionLanguage.g:481:1: ( ruleParenthesesRule EOF )
+            // InternalDefinitionLanguage.g:482:1: ruleParenthesesRule EOF
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getParanthesesRuleRule()); 
+               before(grammarAccess.getParenthesesRuleRule()); 
             }
             pushFollow(FOLLOW_1);
-            ruleParanthesesRule();
+            ruleParenthesesRule();
 
             state._fsp--;
             if (state.failed) return ;
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getParanthesesRuleRule()); 
+               after(grammarAccess.getParenthesesRuleRule()); 
             }
             match(input,EOF,FOLLOW_2); if (state.failed) return ;
 
@@ -1605,30 +1605,30 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "entryRuleParanthesesRule"
+    // $ANTLR end "entryRuleParenthesesRule"
 
 
-    // $ANTLR start "ruleParanthesesRule"
-    // InternalDefinitionLanguage.g:489:1: ruleParanthesesRule : ( ( rule__ParanthesesRule__Group__0 ) ) ;
-    public final void ruleParanthesesRule() throws RecognitionException {
+    // $ANTLR start "ruleParenthesesRule"
+    // InternalDefinitionLanguage.g:489:1: ruleParenthesesRule : ( ( rule__ParenthesesRule__Group__0 ) ) ;
+    public final void ruleParenthesesRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalDefinitionLanguage.g:493:2: ( ( ( rule__ParanthesesRule__Group__0 ) ) )
-            // InternalDefinitionLanguage.g:494:2: ( ( rule__ParanthesesRule__Group__0 ) )
+            // InternalDefinitionLanguage.g:493:2: ( ( ( rule__ParenthesesRule__Group__0 ) ) )
+            // InternalDefinitionLanguage.g:494:2: ( ( rule__ParenthesesRule__Group__0 ) )
             {
-            // InternalDefinitionLanguage.g:494:2: ( ( rule__ParanthesesRule__Group__0 ) )
-            // InternalDefinitionLanguage.g:495:3: ( rule__ParanthesesRule__Group__0 )
+            // InternalDefinitionLanguage.g:494:2: ( ( rule__ParenthesesRule__Group__0 ) )
+            // InternalDefinitionLanguage.g:495:3: ( rule__ParenthesesRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getParanthesesRuleAccess().getGroup()); 
+               before(grammarAccess.getParenthesesRuleAccess().getGroup()); 
             }
-            // InternalDefinitionLanguage.g:496:3: ( rule__ParanthesesRule__Group__0 )
-            // InternalDefinitionLanguage.g:496:4: rule__ParanthesesRule__Group__0
+            // InternalDefinitionLanguage.g:496:3: ( rule__ParenthesesRule__Group__0 )
+            // InternalDefinitionLanguage.g:496:4: rule__ParenthesesRule__Group__0
             {
             pushFollow(FOLLOW_2);
-            rule__ParanthesesRule__Group__0();
+            rule__ParenthesesRule__Group__0();
 
             state._fsp--;
             if (state.failed) return ;
@@ -1636,7 +1636,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             }
 
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getParanthesesRuleAccess().getGroup()); 
+               after(grammarAccess.getParenthesesRuleAccess().getGroup()); 
             }
 
             }
@@ -1656,7 +1656,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "ruleParanthesesRule"
+    // $ANTLR end "ruleParenthesesRule"
 
 
     // $ANTLR start "entryRulePathExpressionRule"
@@ -3104,23 +3104,23 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
     // $ANTLR end "ruleStringLiteralRule"
 
 
-    // $ANTLR start "entryRuleSiPrefix"
-    // InternalDefinitionLanguage.g:930:1: entryRuleSiPrefix : ruleSiPrefix EOF ;
-    public final void entryRuleSiPrefix() throws RecognitionException {
+    // $ANTLR start "entryRuleSiPrefixRule"
+    // InternalDefinitionLanguage.g:930:1: entryRuleSiPrefixRule : ruleSiPrefixRule EOF ;
+    public final void entryRuleSiPrefixRule() throws RecognitionException {
         try {
-            // InternalDefinitionLanguage.g:931:1: ( ruleSiPrefix EOF )
-            // InternalDefinitionLanguage.g:932:1: ruleSiPrefix EOF
+            // InternalDefinitionLanguage.g:931:1: ( ruleSiPrefixRule EOF )
+            // InternalDefinitionLanguage.g:932:1: ruleSiPrefixRule EOF
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getSiPrefixRule()); 
+               before(grammarAccess.getSiPrefixRuleRule()); 
             }
             pushFollow(FOLLOW_1);
-            ruleSiPrefix();
+            ruleSiPrefixRule();
 
             state._fsp--;
             if (state.failed) return ;
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getSiPrefixRule()); 
+               after(grammarAccess.getSiPrefixRuleRule()); 
             }
             match(input,EOF,FOLLOW_2); if (state.failed) return ;
 
@@ -3135,30 +3135,30 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "entryRuleSiPrefix"
+    // $ANTLR end "entryRuleSiPrefixRule"
 
 
-    // $ANTLR start "ruleSiPrefix"
-    // InternalDefinitionLanguage.g:939:1: ruleSiPrefix : ( ( rule__SiPrefix__Alternatives ) ) ;
-    public final void ruleSiPrefix() throws RecognitionException {
+    // $ANTLR start "ruleSiPrefixRule"
+    // InternalDefinitionLanguage.g:939:1: ruleSiPrefixRule : ( ( rule__SiPrefixRule__Alternatives ) ) ;
+    public final void ruleSiPrefixRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalDefinitionLanguage.g:943:2: ( ( ( rule__SiPrefix__Alternatives ) ) )
-            // InternalDefinitionLanguage.g:944:2: ( ( rule__SiPrefix__Alternatives ) )
+            // InternalDefinitionLanguage.g:943:2: ( ( ( rule__SiPrefixRule__Alternatives ) ) )
+            // InternalDefinitionLanguage.g:944:2: ( ( rule__SiPrefixRule__Alternatives ) )
             {
-            // InternalDefinitionLanguage.g:944:2: ( ( rule__SiPrefix__Alternatives ) )
-            // InternalDefinitionLanguage.g:945:3: ( rule__SiPrefix__Alternatives )
+            // InternalDefinitionLanguage.g:944:2: ( ( rule__SiPrefixRule__Alternatives ) )
+            // InternalDefinitionLanguage.g:945:3: ( rule__SiPrefixRule__Alternatives )
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getSiPrefixAccess().getAlternatives()); 
+               before(grammarAccess.getSiPrefixRuleAccess().getAlternatives()); 
             }
-            // InternalDefinitionLanguage.g:946:3: ( rule__SiPrefix__Alternatives )
-            // InternalDefinitionLanguage.g:946:4: rule__SiPrefix__Alternatives
+            // InternalDefinitionLanguage.g:946:3: ( rule__SiPrefixRule__Alternatives )
+            // InternalDefinitionLanguage.g:946:4: rule__SiPrefixRule__Alternatives
             {
             pushFollow(FOLLOW_2);
-            rule__SiPrefix__Alternatives();
+            rule__SiPrefixRule__Alternatives();
 
             state._fsp--;
             if (state.failed) return ;
@@ -3166,7 +3166,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             }
 
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getSiPrefixAccess().getAlternatives()); 
+               after(grammarAccess.getSiPrefixRuleAccess().getAlternatives()); 
             }
 
             }
@@ -3186,7 +3186,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "ruleSiPrefix"
+    // $ANTLR end "ruleSiPrefixRule"
 
 
     // $ANTLR start "entryRuleBooleanLiteralRule"
@@ -5578,13 +5578,13 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
 
 
     // $ANTLR start "rule__ReadExpressionRule__Alternatives"
-    // InternalDefinitionLanguage.g:1651:1: rule__ReadExpressionRule__Alternatives : ( ( ruleArrayRule ) | ( ruleCallRule ) | ( ruleLiteralRule ) | ( ruleParanthesesRule ) | ( rulePathExpressionRule ) | ( ruleReferenceRule ) );
+    // InternalDefinitionLanguage.g:1651:1: rule__ReadExpressionRule__Alternatives : ( ( ruleArrayRule ) | ( ruleCallRule ) | ( ruleLiteralRule ) | ( ruleParenthesesRule ) | ( rulePathExpressionRule ) | ( ruleReferenceRule ) );
     public final void rule__ReadExpressionRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalDefinitionLanguage.g:1655:1: ( ( ruleArrayRule ) | ( ruleCallRule ) | ( ruleLiteralRule ) | ( ruleParanthesesRule ) | ( rulePathExpressionRule ) | ( ruleReferenceRule ) )
+            // InternalDefinitionLanguage.g:1655:1: ( ( ruleArrayRule ) | ( ruleCallRule ) | ( ruleLiteralRule ) | ( ruleParenthesesRule ) | ( rulePathExpressionRule ) | ( ruleReferenceRule ) )
             int alt2=6;
             alt2 = dfa2.predict(input);
             switch (alt2) {
@@ -5658,21 +5658,21 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
                     }
                     break;
                 case 4 :
-                    // InternalDefinitionLanguage.g:1674:2: ( ruleParanthesesRule )
+                    // InternalDefinitionLanguage.g:1674:2: ( ruleParenthesesRule )
                     {
-                    // InternalDefinitionLanguage.g:1674:2: ( ruleParanthesesRule )
-                    // InternalDefinitionLanguage.g:1675:3: ruleParanthesesRule
+                    // InternalDefinitionLanguage.g:1674:2: ( ruleParenthesesRule )
+                    // InternalDefinitionLanguage.g:1675:3: ruleParenthesesRule
                     {
                     if ( state.backtracking==0 ) {
-                       before(grammarAccess.getReadExpressionRuleAccess().getParanthesesRuleParserRuleCall_3()); 
+                       before(grammarAccess.getReadExpressionRuleAccess().getParenthesesRuleParserRuleCall_3()); 
                     }
                     pushFollow(FOLLOW_2);
-                    ruleParanthesesRule();
+                    ruleParenthesesRule();
 
                     state._fsp--;
                     if (state.failed) return ;
                     if ( state.backtracking==0 ) {
-                       after(grammarAccess.getReadExpressionRuleAccess().getParanthesesRuleParserRuleCall_3()); 
+                       after(grammarAccess.getReadExpressionRuleAccess().getParenthesesRuleParserRuleCall_3()); 
                     }
 
                     }
@@ -6321,9 +6321,9 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
     // $ANTLR end "rule__NumberLiteralRule__Alternatives"
 
 
-    // $ANTLR start "rule__SiPrefix__Alternatives"
-    // InternalDefinitionLanguage.g:1825:1: rule__SiPrefix__Alternatives : ( ( RULE_ID ) | ( '\\u00B5' ) | ( '\\u03BC' ) );
-    public final void rule__SiPrefix__Alternatives() throws RecognitionException {
+    // $ANTLR start "rule__SiPrefixRule__Alternatives"
+    // InternalDefinitionLanguage.g:1825:1: rule__SiPrefixRule__Alternatives : ( ( RULE_ID ) | ( '\\u00B5' ) | ( '\\u03BC' ) );
+    public final void rule__SiPrefixRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
@@ -6362,11 +6362,11 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
                     // InternalDefinitionLanguage.g:1831:3: RULE_ID
                     {
                     if ( state.backtracking==0 ) {
-                       before(grammarAccess.getSiPrefixAccess().getIDTerminalRuleCall_0()); 
+                       before(grammarAccess.getSiPrefixRuleAccess().getIDTerminalRuleCall_0()); 
                     }
                     match(input,RULE_ID,FOLLOW_2); if (state.failed) return ;
                     if ( state.backtracking==0 ) {
-                       after(grammarAccess.getSiPrefixAccess().getIDTerminalRuleCall_0()); 
+                       after(grammarAccess.getSiPrefixRuleAccess().getIDTerminalRuleCall_0()); 
                     }
 
                     }
@@ -6381,11 +6381,11 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
                     // InternalDefinitionLanguage.g:1837:3: '\\u00B5'
                     {
                     if ( state.backtracking==0 ) {
-                       before(grammarAccess.getSiPrefixAccess().getMicroSignKeyword_1()); 
+                       before(grammarAccess.getSiPrefixRuleAccess().getMicroSignKeyword_1()); 
                     }
                     match(input,15,FOLLOW_2); if (state.failed) return ;
                     if ( state.backtracking==0 ) {
-                       after(grammarAccess.getSiPrefixAccess().getMicroSignKeyword_1()); 
+                       after(grammarAccess.getSiPrefixRuleAccess().getMicroSignKeyword_1()); 
                     }
 
                     }
@@ -6400,11 +6400,11 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
                     // InternalDefinitionLanguage.g:1843:3: '\\u03BC'
                     {
                     if ( state.backtracking==0 ) {
-                       before(grammarAccess.getSiPrefixAccess().getGreekSmallLetterMuKeyword_2()); 
+                       before(grammarAccess.getSiPrefixRuleAccess().getGreekSmallLetterMuKeyword_2()); 
                     }
                     match(input,16,FOLLOW_2); if (state.failed) return ;
                     if ( state.backtracking==0 ) {
-                       after(grammarAccess.getSiPrefixAccess().getGreekSmallLetterMuKeyword_2()); 
+                       after(grammarAccess.getSiPrefixRuleAccess().getGreekSmallLetterMuKeyword_2()); 
                     }
 
                     }
@@ -6426,7 +6426,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "rule__SiPrefix__Alternatives"
+    // $ANTLR end "rule__SiPrefixRule__Alternatives"
 
 
     // $ANTLR start "rule__BooleanLiteralRule__Alternatives_1"
@@ -13277,23 +13277,23 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
     // $ANTLR end "rule__ArrayRule__Group_2_1__1__Impl"
 
 
-    // $ANTLR start "rule__ParanthesesRule__Group__0"
-    // InternalDefinitionLanguage.g:3844:1: rule__ParanthesesRule__Group__0 : rule__ParanthesesRule__Group__0__Impl rule__ParanthesesRule__Group__1 ;
-    public final void rule__ParanthesesRule__Group__0() throws RecognitionException {
+    // $ANTLR start "rule__ParenthesesRule__Group__0"
+    // InternalDefinitionLanguage.g:3844:1: rule__ParenthesesRule__Group__0 : rule__ParenthesesRule__Group__0__Impl rule__ParenthesesRule__Group__1 ;
+    public final void rule__ParenthesesRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalDefinitionLanguage.g:3848:1: ( rule__ParanthesesRule__Group__0__Impl rule__ParanthesesRule__Group__1 )
-            // InternalDefinitionLanguage.g:3849:2: rule__ParanthesesRule__Group__0__Impl rule__ParanthesesRule__Group__1
+            // InternalDefinitionLanguage.g:3848:1: ( rule__ParenthesesRule__Group__0__Impl rule__ParenthesesRule__Group__1 )
+            // InternalDefinitionLanguage.g:3849:2: rule__ParenthesesRule__Group__0__Impl rule__ParenthesesRule__Group__1
             {
             pushFollow(FOLLOW_18);
-            rule__ParanthesesRule__Group__0__Impl();
+            rule__ParenthesesRule__Group__0__Impl();
 
             state._fsp--;
             if (state.failed) return ;
             pushFollow(FOLLOW_2);
-            rule__ParanthesesRule__Group__1();
+            rule__ParenthesesRule__Group__1();
 
             state._fsp--;
             if (state.failed) return ;
@@ -13312,12 +13312,12 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "rule__ParanthesesRule__Group__0"
+    // $ANTLR end "rule__ParenthesesRule__Group__0"
 
 
-    // $ANTLR start "rule__ParanthesesRule__Group__0__Impl"
-    // InternalDefinitionLanguage.g:3856:1: rule__ParanthesesRule__Group__0__Impl : ( '(' ) ;
-    public final void rule__ParanthesesRule__Group__0__Impl() throws RecognitionException {
+    // $ANTLR start "rule__ParenthesesRule__Group__0__Impl"
+    // InternalDefinitionLanguage.g:3856:1: rule__ParenthesesRule__Group__0__Impl : ( '(' ) ;
+    public final void rule__ParenthesesRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
@@ -13329,11 +13329,11 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             // InternalDefinitionLanguage.g:3862:2: '('
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getParanthesesRuleAccess().getLeftParenthesisKeyword_0()); 
+               before(grammarAccess.getParenthesesRuleAccess().getLeftParenthesisKeyword_0()); 
             }
             match(input,37,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getParanthesesRuleAccess().getLeftParenthesisKeyword_0()); 
+               after(grammarAccess.getParenthesesRuleAccess().getLeftParenthesisKeyword_0()); 
             }
 
             }
@@ -13353,26 +13353,26 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "rule__ParanthesesRule__Group__0__Impl"
+    // $ANTLR end "rule__ParenthesesRule__Group__0__Impl"
 
 
-    // $ANTLR start "rule__ParanthesesRule__Group__1"
-    // InternalDefinitionLanguage.g:3871:1: rule__ParanthesesRule__Group__1 : rule__ParanthesesRule__Group__1__Impl rule__ParanthesesRule__Group__2 ;
-    public final void rule__ParanthesesRule__Group__1() throws RecognitionException {
+    // $ANTLR start "rule__ParenthesesRule__Group__1"
+    // InternalDefinitionLanguage.g:3871:1: rule__ParenthesesRule__Group__1 : rule__ParenthesesRule__Group__1__Impl rule__ParenthesesRule__Group__2 ;
+    public final void rule__ParenthesesRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalDefinitionLanguage.g:3875:1: ( rule__ParanthesesRule__Group__1__Impl rule__ParanthesesRule__Group__2 )
-            // InternalDefinitionLanguage.g:3876:2: rule__ParanthesesRule__Group__1__Impl rule__ParanthesesRule__Group__2
+            // InternalDefinitionLanguage.g:3875:1: ( rule__ParenthesesRule__Group__1__Impl rule__ParenthesesRule__Group__2 )
+            // InternalDefinitionLanguage.g:3876:2: rule__ParenthesesRule__Group__1__Impl rule__ParenthesesRule__Group__2
             {
             pushFollow(FOLLOW_37);
-            rule__ParanthesesRule__Group__1__Impl();
+            rule__ParenthesesRule__Group__1__Impl();
 
             state._fsp--;
             if (state.failed) return ;
             pushFollow(FOLLOW_2);
-            rule__ParanthesesRule__Group__2();
+            rule__ParenthesesRule__Group__2();
 
             state._fsp--;
             if (state.failed) return ;
@@ -13391,30 +13391,30 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "rule__ParanthesesRule__Group__1"
+    // $ANTLR end "rule__ParenthesesRule__Group__1"
 
 
-    // $ANTLR start "rule__ParanthesesRule__Group__1__Impl"
-    // InternalDefinitionLanguage.g:3883:1: rule__ParanthesesRule__Group__1__Impl : ( ( rule__ParanthesesRule__SubExpressionAssignment_1 ) ) ;
-    public final void rule__ParanthesesRule__Group__1__Impl() throws RecognitionException {
+    // $ANTLR start "rule__ParenthesesRule__Group__1__Impl"
+    // InternalDefinitionLanguage.g:3883:1: rule__ParenthesesRule__Group__1__Impl : ( ( rule__ParenthesesRule__SubExpressionAssignment_1 ) ) ;
+    public final void rule__ParenthesesRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalDefinitionLanguage.g:3887:1: ( ( ( rule__ParanthesesRule__SubExpressionAssignment_1 ) ) )
-            // InternalDefinitionLanguage.g:3888:1: ( ( rule__ParanthesesRule__SubExpressionAssignment_1 ) )
+            // InternalDefinitionLanguage.g:3887:1: ( ( ( rule__ParenthesesRule__SubExpressionAssignment_1 ) ) )
+            // InternalDefinitionLanguage.g:3888:1: ( ( rule__ParenthesesRule__SubExpressionAssignment_1 ) )
             {
-            // InternalDefinitionLanguage.g:3888:1: ( ( rule__ParanthesesRule__SubExpressionAssignment_1 ) )
-            // InternalDefinitionLanguage.g:3889:2: ( rule__ParanthesesRule__SubExpressionAssignment_1 )
+            // InternalDefinitionLanguage.g:3888:1: ( ( rule__ParenthesesRule__SubExpressionAssignment_1 ) )
+            // InternalDefinitionLanguage.g:3889:2: ( rule__ParenthesesRule__SubExpressionAssignment_1 )
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getParanthesesRuleAccess().getSubExpressionAssignment_1()); 
+               before(grammarAccess.getParenthesesRuleAccess().getSubExpressionAssignment_1()); 
             }
-            // InternalDefinitionLanguage.g:3890:2: ( rule__ParanthesesRule__SubExpressionAssignment_1 )
-            // InternalDefinitionLanguage.g:3890:3: rule__ParanthesesRule__SubExpressionAssignment_1
+            // InternalDefinitionLanguage.g:3890:2: ( rule__ParenthesesRule__SubExpressionAssignment_1 )
+            // InternalDefinitionLanguage.g:3890:3: rule__ParenthesesRule__SubExpressionAssignment_1
             {
             pushFollow(FOLLOW_2);
-            rule__ParanthesesRule__SubExpressionAssignment_1();
+            rule__ParenthesesRule__SubExpressionAssignment_1();
 
             state._fsp--;
             if (state.failed) return ;
@@ -13422,7 +13422,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             }
 
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getParanthesesRuleAccess().getSubExpressionAssignment_1()); 
+               after(grammarAccess.getParenthesesRuleAccess().getSubExpressionAssignment_1()); 
             }
 
             }
@@ -13442,21 +13442,21 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "rule__ParanthesesRule__Group__1__Impl"
+    // $ANTLR end "rule__ParenthesesRule__Group__1__Impl"
 
 
-    // $ANTLR start "rule__ParanthesesRule__Group__2"
-    // InternalDefinitionLanguage.g:3898:1: rule__ParanthesesRule__Group__2 : rule__ParanthesesRule__Group__2__Impl ;
-    public final void rule__ParanthesesRule__Group__2() throws RecognitionException {
+    // $ANTLR start "rule__ParenthesesRule__Group__2"
+    // InternalDefinitionLanguage.g:3898:1: rule__ParenthesesRule__Group__2 : rule__ParenthesesRule__Group__2__Impl ;
+    public final void rule__ParenthesesRule__Group__2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalDefinitionLanguage.g:3902:1: ( rule__ParanthesesRule__Group__2__Impl )
-            // InternalDefinitionLanguage.g:3903:2: rule__ParanthesesRule__Group__2__Impl
+            // InternalDefinitionLanguage.g:3902:1: ( rule__ParenthesesRule__Group__2__Impl )
+            // InternalDefinitionLanguage.g:3903:2: rule__ParenthesesRule__Group__2__Impl
             {
             pushFollow(FOLLOW_2);
-            rule__ParanthesesRule__Group__2__Impl();
+            rule__ParenthesesRule__Group__2__Impl();
 
             state._fsp--;
             if (state.failed) return ;
@@ -13475,12 +13475,12 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "rule__ParanthesesRule__Group__2"
+    // $ANTLR end "rule__ParenthesesRule__Group__2"
 
 
-    // $ANTLR start "rule__ParanthesesRule__Group__2__Impl"
-    // InternalDefinitionLanguage.g:3909:1: rule__ParanthesesRule__Group__2__Impl : ( ')' ) ;
-    public final void rule__ParanthesesRule__Group__2__Impl() throws RecognitionException {
+    // $ANTLR start "rule__ParenthesesRule__Group__2__Impl"
+    // InternalDefinitionLanguage.g:3909:1: rule__ParenthesesRule__Group__2__Impl : ( ')' ) ;
+    public final void rule__ParenthesesRule__Group__2__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
@@ -13492,11 +13492,11 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             // InternalDefinitionLanguage.g:3915:2: ')'
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getParanthesesRuleAccess().getRightParenthesisKeyword_2()); 
+               before(grammarAccess.getParenthesesRuleAccess().getRightParenthesisKeyword_2()); 
             }
             match(input,38,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getParanthesesRuleAccess().getRightParenthesisKeyword_2()); 
+               after(grammarAccess.getParenthesesRuleAccess().getRightParenthesisKeyword_2()); 
             }
 
             }
@@ -13516,7 +13516,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "rule__ParanthesesRule__Group__2__Impl"
+    // $ANTLR end "rule__ParenthesesRule__Group__2__Impl"
 
 
     // $ANTLR start "rule__PathExpressionRule__Group__0"
@@ -16330,22 +16330,22 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
 
 
     // $ANTLR start "rule__RealLiteralRule__Group__1__Impl"
-    // InternalDefinitionLanguage.g:4827:1: rule__RealLiteralRule__Group__1__Impl : ( ( rule__RealLiteralRule__FactorAssignment_1 )? ) ;
+    // InternalDefinitionLanguage.g:4827:1: rule__RealLiteralRule__Group__1__Impl : ( ( rule__RealLiteralRule__PrefixAssignment_1 )? ) ;
     public final void rule__RealLiteralRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalDefinitionLanguage.g:4831:1: ( ( ( rule__RealLiteralRule__FactorAssignment_1 )? ) )
-            // InternalDefinitionLanguage.g:4832:1: ( ( rule__RealLiteralRule__FactorAssignment_1 )? )
+            // InternalDefinitionLanguage.g:4831:1: ( ( ( rule__RealLiteralRule__PrefixAssignment_1 )? ) )
+            // InternalDefinitionLanguage.g:4832:1: ( ( rule__RealLiteralRule__PrefixAssignment_1 )? )
             {
-            // InternalDefinitionLanguage.g:4832:1: ( ( rule__RealLiteralRule__FactorAssignment_1 )? )
-            // InternalDefinitionLanguage.g:4833:2: ( rule__RealLiteralRule__FactorAssignment_1 )?
+            // InternalDefinitionLanguage.g:4832:1: ( ( rule__RealLiteralRule__PrefixAssignment_1 )? )
+            // InternalDefinitionLanguage.g:4833:2: ( rule__RealLiteralRule__PrefixAssignment_1 )?
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getRealLiteralRuleAccess().getFactorAssignment_1()); 
+               before(grammarAccess.getRealLiteralRuleAccess().getPrefixAssignment_1()); 
             }
-            // InternalDefinitionLanguage.g:4834:2: ( rule__RealLiteralRule__FactorAssignment_1 )?
+            // InternalDefinitionLanguage.g:4834:2: ( rule__RealLiteralRule__PrefixAssignment_1 )?
             int alt38=2;
             int LA38_0 = input.LA(1);
 
@@ -16354,10 +16354,10 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             }
             switch (alt38) {
                 case 1 :
-                    // InternalDefinitionLanguage.g:4834:3: rule__RealLiteralRule__FactorAssignment_1
+                    // InternalDefinitionLanguage.g:4834:3: rule__RealLiteralRule__PrefixAssignment_1
                     {
                     pushFollow(FOLLOW_2);
-                    rule__RealLiteralRule__FactorAssignment_1();
+                    rule__RealLiteralRule__PrefixAssignment_1();
 
                     state._fsp--;
                     if (state.failed) return ;
@@ -16368,7 +16368,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             }
 
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getRealLiteralRuleAccess().getFactorAssignment_1()); 
+               after(grammarAccess.getRealLiteralRuleAccess().getPrefixAssignment_1()); 
             }
 
             }
@@ -16514,22 +16514,22 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
 
 
     // $ANTLR start "rule__IntegerLiteralRule__Group__1__Impl"
-    // InternalDefinitionLanguage.g:4881:1: rule__IntegerLiteralRule__Group__1__Impl : ( ( rule__IntegerLiteralRule__FactorAssignment_1 )? ) ;
+    // InternalDefinitionLanguage.g:4881:1: rule__IntegerLiteralRule__Group__1__Impl : ( ( rule__IntegerLiteralRule__PrefixAssignment_1 )? ) ;
     public final void rule__IntegerLiteralRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalDefinitionLanguage.g:4885:1: ( ( ( rule__IntegerLiteralRule__FactorAssignment_1 )? ) )
-            // InternalDefinitionLanguage.g:4886:1: ( ( rule__IntegerLiteralRule__FactorAssignment_1 )? )
+            // InternalDefinitionLanguage.g:4885:1: ( ( ( rule__IntegerLiteralRule__PrefixAssignment_1 )? ) )
+            // InternalDefinitionLanguage.g:4886:1: ( ( rule__IntegerLiteralRule__PrefixAssignment_1 )? )
             {
-            // InternalDefinitionLanguage.g:4886:1: ( ( rule__IntegerLiteralRule__FactorAssignment_1 )? )
-            // InternalDefinitionLanguage.g:4887:2: ( rule__IntegerLiteralRule__FactorAssignment_1 )?
+            // InternalDefinitionLanguage.g:4886:1: ( ( rule__IntegerLiteralRule__PrefixAssignment_1 )? )
+            // InternalDefinitionLanguage.g:4887:2: ( rule__IntegerLiteralRule__PrefixAssignment_1 )?
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getIntegerLiteralRuleAccess().getFactorAssignment_1()); 
+               before(grammarAccess.getIntegerLiteralRuleAccess().getPrefixAssignment_1()); 
             }
-            // InternalDefinitionLanguage.g:4888:2: ( rule__IntegerLiteralRule__FactorAssignment_1 )?
+            // InternalDefinitionLanguage.g:4888:2: ( rule__IntegerLiteralRule__PrefixAssignment_1 )?
             int alt39=2;
             int LA39_0 = input.LA(1);
 
@@ -16538,10 +16538,10 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             }
             switch (alt39) {
                 case 1 :
-                    // InternalDefinitionLanguage.g:4888:3: rule__IntegerLiteralRule__FactorAssignment_1
+                    // InternalDefinitionLanguage.g:4888:3: rule__IntegerLiteralRule__PrefixAssignment_1
                     {
                     pushFollow(FOLLOW_2);
-                    rule__IntegerLiteralRule__FactorAssignment_1();
+                    rule__IntegerLiteralRule__PrefixAssignment_1();
 
                     state._fsp--;
                     if (state.failed) return ;
@@ -16552,7 +16552,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             }
 
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getIntegerLiteralRuleAccess().getFactorAssignment_1()); 
+               after(grammarAccess.getIntegerLiteralRuleAccess().getPrefixAssignment_1()); 
             }
 
             }
@@ -24735,9 +24735,9 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
     // $ANTLR end "rule__ArrayRule__ValuesAssignment_2_1_1"
 
 
-    // $ANTLR start "rule__ParanthesesRule__SubExpressionAssignment_1"
-    // InternalDefinitionLanguage.g:7535:1: rule__ParanthesesRule__SubExpressionAssignment_1 : ( ruleExpressionRule ) ;
-    public final void rule__ParanthesesRule__SubExpressionAssignment_1() throws RecognitionException {
+    // $ANTLR start "rule__ParenthesesRule__SubExpressionAssignment_1"
+    // InternalDefinitionLanguage.g:7535:1: rule__ParenthesesRule__SubExpressionAssignment_1 : ( ruleExpressionRule ) ;
+    public final void rule__ParenthesesRule__SubExpressionAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
@@ -24749,7 +24749,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             // InternalDefinitionLanguage.g:7541:3: ruleExpressionRule
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getParanthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0()); 
+               before(grammarAccess.getParenthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0()); 
             }
             pushFollow(FOLLOW_2);
             ruleExpressionRule();
@@ -24757,7 +24757,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             state._fsp--;
             if (state.failed) return ;
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getParanthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0()); 
+               after(grammarAccess.getParenthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0()); 
             }
 
             }
@@ -24777,7 +24777,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "rule__ParanthesesRule__SubExpressionAssignment_1"
+    // $ANTLR end "rule__ParenthesesRule__SubExpressionAssignment_1"
 
 
     // $ANTLR start "rule__PathExpressionRule__PathAssignment_1"
@@ -25519,29 +25519,29 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
     // $ANTLR end "rule__RealLiteralRule__LiteralAssignment_0"
 
 
-    // $ANTLR start "rule__RealLiteralRule__FactorAssignment_1"
-    // InternalDefinitionLanguage.g:7799:1: rule__RealLiteralRule__FactorAssignment_1 : ( ruleSiPrefix ) ;
-    public final void rule__RealLiteralRule__FactorAssignment_1() throws RecognitionException {
+    // $ANTLR start "rule__RealLiteralRule__PrefixAssignment_1"
+    // InternalDefinitionLanguage.g:7799:1: rule__RealLiteralRule__PrefixAssignment_1 : ( ruleSiPrefixRule ) ;
+    public final void rule__RealLiteralRule__PrefixAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalDefinitionLanguage.g:7803:1: ( ( ruleSiPrefix ) )
-            // InternalDefinitionLanguage.g:7804:2: ( ruleSiPrefix )
+            // InternalDefinitionLanguage.g:7803:1: ( ( ruleSiPrefixRule ) )
+            // InternalDefinitionLanguage.g:7804:2: ( ruleSiPrefixRule )
             {
-            // InternalDefinitionLanguage.g:7804:2: ( ruleSiPrefix )
-            // InternalDefinitionLanguage.g:7805:3: ruleSiPrefix
+            // InternalDefinitionLanguage.g:7804:2: ( ruleSiPrefixRule )
+            // InternalDefinitionLanguage.g:7805:3: ruleSiPrefixRule
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getRealLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0()); 
+               before(grammarAccess.getRealLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); 
             }
             pushFollow(FOLLOW_2);
-            ruleSiPrefix();
+            ruleSiPrefixRule();
 
             state._fsp--;
             if (state.failed) return ;
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getRealLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0()); 
+               after(grammarAccess.getRealLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); 
             }
 
             }
@@ -25561,7 +25561,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "rule__RealLiteralRule__FactorAssignment_1"
+    // $ANTLR end "rule__RealLiteralRule__PrefixAssignment_1"
 
 
     // $ANTLR start "rule__IntegerLiteralRule__LiteralAssignment_0"
@@ -25605,29 +25605,29 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
     // $ANTLR end "rule__IntegerLiteralRule__LiteralAssignment_0"
 
 
-    // $ANTLR start "rule__IntegerLiteralRule__FactorAssignment_1"
-    // InternalDefinitionLanguage.g:7829:1: rule__IntegerLiteralRule__FactorAssignment_1 : ( ruleSiPrefix ) ;
-    public final void rule__IntegerLiteralRule__FactorAssignment_1() throws RecognitionException {
+    // $ANTLR start "rule__IntegerLiteralRule__PrefixAssignment_1"
+    // InternalDefinitionLanguage.g:7829:1: rule__IntegerLiteralRule__PrefixAssignment_1 : ( ruleSiPrefixRule ) ;
+    public final void rule__IntegerLiteralRule__PrefixAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalDefinitionLanguage.g:7833:1: ( ( ruleSiPrefix ) )
-            // InternalDefinitionLanguage.g:7834:2: ( ruleSiPrefix )
+            // InternalDefinitionLanguage.g:7833:1: ( ( ruleSiPrefixRule ) )
+            // InternalDefinitionLanguage.g:7834:2: ( ruleSiPrefixRule )
             {
-            // InternalDefinitionLanguage.g:7834:2: ( ruleSiPrefix )
-            // InternalDefinitionLanguage.g:7835:3: ruleSiPrefix
+            // InternalDefinitionLanguage.g:7834:2: ( ruleSiPrefixRule )
+            // InternalDefinitionLanguage.g:7835:3: ruleSiPrefixRule
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getIntegerLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0()); 
+               before(grammarAccess.getIntegerLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); 
             }
             pushFollow(FOLLOW_2);
-            ruleSiPrefix();
+            ruleSiPrefixRule();
 
             state._fsp--;
             if (state.failed) return ;
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getIntegerLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0()); 
+               after(grammarAccess.getIntegerLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); 
             }
 
             }
@@ -25647,7 +25647,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
         }
         return ;
     }
-    // $ANTLR end "rule__IntegerLiteralRule__FactorAssignment_1"
+    // $ANTLR end "rule__IntegerLiteralRule__PrefixAssignment_1"
 
 
     // $ANTLR start "rule__StringLiteralRule__LiteralAssignment"
@@ -27241,7 +27241,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             this.transition = dfa_13;
         }
         public String getDescription() {
-            return "1651:1: rule__ReadExpressionRule__Alternatives : ( ( ruleArrayRule ) | ( ruleCallRule ) | ( ruleLiteralRule ) | ( ruleParanthesesRule ) | ( rulePathExpressionRule ) | ( ruleReferenceRule ) );";
+            return "1651:1: rule__ReadExpressionRule__Alternatives : ( ( ruleArrayRule ) | ( ruleCallRule ) | ( ruleLiteralRule ) | ( ruleParenthesesRule ) | ( rulePathExpressionRule ) | ( ruleReferenceRule ) );";
         }
     }
  

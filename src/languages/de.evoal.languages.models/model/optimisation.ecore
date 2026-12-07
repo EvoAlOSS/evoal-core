@@ -2,10 +2,6 @@
 <ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="optimisation" nsURI="https://evoal.de/v202704/models/optimisation"
     nsPrefix="opt">
-  <eAnnotations source="http://www.eclipse.org/OCL/Import">
-    <details key="core" value="core.ecore#/"/>
-    <details key="ecore" value="http://www.eclipse.org/emf/2002/Ecore"/>
-  </eAnnotations>
   <eClassifiers xsi:type="ecore:EDataType" name="Space" instanceClassName="de.evoal.models.core.ecore.Space"
       serializable="false"/>
   <eClassifiers xsi:type="ecore:EDataType" name="TypedEObject" instanceClassName="de.evoal.models.core.ecore.TypedEObject"/>
@@ -565,17 +561,6 @@
         <eTypeArguments eClassifier="#//execution/TerminationCriterion"/>
       </eGenericSuperTypes>
     </eClassifiers>
-    <eClassifiers xsi:type="ecore:EClass" name="Selection">
-      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="*&#xA;In several situations an optimisation algorithm selects a subset of&#xA;  a given set of individuals (there are different strategies of how&#xA;  to select these individuals.&#xA;&#xA;Please note that the input and output of this operation are not&#xA;  necessarily sets. Several selections strategies allow selecting an&#xA;  individual multiple times. Thus, in- and output are bags (without&#xA;  order and allowing elements to be contained multiple times).&#xA;"/>
-      </eAnnotations>
-      <eOperations name="select" lowerBound="1" eType="#//memory/IterationStep">
-        <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-          <details key="documentation" value="*&#xA;The actual selection operation.&#xA;&#xA;@param input A bag of individuals.&#xA;&#xA;@return A bag of selected individuals.&#xA;"/>
-        </eAnnotations>
-        <eParameters name="input" lowerBound="1" eType="#//memory/IterationStep"/>
-      </eOperations>
-    </eClassifiers>
     <eClassifiers xsi:type="ecore:EClass" name="OptimisationValue" abstract="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="documentation" value="*&#xA;The optimisation value is an abstract type that allows comparing them.&#xA;  The information stored depend on the concrete implementation.&#xA;"/>
@@ -601,7 +586,7 @@
         </eAnnotations>
         <eParameters name="other" lowerBound="1" eType="#//execution/OptimisationValue"/>
       </eOperations>
-      <eOperations name="toOptmisationSpace" lowerBound="1" eType="#//TypedEObject">
+      <eOperations name="toOptimisationSpace" lowerBound="1" eType="#//TypedEObject">
         <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
           <details key="documentation" value="*&#xA;Returns the optimisation space value of the optimisation value.&#xA;"/>
         </eAnnotations>

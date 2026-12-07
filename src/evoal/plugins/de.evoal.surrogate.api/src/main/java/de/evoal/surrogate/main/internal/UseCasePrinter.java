@@ -1,7 +1,6 @@
 package de.evoal.surrogate.main.internal;
 
 import de.evoal.core.api.languages.base.ElementSwitch;
-import de.evoal.languages.utils.converter.SiPrefixConverter;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.*;
 import de.evoal.languages.v202704.execution.Block;
@@ -118,9 +117,9 @@ class UseCasePrinter {
         } else if(expression instanceof StringLiteral literal) {
             return "\"" + literal.getLiteral() + "\"";
         } else if(expression instanceof IntegerLiteral literal) {
-            return Integer.toString(literal.getLiteral()) + prefix(literal.getFactor());
+            return Integer.toString(literal.getLiteral()) + prefix(literal.getPrefix());
         } else if(expression instanceof RealLiteral literal) {
-            return Double.toString(literal.getLiteral()) + prefix(literal.getFactor());
+            return Double.toString(literal.getLiteral()) + prefix(literal.getPrefix());
         } else if(expression instanceof BooleanLiteral literal) {
             return Boolean.toString(literal.isLiteral());
         } else if(expression instanceof Expression wrapped) {
@@ -149,11 +148,11 @@ class UseCasePrinter {
 
     /**
      * @return The SI prefix of a number literal with a space before it, e.g. {@code " µ"} for
-     *   {@link Factor#MICRO}, or an empty string for {@link Factor#NONE}. The space keeps the
+     *   {@link SiPrefix#MICRO}, or an empty string for {@link SiPrefix#NONE}. The space keeps the
      *   text valid for exa, since {@code 2E} starts an exponent.
      */
-    static String prefix(final Factor factor) {
-        return factor == null || factor == Factor.NONE ? "" : " " + SiPrefixConverter.symbolOf(factor);
+    static String prefix(final SiPrefix prefix) {
+        return prefix == null || prefix == SiPrefix.NONE ? "" : " " + prefix.getLiteral();
     }
 
     private static String name(final String name) {

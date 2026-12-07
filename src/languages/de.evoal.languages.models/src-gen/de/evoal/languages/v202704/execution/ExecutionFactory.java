@@ -24,15 +24,6 @@ public interface ExecutionFactory extends EFactory
 	ExecutionFactory eINSTANCE = de.evoal.languages.v202704.execution.impl.ExecutionFactoryImpl.init();
 
 	/**
-	 * Returns a new object of class '<em>Module</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Module</em>'.
-	 * @generated
-	 */
-	ExecutionModule createExecutionModule();
-
-	/**
 	 * Returns a new object of class '<em>Program</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

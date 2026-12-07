@@ -77,8 +77,6 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 			case DefinitionsPackage.FUNCTION_DEFINITION: return createFunctionDefinition();
 			case DefinitionsPackage.PARAMETER: return createParameter();
 			case DefinitionsPackage.CONSTANT_DEFINITION: return createConstantDefinition();
-			case DefinitionsPackage.FUNCTION_NAME: return createFunctionName();
-			case DefinitionsPackage.DEFINED_FUNCTION_NAME: return createDefinedFunctionName();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
@@ -252,30 +250,6 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	{
 		ConstantDefinitionImpl constantDefinition = new ConstantDefinitionImpl();
 		return constantDefinition;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public FunctionName createFunctionName()
-	{
-		FunctionNameImpl functionName = new FunctionNameImpl();
-		return functionName;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public DefinedFunctionName createDefinedFunctionName()
-	{
-		DefinedFunctionNameImpl definedFunctionName = new DefinedFunctionNameImpl();
-		return definedFunctionName;
 	}
 
 	/**

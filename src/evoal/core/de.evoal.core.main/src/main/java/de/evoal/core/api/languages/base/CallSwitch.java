@@ -9,7 +9,7 @@ import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.XorExpression;
@@ -78,13 +78,13 @@ public class CallSwitch extends ExpressionsSwitch<Call> {
     }
     /*
         @Override
-        public String caseCallOrLiteralOrReferenceOrParantheses(CallOrLiteralOrReferenceOrParantheses object) {
-            return super.caseCallOrLiteralOrReferenceOrParantheses(object);
+        public String caseCallOrLiteralOrReferenceOrParentheses(CallOrLiteralOrReferenceOrParentheses object) {
+            return super.caseCallOrLiteralOrReferenceOrParentheses(object);
         }
     */
 
     @Override
-    public Call caseParantheses(Parantheses object) {
+    public Call caseParentheses(Parentheses object) {
         return this.doSwitch(object.getSubExpression());
     }
 

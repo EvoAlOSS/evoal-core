@@ -22,11 +22,10 @@ import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.ConfigurationReference;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.Literal;
-import de.evoal.languages.v202704.base.expressions.LiteralDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
@@ -46,15 +45,6 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
      * Logger instance.
      */
     private final static Logger log = LoggerFactory.getLogger(AbstractExpressionEvaluator.class);
-
-    /**
-     * For evaluating constants.
-     */
-    private ConstantEvaluator constants = null;
-
-    protected void setConstantEvaluator(final ConstantEvaluator constants) {
-        this.constants = constants;
-    }
 
     @Override
     public Object caseAddOrSubtractExpression(final AddOrSubtractExpression object) {
@@ -138,19 +128,6 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
     }
 
     @Override
-    public Object caseLiteralDefinitionReference(final LiteralDefinitionReference object) {
-        if(object.getDefinition() instanceof ConstantDefinition) {
-            if(constants == null) {
-                throw new IllegalStateException("There is no constant evaluator");
-            }
-
-            return constants.evaluate(object);
-        }
-
-        return super.caseLiteralDefinitionReference(object);
-    }
-
-    @Override
     public Object caseInstance(final Instance object) {
         return object;
     }
@@ -200,7 +177,7 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
     }
 
     @Override
-    public Object caseParantheses(final Parantheses object) {
+    public Object caseParentheses(final Parentheses object) {
         return doSwitch(object.getSubExpression());
     }
 

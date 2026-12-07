@@ -948,7 +948,7 @@ public class MemoryModelWriterTest {
         }
 
         @Override
-        public TypedEObject toOptmisationSpace() {
+        public TypedEObject toOptimisationSpace() {
             return null;
         }
 

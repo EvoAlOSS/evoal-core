@@ -3131,7 +3131,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
 
 
     // $ANTLR start "ruleReadExpressionRule"
-    // InternalDefinitionLanguage.g:1127:1: ruleReadExpressionRule returns [EObject current=null] : (this_ArrayRule_0= ruleArrayRule | this_CallRule_1= ruleCallRule | this_LiteralRule_2= ruleLiteralRule | this_ParanthesesRule_3= ruleParanthesesRule | this_PathExpressionRule_4= rulePathExpressionRule | this_ReferenceRule_5= ruleReferenceRule ) ;
+    // InternalDefinitionLanguage.g:1127:1: ruleReadExpressionRule returns [EObject current=null] : (this_ArrayRule_0= ruleArrayRule | this_CallRule_1= ruleCallRule | this_LiteralRule_2= ruleLiteralRule | this_ParenthesesRule_3= ruleParenthesesRule | this_PathExpressionRule_4= rulePathExpressionRule | this_ReferenceRule_5= ruleReferenceRule ) ;
     public final EObject ruleReadExpressionRule() throws RecognitionException {
         EObject current = null;
 
@@ -3141,7 +3141,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
 
         EObject this_LiteralRule_2 = null;
 
-        EObject this_ParanthesesRule_3 = null;
+        EObject this_ParenthesesRule_3 = null;
 
         EObject this_PathExpressionRule_4 = null;
 
@@ -3152,10 +3152,10 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
         	enterRule();
 
         try {
-            // InternalDefinitionLanguage.g:1133:2: ( (this_ArrayRule_0= ruleArrayRule | this_CallRule_1= ruleCallRule | this_LiteralRule_2= ruleLiteralRule | this_ParanthesesRule_3= ruleParanthesesRule | this_PathExpressionRule_4= rulePathExpressionRule | this_ReferenceRule_5= ruleReferenceRule ) )
-            // InternalDefinitionLanguage.g:1134:2: (this_ArrayRule_0= ruleArrayRule | this_CallRule_1= ruleCallRule | this_LiteralRule_2= ruleLiteralRule | this_ParanthesesRule_3= ruleParanthesesRule | this_PathExpressionRule_4= rulePathExpressionRule | this_ReferenceRule_5= ruleReferenceRule )
+            // InternalDefinitionLanguage.g:1133:2: ( (this_ArrayRule_0= ruleArrayRule | this_CallRule_1= ruleCallRule | this_LiteralRule_2= ruleLiteralRule | this_ParenthesesRule_3= ruleParenthesesRule | this_PathExpressionRule_4= rulePathExpressionRule | this_ReferenceRule_5= ruleReferenceRule ) )
+            // InternalDefinitionLanguage.g:1134:2: (this_ArrayRule_0= ruleArrayRule | this_CallRule_1= ruleCallRule | this_LiteralRule_2= ruleLiteralRule | this_ParenthesesRule_3= ruleParenthesesRule | this_PathExpressionRule_4= rulePathExpressionRule | this_ReferenceRule_5= ruleReferenceRule )
             {
-            // InternalDefinitionLanguage.g:1134:2: (this_ArrayRule_0= ruleArrayRule | this_CallRule_1= ruleCallRule | this_LiteralRule_2= ruleLiteralRule | this_ParanthesesRule_3= ruleParanthesesRule | this_PathExpressionRule_4= rulePathExpressionRule | this_ReferenceRule_5= ruleReferenceRule )
+            // InternalDefinitionLanguage.g:1134:2: (this_ArrayRule_0= ruleArrayRule | this_CallRule_1= ruleCallRule | this_LiteralRule_2= ruleLiteralRule | this_ParenthesesRule_3= ruleParenthesesRule | this_PathExpressionRule_4= rulePathExpressionRule | this_ReferenceRule_5= ruleReferenceRule )
             int alt16=6;
             alt16 = dfa16.predict(input);
             switch (alt16) {
@@ -3241,7 +3241,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
                     }
                     break;
                 case 4 :
-                    // InternalDefinitionLanguage.g:1171:3: this_ParanthesesRule_3= ruleParanthesesRule
+                    // InternalDefinitionLanguage.g:1171:3: this_ParenthesesRule_3= ruleParenthesesRule
                     {
                     if ( state.backtracking==0 ) {
 
@@ -3250,17 +3250,17 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
                     }
                     if ( state.backtracking==0 ) {
 
-                      			newCompositeNode(grammarAccess.getReadExpressionRuleAccess().getParanthesesRuleParserRuleCall_3());
+                      			newCompositeNode(grammarAccess.getReadExpressionRuleAccess().getParenthesesRuleParserRuleCall_3());
                       		
                     }
                     pushFollow(FOLLOW_2);
-                    this_ParanthesesRule_3=ruleParanthesesRule();
+                    this_ParenthesesRule_3=ruleParenthesesRule();
 
                     state._fsp--;
                     if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
-                      			current = this_ParanthesesRule_3;
+                      			current = this_ParenthesesRule_3;
                       			afterParserOrEnumRuleCall();
                       		
                     }
@@ -3579,28 +3579,28 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
     // $ANTLR end "ruleArrayRule"
 
 
-    // $ANTLR start "entryRuleParanthesesRule"
-    // InternalDefinitionLanguage.g:1293:1: entryRuleParanthesesRule returns [EObject current=null] : iv_ruleParanthesesRule= ruleParanthesesRule EOF ;
-    public final EObject entryRuleParanthesesRule() throws RecognitionException {
+    // $ANTLR start "entryRuleParenthesesRule"
+    // InternalDefinitionLanguage.g:1293:1: entryRuleParenthesesRule returns [EObject current=null] : iv_ruleParenthesesRule= ruleParenthesesRule EOF ;
+    public final EObject entryRuleParenthesesRule() throws RecognitionException {
         EObject current = null;
 
-        EObject iv_ruleParanthesesRule = null;
+        EObject iv_ruleParenthesesRule = null;
 
 
         try {
-            // InternalDefinitionLanguage.g:1293:56: (iv_ruleParanthesesRule= ruleParanthesesRule EOF )
-            // InternalDefinitionLanguage.g:1294:2: iv_ruleParanthesesRule= ruleParanthesesRule EOF
+            // InternalDefinitionLanguage.g:1293:56: (iv_ruleParenthesesRule= ruleParenthesesRule EOF )
+            // InternalDefinitionLanguage.g:1294:2: iv_ruleParenthesesRule= ruleParenthesesRule EOF
             {
             if ( state.backtracking==0 ) {
-               newCompositeNode(grammarAccess.getParanthesesRuleRule()); 
+               newCompositeNode(grammarAccess.getParenthesesRuleRule()); 
             }
             pushFollow(FOLLOW_1);
-            iv_ruleParanthesesRule=ruleParanthesesRule();
+            iv_ruleParenthesesRule=ruleParenthesesRule();
 
             state._fsp--;
             if (state.failed) return current;
             if ( state.backtracking==0 ) {
-               current =iv_ruleParanthesesRule; 
+               current =iv_ruleParenthesesRule; 
             }
             match(input,EOF,FOLLOW_2); if (state.failed) return current;
 
@@ -3616,12 +3616,12 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
         }
         return current;
     }
-    // $ANTLR end "entryRuleParanthesesRule"
+    // $ANTLR end "entryRuleParenthesesRule"
 
 
-    // $ANTLR start "ruleParanthesesRule"
-    // InternalDefinitionLanguage.g:1300:1: ruleParanthesesRule returns [EObject current=null] : (otherlv_0= '(' ( (lv_subExpression_1_0= ruleExpressionRule ) ) otherlv_2= ')' ) ;
-    public final EObject ruleParanthesesRule() throws RecognitionException {
+    // $ANTLR start "ruleParenthesesRule"
+    // InternalDefinitionLanguage.g:1300:1: ruleParenthesesRule returns [EObject current=null] : (otherlv_0= '(' ( (lv_subExpression_1_0= ruleExpressionRule ) ) otherlv_2= ')' ) ;
+    public final EObject ruleParenthesesRule() throws RecognitionException {
         EObject current = null;
 
         Token otherlv_0=null;
@@ -3642,7 +3642,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
             otherlv_0=(Token)match(input,19,FOLLOW_17); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
-              			newLeafNode(otherlv_0, grammarAccess.getParanthesesRuleAccess().getLeftParenthesisKeyword_0());
+              			newLeafNode(otherlv_0, grammarAccess.getParenthesesRuleAccess().getLeftParenthesisKeyword_0());
               		
             }
             // InternalDefinitionLanguage.g:1312:3: ( (lv_subExpression_1_0= ruleExpressionRule ) )
@@ -3653,7 +3653,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
             {
             if ( state.backtracking==0 ) {
 
-              					newCompositeNode(grammarAccess.getParanthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0());
+              					newCompositeNode(grammarAccess.getParenthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0());
               				
             }
             pushFollow(FOLLOW_26);
@@ -3664,7 +3664,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
             if ( state.backtracking==0 ) {
 
               					if (current==null) {
-              						current = createModelElementForParent(grammarAccess.getParanthesesRuleRule());
+              						current = createModelElementForParent(grammarAccess.getParenthesesRuleRule());
               					}
               					set(
               						current,
@@ -3683,7 +3683,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
             otherlv_2=(Token)match(input,21,FOLLOW_2); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
-              			newLeafNode(otherlv_2, grammarAccess.getParanthesesRuleAccess().getRightParenthesisKeyword_2());
+              			newLeafNode(otherlv_2, grammarAccess.getParenthesesRuleAccess().getRightParenthesisKeyword_2());
               		
             }
 
@@ -3707,7 +3707,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
         }
         return current;
     }
-    // $ANTLR end "ruleParanthesesRule"
+    // $ANTLR end "ruleParenthesesRule"
 
 
     // $ANTLR start "entryRulePathExpressionRule"
@@ -6086,23 +6086,23 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
 
 
     // $ANTLR start "ruleRealLiteralRule"
-    // InternalDefinitionLanguage.g:2102:1: ruleRealLiteralRule returns [EObject current=null] : ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? ) ;
+    // InternalDefinitionLanguage.g:2102:1: ruleRealLiteralRule returns [EObject current=null] : ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_prefix_1_0= ruleSiPrefixRule ) )? ) ;
     public final EObject ruleRealLiteralRule() throws RecognitionException {
         EObject current = null;
 
         Token lv_literal_0_0=null;
-        AntlrDatatypeRuleToken lv_factor_1_0 = null;
+        AntlrDatatypeRuleToken lv_prefix_1_0 = null;
 
 
 
         	enterRule();
 
         try {
-            // InternalDefinitionLanguage.g:2108:2: ( ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? ) )
-            // InternalDefinitionLanguage.g:2109:2: ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? )
+            // InternalDefinitionLanguage.g:2108:2: ( ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_prefix_1_0= ruleSiPrefixRule ) )? ) )
+            // InternalDefinitionLanguage.g:2109:2: ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_prefix_1_0= ruleSiPrefixRule ) )? )
             {
-            // InternalDefinitionLanguage.g:2109:2: ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? )
-            // InternalDefinitionLanguage.g:2110:3: ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_factor_1_0= ruleSiPrefix ) )?
+            // InternalDefinitionLanguage.g:2109:2: ( ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_prefix_1_0= ruleSiPrefixRule ) )? )
+            // InternalDefinitionLanguage.g:2110:3: ( (lv_literal_0_0= RULE_DOUBLE ) ) ( (lv_prefix_1_0= ruleSiPrefixRule ) )?
             {
             // InternalDefinitionLanguage.g:2110:3: ( (lv_literal_0_0= RULE_DOUBLE ) )
             // InternalDefinitionLanguage.g:2111:4: (lv_literal_0_0= RULE_DOUBLE )
@@ -6134,7 +6134,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
 
             }
 
-            // InternalDefinitionLanguage.g:2128:3: ( (lv_factor_1_0= ruleSiPrefix ) )?
+            // InternalDefinitionLanguage.g:2128:3: ( (lv_prefix_1_0= ruleSiPrefixRule ) )?
             int alt28=2;
             int LA28_0 = input.LA(1);
 
@@ -6143,18 +6143,18 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
             }
             switch (alt28) {
                 case 1 :
-                    // InternalDefinitionLanguage.g:2129:4: (lv_factor_1_0= ruleSiPrefix )
+                    // InternalDefinitionLanguage.g:2129:4: (lv_prefix_1_0= ruleSiPrefixRule )
                     {
-                    // InternalDefinitionLanguage.g:2129:4: (lv_factor_1_0= ruleSiPrefix )
-                    // InternalDefinitionLanguage.g:2130:5: lv_factor_1_0= ruleSiPrefix
+                    // InternalDefinitionLanguage.g:2129:4: (lv_prefix_1_0= ruleSiPrefixRule )
+                    // InternalDefinitionLanguage.g:2130:5: lv_prefix_1_0= ruleSiPrefixRule
                     {
                     if ( state.backtracking==0 ) {
 
-                      					newCompositeNode(grammarAccess.getRealLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0());
+                      					newCompositeNode(grammarAccess.getRealLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0());
                       				
                     }
                     pushFollow(FOLLOW_2);
-                    lv_factor_1_0=ruleSiPrefix();
+                    lv_prefix_1_0=ruleSiPrefixRule();
 
                     state._fsp--;
                     if (state.failed) return current;
@@ -6165,9 +6165,9 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
                       					}
                       					set(
                       						current,
-                      						"factor",
-                      						lv_factor_1_0,
-                      						"de.evoal.languages.base.dsl.BaseLanguage.SiPrefix");
+                      						"prefix",
+                      						lv_prefix_1_0,
+                      						"de.evoal.languages.base.dsl.BaseLanguage.SiPrefixRule");
                       					afterParserOrEnumRuleCall();
                       				
                     }
@@ -6245,23 +6245,23 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
 
 
     // $ANTLR start "ruleIntegerLiteralRule"
-    // InternalDefinitionLanguage.g:2158:1: ruleIntegerLiteralRule returns [EObject current=null] : ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? ) ;
+    // InternalDefinitionLanguage.g:2158:1: ruleIntegerLiteralRule returns [EObject current=null] : ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_prefix_1_0= ruleSiPrefixRule ) )? ) ;
     public final EObject ruleIntegerLiteralRule() throws RecognitionException {
         EObject current = null;
 
         Token lv_literal_0_0=null;
-        AntlrDatatypeRuleToken lv_factor_1_0 = null;
+        AntlrDatatypeRuleToken lv_prefix_1_0 = null;
 
 
 
         	enterRule();
 
         try {
-            // InternalDefinitionLanguage.g:2164:2: ( ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? ) )
-            // InternalDefinitionLanguage.g:2165:2: ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? )
+            // InternalDefinitionLanguage.g:2164:2: ( ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_prefix_1_0= ruleSiPrefixRule ) )? ) )
+            // InternalDefinitionLanguage.g:2165:2: ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_prefix_1_0= ruleSiPrefixRule ) )? )
             {
-            // InternalDefinitionLanguage.g:2165:2: ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleSiPrefix ) )? )
-            // InternalDefinitionLanguage.g:2166:3: ( (lv_literal_0_0= RULE_INT ) ) ( (lv_factor_1_0= ruleSiPrefix ) )?
+            // InternalDefinitionLanguage.g:2165:2: ( ( (lv_literal_0_0= RULE_INT ) ) ( (lv_prefix_1_0= ruleSiPrefixRule ) )? )
+            // InternalDefinitionLanguage.g:2166:3: ( (lv_literal_0_0= RULE_INT ) ) ( (lv_prefix_1_0= ruleSiPrefixRule ) )?
             {
             // InternalDefinitionLanguage.g:2166:3: ( (lv_literal_0_0= RULE_INT ) )
             // InternalDefinitionLanguage.g:2167:4: (lv_literal_0_0= RULE_INT )
@@ -6293,7 +6293,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
 
             }
 
-            // InternalDefinitionLanguage.g:2184:3: ( (lv_factor_1_0= ruleSiPrefix ) )?
+            // InternalDefinitionLanguage.g:2184:3: ( (lv_prefix_1_0= ruleSiPrefixRule ) )?
             int alt29=2;
             int LA29_0 = input.LA(1);
 
@@ -6302,18 +6302,18 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
             }
             switch (alt29) {
                 case 1 :
-                    // InternalDefinitionLanguage.g:2185:4: (lv_factor_1_0= ruleSiPrefix )
+                    // InternalDefinitionLanguage.g:2185:4: (lv_prefix_1_0= ruleSiPrefixRule )
                     {
-                    // InternalDefinitionLanguage.g:2185:4: (lv_factor_1_0= ruleSiPrefix )
-                    // InternalDefinitionLanguage.g:2186:5: lv_factor_1_0= ruleSiPrefix
+                    // InternalDefinitionLanguage.g:2185:4: (lv_prefix_1_0= ruleSiPrefixRule )
+                    // InternalDefinitionLanguage.g:2186:5: lv_prefix_1_0= ruleSiPrefixRule
                     {
                     if ( state.backtracking==0 ) {
 
-                      					newCompositeNode(grammarAccess.getIntegerLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0());
+                      					newCompositeNode(grammarAccess.getIntegerLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0());
                       				
                     }
                     pushFollow(FOLLOW_2);
-                    lv_factor_1_0=ruleSiPrefix();
+                    lv_prefix_1_0=ruleSiPrefixRule();
 
                     state._fsp--;
                     if (state.failed) return current;
@@ -6324,9 +6324,9 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
                       					}
                       					set(
                       						current,
-                      						"factor",
-                      						lv_factor_1_0,
-                      						"de.evoal.languages.base.dsl.BaseLanguage.SiPrefix");
+                      						"prefix",
+                      						lv_prefix_1_0,
+                      						"de.evoal.languages.base.dsl.BaseLanguage.SiPrefixRule");
                       					afterParserOrEnumRuleCall();
                       				
                     }
@@ -6468,28 +6468,28 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
     // $ANTLR end "ruleStringLiteralRule"
 
 
-    // $ANTLR start "entryRuleSiPrefix"
-    // InternalDefinitionLanguage.g:2242:1: entryRuleSiPrefix returns [String current=null] : iv_ruleSiPrefix= ruleSiPrefix EOF ;
-    public final String entryRuleSiPrefix() throws RecognitionException {
+    // $ANTLR start "entryRuleSiPrefixRule"
+    // InternalDefinitionLanguage.g:2242:1: entryRuleSiPrefixRule returns [String current=null] : iv_ruleSiPrefixRule= ruleSiPrefixRule EOF ;
+    public final String entryRuleSiPrefixRule() throws RecognitionException {
         String current = null;
 
-        AntlrDatatypeRuleToken iv_ruleSiPrefix = null;
+        AntlrDatatypeRuleToken iv_ruleSiPrefixRule = null;
 
 
         try {
-            // InternalDefinitionLanguage.g:2242:48: (iv_ruleSiPrefix= ruleSiPrefix EOF )
-            // InternalDefinitionLanguage.g:2243:2: iv_ruleSiPrefix= ruleSiPrefix EOF
+            // InternalDefinitionLanguage.g:2242:52: (iv_ruleSiPrefixRule= ruleSiPrefixRule EOF )
+            // InternalDefinitionLanguage.g:2243:2: iv_ruleSiPrefixRule= ruleSiPrefixRule EOF
             {
             if ( state.backtracking==0 ) {
-               newCompositeNode(grammarAccess.getSiPrefixRule()); 
+               newCompositeNode(grammarAccess.getSiPrefixRuleRule()); 
             }
             pushFollow(FOLLOW_1);
-            iv_ruleSiPrefix=ruleSiPrefix();
+            iv_ruleSiPrefixRule=ruleSiPrefixRule();
 
             state._fsp--;
             if (state.failed) return current;
             if ( state.backtracking==0 ) {
-               current =iv_ruleSiPrefix.getText(); 
+               current =iv_ruleSiPrefixRule.getText(); 
             }
             match(input,EOF,FOLLOW_2); if (state.failed) return current;
 
@@ -6505,12 +6505,12 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
         }
         return current;
     }
-    // $ANTLR end "entryRuleSiPrefix"
+    // $ANTLR end "entryRuleSiPrefixRule"
 
 
-    // $ANTLR start "ruleSiPrefix"
-    // InternalDefinitionLanguage.g:2249:1: ruleSiPrefix returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()] : (this_ID_0= RULE_ID | kw= '\\u00B5' | kw= '\\u03BC' ) ;
-    public final AntlrDatatypeRuleToken ruleSiPrefix() throws RecognitionException {
+    // $ANTLR start "ruleSiPrefixRule"
+    // InternalDefinitionLanguage.g:2249:1: ruleSiPrefixRule returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()] : (this_ID_0= RULE_ID | kw= '\\u00B5' | kw= '\\u03BC' ) ;
+    public final AntlrDatatypeRuleToken ruleSiPrefixRule() throws RecognitionException {
         AntlrDatatypeRuleToken current = new AntlrDatatypeRuleToken();
 
         Token this_ID_0=null;
@@ -6561,7 +6561,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
                     }
                     if ( state.backtracking==0 ) {
 
-                      			newLeafNode(this_ID_0, grammarAccess.getSiPrefixAccess().getIDTerminalRuleCall_0());
+                      			newLeafNode(this_ID_0, grammarAccess.getSiPrefixRuleAccess().getIDTerminalRuleCall_0());
                       		
                     }
 
@@ -6574,7 +6574,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
                     if ( state.backtracking==0 ) {
 
                       			current.merge(kw);
-                      			newLeafNode(kw, grammarAccess.getSiPrefixAccess().getMicroSignKeyword_1());
+                      			newLeafNode(kw, grammarAccess.getSiPrefixRuleAccess().getMicroSignKeyword_1());
                       		
                     }
 
@@ -6587,7 +6587,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
                     if ( state.backtracking==0 ) {
 
                       			current.merge(kw);
-                      			newLeafNode(kw, grammarAccess.getSiPrefixAccess().getGreekSmallLetterMuKeyword_2());
+                      			newLeafNode(kw, grammarAccess.getSiPrefixRuleAccess().getGreekSmallLetterMuKeyword_2());
                       		
                     }
 
@@ -6614,7 +6614,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
         }
         return current;
     }
-    // $ANTLR end "ruleSiPrefix"
+    // $ANTLR end "ruleSiPrefixRule"
 
 
     // $ANTLR start "entryRuleBooleanLiteralRule"
@@ -11632,7 +11632,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalAntlrParse
             this.transition = dfa_13;
         }
         public String getDescription() {
-            return "1134:2: (this_ArrayRule_0= ruleArrayRule | this_CallRule_1= ruleCallRule | this_LiteralRule_2= ruleLiteralRule | this_ParanthesesRule_3= ruleParanthesesRule | this_PathExpressionRule_4= rulePathExpressionRule | this_ReferenceRule_5= ruleReferenceRule )";
+            return "1134:2: (this_ArrayRule_0= ruleArrayRule | this_CallRule_1= ruleCallRule | this_LiteralRule_2= ruleLiteralRule | this_ParenthesesRule_3= ruleParenthesesRule | this_PathExpressionRule_4= rulePathExpressionRule | this_ReferenceRule_5= ruleReferenceRule )";
         }
     }
  

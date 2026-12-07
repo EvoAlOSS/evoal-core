@@ -278,21 +278,6 @@ public class DefinitionsSwitch<T> extends Switch<T>
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.FUNCTION_NAME:
-			{
-				FunctionName functionName = (FunctionName)theEObject;
-				T result = caseFunctionName(functionName);
-				if (result == null) result = defaultCase(theEObject);
-				return result;
-			}
-			case DefinitionsPackage.DEFINED_FUNCTION_NAME:
-			{
-				DefinedFunctionName definedFunctionName = (DefinedFunctionName)theEObject;
-				T result = caseDefinedFunctionName(definedFunctionName);
-				if (result == null) result = caseFunctionName(definedFunctionName);
-				if (result == null) result = defaultCase(theEObject);
-				return result;
-			}
 			default: return defaultCase(theEObject);
 		}
 	}
@@ -613,38 +598,6 @@ public class DefinitionsSwitch<T> extends Switch<T>
 	 * @generated
 	 */
 	public T caseConstantDefinition(ConstantDefinition object)
-	{
-		return null;
-	}
-
-	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Function Name</em>'.
-	 * <!-- begin-user-doc -->
-	 * This implementation returns null;
-	 * returning a non-null result will terminate the switch.
-	 * <!-- end-user-doc -->
-	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Function Name</em>'.
-	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
-	 * @generated
-	 */
-	public T caseFunctionName(FunctionName object)
-	{
-		return null;
-	}
-
-	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Defined Function Name</em>'.
-	 * <!-- begin-user-doc -->
-	 * This implementation returns null;
-	 * returning a non-null result will terminate the switch.
-	 * <!-- end-user-doc -->
-	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Defined Function Name</em>'.
-	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
-	 * @generated
-	 */
-	public T caseDefinedFunctionName(DefinedFunctionName object)
 	{
 		return null;
 	}

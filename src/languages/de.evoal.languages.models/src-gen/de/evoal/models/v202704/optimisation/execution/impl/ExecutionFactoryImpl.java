@@ -67,7 +67,6 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 		{
 			case ExecutionPackage.OPTIMISATION_FUNCTION: return createOptimisationFunction();
 			case ExecutionPackage.TERMINATION_CRITERION: return createTerminationCriterion();
-			case ExecutionPackage.SELECTION: return createSelection();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
@@ -95,18 +94,6 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	{
 		TerminationCriterionImpl terminationCriterion = new TerminationCriterionImpl();
 		return terminationCriterion;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public Selection createSelection()
-	{
-		SelectionImpl selection = new SelectionImpl();
-		return selection;
 	}
 
 	/**

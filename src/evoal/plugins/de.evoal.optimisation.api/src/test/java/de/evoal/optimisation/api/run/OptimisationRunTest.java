@@ -2241,7 +2241,7 @@ public class OptimisationRunTest {
         }
 
         @Override
-        public TypedEObject toOptmisationSpace() {
+        public TypedEObject toOptimisationSpace() {
             return null;
         }
 

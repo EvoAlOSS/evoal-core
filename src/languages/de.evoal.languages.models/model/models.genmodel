@@ -170,11 +170,6 @@
           <genParameters ecoreParameter="optimisation.ecore#//execution/TerminationCriterion/shouldContinue/iteration"/>
         </genOperations>
       </genClasses>
-      <genClasses ecoreClass="optimisation.ecore#//execution/Selection">
-        <genOperations ecoreOperation="optimisation.ecore#//execution/Selection/select">
-          <genParameters ecoreParameter="optimisation.ecore#//execution/Selection/select/input"/>
-        </genOperations>
-      </genClasses>
       <genClasses image="false" ecoreClass="optimisation.ecore#//execution/OptimisationValue">
         <genOperations ecoreOperation="optimisation.ecore#//execution/OptimisationValue/isBetter"
             body="return this.compareTo(other) > 0;&#xA;">
@@ -188,7 +183,7 @@
             body="return this.compareTo(other) &lt; 0;&#xA;">
           <genParameters ecoreParameter="optimisation.ecore#//execution/OptimisationValue/isWorse/other"/>
         </genOperations>
-        <genOperations ecoreOperation="optimisation.ecore#//execution/OptimisationValue/toOptmisationSpace"/>
+        <genOperations ecoreOperation="optimisation.ecore#//execution/OptimisationValue/toOptimisationSpace"/>
         <genOperations ecoreOperation="optimisation.ecore#//execution/OptimisationValue/toStatistics"/>
       </genClasses>
       <genClasses image="false" ecoreClass="optimisation.ecore#//execution/OptimisationValueWithDistance">

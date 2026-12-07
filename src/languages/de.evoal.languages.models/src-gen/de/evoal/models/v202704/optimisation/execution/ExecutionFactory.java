@@ -42,15 +42,6 @@ public interface ExecutionFactory extends EFactory
 	TerminationCriterion createTerminationCriterion();
 
 	/**
-	 * Returns a new object of class '<em>Selection</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Selection</em>'.
-	 * @generated
-	 */
-	Selection createSelection();
-
-	/**
 	 * Returns the package supported by this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

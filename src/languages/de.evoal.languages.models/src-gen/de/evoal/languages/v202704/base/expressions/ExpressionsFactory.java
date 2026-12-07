@@ -204,24 +204,6 @@ public interface ExpressionsFactory extends EFactory
 	ValueDefinitionReference createValueDefinitionReference();
 
 	/**
-	 * Returns a new object of class '<em>Attribute Definition Reference</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Attribute Definition Reference</em>'.
-	 * @generated
-	 */
-	AttributeDefinitionReference createAttributeDefinitionReference();
-
-	/**
-	 * Returns a new object of class '<em>Literal Definition Reference</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Literal Definition Reference</em>'.
-	 * @generated
-	 */
-	LiteralDefinitionReference createLiteralDefinitionReference();
-
-	/**
 	 * Returns a new object of class '<em>Type Definition Reference</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -258,13 +240,13 @@ public interface ExpressionsFactory extends EFactory
 	PathExpression createPathExpression();
 
 	/**
-	 * Returns a new object of class '<em>Parantheses</em>'.
+	 * Returns a new object of class '<em>Parentheses</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Parantheses</em>'.
+	 * @return a new object of class '<em>Parentheses</em>'.
 	 * @generated
 	 */
-	Parantheses createParantheses();
+	Parentheses createParentheses();
 
 	/**
 	 * Returns a new object of class '<em>Array</em>'.

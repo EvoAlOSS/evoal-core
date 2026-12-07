@@ -28,7 +28,7 @@ import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
@@ -143,8 +143,8 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 			case ExpressionsPackage.OR_EXPRESSION:
 				sequence_OrExpressionRule(context, (OrExpression) semanticObject); 
 				return; 
-			case ExpressionsPackage.PARANTHESES:
-				sequence_ParanthesesRule(context, (Parantheses) semanticObject); 
+			case ExpressionsPackage.PARENTHESES:
+				sequence_ParenthesesRule(context, (Parentheses) semanticObject); 
 				return; 
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION:
 				sequence_PartialComparisonExpressionRule(context, (PartialComparisonExpression) semanticObject); 
@@ -645,7 +645,7 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	 *     IntegerLiteralRule returns IntegerLiteral
 	 *
 	 * Constraint:
-	 *     (literal=INT factor=SiPrefix?)
+	 *     (literal=INT prefix=SiPrefixRule?)
 	 * </pre>
 	 */
 	protected void sequence_IntegerLiteralRule(ISerializationContext context, IntegerLiteral semanticObject) {
@@ -728,20 +728,20 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     ReadExpressionRule returns Parantheses
-	 *     ParanthesesRule returns Parantheses
+	 *     ReadExpressionRule returns Parentheses
+	 *     ParenthesesRule returns Parentheses
 	 *
 	 * Constraint:
 	 *     subExpression=ExpressionRule
 	 * </pre>
 	 */
-	protected void sequence_ParanthesesRule(ISerializationContext context, Parantheses semanticObject) {
+	protected void sequence_ParenthesesRule(ISerializationContext context, Parentheses semanticObject) {
 		if (errorAcceptor != null) {
-			if (transientValues.isValueTransient(semanticObject, ExpressionsPackage.Literals.PARANTHESES__SUB_EXPRESSION) == ValueTransient.YES)
-				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, ExpressionsPackage.Literals.PARANTHESES__SUB_EXPRESSION));
+			if (transientValues.isValueTransient(semanticObject, ExpressionsPackage.Literals.PARENTHESES__SUB_EXPRESSION) == ValueTransient.YES)
+				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, ExpressionsPackage.Literals.PARENTHESES__SUB_EXPRESSION));
 		}
 		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
-		feeder.accept(grammarAccess.getParanthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0(), semanticObject.getSubExpression());
+		feeder.accept(grammarAccess.getParenthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0(), semanticObject.getSubExpression());
 		feeder.finish();
 	}
 	
@@ -828,7 +828,7 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	 *     RealLiteralRule returns RealLiteral
 	 *
 	 * Constraint:
-	 *     (literal=DOUBLE factor=SiPrefix?)
+	 *     (literal=DOUBLE prefix=SiPrefixRule?)
 	 * </pre>
 	 */
 	protected void sequence_RealLiteralRule(ISerializationContext context, RealLiteral semanticObject) {

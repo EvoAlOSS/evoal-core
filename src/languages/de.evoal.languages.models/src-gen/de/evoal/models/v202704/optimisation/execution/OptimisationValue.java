@@ -78,7 +78,7 @@ public interface OptimisationValue extends EObject, Comparable<OptimisationValue
 	 * @model dataType="de.evoal.models.v202704.optimisation.TypedEObject" required="true"
 	 * @generated
 	 */
-	TypedEObject toOptmisationSpace();
+	TypedEObject toOptimisationSpace();
 
 	/**
 	 * <!-- begin-user-doc -->

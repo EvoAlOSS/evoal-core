@@ -192,7 +192,7 @@ public final class Candidates {
         }
 
         @Override
-        public TypedEObject toOptmisationSpace() {
+        public TypedEObject toOptimisationSpace() {
             return null;
         }
 

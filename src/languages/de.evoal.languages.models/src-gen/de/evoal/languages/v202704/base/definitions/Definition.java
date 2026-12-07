@@ -61,9 +61,12 @@ public interface Definition extends Constrained
 	 * The list contents are of type {@link org.eclipse.emf.ecore.EAnnotation}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Links to the elements of the runtime model. They are not saved.
+	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>EAnnotations</em>' reference list.
 	 * @see de.evoal.languages.v202704.base.definitions.DefinitionsPackage#getDefinition_EAnnotations()
-	 * @model ordered="false"
+	 * @model transient="true" ordered="false"
 	 *        annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
 	 * @generated
 	 */

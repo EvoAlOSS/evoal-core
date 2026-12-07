@@ -420,32 +420,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 		createResource(eNS_URI);
 
 		// Create annotations
-		// http://www.eclipse.org/OCL/Import
-		createImportAnnotations();
 		// http://www.eclipse.org/OCL/Collection
 		createCollectionAnnotations();
-	}
-
-	/**
-	 * Initializes the annotations for <b>http://www.eclipse.org/OCL/Import</b>.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	protected void createImportAnnotations()
-	{
-		String source = "http://www.eclipse.org/OCL/Import";
-		addAnnotation
-		  (this,
-		   source,
-		   new String[]
-		   {
-			   "base", "platform:/resource/de.evoal.languages.model.base/model/model.ecore#/",
-			   "core", "core.ecore#/",
-			   "ecore", "http://www.eclipse.org/emf/2002/Ecore",
-			   "exec", "execution.ecore#/",
-			   "expr", "platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/"
-		   });
 	}
 
 	/**

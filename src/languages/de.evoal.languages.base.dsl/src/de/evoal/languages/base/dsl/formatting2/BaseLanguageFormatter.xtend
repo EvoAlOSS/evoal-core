@@ -27,5 +27,5 @@ class BaseLanguageFormatter extends AbstractFormatter2 {
 		}
 	}
 	
-	// TODO: implement for AndExpression, NotExpression, ComparisonExpression, PartialComparisonExpression, AddOrSubtractExpression, MultiplyDivideModuloExpression, PowerOfExpression, UnaryAddOrSubtractExpression, Parantheses, Call, TypeDefinition, AttributeDefinition, ArrayType, FunctionDefinition, Parameter
+	// TODO: implement for AndExpression, NotExpression, ComparisonExpression, PartialComparisonExpression, AddOrSubtractExpression, MultiplyDivideModuloExpression, PowerOfExpression, UnaryAddOrSubtractExpression, Parentheses, Call, TypeDefinition, AttributeDefinition, ArrayType, FunctionDefinition, Parameter
 }

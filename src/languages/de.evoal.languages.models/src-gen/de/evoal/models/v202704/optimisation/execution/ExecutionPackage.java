@@ -103,25 +103,6 @@ public interface ExecutionPackage extends EPackage
 	int TERMINATION_CRITERION_FEATURE_COUNT = CorePackage.EVOAL_COMPONENT_FEATURE_COUNT + 0;
 
 	/**
-	 * The meta object id for the '{@link de.evoal.models.v202704.optimisation.execution.impl.SelectionImpl <em>Selection</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.models.v202704.optimisation.execution.impl.SelectionImpl
-	 * @see de.evoal.models.v202704.optimisation.execution.impl.ExecutionPackageImpl#getSelection()
-	 * @generated
-	 */
-	int SELECTION = 2;
-
-	/**
-	 * The number of structural features of the '<em>Selection</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int SELECTION_FEATURE_COUNT = 0;
-
-	/**
 	 * The meta object id for the '{@link de.evoal.models.v202704.optimisation.execution.impl.OptimisationValueImpl <em>Optimisation Value</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -129,7 +110,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.models.v202704.optimisation.execution.impl.ExecutionPackageImpl#getOptimisationValue()
 	 * @generated
 	 */
-	int OPTIMISATION_VALUE = 3;
+	int OPTIMISATION_VALUE = 2;
 
 	/**
 	 * The number of structural features of the '<em>Optimisation Value</em>' class.
@@ -148,7 +129,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.models.v202704.optimisation.execution.impl.ExecutionPackageImpl#getOptimisationValueWithDistance()
 	 * @generated
 	 */
-	int OPTIMISATION_VALUE_WITH_DISTANCE = 4;
+	int OPTIMISATION_VALUE_WITH_DISTANCE = 3;
 
 	/**
 	 * The number of structural features of the '<em>Optimisation Value With Distance</em>' class.
@@ -179,16 +160,6 @@ public interface ExecutionPackage extends EPackage
 	 * @generated
 	 */
 	EClass getTerminationCriterion();
-
-	/**
-	 * Returns the meta object for class '{@link de.evoal.models.v202704.optimisation.execution.Selection <em>Selection</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Selection</em>'.
-	 * @see de.evoal.models.v202704.optimisation.execution.Selection
-	 * @generated
-	 */
-	EClass getSelection();
 
 	/**
 	 * Returns the meta object for class '{@link de.evoal.models.v202704.optimisation.execution.OptimisationValue <em>Optimisation Value</em>}'.
@@ -252,16 +223,6 @@ public interface ExecutionPackage extends EPackage
 		 * @generated
 		 */
 		EClass TERMINATION_CRITERION = eINSTANCE.getTerminationCriterion();
-
-		/**
-		 * The meta object literal for the '{@link de.evoal.models.v202704.optimisation.execution.impl.SelectionImpl <em>Selection</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.models.v202704.optimisation.execution.impl.SelectionImpl
-		 * @see de.evoal.models.v202704.optimisation.execution.impl.ExecutionPackageImpl#getSelection()
-		 * @generated
-		 */
-		EClass SELECTION = eINSTANCE.getSelection();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.models.v202704.optimisation.execution.impl.OptimisationValueImpl <em>Optimisation Value</em>}' class.

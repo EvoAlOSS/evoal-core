@@ -48,7 +48,7 @@ public interface RealLiteral extends NumberLiteral
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * The value of the literal scaled exactly by its factor.
+	 * The value of the literal scaled exactly by its SI prefix.
 	 * <!-- end-model-doc -->
 	 * @model kind="operation" required="true"
 	 * @generated

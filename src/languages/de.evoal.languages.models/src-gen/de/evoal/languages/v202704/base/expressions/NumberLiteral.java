@@ -13,7 +13,7 @@ package de.evoal.languages.v202704.base.expressions;
  * The following features are supported:
  * </p>
  * <ul>
- *   <li>{@link de.evoal.languages.v202704.base.expressions.NumberLiteral#getFactor <em>Factor</em>}</li>
+ *   <li>{@link de.evoal.languages.v202704.base.expressions.NumberLiteral#getPrefix <em>Prefix</em>}</li>
  * </ul>
  *
  * @see de.evoal.languages.v202704.base.expressions.ExpressionsPackage#getNumberLiteral()
@@ -23,30 +23,30 @@ package de.evoal.languages.v202704.base.expressions;
 public interface NumberLiteral extends Literal
 {
 	/**
-	 * Returns the value of the '<em><b>Factor</b></em>' attribute.
+	 * Returns the value of the '<em><b>Prefix</b></em>' attribute.
 	 * The default value is <code>"None"</code>.
-	 * The literals are from the enumeration {@link de.evoal.languages.v202704.base.expressions.Factor}.
+	 * The literals are from the enumeration {@link de.evoal.languages.v202704.base.expressions.SiPrefix}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the value of the '<em>Factor</em>' attribute.
-	 * @see de.evoal.languages.v202704.base.expressions.Factor
-	 * @see #setFactor(Factor)
-	 * @see de.evoal.languages.v202704.base.expressions.ExpressionsPackage#getNumberLiteral_Factor()
+	 * @return the value of the '<em>Prefix</em>' attribute.
+	 * @see de.evoal.languages.v202704.base.expressions.SiPrefix
+	 * @see #setPrefix(SiPrefix)
+	 * @see de.evoal.languages.v202704.base.expressions.ExpressionsPackage#getNumberLiteral_Prefix()
 	 * @model default="None" required="true"
 	 * @generated
 	 */
-	Factor getFactor();
+	SiPrefix getPrefix();
 
 	/**
-	 * Sets the value of the '{@link de.evoal.languages.v202704.base.expressions.NumberLiteral#getFactor <em>Factor</em>}' attribute.
+	 * Sets the value of the '{@link de.evoal.languages.v202704.base.expressions.NumberLiteral#getPrefix <em>Prefix</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @param value the new value of the '<em>Factor</em>' attribute.
-	 * @see de.evoal.languages.v202704.base.expressions.Factor
-	 * @see #getFactor()
+	 * @param value the new value of the '<em>Prefix</em>' attribute.
+	 * @see de.evoal.languages.v202704.base.expressions.SiPrefix
+	 * @see #getPrefix()
 	 * @generated
 	 */
-	void setFactor(Factor value);
+	void setPrefix(SiPrefix value);
 
 	/**
 	 * <!-- begin-user-doc -->

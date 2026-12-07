@@ -25,7 +25,6 @@ import org.eclipse.emf.ecore.EReference;
  * <!-- end-model-doc -->
  * @see de.evoal.models.v202704.dynamic.DynamicFactory
  * @model kind="package"
- *        annotation="http://www.eclipse.org/OCL/Import base='platform:/resource/de.evoal.languages.model.base/model/model.ecore#/' defs='platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/' ecore='http://www.eclipse.org/emf/2002/Ecore'"
  * @generated
  */
 public interface DynamicPackage extends EPackage

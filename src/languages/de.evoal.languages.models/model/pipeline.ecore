@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="pipeline" nsURI="https://evoal.de/v202704/models/pipeline" nsPrefix="pipeline">
-  <eAnnotations source="http://www.eclipse.org/OCL/Import">
-    <details key="base" value="platform:/resource/de.evoal.languages.model.base/model/model.ecore#/"/>
-    <details key="core" value="core.ecore#/"/>
-    <details key="ecore" value="http://www.eclipse.org/emf/2002/Ecore"/>
-    <details key="exec" value="execution.ecore#/"/>
-    <details key="expr" value="platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/"/>
-  </eAnnotations>
   <eClassifiers xsi:type="ecore:EClass" name="PipelineModule" eSuperTypes="base.ecore#//Module">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
       <details key="documentation" value="&#xA;A pipeline module that may contains several pipelines and execute them.&#xA;"/>

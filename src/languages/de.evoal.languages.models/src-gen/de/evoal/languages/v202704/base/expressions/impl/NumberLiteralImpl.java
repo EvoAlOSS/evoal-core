@@ -4,8 +4,8 @@
 package de.evoal.languages.v202704.base.expressions.impl;
 
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
-import de.evoal.languages.v202704.base.expressions.Factor;
 import de.evoal.languages.v202704.base.expressions.NumberLiteral;
+import de.evoal.languages.v202704.base.expressions.SiPrefix;
 
 import org.eclipse.emf.common.notify.Notification;
 
@@ -21,7 +21,7 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  * The following features are implemented:
  * </p>
  * <ul>
- *   <li>{@link de.evoal.languages.v202704.base.expressions.impl.NumberLiteralImpl#getFactor <em>Factor</em>}</li>
+ *   <li>{@link de.evoal.languages.v202704.base.expressions.impl.NumberLiteralImpl#getPrefix <em>Prefix</em>}</li>
  * </ul>
  *
  * @generated
@@ -29,24 +29,24 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
 public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLiteral
 {
 	/**
-	 * The default value of the '{@link #getFactor() <em>Factor</em>}' attribute.
+	 * The default value of the '{@link #getPrefix() <em>Prefix</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see #getFactor()
+	 * @see #getPrefix()
 	 * @generated
 	 * @ordered
 	 */
-	protected static final Factor FACTOR_EDEFAULT = Factor.NONE;
+	protected static final SiPrefix PREFIX_EDEFAULT = SiPrefix.NONE;
 
 	/**
-	 * The cached value of the '{@link #getFactor() <em>Factor</em>}' attribute.
+	 * The cached value of the '{@link #getPrefix() <em>Prefix</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see #getFactor()
+	 * @see #getPrefix()
 	 * @generated
 	 * @ordered
 	 */
-	protected Factor factor = FACTOR_EDEFAULT;
+	protected SiPrefix prefix = PREFIX_EDEFAULT;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -75,9 +75,9 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * @generated
 	 */
 	@Override
-	public Factor getFactor()
+	public SiPrefix getPrefix()
 	{
-		return factor;
+		return prefix;
 	}
 
 	/**
@@ -86,12 +86,12 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * @generated
 	 */
 	@Override
-	public void setFactor(Factor newFactor)
+	public void setPrefix(SiPrefix newPrefix)
 	{
-		Factor oldFactor = factor;
-		factor = newFactor == null ? FACTOR_EDEFAULT : newFactor;
+		SiPrefix oldPrefix = prefix;
+		prefix = newPrefix == null ? PREFIX_EDEFAULT : newPrefix;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, ExpressionsPackage.NUMBER_LITERAL__FACTOR, oldFactor, factor));
+			eNotify(new ENotificationImpl(this, Notification.SET, ExpressionsPackage.NUMBER_LITERAL__PREFIX, oldPrefix, prefix));
 	}
 
 	/**
@@ -117,8 +117,8 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	{
 		switch (featureID)
 		{
-			case ExpressionsPackage.NUMBER_LITERAL__FACTOR:
-				return getFactor();
+			case ExpressionsPackage.NUMBER_LITERAL__PREFIX:
+				return getPrefix();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -133,8 +133,8 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	{
 		switch (featureID)
 		{
-			case ExpressionsPackage.NUMBER_LITERAL__FACTOR:
-				setFactor((Factor)newValue);
+			case ExpressionsPackage.NUMBER_LITERAL__PREFIX:
+				setPrefix((SiPrefix)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -150,8 +150,8 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	{
 		switch (featureID)
 		{
-			case ExpressionsPackage.NUMBER_LITERAL__FACTOR:
-				setFactor(FACTOR_EDEFAULT);
+			case ExpressionsPackage.NUMBER_LITERAL__PREFIX:
+				setPrefix(PREFIX_EDEFAULT);
 				return;
 		}
 		super.eUnset(featureID);
@@ -167,8 +167,8 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	{
 		switch (featureID)
 		{
-			case ExpressionsPackage.NUMBER_LITERAL__FACTOR:
-				return factor != FACTOR_EDEFAULT;
+			case ExpressionsPackage.NUMBER_LITERAL__PREFIX:
+				return prefix != PREFIX_EDEFAULT;
 		}
 		return super.eIsSet(featureID);
 	}
@@ -184,8 +184,8 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());
-		result.append(" (factor: ");
-		result.append(factor);
+		result.append(" (prefix: ");
+		result.append(prefix);
 		result.append(')');
 		return result.toString();
 	}

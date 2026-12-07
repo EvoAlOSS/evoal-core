@@ -3,8 +3,6 @@
  */
 package de.evoal.languages.v202704.execution;
 
-import de.evoal.languages.v202704.base.BasePackage;
-
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 
 import org.eclipse.emf.ecore.EAttribute;
@@ -25,7 +23,6 @@ import org.eclipse.emf.ecore.EReference;
  * <!-- end-user-doc -->
  * @see de.evoal.languages.v202704.execution.ExecutionFactory
  * @model kind="package"
- *        annotation="http://www.eclipse.org/OCL/Import base='platform:/resource/de.evoal.languages.model.base/model/model.ecore#/' defs='platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/' ecore='http://www.eclipse.org/emf/2002/Ecore' expr='platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/'"
  * @generated
  */
 public interface ExecutionPackage extends EPackage
@@ -63,52 +60,6 @@ public interface ExecutionPackage extends EPackage
 	ExecutionPackage eINSTANCE = de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl.init();
 
 	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.execution.impl.ExecutionModuleImpl <em>Module</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.execution.impl.ExecutionModuleImpl
-	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getExecutionModule()
-	 * @generated
-	 */
-	int EXECUTION_MODULE = 0;
-
-	/**
-	 * The feature id for the '<em><b>Imports</b></em>' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int EXECUTION_MODULE__IMPORTS = BasePackage.MODULE__IMPORTS;
-
-	/**
-	 * The feature id for the '<em><b>Name</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int EXECUTION_MODULE__NAME = BasePackage.MODULE__NAME;
-
-	/**
-	 * The feature id for the '<em><b>Program</b></em>' containment reference.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int EXECUTION_MODULE__PROGRAM = BasePackage.MODULE_FEATURE_COUNT + 0;
-
-	/**
-	 * The number of structural features of the '<em>Module</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int EXECUTION_MODULE_FEATURE_COUNT = BasePackage.MODULE_FEATURE_COUNT + 1;
-
-	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.execution.impl.ProgramImpl <em>Program</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -116,7 +67,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getProgram()
 	 * @generated
 	 */
-	int PROGRAM = 1;
+	int PROGRAM = 0;
 
 	/**
 	 * The feature id for the '<em><b>Functions</b></em>' containment reference list.
@@ -162,7 +113,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getFunction()
 	 * @generated
 	 */
-	int FUNCTION = 2;
+	int FUNCTION = 1;
 
 	/**
 	 * The number of structural features of the '<em>Function</em>' class.
@@ -181,7 +132,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getModelFunction()
 	 * @generated
 	 */
-	int MODEL_FUNCTION = 3;
+	int MODEL_FUNCTION = 2;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -227,7 +178,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getStatement()
 	 * @generated
 	 */
-	int STATEMENT = 4;
+	int STATEMENT = 3;
 
 	/**
 	 * The number of structural features of the '<em>Statement</em>' class.
@@ -246,7 +197,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getCallStatement()
 	 * @generated
 	 */
-	int CALL_STATEMENT = 5;
+	int CALL_STATEMENT = 4;
 
 	/**
 	 * The number of structural features of the '<em>Call Statement</em>' class.
@@ -265,7 +216,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getCallModelFunction()
 	 * @generated
 	 */
-	int CALL_MODEL_FUNCTION = 6;
+	int CALL_MODEL_FUNCTION = 5;
 
 	/**
 	 * The feature id for the '<em><b>Function</b></em>' reference.
@@ -293,7 +244,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getCallBuiltinFunction()
 	 * @generated
 	 */
-	int CALL_BUILTIN_FUNCTION = 7;
+	int CALL_BUILTIN_FUNCTION = 6;
 
 	/**
 	 * The feature id for the '<em><b>Definition</b></em>' reference.
@@ -330,7 +281,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getBlock()
 	 * @generated
 	 */
-	int BLOCK = 8;
+	int BLOCK = 7;
 
 	/**
 	 * The feature id for the '<em><b>Statements</b></em>' containment reference list.
@@ -358,7 +309,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getForStatement()
 	 * @generated
 	 */
-	int FOR_STATEMENT = 9;
+	int FOR_STATEMENT = 8;
 
 	/**
 	 * The feature id for the '<em><b>Var</b></em>' containment reference.
@@ -404,7 +355,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getRange()
 	 * @generated
 	 */
-	int RANGE = 10;
+	int RANGE = 9;
 
 	/**
 	 * The number of structural features of the '<em>Range</em>' class.
@@ -423,7 +374,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getCounterRange()
 	 * @generated
 	 */
-	int COUNTER_RANGE = 11;
+	int COUNTER_RANGE = 10;
 
 	/**
 	 * The feature id for the '<em><b>Start</b></em>' containment reference.
@@ -469,7 +420,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getValueRange()
 	 * @generated
 	 */
-	int VALUE_RANGE = 12;
+	int VALUE_RANGE = 11;
 
 	/**
 	 * The feature id for the '<em><b>Elements</b></em>' containment reference list.
@@ -497,7 +448,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getVariableReference()
 	 * @generated
 	 */
-	int VARIABLE_REFERENCE = 13;
+	int VARIABLE_REFERENCE = 12;
 
 	/**
 	 * The feature id for the '<em><b>Variable</b></em>' reference.
@@ -525,7 +476,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getVariable()
 	 * @generated
 	 */
-	int VARIABLE = 14;
+	int VARIABLE = 13;
 
 	/**
 	 * The number of structural features of the '<em>Variable</em>' class.
@@ -544,7 +495,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getNamedVariable()
 	 * @generated
 	 */
-	int NAMED_VARIABLE = 15;
+	int NAMED_VARIABLE = 14;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -564,27 +515,6 @@ public interface ExecutionPackage extends EPackage
 	 */
 	int NAMED_VARIABLE_FEATURE_COUNT = VARIABLE_FEATURE_COUNT + 1;
 
-
-	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.execution.ExecutionModule <em>Module</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Module</em>'.
-	 * @see de.evoal.languages.v202704.execution.ExecutionModule
-	 * @generated
-	 */
-	EClass getExecutionModule();
-
-	/**
-	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.execution.ExecutionModule#getProgram <em>Program</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference '<em>Program</em>'.
-	 * @see de.evoal.languages.v202704.execution.ExecutionModule#getProgram()
-	 * @see #getExecutionModule()
-	 * @generated
-	 */
-	EReference getExecutionModule_Program();
 
 	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.execution.Program <em>Program</em>}'.
@@ -968,24 +898,6 @@ public interface ExecutionPackage extends EPackage
 	 */
 	interface Literals
 	{
-		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.execution.impl.ExecutionModuleImpl <em>Module</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.execution.impl.ExecutionModuleImpl
-		 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getExecutionModule()
-		 * @generated
-		 */
-		EClass EXECUTION_MODULE = eINSTANCE.getExecutionModule();
-
-		/**
-		 * The meta object literal for the '<em><b>Program</b></em>' containment reference feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference EXECUTION_MODULE__PROGRAM = eINSTANCE.getExecutionModule_Program();
-
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.execution.impl.ProgramImpl <em>Program</em>}' class.
 		 * <!-- begin-user-doc -->

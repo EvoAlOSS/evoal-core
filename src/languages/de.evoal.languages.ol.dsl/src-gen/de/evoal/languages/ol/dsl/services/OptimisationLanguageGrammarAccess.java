@@ -783,7 +783,7 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	//    ArrayRule
 	//    | CallRule
 	//    | LiteralRule
-	//    | ParanthesesRule
+	//    | ParenthesesRule
 	//    | PathExpressionRule
 	//    | ReferenceRule;
 	public BaseLanguageGrammarAccess.ReadExpressionRuleElements getReadExpressionRuleAccess() {
@@ -810,15 +810,15 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 		return getArrayRuleAccess().getRule();
 	}
 	
-	//ParanthesesRule returns Parantheses:
+	//ParenthesesRule returns Parentheses:
 	//    '(' subExpression = ExpressionRule ')'
 	//;
-	public BaseLanguageGrammarAccess.ParanthesesRuleElements getParanthesesRuleAccess() {
-		return gaBaseLanguage.getParanthesesRuleAccess();
+	public BaseLanguageGrammarAccess.ParenthesesRuleElements getParenthesesRuleAccess() {
+		return gaBaseLanguage.getParenthesesRuleAccess();
 	}
 	
-	public ParserRule getParanthesesRuleRule() {
-		return getParanthesesRuleAccess().getRule();
+	public ParserRule getParenthesesRuleRule() {
+		return getParenthesesRuleAccess().getRule();
 	}
 	
 	///**
@@ -992,7 +992,7 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	}
 	
 	//RealLiteralRule returns RealLiteral :
-	//    literal = DOUBLE (factor = SiPrefix)?
+	//    literal = DOUBLE (prefix = SiPrefixRule)?
 	//;
 	public BaseLanguageGrammarAccess.RealLiteralRuleElements getRealLiteralRuleAccess() {
 		return gaBaseLanguage.getRealLiteralRuleAccess();
@@ -1003,7 +1003,7 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	}
 	
 	//IntegerLiteralRule returns IntegerLiteral:
-	//    literal = INT (factor = SiPrefix)?
+	//    literal = INT (prefix = SiPrefixRule)?
 	//;
 	public BaseLanguageGrammarAccess.IntegerLiteralRuleElements getIntegerLiteralRuleAccess() {
 		return gaBaseLanguage.getIntegerLiteralRuleAccess();
@@ -1026,19 +1026,19 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	
 	///*
 	// * The SI prefix after a number, e.g. the 'k' of '2.5k' or '2.5 k'. The symbols are names, not
-	// * keywords, so that single letters stay free for names: SiPrefixConverter accepts exactly the 20
+	// * keywords, so that single letters stay free for names: SiPrefixConverter accepts exactly the 24
 	// * SI symbols. Micro can be written with the micro sign (U+00B5) or the Greek mu (U+03BC). 'E'
 	// * (exa) needs a space after the number, since '2E' starts an exponent.
 	// */
-	//SiPrefix returns Factor:
+	//SiPrefixRule returns SiPrefix:
 	//    ID | 'µ' | 'μ'
 	//;
-	public BaseLanguageGrammarAccess.SiPrefixElements getSiPrefixAccess() {
-		return gaBaseLanguage.getSiPrefixAccess();
+	public BaseLanguageGrammarAccess.SiPrefixRuleElements getSiPrefixRuleAccess() {
+		return gaBaseLanguage.getSiPrefixRuleAccess();
 	}
 	
-	public ParserRule getSiPrefixRule() {
-		return getSiPrefixAccess().getRule();
+	public ParserRule getSiPrefixRuleRule() {
+		return getSiPrefixRuleAccess().getRule();
 	}
 	
 	//BooleanLiteralRule returns BooleanLiteral:

@@ -3067,11 +3067,11 @@ ruleReadExpressionRule returns [EObject current=null]
 			/* */
 		}
 		{
-			newCompositeNode(grammarAccess.getReadExpressionRuleAccess().getParanthesesRuleParserRuleCall_3());
+			newCompositeNode(grammarAccess.getReadExpressionRuleAccess().getParenthesesRuleParserRuleCall_3());
 		}
-		this_ParanthesesRule_3=ruleParanthesesRule
+		this_ParenthesesRule_3=ruleParenthesesRule
 		{
-			$current = $this_ParanthesesRule_3.current;
+			$current = $this_ParenthesesRule_3.current;
 			afterParserOrEnumRuleCall();
 		}
 		    |
@@ -3184,15 +3184,15 @@ ruleArrayRule returns [EObject current=null]
 	)
 ;
 
-// Entry rule entryRuleParanthesesRule
-entryRuleParanthesesRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getParanthesesRuleRule()); }
-	iv_ruleParanthesesRule=ruleParanthesesRule
-	{ $current=$iv_ruleParanthesesRule.current; }
+// Entry rule entryRuleParenthesesRule
+entryRuleParenthesesRule returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getParenthesesRuleRule()); }
+	iv_ruleParenthesesRule=ruleParenthesesRule
+	{ $current=$iv_ruleParenthesesRule.current; }
 	EOF;
 
-// Rule ParanthesesRule
-ruleParanthesesRule returns [EObject current=null]
+// Rule ParenthesesRule
+ruleParenthesesRule returns [EObject current=null]
 @init {
 	enterRule();
 }
@@ -3202,17 +3202,17 @@ ruleParanthesesRule returns [EObject current=null]
 	(
 		otherlv_0='('
 		{
-			newLeafNode(otherlv_0, grammarAccess.getParanthesesRuleAccess().getLeftParenthesisKeyword_0());
+			newLeafNode(otherlv_0, grammarAccess.getParenthesesRuleAccess().getLeftParenthesisKeyword_0());
 		}
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getParanthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0());
+					newCompositeNode(grammarAccess.getParenthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0());
 				}
 				lv_subExpression_1_0=ruleExpressionRule
 				{
 					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getParanthesesRuleRule());
+						$current = createModelElementForParent(grammarAccess.getParenthesesRuleRule());
 					}
 					set(
 						$current,
@@ -3225,7 +3225,7 @@ ruleParanthesesRule returns [EObject current=null]
 		)
 		otherlv_2=')'
 		{
-			newLeafNode(otherlv_2, grammarAccess.getParanthesesRuleAccess().getRightParenthesisKeyword_2());
+			newLeafNode(otherlv_2, grammarAccess.getParenthesesRuleAccess().getRightParenthesisKeyword_2());
 		}
 	)
 ;
@@ -3786,18 +3786,18 @@ ruleRealLiteralRule returns [EObject current=null]
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getRealLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0());
+					newCompositeNode(grammarAccess.getRealLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0());
 				}
-				lv_factor_1_0=ruleSiPrefix
+				lv_prefix_1_0=ruleSiPrefixRule
 				{
 					if ($current==null) {
 						$current = createModelElementForParent(grammarAccess.getRealLiteralRuleRule());
 					}
 					set(
 						$current,
-						"factor",
-						lv_factor_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.SiPrefix");
+						"prefix",
+						lv_prefix_1_0,
+						"de.evoal.languages.base.dsl.BaseLanguage.SiPrefixRule");
 					afterParserOrEnumRuleCall();
 				}
 			)
@@ -3842,18 +3842,18 @@ ruleIntegerLiteralRule returns [EObject current=null]
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getIntegerLiteralRuleAccess().getFactorSiPrefixParserRuleCall_1_0());
+					newCompositeNode(grammarAccess.getIntegerLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0());
 				}
-				lv_factor_1_0=ruleSiPrefix
+				lv_prefix_1_0=ruleSiPrefixRule
 				{
 					if ($current==null) {
 						$current = createModelElementForParent(grammarAccess.getIntegerLiteralRuleRule());
 					}
 					set(
 						$current,
-						"factor",
-						lv_factor_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.SiPrefix");
+						"prefix",
+						lv_prefix_1_0,
+						"de.evoal.languages.base.dsl.BaseLanguage.SiPrefixRule");
 					afterParserOrEnumRuleCall();
 				}
 			)
@@ -3896,15 +3896,15 @@ ruleStringLiteralRule returns [EObject current=null]
 	)
 ;
 
-// Entry rule entryRuleSiPrefix
-entryRuleSiPrefix returns [String current=null]:
-	{ newCompositeNode(grammarAccess.getSiPrefixRule()); }
-	iv_ruleSiPrefix=ruleSiPrefix
-	{ $current=$iv_ruleSiPrefix.current.getText(); }
+// Entry rule entryRuleSiPrefixRule
+entryRuleSiPrefixRule returns [String current=null]:
+	{ newCompositeNode(grammarAccess.getSiPrefixRuleRule()); }
+	iv_ruleSiPrefixRule=ruleSiPrefixRule
+	{ $current=$iv_ruleSiPrefixRule.current.getText(); }
 	EOF;
 
-// Rule SiPrefix
-ruleSiPrefix returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
+// Rule SiPrefixRule
+ruleSiPrefixRule returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
 @init {
 	enterRule();
 }
@@ -3917,19 +3917,19 @@ ruleSiPrefix returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken(
 			$current.merge(this_ID_0);
 		}
 		{
-			newLeafNode(this_ID_0, grammarAccess.getSiPrefixAccess().getIDTerminalRuleCall_0());
+			newLeafNode(this_ID_0, grammarAccess.getSiPrefixRuleAccess().getIDTerminalRuleCall_0());
 		}
 		    |
 		kw='\u00B5'
 		{
 			$current.merge(kw);
-			newLeafNode(kw, grammarAccess.getSiPrefixAccess().getMicroSignKeyword_1());
+			newLeafNode(kw, grammarAccess.getSiPrefixRuleAccess().getMicroSignKeyword_1());
 		}
 		    |
 		kw='\u03BC'
 		{
 			$current.merge(kw);
-			newLeafNode(kw, grammarAccess.getSiPrefixAccess().getGreekSmallLetterMuKeyword_2());
+			newLeafNode(kw, grammarAccess.getSiPrefixRuleAccess().getGreekSmallLetterMuKeyword_2());
 		}
 	)
 ;

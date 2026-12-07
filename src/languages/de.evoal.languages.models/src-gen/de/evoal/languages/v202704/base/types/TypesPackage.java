@@ -20,7 +20,6 @@ import org.eclipse.emf.ecore.EReference;
  * <!-- end-user-doc -->
  * @see de.evoal.languages.v202704.base.types.TypesFactory
  * @model kind="package"
- *        annotation="http://www.eclipse.org/OCL/Import defs='definitions.ecore#/'"
  * @generated
  */
 public interface TypesPackage extends EPackage
