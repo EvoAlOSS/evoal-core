@@ -50,14 +50,9 @@ public final class FeatureScales {
      * @return The scale of the feature, nominal if the feature has no scale annotation.
      */
     public static ScaleType scaleOf(final @NonNull EStructuralFeature feature) {
-        final EAnnotation annotation = feature.getEAnnotation(SCALE_SOURCE);
-        if(annotation == null) {
-            return ScaleType.NOMINAL;
-        }
-
-        final String literal = annotation.getDetails().get(SCALE);
-        final ScaleType scale = ScaleType.get(literal);
-
-        return scale == null ? ScaleType.NOMINAL : scale;
+        return AnnotationSources.annotationOf(feature, SCALE_SOURCE)
+                                .map(annotation -> annotation.getDetails().get(SCALE))
+                                .map(ScaleType::get)
+                                .orElse(ScaleType.NOMINAL);
     }
 }

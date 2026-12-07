@@ -17,7 +17,7 @@ import org.eclipse.emf.ecore.EObject;
  *
  * @see de.evoal.models.v202704.optimisation.execution.ExecutionPackage#getOptimisationFunction()
  * @model superTypes="de.evoal.models.v202704.core.EvoalComponent&lt;de.evoal.models.v202704.optimisation.execution.OptimisationFunction&gt;"
- *        annotation="https://evoal.de/v202610/models/core/configured-by type='de.evoal.optimisation.core.optimisation-function'"
+ *        annotation="https://evoal.de/v202704/models/core/configured-by type='de.evoal.optimisation.core.optimisation-function'"
  * @generated
  */
 public interface OptimisationFunction extends EObject, EvoalComponent<OptimisationFunction>

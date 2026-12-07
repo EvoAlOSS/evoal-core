@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
@@ -16,12 +17,22 @@ import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceImpl;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import org.slf4j.LoggerFactory;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EClassProvider;
@@ -482,6 +493,185 @@ public class EcoreModelsTest {
             final DataDescriptionModule module = LanguageHelper.loadFromFile(file);
 
             return (StructuredDataDescription) module.getDescriptions().getFirst();
+        }
+    }
+
+    @Nested
+    @DisplayName("given a metamodel with an annotation on a feature")
+    class AnnotatedFeature {
+        private final ListAppender<ILoggingEvent> appender = new ListAppender<>();
+
+        private Level levelBefore;
+
+        private final Logger logger = (Logger) LoggerFactory.getLogger(EcoreModels.class);
+
+        private final EcoreModels models = new EcoreModels(NO_GENERATED_PACKAGES);
+
+        @ParameterizedTest
+        @ValueSource(strings = {"https://evoal.de/v202704/models/core/boundaries",
+                                "https://evoal.de/v202704/models/core/configured-by",
+                                "https://evoal.de/v202704/models/core/scale",
+                                "https://evoal.de/v202704/models/dynamic",
+                                "https://evoal.de/v202610/models/core/scale",
+                                "http://www.eclipse.org/emf/2002/GenModel"})
+        public void aKnownOrForeignSourceIsNotReported(final String source) throws IOException {
+            // given
+            final String item = annotatedClass(source);
+            writeItems(item);
+
+            // when
+            load(models, "items.ecore#//Item", "items.ecore");
+
+            // then
+            final List<String> warnings = warnings();
+            final List<String> none = List.of();
+            Assertions.assertEquals(none, warnings);
+        }
+
+        /**
+         * @param source The source of the annotation.
+         * @return A class with an attribute that carries the annotation (XMI text).
+         */
+        private String annotatedClass(final String source) {
+            return """
+                   <eClassifiers xsi:type="ecore:EClass" name="Item">
+                     <eStructuralFeatures xsi:type="ecore:EAttribute" name="size" lowerBound="1"
+                         eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+                       <eAnnotations source="%s">
+                         <details key="lower" value="1"/>
+                         <details key="lowerInclusive" value="true"/>
+                       </eAnnotations>
+                     </eStructuralFeatures>
+                   </eClassifiers>
+                   """.formatted(source);
+        }
+
+        @Test
+        public void anUnknownSourceInASubpackageIsReported() throws IOException {
+            // given
+            final String source = "https://evoal.de/v202704/models/core/scales";
+            final String item = annotatedClass(source);
+            final String classifiers = """
+                       <eClassifiers xsi:type="ecore:EClass" name="Box"/>
+                       <eSubpackages name="extra" nsURI="http://evoal.de/test/items/extra" nsPrefix="extra">
+                       %s
+                       </eSubpackages>
+                       """.formatted(item);
+            writeItems(classifiers);
+
+            // when
+            load(models, "items.ecore#//Box", "items.ecore");
+
+            // then
+            final List<String> warnings = warnings();
+            final String warning = warningAbout(source, "http://evoal.de/test/items#//extra/Item.size");
+            final List<String> expected = List.of(warning);
+            Assertions.assertEquals(expected, warnings);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"https://evoal.de/v202704/models/core/scales",
+                                "https://evoal.de/v202704/models/core/DL-Mapping",
+                                "https://evoal.de/v202710/models/core/scale",
+                                "https://evoal.de/models/core/scale"})
+        public void anUnknownSourceIsReportedOnce(final String source) throws IOException {
+            // given
+            final String item = annotatedClass(source);
+            writeItems(item);
+
+            // when
+            load(models, "items.ecore#//Item", "items.ecore");
+            load(models, "items.ecore#//Item", "items.ecore");
+
+            // then
+            final List<String> warnings = warnings();
+            final String warning = warningAbout(source, "http://evoal.de/test/items#//Item.size");
+            final List<String> expected = List.of(warning);
+            Assertions.assertEquals(expected, warnings);
+        }
+
+        @Test
+        public void anUnknownSourceOfAGeneratedPackageIsReported() throws IOException {
+            // given
+            final String source = "https://evoal.de/v202704/models/core/scales";
+            final String item = annotatedClass(source);
+            writeItems(item);
+            final EClass itemClass = load(models, "items.ecore#//Item", "items.ecore");
+            final EPackage generated = itemClass.getEPackage();
+            final List<EPackage> packages = List.of(generated);
+            final EcoreModels modelsWithGeneratedPackage = new EcoreModels(packages);
+            appender.list.clear();
+
+            // when
+            load(modelsWithGeneratedPackage, "items.ecore#//Item", "items.ecore");
+
+            // then
+            final List<String> warnings = warnings();
+            final String warning = warningAbout(source, "http://evoal.de/test/items#//Item.size");
+            final List<String> expected = List.of(warning);
+            Assertions.assertEquals(expected, warnings);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"v202704", "v202610"})
+        public void boundariesOfTheFileWinOverTheFacets(final String version) throws IOException {
+            // given
+            final String annotated = annotatedClass("https://evoal.de/" + version + "/models/core/boundaries");
+            final String withFacets = annotated.replace("ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt",
+                                                        "#//Size");
+            final String classifiers = withFacets + """
+                       <eClassifiers xsi:type="ecore:EDataType" name="Size" instanceClassName="int">
+                         <eAnnotations source="http:///org/eclipse/emf/ecore/util/ExtendedMetaData">
+                           <details key="minInclusive" value="-5"/>
+                         </eAnnotations>
+                       </eClassifiers>
+                       """;
+            writeItems(classifiers);
+
+            // when
+            final EClass item = load(models, "items.ecore#//Item", "items.ecore");
+
+            // then
+            final EAttribute size = (EAttribute) item.getEStructuralFeature("size");
+            final List<EAnnotation> annotations = size.getEAnnotations();
+            final int numberOfAnnotations = annotations.size();
+            final FeatureBoundaries.Boundaries boundaries = new FeatureBoundaries().get(size);
+            final FeatureBoundaries.Boundaries expected = new FeatureBoundaries.Boundaries(1, true, Integer.MAX_VALUE,
+                                                                                           true);
+            Assertions.assertEquals(1, numberOfAnnotations);
+            Assertions.assertEquals(expected, boundaries);
+        }
+
+        @BeforeEach
+        public void recordWarnings() {
+            levelBefore = logger.getLevel();
+            logger.setLevel(Level.WARN);
+            appender.start();
+            logger.addAppender(appender);
+        }
+
+        @AfterEach
+        public void stopRecording() {
+            logger.detachAppender(appender);
+            logger.setLevel(levelBefore);
+        }
+
+        private String warningAbout(final String source, final String feature) {
+            return "The annotation '" + source + "' of '" + feature + "' has no effect, because its source is "
+                   + "unknown. Known sources are [https://evoal.de/v202704/models/core/boundaries, "
+                   + "https://evoal.de/v202704/models/core/scale, "
+                   + "https://evoal.de/v202704/models/core/configured-by, https://evoal.de/v202704/models/dynamic].";
+        }
+
+        private List<String> warnings() {
+            return appender.list.stream()
+                                .map(ILoggingEvent::getFormattedMessage)
+                                .toList();
+        }
+
+        private void writeItems(final String classifiers) throws IOException {
+            final String metamodel = metamodel("items", "http://evoal.de/test/items", classifiers);
+            write("items.ecore", metamodel);
         }
     }
 

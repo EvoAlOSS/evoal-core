@@ -379,19 +379,19 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		addEParameter(op, this.getOptimisationValue(), "other", 1, 1, IS_UNIQUE, IS_ORDERED);
 
 		// Create annotations
-		// https://evoal.de/v202610/models/core/configured-by
+		// https://evoal.de/v202704/models/core/configured-by
 		createConfiguredbyAnnotations();
 	}
 
 	/**
-	 * Initializes the annotations for <b>https://evoal.de/v202610/models/core/configured-by</b>.
+	 * Initializes the annotations for <b>https://evoal.de/v202704/models/core/configured-by</b>.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
 	protected void createConfiguredbyAnnotations()
 	{
-		String source = "https://evoal.de/v202610/models/core/configured-by";
+		String source = "https://evoal.de/v202704/models/core/configured-by";
 		addAnnotation
 		  (optimisationFunctionEClass,
 		   source,

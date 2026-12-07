@@ -98,7 +98,7 @@ public interface TargetGoal extends OptimisationGoal
 	 * @see #setDistance(Configuration)
 	 * @see de.evoal.models.v202704.optimisation.model.ModelPackage#getTargetGoal_Distance()
 	 * @model containment="true" required="true"
-	 *        annotation="https://evoal.de/v202610/models/core/configured-by type='de.evoal.optimisation.core.target-distance'"
+	 *        annotation="https://evoal.de/v202704/models/core/configured-by type='de.evoal.optimisation.core.target-distance'"
 	 * @generated
 	 */
 	Configuration getDistance();

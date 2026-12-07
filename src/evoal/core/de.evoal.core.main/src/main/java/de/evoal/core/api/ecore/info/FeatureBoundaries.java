@@ -1,6 +1,7 @@
 package de.evoal.core.api.ecore.info;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -73,15 +74,21 @@ public class FeatureBoundaries {
     }
 
     /**
+     * @return The boundary annotation of the feature, if it has one (see {@link #BOUNDARIES_SOURCE}).
+     */
+    public static Optional<EAnnotation> annotationOf(final EStructuralFeature feature) {
+        return AnnotationSources.annotationOf(feature, BOUNDARIES_SOURCE);
+    }
+
+    /**
      * @return {@code true} if the feature has a lower and an upper boundary in its data
      *   description. The range of the feature's type does not count as a boundary.
      */
     public static boolean isBounded(final EStructuralFeature feature) {
-        final EAnnotation annotation = feature.getEAnnotation(BOUNDARIES_SOURCE);
-
-        return annotation != null
-            && annotation.getDetails().containsKey(LOWER)
-            && annotation.getDetails().containsKey(UPPER);
+        return annotationOf(feature).map(EAnnotation::getDetails)
+                                    .filter(details -> details.containsKey(LOWER))
+                                    .filter(details -> details.containsKey(UPPER))
+                                    .isPresent();
     }
 
     /**
@@ -134,13 +141,15 @@ public class FeatureBoundaries {
 
     private static Boundaries fromAnnotation(final EStructuralFeature feature) {
         final Boundaries defaults = createBoundaries(feature);
-        final EAnnotation annotation = feature.getEAnnotation(BOUNDARIES_SOURCE);
-        if(annotation == null) {
+        final Optional<EAnnotation> annotation = annotationOf(feature);
+        if(annotation.isEmpty()) {
             return defaults;
         }
 
         final EDataType type = (EDataType) feature.getEType();
-        final Map<String, String> details = annotation.getDetails().map();
+        final Map<String, String> details = annotation.get()
+                                                      .getDetails()
+                                                      .map();
 
         Number lower = defaults.lower();
         boolean lowerIncluded = defaults.lowerIncluded();

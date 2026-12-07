@@ -24,7 +24,7 @@ import org.eclipse.emf.ecore.EObject;
  *
  * @see de.evoal.models.v202704.optimisation.execution.ExecutionPackage#getTerminationCriterion()
  * @model superTypes="de.evoal.models.v202704.core.EvoalComponent&lt;de.evoal.models.v202704.optimisation.execution.TerminationCriterion&gt;"
- *        annotation="https://evoal.de/v202610/models/core/configured-by type='de.evoal.optimisation.core.stopping-criterion'"
+ *        annotation="https://evoal.de/v202704/models/core/configured-by type='de.evoal.optimisation.core.stopping-criterion'"
  * @generated
  */
 public interface TerminationCriterion extends EObject, EvoalComponent<TerminationCriterion>

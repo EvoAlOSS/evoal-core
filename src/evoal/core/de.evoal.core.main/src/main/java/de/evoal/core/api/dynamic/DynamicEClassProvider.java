@@ -65,6 +65,7 @@ import de.evoal.models.v202704.dynamic.DynamicFactory;
 import de.evoal.models.v202704.dynamic.DynamicPackage;
 import de.evoal.models.v202704.dynamic.Mapping;
 
+import de.evoal.core.api.ecore.info.AnnotationSources;
 import de.evoal.core.api.ecore.info.BoundaryExtractor;
 import de.evoal.core.api.ecore.info.ConstraintAnnotations;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
@@ -82,7 +83,7 @@ public class DynamicEClassProvider {
      *   The annotation's {@link #DL_MAPPING_TYPE} detail contains the fully-qualified
      *   name of the DL type, e.g., {@code de.evoal.core.base.configuration}.
      */
-    public static final String DL_MAPPING_SOURCE = "https://evoal.de/v202610/models/core/DL-Mapping";
+    public static final String DL_MAPPING_SOURCE = "https://evoal.de/v202704/models/core/DL-Mapping";
 
     /**
      * Detail key of the DL-Mapping annotation that contains the DL type.
@@ -95,7 +96,7 @@ public class DynamicEClassProvider {
      *   contains the fully-qualified name of the DL type. The Java counterpart is
      *   {@link ConfiguredBy}.
      */
-    public static final String CONFIGURED_BY_SOURCE = "https://evoal.de/v202610/models/core/configured-by";
+    public static final String CONFIGURED_BY_SOURCE = "https://evoal.de/v202704/models/core/configured-by";
 
     /**
      * Detail key of the configured-by annotation that contains the DL type.
@@ -222,12 +223,14 @@ public class DynamicEClassProvider {
 
             indexConfiguredBy(eClass);
 
-            final EAnnotation annotation = eClass.getEAnnotation(DL_MAPPING_SOURCE);
-            if(annotation == null) {
+            final Optional<EAnnotation> annotation = AnnotationSources.annotationOf(eClass, DL_MAPPING_SOURCE);
+            if(annotation.isEmpty()) {
                 continue;
             }
 
-            final String dlType = annotation.getDetails().get(DL_MAPPING_TYPE);
+            final String dlType = annotation.get()
+                                            .getDetails()
+                                            .get(DL_MAPPING_TYPE);
             if(dlType == null) {
                 log.warn("Ignoring DL-Mapping annotation of '{}' without a '{}' detail.", eClass.getName(), DL_MAPPING_TYPE);
                 continue;
@@ -246,12 +249,14 @@ public class DynamicEClassProvider {
     }
 
     private void indexConfiguredBy(final EClass eClass) {
-        final EAnnotation annotation = eClass.getEAnnotation(CONFIGURED_BY_SOURCE);
-        if(annotation == null) {
+        final Optional<EAnnotation> annotation = AnnotationSources.annotationOf(eClass, CONFIGURED_BY_SOURCE);
+        if(annotation.isEmpty()) {
             return;
         }
 
-        final String dlType = annotation.getDetails().get(CONFIGURED_BY_TYPE);
+        final String dlType = annotation.get()
+                                        .getDetails()
+                                        .get(CONFIGURED_BY_TYPE);
         final Class<?> instanceClass = eClass.getInstanceClass();
         if(dlType == null || instanceClass == null) {
             log.warn("Ignoring configured-by annotation of '{}' without a '{}' detail or instance class.", eClass.getName(), CONFIGURED_BY_TYPE);
@@ -295,8 +300,8 @@ public class DynamicEClassProvider {
      *   is not annotated.
      */
     public static Optional<String> findConfiguringType(final @NonNull EStructuralFeature feature) {
-        return Optional.ofNullable(feature.getEAnnotation(CONFIGURED_BY_SOURCE))
-                       .map(annotation -> annotation.getDetails().get(CONFIGURED_BY_TYPE));
+        return AnnotationSources.annotationOf(feature, CONFIGURED_BY_SOURCE)
+                                .map(annotation -> annotation.getDetails().get(CONFIGURED_BY_TYPE));
     }
 
     /**

@@ -12,7 +12,7 @@ import java.lang.annotation.Target;
  *   the annotated type has to be an instance of the DL type or one of its sub-types.
  *
  * This is the Java counterpart of the Ecore annotation with source
- *   {@code https://evoal.de/v202610/models/core/configured-by}. If a type carries both
+ *   {@code https://evoal.de/v202704/models/core/configured-by}. If a type carries both
  *   annotations, both have to name the same DL type.
  */
 @Documented

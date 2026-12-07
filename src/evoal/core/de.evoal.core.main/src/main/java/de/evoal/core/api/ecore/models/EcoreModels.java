@@ -26,6 +26,7 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
@@ -48,11 +49,14 @@ import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
 import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.languages.v202704.base.definitions.StructuredDataDescription;
 import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.models.v202704.dynamic.DynamicPackage;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
+import de.evoal.core.api.ecore.info.AnnotationSources;
 import de.evoal.core.api.ecore.info.BoundaryExtractor;
 import de.evoal.core.api.ecore.info.ConstraintAnnotations;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
+import de.evoal.core.api.ecore.info.FeatureScales;
 
 /**
  * The classes of structured data that come from Ecore metamodels ({@code .ecore} files) instead
@@ -78,6 +82,8 @@ import de.evoal.core.api.ecore.info.FeatureBoundaries;
  *     attached to the attribute as {@link FeatureBoundaries} (in memory: the files are never
  *     saved). The scale is the annotation of {@code FeatureScales} that the metamodel writes on
  *     the attribute.</li>
+ *   <li>An annotation of a feature whose source starts like the ones of EvoAl, but is unknown, is
+ *     logged as a warning, because it is probably misspelled.</li>
  * </ul>
  * The problems of an annotation are reported together as an {@link IllegalStateException} when
  *   its data is mapped.
@@ -99,6 +105,14 @@ public class EcoreModels {
      * The DL type of the data whose class the annotation names.
      */
     public static final String MODEL_TYPE = "ecore-model";
+
+    /**
+     * The sources of the annotations that EvoAl reads from features.
+     */
+    private static final List<String> FEATURE_SOURCES = List.of(FeatureBoundaries.BOUNDARIES_SOURCE,
+                                                                FeatureScales.SCALE_SOURCE,
+                                                                DynamicEClassProvider.CONFIGURED_BY_SOURCE,
+                                                                DynamicPackage.eNS_URI);
 
     /**
      * The generated packages of the plugins, looked up when they are first needed.
@@ -371,6 +385,7 @@ public class EcoreModels {
 
         registerWithSubpackages(loaded);
         filePackages.put(file, loaded);
+        warnAboutUnknownSources(loaded);
     }
 
     /**
@@ -402,6 +417,7 @@ public class EcoreModels {
         registerWithSubpackages(generated);
         filePackages.put(file, generated);
         log.info("Using the generated package {} for {}.", generated.getNsURI(), file);
+        warnAboutUnknownSources(generated);
     }
 
     private void registerWithSubpackages(final EPackage ePackage) {
@@ -469,7 +485,8 @@ public class EcoreModels {
     private static void annotateBoundaries(final EPackage ePackage) {
         for(final EClass eClass : classesOf(ePackage)) {
             for(final EAttribute attribute : eClass.getEAttributes()) {
-                final boolean hasBoundaries = attribute.getEAnnotation(FeatureBoundaries.BOUNDARIES_SOURCE) != null;
+                final boolean hasBoundaries = FeatureBoundaries.annotationOf(attribute)
+                                                               .isPresent();
                 if(hasBoundaries || !(attribute.getEType() instanceof EDataType type) || !NumericConversions.isNumeric(type)) {
                     continue;
                 }
@@ -482,6 +499,41 @@ public class EcoreModels {
                 }
             }
         }
+    }
+
+    /**
+     * Warns about every annotation of a feature of the package and its subpackages whose source
+     *   looks like one of EvoAl, but is unknown.
+     */
+    private static void warnAboutUnknownSources(final EPackage ePackage) {
+        classesOf(ePackage).stream()
+                           .map(EClass::getEStructuralFeatures)
+                           .flatMap(List::stream)
+                           .forEach(EcoreModels::warnAboutUnknownSources);
+    }
+
+    private static void warnAboutUnknownSources(final EStructuralFeature feature) {
+        final EClass eClass = feature.getEContainingClass();
+        final String type = typeNameOf(eClass);
+        final String name = feature.getName();
+
+        feature.getEAnnotations()
+               .stream()
+               .map(EAnnotation::getSource)
+               .filter(AnnotationSources::isFromEvoAl)
+               .filter(source -> !isKnown(source))
+               .forEach(source -> log.warn("The annotation '{}' of '{}.{}' has no effect, because its source is "
+                                           + "unknown. Known sources are {}.", source, type, name, FEATURE_SOURCES));
+    }
+
+    /**
+     * @return {@code true} iff EvoAl reads annotations with the source from features, also if the
+     *   source has an earlier version.
+     */
+    private static boolean isKnown(final String source) {
+        return FEATURE_SOURCES.stream()
+                              .anyMatch(known -> known.equals(source)
+                                                 || AnnotationSources.isEarlierVersion(source, known));
     }
 
     private static BoundaryExtractor.Extracted boundariesOf(final EDataType type) {

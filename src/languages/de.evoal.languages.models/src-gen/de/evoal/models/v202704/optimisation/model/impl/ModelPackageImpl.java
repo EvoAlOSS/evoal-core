@@ -562,21 +562,21 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage
 		addEEnumLiteral(directionEEnum, Direction.TARGET);
 
 		// Create annotations
-		// https://evoal.de/v202610/models/core/configured-by
+		// https://evoal.de/v202704/models/core/configured-by
 		createConfiguredbyAnnotations();
 		// http://www.eclipse.org/OCL/Collection
 		createCollectionAnnotations();
 	}
 
 	/**
-	 * Initializes the annotations for <b>https://evoal.de/v202610/models/core/configured-by</b>.
+	 * Initializes the annotations for <b>https://evoal.de/v202704/models/core/configured-by</b>.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
 	protected void createConfiguredbyAnnotations()
 	{
-		String source = "https://evoal.de/v202610/models/core/configured-by";
+		String source = "https://evoal.de/v202704/models/core/configured-by";
 		addAnnotation
 		  (getOptimisationModule_Documentation(),
 		   source,

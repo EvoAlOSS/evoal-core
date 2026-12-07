@@ -113,11 +113,12 @@ public class MemoryModelJson {
      * Adds the declared bounds of the feature, if there are any.
      */
     private static void addBounds(final ObjectNode featureNode, final EStructuralFeature feature) {
-        final EAnnotation boundary = feature.getEAnnotation(FeatureBoundaries.BOUNDARIES_SOURCE);
-        if(boundary == null) {
+        final Optional<EAnnotation> annotation = FeatureBoundaries.annotationOf(feature);
+        if(annotation.isEmpty()) {
             return;
         }
 
+        final EAnnotation boundary = annotation.get();
         toBound(feature, boundary, FeatureBoundaries.LOWER, FeatureBoundaries.LOWER_INCLUSIVE)
                 .ifPresent(bound -> featureNode.set("lowerBound", bound));
         toBound(feature, boundary, FeatureBoundaries.UPPER, FeatureBoundaries.UPPER_INCLUSIVE)

@@ -12,7 +12,6 @@ import jakarta.inject.Named;
 
 import lombok.extern.slf4j.Slf4j;
 
-import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -192,14 +191,10 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
      * @return The bound of the side as declared in the DDL, otherwise the given infinity.
      */
     private static double boundOf(final EStructuralFeature feature, final String side, final double unbounded) {
-        final EAnnotation annotation = feature.getEAnnotation(FeatureBoundaries.BOUNDARIES_SOURCE);
-        if(annotation == null || !annotation.getDetails().containsKey(side)) {
-            return unbounded;
-        }
-
-        final String literal = annotation.getDetails().get(side);
-
-        return Double.parseDouble(literal);
+        return FeatureBoundaries.annotationOf(feature)
+                                .map(annotation -> annotation.getDetails().get(side))
+                                .map(Double::parseDouble)
+                                .orElse(unbounded);
     }
 
     /**

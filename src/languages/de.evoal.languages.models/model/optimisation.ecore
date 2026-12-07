@@ -525,7 +525,7 @@
       <details key="documentation" value="*&#xA;Package containing interfaces for a common execution of all algorithms.&#xA;"/>
     </eAnnotations>
     <eClassifiers xsi:type="ecore:EClass" name="OptimisationFunction">
-      <eAnnotations source="https://evoal.de/v202610/models/core/configured-by">
+      <eAnnotations source="https://evoal.de/v202704/models/core/configured-by">
         <details key="type" value="de.evoal.optimisation.core.optimisation-function"/>
       </eAnnotations>
       <eOperations name="evaluate" lowerBound="1" eType="#//TypedEObject">
@@ -542,7 +542,7 @@
       </eGenericSuperTypes>
     </eClassifiers>
     <eClassifiers xsi:type="ecore:EClass" name="TerminationCriterion">
-      <eAnnotations source="https://evoal.de/v202610/models/core/configured-by">
+      <eAnnotations source="https://evoal.de/v202704/models/core/configured-by">
         <details key="type" value="de.evoal.optimisation.core.stopping-criterion"/>
       </eAnnotations>
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
@@ -645,7 +645,7 @@
       </eStructuralFeatures>
       <eStructuralFeatures xsi:type="ecore:EReference" name="documentation" upperBound="-1"
           eType="ecore:EClass core.ecore#//Configuration" containment="true">
-        <eAnnotations source="https://evoal.de/v202610/models/core/configured-by">
+        <eAnnotations source="https://evoal.de/v202704/models/core/configured-by">
           <details key="type" value="de.evoal.optimisation.core.statistics-writer"/>
         </eAnnotations>
         <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
@@ -668,7 +668,7 @@
       </eStructuralFeatures>
       <eStructuralFeatures xsi:type="ecore:EReference" name="optimisationFunction"
           lowerBound="1" eType="ecore:EClass core.ecore#//Configuration" containment="true">
-        <eAnnotations source="https://evoal.de/v202610/models/core/configured-by">
+        <eAnnotations source="https://evoal.de/v202704/models/core/configured-by">
           <details key="type" value="de.evoal.optimisation.core.optimisation-function"/>
         </eAnnotations>
         <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
@@ -695,7 +695,7 @@
       </eStructuralFeatures>
       <eStructuralFeatures xsi:type="ecore:EReference" name="documentation" upperBound="-1"
           eType="ecore:EClass core.ecore#//Configuration" containment="true">
-        <eAnnotations source="https://evoal.de/v202610/models/core/configured-by">
+        <eAnnotations source="https://evoal.de/v202704/models/core/configured-by">
           <details key="type" value="de.evoal.optimisation.core.statistics-writer"/>
         </eAnnotations>
         <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
@@ -786,7 +786,7 @@
       </eStructuralFeatures>
       <eStructuralFeatures xsi:type="ecore:EReference" name="distance" lowerBound="1"
           eType="ecore:EClass core.ecore#//Configuration" containment="true">
-        <eAnnotations source="https://evoal.de/v202610/models/core/configured-by">
+        <eAnnotations source="https://evoal.de/v202704/models/core/configured-by">
           <details key="type" value="de.evoal.optimisation.core.target-distance"/>
         </eAnnotations>
         <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">

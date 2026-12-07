@@ -79,7 +79,7 @@ public interface Problem extends EObject
 	 * @see #setOptimisationFunction(Configuration)
 	 * @see de.evoal.models.v202704.optimisation.model.ModelPackage#getProblem_OptimisationFunction()
 	 * @model containment="true" required="true"
-	 *        annotation="https://evoal.de/v202610/models/core/configured-by type='de.evoal.optimisation.core.optimisation-function'"
+	 *        annotation="https://evoal.de/v202704/models/core/configured-by type='de.evoal.optimisation.core.optimisation-function'"
 	 * @generated
 	 */
 	Configuration getOptimisationFunction();
@@ -178,7 +178,7 @@ public interface Problem extends EObject
 	 * @return the value of the '<em>Documentation</em>' containment reference list.
 	 * @see de.evoal.models.v202704.optimisation.model.ModelPackage#getProblem_Documentation()
 	 * @model containment="true"
-	 *        annotation="https://evoal.de/v202610/models/core/configured-by type='de.evoal.optimisation.core.statistics-writer'"
+	 *        annotation="https://evoal.de/v202704/models/core/configured-by type='de.evoal.optimisation.core.statistics-writer'"
 	 *        annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
 	 * @generated
 	 */

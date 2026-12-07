@@ -296,7 +296,7 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage
 		// Create annotations
 		// http://www.eclipse.org/OCL/Import
 		createImportAnnotations();
-		// https://evoal.de/v202610/models/core/DL-Mapping
+		// https://evoal.de/v202704/models/core/DL-Mapping
 		createDLMappingAnnotations();
 	}
 
@@ -319,14 +319,14 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage
 	}
 
 	/**
-	 * Initializes the annotations for <b>https://evoal.de/v202610/models/core/DL-Mapping</b>.
+	 * Initializes the annotations for <b>https://evoal.de/v202704/models/core/DL-Mapping</b>.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
 	protected void createDLMappingAnnotations()
 	{
-		String source = "https://evoal.de/v202610/models/core/DL-Mapping";
+		String source = "https://evoal.de/v202704/models/core/DL-Mapping";
 		addAnnotation
 		  (configurationEClass,
 		   source,

@@ -513,7 +513,9 @@ module policy {
   `int` type is drawn and mutated like `EInt`. Strings, `ELong`, `EFloat` and the like stay
   undrawable and are reported.
 - The scale is the annotation `https://evoal.de/v202704/models/core/scale` (detail `scale`, e.g.
-  `ordinal`) on the attribute, else nominal.
+  `ordinal`) on the attribute, else nominal. A source with an earlier version, such as `v202610`,
+  is accepted. A warning is logged if the source of a feature's annotation starts with
+  `https://evoal.de/`, but is unknown.
 - The statistics writer `'model-xmi' { feature := data 'policy'; candidates := … }` writes the
   models as XMI of their metamodel, one file per candidate:
   `models/<data>/<iteration>-<individual id>.xmi` in the output folder of the run (in the
