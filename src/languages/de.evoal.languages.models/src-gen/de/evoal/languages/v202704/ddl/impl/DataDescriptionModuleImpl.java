@@ -6,7 +6,7 @@ package de.evoal.languages.v202704.ddl.impl;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.Definition;
 
-import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Call;
 
 import de.evoal.languages.v202704.base.impl.ModuleImpl;
 
@@ -70,7 +70,7 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 	 * @generated
 	 * @ordered
 	 */
-	protected EList<Expression> constraints;
+	protected EList<Call> constraints;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -129,11 +129,11 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 	 * @generated
 	 */
 	@Override
-	public EList<Expression> getConstraints()
+	public EList<Call> getConstraints()
 	{
 		if (constraints == null)
 		{
-			constraints = new EObjectContainmentEList<Expression>(Expression.class, this, DdlPackage.DATA_DESCRIPTION_MODULE__CONSTRAINTS);
+			constraints = new EObjectContainmentEList<Call>(Call.class, this, DdlPackage.DATA_DESCRIPTION_MODULE__CONSTRAINTS);
 		}
 		return constraints;
 	}
@@ -199,7 +199,7 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 				return;
 			case DdlPackage.DATA_DESCRIPTION_MODULE__CONSTRAINTS:
 				getConstraints().clear();
-				getConstraints().addAll((Collection<? extends Expression>)newValue);
+				getConstraints().addAll((Collection<? extends Call>)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);

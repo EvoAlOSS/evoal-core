@@ -6,7 +6,7 @@ package de.evoal.languages.v202704.base.definitions.impl;
 import de.evoal.languages.v202704.base.definitions.Constrained;
 import de.evoal.languages.v202704.base.definitions.DefinitionsPackage;
 
-import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Instance;
 
 import java.util.Collection;
 
@@ -45,7 +45,7 @@ public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container imple
 	 * @generated
 	 * @ordered
 	 */
-	protected EList<Expression> constraints;
+	protected EList<Instance> constraints;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -74,11 +74,11 @@ public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container imple
 	 * @generated
 	 */
 	@Override
-	public EList<Expression> getConstraints()
+	public EList<Instance> getConstraints()
 	{
 		if (constraints == null)
 		{
-			constraints = new EObjectContainmentEList<Expression>(Expression.class, this, DefinitionsPackage.CONSTRAINED__CONSTRAINTS);
+			constraints = new EObjectContainmentEList<Instance>(Instance.class, this, DefinitionsPackage.CONSTRAINED__CONSTRAINTS);
 		}
 		return constraints;
 	}
@@ -128,7 +128,7 @@ public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container imple
 		{
 			case DefinitionsPackage.CONSTRAINED__CONSTRAINTS:
 				getConstraints().clear();
-				getConstraints().addAll((Collection<? extends Expression>)newValue);
+				getConstraints().addAll((Collection<? extends Instance>)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);

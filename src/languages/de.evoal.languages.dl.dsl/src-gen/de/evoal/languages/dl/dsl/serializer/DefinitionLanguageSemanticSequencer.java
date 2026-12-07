@@ -24,7 +24,6 @@ import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
-import de.evoal.languages.v202704.base.expressions.ConfigurationReference;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
@@ -36,7 +35,6 @@ import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
-import de.evoal.languages.v202704.base.expressions.SelfReference;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
@@ -141,9 +139,6 @@ public class DefinitionLanguageSemanticSequencer extends BaseLanguageSemanticSeq
 			case ExpressionsPackage.COMPARISON_EXPRESSION:
 				sequence_ComparisonExpressionRule(context, (ComparisonExpression) semanticObject); 
 				return; 
-			case ExpressionsPackage.CONFIGURATION_REFERENCE:
-				sequence_ConfigurationReferenceRule(context, (ConfigurationReference) semanticObject); 
-				return; 
 			case ExpressionsPackage.INSTANCE:
 				sequence_InstanceLiteralRule(context, (Instance) semanticObject); 
 				return; 
@@ -173,9 +168,6 @@ public class DefinitionLanguageSemanticSequencer extends BaseLanguageSemanticSeq
 				return; 
 			case ExpressionsPackage.REAL_LITERAL:
 				sequence_RealLiteralRule(context, (RealLiteral) semanticObject); 
-				return; 
-			case ExpressionsPackage.SELF_REFERENCE:
-				sequence_SelfReferenceRule(context, (SelfReference) semanticObject); 
 				return; 
 			case ExpressionsPackage.STRING_LITERAL:
 				sequence_StringLiteralRule(context, (StringLiteral) semanticObject); 
@@ -293,14 +285,7 @@ public class DefinitionLanguageSemanticSequencer extends BaseLanguageSemanticSeq
 	 *     EnumTypeDefinitionRule returns EnumDefinition
 	 *
 	 * Constraint:
-	 *     (
-	 *         constraints+=ConstraintRule* 
-	 *         scale=ScaleType 
-	 *         name=StringOrId 
-	 *         literals+=EnumLiteralRule 
-	 *         literals+=EnumLiteralRule* 
-	 *         constraints+=StatementRule*
-	 *     )
+	 *     (constraints+=ConstraintRule* scale=ScaleType name=StringOrId literals+=EnumLiteralRule literals+=EnumLiteralRule*)
 	 * </pre>
 	 */
 	protected void sequence_EnumTypeDefinitionRule(ISerializationContext context, EnumDefinition semanticObject) {

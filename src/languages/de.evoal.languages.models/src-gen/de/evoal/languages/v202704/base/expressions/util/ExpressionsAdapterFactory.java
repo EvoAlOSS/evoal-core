@@ -186,16 +186,6 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 				return createAttributeReferenceAdapter();
 			}
 			@Override
-			public Adapter caseSelfReference(SelfReference object)
-			{
-				return createSelfReferenceAdapter();
-			}
-			@Override
-			public Adapter caseConfigurationReference(ConfigurationReference object)
-			{
-				return createConfigurationReferenceAdapter();
-			}
-			@Override
 			public Adapter caseValueDefinitionReference(ValueDefinitionReference object)
 			{
 				return createValueDefinitionReferenceAdapter();
@@ -578,36 +568,6 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 	 * @generated
 	 */
 	public Adapter createAttributeReferenceAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.SelfReference <em>Self Reference</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.SelfReference
-	 * @generated
-	 */
-	public Adapter createSelfReferenceAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.ConfigurationReference <em>Configuration Reference</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.ConfigurationReference
-	 * @generated
-	 */
-	public Adapter createConfigurationReferenceAdapter()
 	{
 		return null;
 	}

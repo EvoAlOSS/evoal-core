@@ -598,20 +598,17 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ReferenceRule");
 		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
 		private final RuleCall cValuelDefinitionReferenceRuleParserRuleCall_0 = (RuleCall)cAlternatives.eContents().get(0);
-		private final RuleCall cConfigurationReferenceRuleParserRuleCall_1 = (RuleCall)cAlternatives.eContents().get(1);
-		private final RuleCall cTypeDefinitionReferenceRuleParserRuleCall_2 = (RuleCall)cAlternatives.eContents().get(2);
-		private final RuleCall cAttributeReferenceRuleParserRuleCall_3 = (RuleCall)cAlternatives.eContents().get(3);
+		private final RuleCall cTypeDefinitionReferenceRuleParserRuleCall_1 = (RuleCall)cAlternatives.eContents().get(1);
+		private final RuleCall cAttributeReferenceRuleParserRuleCall_2 = (RuleCall)cAlternatives.eContents().get(2);
 		
 		//ReferenceRule returns ReadExpression:
 		//    ValuelDefinitionReferenceRule
-		//    | ConfigurationReferenceRule
 		//    | TypeDefinitionReferenceRule
 		//    | AttributeReferenceRule
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
 		//ValuelDefinitionReferenceRule
-		//| ConfigurationReferenceRule
 		//| TypeDefinitionReferenceRule
 		//| AttributeReferenceRule
 		public Alternatives getAlternatives() { return cAlternatives; }
@@ -619,112 +616,74 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//ValuelDefinitionReferenceRule
 		public RuleCall getValuelDefinitionReferenceRuleParserRuleCall_0() { return cValuelDefinitionReferenceRuleParserRuleCall_0; }
 		
-		//ConfigurationReferenceRule
-		public RuleCall getConfigurationReferenceRuleParserRuleCall_1() { return cConfigurationReferenceRuleParserRuleCall_1; }
-		
 		//TypeDefinitionReferenceRule
-		public RuleCall getTypeDefinitionReferenceRuleParserRuleCall_2() { return cTypeDefinitionReferenceRuleParserRuleCall_2; }
+		public RuleCall getTypeDefinitionReferenceRuleParserRuleCall_1() { return cTypeDefinitionReferenceRuleParserRuleCall_1; }
 		
 		//AttributeReferenceRule
-		public RuleCall getAttributeReferenceRuleParserRuleCall_3() { return cAttributeReferenceRuleParserRuleCall_3; }
-	}
-	public class SelfReferenceRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.SelfReferenceRule");
-		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
-		private final Group cGroup_0 = (Group)cAlternatives.eContents().get(0);
-		private final Action cSelfReferenceAction_0_0 = (Action)cGroup_0.eContents().get(0);
-		private final Keyword cSelfKeyword_0_1 = (Keyword)cGroup_0.eContents().get(1);
-		private final Group cGroup_1 = (Group)cAlternatives.eContents().get(1);
-		private final Action cSelfReferenceAction_1_0 = (Action)cGroup_1.eContents().get(0);
-		private final Keyword cValueKeyword_1_1 = (Keyword)cGroup_1.eContents().get(1);
-		
-		//SelfReferenceRule returns SelfReference:
-		//    {SelfReference} 'self' | {SelfReference} 'value'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//{SelfReference} 'self' | {SelfReference} 'value'
-		public Alternatives getAlternatives() { return cAlternatives; }
-		
-		//{SelfReference} 'self'
-		public Group getGroup_0() { return cGroup_0; }
-		
-		//{SelfReference}
-		public Action getSelfReferenceAction_0_0() { return cSelfReferenceAction_0_0; }
-		
-		//'self'
-		public Keyword getSelfKeyword_0_1() { return cSelfKeyword_0_1; }
-		
-		//{SelfReference} 'value'
-		public Group getGroup_1() { return cGroup_1; }
-		
-		//{SelfReference}
-		public Action getSelfReferenceAction_1_0() { return cSelfReferenceAction_1_0; }
-		
-		//'value'
-		public Keyword getValueKeyword_1_1() { return cValueKeyword_1_1; }
+		public RuleCall getAttributeReferenceRuleParserRuleCall_2() { return cAttributeReferenceRuleParserRuleCall_2; }
 	}
 	public class AttributeReferenceRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.AttributeReferenceRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cSelfAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cSelfSelfReferenceRuleParserRuleCall_0_0 = (RuleCall)cSelfAssignment_0.eContents().get(0);
-		private final Group cGroup_1 = (Group)cGroup.eContents().get(1);
-		private final Keyword cFullStopKeyword_1_0 = (Keyword)cGroup_1.eContents().get(0);
-		private final Assignment cChainAssignment_1_1 = (Assignment)cGroup_1.eContents().get(1);
-		private final RuleCall cChainValuelDefinitionReferenceRuleParserRuleCall_1_1_0 = (RuleCall)cChainAssignment_1_1.eContents().get(0);
+		private final Keyword cSelfKeyword_0 = (Keyword)cGroup.eContents().get(0);
+		private final Keyword cFullStopKeyword_1 = (Keyword)cGroup.eContents().get(1);
+		private final Assignment cAttributeAssignment_2 = (Assignment)cGroup.eContents().get(2);
+		private final CrossReference cAttributeAttributeDefinitionCrossReference_2_0 = (CrossReference)cAttributeAssignment_2.eContents().get(0);
+		private final RuleCall cAttributeAttributeDefinitionStringOrIdParserRuleCall_2_0_1 = (RuleCall)cAttributeAttributeDefinitionCrossReference_2_0.eContents().get(1);
+		private final Group cGroup_3 = (Group)cGroup.eContents().get(3);
+		private final Action cAttributeReferenceTargetAction_3_0 = (Action)cGroup_3.eContents().get(0);
+		private final Keyword cFullStopKeyword_3_1 = (Keyword)cGroup_3.eContents().get(1);
+		private final Assignment cAttributeAssignment_3_2 = (Assignment)cGroup_3.eContents().get(2);
+		private final CrossReference cAttributeAttributeDefinitionCrossReference_3_2_0 = (CrossReference)cAttributeAssignment_3_2.eContents().get(0);
+		private final RuleCall cAttributeAttributeDefinitionStringOrIdParserRuleCall_3_2_0_1 = (RuleCall)cAttributeAttributeDefinitionCrossReference_3_2_0.eContents().get(1);
 		
+		///**
+		// * An attribute of the object that a constraint checks, e.g. self.'lower', or of an object in one
+		// * of its attributes, e.g. self.'range'.'lower'. Every name is an attribute of the type of the one
+		// * before it (see AttributeReferenceScopes).
+		// */
 		//AttributeReferenceRule returns AttributeReference:
-		//    self = SelfReferenceRule
-		//    ('.' chain += ValuelDefinitionReferenceRule)*
+		//    'self' '.' attribute = [AttributeDefinition|StringOrId]
+		//    ({AttributeReference.target = current} '.' attribute = [AttributeDefinition|StringOrId])*
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//self = SelfReferenceRule
-		//('.' chain += ValuelDefinitionReferenceRule)*
+		//'self' '.' attribute = [AttributeDefinition|StringOrId]
+		//({AttributeReference.target = current} '.' attribute = [AttributeDefinition|StringOrId])*
 		public Group getGroup() { return cGroup; }
 		
-		//self = SelfReferenceRule
-		public Assignment getSelfAssignment_0() { return cSelfAssignment_0; }
-		
-		//SelfReferenceRule
-		public RuleCall getSelfSelfReferenceRuleParserRuleCall_0_0() { return cSelfSelfReferenceRuleParserRuleCall_0_0; }
-		
-		//('.' chain += ValuelDefinitionReferenceRule)*
-		public Group getGroup_1() { return cGroup_1; }
+		//'self'
+		public Keyword getSelfKeyword_0() { return cSelfKeyword_0; }
 		
 		//'.'
-		public Keyword getFullStopKeyword_1_0() { return cFullStopKeyword_1_0; }
+		public Keyword getFullStopKeyword_1() { return cFullStopKeyword_1; }
 		
-		//chain += ValuelDefinitionReferenceRule
-		public Assignment getChainAssignment_1_1() { return cChainAssignment_1_1; }
+		//attribute = [AttributeDefinition|StringOrId]
+		public Assignment getAttributeAssignment_2() { return cAttributeAssignment_2; }
 		
-		//ValuelDefinitionReferenceRule
-		public RuleCall getChainValuelDefinitionReferenceRuleParserRuleCall_1_1_0() { return cChainValuelDefinitionReferenceRuleParserRuleCall_1_1_0; }
-	}
-	public class ConfigurationReferenceRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ConfigurationReferenceRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Keyword cTreeKeyword_0 = (Keyword)cGroup.eContents().get(0);
-		private final Assignment cReferenceAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cReferenceStringOrIdParserRuleCall_1_0 = (RuleCall)cReferenceAssignment_1.eContents().get(0);
-		
-		//ConfigurationReferenceRule returns ConfigurationReference:
-		//    'tree' reference = StringOrId
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//'tree' reference = StringOrId
-		public Group getGroup() { return cGroup; }
-		
-		//'tree'
-		public Keyword getTreeKeyword_0() { return cTreeKeyword_0; }
-		
-		//reference = StringOrId
-		public Assignment getReferenceAssignment_1() { return cReferenceAssignment_1; }
+		//[AttributeDefinition|StringOrId]
+		public CrossReference getAttributeAttributeDefinitionCrossReference_2_0() { return cAttributeAttributeDefinitionCrossReference_2_0; }
 		
 		//StringOrId
-		public RuleCall getReferenceStringOrIdParserRuleCall_1_0() { return cReferenceStringOrIdParserRuleCall_1_0; }
+		public RuleCall getAttributeAttributeDefinitionStringOrIdParserRuleCall_2_0_1() { return cAttributeAttributeDefinitionStringOrIdParserRuleCall_2_0_1; }
+		
+		//({AttributeReference.target = current} '.' attribute = [AttributeDefinition|StringOrId])*
+		public Group getGroup_3() { return cGroup_3; }
+		
+		//{AttributeReference.target = current}
+		public Action getAttributeReferenceTargetAction_3_0() { return cAttributeReferenceTargetAction_3_0; }
+		
+		//'.'
+		public Keyword getFullStopKeyword_3_1() { return cFullStopKeyword_3_1; }
+		
+		//attribute = [AttributeDefinition|StringOrId]
+		public Assignment getAttributeAssignment_3_2() { return cAttributeAssignment_3_2; }
+		
+		//[AttributeDefinition|StringOrId]
+		public CrossReference getAttributeAttributeDefinitionCrossReference_3_2_0() { return cAttributeAttributeDefinitionCrossReference_3_2_0; }
+		
+		//StringOrId
+		public RuleCall getAttributeAttributeDefinitionStringOrIdParserRuleCall_3_2_0_1() { return cAttributeAttributeDefinitionStringOrIdParserRuleCall_3_2_0_1; }
 	}
 	public class ValuelDefinitionReferenceRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ValuelDefinitionReferenceRule");
@@ -2055,9 +2014,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	private final PathExpressionRuleElements pPathExpressionRule;
 	private final CallRuleElements pCallRule;
 	private final ReferenceRuleElements pReferenceRule;
-	private final SelfReferenceRuleElements pSelfReferenceRule;
 	private final AttributeReferenceRuleElements pAttributeReferenceRule;
-	private final ConfigurationReferenceRuleElements pConfigurationReferenceRule;
 	private final ValuelDefinitionReferenceRuleElements pValuelDefinitionReferenceRule;
 	private final TypeDefinitionReferenceRuleElements pTypeDefinitionReferenceRule;
 	private final BaseDataReferenceRuleElements pBaseDataReferenceRule;
@@ -2130,9 +2087,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		this.pPathExpressionRule = new PathExpressionRuleElements();
 		this.pCallRule = new CallRuleElements();
 		this.pReferenceRule = new ReferenceRuleElements();
-		this.pSelfReferenceRule = new SelfReferenceRuleElements();
 		this.pAttributeReferenceRule = new AttributeReferenceRuleElements();
-		this.pConfigurationReferenceRule = new ConfigurationReferenceRuleElements();
 		this.pValuelDefinitionReferenceRule = new ValuelDefinitionReferenceRuleElements();
 		this.pTypeDefinitionReferenceRule = new TypeDefinitionReferenceRuleElements();
 		this.pBaseDataReferenceRule = new BaseDataReferenceRuleElements();
@@ -2433,7 +2388,6 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	
 	//ReferenceRule returns ReadExpression:
 	//    ValuelDefinitionReferenceRule
-	//    | ConfigurationReferenceRule
 	//    | TypeDefinitionReferenceRule
 	//    | AttributeReferenceRule
 	//;
@@ -2445,20 +2399,14 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getReferenceRuleAccess().getRule();
 	}
 	
-	//SelfReferenceRule returns SelfReference:
-	//    {SelfReference} 'self' | {SelfReference} 'value'
-	//;
-	public SelfReferenceRuleElements getSelfReferenceRuleAccess() {
-		return pSelfReferenceRule;
-	}
-	
-	public ParserRule getSelfReferenceRuleRule() {
-		return getSelfReferenceRuleAccess().getRule();
-	}
-	
+	///**
+	// * An attribute of the object that a constraint checks, e.g. self.'lower', or of an object in one
+	// * of its attributes, e.g. self.'range'.'lower'. Every name is an attribute of the type of the one
+	// * before it (see AttributeReferenceScopes).
+	// */
 	//AttributeReferenceRule returns AttributeReference:
-	//    self = SelfReferenceRule
-	//    ('.' chain += ValuelDefinitionReferenceRule)*
+	//    'self' '.' attribute = [AttributeDefinition|StringOrId]
+	//    ({AttributeReference.target = current} '.' attribute = [AttributeDefinition|StringOrId])*
 	//;
 	public AttributeReferenceRuleElements getAttributeReferenceRuleAccess() {
 		return pAttributeReferenceRule;
@@ -2466,17 +2414,6 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	
 	public ParserRule getAttributeReferenceRuleRule() {
 		return getAttributeReferenceRuleAccess().getRule();
-	}
-	
-	//ConfigurationReferenceRule returns ConfigurationReference:
-	//    'tree' reference = StringOrId
-	//;
-	public ConfigurationReferenceRuleElements getConfigurationReferenceRuleAccess() {
-		return pConfigurationReferenceRule;
-	}
-	
-	public ParserRule getConfigurationReferenceRuleRule() {
-		return getConfigurationReferenceRuleAccess().getRule();
 	}
 	
 	///**

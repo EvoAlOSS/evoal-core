@@ -20,17 +20,6 @@
     ${cursor};</template>
 
 	<template autoinsert="true"
-			  context="de.evoal.languages.ddl.dsl.DataDescriptionLanguage.DataTypeRule"
-			  deleted="false"
-			  description="Creates a data type definition with constraints"
-			  enabled="true"
-			  id="de.evoal.languages.ddl.dsl.ui.templates.createdatatypewithconstraints"
-			  name="New constrainted data type">${quotient:Enum('ScaleType')} type '${name}'
-  description: "${description}"
-  with constraints:
-    ${cursor};</template>
-
-	<template autoinsert="true"
 			  context="de.evoal.languages.ddl.dsl.DataDescriptionLanguage.DataDescriptionRule"
 			  deleted="false"
 			  description="Creates an untyped data definition"

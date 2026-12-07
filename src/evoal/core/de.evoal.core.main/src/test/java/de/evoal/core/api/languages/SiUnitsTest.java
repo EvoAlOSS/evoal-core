@@ -3,10 +3,7 @@ package de.evoal.core.api.languages;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Optional;
-
-import org.eclipse.emf.ecore.resource.Resource;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,9 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import org.mockito.Mockito;
 
-import de.evoal.languages.v202704.base.definitions.Constrained;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
-import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
 import de.evoal.core.api.ecore.info.BoundaryExtractor;
@@ -114,38 +109,6 @@ public class SiUnitsTest {
 
             // then
             Assertions.assertEquals(Optional.of(new Bound(0.0, true)), boundaries.lower());
-        }
-    }
-
-    @Nested
-    @DisplayName("given the module of the SI unit types")
-    class GivenTheUnitModule {
-        @Test
-        void everyConstraintOfTheTypesIsAnAnnotation() {
-            // given
-            final List<Resource> resources = module.eResource()
-                                                   .getResourceSet()
-                                                   .getResources();
-            final DataDescriptionModule units = resources.stream()
-                                                         .map(resource -> resource.getContents().getFirst())
-                                                         .filter(DataDescriptionModule.class::isInstance)
-                                                         .map(DataDescriptionModule.class::cast)
-                                                         .filter(candidate -> "de.evoal.core.si"
-                                                                              .equals(candidate.getName()))
-                                                         .findFirst()
-                                                         .orElseThrow();
-
-            // when
-            final List<Object> constraints = units.getTypes()
-                                                  .stream()
-                                                  .map(Constrained.class::cast)
-                                                  .flatMap(type -> type.getConstraints().stream())
-                                                  .map(Object.class::cast)
-                                                  .toList();
-
-            // then: the generator's constraint validation accepts only annotations
-            Assertions.assertFalse(constraints.isEmpty());
-            Assertions.assertTrue(constraints.stream().allMatch(Instance.class::isInstance), constraints.toString());
         }
     }
 }

@@ -6,7 +6,7 @@ package de.evoal.languages.v202704.ddl;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.Definition;
 
-import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Call;
 
 import org.eclipse.emf.common.util.EList;
 
@@ -75,11 +75,11 @@ public interface DataDescriptionModule extends de.evoal.languages.v202704.base.M
 
 	/**
 	 * Returns the value of the '<em><b>Constraints</b></em>' containment reference list.
-	 * The list contents are of type {@link de.evoal.languages.v202704.base.expressions.Expression}.
+	 * The list contents are of type {@link de.evoal.languages.v202704.base.expressions.Call}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * List of global constraints
+	 * The declarations of the section constraints, e.g. constraint(data 'x' < data 'y', "group").
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Constraints</em>' containment reference list.
 	 * @see de.evoal.languages.v202704.ddl.DdlPackage#getDataDescriptionModule_Constraints()
@@ -87,6 +87,6 @@ public interface DataDescriptionModule extends de.evoal.languages.v202704.base.M
 	 *        annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
 	 * @generated
 	 */
-	EList<Expression> getConstraints();
+	EList<Call> getConstraints();
 
 } // DataDescriptionModule

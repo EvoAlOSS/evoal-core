@@ -3,25 +3,18 @@
  */
 package de.evoal.languages.v202704.base.expressions.impl;
 
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
-import de.evoal.languages.v202704.base.expressions.SelfReference;
-import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
-
-import java.util.Collection;
 
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.NotificationChain;
-
-import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.InternalEObject;
 
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
-
-import org.eclipse.emf.ecore.util.EObjectContainmentEList;
-import org.eclipse.emf.ecore.util.InternalEList;
 
 /**
  * <!-- begin-user-doc -->
@@ -31,8 +24,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  * The following features are implemented:
  * </p>
  * <ul>
- *   <li>{@link de.evoal.languages.v202704.base.expressions.impl.AttributeReferenceImpl#getSelf <em>Self</em>}</li>
- *   <li>{@link de.evoal.languages.v202704.base.expressions.impl.AttributeReferenceImpl#getChain <em>Chain</em>}</li>
+ *   <li>{@link de.evoal.languages.v202704.base.expressions.impl.AttributeReferenceImpl#getTarget <em>Target</em>}</li>
+ *   <li>{@link de.evoal.languages.v202704.base.expressions.impl.AttributeReferenceImpl#getAttribute <em>Attribute</em>}</li>
  * </ul>
  *
  * @generated
@@ -40,24 +33,24 @@ import org.eclipse.emf.ecore.util.InternalEList;
 public class AttributeReferenceImpl extends ReadExpressionImpl implements AttributeReference
 {
 	/**
-	 * The cached value of the '{@link #getSelf() <em>Self</em>}' containment reference.
+	 * The cached value of the '{@link #getTarget() <em>Target</em>}' containment reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see #getSelf()
+	 * @see #getTarget()
 	 * @generated
 	 * @ordered
 	 */
-	protected SelfReference self;
+	protected AttributeReference target;
 
 	/**
-	 * The cached value of the '{@link #getChain() <em>Chain</em>}' containment reference list.
+	 * The cached value of the '{@link #getAttribute() <em>Attribute</em>}' reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see #getChain()
+	 * @see #getAttribute()
 	 * @generated
 	 * @ordered
 	 */
-	protected EList<ValueDefinitionReference> chain;
+	protected AttributeDefinition attribute;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -86,9 +79,9 @@ public class AttributeReferenceImpl extends ReadExpressionImpl implements Attrib
 	 * @generated
 	 */
 	@Override
-	public SelfReference getSelf()
+	public AttributeReference getTarget()
 	{
-		return self;
+		return target;
 	}
 
 	/**
@@ -96,13 +89,13 @@ public class AttributeReferenceImpl extends ReadExpressionImpl implements Attrib
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetSelf(SelfReference newSelf, NotificationChain msgs)
+	public NotificationChain basicSetTarget(AttributeReference newTarget, NotificationChain msgs)
 	{
-		SelfReference oldSelf = self;
-		self = newSelf;
+		AttributeReference oldTarget = target;
+		target = newTarget;
 		if (eNotificationRequired())
 		{
-			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExpressionsPackage.ATTRIBUTE_REFERENCE__SELF, oldSelf, newSelf);
+			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExpressionsPackage.ATTRIBUTE_REFERENCE__TARGET, oldTarget, newTarget);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
 		return msgs;
@@ -114,20 +107,20 @@ public class AttributeReferenceImpl extends ReadExpressionImpl implements Attrib
 	 * @generated
 	 */
 	@Override
-	public void setSelf(SelfReference newSelf)
+	public void setTarget(AttributeReference newTarget)
 	{
-		if (newSelf != self)
+		if (newTarget != target)
 		{
 			NotificationChain msgs = null;
-			if (self != null)
-				msgs = ((InternalEObject)self).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExpressionsPackage.ATTRIBUTE_REFERENCE__SELF, null, msgs);
-			if (newSelf != null)
-				msgs = ((InternalEObject)newSelf).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - ExpressionsPackage.ATTRIBUTE_REFERENCE__SELF, null, msgs);
-			msgs = basicSetSelf(newSelf, msgs);
+			if (target != null)
+				msgs = ((InternalEObject)target).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExpressionsPackage.ATTRIBUTE_REFERENCE__TARGET, null, msgs);
+			if (newTarget != null)
+				msgs = ((InternalEObject)newTarget).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - ExpressionsPackage.ATTRIBUTE_REFERENCE__TARGET, null, msgs);
+			msgs = basicSetTarget(newTarget, msgs);
 			if (msgs != null) msgs.dispatch();
 		}
 		else if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, ExpressionsPackage.ATTRIBUTE_REFERENCE__SELF, newSelf, newSelf));
+			eNotify(new ENotificationImpl(this, Notification.SET, ExpressionsPackage.ATTRIBUTE_REFERENCE__TARGET, newTarget, newTarget));
 	}
 
 	/**
@@ -136,13 +129,43 @@ public class AttributeReferenceImpl extends ReadExpressionImpl implements Attrib
 	 * @generated
 	 */
 	@Override
-	public EList<ValueDefinitionReference> getChain()
+	public AttributeDefinition getAttribute()
 	{
-		if (chain == null)
+		if (attribute != null && attribute.eIsProxy())
 		{
-			chain = new EObjectContainmentEList<ValueDefinitionReference>(ValueDefinitionReference.class, this, ExpressionsPackage.ATTRIBUTE_REFERENCE__CHAIN);
+			InternalEObject oldAttribute = (InternalEObject)attribute;
+			attribute = (AttributeDefinition)eResolveProxy(oldAttribute);
+			if (attribute != oldAttribute)
+			{
+				if (eNotificationRequired())
+					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ExpressionsPackage.ATTRIBUTE_REFERENCE__ATTRIBUTE, oldAttribute, attribute));
+			}
 		}
-		return chain;
+		return attribute;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public AttributeDefinition basicGetAttribute()
+	{
+		return attribute;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setAttribute(AttributeDefinition newAttribute)
+	{
+		AttributeDefinition oldAttribute = attribute;
+		attribute = newAttribute;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, ExpressionsPackage.ATTRIBUTE_REFERENCE__ATTRIBUTE, oldAttribute, attribute));
 	}
 
 	/**
@@ -155,10 +178,8 @@ public class AttributeReferenceImpl extends ReadExpressionImpl implements Attrib
 	{
 		switch (featureID)
 		{
-			case ExpressionsPackage.ATTRIBUTE_REFERENCE__SELF:
-				return basicSetSelf(null, msgs);
-			case ExpressionsPackage.ATTRIBUTE_REFERENCE__CHAIN:
-				return ((InternalEList<?>)getChain()).basicRemove(otherEnd, msgs);
+			case ExpressionsPackage.ATTRIBUTE_REFERENCE__TARGET:
+				return basicSetTarget(null, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -173,10 +194,11 @@ public class AttributeReferenceImpl extends ReadExpressionImpl implements Attrib
 	{
 		switch (featureID)
 		{
-			case ExpressionsPackage.ATTRIBUTE_REFERENCE__SELF:
-				return getSelf();
-			case ExpressionsPackage.ATTRIBUTE_REFERENCE__CHAIN:
-				return getChain();
+			case ExpressionsPackage.ATTRIBUTE_REFERENCE__TARGET:
+				return getTarget();
+			case ExpressionsPackage.ATTRIBUTE_REFERENCE__ATTRIBUTE:
+				if (resolve) return getAttribute();
+				return basicGetAttribute();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -186,18 +208,16 @@ public class AttributeReferenceImpl extends ReadExpressionImpl implements Attrib
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	@SuppressWarnings("unchecked")
 	@Override
 	public void eSet(int featureID, Object newValue)
 	{
 		switch (featureID)
 		{
-			case ExpressionsPackage.ATTRIBUTE_REFERENCE__SELF:
-				setSelf((SelfReference)newValue);
+			case ExpressionsPackage.ATTRIBUTE_REFERENCE__TARGET:
+				setTarget((AttributeReference)newValue);
 				return;
-			case ExpressionsPackage.ATTRIBUTE_REFERENCE__CHAIN:
-				getChain().clear();
-				getChain().addAll((Collection<? extends ValueDefinitionReference>)newValue);
+			case ExpressionsPackage.ATTRIBUTE_REFERENCE__ATTRIBUTE:
+				setAttribute((AttributeDefinition)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -213,11 +233,11 @@ public class AttributeReferenceImpl extends ReadExpressionImpl implements Attrib
 	{
 		switch (featureID)
 		{
-			case ExpressionsPackage.ATTRIBUTE_REFERENCE__SELF:
-				setSelf((SelfReference)null);
+			case ExpressionsPackage.ATTRIBUTE_REFERENCE__TARGET:
+				setTarget((AttributeReference)null);
 				return;
-			case ExpressionsPackage.ATTRIBUTE_REFERENCE__CHAIN:
-				getChain().clear();
+			case ExpressionsPackage.ATTRIBUTE_REFERENCE__ATTRIBUTE:
+				setAttribute((AttributeDefinition)null);
 				return;
 		}
 		super.eUnset(featureID);
@@ -233,10 +253,10 @@ public class AttributeReferenceImpl extends ReadExpressionImpl implements Attrib
 	{
 		switch (featureID)
 		{
-			case ExpressionsPackage.ATTRIBUTE_REFERENCE__SELF:
-				return self != null;
-			case ExpressionsPackage.ATTRIBUTE_REFERENCE__CHAIN:
-				return chain != null && !chain.isEmpty();
+			case ExpressionsPackage.ATTRIBUTE_REFERENCE__TARGET:
+				return target != null;
+			case ExpressionsPackage.ATTRIBUTE_REFERENCE__ATTRIBUTE:
+				return attribute != null;
 		}
 		return super.eIsSet(featureID);
 	}

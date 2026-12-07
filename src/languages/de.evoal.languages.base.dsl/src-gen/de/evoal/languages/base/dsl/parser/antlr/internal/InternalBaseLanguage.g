@@ -1111,11 +1111,11 @@ ruleReferenceRule returns [EObject current=null]
 			/* */
 		}
 		{
-			newCompositeNode(grammarAccess.getReferenceRuleAccess().getConfigurationReferenceRuleParserRuleCall_1());
+			newCompositeNode(grammarAccess.getReferenceRuleAccess().getTypeDefinitionReferenceRuleParserRuleCall_1());
 		}
-		this_ConfigurationReferenceRule_1=ruleConfigurationReferenceRule
+		this_TypeDefinitionReferenceRule_1=ruleTypeDefinitionReferenceRule
 		{
-			$current = $this_ConfigurationReferenceRule_1.current;
+			$current = $this_TypeDefinitionReferenceRule_1.current;
 			afterParserOrEnumRuleCall();
 		}
 		    |
@@ -1123,77 +1123,13 @@ ruleReferenceRule returns [EObject current=null]
 			/* */
 		}
 		{
-			newCompositeNode(grammarAccess.getReferenceRuleAccess().getTypeDefinitionReferenceRuleParserRuleCall_2());
+			newCompositeNode(grammarAccess.getReferenceRuleAccess().getAttributeReferenceRuleParserRuleCall_2());
 		}
-		this_TypeDefinitionReferenceRule_2=ruleTypeDefinitionReferenceRule
+		this_AttributeReferenceRule_2=ruleAttributeReferenceRule
 		{
-			$current = $this_TypeDefinitionReferenceRule_2.current;
+			$current = $this_AttributeReferenceRule_2.current;
 			afterParserOrEnumRuleCall();
 		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getReferenceRuleAccess().getAttributeReferenceRuleParserRuleCall_3());
-		}
-		this_AttributeReferenceRule_3=ruleAttributeReferenceRule
-		{
-			$current = $this_AttributeReferenceRule_3.current;
-			afterParserOrEnumRuleCall();
-		}
-	)
-;
-
-// Entry rule entryRuleSelfReferenceRule
-entryRuleSelfReferenceRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getSelfReferenceRuleRule()); }
-	iv_ruleSelfReferenceRule=ruleSelfReferenceRule
-	{ $current=$iv_ruleSelfReferenceRule.current; }
-	EOF;
-
-// Rule SelfReferenceRule
-ruleSelfReferenceRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		(
-			(
-				{
-					/* */
-				}
-				{
-					$current = forceCreateModelElement(
-						grammarAccess.getSelfReferenceRuleAccess().getSelfReferenceAction_0_0(),
-						$current);
-				}
-			)
-			otherlv_1='self'
-			{
-				newLeafNode(otherlv_1, grammarAccess.getSelfReferenceRuleAccess().getSelfKeyword_0_1());
-			}
-		)
-		    |
-		(
-			(
-				{
-					/* */
-				}
-				{
-					$current = forceCreateModelElement(
-						grammarAccess.getSelfReferenceRuleAccess().getSelfReferenceAction_1_0(),
-						$current);
-				}
-			)
-			otherlv_3='value'
-			{
-				newLeafNode(otherlv_3, grammarAccess.getSelfReferenceRuleAccess().getValueKeyword_1_1());
-			}
-		)
 	)
 ;
 
@@ -1213,92 +1149,68 @@ ruleAttributeReferenceRule returns [EObject current=null]
 	leaveRule();
 }:
 	(
+		otherlv_0='self'
+		{
+			newLeafNode(otherlv_0, grammarAccess.getAttributeReferenceRuleAccess().getSelfKeyword_0());
+		}
+		otherlv_1='.'
+		{
+			newLeafNode(otherlv_1, grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_1());
+		}
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getAttributeReferenceRuleAccess().getSelfSelfReferenceRuleParserRuleCall_0_0());
+					/* */
 				}
-				lv_self_0_0=ruleSelfReferenceRule
 				{
 					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getAttributeReferenceRuleRule());
+						$current = createModelElement(grammarAccess.getAttributeReferenceRuleRule());
 					}
-					set(
-						$current,
-						"self",
-						lv_self_0_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.SelfReferenceRule");
+				}
+				{
+					newCompositeNode(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_2_0());
+				}
+				ruleStringOrId
+				{
 					afterParserOrEnumRuleCall();
 				}
 			)
 		)
 		(
-			otherlv_1='.'
+			(
+				{
+					/* */
+				}
+				{
+					$current = forceCreateModelElementAndSet(
+						grammarAccess.getAttributeReferenceRuleAccess().getAttributeReferenceTargetAction_3_0(),
+						$current);
+				}
+			)
+			otherlv_4='.'
 			{
-				newLeafNode(otherlv_1, grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_1_0());
+				newLeafNode(otherlv_4, grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_3_1());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getAttributeReferenceRuleAccess().getChainValuelDefinitionReferenceRuleParserRuleCall_1_1_0());
+						/* */
 					}
-					lv_chain_2_0=ruleValuelDefinitionReferenceRule
 					{
 						if ($current==null) {
-							$current = createModelElementForParent(grammarAccess.getAttributeReferenceRuleRule());
+							$current = createModelElement(grammarAccess.getAttributeReferenceRuleRule());
 						}
-						add(
-							$current,
-							"chain",
-							lv_chain_2_0,
-							"de.evoal.languages.base.dsl.BaseLanguage.ValuelDefinitionReferenceRule");
+					}
+					{
+						newCompositeNode(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_3_2_0());
+					}
+					ruleStringOrId
+					{
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 		)*
-	)
-;
-
-// Entry rule entryRuleConfigurationReferenceRule
-entryRuleConfigurationReferenceRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getConfigurationReferenceRuleRule()); }
-	iv_ruleConfigurationReferenceRule=ruleConfigurationReferenceRule
-	{ $current=$iv_ruleConfigurationReferenceRule.current; }
-	EOF;
-
-// Rule ConfigurationReferenceRule
-ruleConfigurationReferenceRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		otherlv_0='tree'
-		{
-			newLeafNode(otherlv_0, grammarAccess.getConfigurationReferenceRuleAccess().getTreeKeyword_0());
-		}
-		(
-			(
-				{
-					newCompositeNode(grammarAccess.getConfigurationReferenceRuleAccess().getReferenceStringOrIdParserRuleCall_1_0());
-				}
-				lv_reference_1_0=ruleStringOrId
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getConfigurationReferenceRuleRule());
-					}
-					set(
-						$current,
-						"reference",
-						lv_reference_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.StringOrId");
-					afterParserOrEnumRuleCall();
-				}
-			)
-		)
 	)
 ;
 

@@ -19,6 +19,7 @@ import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 import de.evoal.languages.v202704.base.Module;
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
@@ -29,15 +30,15 @@ import de.evoal.languages.interpreter.numeric.BooleanNumberOperations;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
-import de.evoal.languages.v202704.base.expressions.SelfReference;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.ValueReference;
 import de.evoal.models.core.exceptions.InitializationException;
 
 /**
  * Checks {@code @MultiVariateConstraint} on a type: its {@code 'expression'} has to be true
- *   for every instance of the type, e.g. {@code self.'c1' + self.'c2' >= 4.0}. An attribute
- *   that the instance does not set has its DL default.
+ *   for every instance of the type, e.g. {@code self.'c1' + self.'c2' >= 4.0}. An expression
+ *   also reads the attributes of an instance in an attribute, e.g. {@code self.'mover'.'c1'}.
+ *   An attribute that the instance does not set has its DL default.
  */
 @Dependent
 @Named("de.evoal.core.constraints.MultiVariateConstraint")
@@ -212,23 +213,13 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
         }
 
         @Override
-        public Object caseSelfReference(final SelfReference reference) {
-            return self;
-        }
-
-        @Override
         public Object caseAttributeReference(final AttributeReference reference) {
-            Object current = doSwitch(reference.getSelf());
-
-            for(final ValueDefinitionReference child : reference.getChain()) {
-                if(!(current instanceof Instance instance)
-                        || !(child.getDefinition() instanceof AttributeDefinition attribute)) {
-                    throw new IllegalStateException("cannot follow '" + text(reference) + "'");
-                }
-                current = valueOf(instance, attribute);
+            final Object target = reference.getTarget() == null ? self : doSwitch(reference.getTarget());
+            if(!(target instanceof Instance instance)) {
+                throw new IllegalStateException("cannot follow '" + text(reference) + "'");
             }
 
-            return current;
+            return valueOf(instance, reference.getAttribute());
         }
 
         @Override
@@ -241,11 +232,25 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
             return super.caseValueReference(reference);
         }
 
-        private Object valueOf(final Instance instance, final AttributeDefinition definition) {
-            final Attribute attribute = instance.findAttribute(definition);
+        /**
+         * @return The value of the attribute with the name of the given one. The type of the
+         *   instance may declare an inherited attribute again, so the definition can differ.
+         * @throws IllegalStateException if the attribute belongs to another type or has no value.
+         */
+        private Object valueOf(final Instance instance, final AttributeDefinition referenced) {
+            final String name = referenced.getName();
+            final ClassDefinition type = instance.getDefinition();
+            final List<AttributeDefinition> attributes = type.getAllAttributes();
+            if(!attributes.contains(referenced)) {
+                throw new IllegalStateException("'" + name + "' is an attribute of another type than '" + type.getName()
+                                                + "'");
+            }
+
+            final AttributeDefinition definition = type.findAttribute(name);
+            final Attribute attribute = instance.findAttribute(name);
             final Expression value = attribute != null ? attribute.getValue() : definition.getInitialisation();
             if(value == null) {
-                throw new IllegalStateException("'" + definition.getName() + "' is not set");
+                throw new IllegalStateException("'" + name + "' is not set");
             }
 
             return doSwitch(value);

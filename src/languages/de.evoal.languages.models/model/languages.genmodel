@@ -225,19 +225,13 @@
     </genClasses>
     <genClasses ecoreClass="expressions.ecore#//ValueReference"/>
     <genClasses ecoreClass="expressions.ecore#//AttributeReference">
-      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference expressions.ecore#//AttributeReference/self"/>
-      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//AttributeReference/chain"/>
-    </genClasses>
-    <genClasses ecoreClass="expressions.ecore#//SelfReference"/>
-    <genClasses ecoreClass="expressions.ecore#//ConfigurationReference">
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//ConfigurationReference/reference"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//AttributeReference/target"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference expressions.ecore#//AttributeReference/attribute"/>
     </genClasses>
     <genClasses ecoreClass="expressions.ecore#//ValueDefinitionReference">
       <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference expressions.ecore#//ValueDefinitionReference/definition"/>
       <genOperations ecoreOperation="expressions.ecore#//ValueDefinitionReference/isEnumLiteralReference"
           body="return this.getDefinition() instanceof &lt;%de.evoal.languages.v202704.base.definitions.LiteralDefinition%>;"/>
-      <genOperations ecoreOperation="expressions.ecore#//ValueDefinitionReference/isAttributeReference"
-          body="return this.getDefinition() instanceof &lt;%de.evoal.languages.v202704.base.definitions.AttributeDefinition%>;&#xA;"/>
     </genClasses>
     <genClasses ecoreClass="expressions.ecore#//TypeDefinitionReference">
       <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference expressions.ecore#//TypeDefinitionReference/definition"/>

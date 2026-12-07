@@ -9,7 +9,6 @@ import org.slf4j.LoggerFactory;
 
 import de.evoal.languages.interpreter.numeric.ArithmeticNumberOperations;
 import de.evoal.languages.interpreter.numeric.BooleanNumberOperations;
-import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
@@ -19,7 +18,6 @@ import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
-import de.evoal.languages.v202704.base.expressions.ConfigurationReference;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.Literal;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
@@ -225,8 +223,6 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
             return type.getDefinition();
         } else if(object instanceof TypeDefinitionReference type) {
             return type.getDefinition();
-        } else if(object instanceof ConfigurationReference) {
-            return object;
         } else {
             throw new IllegalStateException("Not yet implemented: " + object.eClass() + " -- " + object);
         }
@@ -243,22 +239,7 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
 
     @Override
     public Object caseAttributeReference(final AttributeReference reference) {
-        EObject base = (EObject)doSwitch(reference.getSelf());
-
-        for(final ValueDefinitionReference child: reference.getChain()) {
-            assert child.isAttributeReference();
-            final AttributeDefinition attr = (AttributeDefinition)child.getDefinition();
-
-            base = ((Instance)base)
-                    .getAttributes()
-                    .stream()
-                    .filter(a -> a.getDefinition().equals(attr))
-                    .findFirst()
-                    .get()
-                    .getValue();
-        }
-
-        return doSwitch(base);
+        throw new IllegalArgumentException("'self' can only be part of a constraint expression.");
     }
 
     @Override

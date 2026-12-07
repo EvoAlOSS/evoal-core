@@ -734,22 +734,22 @@ public interface ExpressionsPackage extends EPackage
 	int ATTRIBUTE_REFERENCE = 21;
 
 	/**
-	 * The feature id for the '<em><b>Self</b></em>' containment reference.
+	 * The feature id for the '<em><b>Target</b></em>' containment reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int ATTRIBUTE_REFERENCE__SELF = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int ATTRIBUTE_REFERENCE__TARGET = READ_EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
-	 * The feature id for the '<em><b>Chain</b></em>' containment reference list.
+	 * The feature id for the '<em><b>Attribute</b></em>' reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int ATTRIBUTE_REFERENCE__CHAIN = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int ATTRIBUTE_REFERENCE__ATTRIBUTE = READ_EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The number of structural features of the '<em>Attribute Reference</em>' class.
@@ -761,53 +761,6 @@ public interface ExpressionsPackage extends EPackage
 	int ATTRIBUTE_REFERENCE_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 2;
 
 	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.SelfReferenceImpl <em>Self Reference</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.expressions.impl.SelfReferenceImpl
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getSelfReference()
-	 * @generated
-	 */
-	int SELF_REFERENCE = 22;
-
-	/**
-	 * The number of structural features of the '<em>Self Reference</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int SELF_REFERENCE_FEATURE_COUNT = VALUE_REFERENCE_FEATURE_COUNT + 0;
-
-	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ConfigurationReferenceImpl <em>Configuration Reference</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ConfigurationReferenceImpl
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getConfigurationReference()
-	 * @generated
-	 */
-	int CONFIGURATION_REFERENCE = 23;
-
-	/**
-	 * The feature id for the '<em><b>Reference</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CONFIGURATION_REFERENCE__REFERENCE = VALUE_REFERENCE_FEATURE_COUNT + 0;
-
-	/**
-	 * The number of structural features of the '<em>Configuration Reference</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CONFIGURATION_REFERENCE_FEATURE_COUNT = VALUE_REFERENCE_FEATURE_COUNT + 1;
-
-	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ValueDefinitionReferenceImpl <em>Value Definition Reference</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -815,7 +768,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getValueDefinitionReference()
 	 * @generated
 	 */
-	int VALUE_DEFINITION_REFERENCE = 24;
+	int VALUE_DEFINITION_REFERENCE = 22;
 
 	/**
 	 * The feature id for the '<em><b>Definition</b></em>' reference.
@@ -843,7 +796,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getTypeDefinitionReference()
 	 * @generated
 	 */
-	int TYPE_DEFINITION_REFERENCE = 25;
+	int TYPE_DEFINITION_REFERENCE = 23;
 
 	/**
 	 * The feature id for the '<em><b>Definition</b></em>' reference.
@@ -871,7 +824,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getBooleanLiteral()
 	 * @generated
 	 */
-	int BOOLEAN_LITERAL = 26;
+	int BOOLEAN_LITERAL = 24;
 
 	/**
 	 * The feature id for the '<em><b>Literal</b></em>' attribute.
@@ -899,7 +852,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getCall()
 	 * @generated
 	 */
-	int CALL = 27;
+	int CALL = 25;
 
 	/**
 	 * The feature id for the '<em><b>Function</b></em>' reference.
@@ -936,7 +889,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getPathExpression()
 	 * @generated
 	 */
-	int PATH_EXPRESSION = 28;
+	int PATH_EXPRESSION = 26;
 
 	/**
 	 * The feature id for the '<em><b>Path</b></em>' attribute.
@@ -964,7 +917,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getParentheses()
 	 * @generated
 	 */
-	int PARENTHESES = 29;
+	int PARENTHESES = 27;
 
 	/**
 	 * The feature id for the '<em><b>Sub Expression</b></em>' containment reference.
@@ -992,7 +945,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getArray()
 	 * @generated
 	 */
-	int ARRAY = 30;
+	int ARRAY = 28;
 
 	/**
 	 * The feature id for the '<em><b>Values</b></em>' containment reference list.
@@ -1020,7 +973,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getComparisonOperator()
 	 * @generated
 	 */
-	int COMPARISON_OPERATOR = 31;
+	int COMPARISON_OPERATOR = 29;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator <em>Add Or Subtract Operator</em>}' enum.
@@ -1030,7 +983,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAddOrSubtractOperator()
 	 * @generated
 	 */
-	int ADD_OR_SUBTRACT_OPERATOR = 32;
+	int ADD_OR_SUBTRACT_OPERATOR = 30;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator <em>Multiply Divide Modulo Operator</em>}' enum.
@@ -1040,7 +993,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getMultiplyDivideModuloOperator()
 	 * @generated
 	 */
-	int MULTIPLY_DIVIDE_MODULO_OPERATOR = 33;
+	int MULTIPLY_DIVIDE_MODULO_OPERATOR = 31;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.SiPrefix <em>Si Prefix</em>}' enum.
@@ -1050,7 +1003,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getSiPrefix()
 	 * @generated
 	 */
-	int SI_PREFIX = 34;
+	int SI_PREFIX = 32;
 
 	/**
 	 * The meta object id for the '<em>Number</em>' data type.
@@ -1060,7 +1013,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getNumber()
 	 * @generated
 	 */
-	int NUMBER = 35;
+	int NUMBER = 33;
 
 
 	/**
@@ -1581,57 +1534,26 @@ public interface ExpressionsPackage extends EPackage
 	EClass getAttributeReference();
 
 	/**
-	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.base.expressions.AttributeReference#getSelf <em>Self</em>}'.
+	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.base.expressions.AttributeReference#getTarget <em>Target</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference '<em>Self</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.AttributeReference#getSelf()
+	 * @return the meta object for the containment reference '<em>Target</em>'.
+	 * @see de.evoal.languages.v202704.base.expressions.AttributeReference#getTarget()
 	 * @see #getAttributeReference()
 	 * @generated
 	 */
-	EReference getAttributeReference_Self();
+	EReference getAttributeReference_Target();
 
 	/**
-	 * Returns the meta object for the containment reference list '{@link de.evoal.languages.v202704.base.expressions.AttributeReference#getChain <em>Chain</em>}'.
+	 * Returns the meta object for the reference '{@link de.evoal.languages.v202704.base.expressions.AttributeReference#getAttribute <em>Attribute</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Chain</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.AttributeReference#getChain()
+	 * @return the meta object for the reference '<em>Attribute</em>'.
+	 * @see de.evoal.languages.v202704.base.expressions.AttributeReference#getAttribute()
 	 * @see #getAttributeReference()
 	 * @generated
 	 */
-	EReference getAttributeReference_Chain();
-
-	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.SelfReference <em>Self Reference</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Self Reference</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.SelfReference
-	 * @generated
-	 */
-	EClass getSelfReference();
-
-	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.ConfigurationReference <em>Configuration Reference</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Configuration Reference</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.ConfigurationReference
-	 * @generated
-	 */
-	EClass getConfigurationReference();
-
-	/**
-	 * Returns the meta object for the attribute '{@link de.evoal.languages.v202704.base.expressions.ConfigurationReference#getReference <em>Reference</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Reference</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.ConfigurationReference#getReference()
-	 * @see #getConfigurationReference()
-	 * @generated
-	 */
-	EAttribute getConfigurationReference_Reference();
+	EReference getAttributeReference_Attribute();
 
 	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.ValueDefinitionReference <em>Value Definition Reference</em>}'.
@@ -2302,48 +2224,20 @@ public interface ExpressionsPackage extends EPackage
 		EClass ATTRIBUTE_REFERENCE = eINSTANCE.getAttributeReference();
 
 		/**
-		 * The meta object literal for the '<em><b>Self</b></em>' containment reference feature.
+		 * The meta object literal for the '<em><b>Target</b></em>' containment reference feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EReference ATTRIBUTE_REFERENCE__SELF = eINSTANCE.getAttributeReference_Self();
+		EReference ATTRIBUTE_REFERENCE__TARGET = eINSTANCE.getAttributeReference_Target();
 
 		/**
-		 * The meta object literal for the '<em><b>Chain</b></em>' containment reference list feature.
+		 * The meta object literal for the '<em><b>Attribute</b></em>' reference feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EReference ATTRIBUTE_REFERENCE__CHAIN = eINSTANCE.getAttributeReference_Chain();
-
-		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.SelfReferenceImpl <em>Self Reference</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.expressions.impl.SelfReferenceImpl
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getSelfReference()
-		 * @generated
-		 */
-		EClass SELF_REFERENCE = eINSTANCE.getSelfReference();
-
-		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.ConfigurationReferenceImpl <em>Configuration Reference</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ConfigurationReferenceImpl
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getConfigurationReference()
-		 * @generated
-		 */
-		EClass CONFIGURATION_REFERENCE = eINSTANCE.getConfigurationReference();
-
-		/**
-		 * The meta object literal for the '<em><b>Reference</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute CONFIGURATION_REFERENCE__REFERENCE = eINSTANCE.getConfigurationReference_Reference();
+		EReference ATTRIBUTE_REFERENCE__ATTRIBUTE = eINSTANCE.getAttributeReference_Attribute();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.ValueDefinitionReferenceImpl <em>Value Definition Reference</em>}' class.

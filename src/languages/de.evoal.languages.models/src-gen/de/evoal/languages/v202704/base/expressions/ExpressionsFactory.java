@@ -177,24 +177,6 @@ public interface ExpressionsFactory extends EFactory
 	AttributeReference createAttributeReference();
 
 	/**
-	 * Returns a new object of class '<em>Self Reference</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Self Reference</em>'.
-	 * @generated
-	 */
-	SelfReference createSelfReference();
-
-	/**
-	 * Returns a new object of class '<em>Configuration Reference</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Configuration Reference</em>'.
-	 * @generated
-	 */
-	ConfigurationReference createConfigurationReference();
-
-	/**
 	 * Returns a new object of class '<em>Value Definition Reference</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

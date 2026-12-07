@@ -53,12 +53,4 @@ public interface ValueDefinitionReference extends ValueReference
 	 */
 	boolean isEnumLiteralReference();
 
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @model kind="operation" required="true"
-	 * @generated
-	 */
-	boolean isAttributeReference();
-
 } // ValueDefinitionReference

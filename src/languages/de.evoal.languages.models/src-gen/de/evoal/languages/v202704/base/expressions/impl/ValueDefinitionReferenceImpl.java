@@ -3,7 +3,6 @@
  */
 package de.evoal.languages.v202704.base.expressions.impl;
 
-import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.LiteralDefinition;
 import de.evoal.languages.v202704.base.definitions.ValueDefinition;
 
@@ -117,18 +116,6 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	public boolean isEnumLiteralReference()
 	{
 		return this.getDefinition() instanceof LiteralDefinition;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public boolean isAttributeReference()
-	{
-		return this.getDefinition() instanceof AttributeDefinition;
-		
 	}
 
 	/**

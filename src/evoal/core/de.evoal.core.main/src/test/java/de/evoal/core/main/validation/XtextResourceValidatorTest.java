@@ -86,36 +86,6 @@ public class XtextResourceValidatorTest {
     }
 
     @Nested
-    @DisplayName("given a constraint that compares a nominal value")
-    public class GivenANominalComparison {
-        @Test
-        public void validationFailsWithOneErrorAtItsLine() {
-            // given
-            final DataDescriptionModule module = LanguageHelper.parse("scale.ddl", """
-                    module scale {
-                        data:
-                            quotient real data 'x'
-                                with constraints: "a" < 1.0;
-                            ;
-                    }
-                    """);
-            final Resource resource = module.eResource();
-
-            // when
-            Assertions.assertThrows(EvoalIOException.class, () -> validator.validate(resource));
-
-            // then
-            final List<Diagnostics> fired = firedDiagnostics();
-            Assertions.assertEquals(1, fired.size());
-
-            final Diagnostics diagnostic = fired.getFirst();
-            Assertions.assertEquals(Diagnostics.Level.Error, diagnostic.level());
-            Assertions.assertEquals("Nominal scale for comparison is not allowed.", diagnostic.message());
-            Assertions.assertEquals(4, lineOf(diagnostic));
-        }
-    }
-
-    @Nested
     @DisplayName("given a module with a syntax error")
     public class GivenASyntaxError {
         @Test
@@ -150,9 +120,7 @@ public class XtextResourceValidatorTest {
             final DataDescriptionModule module = LanguageHelper.parse("valid.ddl", """
                     module valid {
                         data:
-                            quotient real data 'x'
-                                with constraints: 1.0 < 2.0;
-                            ;
+                            quotient real data 'x';
                     }
                     """);
             final Resource resource = module.eResource();

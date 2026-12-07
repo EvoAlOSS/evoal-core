@@ -103,24 +103,18 @@ CallRule returns Call:
 
 ReferenceRule returns ReadExpression:
 	ValuelDefinitionReferenceRule
-	| ConfigurationReferenceRule
 	| TypeDefinitionReferenceRule
 	| AttributeReferenceRule
 ;
 
-SelfReferenceRule returns SelfReference:
-	{SelfReference} 'self' | {SelfReference} 'value'
-;
-
+/**
+ * An attribute of the object that a constraint checks, e.g. self.'lower', or of an object in one
+ * of its attributes, e.g. self.'range'.'lower'. Every name is an attribute of the type of the one
+ * before it (see AttributeReferenceScopes).
+ */
 AttributeReferenceRule returns AttributeReference:
-    self = SelfReferenceRule
-
-    ('.' chain += ValuelDefinitionReferenceRule)*
-;
-
-
-ConfigurationReferenceRule returns ConfigurationReference:
-	'tree' reference = StringOrId
+	'self' '.' attribute = [AttributeDefinition|StringOrId]
+	({AttributeReference.target = current} '.' attribute = [AttributeDefinition|StringOrId])*
 ;
 
 /**

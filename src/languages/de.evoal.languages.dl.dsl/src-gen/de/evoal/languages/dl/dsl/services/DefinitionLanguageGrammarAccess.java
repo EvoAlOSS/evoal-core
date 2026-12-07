@@ -142,19 +142,12 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 		private final Assignment cLiteralsAssignment_6_1 = (Assignment)cGroup_6.eContents().get(1);
 		private final RuleCall cLiteralsEnumLiteralRuleParserRuleCall_6_1_0 = (RuleCall)cLiteralsAssignment_6_1.eContents().get(0);
 		private final Keyword cRightParenthesisKeyword_7 = (Keyword)cGroup.eContents().get(7);
-		private final Group cGroup_8 = (Group)cGroup.eContents().get(8);
-		private final Keyword cWithKeyword_8_0 = (Keyword)cGroup_8.eContents().get(0);
-		private final Keyword cConstraintsKeyword_8_1 = (Keyword)cGroup_8.eContents().get(1);
-		private final Keyword cColonKeyword_8_2 = (Keyword)cGroup_8.eContents().get(2);
-		private final Assignment cConstraintsAssignment_8_3 = (Assignment)cGroup_8.eContents().get(3);
-		private final RuleCall cConstraintsStatementRuleParserRuleCall_8_3_0 = (RuleCall)cConstraintsAssignment_8_3.eContents().get(0);
-		private final Keyword cSemicolonKeyword_9 = (Keyword)cGroup.eContents().get(9);
+		private final Keyword cSemicolonKeyword_8 = (Keyword)cGroup.eContents().get(8);
 		
 		//EnumTypeDefinitionRule returns definitions::EnumDefinition:
 		//    (constraints += BaseLanguage::ConstraintRule)*
 		//    scale = ScaleType
 		//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
-		//    ('with' 'constraints' ':' (constraints += StatementRule)*)?
 		//';'
 		//;
 		@Override public ParserRule getRule() { return rule; }
@@ -162,7 +155,6 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 		//    (constraints += BaseLanguage::ConstraintRule)*
 		//    scale = ScaleType
 		//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
-		//    ('with' 'constraints' ':' (constraints += StatementRule)*)?
 		//';'
 		public Group getGroup() { return cGroup; }
 		
@@ -211,46 +203,8 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 		//')'
 		public Keyword getRightParenthesisKeyword_7() { return cRightParenthesisKeyword_7; }
 		
-		//('with' 'constraints' ':' (constraints += StatementRule)*)?
-		public Group getGroup_8() { return cGroup_8; }
-		
-		//'with'
-		public Keyword getWithKeyword_8_0() { return cWithKeyword_8_0; }
-		
-		//'constraints'
-		public Keyword getConstraintsKeyword_8_1() { return cConstraintsKeyword_8_1; }
-		
-		//':'
-		public Keyword getColonKeyword_8_2() { return cColonKeyword_8_2; }
-		
-		//(constraints += StatementRule)*
-		public Assignment getConstraintsAssignment_8_3() { return cConstraintsAssignment_8_3; }
-		
-		//StatementRule
-		public RuleCall getConstraintsStatementRuleParserRuleCall_8_3_0() { return cConstraintsStatementRuleParserRuleCall_8_3_0; }
-		
 		//';'
-		public Keyword getSemicolonKeyword_9() { return cSemicolonKeyword_9; }
-	}
-	public class StatementRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.dl.dsl.DefinitionLanguage.StatementRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final RuleCall cExpressionRuleParserRuleCall_0 = (RuleCall)cGroup.eContents().get(0);
-		private final Keyword cSemicolonKeyword_1 = (Keyword)cGroup.eContents().get(1);
-		
-		//StatementRule returns expressions::Expression:
-		//    BaseLanguage::ExpressionRule ';'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//BaseLanguage::ExpressionRule ';'
-		public Group getGroup() { return cGroup; }
-		
-		//BaseLanguage::ExpressionRule
-		public RuleCall getExpressionRuleParserRuleCall_0() { return cExpressionRuleParserRuleCall_0; }
-		
-		//';'
-		public Keyword getSemicolonKeyword_1() { return cSemicolonKeyword_1; }
+		public Keyword getSemicolonKeyword_8() { return cSemicolonKeyword_8; }
 	}
 	
 	public class ScaleTypeElements extends AbstractElementFinder.AbstractEnumRuleElementFinder {
@@ -308,7 +262,6 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 	private final EnumLiteralRuleElements pEnumLiteralRule;
 	private final EnumTypeDefinitionRuleElements pEnumTypeDefinitionRule;
 	private final ScaleTypeElements eScaleType;
-	private final StatementRuleElements pStatementRule;
 	
 	private final Grammar grammar;
 	
@@ -327,7 +280,6 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 		this.pEnumLiteralRule = new EnumLiteralRuleElements();
 		this.pEnumTypeDefinitionRule = new EnumTypeDefinitionRuleElements();
 		this.eScaleType = new ScaleTypeElements();
-		this.pStatementRule = new StatementRuleElements();
 	}
 	
 	protected Grammar internalFindGrammar(GrammarProvider grammarProvider) {
@@ -390,7 +342,6 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 	//    (constraints += BaseLanguage::ConstraintRule)*
 	//    scale = ScaleType
 	//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
-	//    ('with' 'constraints' ':' (constraints += StatementRule)*)?
 	//';'
 	//;
 	public EnumTypeDefinitionRuleElements getEnumTypeDefinitionRuleAccess() {
@@ -413,17 +364,6 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 	
 	public EnumRule getScaleTypeRule() {
 		return getScaleTypeAccess().getRule();
-	}
-	
-	//StatementRule returns expressions::Expression:
-	//    BaseLanguage::ExpressionRule ';'
-	//;
-	public StatementRuleElements getStatementRuleAccess() {
-		return pStatementRule;
-	}
-	
-	public ParserRule getStatementRuleRule() {
-		return getStatementRuleAccess().getRule();
 	}
 	
 	//ExpressionRule returns Expression:
@@ -655,7 +595,6 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 	
 	//ReferenceRule returns ReadExpression:
 	//    ValuelDefinitionReferenceRule
-	//    | ConfigurationReferenceRule
 	//    | TypeDefinitionReferenceRule
 	//    | AttributeReferenceRule
 	//;
@@ -667,20 +606,14 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 		return getReferenceRuleAccess().getRule();
 	}
 	
-	//SelfReferenceRule returns SelfReference:
-	//    {SelfReference} 'self' | {SelfReference} 'value'
-	//;
-	public BaseLanguageGrammarAccess.SelfReferenceRuleElements getSelfReferenceRuleAccess() {
-		return gaBaseLanguage.getSelfReferenceRuleAccess();
-	}
-	
-	public ParserRule getSelfReferenceRuleRule() {
-		return getSelfReferenceRuleAccess().getRule();
-	}
-	
+	///**
+	// * An attribute of the object that a constraint checks, e.g. self.'lower', or of an object in one
+	// * of its attributes, e.g. self.'range'.'lower'. Every name is an attribute of the type of the one
+	// * before it (see AttributeReferenceScopes).
+	// */
 	//AttributeReferenceRule returns AttributeReference:
-	//    self = SelfReferenceRule
-	//    ('.' chain += ValuelDefinitionReferenceRule)*
+	//    'self' '.' attribute = [AttributeDefinition|StringOrId]
+	//    ({AttributeReference.target = current} '.' attribute = [AttributeDefinition|StringOrId])*
 	//;
 	public BaseLanguageGrammarAccess.AttributeReferenceRuleElements getAttributeReferenceRuleAccess() {
 		return gaBaseLanguage.getAttributeReferenceRuleAccess();
@@ -688,17 +621,6 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 	
 	public ParserRule getAttributeReferenceRuleRule() {
 		return getAttributeReferenceRuleAccess().getRule();
-	}
-	
-	//ConfigurationReferenceRule returns ConfigurationReference:
-	//    'tree' reference = StringOrId
-	//;
-	public BaseLanguageGrammarAccess.ConfigurationReferenceRuleElements getConfigurationReferenceRuleAccess() {
-		return gaBaseLanguage.getConfigurationReferenceRuleAccess();
-	}
-	
-	public ParserRule getConfigurationReferenceRuleRule() {
-		return getConfigurationReferenceRuleAccess().getRule();
 	}
 	
 	///**

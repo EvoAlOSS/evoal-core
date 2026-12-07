@@ -4,12 +4,12 @@
     nsPrefix="defs">
   <eClassifiers xsi:type="ecore:EClass" name="Constrained" abstract="true">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-      <details key="documentation" value="Constraint aspect. Any element inheriting this constraint can hold constraints.&#xA;"/>
+      <details key="documentation" value="Constraint aspect. Any element inheriting this class can hold annotations.&#xA;"/>
     </eAnnotations>
     <eStructuralFeatures xsi:type="ecore:EReference" name="constraints" ordered="false"
-        upperBound="-1" eType="ecore:EClass expressions.ecore#//Expression" containment="true">
+        upperBound="-1" eType="ecore:EClass expressions.ecore#//Instance" containment="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="The constraints."/>
+        <details key="documentation" value="The annotations, e.g. @LowerBoundary { boundary := 0.0; }."/>
       </eAnnotations>
       <eAnnotations source="http://www.eclipse.org/OCL/Collection">
         <details key="nullFree" value="false"/>

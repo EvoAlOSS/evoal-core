@@ -505,8 +505,6 @@ public class CorrelationVariationTest {
             final Instance requires = operator.getDefinition()
                                               .getConstraints()
                                               .stream()
-                                              .filter(Instance.class::isInstance)
-                                              .map(Instance.class::cast)
                                               .filter(constraint -> isNamed(constraint, "Requires"))
                                               .findFirst()
                                               .orElseThrow(() -> new AssertionError("'" + typeName

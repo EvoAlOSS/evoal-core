@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
-import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.v202704.ol.OptimisationModule;
 import de.evoal.languages.v202704.ol.ProblemInstance;
@@ -49,7 +49,7 @@ public class ImportedDataModulesTest {
             // then
             final DataDescriptionModule data = modules.get(0);
             final DataDescriptionModule estimated = modules.get(1);
-            final EList<Expression> constraints = estimated.getConstraints();
+            final EList<Call> constraints = estimated.getConstraints();
             final Iterator<EObject> contents = EcoreUtil.getAllContents(constraints, true);
             final Spliterator<EObject> spliterator = Spliterators.spliteratorUnknownSize(contents, 0);
             final EObject referenced = StreamSupport.stream(spliterator, false)

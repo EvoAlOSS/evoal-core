@@ -23,7 +23,7 @@ import java.util.HashMap;
 @SuppressWarnings("all")
 public class InternalBaseLanguageParser extends AbstractInternalContentAssistParser {
     public static final String[] tokenNames = new String[] {
-        "<invalid>", "<EOR>", "<DOWN>", "<UP>", "RULE_ID", "RULE_QUOTED_ID", "RULE_STRING", "RULE_DOUBLE", "RULE_INT", "RULE_DIGIT", "RULE_EXPONENT", "RULE_ML_COMMENT", "RULE_SL_COMMENT", "RULE_WS", "RULE_ANY_OTHER", "'\\u00B5'", "'\\u03BC'", "'false'", "'>'", "'>='", "'='", "'!='", "'<='", "'<'", "'+'", "'-'", "'*'", "'/'", "'%'", "'OR'", "'XOR'", "'AND'", "'^'", "'['", "']'", "','", "'('", "')'", "'path'", "'self'", "'value'", "'.'", "'tree'", "'data'", "'instance'", "'{'", "'}'", "':='", "';'", "'@'", "':'", "'enum'", "'literal'", "'string'", "'expression'", "'int'", "'real'", "'boolean'", "'void'", "'array'", "'!'", "'true'", "'optional'"
+        "<invalid>", "<EOR>", "<DOWN>", "<UP>", "RULE_ID", "RULE_QUOTED_ID", "RULE_STRING", "RULE_DOUBLE", "RULE_INT", "RULE_DIGIT", "RULE_EXPONENT", "RULE_ML_COMMENT", "RULE_SL_COMMENT", "RULE_WS", "RULE_ANY_OTHER", "'\\u00B5'", "'\\u03BC'", "'false'", "'>'", "'>='", "'='", "'!='", "'<='", "'<'", "'+'", "'-'", "'*'", "'/'", "'%'", "'OR'", "'XOR'", "'AND'", "'^'", "'['", "']'", "','", "'('", "')'", "'path'", "'self'", "'.'", "'data'", "'instance'", "'{'", "'}'", "':='", "';'", "'@'", "':'", "'enum'", "'literal'", "'string'", "'expression'", "'int'", "'real'", "'boolean'", "'void'", "'array'", "'!'", "'true'", "'optional'"
     };
     public static final int T__50=50;
     public static final int T__19=19;
@@ -41,7 +41,6 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
     public static final int T__53=53;
     public static final int T__54=54;
     public static final int T__60=60;
-    public static final int T__61=61;
     public static final int RULE_ID=4;
     public static final int RULE_QUOTED_ID=5;
     public static final int RULE_DIGIT=9;
@@ -55,7 +54,6 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
     public static final int T__23=23;
     public static final int T__24=24;
     public static final int T__25=25;
-    public static final int T__62=62;
     public static final int T__20=20;
     public static final int T__21=21;
     public static final int RULE_STRING=6;
@@ -1560,97 +1558,12 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
     // $ANTLR end "ruleReferenceRule"
 
 
-    // $ANTLR start "entryRuleSelfReferenceRule"
-    // InternalBaseLanguage.g:480:1: entryRuleSelfReferenceRule : ruleSelfReferenceRule EOF ;
-    public final void entryRuleSelfReferenceRule() throws RecognitionException {
-        try {
-            // InternalBaseLanguage.g:481:1: ( ruleSelfReferenceRule EOF )
-            // InternalBaseLanguage.g:482:1: ruleSelfReferenceRule EOF
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getSelfReferenceRuleRule()); 
-            }
-            pushFollow(FOLLOW_1);
-            ruleSelfReferenceRule();
-
-            state._fsp--;
-            if (state.failed) return ;
-            if ( state.backtracking==0 ) {
-               after(grammarAccess.getSelfReferenceRuleRule()); 
-            }
-            match(input,EOF,FOLLOW_2); if (state.failed) return ;
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-        }
-        return ;
-    }
-    // $ANTLR end "entryRuleSelfReferenceRule"
-
-
-    // $ANTLR start "ruleSelfReferenceRule"
-    // InternalBaseLanguage.g:489:1: ruleSelfReferenceRule : ( ( rule__SelfReferenceRule__Alternatives ) ) ;
-    public final void ruleSelfReferenceRule() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:493:2: ( ( ( rule__SelfReferenceRule__Alternatives ) ) )
-            // InternalBaseLanguage.g:494:2: ( ( rule__SelfReferenceRule__Alternatives ) )
-            {
-            // InternalBaseLanguage.g:494:2: ( ( rule__SelfReferenceRule__Alternatives ) )
-            // InternalBaseLanguage.g:495:3: ( rule__SelfReferenceRule__Alternatives )
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getSelfReferenceRuleAccess().getAlternatives()); 
-            }
-            // InternalBaseLanguage.g:496:3: ( rule__SelfReferenceRule__Alternatives )
-            // InternalBaseLanguage.g:496:4: rule__SelfReferenceRule__Alternatives
-            {
-            pushFollow(FOLLOW_2);
-            rule__SelfReferenceRule__Alternatives();
-
-            state._fsp--;
-            if (state.failed) return ;
-
-            }
-
-            if ( state.backtracking==0 ) {
-               after(grammarAccess.getSelfReferenceRuleAccess().getAlternatives()); 
-            }
-
-            }
-
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "ruleSelfReferenceRule"
-
-
     // $ANTLR start "entryRuleAttributeReferenceRule"
-    // InternalBaseLanguage.g:505:1: entryRuleAttributeReferenceRule : ruleAttributeReferenceRule EOF ;
+    // InternalBaseLanguage.g:480:1: entryRuleAttributeReferenceRule : ruleAttributeReferenceRule EOF ;
     public final void entryRuleAttributeReferenceRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:506:1: ( ruleAttributeReferenceRule EOF )
-            // InternalBaseLanguage.g:507:1: ruleAttributeReferenceRule EOF
+            // InternalBaseLanguage.g:481:1: ( ruleAttributeReferenceRule EOF )
+            // InternalBaseLanguage.g:482:1: ruleAttributeReferenceRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeReferenceRuleRule()); 
@@ -1680,23 +1593,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleAttributeReferenceRule"
-    // InternalBaseLanguage.g:514:1: ruleAttributeReferenceRule : ( ( rule__AttributeReferenceRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:489:1: ruleAttributeReferenceRule : ( ( rule__AttributeReferenceRule__Group__0 ) ) ;
     public final void ruleAttributeReferenceRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:518:2: ( ( ( rule__AttributeReferenceRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:519:2: ( ( rule__AttributeReferenceRule__Group__0 ) )
+            // InternalBaseLanguage.g:493:2: ( ( ( rule__AttributeReferenceRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:494:2: ( ( rule__AttributeReferenceRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:519:2: ( ( rule__AttributeReferenceRule__Group__0 ) )
-            // InternalBaseLanguage.g:520:3: ( rule__AttributeReferenceRule__Group__0 )
+            // InternalBaseLanguage.g:494:2: ( ( rule__AttributeReferenceRule__Group__0 ) )
+            // InternalBaseLanguage.g:495:3: ( rule__AttributeReferenceRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeReferenceRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:521:3: ( rule__AttributeReferenceRule__Group__0 )
-            // InternalBaseLanguage.g:521:4: rule__AttributeReferenceRule__Group__0
+            // InternalBaseLanguage.g:496:3: ( rule__AttributeReferenceRule__Group__0 )
+            // InternalBaseLanguage.g:496:4: rule__AttributeReferenceRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__AttributeReferenceRule__Group__0();
@@ -1730,97 +1643,12 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
     // $ANTLR end "ruleAttributeReferenceRule"
 
 
-    // $ANTLR start "entryRuleConfigurationReferenceRule"
-    // InternalBaseLanguage.g:530:1: entryRuleConfigurationReferenceRule : ruleConfigurationReferenceRule EOF ;
-    public final void entryRuleConfigurationReferenceRule() throws RecognitionException {
-        try {
-            // InternalBaseLanguage.g:531:1: ( ruleConfigurationReferenceRule EOF )
-            // InternalBaseLanguage.g:532:1: ruleConfigurationReferenceRule EOF
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getConfigurationReferenceRuleRule()); 
-            }
-            pushFollow(FOLLOW_1);
-            ruleConfigurationReferenceRule();
-
-            state._fsp--;
-            if (state.failed) return ;
-            if ( state.backtracking==0 ) {
-               after(grammarAccess.getConfigurationReferenceRuleRule()); 
-            }
-            match(input,EOF,FOLLOW_2); if (state.failed) return ;
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-        }
-        return ;
-    }
-    // $ANTLR end "entryRuleConfigurationReferenceRule"
-
-
-    // $ANTLR start "ruleConfigurationReferenceRule"
-    // InternalBaseLanguage.g:539:1: ruleConfigurationReferenceRule : ( ( rule__ConfigurationReferenceRule__Group__0 ) ) ;
-    public final void ruleConfigurationReferenceRule() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:543:2: ( ( ( rule__ConfigurationReferenceRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:544:2: ( ( rule__ConfigurationReferenceRule__Group__0 ) )
-            {
-            // InternalBaseLanguage.g:544:2: ( ( rule__ConfigurationReferenceRule__Group__0 ) )
-            // InternalBaseLanguage.g:545:3: ( rule__ConfigurationReferenceRule__Group__0 )
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getConfigurationReferenceRuleAccess().getGroup()); 
-            }
-            // InternalBaseLanguage.g:546:3: ( rule__ConfigurationReferenceRule__Group__0 )
-            // InternalBaseLanguage.g:546:4: rule__ConfigurationReferenceRule__Group__0
-            {
-            pushFollow(FOLLOW_2);
-            rule__ConfigurationReferenceRule__Group__0();
-
-            state._fsp--;
-            if (state.failed) return ;
-
-            }
-
-            if ( state.backtracking==0 ) {
-               after(grammarAccess.getConfigurationReferenceRuleAccess().getGroup()); 
-            }
-
-            }
-
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "ruleConfigurationReferenceRule"
-
-
     // $ANTLR start "entryRuleValuelDefinitionReferenceRule"
-    // InternalBaseLanguage.g:555:1: entryRuleValuelDefinitionReferenceRule : ruleValuelDefinitionReferenceRule EOF ;
+    // InternalBaseLanguage.g:505:1: entryRuleValuelDefinitionReferenceRule : ruleValuelDefinitionReferenceRule EOF ;
     public final void entryRuleValuelDefinitionReferenceRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:556:1: ( ruleValuelDefinitionReferenceRule EOF )
-            // InternalBaseLanguage.g:557:1: ruleValuelDefinitionReferenceRule EOF
+            // InternalBaseLanguage.g:506:1: ( ruleValuelDefinitionReferenceRule EOF )
+            // InternalBaseLanguage.g:507:1: ruleValuelDefinitionReferenceRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getValuelDefinitionReferenceRuleRule()); 
@@ -1850,23 +1678,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleValuelDefinitionReferenceRule"
-    // InternalBaseLanguage.g:564:1: ruleValuelDefinitionReferenceRule : ( ( rule__ValuelDefinitionReferenceRule__DefinitionAssignment ) ) ;
+    // InternalBaseLanguage.g:514:1: ruleValuelDefinitionReferenceRule : ( ( rule__ValuelDefinitionReferenceRule__DefinitionAssignment ) ) ;
     public final void ruleValuelDefinitionReferenceRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:568:2: ( ( ( rule__ValuelDefinitionReferenceRule__DefinitionAssignment ) ) )
-            // InternalBaseLanguage.g:569:2: ( ( rule__ValuelDefinitionReferenceRule__DefinitionAssignment ) )
+            // InternalBaseLanguage.g:518:2: ( ( ( rule__ValuelDefinitionReferenceRule__DefinitionAssignment ) ) )
+            // InternalBaseLanguage.g:519:2: ( ( rule__ValuelDefinitionReferenceRule__DefinitionAssignment ) )
             {
-            // InternalBaseLanguage.g:569:2: ( ( rule__ValuelDefinitionReferenceRule__DefinitionAssignment ) )
-            // InternalBaseLanguage.g:570:3: ( rule__ValuelDefinitionReferenceRule__DefinitionAssignment )
+            // InternalBaseLanguage.g:519:2: ( ( rule__ValuelDefinitionReferenceRule__DefinitionAssignment ) )
+            // InternalBaseLanguage.g:520:3: ( rule__ValuelDefinitionReferenceRule__DefinitionAssignment )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getValuelDefinitionReferenceRuleAccess().getDefinitionAssignment()); 
             }
-            // InternalBaseLanguage.g:571:3: ( rule__ValuelDefinitionReferenceRule__DefinitionAssignment )
-            // InternalBaseLanguage.g:571:4: rule__ValuelDefinitionReferenceRule__DefinitionAssignment
+            // InternalBaseLanguage.g:521:3: ( rule__ValuelDefinitionReferenceRule__DefinitionAssignment )
+            // InternalBaseLanguage.g:521:4: rule__ValuelDefinitionReferenceRule__DefinitionAssignment
             {
             pushFollow(FOLLOW_2);
             rule__ValuelDefinitionReferenceRule__DefinitionAssignment();
@@ -1901,11 +1729,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleTypeDefinitionReferenceRule"
-    // InternalBaseLanguage.g:580:1: entryRuleTypeDefinitionReferenceRule : ruleTypeDefinitionReferenceRule EOF ;
+    // InternalBaseLanguage.g:530:1: entryRuleTypeDefinitionReferenceRule : ruleTypeDefinitionReferenceRule EOF ;
     public final void entryRuleTypeDefinitionReferenceRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:581:1: ( ruleTypeDefinitionReferenceRule EOF )
-            // InternalBaseLanguage.g:582:1: ruleTypeDefinitionReferenceRule EOF
+            // InternalBaseLanguage.g:531:1: ( ruleTypeDefinitionReferenceRule EOF )
+            // InternalBaseLanguage.g:532:1: ruleTypeDefinitionReferenceRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getTypeDefinitionReferenceRuleRule()); 
@@ -1935,23 +1763,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleTypeDefinitionReferenceRule"
-    // InternalBaseLanguage.g:589:1: ruleTypeDefinitionReferenceRule : ( ( rule__TypeDefinitionReferenceRule__Alternatives ) ) ;
+    // InternalBaseLanguage.g:539:1: ruleTypeDefinitionReferenceRule : ( ( rule__TypeDefinitionReferenceRule__Alternatives ) ) ;
     public final void ruleTypeDefinitionReferenceRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:593:2: ( ( ( rule__TypeDefinitionReferenceRule__Alternatives ) ) )
-            // InternalBaseLanguage.g:594:2: ( ( rule__TypeDefinitionReferenceRule__Alternatives ) )
+            // InternalBaseLanguage.g:543:2: ( ( ( rule__TypeDefinitionReferenceRule__Alternatives ) ) )
+            // InternalBaseLanguage.g:544:2: ( ( rule__TypeDefinitionReferenceRule__Alternatives ) )
             {
-            // InternalBaseLanguage.g:594:2: ( ( rule__TypeDefinitionReferenceRule__Alternatives ) )
-            // InternalBaseLanguage.g:595:3: ( rule__TypeDefinitionReferenceRule__Alternatives )
+            // InternalBaseLanguage.g:544:2: ( ( rule__TypeDefinitionReferenceRule__Alternatives ) )
+            // InternalBaseLanguage.g:545:3: ( rule__TypeDefinitionReferenceRule__Alternatives )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getTypeDefinitionReferenceRuleAccess().getAlternatives()); 
             }
-            // InternalBaseLanguage.g:596:3: ( rule__TypeDefinitionReferenceRule__Alternatives )
-            // InternalBaseLanguage.g:596:4: rule__TypeDefinitionReferenceRule__Alternatives
+            // InternalBaseLanguage.g:546:3: ( rule__TypeDefinitionReferenceRule__Alternatives )
+            // InternalBaseLanguage.g:546:4: rule__TypeDefinitionReferenceRule__Alternatives
             {
             pushFollow(FOLLOW_2);
             rule__TypeDefinitionReferenceRule__Alternatives();
@@ -1986,11 +1814,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleBaseDataReferenceRule"
-    // InternalBaseLanguage.g:605:1: entryRuleBaseDataReferenceRule : ruleBaseDataReferenceRule EOF ;
+    // InternalBaseLanguage.g:555:1: entryRuleBaseDataReferenceRule : ruleBaseDataReferenceRule EOF ;
     public final void entryRuleBaseDataReferenceRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:606:1: ( ruleBaseDataReferenceRule EOF )
-            // InternalBaseLanguage.g:607:1: ruleBaseDataReferenceRule EOF
+            // InternalBaseLanguage.g:556:1: ( ruleBaseDataReferenceRule EOF )
+            // InternalBaseLanguage.g:557:1: ruleBaseDataReferenceRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBaseDataReferenceRuleRule()); 
@@ -2020,23 +1848,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleBaseDataReferenceRule"
-    // InternalBaseLanguage.g:614:1: ruleBaseDataReferenceRule : ( ( rule__BaseDataReferenceRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:564:1: ruleBaseDataReferenceRule : ( ( rule__BaseDataReferenceRule__Group__0 ) ) ;
     public final void ruleBaseDataReferenceRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:618:2: ( ( ( rule__BaseDataReferenceRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:619:2: ( ( rule__BaseDataReferenceRule__Group__0 ) )
+            // InternalBaseLanguage.g:568:2: ( ( ( rule__BaseDataReferenceRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:569:2: ( ( rule__BaseDataReferenceRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:619:2: ( ( rule__BaseDataReferenceRule__Group__0 ) )
-            // InternalBaseLanguage.g:620:3: ( rule__BaseDataReferenceRule__Group__0 )
+            // InternalBaseLanguage.g:569:2: ( ( rule__BaseDataReferenceRule__Group__0 ) )
+            // InternalBaseLanguage.g:570:3: ( rule__BaseDataReferenceRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBaseDataReferenceRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:621:3: ( rule__BaseDataReferenceRule__Group__0 )
-            // InternalBaseLanguage.g:621:4: rule__BaseDataReferenceRule__Group__0
+            // InternalBaseLanguage.g:571:3: ( rule__BaseDataReferenceRule__Group__0 )
+            // InternalBaseLanguage.g:571:4: rule__BaseDataReferenceRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__BaseDataReferenceRule__Group__0();
@@ -2071,11 +1899,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleStructuredDataDescriptionReferenceRule"
-    // InternalBaseLanguage.g:630:1: entryRuleStructuredDataDescriptionReferenceRule : ruleStructuredDataDescriptionReferenceRule EOF ;
+    // InternalBaseLanguage.g:580:1: entryRuleStructuredDataDescriptionReferenceRule : ruleStructuredDataDescriptionReferenceRule EOF ;
     public final void entryRuleStructuredDataDescriptionReferenceRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:631:1: ( ruleStructuredDataDescriptionReferenceRule EOF )
-            // InternalBaseLanguage.g:632:1: ruleStructuredDataDescriptionReferenceRule EOF
+            // InternalBaseLanguage.g:581:1: ( ruleStructuredDataDescriptionReferenceRule EOF )
+            // InternalBaseLanguage.g:582:1: ruleStructuredDataDescriptionReferenceRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStructuredDataDescriptionReferenceRuleRule()); 
@@ -2105,23 +1933,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleStructuredDataDescriptionReferenceRule"
-    // InternalBaseLanguage.g:639:1: ruleStructuredDataDescriptionReferenceRule : ( ( rule__StructuredDataDescriptionReferenceRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:589:1: ruleStructuredDataDescriptionReferenceRule : ( ( rule__StructuredDataDescriptionReferenceRule__Group__0 ) ) ;
     public final void ruleStructuredDataDescriptionReferenceRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:643:2: ( ( ( rule__StructuredDataDescriptionReferenceRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:644:2: ( ( rule__StructuredDataDescriptionReferenceRule__Group__0 ) )
+            // InternalBaseLanguage.g:593:2: ( ( ( rule__StructuredDataDescriptionReferenceRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:594:2: ( ( rule__StructuredDataDescriptionReferenceRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:644:2: ( ( rule__StructuredDataDescriptionReferenceRule__Group__0 ) )
-            // InternalBaseLanguage.g:645:3: ( rule__StructuredDataDescriptionReferenceRule__Group__0 )
+            // InternalBaseLanguage.g:594:2: ( ( rule__StructuredDataDescriptionReferenceRule__Group__0 ) )
+            // InternalBaseLanguage.g:595:3: ( rule__StructuredDataDescriptionReferenceRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:646:3: ( rule__StructuredDataDescriptionReferenceRule__Group__0 )
-            // InternalBaseLanguage.g:646:4: rule__StructuredDataDescriptionReferenceRule__Group__0
+            // InternalBaseLanguage.g:596:3: ( rule__StructuredDataDescriptionReferenceRule__Group__0 )
+            // InternalBaseLanguage.g:596:4: rule__StructuredDataDescriptionReferenceRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__StructuredDataDescriptionReferenceRule__Group__0();
@@ -2156,11 +1984,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleLiteralRule"
-    // InternalBaseLanguage.g:655:1: entryRuleLiteralRule : ruleLiteralRule EOF ;
+    // InternalBaseLanguage.g:605:1: entryRuleLiteralRule : ruleLiteralRule EOF ;
     public final void entryRuleLiteralRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:656:1: ( ruleLiteralRule EOF )
-            // InternalBaseLanguage.g:657:1: ruleLiteralRule EOF
+            // InternalBaseLanguage.g:606:1: ( ruleLiteralRule EOF )
+            // InternalBaseLanguage.g:607:1: ruleLiteralRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getLiteralRuleRule()); 
@@ -2190,23 +2018,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleLiteralRule"
-    // InternalBaseLanguage.g:664:1: ruleLiteralRule : ( ( rule__LiteralRule__Alternatives ) ) ;
+    // InternalBaseLanguage.g:614:1: ruleLiteralRule : ( ( rule__LiteralRule__Alternatives ) ) ;
     public final void ruleLiteralRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:668:2: ( ( ( rule__LiteralRule__Alternatives ) ) )
-            // InternalBaseLanguage.g:669:2: ( ( rule__LiteralRule__Alternatives ) )
+            // InternalBaseLanguage.g:618:2: ( ( ( rule__LiteralRule__Alternatives ) ) )
+            // InternalBaseLanguage.g:619:2: ( ( rule__LiteralRule__Alternatives ) )
             {
-            // InternalBaseLanguage.g:669:2: ( ( rule__LiteralRule__Alternatives ) )
-            // InternalBaseLanguage.g:670:3: ( rule__LiteralRule__Alternatives )
+            // InternalBaseLanguage.g:619:2: ( ( rule__LiteralRule__Alternatives ) )
+            // InternalBaseLanguage.g:620:3: ( rule__LiteralRule__Alternatives )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getLiteralRuleAccess().getAlternatives()); 
             }
-            // InternalBaseLanguage.g:671:3: ( rule__LiteralRule__Alternatives )
-            // InternalBaseLanguage.g:671:4: rule__LiteralRule__Alternatives
+            // InternalBaseLanguage.g:621:3: ( rule__LiteralRule__Alternatives )
+            // InternalBaseLanguage.g:621:4: rule__LiteralRule__Alternatives
             {
             pushFollow(FOLLOW_2);
             rule__LiteralRule__Alternatives();
@@ -2241,11 +2069,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleInstanceLiteralRule"
-    // InternalBaseLanguage.g:680:1: entryRuleInstanceLiteralRule : ruleInstanceLiteralRule EOF ;
+    // InternalBaseLanguage.g:630:1: entryRuleInstanceLiteralRule : ruleInstanceLiteralRule EOF ;
     public final void entryRuleInstanceLiteralRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:681:1: ( ruleInstanceLiteralRule EOF )
-            // InternalBaseLanguage.g:682:1: ruleInstanceLiteralRule EOF
+            // InternalBaseLanguage.g:631:1: ( ruleInstanceLiteralRule EOF )
+            // InternalBaseLanguage.g:632:1: ruleInstanceLiteralRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getInstanceLiteralRuleRule()); 
@@ -2275,23 +2103,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleInstanceLiteralRule"
-    // InternalBaseLanguage.g:689:1: ruleInstanceLiteralRule : ( ( rule__InstanceLiteralRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:639:1: ruleInstanceLiteralRule : ( ( rule__InstanceLiteralRule__Group__0 ) ) ;
     public final void ruleInstanceLiteralRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:693:2: ( ( ( rule__InstanceLiteralRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:694:2: ( ( rule__InstanceLiteralRule__Group__0 ) )
+            // InternalBaseLanguage.g:643:2: ( ( ( rule__InstanceLiteralRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:644:2: ( ( rule__InstanceLiteralRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:694:2: ( ( rule__InstanceLiteralRule__Group__0 ) )
-            // InternalBaseLanguage.g:695:3: ( rule__InstanceLiteralRule__Group__0 )
+            // InternalBaseLanguage.g:644:2: ( ( rule__InstanceLiteralRule__Group__0 ) )
+            // InternalBaseLanguage.g:645:3: ( rule__InstanceLiteralRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getInstanceLiteralRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:696:3: ( rule__InstanceLiteralRule__Group__0 )
-            // InternalBaseLanguage.g:696:4: rule__InstanceLiteralRule__Group__0
+            // InternalBaseLanguage.g:646:3: ( rule__InstanceLiteralRule__Group__0 )
+            // InternalBaseLanguage.g:646:4: rule__InstanceLiteralRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__InstanceLiteralRule__Group__0();
@@ -2326,11 +2154,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleAttributeRule"
-    // InternalBaseLanguage.g:705:1: entryRuleAttributeRule : ruleAttributeRule EOF ;
+    // InternalBaseLanguage.g:655:1: entryRuleAttributeRule : ruleAttributeRule EOF ;
     public final void entryRuleAttributeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:706:1: ( ruleAttributeRule EOF )
-            // InternalBaseLanguage.g:707:1: ruleAttributeRule EOF
+            // InternalBaseLanguage.g:656:1: ( ruleAttributeRule EOF )
+            // InternalBaseLanguage.g:657:1: ruleAttributeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeRuleRule()); 
@@ -2360,23 +2188,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleAttributeRule"
-    // InternalBaseLanguage.g:714:1: ruleAttributeRule : ( ( rule__AttributeRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:664:1: ruleAttributeRule : ( ( rule__AttributeRule__Group__0 ) ) ;
     public final void ruleAttributeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:718:2: ( ( ( rule__AttributeRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:719:2: ( ( rule__AttributeRule__Group__0 ) )
+            // InternalBaseLanguage.g:668:2: ( ( ( rule__AttributeRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:669:2: ( ( rule__AttributeRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:719:2: ( ( rule__AttributeRule__Group__0 ) )
-            // InternalBaseLanguage.g:720:3: ( rule__AttributeRule__Group__0 )
+            // InternalBaseLanguage.g:669:2: ( ( rule__AttributeRule__Group__0 ) )
+            // InternalBaseLanguage.g:670:3: ( rule__AttributeRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:721:3: ( rule__AttributeRule__Group__0 )
-            // InternalBaseLanguage.g:721:4: rule__AttributeRule__Group__0
+            // InternalBaseLanguage.g:671:3: ( rule__AttributeRule__Group__0 )
+            // InternalBaseLanguage.g:671:4: rule__AttributeRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__AttributeRule__Group__0();
@@ -2411,11 +2239,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleNumberLiteralRule"
-    // InternalBaseLanguage.g:730:1: entryRuleNumberLiteralRule : ruleNumberLiteralRule EOF ;
+    // InternalBaseLanguage.g:680:1: entryRuleNumberLiteralRule : ruleNumberLiteralRule EOF ;
     public final void entryRuleNumberLiteralRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:731:1: ( ruleNumberLiteralRule EOF )
-            // InternalBaseLanguage.g:732:1: ruleNumberLiteralRule EOF
+            // InternalBaseLanguage.g:681:1: ( ruleNumberLiteralRule EOF )
+            // InternalBaseLanguage.g:682:1: ruleNumberLiteralRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getNumberLiteralRuleRule()); 
@@ -2445,23 +2273,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleNumberLiteralRule"
-    // InternalBaseLanguage.g:739:1: ruleNumberLiteralRule : ( ( rule__NumberLiteralRule__Alternatives ) ) ;
+    // InternalBaseLanguage.g:689:1: ruleNumberLiteralRule : ( ( rule__NumberLiteralRule__Alternatives ) ) ;
     public final void ruleNumberLiteralRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:743:2: ( ( ( rule__NumberLiteralRule__Alternatives ) ) )
-            // InternalBaseLanguage.g:744:2: ( ( rule__NumberLiteralRule__Alternatives ) )
+            // InternalBaseLanguage.g:693:2: ( ( ( rule__NumberLiteralRule__Alternatives ) ) )
+            // InternalBaseLanguage.g:694:2: ( ( rule__NumberLiteralRule__Alternatives ) )
             {
-            // InternalBaseLanguage.g:744:2: ( ( rule__NumberLiteralRule__Alternatives ) )
-            // InternalBaseLanguage.g:745:3: ( rule__NumberLiteralRule__Alternatives )
+            // InternalBaseLanguage.g:694:2: ( ( rule__NumberLiteralRule__Alternatives ) )
+            // InternalBaseLanguage.g:695:3: ( rule__NumberLiteralRule__Alternatives )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getNumberLiteralRuleAccess().getAlternatives()); 
             }
-            // InternalBaseLanguage.g:746:3: ( rule__NumberLiteralRule__Alternatives )
-            // InternalBaseLanguage.g:746:4: rule__NumberLiteralRule__Alternatives
+            // InternalBaseLanguage.g:696:3: ( rule__NumberLiteralRule__Alternatives )
+            // InternalBaseLanguage.g:696:4: rule__NumberLiteralRule__Alternatives
             {
             pushFollow(FOLLOW_2);
             rule__NumberLiteralRule__Alternatives();
@@ -2496,11 +2324,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleRealLiteralRule"
-    // InternalBaseLanguage.g:755:1: entryRuleRealLiteralRule : ruleRealLiteralRule EOF ;
+    // InternalBaseLanguage.g:705:1: entryRuleRealLiteralRule : ruleRealLiteralRule EOF ;
     public final void entryRuleRealLiteralRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:756:1: ( ruleRealLiteralRule EOF )
-            // InternalBaseLanguage.g:757:1: ruleRealLiteralRule EOF
+            // InternalBaseLanguage.g:706:1: ( ruleRealLiteralRule EOF )
+            // InternalBaseLanguage.g:707:1: ruleRealLiteralRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getRealLiteralRuleRule()); 
@@ -2530,23 +2358,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleRealLiteralRule"
-    // InternalBaseLanguage.g:764:1: ruleRealLiteralRule : ( ( rule__RealLiteralRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:714:1: ruleRealLiteralRule : ( ( rule__RealLiteralRule__Group__0 ) ) ;
     public final void ruleRealLiteralRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:768:2: ( ( ( rule__RealLiteralRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:769:2: ( ( rule__RealLiteralRule__Group__0 ) )
+            // InternalBaseLanguage.g:718:2: ( ( ( rule__RealLiteralRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:719:2: ( ( rule__RealLiteralRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:769:2: ( ( rule__RealLiteralRule__Group__0 ) )
-            // InternalBaseLanguage.g:770:3: ( rule__RealLiteralRule__Group__0 )
+            // InternalBaseLanguage.g:719:2: ( ( rule__RealLiteralRule__Group__0 ) )
+            // InternalBaseLanguage.g:720:3: ( rule__RealLiteralRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getRealLiteralRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:771:3: ( rule__RealLiteralRule__Group__0 )
-            // InternalBaseLanguage.g:771:4: rule__RealLiteralRule__Group__0
+            // InternalBaseLanguage.g:721:3: ( rule__RealLiteralRule__Group__0 )
+            // InternalBaseLanguage.g:721:4: rule__RealLiteralRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__RealLiteralRule__Group__0();
@@ -2581,11 +2409,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleIntegerLiteralRule"
-    // InternalBaseLanguage.g:780:1: entryRuleIntegerLiteralRule : ruleIntegerLiteralRule EOF ;
+    // InternalBaseLanguage.g:730:1: entryRuleIntegerLiteralRule : ruleIntegerLiteralRule EOF ;
     public final void entryRuleIntegerLiteralRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:781:1: ( ruleIntegerLiteralRule EOF )
-            // InternalBaseLanguage.g:782:1: ruleIntegerLiteralRule EOF
+            // InternalBaseLanguage.g:731:1: ( ruleIntegerLiteralRule EOF )
+            // InternalBaseLanguage.g:732:1: ruleIntegerLiteralRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getIntegerLiteralRuleRule()); 
@@ -2615,23 +2443,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleIntegerLiteralRule"
-    // InternalBaseLanguage.g:789:1: ruleIntegerLiteralRule : ( ( rule__IntegerLiteralRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:739:1: ruleIntegerLiteralRule : ( ( rule__IntegerLiteralRule__Group__0 ) ) ;
     public final void ruleIntegerLiteralRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:793:2: ( ( ( rule__IntegerLiteralRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:794:2: ( ( rule__IntegerLiteralRule__Group__0 ) )
+            // InternalBaseLanguage.g:743:2: ( ( ( rule__IntegerLiteralRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:744:2: ( ( rule__IntegerLiteralRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:794:2: ( ( rule__IntegerLiteralRule__Group__0 ) )
-            // InternalBaseLanguage.g:795:3: ( rule__IntegerLiteralRule__Group__0 )
+            // InternalBaseLanguage.g:744:2: ( ( rule__IntegerLiteralRule__Group__0 ) )
+            // InternalBaseLanguage.g:745:3: ( rule__IntegerLiteralRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getIntegerLiteralRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:796:3: ( rule__IntegerLiteralRule__Group__0 )
-            // InternalBaseLanguage.g:796:4: rule__IntegerLiteralRule__Group__0
+            // InternalBaseLanguage.g:746:3: ( rule__IntegerLiteralRule__Group__0 )
+            // InternalBaseLanguage.g:746:4: rule__IntegerLiteralRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__IntegerLiteralRule__Group__0();
@@ -2666,11 +2494,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleStringLiteralRule"
-    // InternalBaseLanguage.g:805:1: entryRuleStringLiteralRule : ruleStringLiteralRule EOF ;
+    // InternalBaseLanguage.g:755:1: entryRuleStringLiteralRule : ruleStringLiteralRule EOF ;
     public final void entryRuleStringLiteralRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:806:1: ( ruleStringLiteralRule EOF )
-            // InternalBaseLanguage.g:807:1: ruleStringLiteralRule EOF
+            // InternalBaseLanguage.g:756:1: ( ruleStringLiteralRule EOF )
+            // InternalBaseLanguage.g:757:1: ruleStringLiteralRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStringLiteralRuleRule()); 
@@ -2700,23 +2528,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleStringLiteralRule"
-    // InternalBaseLanguage.g:814:1: ruleStringLiteralRule : ( ( rule__StringLiteralRule__LiteralAssignment ) ) ;
+    // InternalBaseLanguage.g:764:1: ruleStringLiteralRule : ( ( rule__StringLiteralRule__LiteralAssignment ) ) ;
     public final void ruleStringLiteralRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:818:2: ( ( ( rule__StringLiteralRule__LiteralAssignment ) ) )
-            // InternalBaseLanguage.g:819:2: ( ( rule__StringLiteralRule__LiteralAssignment ) )
+            // InternalBaseLanguage.g:768:2: ( ( ( rule__StringLiteralRule__LiteralAssignment ) ) )
+            // InternalBaseLanguage.g:769:2: ( ( rule__StringLiteralRule__LiteralAssignment ) )
             {
-            // InternalBaseLanguage.g:819:2: ( ( rule__StringLiteralRule__LiteralAssignment ) )
-            // InternalBaseLanguage.g:820:3: ( rule__StringLiteralRule__LiteralAssignment )
+            // InternalBaseLanguage.g:769:2: ( ( rule__StringLiteralRule__LiteralAssignment ) )
+            // InternalBaseLanguage.g:770:3: ( rule__StringLiteralRule__LiteralAssignment )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStringLiteralRuleAccess().getLiteralAssignment()); 
             }
-            // InternalBaseLanguage.g:821:3: ( rule__StringLiteralRule__LiteralAssignment )
-            // InternalBaseLanguage.g:821:4: rule__StringLiteralRule__LiteralAssignment
+            // InternalBaseLanguage.g:771:3: ( rule__StringLiteralRule__LiteralAssignment )
+            // InternalBaseLanguage.g:771:4: rule__StringLiteralRule__LiteralAssignment
             {
             pushFollow(FOLLOW_2);
             rule__StringLiteralRule__LiteralAssignment();
@@ -2751,11 +2579,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleSiPrefixRule"
-    // InternalBaseLanguage.g:830:1: entryRuleSiPrefixRule : ruleSiPrefixRule EOF ;
+    // InternalBaseLanguage.g:780:1: entryRuleSiPrefixRule : ruleSiPrefixRule EOF ;
     public final void entryRuleSiPrefixRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:831:1: ( ruleSiPrefixRule EOF )
-            // InternalBaseLanguage.g:832:1: ruleSiPrefixRule EOF
+            // InternalBaseLanguage.g:781:1: ( ruleSiPrefixRule EOF )
+            // InternalBaseLanguage.g:782:1: ruleSiPrefixRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getSiPrefixRuleRule()); 
@@ -2785,23 +2613,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleSiPrefixRule"
-    // InternalBaseLanguage.g:839:1: ruleSiPrefixRule : ( ( rule__SiPrefixRule__Alternatives ) ) ;
+    // InternalBaseLanguage.g:789:1: ruleSiPrefixRule : ( ( rule__SiPrefixRule__Alternatives ) ) ;
     public final void ruleSiPrefixRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:843:2: ( ( ( rule__SiPrefixRule__Alternatives ) ) )
-            // InternalBaseLanguage.g:844:2: ( ( rule__SiPrefixRule__Alternatives ) )
+            // InternalBaseLanguage.g:793:2: ( ( ( rule__SiPrefixRule__Alternatives ) ) )
+            // InternalBaseLanguage.g:794:2: ( ( rule__SiPrefixRule__Alternatives ) )
             {
-            // InternalBaseLanguage.g:844:2: ( ( rule__SiPrefixRule__Alternatives ) )
-            // InternalBaseLanguage.g:845:3: ( rule__SiPrefixRule__Alternatives )
+            // InternalBaseLanguage.g:794:2: ( ( rule__SiPrefixRule__Alternatives ) )
+            // InternalBaseLanguage.g:795:3: ( rule__SiPrefixRule__Alternatives )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getSiPrefixRuleAccess().getAlternatives()); 
             }
-            // InternalBaseLanguage.g:846:3: ( rule__SiPrefixRule__Alternatives )
-            // InternalBaseLanguage.g:846:4: rule__SiPrefixRule__Alternatives
+            // InternalBaseLanguage.g:796:3: ( rule__SiPrefixRule__Alternatives )
+            // InternalBaseLanguage.g:796:4: rule__SiPrefixRule__Alternatives
             {
             pushFollow(FOLLOW_2);
             rule__SiPrefixRule__Alternatives();
@@ -2836,11 +2664,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleBooleanLiteralRule"
-    // InternalBaseLanguage.g:855:1: entryRuleBooleanLiteralRule : ruleBooleanLiteralRule EOF ;
+    // InternalBaseLanguage.g:805:1: entryRuleBooleanLiteralRule : ruleBooleanLiteralRule EOF ;
     public final void entryRuleBooleanLiteralRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:856:1: ( ruleBooleanLiteralRule EOF )
-            // InternalBaseLanguage.g:857:1: ruleBooleanLiteralRule EOF
+            // InternalBaseLanguage.g:806:1: ( ruleBooleanLiteralRule EOF )
+            // InternalBaseLanguage.g:807:1: ruleBooleanLiteralRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBooleanLiteralRuleRule()); 
@@ -2870,23 +2698,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleBooleanLiteralRule"
-    // InternalBaseLanguage.g:864:1: ruleBooleanLiteralRule : ( ( rule__BooleanLiteralRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:814:1: ruleBooleanLiteralRule : ( ( rule__BooleanLiteralRule__Group__0 ) ) ;
     public final void ruleBooleanLiteralRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:868:2: ( ( ( rule__BooleanLiteralRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:869:2: ( ( rule__BooleanLiteralRule__Group__0 ) )
+            // InternalBaseLanguage.g:818:2: ( ( ( rule__BooleanLiteralRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:819:2: ( ( rule__BooleanLiteralRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:869:2: ( ( rule__BooleanLiteralRule__Group__0 ) )
-            // InternalBaseLanguage.g:870:3: ( rule__BooleanLiteralRule__Group__0 )
+            // InternalBaseLanguage.g:819:2: ( ( rule__BooleanLiteralRule__Group__0 ) )
+            // InternalBaseLanguage.g:820:3: ( rule__BooleanLiteralRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBooleanLiteralRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:871:3: ( rule__BooleanLiteralRule__Group__0 )
-            // InternalBaseLanguage.g:871:4: rule__BooleanLiteralRule__Group__0
+            // InternalBaseLanguage.g:821:3: ( rule__BooleanLiteralRule__Group__0 )
+            // InternalBaseLanguage.g:821:4: rule__BooleanLiteralRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__BooleanLiteralRule__Group__0();
@@ -2921,11 +2749,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleConstraintRule"
-    // InternalBaseLanguage.g:880:1: entryRuleConstraintRule : ruleConstraintRule EOF ;
+    // InternalBaseLanguage.g:830:1: entryRuleConstraintRule : ruleConstraintRule EOF ;
     public final void entryRuleConstraintRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:881:1: ( ruleConstraintRule EOF )
-            // InternalBaseLanguage.g:882:1: ruleConstraintRule EOF
+            // InternalBaseLanguage.g:831:1: ( ruleConstraintRule EOF )
+            // InternalBaseLanguage.g:832:1: ruleConstraintRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getConstraintRuleRule()); 
@@ -2955,23 +2783,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleConstraintRule"
-    // InternalBaseLanguage.g:889:1: ruleConstraintRule : ( ( rule__ConstraintRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:839:1: ruleConstraintRule : ( ( rule__ConstraintRule__Group__0 ) ) ;
     public final void ruleConstraintRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:893:2: ( ( ( rule__ConstraintRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:894:2: ( ( rule__ConstraintRule__Group__0 ) )
+            // InternalBaseLanguage.g:843:2: ( ( ( rule__ConstraintRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:844:2: ( ( rule__ConstraintRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:894:2: ( ( rule__ConstraintRule__Group__0 ) )
-            // InternalBaseLanguage.g:895:3: ( rule__ConstraintRule__Group__0 )
+            // InternalBaseLanguage.g:844:2: ( ( rule__ConstraintRule__Group__0 ) )
+            // InternalBaseLanguage.g:845:3: ( rule__ConstraintRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getConstraintRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:896:3: ( rule__ConstraintRule__Group__0 )
-            // InternalBaseLanguage.g:896:4: rule__ConstraintRule__Group__0
+            // InternalBaseLanguage.g:846:3: ( rule__ConstraintRule__Group__0 )
+            // InternalBaseLanguage.g:846:4: rule__ConstraintRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__ConstraintRule__Group__0();
@@ -3006,11 +2834,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleAttributeDefinitionRule"
-    // InternalBaseLanguage.g:905:1: entryRuleAttributeDefinitionRule : ruleAttributeDefinitionRule EOF ;
+    // InternalBaseLanguage.g:855:1: entryRuleAttributeDefinitionRule : ruleAttributeDefinitionRule EOF ;
     public final void entryRuleAttributeDefinitionRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:906:1: ( ruleAttributeDefinitionRule EOF )
-            // InternalBaseLanguage.g:907:1: ruleAttributeDefinitionRule EOF
+            // InternalBaseLanguage.g:856:1: ( ruleAttributeDefinitionRule EOF )
+            // InternalBaseLanguage.g:857:1: ruleAttributeDefinitionRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleRule()); 
@@ -3040,23 +2868,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleAttributeDefinitionRule"
-    // InternalBaseLanguage.g:914:1: ruleAttributeDefinitionRule : ( ( rule__AttributeDefinitionRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:864:1: ruleAttributeDefinitionRule : ( ( rule__AttributeDefinitionRule__Group__0 ) ) ;
     public final void ruleAttributeDefinitionRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:918:2: ( ( ( rule__AttributeDefinitionRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:919:2: ( ( rule__AttributeDefinitionRule__Group__0 ) )
+            // InternalBaseLanguage.g:868:2: ( ( ( rule__AttributeDefinitionRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:869:2: ( ( rule__AttributeDefinitionRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:919:2: ( ( rule__AttributeDefinitionRule__Group__0 ) )
-            // InternalBaseLanguage.g:920:3: ( rule__AttributeDefinitionRule__Group__0 )
+            // InternalBaseLanguage.g:869:2: ( ( rule__AttributeDefinitionRule__Group__0 ) )
+            // InternalBaseLanguage.g:870:3: ( rule__AttributeDefinitionRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:921:3: ( rule__AttributeDefinitionRule__Group__0 )
-            // InternalBaseLanguage.g:921:4: rule__AttributeDefinitionRule__Group__0
+            // InternalBaseLanguage.g:871:3: ( rule__AttributeDefinitionRule__Group__0 )
+            // InternalBaseLanguage.g:871:4: rule__AttributeDefinitionRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__AttributeDefinitionRule__Group__0();
@@ -3091,11 +2919,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleTypeRule"
-    // InternalBaseLanguage.g:930:1: entryRuleTypeRule : ruleTypeRule EOF ;
+    // InternalBaseLanguage.g:880:1: entryRuleTypeRule : ruleTypeRule EOF ;
     public final void entryRuleTypeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:931:1: ( ruleTypeRule EOF )
-            // InternalBaseLanguage.g:932:1: ruleTypeRule EOF
+            // InternalBaseLanguage.g:881:1: ( ruleTypeRule EOF )
+            // InternalBaseLanguage.g:882:1: ruleTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getTypeRuleRule()); 
@@ -3125,23 +2953,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleTypeRule"
-    // InternalBaseLanguage.g:939:1: ruleTypeRule : ( ( rule__TypeRule__Alternatives ) ) ;
+    // InternalBaseLanguage.g:889:1: ruleTypeRule : ( ( rule__TypeRule__Alternatives ) ) ;
     public final void ruleTypeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:943:2: ( ( ( rule__TypeRule__Alternatives ) ) )
-            // InternalBaseLanguage.g:944:2: ( ( rule__TypeRule__Alternatives ) )
+            // InternalBaseLanguage.g:893:2: ( ( ( rule__TypeRule__Alternatives ) ) )
+            // InternalBaseLanguage.g:894:2: ( ( rule__TypeRule__Alternatives ) )
             {
-            // InternalBaseLanguage.g:944:2: ( ( rule__TypeRule__Alternatives ) )
-            // InternalBaseLanguage.g:945:3: ( rule__TypeRule__Alternatives )
+            // InternalBaseLanguage.g:894:2: ( ( rule__TypeRule__Alternatives ) )
+            // InternalBaseLanguage.g:895:3: ( rule__TypeRule__Alternatives )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getTypeRuleAccess().getAlternatives()); 
             }
-            // InternalBaseLanguage.g:946:3: ( rule__TypeRule__Alternatives )
-            // InternalBaseLanguage.g:946:4: rule__TypeRule__Alternatives
+            // InternalBaseLanguage.g:896:3: ( rule__TypeRule__Alternatives )
+            // InternalBaseLanguage.g:896:4: rule__TypeRule__Alternatives
             {
             pushFollow(FOLLOW_2);
             rule__TypeRule__Alternatives();
@@ -3176,11 +3004,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleBaseTypeRule"
-    // InternalBaseLanguage.g:955:1: entryRuleBaseTypeRule : ruleBaseTypeRule EOF ;
+    // InternalBaseLanguage.g:905:1: entryRuleBaseTypeRule : ruleBaseTypeRule EOF ;
     public final void entryRuleBaseTypeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:956:1: ( ruleBaseTypeRule EOF )
-            // InternalBaseLanguage.g:957:1: ruleBaseTypeRule EOF
+            // InternalBaseLanguage.g:906:1: ( ruleBaseTypeRule EOF )
+            // InternalBaseLanguage.g:907:1: ruleBaseTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBaseTypeRuleRule()); 
@@ -3210,23 +3038,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleBaseTypeRule"
-    // InternalBaseLanguage.g:964:1: ruleBaseTypeRule : ( ( rule__BaseTypeRule__Alternatives ) ) ;
+    // InternalBaseLanguage.g:914:1: ruleBaseTypeRule : ( ( rule__BaseTypeRule__Alternatives ) ) ;
     public final void ruleBaseTypeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:968:2: ( ( ( rule__BaseTypeRule__Alternatives ) ) )
-            // InternalBaseLanguage.g:969:2: ( ( rule__BaseTypeRule__Alternatives ) )
+            // InternalBaseLanguage.g:918:2: ( ( ( rule__BaseTypeRule__Alternatives ) ) )
+            // InternalBaseLanguage.g:919:2: ( ( rule__BaseTypeRule__Alternatives ) )
             {
-            // InternalBaseLanguage.g:969:2: ( ( rule__BaseTypeRule__Alternatives ) )
-            // InternalBaseLanguage.g:970:3: ( rule__BaseTypeRule__Alternatives )
+            // InternalBaseLanguage.g:919:2: ( ( rule__BaseTypeRule__Alternatives ) )
+            // InternalBaseLanguage.g:920:3: ( rule__BaseTypeRule__Alternatives )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBaseTypeRuleAccess().getAlternatives()); 
             }
-            // InternalBaseLanguage.g:971:3: ( rule__BaseTypeRule__Alternatives )
-            // InternalBaseLanguage.g:971:4: rule__BaseTypeRule__Alternatives
+            // InternalBaseLanguage.g:921:3: ( rule__BaseTypeRule__Alternatives )
+            // InternalBaseLanguage.g:921:4: rule__BaseTypeRule__Alternatives
             {
             pushFollow(FOLLOW_2);
             rule__BaseTypeRule__Alternatives();
@@ -3261,11 +3089,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleEnumReferenceRule"
-    // InternalBaseLanguage.g:980:1: entryRuleEnumReferenceRule : ruleEnumReferenceRule EOF ;
+    // InternalBaseLanguage.g:930:1: entryRuleEnumReferenceRule : ruleEnumReferenceRule EOF ;
     public final void entryRuleEnumReferenceRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:981:1: ( ruleEnumReferenceRule EOF )
-            // InternalBaseLanguage.g:982:1: ruleEnumReferenceRule EOF
+            // InternalBaseLanguage.g:931:1: ( ruleEnumReferenceRule EOF )
+            // InternalBaseLanguage.g:932:1: ruleEnumReferenceRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getEnumReferenceRuleRule()); 
@@ -3295,23 +3123,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleEnumReferenceRule"
-    // InternalBaseLanguage.g:989:1: ruleEnumReferenceRule : ( ( rule__EnumReferenceRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:939:1: ruleEnumReferenceRule : ( ( rule__EnumReferenceRule__Group__0 ) ) ;
     public final void ruleEnumReferenceRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:993:2: ( ( ( rule__EnumReferenceRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:994:2: ( ( rule__EnumReferenceRule__Group__0 ) )
+            // InternalBaseLanguage.g:943:2: ( ( ( rule__EnumReferenceRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:944:2: ( ( rule__EnumReferenceRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:994:2: ( ( rule__EnumReferenceRule__Group__0 ) )
-            // InternalBaseLanguage.g:995:3: ( rule__EnumReferenceRule__Group__0 )
+            // InternalBaseLanguage.g:944:2: ( ( rule__EnumReferenceRule__Group__0 ) )
+            // InternalBaseLanguage.g:945:3: ( rule__EnumReferenceRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getEnumReferenceRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:996:3: ( rule__EnumReferenceRule__Group__0 )
-            // InternalBaseLanguage.g:996:4: rule__EnumReferenceRule__Group__0
+            // InternalBaseLanguage.g:946:3: ( rule__EnumReferenceRule__Group__0 )
+            // InternalBaseLanguage.g:946:4: rule__EnumReferenceRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__EnumReferenceRule__Group__0();
@@ -3346,11 +3174,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleTypeReferenceRule"
-    // InternalBaseLanguage.g:1005:1: entryRuleTypeReferenceRule : ruleTypeReferenceRule EOF ;
+    // InternalBaseLanguage.g:955:1: entryRuleTypeReferenceRule : ruleTypeReferenceRule EOF ;
     public final void entryRuleTypeReferenceRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1006:1: ( ruleTypeReferenceRule EOF )
-            // InternalBaseLanguage.g:1007:1: ruleTypeReferenceRule EOF
+            // InternalBaseLanguage.g:956:1: ( ruleTypeReferenceRule EOF )
+            // InternalBaseLanguage.g:957:1: ruleTypeReferenceRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getTypeReferenceRuleRule()); 
@@ -3380,23 +3208,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleTypeReferenceRule"
-    // InternalBaseLanguage.g:1014:1: ruleTypeReferenceRule : ( ( rule__TypeReferenceRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:964:1: ruleTypeReferenceRule : ( ( rule__TypeReferenceRule__Group__0 ) ) ;
     public final void ruleTypeReferenceRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1018:2: ( ( ( rule__TypeReferenceRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:1019:2: ( ( rule__TypeReferenceRule__Group__0 ) )
+            // InternalBaseLanguage.g:968:2: ( ( ( rule__TypeReferenceRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:969:2: ( ( rule__TypeReferenceRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1019:2: ( ( rule__TypeReferenceRule__Group__0 ) )
-            // InternalBaseLanguage.g:1020:3: ( rule__TypeReferenceRule__Group__0 )
+            // InternalBaseLanguage.g:969:2: ( ( rule__TypeReferenceRule__Group__0 ) )
+            // InternalBaseLanguage.g:970:3: ( rule__TypeReferenceRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getTypeReferenceRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1021:3: ( rule__TypeReferenceRule__Group__0 )
-            // InternalBaseLanguage.g:1021:4: rule__TypeReferenceRule__Group__0
+            // InternalBaseLanguage.g:971:3: ( rule__TypeReferenceRule__Group__0 )
+            // InternalBaseLanguage.g:971:4: rule__TypeReferenceRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__TypeReferenceRule__Group__0();
@@ -3431,11 +3259,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleLiteralTypeRule"
-    // InternalBaseLanguage.g:1030:1: entryRuleLiteralTypeRule : ruleLiteralTypeRule EOF ;
+    // InternalBaseLanguage.g:980:1: entryRuleLiteralTypeRule : ruleLiteralTypeRule EOF ;
     public final void entryRuleLiteralTypeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1031:1: ( ruleLiteralTypeRule EOF )
-            // InternalBaseLanguage.g:1032:1: ruleLiteralTypeRule EOF
+            // InternalBaseLanguage.g:981:1: ( ruleLiteralTypeRule EOF )
+            // InternalBaseLanguage.g:982:1: ruleLiteralTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getLiteralTypeRuleRule()); 
@@ -3465,23 +3293,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleLiteralTypeRule"
-    // InternalBaseLanguage.g:1039:1: ruleLiteralTypeRule : ( ( rule__LiteralTypeRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:989:1: ruleLiteralTypeRule : ( ( rule__LiteralTypeRule__Group__0 ) ) ;
     public final void ruleLiteralTypeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1043:2: ( ( ( rule__LiteralTypeRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:1044:2: ( ( rule__LiteralTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:993:2: ( ( ( rule__LiteralTypeRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:994:2: ( ( rule__LiteralTypeRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1044:2: ( ( rule__LiteralTypeRule__Group__0 ) )
-            // InternalBaseLanguage.g:1045:3: ( rule__LiteralTypeRule__Group__0 )
+            // InternalBaseLanguage.g:994:2: ( ( rule__LiteralTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:995:3: ( rule__LiteralTypeRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getLiteralTypeRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1046:3: ( rule__LiteralTypeRule__Group__0 )
-            // InternalBaseLanguage.g:1046:4: rule__LiteralTypeRule__Group__0
+            // InternalBaseLanguage.g:996:3: ( rule__LiteralTypeRule__Group__0 )
+            // InternalBaseLanguage.g:996:4: rule__LiteralTypeRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__LiteralTypeRule__Group__0();
@@ -3516,11 +3344,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleDataTypeRule"
-    // InternalBaseLanguage.g:1055:1: entryRuleDataTypeRule : ruleDataTypeRule EOF ;
+    // InternalBaseLanguage.g:1005:1: entryRuleDataTypeRule : ruleDataTypeRule EOF ;
     public final void entryRuleDataTypeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1056:1: ( ruleDataTypeRule EOF )
-            // InternalBaseLanguage.g:1057:1: ruleDataTypeRule EOF
+            // InternalBaseLanguage.g:1006:1: ( ruleDataTypeRule EOF )
+            // InternalBaseLanguage.g:1007:1: ruleDataTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getDataTypeRuleRule()); 
@@ -3550,23 +3378,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleDataTypeRule"
-    // InternalBaseLanguage.g:1064:1: ruleDataTypeRule : ( ( rule__DataTypeRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:1014:1: ruleDataTypeRule : ( ( rule__DataTypeRule__Group__0 ) ) ;
     public final void ruleDataTypeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1068:2: ( ( ( rule__DataTypeRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:1069:2: ( ( rule__DataTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1018:2: ( ( ( rule__DataTypeRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:1019:2: ( ( rule__DataTypeRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1069:2: ( ( rule__DataTypeRule__Group__0 ) )
-            // InternalBaseLanguage.g:1070:3: ( rule__DataTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1019:2: ( ( rule__DataTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1020:3: ( rule__DataTypeRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getDataTypeRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1071:3: ( rule__DataTypeRule__Group__0 )
-            // InternalBaseLanguage.g:1071:4: rule__DataTypeRule__Group__0
+            // InternalBaseLanguage.g:1021:3: ( rule__DataTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1021:4: rule__DataTypeRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__DataTypeRule__Group__0();
@@ -3601,11 +3429,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRulePathTypeRule"
-    // InternalBaseLanguage.g:1080:1: entryRulePathTypeRule : rulePathTypeRule EOF ;
+    // InternalBaseLanguage.g:1030:1: entryRulePathTypeRule : rulePathTypeRule EOF ;
     public final void entryRulePathTypeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1081:1: ( rulePathTypeRule EOF )
-            // InternalBaseLanguage.g:1082:1: rulePathTypeRule EOF
+            // InternalBaseLanguage.g:1031:1: ( rulePathTypeRule EOF )
+            // InternalBaseLanguage.g:1032:1: rulePathTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPathTypeRuleRule()); 
@@ -3635,23 +3463,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rulePathTypeRule"
-    // InternalBaseLanguage.g:1089:1: rulePathTypeRule : ( ( rule__PathTypeRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:1039:1: rulePathTypeRule : ( ( rule__PathTypeRule__Group__0 ) ) ;
     public final void rulePathTypeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1093:2: ( ( ( rule__PathTypeRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:1094:2: ( ( rule__PathTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1043:2: ( ( ( rule__PathTypeRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:1044:2: ( ( rule__PathTypeRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1094:2: ( ( rule__PathTypeRule__Group__0 ) )
-            // InternalBaseLanguage.g:1095:3: ( rule__PathTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1044:2: ( ( rule__PathTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1045:3: ( rule__PathTypeRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPathTypeRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1096:3: ( rule__PathTypeRule__Group__0 )
-            // InternalBaseLanguage.g:1096:4: rule__PathTypeRule__Group__0
+            // InternalBaseLanguage.g:1046:3: ( rule__PathTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1046:4: rule__PathTypeRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__PathTypeRule__Group__0();
@@ -3686,11 +3514,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleStringTypeRule"
-    // InternalBaseLanguage.g:1105:1: entryRuleStringTypeRule : ruleStringTypeRule EOF ;
+    // InternalBaseLanguage.g:1055:1: entryRuleStringTypeRule : ruleStringTypeRule EOF ;
     public final void entryRuleStringTypeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1106:1: ( ruleStringTypeRule EOF )
-            // InternalBaseLanguage.g:1107:1: ruleStringTypeRule EOF
+            // InternalBaseLanguage.g:1056:1: ( ruleStringTypeRule EOF )
+            // InternalBaseLanguage.g:1057:1: ruleStringTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStringTypeRuleRule()); 
@@ -3720,23 +3548,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleStringTypeRule"
-    // InternalBaseLanguage.g:1114:1: ruleStringTypeRule : ( ( rule__StringTypeRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:1064:1: ruleStringTypeRule : ( ( rule__StringTypeRule__Group__0 ) ) ;
     public final void ruleStringTypeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1118:2: ( ( ( rule__StringTypeRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:1119:2: ( ( rule__StringTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1068:2: ( ( ( rule__StringTypeRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:1069:2: ( ( rule__StringTypeRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1119:2: ( ( rule__StringTypeRule__Group__0 ) )
-            // InternalBaseLanguage.g:1120:3: ( rule__StringTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1069:2: ( ( rule__StringTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1070:3: ( rule__StringTypeRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStringTypeRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1121:3: ( rule__StringTypeRule__Group__0 )
-            // InternalBaseLanguage.g:1121:4: rule__StringTypeRule__Group__0
+            // InternalBaseLanguage.g:1071:3: ( rule__StringTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1071:4: rule__StringTypeRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__StringTypeRule__Group__0();
@@ -3771,11 +3599,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleExpressionTypeRule"
-    // InternalBaseLanguage.g:1130:1: entryRuleExpressionTypeRule : ruleExpressionTypeRule EOF ;
+    // InternalBaseLanguage.g:1080:1: entryRuleExpressionTypeRule : ruleExpressionTypeRule EOF ;
     public final void entryRuleExpressionTypeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1131:1: ( ruleExpressionTypeRule EOF )
-            // InternalBaseLanguage.g:1132:1: ruleExpressionTypeRule EOF
+            // InternalBaseLanguage.g:1081:1: ( ruleExpressionTypeRule EOF )
+            // InternalBaseLanguage.g:1082:1: ruleExpressionTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getExpressionTypeRuleRule()); 
@@ -3805,23 +3633,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleExpressionTypeRule"
-    // InternalBaseLanguage.g:1139:1: ruleExpressionTypeRule : ( ( rule__ExpressionTypeRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:1089:1: ruleExpressionTypeRule : ( ( rule__ExpressionTypeRule__Group__0 ) ) ;
     public final void ruleExpressionTypeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1143:2: ( ( ( rule__ExpressionTypeRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:1144:2: ( ( rule__ExpressionTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1093:2: ( ( ( rule__ExpressionTypeRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:1094:2: ( ( rule__ExpressionTypeRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1144:2: ( ( rule__ExpressionTypeRule__Group__0 ) )
-            // InternalBaseLanguage.g:1145:3: ( rule__ExpressionTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1094:2: ( ( rule__ExpressionTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1095:3: ( rule__ExpressionTypeRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getExpressionTypeRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1146:3: ( rule__ExpressionTypeRule__Group__0 )
-            // InternalBaseLanguage.g:1146:4: rule__ExpressionTypeRule__Group__0
+            // InternalBaseLanguage.g:1096:3: ( rule__ExpressionTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1096:4: rule__ExpressionTypeRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__ExpressionTypeRule__Group__0();
@@ -3856,11 +3684,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleIntTypeRule"
-    // InternalBaseLanguage.g:1155:1: entryRuleIntTypeRule : ruleIntTypeRule EOF ;
+    // InternalBaseLanguage.g:1105:1: entryRuleIntTypeRule : ruleIntTypeRule EOF ;
     public final void entryRuleIntTypeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1156:1: ( ruleIntTypeRule EOF )
-            // InternalBaseLanguage.g:1157:1: ruleIntTypeRule EOF
+            // InternalBaseLanguage.g:1106:1: ( ruleIntTypeRule EOF )
+            // InternalBaseLanguage.g:1107:1: ruleIntTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getIntTypeRuleRule()); 
@@ -3890,23 +3718,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleIntTypeRule"
-    // InternalBaseLanguage.g:1164:1: ruleIntTypeRule : ( ( rule__IntTypeRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:1114:1: ruleIntTypeRule : ( ( rule__IntTypeRule__Group__0 ) ) ;
     public final void ruleIntTypeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1168:2: ( ( ( rule__IntTypeRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:1169:2: ( ( rule__IntTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1118:2: ( ( ( rule__IntTypeRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:1119:2: ( ( rule__IntTypeRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1169:2: ( ( rule__IntTypeRule__Group__0 ) )
-            // InternalBaseLanguage.g:1170:3: ( rule__IntTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1119:2: ( ( rule__IntTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1120:3: ( rule__IntTypeRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getIntTypeRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1171:3: ( rule__IntTypeRule__Group__0 )
-            // InternalBaseLanguage.g:1171:4: rule__IntTypeRule__Group__0
+            // InternalBaseLanguage.g:1121:3: ( rule__IntTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1121:4: rule__IntTypeRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__IntTypeRule__Group__0();
@@ -3941,11 +3769,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleRealTypeRule"
-    // InternalBaseLanguage.g:1180:1: entryRuleRealTypeRule : ruleRealTypeRule EOF ;
+    // InternalBaseLanguage.g:1130:1: entryRuleRealTypeRule : ruleRealTypeRule EOF ;
     public final void entryRuleRealTypeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1181:1: ( ruleRealTypeRule EOF )
-            // InternalBaseLanguage.g:1182:1: ruleRealTypeRule EOF
+            // InternalBaseLanguage.g:1131:1: ( ruleRealTypeRule EOF )
+            // InternalBaseLanguage.g:1132:1: ruleRealTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getRealTypeRuleRule()); 
@@ -3975,23 +3803,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleRealTypeRule"
-    // InternalBaseLanguage.g:1189:1: ruleRealTypeRule : ( ( rule__RealTypeRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:1139:1: ruleRealTypeRule : ( ( rule__RealTypeRule__Group__0 ) ) ;
     public final void ruleRealTypeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1193:2: ( ( ( rule__RealTypeRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:1194:2: ( ( rule__RealTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1143:2: ( ( ( rule__RealTypeRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:1144:2: ( ( rule__RealTypeRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1194:2: ( ( rule__RealTypeRule__Group__0 ) )
-            // InternalBaseLanguage.g:1195:3: ( rule__RealTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1144:2: ( ( rule__RealTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1145:3: ( rule__RealTypeRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getRealTypeRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1196:3: ( rule__RealTypeRule__Group__0 )
-            // InternalBaseLanguage.g:1196:4: rule__RealTypeRule__Group__0
+            // InternalBaseLanguage.g:1146:3: ( rule__RealTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1146:4: rule__RealTypeRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__RealTypeRule__Group__0();
@@ -4026,11 +3854,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleBooleanTypeRule"
-    // InternalBaseLanguage.g:1205:1: entryRuleBooleanTypeRule : ruleBooleanTypeRule EOF ;
+    // InternalBaseLanguage.g:1155:1: entryRuleBooleanTypeRule : ruleBooleanTypeRule EOF ;
     public final void entryRuleBooleanTypeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1206:1: ( ruleBooleanTypeRule EOF )
-            // InternalBaseLanguage.g:1207:1: ruleBooleanTypeRule EOF
+            // InternalBaseLanguage.g:1156:1: ( ruleBooleanTypeRule EOF )
+            // InternalBaseLanguage.g:1157:1: ruleBooleanTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBooleanTypeRuleRule()); 
@@ -4060,23 +3888,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleBooleanTypeRule"
-    // InternalBaseLanguage.g:1214:1: ruleBooleanTypeRule : ( ( rule__BooleanTypeRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:1164:1: ruleBooleanTypeRule : ( ( rule__BooleanTypeRule__Group__0 ) ) ;
     public final void ruleBooleanTypeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1218:2: ( ( ( rule__BooleanTypeRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:1219:2: ( ( rule__BooleanTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1168:2: ( ( ( rule__BooleanTypeRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:1169:2: ( ( rule__BooleanTypeRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1219:2: ( ( rule__BooleanTypeRule__Group__0 ) )
-            // InternalBaseLanguage.g:1220:3: ( rule__BooleanTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1169:2: ( ( rule__BooleanTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1170:3: ( rule__BooleanTypeRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBooleanTypeRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1221:3: ( rule__BooleanTypeRule__Group__0 )
-            // InternalBaseLanguage.g:1221:4: rule__BooleanTypeRule__Group__0
+            // InternalBaseLanguage.g:1171:3: ( rule__BooleanTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1171:4: rule__BooleanTypeRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__BooleanTypeRule__Group__0();
@@ -4111,11 +3939,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleVoidTypeRule"
-    // InternalBaseLanguage.g:1230:1: entryRuleVoidTypeRule : ruleVoidTypeRule EOF ;
+    // InternalBaseLanguage.g:1180:1: entryRuleVoidTypeRule : ruleVoidTypeRule EOF ;
     public final void entryRuleVoidTypeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1231:1: ( ruleVoidTypeRule EOF )
-            // InternalBaseLanguage.g:1232:1: ruleVoidTypeRule EOF
+            // InternalBaseLanguage.g:1181:1: ( ruleVoidTypeRule EOF )
+            // InternalBaseLanguage.g:1182:1: ruleVoidTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getVoidTypeRuleRule()); 
@@ -4145,23 +3973,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleVoidTypeRule"
-    // InternalBaseLanguage.g:1239:1: ruleVoidTypeRule : ( ( rule__VoidTypeRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:1189:1: ruleVoidTypeRule : ( ( rule__VoidTypeRule__Group__0 ) ) ;
     public final void ruleVoidTypeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1243:2: ( ( ( rule__VoidTypeRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:1244:2: ( ( rule__VoidTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1193:2: ( ( ( rule__VoidTypeRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:1194:2: ( ( rule__VoidTypeRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1244:2: ( ( rule__VoidTypeRule__Group__0 ) )
-            // InternalBaseLanguage.g:1245:3: ( rule__VoidTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1194:2: ( ( rule__VoidTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1195:3: ( rule__VoidTypeRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getVoidTypeRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1246:3: ( rule__VoidTypeRule__Group__0 )
-            // InternalBaseLanguage.g:1246:4: rule__VoidTypeRule__Group__0
+            // InternalBaseLanguage.g:1196:3: ( rule__VoidTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1196:4: rule__VoidTypeRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__VoidTypeRule__Group__0();
@@ -4196,11 +4024,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleArrayTypeRule"
-    // InternalBaseLanguage.g:1255:1: entryRuleArrayTypeRule : ruleArrayTypeRule EOF ;
+    // InternalBaseLanguage.g:1205:1: entryRuleArrayTypeRule : ruleArrayTypeRule EOF ;
     public final void entryRuleArrayTypeRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1256:1: ( ruleArrayTypeRule EOF )
-            // InternalBaseLanguage.g:1257:1: ruleArrayTypeRule EOF
+            // InternalBaseLanguage.g:1206:1: ( ruleArrayTypeRule EOF )
+            // InternalBaseLanguage.g:1207:1: ruleArrayTypeRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayTypeRuleRule()); 
@@ -4230,23 +4058,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleArrayTypeRule"
-    // InternalBaseLanguage.g:1264:1: ruleArrayTypeRule : ( ( rule__ArrayTypeRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:1214:1: ruleArrayTypeRule : ( ( rule__ArrayTypeRule__Group__0 ) ) ;
     public final void ruleArrayTypeRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1268:2: ( ( ( rule__ArrayTypeRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:1269:2: ( ( rule__ArrayTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1218:2: ( ( ( rule__ArrayTypeRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:1219:2: ( ( rule__ArrayTypeRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1269:2: ( ( rule__ArrayTypeRule__Group__0 ) )
-            // InternalBaseLanguage.g:1270:3: ( rule__ArrayTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1219:2: ( ( rule__ArrayTypeRule__Group__0 ) )
+            // InternalBaseLanguage.g:1220:3: ( rule__ArrayTypeRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayTypeRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1271:3: ( rule__ArrayTypeRule__Group__0 )
-            // InternalBaseLanguage.g:1271:4: rule__ArrayTypeRule__Group__0
+            // InternalBaseLanguage.g:1221:3: ( rule__ArrayTypeRule__Group__0 )
+            // InternalBaseLanguage.g:1221:4: rule__ArrayTypeRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__ArrayTypeRule__Group__0();
@@ -4281,11 +4109,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleParameterRule"
-    // InternalBaseLanguage.g:1280:1: entryRuleParameterRule : ruleParameterRule EOF ;
+    // InternalBaseLanguage.g:1230:1: entryRuleParameterRule : ruleParameterRule EOF ;
     public final void entryRuleParameterRule() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1281:1: ( ruleParameterRule EOF )
-            // InternalBaseLanguage.g:1282:1: ruleParameterRule EOF
+            // InternalBaseLanguage.g:1231:1: ( ruleParameterRule EOF )
+            // InternalBaseLanguage.g:1232:1: ruleParameterRule EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getParameterRuleRule()); 
@@ -4315,23 +4143,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleParameterRule"
-    // InternalBaseLanguage.g:1289:1: ruleParameterRule : ( ( rule__ParameterRule__Group__0 ) ) ;
+    // InternalBaseLanguage.g:1239:1: ruleParameterRule : ( ( rule__ParameterRule__Group__0 ) ) ;
     public final void ruleParameterRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1293:2: ( ( ( rule__ParameterRule__Group__0 ) ) )
-            // InternalBaseLanguage.g:1294:2: ( ( rule__ParameterRule__Group__0 ) )
+            // InternalBaseLanguage.g:1243:2: ( ( ( rule__ParameterRule__Group__0 ) ) )
+            // InternalBaseLanguage.g:1244:2: ( ( rule__ParameterRule__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1294:2: ( ( rule__ParameterRule__Group__0 ) )
-            // InternalBaseLanguage.g:1295:3: ( rule__ParameterRule__Group__0 )
+            // InternalBaseLanguage.g:1244:2: ( ( rule__ParameterRule__Group__0 ) )
+            // InternalBaseLanguage.g:1245:3: ( rule__ParameterRule__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getParameterRuleAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1296:3: ( rule__ParameterRule__Group__0 )
-            // InternalBaseLanguage.g:1296:4: rule__ParameterRule__Group__0
+            // InternalBaseLanguage.g:1246:3: ( rule__ParameterRule__Group__0 )
+            // InternalBaseLanguage.g:1246:4: rule__ParameterRule__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__ParameterRule__Group__0();
@@ -4366,11 +4194,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleQualifiedName"
-    // InternalBaseLanguage.g:1305:1: entryRuleQualifiedName : ruleQualifiedName EOF ;
+    // InternalBaseLanguage.g:1255:1: entryRuleQualifiedName : ruleQualifiedName EOF ;
     public final void entryRuleQualifiedName() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1306:1: ( ruleQualifiedName EOF )
-            // InternalBaseLanguage.g:1307:1: ruleQualifiedName EOF
+            // InternalBaseLanguage.g:1256:1: ( ruleQualifiedName EOF )
+            // InternalBaseLanguage.g:1257:1: ruleQualifiedName EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getQualifiedNameRule()); 
@@ -4400,23 +4228,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleQualifiedName"
-    // InternalBaseLanguage.g:1314:1: ruleQualifiedName : ( ( rule__QualifiedName__Group__0 ) ) ;
+    // InternalBaseLanguage.g:1264:1: ruleQualifiedName : ( ( rule__QualifiedName__Group__0 ) ) ;
     public final void ruleQualifiedName() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1318:2: ( ( ( rule__QualifiedName__Group__0 ) ) )
-            // InternalBaseLanguage.g:1319:2: ( ( rule__QualifiedName__Group__0 ) )
+            // InternalBaseLanguage.g:1268:2: ( ( ( rule__QualifiedName__Group__0 ) ) )
+            // InternalBaseLanguage.g:1269:2: ( ( rule__QualifiedName__Group__0 ) )
             {
-            // InternalBaseLanguage.g:1319:2: ( ( rule__QualifiedName__Group__0 ) )
-            // InternalBaseLanguage.g:1320:3: ( rule__QualifiedName__Group__0 )
+            // InternalBaseLanguage.g:1269:2: ( ( rule__QualifiedName__Group__0 ) )
+            // InternalBaseLanguage.g:1270:3: ( rule__QualifiedName__Group__0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getQualifiedNameAccess().getGroup()); 
             }
-            // InternalBaseLanguage.g:1321:3: ( rule__QualifiedName__Group__0 )
-            // InternalBaseLanguage.g:1321:4: rule__QualifiedName__Group__0
+            // InternalBaseLanguage.g:1271:3: ( rule__QualifiedName__Group__0 )
+            // InternalBaseLanguage.g:1271:4: rule__QualifiedName__Group__0
             {
             pushFollow(FOLLOW_2);
             rule__QualifiedName__Group__0();
@@ -4451,11 +4279,11 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "entryRuleStringOrId"
-    // InternalBaseLanguage.g:1330:1: entryRuleStringOrId : ruleStringOrId EOF ;
+    // InternalBaseLanguage.g:1280:1: entryRuleStringOrId : ruleStringOrId EOF ;
     public final void entryRuleStringOrId() throws RecognitionException {
         try {
-            // InternalBaseLanguage.g:1331:1: ( ruleStringOrId EOF )
-            // InternalBaseLanguage.g:1332:1: ruleStringOrId EOF
+            // InternalBaseLanguage.g:1281:1: ( ruleStringOrId EOF )
+            // InternalBaseLanguage.g:1282:1: ruleStringOrId EOF
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStringOrIdRule()); 
@@ -4485,23 +4313,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleStringOrId"
-    // InternalBaseLanguage.g:1339:1: ruleStringOrId : ( ( rule__StringOrId__Alternatives ) ) ;
+    // InternalBaseLanguage.g:1289:1: ruleStringOrId : ( ( rule__StringOrId__Alternatives ) ) ;
     public final void ruleStringOrId() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1343:2: ( ( ( rule__StringOrId__Alternatives ) ) )
-            // InternalBaseLanguage.g:1344:2: ( ( rule__StringOrId__Alternatives ) )
+            // InternalBaseLanguage.g:1293:2: ( ( ( rule__StringOrId__Alternatives ) ) )
+            // InternalBaseLanguage.g:1294:2: ( ( rule__StringOrId__Alternatives ) )
             {
-            // InternalBaseLanguage.g:1344:2: ( ( rule__StringOrId__Alternatives ) )
-            // InternalBaseLanguage.g:1345:3: ( rule__StringOrId__Alternatives )
+            // InternalBaseLanguage.g:1294:2: ( ( rule__StringOrId__Alternatives ) )
+            // InternalBaseLanguage.g:1295:3: ( rule__StringOrId__Alternatives )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStringOrIdAccess().getAlternatives()); 
             }
-            // InternalBaseLanguage.g:1346:3: ( rule__StringOrId__Alternatives )
-            // InternalBaseLanguage.g:1346:4: rule__StringOrId__Alternatives
+            // InternalBaseLanguage.g:1296:3: ( rule__StringOrId__Alternatives )
+            // InternalBaseLanguage.g:1296:4: rule__StringOrId__Alternatives
             {
             pushFollow(FOLLOW_2);
             rule__StringOrId__Alternatives();
@@ -4536,23 +4364,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleComparisonOperatorRule"
-    // InternalBaseLanguage.g:1355:1: ruleComparisonOperatorRule : ( ( rule__ComparisonOperatorRule__Alternatives ) ) ;
+    // InternalBaseLanguage.g:1305:1: ruleComparisonOperatorRule : ( ( rule__ComparisonOperatorRule__Alternatives ) ) ;
     public final void ruleComparisonOperatorRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1359:1: ( ( ( rule__ComparisonOperatorRule__Alternatives ) ) )
-            // InternalBaseLanguage.g:1360:2: ( ( rule__ComparisonOperatorRule__Alternatives ) )
+            // InternalBaseLanguage.g:1309:1: ( ( ( rule__ComparisonOperatorRule__Alternatives ) ) )
+            // InternalBaseLanguage.g:1310:2: ( ( rule__ComparisonOperatorRule__Alternatives ) )
             {
-            // InternalBaseLanguage.g:1360:2: ( ( rule__ComparisonOperatorRule__Alternatives ) )
-            // InternalBaseLanguage.g:1361:3: ( rule__ComparisonOperatorRule__Alternatives )
+            // InternalBaseLanguage.g:1310:2: ( ( rule__ComparisonOperatorRule__Alternatives ) )
+            // InternalBaseLanguage.g:1311:3: ( rule__ComparisonOperatorRule__Alternatives )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getComparisonOperatorRuleAccess().getAlternatives()); 
             }
-            // InternalBaseLanguage.g:1362:3: ( rule__ComparisonOperatorRule__Alternatives )
-            // InternalBaseLanguage.g:1362:4: rule__ComparisonOperatorRule__Alternatives
+            // InternalBaseLanguage.g:1312:3: ( rule__ComparisonOperatorRule__Alternatives )
+            // InternalBaseLanguage.g:1312:4: rule__ComparisonOperatorRule__Alternatives
             {
             pushFollow(FOLLOW_2);
             rule__ComparisonOperatorRule__Alternatives();
@@ -4587,23 +4415,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleAddOrSubtractOperatorRule"
-    // InternalBaseLanguage.g:1371:1: ruleAddOrSubtractOperatorRule : ( ( rule__AddOrSubtractOperatorRule__Alternatives ) ) ;
+    // InternalBaseLanguage.g:1321:1: ruleAddOrSubtractOperatorRule : ( ( rule__AddOrSubtractOperatorRule__Alternatives ) ) ;
     public final void ruleAddOrSubtractOperatorRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1375:1: ( ( ( rule__AddOrSubtractOperatorRule__Alternatives ) ) )
-            // InternalBaseLanguage.g:1376:2: ( ( rule__AddOrSubtractOperatorRule__Alternatives ) )
+            // InternalBaseLanguage.g:1325:1: ( ( ( rule__AddOrSubtractOperatorRule__Alternatives ) ) )
+            // InternalBaseLanguage.g:1326:2: ( ( rule__AddOrSubtractOperatorRule__Alternatives ) )
             {
-            // InternalBaseLanguage.g:1376:2: ( ( rule__AddOrSubtractOperatorRule__Alternatives ) )
-            // InternalBaseLanguage.g:1377:3: ( rule__AddOrSubtractOperatorRule__Alternatives )
+            // InternalBaseLanguage.g:1326:2: ( ( rule__AddOrSubtractOperatorRule__Alternatives ) )
+            // InternalBaseLanguage.g:1327:3: ( rule__AddOrSubtractOperatorRule__Alternatives )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAddOrSubtractOperatorRuleAccess().getAlternatives()); 
             }
-            // InternalBaseLanguage.g:1378:3: ( rule__AddOrSubtractOperatorRule__Alternatives )
-            // InternalBaseLanguage.g:1378:4: rule__AddOrSubtractOperatorRule__Alternatives
+            // InternalBaseLanguage.g:1328:3: ( rule__AddOrSubtractOperatorRule__Alternatives )
+            // InternalBaseLanguage.g:1328:4: rule__AddOrSubtractOperatorRule__Alternatives
             {
             pushFollow(FOLLOW_2);
             rule__AddOrSubtractOperatorRule__Alternatives();
@@ -4638,23 +4466,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "ruleMultiplyDivideModuloOperatorRule"
-    // InternalBaseLanguage.g:1387:1: ruleMultiplyDivideModuloOperatorRule : ( ( rule__MultiplyDivideModuloOperatorRule__Alternatives ) ) ;
+    // InternalBaseLanguage.g:1337:1: ruleMultiplyDivideModuloOperatorRule : ( ( rule__MultiplyDivideModuloOperatorRule__Alternatives ) ) ;
     public final void ruleMultiplyDivideModuloOperatorRule() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1391:1: ( ( ( rule__MultiplyDivideModuloOperatorRule__Alternatives ) ) )
-            // InternalBaseLanguage.g:1392:2: ( ( rule__MultiplyDivideModuloOperatorRule__Alternatives ) )
+            // InternalBaseLanguage.g:1341:1: ( ( ( rule__MultiplyDivideModuloOperatorRule__Alternatives ) ) )
+            // InternalBaseLanguage.g:1342:2: ( ( rule__MultiplyDivideModuloOperatorRule__Alternatives ) )
             {
-            // InternalBaseLanguage.g:1392:2: ( ( rule__MultiplyDivideModuloOperatorRule__Alternatives ) )
-            // InternalBaseLanguage.g:1393:3: ( rule__MultiplyDivideModuloOperatorRule__Alternatives )
+            // InternalBaseLanguage.g:1342:2: ( ( rule__MultiplyDivideModuloOperatorRule__Alternatives ) )
+            // InternalBaseLanguage.g:1343:3: ( rule__MultiplyDivideModuloOperatorRule__Alternatives )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getAlternatives()); 
             }
-            // InternalBaseLanguage.g:1394:3: ( rule__MultiplyDivideModuloOperatorRule__Alternatives )
-            // InternalBaseLanguage.g:1394:4: rule__MultiplyDivideModuloOperatorRule__Alternatives
+            // InternalBaseLanguage.g:1344:3: ( rule__MultiplyDivideModuloOperatorRule__Alternatives )
+            // InternalBaseLanguage.g:1344:4: rule__MultiplyDivideModuloOperatorRule__Alternatives
             {
             pushFollow(FOLLOW_2);
             rule__MultiplyDivideModuloOperatorRule__Alternatives();
@@ -4689,21 +4517,21 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ReadExpressionRule__Alternatives"
-    // InternalBaseLanguage.g:1402:1: rule__ReadExpressionRule__Alternatives : ( ( ruleArrayRule ) | ( ruleCallRule ) | ( ruleLiteralRule ) | ( ruleParenthesesRule ) | ( rulePathExpressionRule ) | ( ruleReferenceRule ) );
+    // InternalBaseLanguage.g:1352:1: rule__ReadExpressionRule__Alternatives : ( ( ruleArrayRule ) | ( ruleCallRule ) | ( ruleLiteralRule ) | ( ruleParenthesesRule ) | ( rulePathExpressionRule ) | ( ruleReferenceRule ) );
     public final void rule__ReadExpressionRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1406:1: ( ( ruleArrayRule ) | ( ruleCallRule ) | ( ruleLiteralRule ) | ( ruleParenthesesRule ) | ( rulePathExpressionRule ) | ( ruleReferenceRule ) )
+            // InternalBaseLanguage.g:1356:1: ( ( ruleArrayRule ) | ( ruleCallRule ) | ( ruleLiteralRule ) | ( ruleParenthesesRule ) | ( rulePathExpressionRule ) | ( ruleReferenceRule ) )
             int alt1=6;
             alt1 = dfa1.predict(input);
             switch (alt1) {
                 case 1 :
-                    // InternalBaseLanguage.g:1407:2: ( ruleArrayRule )
+                    // InternalBaseLanguage.g:1357:2: ( ruleArrayRule )
                     {
-                    // InternalBaseLanguage.g:1407:2: ( ruleArrayRule )
-                    // InternalBaseLanguage.g:1408:3: ruleArrayRule
+                    // InternalBaseLanguage.g:1357:2: ( ruleArrayRule )
+                    // InternalBaseLanguage.g:1358:3: ruleArrayRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getReadExpressionRuleAccess().getArrayRuleParserRuleCall_0()); 
@@ -4723,10 +4551,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1413:2: ( ruleCallRule )
+                    // InternalBaseLanguage.g:1363:2: ( ruleCallRule )
                     {
-                    // InternalBaseLanguage.g:1413:2: ( ruleCallRule )
-                    // InternalBaseLanguage.g:1414:3: ruleCallRule
+                    // InternalBaseLanguage.g:1363:2: ( ruleCallRule )
+                    // InternalBaseLanguage.g:1364:3: ruleCallRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getReadExpressionRuleAccess().getCallRuleParserRuleCall_1()); 
@@ -4746,10 +4574,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 3 :
-                    // InternalBaseLanguage.g:1419:2: ( ruleLiteralRule )
+                    // InternalBaseLanguage.g:1369:2: ( ruleLiteralRule )
                     {
-                    // InternalBaseLanguage.g:1419:2: ( ruleLiteralRule )
-                    // InternalBaseLanguage.g:1420:3: ruleLiteralRule
+                    // InternalBaseLanguage.g:1369:2: ( ruleLiteralRule )
+                    // InternalBaseLanguage.g:1370:3: ruleLiteralRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getReadExpressionRuleAccess().getLiteralRuleParserRuleCall_2()); 
@@ -4769,10 +4597,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 4 :
-                    // InternalBaseLanguage.g:1425:2: ( ruleParenthesesRule )
+                    // InternalBaseLanguage.g:1375:2: ( ruleParenthesesRule )
                     {
-                    // InternalBaseLanguage.g:1425:2: ( ruleParenthesesRule )
-                    // InternalBaseLanguage.g:1426:3: ruleParenthesesRule
+                    // InternalBaseLanguage.g:1375:2: ( ruleParenthesesRule )
+                    // InternalBaseLanguage.g:1376:3: ruleParenthesesRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getReadExpressionRuleAccess().getParenthesesRuleParserRuleCall_3()); 
@@ -4792,10 +4620,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 5 :
-                    // InternalBaseLanguage.g:1431:2: ( rulePathExpressionRule )
+                    // InternalBaseLanguage.g:1381:2: ( rulePathExpressionRule )
                     {
-                    // InternalBaseLanguage.g:1431:2: ( rulePathExpressionRule )
-                    // InternalBaseLanguage.g:1432:3: rulePathExpressionRule
+                    // InternalBaseLanguage.g:1381:2: ( rulePathExpressionRule )
+                    // InternalBaseLanguage.g:1382:3: rulePathExpressionRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getReadExpressionRuleAccess().getPathExpressionRuleParserRuleCall_4()); 
@@ -4815,10 +4643,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 6 :
-                    // InternalBaseLanguage.g:1437:2: ( ruleReferenceRule )
+                    // InternalBaseLanguage.g:1387:2: ( ruleReferenceRule )
                     {
-                    // InternalBaseLanguage.g:1437:2: ( ruleReferenceRule )
-                    // InternalBaseLanguage.g:1438:3: ruleReferenceRule
+                    // InternalBaseLanguage.g:1387:2: ( ruleReferenceRule )
+                    // InternalBaseLanguage.g:1388:3: ruleReferenceRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getReadExpressionRuleAccess().getReferenceRuleParserRuleCall_5()); 
@@ -4855,14 +4683,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ReferenceRule__Alternatives"
-    // InternalBaseLanguage.g:1447:1: rule__ReferenceRule__Alternatives : ( ( ruleValuelDefinitionReferenceRule ) | ( ruleConfigurationReferenceRule ) | ( ruleTypeDefinitionReferenceRule ) | ( ruleAttributeReferenceRule ) );
+    // InternalBaseLanguage.g:1397:1: rule__ReferenceRule__Alternatives : ( ( ruleValuelDefinitionReferenceRule ) | ( ruleTypeDefinitionReferenceRule ) | ( ruleAttributeReferenceRule ) );
     public final void rule__ReferenceRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1451:1: ( ( ruleValuelDefinitionReferenceRule ) | ( ruleConfigurationReferenceRule ) | ( ruleTypeDefinitionReferenceRule ) | ( ruleAttributeReferenceRule ) )
-            int alt2=4;
+            // InternalBaseLanguage.g:1401:1: ( ( ruleValuelDefinitionReferenceRule ) | ( ruleTypeDefinitionReferenceRule ) | ( ruleAttributeReferenceRule ) )
+            int alt2=3;
             switch ( input.LA(1) ) {
             case RULE_ID:
             case RULE_QUOTED_ID:
@@ -4870,21 +4698,15 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                 alt2=1;
                 }
                 break;
+            case 41:
             case 42:
                 {
                 alt2=2;
                 }
                 break;
-            case 43:
-            case 44:
+            case 39:
                 {
                 alt2=3;
-                }
-                break;
-            case 39:
-            case 40:
-                {
-                alt2=4;
                 }
                 break;
             default:
@@ -4897,10 +4719,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
             switch (alt2) {
                 case 1 :
-                    // InternalBaseLanguage.g:1452:2: ( ruleValuelDefinitionReferenceRule )
+                    // InternalBaseLanguage.g:1402:2: ( ruleValuelDefinitionReferenceRule )
                     {
-                    // InternalBaseLanguage.g:1452:2: ( ruleValuelDefinitionReferenceRule )
-                    // InternalBaseLanguage.g:1453:3: ruleValuelDefinitionReferenceRule
+                    // InternalBaseLanguage.g:1402:2: ( ruleValuelDefinitionReferenceRule )
+                    // InternalBaseLanguage.g:1403:3: ruleValuelDefinitionReferenceRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getReferenceRuleAccess().getValuelDefinitionReferenceRuleParserRuleCall_0()); 
@@ -4920,21 +4742,21 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1458:2: ( ruleConfigurationReferenceRule )
+                    // InternalBaseLanguage.g:1408:2: ( ruleTypeDefinitionReferenceRule )
                     {
-                    // InternalBaseLanguage.g:1458:2: ( ruleConfigurationReferenceRule )
-                    // InternalBaseLanguage.g:1459:3: ruleConfigurationReferenceRule
+                    // InternalBaseLanguage.g:1408:2: ( ruleTypeDefinitionReferenceRule )
+                    // InternalBaseLanguage.g:1409:3: ruleTypeDefinitionReferenceRule
                     {
                     if ( state.backtracking==0 ) {
-                       before(grammarAccess.getReferenceRuleAccess().getConfigurationReferenceRuleParserRuleCall_1()); 
+                       before(grammarAccess.getReferenceRuleAccess().getTypeDefinitionReferenceRuleParserRuleCall_1()); 
                     }
                     pushFollow(FOLLOW_2);
-                    ruleConfigurationReferenceRule();
+                    ruleTypeDefinitionReferenceRule();
 
                     state._fsp--;
                     if (state.failed) return ;
                     if ( state.backtracking==0 ) {
-                       after(grammarAccess.getReferenceRuleAccess().getConfigurationReferenceRuleParserRuleCall_1()); 
+                       after(grammarAccess.getReferenceRuleAccess().getTypeDefinitionReferenceRuleParserRuleCall_1()); 
                     }
 
                     }
@@ -4943,36 +4765,13 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 3 :
-                    // InternalBaseLanguage.g:1464:2: ( ruleTypeDefinitionReferenceRule )
+                    // InternalBaseLanguage.g:1414:2: ( ruleAttributeReferenceRule )
                     {
-                    // InternalBaseLanguage.g:1464:2: ( ruleTypeDefinitionReferenceRule )
-                    // InternalBaseLanguage.g:1465:3: ruleTypeDefinitionReferenceRule
-                    {
-                    if ( state.backtracking==0 ) {
-                       before(grammarAccess.getReferenceRuleAccess().getTypeDefinitionReferenceRuleParserRuleCall_2()); 
-                    }
-                    pushFollow(FOLLOW_2);
-                    ruleTypeDefinitionReferenceRule();
-
-                    state._fsp--;
-                    if (state.failed) return ;
-                    if ( state.backtracking==0 ) {
-                       after(grammarAccess.getReferenceRuleAccess().getTypeDefinitionReferenceRuleParserRuleCall_2()); 
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 4 :
-                    // InternalBaseLanguage.g:1470:2: ( ruleAttributeReferenceRule )
-                    {
-                    // InternalBaseLanguage.g:1470:2: ( ruleAttributeReferenceRule )
-                    // InternalBaseLanguage.g:1471:3: ruleAttributeReferenceRule
+                    // InternalBaseLanguage.g:1414:2: ( ruleAttributeReferenceRule )
+                    // InternalBaseLanguage.g:1415:3: ruleAttributeReferenceRule
                     {
                     if ( state.backtracking==0 ) {
-                       before(grammarAccess.getReferenceRuleAccess().getAttributeReferenceRuleParserRuleCall_3()); 
+                       before(grammarAccess.getReferenceRuleAccess().getAttributeReferenceRuleParserRuleCall_2()); 
                     }
                     pushFollow(FOLLOW_2);
                     ruleAttributeReferenceRule();
@@ -4980,7 +4779,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     state._fsp--;
                     if (state.failed) return ;
                     if ( state.backtracking==0 ) {
-                       after(grammarAccess.getReferenceRuleAccess().getAttributeReferenceRuleParserRuleCall_3()); 
+                       after(grammarAccess.getReferenceRuleAccess().getAttributeReferenceRuleParserRuleCall_2()); 
                     }
 
                     }
@@ -5005,21 +4804,21 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
     // $ANTLR end "rule__ReferenceRule__Alternatives"
 
 
-    // $ANTLR start "rule__SelfReferenceRule__Alternatives"
-    // InternalBaseLanguage.g:1480:1: rule__SelfReferenceRule__Alternatives : ( ( ( rule__SelfReferenceRule__Group_0__0 ) ) | ( ( rule__SelfReferenceRule__Group_1__0 ) ) );
-    public final void rule__SelfReferenceRule__Alternatives() throws RecognitionException {
+    // $ANTLR start "rule__TypeDefinitionReferenceRule__Alternatives"
+    // InternalBaseLanguage.g:1424:1: rule__TypeDefinitionReferenceRule__Alternatives : ( ( ruleBaseDataReferenceRule ) | ( ruleStructuredDataDescriptionReferenceRule ) );
+    public final void rule__TypeDefinitionReferenceRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1484:1: ( ( ( rule__SelfReferenceRule__Group_0__0 ) ) | ( ( rule__SelfReferenceRule__Group_1__0 ) ) )
+            // InternalBaseLanguage.g:1428:1: ( ( ruleBaseDataReferenceRule ) | ( ruleStructuredDataDescriptionReferenceRule ) )
             int alt3=2;
             int LA3_0 = input.LA(1);
 
-            if ( (LA3_0==39) ) {
+            if ( (LA3_0==41) ) {
                 alt3=1;
             }
-            else if ( (LA3_0==40) ) {
+            else if ( (LA3_0==42) ) {
                 alt3=2;
             }
             else {
@@ -5031,110 +4830,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             }
             switch (alt3) {
                 case 1 :
-                    // InternalBaseLanguage.g:1485:2: ( ( rule__SelfReferenceRule__Group_0__0 ) )
+                    // InternalBaseLanguage.g:1429:2: ( ruleBaseDataReferenceRule )
                     {
-                    // InternalBaseLanguage.g:1485:2: ( ( rule__SelfReferenceRule__Group_0__0 ) )
-                    // InternalBaseLanguage.g:1486:3: ( rule__SelfReferenceRule__Group_0__0 )
-                    {
-                    if ( state.backtracking==0 ) {
-                       before(grammarAccess.getSelfReferenceRuleAccess().getGroup_0()); 
-                    }
-                    // InternalBaseLanguage.g:1487:3: ( rule__SelfReferenceRule__Group_0__0 )
-                    // InternalBaseLanguage.g:1487:4: rule__SelfReferenceRule__Group_0__0
-                    {
-                    pushFollow(FOLLOW_2);
-                    rule__SelfReferenceRule__Group_0__0();
-
-                    state._fsp--;
-                    if (state.failed) return ;
-
-                    }
-
-                    if ( state.backtracking==0 ) {
-                       after(grammarAccess.getSelfReferenceRuleAccess().getGroup_0()); 
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 2 :
-                    // InternalBaseLanguage.g:1491:2: ( ( rule__SelfReferenceRule__Group_1__0 ) )
-                    {
-                    // InternalBaseLanguage.g:1491:2: ( ( rule__SelfReferenceRule__Group_1__0 ) )
-                    // InternalBaseLanguage.g:1492:3: ( rule__SelfReferenceRule__Group_1__0 )
-                    {
-                    if ( state.backtracking==0 ) {
-                       before(grammarAccess.getSelfReferenceRuleAccess().getGroup_1()); 
-                    }
-                    // InternalBaseLanguage.g:1493:3: ( rule__SelfReferenceRule__Group_1__0 )
-                    // InternalBaseLanguage.g:1493:4: rule__SelfReferenceRule__Group_1__0
-                    {
-                    pushFollow(FOLLOW_2);
-                    rule__SelfReferenceRule__Group_1__0();
-
-                    state._fsp--;
-                    if (state.failed) return ;
-
-                    }
-
-                    if ( state.backtracking==0 ) {
-                       after(grammarAccess.getSelfReferenceRuleAccess().getGroup_1()); 
-                    }
-
-                    }
-
-
-                    }
-                    break;
-
-            }
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "rule__SelfReferenceRule__Alternatives"
-
-
-    // $ANTLR start "rule__TypeDefinitionReferenceRule__Alternatives"
-    // InternalBaseLanguage.g:1501:1: rule__TypeDefinitionReferenceRule__Alternatives : ( ( ruleBaseDataReferenceRule ) | ( ruleStructuredDataDescriptionReferenceRule ) );
-    public final void rule__TypeDefinitionReferenceRule__Alternatives() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:1505:1: ( ( ruleBaseDataReferenceRule ) | ( ruleStructuredDataDescriptionReferenceRule ) )
-            int alt4=2;
-            int LA4_0 = input.LA(1);
-
-            if ( (LA4_0==43) ) {
-                alt4=1;
-            }
-            else if ( (LA4_0==44) ) {
-                alt4=2;
-            }
-            else {
-                if (state.backtracking>0) {state.failed=true; return ;}
-                NoViableAltException nvae =
-                    new NoViableAltException("", 4, 0, input);
-
-                throw nvae;
-            }
-            switch (alt4) {
-                case 1 :
-                    // InternalBaseLanguage.g:1506:2: ( ruleBaseDataReferenceRule )
-                    {
-                    // InternalBaseLanguage.g:1506:2: ( ruleBaseDataReferenceRule )
-                    // InternalBaseLanguage.g:1507:3: ruleBaseDataReferenceRule
+                    // InternalBaseLanguage.g:1429:2: ( ruleBaseDataReferenceRule )
+                    // InternalBaseLanguage.g:1430:3: ruleBaseDataReferenceRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getTypeDefinitionReferenceRuleAccess().getBaseDataReferenceRuleParserRuleCall_0()); 
@@ -5154,10 +4853,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1512:2: ( ruleStructuredDataDescriptionReferenceRule )
+                    // InternalBaseLanguage.g:1435:2: ( ruleStructuredDataDescriptionReferenceRule )
                     {
-                    // InternalBaseLanguage.g:1512:2: ( ruleStructuredDataDescriptionReferenceRule )
-                    // InternalBaseLanguage.g:1513:3: ruleStructuredDataDescriptionReferenceRule
+                    // InternalBaseLanguage.g:1435:2: ( ruleStructuredDataDescriptionReferenceRule )
+                    // InternalBaseLanguage.g:1436:3: ruleStructuredDataDescriptionReferenceRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getTypeDefinitionReferenceRuleAccess().getStructuredDataDescriptionReferenceRuleParserRuleCall_1()); 
@@ -5194,52 +4893,52 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__LiteralRule__Alternatives"
-    // InternalBaseLanguage.g:1522:1: rule__LiteralRule__Alternatives : ( ( ruleNumberLiteralRule ) | ( ruleStringLiteralRule ) | ( ruleBooleanLiteralRule ) | ( ruleInstanceLiteralRule ) );
+    // InternalBaseLanguage.g:1445:1: rule__LiteralRule__Alternatives : ( ( ruleNumberLiteralRule ) | ( ruleStringLiteralRule ) | ( ruleBooleanLiteralRule ) | ( ruleInstanceLiteralRule ) );
     public final void rule__LiteralRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1526:1: ( ( ruleNumberLiteralRule ) | ( ruleStringLiteralRule ) | ( ruleBooleanLiteralRule ) | ( ruleInstanceLiteralRule ) )
-            int alt5=4;
+            // InternalBaseLanguage.g:1449:1: ( ( ruleNumberLiteralRule ) | ( ruleStringLiteralRule ) | ( ruleBooleanLiteralRule ) | ( ruleInstanceLiteralRule ) )
+            int alt4=4;
             switch ( input.LA(1) ) {
             case RULE_DOUBLE:
             case RULE_INT:
                 {
-                alt5=1;
+                alt4=1;
                 }
                 break;
             case RULE_STRING:
                 {
-                alt5=2;
+                alt4=2;
                 }
                 break;
             case 17:
-            case 61:
+            case 59:
                 {
-                alt5=3;
+                alt4=3;
                 }
                 break;
             case RULE_ID:
             case RULE_QUOTED_ID:
                 {
-                alt5=4;
+                alt4=4;
                 }
                 break;
             default:
                 if (state.backtracking>0) {state.failed=true; return ;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 5, 0, input);
+                    new NoViableAltException("", 4, 0, input);
 
                 throw nvae;
             }
 
-            switch (alt5) {
+            switch (alt4) {
                 case 1 :
-                    // InternalBaseLanguage.g:1527:2: ( ruleNumberLiteralRule )
+                    // InternalBaseLanguage.g:1450:2: ( ruleNumberLiteralRule )
                     {
-                    // InternalBaseLanguage.g:1527:2: ( ruleNumberLiteralRule )
-                    // InternalBaseLanguage.g:1528:3: ruleNumberLiteralRule
+                    // InternalBaseLanguage.g:1450:2: ( ruleNumberLiteralRule )
+                    // InternalBaseLanguage.g:1451:3: ruleNumberLiteralRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getLiteralRuleAccess().getNumberLiteralRuleParserRuleCall_0()); 
@@ -5259,10 +4958,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1533:2: ( ruleStringLiteralRule )
+                    // InternalBaseLanguage.g:1456:2: ( ruleStringLiteralRule )
                     {
-                    // InternalBaseLanguage.g:1533:2: ( ruleStringLiteralRule )
-                    // InternalBaseLanguage.g:1534:3: ruleStringLiteralRule
+                    // InternalBaseLanguage.g:1456:2: ( ruleStringLiteralRule )
+                    // InternalBaseLanguage.g:1457:3: ruleStringLiteralRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getLiteralRuleAccess().getStringLiteralRuleParserRuleCall_1()); 
@@ -5282,10 +4981,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 3 :
-                    // InternalBaseLanguage.g:1539:2: ( ruleBooleanLiteralRule )
+                    // InternalBaseLanguage.g:1462:2: ( ruleBooleanLiteralRule )
                     {
-                    // InternalBaseLanguage.g:1539:2: ( ruleBooleanLiteralRule )
-                    // InternalBaseLanguage.g:1540:3: ruleBooleanLiteralRule
+                    // InternalBaseLanguage.g:1462:2: ( ruleBooleanLiteralRule )
+                    // InternalBaseLanguage.g:1463:3: ruleBooleanLiteralRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getLiteralRuleAccess().getBooleanLiteralRuleParserRuleCall_2()); 
@@ -5305,10 +5004,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 4 :
-                    // InternalBaseLanguage.g:1545:2: ( ruleInstanceLiteralRule )
+                    // InternalBaseLanguage.g:1468:2: ( ruleInstanceLiteralRule )
                     {
-                    // InternalBaseLanguage.g:1545:2: ( ruleInstanceLiteralRule )
-                    // InternalBaseLanguage.g:1546:3: ruleInstanceLiteralRule
+                    // InternalBaseLanguage.g:1468:2: ( ruleInstanceLiteralRule )
+                    // InternalBaseLanguage.g:1469:3: ruleInstanceLiteralRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getLiteralRuleAccess().getInstanceLiteralRuleParserRuleCall_3()); 
@@ -5345,35 +5044,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__NumberLiteralRule__Alternatives"
-    // InternalBaseLanguage.g:1555:1: rule__NumberLiteralRule__Alternatives : ( ( ruleRealLiteralRule ) | ( ruleIntegerLiteralRule ) );
+    // InternalBaseLanguage.g:1478:1: rule__NumberLiteralRule__Alternatives : ( ( ruleRealLiteralRule ) | ( ruleIntegerLiteralRule ) );
     public final void rule__NumberLiteralRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1559:1: ( ( ruleRealLiteralRule ) | ( ruleIntegerLiteralRule ) )
-            int alt6=2;
-            int LA6_0 = input.LA(1);
+            // InternalBaseLanguage.g:1482:1: ( ( ruleRealLiteralRule ) | ( ruleIntegerLiteralRule ) )
+            int alt5=2;
+            int LA5_0 = input.LA(1);
 
-            if ( (LA6_0==RULE_DOUBLE) ) {
-                alt6=1;
+            if ( (LA5_0==RULE_DOUBLE) ) {
+                alt5=1;
             }
-            else if ( (LA6_0==RULE_INT) ) {
-                alt6=2;
+            else if ( (LA5_0==RULE_INT) ) {
+                alt5=2;
             }
             else {
                 if (state.backtracking>0) {state.failed=true; return ;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 6, 0, input);
+                    new NoViableAltException("", 5, 0, input);
 
                 throw nvae;
             }
-            switch (alt6) {
+            switch (alt5) {
                 case 1 :
-                    // InternalBaseLanguage.g:1560:2: ( ruleRealLiteralRule )
+                    // InternalBaseLanguage.g:1483:2: ( ruleRealLiteralRule )
                     {
-                    // InternalBaseLanguage.g:1560:2: ( ruleRealLiteralRule )
-                    // InternalBaseLanguage.g:1561:3: ruleRealLiteralRule
+                    // InternalBaseLanguage.g:1483:2: ( ruleRealLiteralRule )
+                    // InternalBaseLanguage.g:1484:3: ruleRealLiteralRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getNumberLiteralRuleAccess().getRealLiteralRuleParserRuleCall_0()); 
@@ -5393,10 +5092,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1566:2: ( ruleIntegerLiteralRule )
+                    // InternalBaseLanguage.g:1489:2: ( ruleIntegerLiteralRule )
                     {
-                    // InternalBaseLanguage.g:1566:2: ( ruleIntegerLiteralRule )
-                    // InternalBaseLanguage.g:1567:3: ruleIntegerLiteralRule
+                    // InternalBaseLanguage.g:1489:2: ( ruleIntegerLiteralRule )
+                    // InternalBaseLanguage.g:1490:3: ruleIntegerLiteralRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getNumberLiteralRuleAccess().getIntegerLiteralRuleParserRuleCall_1()); 
@@ -5433,44 +5132,44 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__SiPrefixRule__Alternatives"
-    // InternalBaseLanguage.g:1576:1: rule__SiPrefixRule__Alternatives : ( ( RULE_ID ) | ( '\\u00B5' ) | ( '\\u03BC' ) );
+    // InternalBaseLanguage.g:1499:1: rule__SiPrefixRule__Alternatives : ( ( RULE_ID ) | ( '\\u00B5' ) | ( '\\u03BC' ) );
     public final void rule__SiPrefixRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1580:1: ( ( RULE_ID ) | ( '\\u00B5' ) | ( '\\u03BC' ) )
-            int alt7=3;
+            // InternalBaseLanguage.g:1503:1: ( ( RULE_ID ) | ( '\\u00B5' ) | ( '\\u03BC' ) )
+            int alt6=3;
             switch ( input.LA(1) ) {
             case RULE_ID:
                 {
-                alt7=1;
+                alt6=1;
                 }
                 break;
             case 15:
                 {
-                alt7=2;
+                alt6=2;
                 }
                 break;
             case 16:
                 {
-                alt7=3;
+                alt6=3;
                 }
                 break;
             default:
                 if (state.backtracking>0) {state.failed=true; return ;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 7, 0, input);
+                    new NoViableAltException("", 6, 0, input);
 
                 throw nvae;
             }
 
-            switch (alt7) {
+            switch (alt6) {
                 case 1 :
-                    // InternalBaseLanguage.g:1581:2: ( RULE_ID )
+                    // InternalBaseLanguage.g:1504:2: ( RULE_ID )
                     {
-                    // InternalBaseLanguage.g:1581:2: ( RULE_ID )
-                    // InternalBaseLanguage.g:1582:3: RULE_ID
+                    // InternalBaseLanguage.g:1504:2: ( RULE_ID )
+                    // InternalBaseLanguage.g:1505:3: RULE_ID
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getSiPrefixRuleAccess().getIDTerminalRuleCall_0()); 
@@ -5486,10 +5185,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1587:2: ( '\\u00B5' )
+                    // InternalBaseLanguage.g:1510:2: ( '\\u00B5' )
                     {
-                    // InternalBaseLanguage.g:1587:2: ( '\\u00B5' )
-                    // InternalBaseLanguage.g:1588:3: '\\u00B5'
+                    // InternalBaseLanguage.g:1510:2: ( '\\u00B5' )
+                    // InternalBaseLanguage.g:1511:3: '\\u00B5'
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getSiPrefixRuleAccess().getMicroSignKeyword_1()); 
@@ -5505,10 +5204,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 3 :
-                    // InternalBaseLanguage.g:1593:2: ( '\\u03BC' )
+                    // InternalBaseLanguage.g:1516:2: ( '\\u03BC' )
                     {
-                    // InternalBaseLanguage.g:1593:2: ( '\\u03BC' )
-                    // InternalBaseLanguage.g:1594:3: '\\u03BC'
+                    // InternalBaseLanguage.g:1516:2: ( '\\u03BC' )
+                    // InternalBaseLanguage.g:1517:3: '\\u03BC'
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getSiPrefixRuleAccess().getGreekSmallLetterMuKeyword_2()); 
@@ -5541,41 +5240,41 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BooleanLiteralRule__Alternatives_1"
-    // InternalBaseLanguage.g:1603:1: rule__BooleanLiteralRule__Alternatives_1 : ( ( ( rule__BooleanLiteralRule__LiteralAssignment_1_0 ) ) | ( 'false' ) );
+    // InternalBaseLanguage.g:1526:1: rule__BooleanLiteralRule__Alternatives_1 : ( ( ( rule__BooleanLiteralRule__LiteralAssignment_1_0 ) ) | ( 'false' ) );
     public final void rule__BooleanLiteralRule__Alternatives_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1607:1: ( ( ( rule__BooleanLiteralRule__LiteralAssignment_1_0 ) ) | ( 'false' ) )
-            int alt8=2;
-            int LA8_0 = input.LA(1);
+            // InternalBaseLanguage.g:1530:1: ( ( ( rule__BooleanLiteralRule__LiteralAssignment_1_0 ) ) | ( 'false' ) )
+            int alt7=2;
+            int LA7_0 = input.LA(1);
 
-            if ( (LA8_0==61) ) {
-                alt8=1;
+            if ( (LA7_0==59) ) {
+                alt7=1;
             }
-            else if ( (LA8_0==17) ) {
-                alt8=2;
+            else if ( (LA7_0==17) ) {
+                alt7=2;
             }
             else {
                 if (state.backtracking>0) {state.failed=true; return ;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 8, 0, input);
+                    new NoViableAltException("", 7, 0, input);
 
                 throw nvae;
             }
-            switch (alt8) {
+            switch (alt7) {
                 case 1 :
-                    // InternalBaseLanguage.g:1608:2: ( ( rule__BooleanLiteralRule__LiteralAssignment_1_0 ) )
+                    // InternalBaseLanguage.g:1531:2: ( ( rule__BooleanLiteralRule__LiteralAssignment_1_0 ) )
                     {
-                    // InternalBaseLanguage.g:1608:2: ( ( rule__BooleanLiteralRule__LiteralAssignment_1_0 ) )
-                    // InternalBaseLanguage.g:1609:3: ( rule__BooleanLiteralRule__LiteralAssignment_1_0 )
+                    // InternalBaseLanguage.g:1531:2: ( ( rule__BooleanLiteralRule__LiteralAssignment_1_0 ) )
+                    // InternalBaseLanguage.g:1532:3: ( rule__BooleanLiteralRule__LiteralAssignment_1_0 )
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getBooleanLiteralRuleAccess().getLiteralAssignment_1_0()); 
                     }
-                    // InternalBaseLanguage.g:1610:3: ( rule__BooleanLiteralRule__LiteralAssignment_1_0 )
-                    // InternalBaseLanguage.g:1610:4: rule__BooleanLiteralRule__LiteralAssignment_1_0
+                    // InternalBaseLanguage.g:1533:3: ( rule__BooleanLiteralRule__LiteralAssignment_1_0 )
+                    // InternalBaseLanguage.g:1533:4: rule__BooleanLiteralRule__LiteralAssignment_1_0
                     {
                     pushFollow(FOLLOW_2);
                     rule__BooleanLiteralRule__LiteralAssignment_1_0();
@@ -5595,10 +5294,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1614:2: ( 'false' )
+                    // InternalBaseLanguage.g:1537:2: ( 'false' )
                     {
-                    // InternalBaseLanguage.g:1614:2: ( 'false' )
-                    // InternalBaseLanguage.g:1615:3: 'false'
+                    // InternalBaseLanguage.g:1537:2: ( 'false' )
+                    // InternalBaseLanguage.g:1538:3: 'false'
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getBooleanLiteralRuleAccess().getFalseKeyword_1_1()); 
@@ -5631,73 +5330,73 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__TypeRule__Alternatives"
-    // InternalBaseLanguage.g:1624:1: rule__TypeRule__Alternatives : ( ( ruleArrayTypeRule ) | ( ruleBaseTypeRule ) | ( ruleTypeReferenceRule ) | ( ruleEnumReferenceRule ) | ( ruleExpressionTypeRule ) | ( ruleLiteralTypeRule ) | ( ruleDataTypeRule ) | ( rulePathTypeRule ) );
+    // InternalBaseLanguage.g:1547:1: rule__TypeRule__Alternatives : ( ( ruleArrayTypeRule ) | ( ruleBaseTypeRule ) | ( ruleTypeReferenceRule ) | ( ruleEnumReferenceRule ) | ( ruleExpressionTypeRule ) | ( ruleLiteralTypeRule ) | ( ruleDataTypeRule ) | ( rulePathTypeRule ) );
     public final void rule__TypeRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1628:1: ( ( ruleArrayTypeRule ) | ( ruleBaseTypeRule ) | ( ruleTypeReferenceRule ) | ( ruleEnumReferenceRule ) | ( ruleExpressionTypeRule ) | ( ruleLiteralTypeRule ) | ( ruleDataTypeRule ) | ( rulePathTypeRule ) )
-            int alt9=8;
+            // InternalBaseLanguage.g:1551:1: ( ( ruleArrayTypeRule ) | ( ruleBaseTypeRule ) | ( ruleTypeReferenceRule ) | ( ruleEnumReferenceRule ) | ( ruleExpressionTypeRule ) | ( ruleLiteralTypeRule ) | ( ruleDataTypeRule ) | ( rulePathTypeRule ) )
+            int alt8=8;
             switch ( input.LA(1) ) {
-            case 59:
-                {
-                alt9=1;
-                }
-                break;
-            case 53:
-            case 55:
-            case 56:
             case 57:
-            case 58:
                 {
-                alt9=2;
-                }
-                break;
-            case 44:
-                {
-                alt9=3;
+                alt8=1;
                 }
                 break;
             case 51:
+            case 53:
+            case 54:
+            case 55:
+            case 56:
                 {
-                alt9=4;
+                alt8=2;
                 }
                 break;
-            case 54:
+            case 42:
                 {
-                alt9=5;
+                alt8=3;
+                }
+                break;
+            case 49:
+                {
+                alt8=4;
                 }
                 break;
             case 52:
                 {
-                alt9=6;
+                alt8=5;
                 }
                 break;
-            case 43:
+            case 50:
                 {
-                alt9=7;
+                alt8=6;
+                }
+                break;
+            case 41:
+                {
+                alt8=7;
                 }
                 break;
             case 38:
                 {
-                alt9=8;
+                alt8=8;
                 }
                 break;
             default:
                 if (state.backtracking>0) {state.failed=true; return ;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 9, 0, input);
+                    new NoViableAltException("", 8, 0, input);
 
                 throw nvae;
             }
 
-            switch (alt9) {
+            switch (alt8) {
                 case 1 :
-                    // InternalBaseLanguage.g:1629:2: ( ruleArrayTypeRule )
+                    // InternalBaseLanguage.g:1552:2: ( ruleArrayTypeRule )
                     {
-                    // InternalBaseLanguage.g:1629:2: ( ruleArrayTypeRule )
-                    // InternalBaseLanguage.g:1630:3: ruleArrayTypeRule
+                    // InternalBaseLanguage.g:1552:2: ( ruleArrayTypeRule )
+                    // InternalBaseLanguage.g:1553:3: ruleArrayTypeRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getTypeRuleAccess().getArrayTypeRuleParserRuleCall_0()); 
@@ -5717,10 +5416,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1635:2: ( ruleBaseTypeRule )
+                    // InternalBaseLanguage.g:1558:2: ( ruleBaseTypeRule )
                     {
-                    // InternalBaseLanguage.g:1635:2: ( ruleBaseTypeRule )
-                    // InternalBaseLanguage.g:1636:3: ruleBaseTypeRule
+                    // InternalBaseLanguage.g:1558:2: ( ruleBaseTypeRule )
+                    // InternalBaseLanguage.g:1559:3: ruleBaseTypeRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getTypeRuleAccess().getBaseTypeRuleParserRuleCall_1()); 
@@ -5740,10 +5439,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 3 :
-                    // InternalBaseLanguage.g:1641:2: ( ruleTypeReferenceRule )
+                    // InternalBaseLanguage.g:1564:2: ( ruleTypeReferenceRule )
                     {
-                    // InternalBaseLanguage.g:1641:2: ( ruleTypeReferenceRule )
-                    // InternalBaseLanguage.g:1642:3: ruleTypeReferenceRule
+                    // InternalBaseLanguage.g:1564:2: ( ruleTypeReferenceRule )
+                    // InternalBaseLanguage.g:1565:3: ruleTypeReferenceRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getTypeRuleAccess().getTypeReferenceRuleParserRuleCall_2()); 
@@ -5763,10 +5462,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 4 :
-                    // InternalBaseLanguage.g:1647:2: ( ruleEnumReferenceRule )
+                    // InternalBaseLanguage.g:1570:2: ( ruleEnumReferenceRule )
                     {
-                    // InternalBaseLanguage.g:1647:2: ( ruleEnumReferenceRule )
-                    // InternalBaseLanguage.g:1648:3: ruleEnumReferenceRule
+                    // InternalBaseLanguage.g:1570:2: ( ruleEnumReferenceRule )
+                    // InternalBaseLanguage.g:1571:3: ruleEnumReferenceRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getTypeRuleAccess().getEnumReferenceRuleParserRuleCall_3()); 
@@ -5786,10 +5485,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 5 :
-                    // InternalBaseLanguage.g:1653:2: ( ruleExpressionTypeRule )
+                    // InternalBaseLanguage.g:1576:2: ( ruleExpressionTypeRule )
                     {
-                    // InternalBaseLanguage.g:1653:2: ( ruleExpressionTypeRule )
-                    // InternalBaseLanguage.g:1654:3: ruleExpressionTypeRule
+                    // InternalBaseLanguage.g:1576:2: ( ruleExpressionTypeRule )
+                    // InternalBaseLanguage.g:1577:3: ruleExpressionTypeRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getTypeRuleAccess().getExpressionTypeRuleParserRuleCall_4()); 
@@ -5809,10 +5508,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 6 :
-                    // InternalBaseLanguage.g:1659:2: ( ruleLiteralTypeRule )
+                    // InternalBaseLanguage.g:1582:2: ( ruleLiteralTypeRule )
                     {
-                    // InternalBaseLanguage.g:1659:2: ( ruleLiteralTypeRule )
-                    // InternalBaseLanguage.g:1660:3: ruleLiteralTypeRule
+                    // InternalBaseLanguage.g:1582:2: ( ruleLiteralTypeRule )
+                    // InternalBaseLanguage.g:1583:3: ruleLiteralTypeRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getTypeRuleAccess().getLiteralTypeRuleParserRuleCall_5()); 
@@ -5832,10 +5531,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 7 :
-                    // InternalBaseLanguage.g:1665:2: ( ruleDataTypeRule )
+                    // InternalBaseLanguage.g:1588:2: ( ruleDataTypeRule )
                     {
-                    // InternalBaseLanguage.g:1665:2: ( ruleDataTypeRule )
-                    // InternalBaseLanguage.g:1666:3: ruleDataTypeRule
+                    // InternalBaseLanguage.g:1588:2: ( ruleDataTypeRule )
+                    // InternalBaseLanguage.g:1589:3: ruleDataTypeRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getTypeRuleAccess().getDataTypeRuleParserRuleCall_6()); 
@@ -5855,10 +5554,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 8 :
-                    // InternalBaseLanguage.g:1671:2: ( rulePathTypeRule )
+                    // InternalBaseLanguage.g:1594:2: ( rulePathTypeRule )
                     {
-                    // InternalBaseLanguage.g:1671:2: ( rulePathTypeRule )
-                    // InternalBaseLanguage.g:1672:3: rulePathTypeRule
+                    // InternalBaseLanguage.g:1594:2: ( rulePathTypeRule )
+                    // InternalBaseLanguage.g:1595:3: rulePathTypeRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getTypeRuleAccess().getPathTypeRuleParserRuleCall_7()); 
@@ -5895,54 +5594,54 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BaseTypeRule__Alternatives"
-    // InternalBaseLanguage.g:1681:1: rule__BaseTypeRule__Alternatives : ( ( ruleStringTypeRule ) | ( ruleIntTypeRule ) | ( ruleRealTypeRule ) | ( ruleBooleanTypeRule ) | ( ruleVoidTypeRule ) );
+    // InternalBaseLanguage.g:1604:1: rule__BaseTypeRule__Alternatives : ( ( ruleStringTypeRule ) | ( ruleIntTypeRule ) | ( ruleRealTypeRule ) | ( ruleBooleanTypeRule ) | ( ruleVoidTypeRule ) );
     public final void rule__BaseTypeRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1685:1: ( ( ruleStringTypeRule ) | ( ruleIntTypeRule ) | ( ruleRealTypeRule ) | ( ruleBooleanTypeRule ) | ( ruleVoidTypeRule ) )
-            int alt10=5;
+            // InternalBaseLanguage.g:1608:1: ( ( ruleStringTypeRule ) | ( ruleIntTypeRule ) | ( ruleRealTypeRule ) | ( ruleBooleanTypeRule ) | ( ruleVoidTypeRule ) )
+            int alt9=5;
             switch ( input.LA(1) ) {
+            case 51:
+                {
+                alt9=1;
+                }
+                break;
             case 53:
                 {
-                alt10=1;
+                alt9=2;
+                }
+                break;
+            case 54:
+                {
+                alt9=3;
                 }
                 break;
             case 55:
                 {
-                alt10=2;
+                alt9=4;
                 }
                 break;
             case 56:
                 {
-                alt10=3;
-                }
-                break;
-            case 57:
-                {
-                alt10=4;
-                }
-                break;
-            case 58:
-                {
-                alt10=5;
+                alt9=5;
                 }
                 break;
             default:
                 if (state.backtracking>0) {state.failed=true; return ;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 10, 0, input);
+                    new NoViableAltException("", 9, 0, input);
 
                 throw nvae;
             }
 
-            switch (alt10) {
+            switch (alt9) {
                 case 1 :
-                    // InternalBaseLanguage.g:1686:2: ( ruleStringTypeRule )
+                    // InternalBaseLanguage.g:1609:2: ( ruleStringTypeRule )
                     {
-                    // InternalBaseLanguage.g:1686:2: ( ruleStringTypeRule )
-                    // InternalBaseLanguage.g:1687:3: ruleStringTypeRule
+                    // InternalBaseLanguage.g:1609:2: ( ruleStringTypeRule )
+                    // InternalBaseLanguage.g:1610:3: ruleStringTypeRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getBaseTypeRuleAccess().getStringTypeRuleParserRuleCall_0()); 
@@ -5962,10 +5661,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1692:2: ( ruleIntTypeRule )
+                    // InternalBaseLanguage.g:1615:2: ( ruleIntTypeRule )
                     {
-                    // InternalBaseLanguage.g:1692:2: ( ruleIntTypeRule )
-                    // InternalBaseLanguage.g:1693:3: ruleIntTypeRule
+                    // InternalBaseLanguage.g:1615:2: ( ruleIntTypeRule )
+                    // InternalBaseLanguage.g:1616:3: ruleIntTypeRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getBaseTypeRuleAccess().getIntTypeRuleParserRuleCall_1()); 
@@ -5985,10 +5684,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 3 :
-                    // InternalBaseLanguage.g:1698:2: ( ruleRealTypeRule )
+                    // InternalBaseLanguage.g:1621:2: ( ruleRealTypeRule )
                     {
-                    // InternalBaseLanguage.g:1698:2: ( ruleRealTypeRule )
-                    // InternalBaseLanguage.g:1699:3: ruleRealTypeRule
+                    // InternalBaseLanguage.g:1621:2: ( ruleRealTypeRule )
+                    // InternalBaseLanguage.g:1622:3: ruleRealTypeRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getBaseTypeRuleAccess().getRealTypeRuleParserRuleCall_2()); 
@@ -6008,10 +5707,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 4 :
-                    // InternalBaseLanguage.g:1704:2: ( ruleBooleanTypeRule )
+                    // InternalBaseLanguage.g:1627:2: ( ruleBooleanTypeRule )
                     {
-                    // InternalBaseLanguage.g:1704:2: ( ruleBooleanTypeRule )
-                    // InternalBaseLanguage.g:1705:3: ruleBooleanTypeRule
+                    // InternalBaseLanguage.g:1627:2: ( ruleBooleanTypeRule )
+                    // InternalBaseLanguage.g:1628:3: ruleBooleanTypeRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getBaseTypeRuleAccess().getBooleanTypeRuleParserRuleCall_3()); 
@@ -6031,10 +5730,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 5 :
-                    // InternalBaseLanguage.g:1710:2: ( ruleVoidTypeRule )
+                    // InternalBaseLanguage.g:1633:2: ( ruleVoidTypeRule )
                     {
-                    // InternalBaseLanguage.g:1710:2: ( ruleVoidTypeRule )
-                    // InternalBaseLanguage.g:1711:3: ruleVoidTypeRule
+                    // InternalBaseLanguage.g:1633:2: ( ruleVoidTypeRule )
+                    // InternalBaseLanguage.g:1634:3: ruleVoidTypeRule
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getBaseTypeRuleAccess().getVoidTypeRuleParserRuleCall_4()); 
@@ -6071,35 +5770,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__StringOrId__Alternatives"
-    // InternalBaseLanguage.g:1720:1: rule__StringOrId__Alternatives : ( ( RULE_QUOTED_ID ) | ( RULE_ID ) );
+    // InternalBaseLanguage.g:1643:1: rule__StringOrId__Alternatives : ( ( RULE_QUOTED_ID ) | ( RULE_ID ) );
     public final void rule__StringOrId__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1724:1: ( ( RULE_QUOTED_ID ) | ( RULE_ID ) )
-            int alt11=2;
-            int LA11_0 = input.LA(1);
+            // InternalBaseLanguage.g:1647:1: ( ( RULE_QUOTED_ID ) | ( RULE_ID ) )
+            int alt10=2;
+            int LA10_0 = input.LA(1);
 
-            if ( (LA11_0==RULE_QUOTED_ID) ) {
-                alt11=1;
+            if ( (LA10_0==RULE_QUOTED_ID) ) {
+                alt10=1;
             }
-            else if ( (LA11_0==RULE_ID) ) {
-                alt11=2;
+            else if ( (LA10_0==RULE_ID) ) {
+                alt10=2;
             }
             else {
                 if (state.backtracking>0) {state.failed=true; return ;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 11, 0, input);
+                    new NoViableAltException("", 10, 0, input);
 
                 throw nvae;
             }
-            switch (alt11) {
+            switch (alt10) {
                 case 1 :
-                    // InternalBaseLanguage.g:1725:2: ( RULE_QUOTED_ID )
+                    // InternalBaseLanguage.g:1648:2: ( RULE_QUOTED_ID )
                     {
-                    // InternalBaseLanguage.g:1725:2: ( RULE_QUOTED_ID )
-                    // InternalBaseLanguage.g:1726:3: RULE_QUOTED_ID
+                    // InternalBaseLanguage.g:1648:2: ( RULE_QUOTED_ID )
+                    // InternalBaseLanguage.g:1649:3: RULE_QUOTED_ID
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getStringOrIdAccess().getQUOTED_IDTerminalRuleCall_0()); 
@@ -6115,10 +5814,10 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1731:2: ( RULE_ID )
+                    // InternalBaseLanguage.g:1654:2: ( RULE_ID )
                     {
-                    // InternalBaseLanguage.g:1731:2: ( RULE_ID )
-                    // InternalBaseLanguage.g:1732:3: RULE_ID
+                    // InternalBaseLanguage.g:1654:2: ( RULE_ID )
+                    // InternalBaseLanguage.g:1655:3: RULE_ID
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getStringOrIdAccess().getIDTerminalRuleCall_1()); 
@@ -6151,65 +5850,65 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ComparisonOperatorRule__Alternatives"
-    // InternalBaseLanguage.g:1741:1: rule__ComparisonOperatorRule__Alternatives : ( ( ( '>' ) ) | ( ( '>=' ) ) | ( ( '=' ) ) | ( ( '!=' ) ) | ( ( '<=' ) ) | ( ( '<' ) ) );
+    // InternalBaseLanguage.g:1664:1: rule__ComparisonOperatorRule__Alternatives : ( ( ( '>' ) ) | ( ( '>=' ) ) | ( ( '=' ) ) | ( ( '!=' ) ) | ( ( '<=' ) ) | ( ( '<' ) ) );
     public final void rule__ComparisonOperatorRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1745:1: ( ( ( '>' ) ) | ( ( '>=' ) ) | ( ( '=' ) ) | ( ( '!=' ) ) | ( ( '<=' ) ) | ( ( '<' ) ) )
-            int alt12=6;
+            // InternalBaseLanguage.g:1668:1: ( ( ( '>' ) ) | ( ( '>=' ) ) | ( ( '=' ) ) | ( ( '!=' ) ) | ( ( '<=' ) ) | ( ( '<' ) ) )
+            int alt11=6;
             switch ( input.LA(1) ) {
             case 18:
                 {
-                alt12=1;
+                alt11=1;
                 }
                 break;
             case 19:
                 {
-                alt12=2;
+                alt11=2;
                 }
                 break;
             case 20:
                 {
-                alt12=3;
+                alt11=3;
                 }
                 break;
             case 21:
                 {
-                alt12=4;
+                alt11=4;
                 }
                 break;
             case 22:
                 {
-                alt12=5;
+                alt11=5;
                 }
                 break;
             case 23:
                 {
-                alt12=6;
+                alt11=6;
                 }
                 break;
             default:
                 if (state.backtracking>0) {state.failed=true; return ;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 12, 0, input);
+                    new NoViableAltException("", 11, 0, input);
 
                 throw nvae;
             }
 
-            switch (alt12) {
+            switch (alt11) {
                 case 1 :
-                    // InternalBaseLanguage.g:1746:2: ( ( '>' ) )
+                    // InternalBaseLanguage.g:1669:2: ( ( '>' ) )
                     {
-                    // InternalBaseLanguage.g:1746:2: ( ( '>' ) )
-                    // InternalBaseLanguage.g:1747:3: ( '>' )
+                    // InternalBaseLanguage.g:1669:2: ( ( '>' ) )
+                    // InternalBaseLanguage.g:1670:3: ( '>' )
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getComparisonOperatorRuleAccess().getGreaterThanEnumLiteralDeclaration_0()); 
                     }
-                    // InternalBaseLanguage.g:1748:3: ( '>' )
-                    // InternalBaseLanguage.g:1748:4: '>'
+                    // InternalBaseLanguage.g:1671:3: ( '>' )
+                    // InternalBaseLanguage.g:1671:4: '>'
                     {
                     match(input,18,FOLLOW_2); if (state.failed) return ;
 
@@ -6225,16 +5924,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1752:2: ( ( '>=' ) )
+                    // InternalBaseLanguage.g:1675:2: ( ( '>=' ) )
                     {
-                    // InternalBaseLanguage.g:1752:2: ( ( '>=' ) )
-                    // InternalBaseLanguage.g:1753:3: ( '>=' )
+                    // InternalBaseLanguage.g:1675:2: ( ( '>=' ) )
+                    // InternalBaseLanguage.g:1676:3: ( '>=' )
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getComparisonOperatorRuleAccess().getGreaterEqualEnumLiteralDeclaration_1()); 
                     }
-                    // InternalBaseLanguage.g:1754:3: ( '>=' )
-                    // InternalBaseLanguage.g:1754:4: '>='
+                    // InternalBaseLanguage.g:1677:3: ( '>=' )
+                    // InternalBaseLanguage.g:1677:4: '>='
                     {
                     match(input,19,FOLLOW_2); if (state.failed) return ;
 
@@ -6250,16 +5949,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 3 :
-                    // InternalBaseLanguage.g:1758:2: ( ( '=' ) )
+                    // InternalBaseLanguage.g:1681:2: ( ( '=' ) )
                     {
-                    // InternalBaseLanguage.g:1758:2: ( ( '=' ) )
-                    // InternalBaseLanguage.g:1759:3: ( '=' )
+                    // InternalBaseLanguage.g:1681:2: ( ( '=' ) )
+                    // InternalBaseLanguage.g:1682:3: ( '=' )
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getComparisonOperatorRuleAccess().getEqualEnumLiteralDeclaration_2()); 
                     }
-                    // InternalBaseLanguage.g:1760:3: ( '=' )
-                    // InternalBaseLanguage.g:1760:4: '='
+                    // InternalBaseLanguage.g:1683:3: ( '=' )
+                    // InternalBaseLanguage.g:1683:4: '='
                     {
                     match(input,20,FOLLOW_2); if (state.failed) return ;
 
@@ -6275,16 +5974,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 4 :
-                    // InternalBaseLanguage.g:1764:2: ( ( '!=' ) )
+                    // InternalBaseLanguage.g:1687:2: ( ( '!=' ) )
                     {
-                    // InternalBaseLanguage.g:1764:2: ( ( '!=' ) )
-                    // InternalBaseLanguage.g:1765:3: ( '!=' )
+                    // InternalBaseLanguage.g:1687:2: ( ( '!=' ) )
+                    // InternalBaseLanguage.g:1688:3: ( '!=' )
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getComparisonOperatorRuleAccess().getUnequalEnumLiteralDeclaration_3()); 
                     }
-                    // InternalBaseLanguage.g:1766:3: ( '!=' )
-                    // InternalBaseLanguage.g:1766:4: '!='
+                    // InternalBaseLanguage.g:1689:3: ( '!=' )
+                    // InternalBaseLanguage.g:1689:4: '!='
                     {
                     match(input,21,FOLLOW_2); if (state.failed) return ;
 
@@ -6300,16 +5999,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 5 :
-                    // InternalBaseLanguage.g:1770:2: ( ( '<=' ) )
+                    // InternalBaseLanguage.g:1693:2: ( ( '<=' ) )
                     {
-                    // InternalBaseLanguage.g:1770:2: ( ( '<=' ) )
-                    // InternalBaseLanguage.g:1771:3: ( '<=' )
+                    // InternalBaseLanguage.g:1693:2: ( ( '<=' ) )
+                    // InternalBaseLanguage.g:1694:3: ( '<=' )
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getComparisonOperatorRuleAccess().getLessEqualEnumLiteralDeclaration_4()); 
                     }
-                    // InternalBaseLanguage.g:1772:3: ( '<=' )
-                    // InternalBaseLanguage.g:1772:4: '<='
+                    // InternalBaseLanguage.g:1695:3: ( '<=' )
+                    // InternalBaseLanguage.g:1695:4: '<='
                     {
                     match(input,22,FOLLOW_2); if (state.failed) return ;
 
@@ -6325,16 +6024,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 6 :
-                    // InternalBaseLanguage.g:1776:2: ( ( '<' ) )
+                    // InternalBaseLanguage.g:1699:2: ( ( '<' ) )
                     {
-                    // InternalBaseLanguage.g:1776:2: ( ( '<' ) )
-                    // InternalBaseLanguage.g:1777:3: ( '<' )
+                    // InternalBaseLanguage.g:1699:2: ( ( '<' ) )
+                    // InternalBaseLanguage.g:1700:3: ( '<' )
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getComparisonOperatorRuleAccess().getLessThanEnumLiteralDeclaration_5()); 
                     }
-                    // InternalBaseLanguage.g:1778:3: ( '<' )
-                    // InternalBaseLanguage.g:1778:4: '<'
+                    // InternalBaseLanguage.g:1701:3: ( '<' )
+                    // InternalBaseLanguage.g:1701:4: '<'
                     {
                     match(input,23,FOLLOW_2); if (state.failed) return ;
 
@@ -6367,41 +6066,41 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AddOrSubtractOperatorRule__Alternatives"
-    // InternalBaseLanguage.g:1786:1: rule__AddOrSubtractOperatorRule__Alternatives : ( ( ( '+' ) ) | ( ( '-' ) ) );
+    // InternalBaseLanguage.g:1709:1: rule__AddOrSubtractOperatorRule__Alternatives : ( ( ( '+' ) ) | ( ( '-' ) ) );
     public final void rule__AddOrSubtractOperatorRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1790:1: ( ( ( '+' ) ) | ( ( '-' ) ) )
-            int alt13=2;
-            int LA13_0 = input.LA(1);
+            // InternalBaseLanguage.g:1713:1: ( ( ( '+' ) ) | ( ( '-' ) ) )
+            int alt12=2;
+            int LA12_0 = input.LA(1);
 
-            if ( (LA13_0==24) ) {
-                alt13=1;
+            if ( (LA12_0==24) ) {
+                alt12=1;
             }
-            else if ( (LA13_0==25) ) {
-                alt13=2;
+            else if ( (LA12_0==25) ) {
+                alt12=2;
             }
             else {
                 if (state.backtracking>0) {state.failed=true; return ;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 13, 0, input);
+                    new NoViableAltException("", 12, 0, input);
 
                 throw nvae;
             }
-            switch (alt13) {
+            switch (alt12) {
                 case 1 :
-                    // InternalBaseLanguage.g:1791:2: ( ( '+' ) )
+                    // InternalBaseLanguage.g:1714:2: ( ( '+' ) )
                     {
-                    // InternalBaseLanguage.g:1791:2: ( ( '+' ) )
-                    // InternalBaseLanguage.g:1792:3: ( '+' )
+                    // InternalBaseLanguage.g:1714:2: ( ( '+' ) )
+                    // InternalBaseLanguage.g:1715:3: ( '+' )
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getAddOrSubtractOperatorRuleAccess().getAddEnumLiteralDeclaration_0()); 
                     }
-                    // InternalBaseLanguage.g:1793:3: ( '+' )
-                    // InternalBaseLanguage.g:1793:4: '+'
+                    // InternalBaseLanguage.g:1716:3: ( '+' )
+                    // InternalBaseLanguage.g:1716:4: '+'
                     {
                     match(input,24,FOLLOW_2); if (state.failed) return ;
 
@@ -6417,16 +6116,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1797:2: ( ( '-' ) )
+                    // InternalBaseLanguage.g:1720:2: ( ( '-' ) )
                     {
-                    // InternalBaseLanguage.g:1797:2: ( ( '-' ) )
-                    // InternalBaseLanguage.g:1798:3: ( '-' )
+                    // InternalBaseLanguage.g:1720:2: ( ( '-' ) )
+                    // InternalBaseLanguage.g:1721:3: ( '-' )
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getAddOrSubtractOperatorRuleAccess().getSubtractEnumLiteralDeclaration_1()); 
                     }
-                    // InternalBaseLanguage.g:1799:3: ( '-' )
-                    // InternalBaseLanguage.g:1799:4: '-'
+                    // InternalBaseLanguage.g:1722:3: ( '-' )
+                    // InternalBaseLanguage.g:1722:4: '-'
                     {
                     match(input,25,FOLLOW_2); if (state.failed) return ;
 
@@ -6459,50 +6158,50 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__MultiplyDivideModuloOperatorRule__Alternatives"
-    // InternalBaseLanguage.g:1807:1: rule__MultiplyDivideModuloOperatorRule__Alternatives : ( ( ( '*' ) ) | ( ( '/' ) ) | ( ( '%' ) ) );
+    // InternalBaseLanguage.g:1730:1: rule__MultiplyDivideModuloOperatorRule__Alternatives : ( ( ( '*' ) ) | ( ( '/' ) ) | ( ( '%' ) ) );
     public final void rule__MultiplyDivideModuloOperatorRule__Alternatives() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1811:1: ( ( ( '*' ) ) | ( ( '/' ) ) | ( ( '%' ) ) )
-            int alt14=3;
+            // InternalBaseLanguage.g:1734:1: ( ( ( '*' ) ) | ( ( '/' ) ) | ( ( '%' ) ) )
+            int alt13=3;
             switch ( input.LA(1) ) {
             case 26:
                 {
-                alt14=1;
+                alt13=1;
                 }
                 break;
             case 27:
                 {
-                alt14=2;
+                alt13=2;
                 }
                 break;
             case 28:
                 {
-                alt14=3;
+                alt13=3;
                 }
                 break;
             default:
                 if (state.backtracking>0) {state.failed=true; return ;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 14, 0, input);
+                    new NoViableAltException("", 13, 0, input);
 
                 throw nvae;
             }
 
-            switch (alt14) {
+            switch (alt13) {
                 case 1 :
-                    // InternalBaseLanguage.g:1812:2: ( ( '*' ) )
+                    // InternalBaseLanguage.g:1735:2: ( ( '*' ) )
                     {
-                    // InternalBaseLanguage.g:1812:2: ( ( '*' ) )
-                    // InternalBaseLanguage.g:1813:3: ( '*' )
+                    // InternalBaseLanguage.g:1735:2: ( ( '*' ) )
+                    // InternalBaseLanguage.g:1736:3: ( '*' )
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getMultiplyEnumLiteralDeclaration_0()); 
                     }
-                    // InternalBaseLanguage.g:1814:3: ( '*' )
-                    // InternalBaseLanguage.g:1814:4: '*'
+                    // InternalBaseLanguage.g:1737:3: ( '*' )
+                    // InternalBaseLanguage.g:1737:4: '*'
                     {
                     match(input,26,FOLLOW_2); if (state.failed) return ;
 
@@ -6518,16 +6217,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 2 :
-                    // InternalBaseLanguage.g:1818:2: ( ( '/' ) )
+                    // InternalBaseLanguage.g:1741:2: ( ( '/' ) )
                     {
-                    // InternalBaseLanguage.g:1818:2: ( ( '/' ) )
-                    // InternalBaseLanguage.g:1819:3: ( '/' )
+                    // InternalBaseLanguage.g:1741:2: ( ( '/' ) )
+                    // InternalBaseLanguage.g:1742:3: ( '/' )
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getDivideEnumLiteralDeclaration_1()); 
                     }
-                    // InternalBaseLanguage.g:1820:3: ( '/' )
-                    // InternalBaseLanguage.g:1820:4: '/'
+                    // InternalBaseLanguage.g:1743:3: ( '/' )
+                    // InternalBaseLanguage.g:1743:4: '/'
                     {
                     match(input,27,FOLLOW_2); if (state.failed) return ;
 
@@ -6543,16 +6242,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
                     }
                     break;
                 case 3 :
-                    // InternalBaseLanguage.g:1824:2: ( ( '%' ) )
+                    // InternalBaseLanguage.g:1747:2: ( ( '%' ) )
                     {
-                    // InternalBaseLanguage.g:1824:2: ( ( '%' ) )
-                    // InternalBaseLanguage.g:1825:3: ( '%' )
+                    // InternalBaseLanguage.g:1747:2: ( ( '%' ) )
+                    // InternalBaseLanguage.g:1748:3: ( '%' )
                     {
                     if ( state.backtracking==0 ) {
                        before(grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getModuloEnumLiteralDeclaration_2()); 
                     }
-                    // InternalBaseLanguage.g:1826:3: ( '%' )
-                    // InternalBaseLanguage.g:1826:4: '%'
+                    // InternalBaseLanguage.g:1749:3: ( '%' )
+                    // InternalBaseLanguage.g:1749:4: '%'
                     {
                     match(input,28,FOLLOW_2); if (state.failed) return ;
 
@@ -6585,14 +6284,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__OrExpressionRule__Group__0"
-    // InternalBaseLanguage.g:1834:1: rule__OrExpressionRule__Group__0 : rule__OrExpressionRule__Group__0__Impl rule__OrExpressionRule__Group__1 ;
+    // InternalBaseLanguage.g:1757:1: rule__OrExpressionRule__Group__0 : rule__OrExpressionRule__Group__0__Impl rule__OrExpressionRule__Group__1 ;
     public final void rule__OrExpressionRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1838:1: ( rule__OrExpressionRule__Group__0__Impl rule__OrExpressionRule__Group__1 )
-            // InternalBaseLanguage.g:1839:2: rule__OrExpressionRule__Group__0__Impl rule__OrExpressionRule__Group__1
+            // InternalBaseLanguage.g:1761:1: ( rule__OrExpressionRule__Group__0__Impl rule__OrExpressionRule__Group__1 )
+            // InternalBaseLanguage.g:1762:2: rule__OrExpressionRule__Group__0__Impl rule__OrExpressionRule__Group__1
             {
             pushFollow(FOLLOW_3);
             rule__OrExpressionRule__Group__0__Impl();
@@ -6623,23 +6322,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__OrExpressionRule__Group__0__Impl"
-    // InternalBaseLanguage.g:1846:1: rule__OrExpressionRule__Group__0__Impl : ( ( rule__OrExpressionRule__SubExpressionsAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:1769:1: rule__OrExpressionRule__Group__0__Impl : ( ( rule__OrExpressionRule__SubExpressionsAssignment_0 ) ) ;
     public final void rule__OrExpressionRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1850:1: ( ( ( rule__OrExpressionRule__SubExpressionsAssignment_0 ) ) )
-            // InternalBaseLanguage.g:1851:1: ( ( rule__OrExpressionRule__SubExpressionsAssignment_0 ) )
+            // InternalBaseLanguage.g:1773:1: ( ( ( rule__OrExpressionRule__SubExpressionsAssignment_0 ) ) )
+            // InternalBaseLanguage.g:1774:1: ( ( rule__OrExpressionRule__SubExpressionsAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:1851:1: ( ( rule__OrExpressionRule__SubExpressionsAssignment_0 ) )
-            // InternalBaseLanguage.g:1852:2: ( rule__OrExpressionRule__SubExpressionsAssignment_0 )
+            // InternalBaseLanguage.g:1774:1: ( ( rule__OrExpressionRule__SubExpressionsAssignment_0 ) )
+            // InternalBaseLanguage.g:1775:2: ( rule__OrExpressionRule__SubExpressionsAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsAssignment_0()); 
             }
-            // InternalBaseLanguage.g:1853:2: ( rule__OrExpressionRule__SubExpressionsAssignment_0 )
-            // InternalBaseLanguage.g:1853:3: rule__OrExpressionRule__SubExpressionsAssignment_0
+            // InternalBaseLanguage.g:1776:2: ( rule__OrExpressionRule__SubExpressionsAssignment_0 )
+            // InternalBaseLanguage.g:1776:3: rule__OrExpressionRule__SubExpressionsAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__OrExpressionRule__SubExpressionsAssignment_0();
@@ -6674,14 +6373,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__OrExpressionRule__Group__1"
-    // InternalBaseLanguage.g:1861:1: rule__OrExpressionRule__Group__1 : rule__OrExpressionRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:1784:1: rule__OrExpressionRule__Group__1 : rule__OrExpressionRule__Group__1__Impl ;
     public final void rule__OrExpressionRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1865:1: ( rule__OrExpressionRule__Group__1__Impl )
-            // InternalBaseLanguage.g:1866:2: rule__OrExpressionRule__Group__1__Impl
+            // InternalBaseLanguage.g:1788:1: ( rule__OrExpressionRule__Group__1__Impl )
+            // InternalBaseLanguage.g:1789:2: rule__OrExpressionRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__OrExpressionRule__Group__1__Impl();
@@ -6707,35 +6406,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__OrExpressionRule__Group__1__Impl"
-    // InternalBaseLanguage.g:1872:1: rule__OrExpressionRule__Group__1__Impl : ( ( rule__OrExpressionRule__Group_1__0 )* ) ;
+    // InternalBaseLanguage.g:1795:1: rule__OrExpressionRule__Group__1__Impl : ( ( rule__OrExpressionRule__Group_1__0 )* ) ;
     public final void rule__OrExpressionRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1876:1: ( ( ( rule__OrExpressionRule__Group_1__0 )* ) )
-            // InternalBaseLanguage.g:1877:1: ( ( rule__OrExpressionRule__Group_1__0 )* )
+            // InternalBaseLanguage.g:1799:1: ( ( ( rule__OrExpressionRule__Group_1__0 )* ) )
+            // InternalBaseLanguage.g:1800:1: ( ( rule__OrExpressionRule__Group_1__0 )* )
             {
-            // InternalBaseLanguage.g:1877:1: ( ( rule__OrExpressionRule__Group_1__0 )* )
-            // InternalBaseLanguage.g:1878:2: ( rule__OrExpressionRule__Group_1__0 )*
+            // InternalBaseLanguage.g:1800:1: ( ( rule__OrExpressionRule__Group_1__0 )* )
+            // InternalBaseLanguage.g:1801:2: ( rule__OrExpressionRule__Group_1__0 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getOrExpressionRuleAccess().getGroup_1()); 
             }
-            // InternalBaseLanguage.g:1879:2: ( rule__OrExpressionRule__Group_1__0 )*
-            loop15:
+            // InternalBaseLanguage.g:1802:2: ( rule__OrExpressionRule__Group_1__0 )*
+            loop14:
             do {
-                int alt15=2;
-                int LA15_0 = input.LA(1);
+                int alt14=2;
+                int LA14_0 = input.LA(1);
 
-                if ( (LA15_0==29) ) {
-                    alt15=1;
+                if ( (LA14_0==29) ) {
+                    alt14=1;
                 }
 
 
-                switch (alt15) {
+                switch (alt14) {
             	case 1 :
-            	    // InternalBaseLanguage.g:1879:3: rule__OrExpressionRule__Group_1__0
+            	    // InternalBaseLanguage.g:1802:3: rule__OrExpressionRule__Group_1__0
             	    {
             	    pushFollow(FOLLOW_4);
             	    rule__OrExpressionRule__Group_1__0();
@@ -6747,7 +6446,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop15;
+            	    break loop14;
                 }
             } while (true);
 
@@ -6776,14 +6475,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__OrExpressionRule__Group_1__0"
-    // InternalBaseLanguage.g:1888:1: rule__OrExpressionRule__Group_1__0 : rule__OrExpressionRule__Group_1__0__Impl rule__OrExpressionRule__Group_1__1 ;
+    // InternalBaseLanguage.g:1811:1: rule__OrExpressionRule__Group_1__0 : rule__OrExpressionRule__Group_1__0__Impl rule__OrExpressionRule__Group_1__1 ;
     public final void rule__OrExpressionRule__Group_1__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1892:1: ( rule__OrExpressionRule__Group_1__0__Impl rule__OrExpressionRule__Group_1__1 )
-            // InternalBaseLanguage.g:1893:2: rule__OrExpressionRule__Group_1__0__Impl rule__OrExpressionRule__Group_1__1
+            // InternalBaseLanguage.g:1815:1: ( rule__OrExpressionRule__Group_1__0__Impl rule__OrExpressionRule__Group_1__1 )
+            // InternalBaseLanguage.g:1816:2: rule__OrExpressionRule__Group_1__0__Impl rule__OrExpressionRule__Group_1__1
             {
             pushFollow(FOLLOW_5);
             rule__OrExpressionRule__Group_1__0__Impl();
@@ -6814,17 +6513,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__OrExpressionRule__Group_1__0__Impl"
-    // InternalBaseLanguage.g:1900:1: rule__OrExpressionRule__Group_1__0__Impl : ( 'OR' ) ;
+    // InternalBaseLanguage.g:1823:1: rule__OrExpressionRule__Group_1__0__Impl : ( 'OR' ) ;
     public final void rule__OrExpressionRule__Group_1__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1904:1: ( ( 'OR' ) )
-            // InternalBaseLanguage.g:1905:1: ( 'OR' )
+            // InternalBaseLanguage.g:1827:1: ( ( 'OR' ) )
+            // InternalBaseLanguage.g:1828:1: ( 'OR' )
             {
-            // InternalBaseLanguage.g:1905:1: ( 'OR' )
-            // InternalBaseLanguage.g:1906:2: 'OR'
+            // InternalBaseLanguage.g:1828:1: ( 'OR' )
+            // InternalBaseLanguage.g:1829:2: 'OR'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getOrExpressionRuleAccess().getORKeyword_1_0()); 
@@ -6855,14 +6554,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__OrExpressionRule__Group_1__1"
-    // InternalBaseLanguage.g:1915:1: rule__OrExpressionRule__Group_1__1 : rule__OrExpressionRule__Group_1__1__Impl ;
+    // InternalBaseLanguage.g:1838:1: rule__OrExpressionRule__Group_1__1 : rule__OrExpressionRule__Group_1__1__Impl ;
     public final void rule__OrExpressionRule__Group_1__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1919:1: ( rule__OrExpressionRule__Group_1__1__Impl )
-            // InternalBaseLanguage.g:1920:2: rule__OrExpressionRule__Group_1__1__Impl
+            // InternalBaseLanguage.g:1842:1: ( rule__OrExpressionRule__Group_1__1__Impl )
+            // InternalBaseLanguage.g:1843:2: rule__OrExpressionRule__Group_1__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__OrExpressionRule__Group_1__1__Impl();
@@ -6888,23 +6587,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__OrExpressionRule__Group_1__1__Impl"
-    // InternalBaseLanguage.g:1926:1: rule__OrExpressionRule__Group_1__1__Impl : ( ( rule__OrExpressionRule__SubExpressionsAssignment_1_1 ) ) ;
+    // InternalBaseLanguage.g:1849:1: rule__OrExpressionRule__Group_1__1__Impl : ( ( rule__OrExpressionRule__SubExpressionsAssignment_1_1 ) ) ;
     public final void rule__OrExpressionRule__Group_1__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1930:1: ( ( ( rule__OrExpressionRule__SubExpressionsAssignment_1_1 ) ) )
-            // InternalBaseLanguage.g:1931:1: ( ( rule__OrExpressionRule__SubExpressionsAssignment_1_1 ) )
+            // InternalBaseLanguage.g:1853:1: ( ( ( rule__OrExpressionRule__SubExpressionsAssignment_1_1 ) ) )
+            // InternalBaseLanguage.g:1854:1: ( ( rule__OrExpressionRule__SubExpressionsAssignment_1_1 ) )
             {
-            // InternalBaseLanguage.g:1931:1: ( ( rule__OrExpressionRule__SubExpressionsAssignment_1_1 ) )
-            // InternalBaseLanguage.g:1932:2: ( rule__OrExpressionRule__SubExpressionsAssignment_1_1 )
+            // InternalBaseLanguage.g:1854:1: ( ( rule__OrExpressionRule__SubExpressionsAssignment_1_1 ) )
+            // InternalBaseLanguage.g:1855:2: ( rule__OrExpressionRule__SubExpressionsAssignment_1_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsAssignment_1_1()); 
             }
-            // InternalBaseLanguage.g:1933:2: ( rule__OrExpressionRule__SubExpressionsAssignment_1_1 )
-            // InternalBaseLanguage.g:1933:3: rule__OrExpressionRule__SubExpressionsAssignment_1_1
+            // InternalBaseLanguage.g:1856:2: ( rule__OrExpressionRule__SubExpressionsAssignment_1_1 )
+            // InternalBaseLanguage.g:1856:3: rule__OrExpressionRule__SubExpressionsAssignment_1_1
             {
             pushFollow(FOLLOW_2);
             rule__OrExpressionRule__SubExpressionsAssignment_1_1();
@@ -6939,14 +6638,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__XorExpressionRule__Group__0"
-    // InternalBaseLanguage.g:1942:1: rule__XorExpressionRule__Group__0 : rule__XorExpressionRule__Group__0__Impl rule__XorExpressionRule__Group__1 ;
+    // InternalBaseLanguage.g:1865:1: rule__XorExpressionRule__Group__0 : rule__XorExpressionRule__Group__0__Impl rule__XorExpressionRule__Group__1 ;
     public final void rule__XorExpressionRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1946:1: ( rule__XorExpressionRule__Group__0__Impl rule__XorExpressionRule__Group__1 )
-            // InternalBaseLanguage.g:1947:2: rule__XorExpressionRule__Group__0__Impl rule__XorExpressionRule__Group__1
+            // InternalBaseLanguage.g:1869:1: ( rule__XorExpressionRule__Group__0__Impl rule__XorExpressionRule__Group__1 )
+            // InternalBaseLanguage.g:1870:2: rule__XorExpressionRule__Group__0__Impl rule__XorExpressionRule__Group__1
             {
             pushFollow(FOLLOW_6);
             rule__XorExpressionRule__Group__0__Impl();
@@ -6977,23 +6676,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__XorExpressionRule__Group__0__Impl"
-    // InternalBaseLanguage.g:1954:1: rule__XorExpressionRule__Group__0__Impl : ( ( rule__XorExpressionRule__SubExpressionsAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:1877:1: rule__XorExpressionRule__Group__0__Impl : ( ( rule__XorExpressionRule__SubExpressionsAssignment_0 ) ) ;
     public final void rule__XorExpressionRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1958:1: ( ( ( rule__XorExpressionRule__SubExpressionsAssignment_0 ) ) )
-            // InternalBaseLanguage.g:1959:1: ( ( rule__XorExpressionRule__SubExpressionsAssignment_0 ) )
+            // InternalBaseLanguage.g:1881:1: ( ( ( rule__XorExpressionRule__SubExpressionsAssignment_0 ) ) )
+            // InternalBaseLanguage.g:1882:1: ( ( rule__XorExpressionRule__SubExpressionsAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:1959:1: ( ( rule__XorExpressionRule__SubExpressionsAssignment_0 ) )
-            // InternalBaseLanguage.g:1960:2: ( rule__XorExpressionRule__SubExpressionsAssignment_0 )
+            // InternalBaseLanguage.g:1882:1: ( ( rule__XorExpressionRule__SubExpressionsAssignment_0 ) )
+            // InternalBaseLanguage.g:1883:2: ( rule__XorExpressionRule__SubExpressionsAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAssignment_0()); 
             }
-            // InternalBaseLanguage.g:1961:2: ( rule__XorExpressionRule__SubExpressionsAssignment_0 )
-            // InternalBaseLanguage.g:1961:3: rule__XorExpressionRule__SubExpressionsAssignment_0
+            // InternalBaseLanguage.g:1884:2: ( rule__XorExpressionRule__SubExpressionsAssignment_0 )
+            // InternalBaseLanguage.g:1884:3: rule__XorExpressionRule__SubExpressionsAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__XorExpressionRule__SubExpressionsAssignment_0();
@@ -7028,14 +6727,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__XorExpressionRule__Group__1"
-    // InternalBaseLanguage.g:1969:1: rule__XorExpressionRule__Group__1 : rule__XorExpressionRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:1892:1: rule__XorExpressionRule__Group__1 : rule__XorExpressionRule__Group__1__Impl ;
     public final void rule__XorExpressionRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1973:1: ( rule__XorExpressionRule__Group__1__Impl )
-            // InternalBaseLanguage.g:1974:2: rule__XorExpressionRule__Group__1__Impl
+            // InternalBaseLanguage.g:1896:1: ( rule__XorExpressionRule__Group__1__Impl )
+            // InternalBaseLanguage.g:1897:2: rule__XorExpressionRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__XorExpressionRule__Group__1__Impl();
@@ -7061,35 +6760,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__XorExpressionRule__Group__1__Impl"
-    // InternalBaseLanguage.g:1980:1: rule__XorExpressionRule__Group__1__Impl : ( ( rule__XorExpressionRule__Group_1__0 )* ) ;
+    // InternalBaseLanguage.g:1903:1: rule__XorExpressionRule__Group__1__Impl : ( ( rule__XorExpressionRule__Group_1__0 )* ) ;
     public final void rule__XorExpressionRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:1984:1: ( ( ( rule__XorExpressionRule__Group_1__0 )* ) )
-            // InternalBaseLanguage.g:1985:1: ( ( rule__XorExpressionRule__Group_1__0 )* )
+            // InternalBaseLanguage.g:1907:1: ( ( ( rule__XorExpressionRule__Group_1__0 )* ) )
+            // InternalBaseLanguage.g:1908:1: ( ( rule__XorExpressionRule__Group_1__0 )* )
             {
-            // InternalBaseLanguage.g:1985:1: ( ( rule__XorExpressionRule__Group_1__0 )* )
-            // InternalBaseLanguage.g:1986:2: ( rule__XorExpressionRule__Group_1__0 )*
+            // InternalBaseLanguage.g:1908:1: ( ( rule__XorExpressionRule__Group_1__0 )* )
+            // InternalBaseLanguage.g:1909:2: ( rule__XorExpressionRule__Group_1__0 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getXorExpressionRuleAccess().getGroup_1()); 
             }
-            // InternalBaseLanguage.g:1987:2: ( rule__XorExpressionRule__Group_1__0 )*
-            loop16:
+            // InternalBaseLanguage.g:1910:2: ( rule__XorExpressionRule__Group_1__0 )*
+            loop15:
             do {
-                int alt16=2;
-                int LA16_0 = input.LA(1);
+                int alt15=2;
+                int LA15_0 = input.LA(1);
 
-                if ( (LA16_0==30) ) {
-                    alt16=1;
+                if ( (LA15_0==30) ) {
+                    alt15=1;
                 }
 
 
-                switch (alt16) {
+                switch (alt15) {
             	case 1 :
-            	    // InternalBaseLanguage.g:1987:3: rule__XorExpressionRule__Group_1__0
+            	    // InternalBaseLanguage.g:1910:3: rule__XorExpressionRule__Group_1__0
             	    {
             	    pushFollow(FOLLOW_7);
             	    rule__XorExpressionRule__Group_1__0();
@@ -7101,7 +6800,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop16;
+            	    break loop15;
                 }
             } while (true);
 
@@ -7130,14 +6829,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__XorExpressionRule__Group_1__0"
-    // InternalBaseLanguage.g:1996:1: rule__XorExpressionRule__Group_1__0 : rule__XorExpressionRule__Group_1__0__Impl rule__XorExpressionRule__Group_1__1 ;
+    // InternalBaseLanguage.g:1919:1: rule__XorExpressionRule__Group_1__0 : rule__XorExpressionRule__Group_1__0__Impl rule__XorExpressionRule__Group_1__1 ;
     public final void rule__XorExpressionRule__Group_1__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2000:1: ( rule__XorExpressionRule__Group_1__0__Impl rule__XorExpressionRule__Group_1__1 )
-            // InternalBaseLanguage.g:2001:2: rule__XorExpressionRule__Group_1__0__Impl rule__XorExpressionRule__Group_1__1
+            // InternalBaseLanguage.g:1923:1: ( rule__XorExpressionRule__Group_1__0__Impl rule__XorExpressionRule__Group_1__1 )
+            // InternalBaseLanguage.g:1924:2: rule__XorExpressionRule__Group_1__0__Impl rule__XorExpressionRule__Group_1__1
             {
             pushFollow(FOLLOW_5);
             rule__XorExpressionRule__Group_1__0__Impl();
@@ -7168,17 +6867,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__XorExpressionRule__Group_1__0__Impl"
-    // InternalBaseLanguage.g:2008:1: rule__XorExpressionRule__Group_1__0__Impl : ( 'XOR' ) ;
+    // InternalBaseLanguage.g:1931:1: rule__XorExpressionRule__Group_1__0__Impl : ( 'XOR' ) ;
     public final void rule__XorExpressionRule__Group_1__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2012:1: ( ( 'XOR' ) )
-            // InternalBaseLanguage.g:2013:1: ( 'XOR' )
+            // InternalBaseLanguage.g:1935:1: ( ( 'XOR' ) )
+            // InternalBaseLanguage.g:1936:1: ( 'XOR' )
             {
-            // InternalBaseLanguage.g:2013:1: ( 'XOR' )
-            // InternalBaseLanguage.g:2014:2: 'XOR'
+            // InternalBaseLanguage.g:1936:1: ( 'XOR' )
+            // InternalBaseLanguage.g:1937:2: 'XOR'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getXorExpressionRuleAccess().getXORKeyword_1_0()); 
@@ -7209,14 +6908,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__XorExpressionRule__Group_1__1"
-    // InternalBaseLanguage.g:2023:1: rule__XorExpressionRule__Group_1__1 : rule__XorExpressionRule__Group_1__1__Impl ;
+    // InternalBaseLanguage.g:1946:1: rule__XorExpressionRule__Group_1__1 : rule__XorExpressionRule__Group_1__1__Impl ;
     public final void rule__XorExpressionRule__Group_1__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2027:1: ( rule__XorExpressionRule__Group_1__1__Impl )
-            // InternalBaseLanguage.g:2028:2: rule__XorExpressionRule__Group_1__1__Impl
+            // InternalBaseLanguage.g:1950:1: ( rule__XorExpressionRule__Group_1__1__Impl )
+            // InternalBaseLanguage.g:1951:2: rule__XorExpressionRule__Group_1__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__XorExpressionRule__Group_1__1__Impl();
@@ -7242,23 +6941,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__XorExpressionRule__Group_1__1__Impl"
-    // InternalBaseLanguage.g:2034:1: rule__XorExpressionRule__Group_1__1__Impl : ( ( rule__XorExpressionRule__SubExpressionsAssignment_1_1 ) ) ;
+    // InternalBaseLanguage.g:1957:1: rule__XorExpressionRule__Group_1__1__Impl : ( ( rule__XorExpressionRule__SubExpressionsAssignment_1_1 ) ) ;
     public final void rule__XorExpressionRule__Group_1__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2038:1: ( ( ( rule__XorExpressionRule__SubExpressionsAssignment_1_1 ) ) )
-            // InternalBaseLanguage.g:2039:1: ( ( rule__XorExpressionRule__SubExpressionsAssignment_1_1 ) )
+            // InternalBaseLanguage.g:1961:1: ( ( ( rule__XorExpressionRule__SubExpressionsAssignment_1_1 ) ) )
+            // InternalBaseLanguage.g:1962:1: ( ( rule__XorExpressionRule__SubExpressionsAssignment_1_1 ) )
             {
-            // InternalBaseLanguage.g:2039:1: ( ( rule__XorExpressionRule__SubExpressionsAssignment_1_1 ) )
-            // InternalBaseLanguage.g:2040:2: ( rule__XorExpressionRule__SubExpressionsAssignment_1_1 )
+            // InternalBaseLanguage.g:1962:1: ( ( rule__XorExpressionRule__SubExpressionsAssignment_1_1 ) )
+            // InternalBaseLanguage.g:1963:2: ( rule__XorExpressionRule__SubExpressionsAssignment_1_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAssignment_1_1()); 
             }
-            // InternalBaseLanguage.g:2041:2: ( rule__XorExpressionRule__SubExpressionsAssignment_1_1 )
-            // InternalBaseLanguage.g:2041:3: rule__XorExpressionRule__SubExpressionsAssignment_1_1
+            // InternalBaseLanguage.g:1964:2: ( rule__XorExpressionRule__SubExpressionsAssignment_1_1 )
+            // InternalBaseLanguage.g:1964:3: rule__XorExpressionRule__SubExpressionsAssignment_1_1
             {
             pushFollow(FOLLOW_2);
             rule__XorExpressionRule__SubExpressionsAssignment_1_1();
@@ -7293,14 +6992,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AndExpressionRule__Group__0"
-    // InternalBaseLanguage.g:2050:1: rule__AndExpressionRule__Group__0 : rule__AndExpressionRule__Group__0__Impl rule__AndExpressionRule__Group__1 ;
+    // InternalBaseLanguage.g:1973:1: rule__AndExpressionRule__Group__0 : rule__AndExpressionRule__Group__0__Impl rule__AndExpressionRule__Group__1 ;
     public final void rule__AndExpressionRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2054:1: ( rule__AndExpressionRule__Group__0__Impl rule__AndExpressionRule__Group__1 )
-            // InternalBaseLanguage.g:2055:2: rule__AndExpressionRule__Group__0__Impl rule__AndExpressionRule__Group__1
+            // InternalBaseLanguage.g:1977:1: ( rule__AndExpressionRule__Group__0__Impl rule__AndExpressionRule__Group__1 )
+            // InternalBaseLanguage.g:1978:2: rule__AndExpressionRule__Group__0__Impl rule__AndExpressionRule__Group__1
             {
             pushFollow(FOLLOW_8);
             rule__AndExpressionRule__Group__0__Impl();
@@ -7331,23 +7030,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AndExpressionRule__Group__0__Impl"
-    // InternalBaseLanguage.g:2062:1: rule__AndExpressionRule__Group__0__Impl : ( ( rule__AndExpressionRule__SubExpressionsAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:1985:1: rule__AndExpressionRule__Group__0__Impl : ( ( rule__AndExpressionRule__SubExpressionsAssignment_0 ) ) ;
     public final void rule__AndExpressionRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2066:1: ( ( ( rule__AndExpressionRule__SubExpressionsAssignment_0 ) ) )
-            // InternalBaseLanguage.g:2067:1: ( ( rule__AndExpressionRule__SubExpressionsAssignment_0 ) )
+            // InternalBaseLanguage.g:1989:1: ( ( ( rule__AndExpressionRule__SubExpressionsAssignment_0 ) ) )
+            // InternalBaseLanguage.g:1990:1: ( ( rule__AndExpressionRule__SubExpressionsAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:2067:1: ( ( rule__AndExpressionRule__SubExpressionsAssignment_0 ) )
-            // InternalBaseLanguage.g:2068:2: ( rule__AndExpressionRule__SubExpressionsAssignment_0 )
+            // InternalBaseLanguage.g:1990:1: ( ( rule__AndExpressionRule__SubExpressionsAssignment_0 ) )
+            // InternalBaseLanguage.g:1991:2: ( rule__AndExpressionRule__SubExpressionsAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsAssignment_0()); 
             }
-            // InternalBaseLanguage.g:2069:2: ( rule__AndExpressionRule__SubExpressionsAssignment_0 )
-            // InternalBaseLanguage.g:2069:3: rule__AndExpressionRule__SubExpressionsAssignment_0
+            // InternalBaseLanguage.g:1992:2: ( rule__AndExpressionRule__SubExpressionsAssignment_0 )
+            // InternalBaseLanguage.g:1992:3: rule__AndExpressionRule__SubExpressionsAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__AndExpressionRule__SubExpressionsAssignment_0();
@@ -7382,14 +7081,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AndExpressionRule__Group__1"
-    // InternalBaseLanguage.g:2077:1: rule__AndExpressionRule__Group__1 : rule__AndExpressionRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:2000:1: rule__AndExpressionRule__Group__1 : rule__AndExpressionRule__Group__1__Impl ;
     public final void rule__AndExpressionRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2081:1: ( rule__AndExpressionRule__Group__1__Impl )
-            // InternalBaseLanguage.g:2082:2: rule__AndExpressionRule__Group__1__Impl
+            // InternalBaseLanguage.g:2004:1: ( rule__AndExpressionRule__Group__1__Impl )
+            // InternalBaseLanguage.g:2005:2: rule__AndExpressionRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__AndExpressionRule__Group__1__Impl();
@@ -7415,35 +7114,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AndExpressionRule__Group__1__Impl"
-    // InternalBaseLanguage.g:2088:1: rule__AndExpressionRule__Group__1__Impl : ( ( rule__AndExpressionRule__Group_1__0 )* ) ;
+    // InternalBaseLanguage.g:2011:1: rule__AndExpressionRule__Group__1__Impl : ( ( rule__AndExpressionRule__Group_1__0 )* ) ;
     public final void rule__AndExpressionRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2092:1: ( ( ( rule__AndExpressionRule__Group_1__0 )* ) )
-            // InternalBaseLanguage.g:2093:1: ( ( rule__AndExpressionRule__Group_1__0 )* )
+            // InternalBaseLanguage.g:2015:1: ( ( ( rule__AndExpressionRule__Group_1__0 )* ) )
+            // InternalBaseLanguage.g:2016:1: ( ( rule__AndExpressionRule__Group_1__0 )* )
             {
-            // InternalBaseLanguage.g:2093:1: ( ( rule__AndExpressionRule__Group_1__0 )* )
-            // InternalBaseLanguage.g:2094:2: ( rule__AndExpressionRule__Group_1__0 )*
+            // InternalBaseLanguage.g:2016:1: ( ( rule__AndExpressionRule__Group_1__0 )* )
+            // InternalBaseLanguage.g:2017:2: ( rule__AndExpressionRule__Group_1__0 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAndExpressionRuleAccess().getGroup_1()); 
             }
-            // InternalBaseLanguage.g:2095:2: ( rule__AndExpressionRule__Group_1__0 )*
-            loop17:
+            // InternalBaseLanguage.g:2018:2: ( rule__AndExpressionRule__Group_1__0 )*
+            loop16:
             do {
-                int alt17=2;
-                int LA17_0 = input.LA(1);
+                int alt16=2;
+                int LA16_0 = input.LA(1);
 
-                if ( (LA17_0==31) ) {
-                    alt17=1;
+                if ( (LA16_0==31) ) {
+                    alt16=1;
                 }
 
 
-                switch (alt17) {
+                switch (alt16) {
             	case 1 :
-            	    // InternalBaseLanguage.g:2095:3: rule__AndExpressionRule__Group_1__0
+            	    // InternalBaseLanguage.g:2018:3: rule__AndExpressionRule__Group_1__0
             	    {
             	    pushFollow(FOLLOW_9);
             	    rule__AndExpressionRule__Group_1__0();
@@ -7455,7 +7154,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop17;
+            	    break loop16;
                 }
             } while (true);
 
@@ -7484,14 +7183,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AndExpressionRule__Group_1__0"
-    // InternalBaseLanguage.g:2104:1: rule__AndExpressionRule__Group_1__0 : rule__AndExpressionRule__Group_1__0__Impl rule__AndExpressionRule__Group_1__1 ;
+    // InternalBaseLanguage.g:2027:1: rule__AndExpressionRule__Group_1__0 : rule__AndExpressionRule__Group_1__0__Impl rule__AndExpressionRule__Group_1__1 ;
     public final void rule__AndExpressionRule__Group_1__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2108:1: ( rule__AndExpressionRule__Group_1__0__Impl rule__AndExpressionRule__Group_1__1 )
-            // InternalBaseLanguage.g:2109:2: rule__AndExpressionRule__Group_1__0__Impl rule__AndExpressionRule__Group_1__1
+            // InternalBaseLanguage.g:2031:1: ( rule__AndExpressionRule__Group_1__0__Impl rule__AndExpressionRule__Group_1__1 )
+            // InternalBaseLanguage.g:2032:2: rule__AndExpressionRule__Group_1__0__Impl rule__AndExpressionRule__Group_1__1
             {
             pushFollow(FOLLOW_5);
             rule__AndExpressionRule__Group_1__0__Impl();
@@ -7522,17 +7221,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AndExpressionRule__Group_1__0__Impl"
-    // InternalBaseLanguage.g:2116:1: rule__AndExpressionRule__Group_1__0__Impl : ( 'AND' ) ;
+    // InternalBaseLanguage.g:2039:1: rule__AndExpressionRule__Group_1__0__Impl : ( 'AND' ) ;
     public final void rule__AndExpressionRule__Group_1__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2120:1: ( ( 'AND' ) )
-            // InternalBaseLanguage.g:2121:1: ( 'AND' )
+            // InternalBaseLanguage.g:2043:1: ( ( 'AND' ) )
+            // InternalBaseLanguage.g:2044:1: ( 'AND' )
             {
-            // InternalBaseLanguage.g:2121:1: ( 'AND' )
-            // InternalBaseLanguage.g:2122:2: 'AND'
+            // InternalBaseLanguage.g:2044:1: ( 'AND' )
+            // InternalBaseLanguage.g:2045:2: 'AND'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAndExpressionRuleAccess().getANDKeyword_1_0()); 
@@ -7563,14 +7262,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AndExpressionRule__Group_1__1"
-    // InternalBaseLanguage.g:2131:1: rule__AndExpressionRule__Group_1__1 : rule__AndExpressionRule__Group_1__1__Impl ;
+    // InternalBaseLanguage.g:2054:1: rule__AndExpressionRule__Group_1__1 : rule__AndExpressionRule__Group_1__1__Impl ;
     public final void rule__AndExpressionRule__Group_1__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2135:1: ( rule__AndExpressionRule__Group_1__1__Impl )
-            // InternalBaseLanguage.g:2136:2: rule__AndExpressionRule__Group_1__1__Impl
+            // InternalBaseLanguage.g:2058:1: ( rule__AndExpressionRule__Group_1__1__Impl )
+            // InternalBaseLanguage.g:2059:2: rule__AndExpressionRule__Group_1__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__AndExpressionRule__Group_1__1__Impl();
@@ -7596,23 +7295,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AndExpressionRule__Group_1__1__Impl"
-    // InternalBaseLanguage.g:2142:1: rule__AndExpressionRule__Group_1__1__Impl : ( ( rule__AndExpressionRule__SubExpressionsAssignment_1_1 ) ) ;
+    // InternalBaseLanguage.g:2065:1: rule__AndExpressionRule__Group_1__1__Impl : ( ( rule__AndExpressionRule__SubExpressionsAssignment_1_1 ) ) ;
     public final void rule__AndExpressionRule__Group_1__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2146:1: ( ( ( rule__AndExpressionRule__SubExpressionsAssignment_1_1 ) ) )
-            // InternalBaseLanguage.g:2147:1: ( ( rule__AndExpressionRule__SubExpressionsAssignment_1_1 ) )
+            // InternalBaseLanguage.g:2069:1: ( ( ( rule__AndExpressionRule__SubExpressionsAssignment_1_1 ) ) )
+            // InternalBaseLanguage.g:2070:1: ( ( rule__AndExpressionRule__SubExpressionsAssignment_1_1 ) )
             {
-            // InternalBaseLanguage.g:2147:1: ( ( rule__AndExpressionRule__SubExpressionsAssignment_1_1 ) )
-            // InternalBaseLanguage.g:2148:2: ( rule__AndExpressionRule__SubExpressionsAssignment_1_1 )
+            // InternalBaseLanguage.g:2070:1: ( ( rule__AndExpressionRule__SubExpressionsAssignment_1_1 ) )
+            // InternalBaseLanguage.g:2071:2: ( rule__AndExpressionRule__SubExpressionsAssignment_1_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsAssignment_1_1()); 
             }
-            // InternalBaseLanguage.g:2149:2: ( rule__AndExpressionRule__SubExpressionsAssignment_1_1 )
-            // InternalBaseLanguage.g:2149:3: rule__AndExpressionRule__SubExpressionsAssignment_1_1
+            // InternalBaseLanguage.g:2072:2: ( rule__AndExpressionRule__SubExpressionsAssignment_1_1 )
+            // InternalBaseLanguage.g:2072:3: rule__AndExpressionRule__SubExpressionsAssignment_1_1
             {
             pushFollow(FOLLOW_2);
             rule__AndExpressionRule__SubExpressionsAssignment_1_1();
@@ -7647,14 +7346,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__NotExpressionRule__Group__0"
-    // InternalBaseLanguage.g:2158:1: rule__NotExpressionRule__Group__0 : rule__NotExpressionRule__Group__0__Impl rule__NotExpressionRule__Group__1 ;
+    // InternalBaseLanguage.g:2081:1: rule__NotExpressionRule__Group__0 : rule__NotExpressionRule__Group__0__Impl rule__NotExpressionRule__Group__1 ;
     public final void rule__NotExpressionRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2162:1: ( rule__NotExpressionRule__Group__0__Impl rule__NotExpressionRule__Group__1 )
-            // InternalBaseLanguage.g:2163:2: rule__NotExpressionRule__Group__0__Impl rule__NotExpressionRule__Group__1
+            // InternalBaseLanguage.g:2085:1: ( rule__NotExpressionRule__Group__0__Impl rule__NotExpressionRule__Group__1 )
+            // InternalBaseLanguage.g:2086:2: rule__NotExpressionRule__Group__0__Impl rule__NotExpressionRule__Group__1
             {
             pushFollow(FOLLOW_5);
             rule__NotExpressionRule__Group__0__Impl();
@@ -7685,31 +7384,31 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__NotExpressionRule__Group__0__Impl"
-    // InternalBaseLanguage.g:2170:1: rule__NotExpressionRule__Group__0__Impl : ( ( rule__NotExpressionRule__NegatedAssignment_0 )? ) ;
+    // InternalBaseLanguage.g:2093:1: rule__NotExpressionRule__Group__0__Impl : ( ( rule__NotExpressionRule__NegatedAssignment_0 )? ) ;
     public final void rule__NotExpressionRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2174:1: ( ( ( rule__NotExpressionRule__NegatedAssignment_0 )? ) )
-            // InternalBaseLanguage.g:2175:1: ( ( rule__NotExpressionRule__NegatedAssignment_0 )? )
+            // InternalBaseLanguage.g:2097:1: ( ( ( rule__NotExpressionRule__NegatedAssignment_0 )? ) )
+            // InternalBaseLanguage.g:2098:1: ( ( rule__NotExpressionRule__NegatedAssignment_0 )? )
             {
-            // InternalBaseLanguage.g:2175:1: ( ( rule__NotExpressionRule__NegatedAssignment_0 )? )
-            // InternalBaseLanguage.g:2176:2: ( rule__NotExpressionRule__NegatedAssignment_0 )?
+            // InternalBaseLanguage.g:2098:1: ( ( rule__NotExpressionRule__NegatedAssignment_0 )? )
+            // InternalBaseLanguage.g:2099:2: ( rule__NotExpressionRule__NegatedAssignment_0 )?
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getNotExpressionRuleAccess().getNegatedAssignment_0()); 
             }
-            // InternalBaseLanguage.g:2177:2: ( rule__NotExpressionRule__NegatedAssignment_0 )?
-            int alt18=2;
-            int LA18_0 = input.LA(1);
+            // InternalBaseLanguage.g:2100:2: ( rule__NotExpressionRule__NegatedAssignment_0 )?
+            int alt17=2;
+            int LA17_0 = input.LA(1);
 
-            if ( (LA18_0==60) ) {
-                alt18=1;
+            if ( (LA17_0==58) ) {
+                alt17=1;
             }
-            switch (alt18) {
+            switch (alt17) {
                 case 1 :
-                    // InternalBaseLanguage.g:2177:3: rule__NotExpressionRule__NegatedAssignment_0
+                    // InternalBaseLanguage.g:2100:3: rule__NotExpressionRule__NegatedAssignment_0
                     {
                     pushFollow(FOLLOW_2);
                     rule__NotExpressionRule__NegatedAssignment_0();
@@ -7747,14 +7446,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__NotExpressionRule__Group__1"
-    // InternalBaseLanguage.g:2185:1: rule__NotExpressionRule__Group__1 : rule__NotExpressionRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:2108:1: rule__NotExpressionRule__Group__1 : rule__NotExpressionRule__Group__1__Impl ;
     public final void rule__NotExpressionRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2189:1: ( rule__NotExpressionRule__Group__1__Impl )
-            // InternalBaseLanguage.g:2190:2: rule__NotExpressionRule__Group__1__Impl
+            // InternalBaseLanguage.g:2112:1: ( rule__NotExpressionRule__Group__1__Impl )
+            // InternalBaseLanguage.g:2113:2: rule__NotExpressionRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__NotExpressionRule__Group__1__Impl();
@@ -7780,23 +7479,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__NotExpressionRule__Group__1__Impl"
-    // InternalBaseLanguage.g:2196:1: rule__NotExpressionRule__Group__1__Impl : ( ( rule__NotExpressionRule__OperandAssignment_1 ) ) ;
+    // InternalBaseLanguage.g:2119:1: rule__NotExpressionRule__Group__1__Impl : ( ( rule__NotExpressionRule__OperandAssignment_1 ) ) ;
     public final void rule__NotExpressionRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2200:1: ( ( ( rule__NotExpressionRule__OperandAssignment_1 ) ) )
-            // InternalBaseLanguage.g:2201:1: ( ( rule__NotExpressionRule__OperandAssignment_1 ) )
+            // InternalBaseLanguage.g:2123:1: ( ( ( rule__NotExpressionRule__OperandAssignment_1 ) ) )
+            // InternalBaseLanguage.g:2124:1: ( ( rule__NotExpressionRule__OperandAssignment_1 ) )
             {
-            // InternalBaseLanguage.g:2201:1: ( ( rule__NotExpressionRule__OperandAssignment_1 ) )
-            // InternalBaseLanguage.g:2202:2: ( rule__NotExpressionRule__OperandAssignment_1 )
+            // InternalBaseLanguage.g:2124:1: ( ( rule__NotExpressionRule__OperandAssignment_1 ) )
+            // InternalBaseLanguage.g:2125:2: ( rule__NotExpressionRule__OperandAssignment_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getNotExpressionRuleAccess().getOperandAssignment_1()); 
             }
-            // InternalBaseLanguage.g:2203:2: ( rule__NotExpressionRule__OperandAssignment_1 )
-            // InternalBaseLanguage.g:2203:3: rule__NotExpressionRule__OperandAssignment_1
+            // InternalBaseLanguage.g:2126:2: ( rule__NotExpressionRule__OperandAssignment_1 )
+            // InternalBaseLanguage.g:2126:3: rule__NotExpressionRule__OperandAssignment_1
             {
             pushFollow(FOLLOW_2);
             rule__NotExpressionRule__OperandAssignment_1();
@@ -7831,14 +7530,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ComparisonExpressionRule__Group__0"
-    // InternalBaseLanguage.g:2212:1: rule__ComparisonExpressionRule__Group__0 : rule__ComparisonExpressionRule__Group__0__Impl rule__ComparisonExpressionRule__Group__1 ;
+    // InternalBaseLanguage.g:2135:1: rule__ComparisonExpressionRule__Group__0 : rule__ComparisonExpressionRule__Group__0__Impl rule__ComparisonExpressionRule__Group__1 ;
     public final void rule__ComparisonExpressionRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2216:1: ( rule__ComparisonExpressionRule__Group__0__Impl rule__ComparisonExpressionRule__Group__1 )
-            // InternalBaseLanguage.g:2217:2: rule__ComparisonExpressionRule__Group__0__Impl rule__ComparisonExpressionRule__Group__1
+            // InternalBaseLanguage.g:2139:1: ( rule__ComparisonExpressionRule__Group__0__Impl rule__ComparisonExpressionRule__Group__1 )
+            // InternalBaseLanguage.g:2140:2: rule__ComparisonExpressionRule__Group__0__Impl rule__ComparisonExpressionRule__Group__1
             {
             pushFollow(FOLLOW_10);
             rule__ComparisonExpressionRule__Group__0__Impl();
@@ -7869,23 +7568,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ComparisonExpressionRule__Group__0__Impl"
-    // InternalBaseLanguage.g:2224:1: rule__ComparisonExpressionRule__Group__0__Impl : ( ( rule__ComparisonExpressionRule__LeftOperandAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:2147:1: rule__ComparisonExpressionRule__Group__0__Impl : ( ( rule__ComparisonExpressionRule__LeftOperandAssignment_0 ) ) ;
     public final void rule__ComparisonExpressionRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2228:1: ( ( ( rule__ComparisonExpressionRule__LeftOperandAssignment_0 ) ) )
-            // InternalBaseLanguage.g:2229:1: ( ( rule__ComparisonExpressionRule__LeftOperandAssignment_0 ) )
+            // InternalBaseLanguage.g:2151:1: ( ( ( rule__ComparisonExpressionRule__LeftOperandAssignment_0 ) ) )
+            // InternalBaseLanguage.g:2152:1: ( ( rule__ComparisonExpressionRule__LeftOperandAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:2229:1: ( ( rule__ComparisonExpressionRule__LeftOperandAssignment_0 ) )
-            // InternalBaseLanguage.g:2230:2: ( rule__ComparisonExpressionRule__LeftOperandAssignment_0 )
+            // InternalBaseLanguage.g:2152:1: ( ( rule__ComparisonExpressionRule__LeftOperandAssignment_0 ) )
+            // InternalBaseLanguage.g:2153:2: ( rule__ComparisonExpressionRule__LeftOperandAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getComparisonExpressionRuleAccess().getLeftOperandAssignment_0()); 
             }
-            // InternalBaseLanguage.g:2231:2: ( rule__ComparisonExpressionRule__LeftOperandAssignment_0 )
-            // InternalBaseLanguage.g:2231:3: rule__ComparisonExpressionRule__LeftOperandAssignment_0
+            // InternalBaseLanguage.g:2154:2: ( rule__ComparisonExpressionRule__LeftOperandAssignment_0 )
+            // InternalBaseLanguage.g:2154:3: rule__ComparisonExpressionRule__LeftOperandAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__ComparisonExpressionRule__LeftOperandAssignment_0();
@@ -7920,14 +7619,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ComparisonExpressionRule__Group__1"
-    // InternalBaseLanguage.g:2239:1: rule__ComparisonExpressionRule__Group__1 : rule__ComparisonExpressionRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:2162:1: rule__ComparisonExpressionRule__Group__1 : rule__ComparisonExpressionRule__Group__1__Impl ;
     public final void rule__ComparisonExpressionRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2243:1: ( rule__ComparisonExpressionRule__Group__1__Impl )
-            // InternalBaseLanguage.g:2244:2: rule__ComparisonExpressionRule__Group__1__Impl
+            // InternalBaseLanguage.g:2166:1: ( rule__ComparisonExpressionRule__Group__1__Impl )
+            // InternalBaseLanguage.g:2167:2: rule__ComparisonExpressionRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__ComparisonExpressionRule__Group__1__Impl();
@@ -7953,35 +7652,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ComparisonExpressionRule__Group__1__Impl"
-    // InternalBaseLanguage.g:2250:1: rule__ComparisonExpressionRule__Group__1__Impl : ( ( rule__ComparisonExpressionRule__ComparisonAssignment_1 )* ) ;
+    // InternalBaseLanguage.g:2173:1: rule__ComparisonExpressionRule__Group__1__Impl : ( ( rule__ComparisonExpressionRule__ComparisonAssignment_1 )* ) ;
     public final void rule__ComparisonExpressionRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2254:1: ( ( ( rule__ComparisonExpressionRule__ComparisonAssignment_1 )* ) )
-            // InternalBaseLanguage.g:2255:1: ( ( rule__ComparisonExpressionRule__ComparisonAssignment_1 )* )
+            // InternalBaseLanguage.g:2177:1: ( ( ( rule__ComparisonExpressionRule__ComparisonAssignment_1 )* ) )
+            // InternalBaseLanguage.g:2178:1: ( ( rule__ComparisonExpressionRule__ComparisonAssignment_1 )* )
             {
-            // InternalBaseLanguage.g:2255:1: ( ( rule__ComparisonExpressionRule__ComparisonAssignment_1 )* )
-            // InternalBaseLanguage.g:2256:2: ( rule__ComparisonExpressionRule__ComparisonAssignment_1 )*
+            // InternalBaseLanguage.g:2178:1: ( ( rule__ComparisonExpressionRule__ComparisonAssignment_1 )* )
+            // InternalBaseLanguage.g:2179:2: ( rule__ComparisonExpressionRule__ComparisonAssignment_1 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getComparisonExpressionRuleAccess().getComparisonAssignment_1()); 
             }
-            // InternalBaseLanguage.g:2257:2: ( rule__ComparisonExpressionRule__ComparisonAssignment_1 )*
-            loop19:
+            // InternalBaseLanguage.g:2180:2: ( rule__ComparisonExpressionRule__ComparisonAssignment_1 )*
+            loop18:
             do {
-                int alt19=2;
-                int LA19_0 = input.LA(1);
+                int alt18=2;
+                int LA18_0 = input.LA(1);
 
-                if ( ((LA19_0>=18 && LA19_0<=23)) ) {
-                    alt19=1;
+                if ( ((LA18_0>=18 && LA18_0<=23)) ) {
+                    alt18=1;
                 }
 
 
-                switch (alt19) {
+                switch (alt18) {
             	case 1 :
-            	    // InternalBaseLanguage.g:2257:3: rule__ComparisonExpressionRule__ComparisonAssignment_1
+            	    // InternalBaseLanguage.g:2180:3: rule__ComparisonExpressionRule__ComparisonAssignment_1
             	    {
             	    pushFollow(FOLLOW_11);
             	    rule__ComparisonExpressionRule__ComparisonAssignment_1();
@@ -7993,7 +7692,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop19;
+            	    break loop18;
                 }
             } while (true);
 
@@ -8022,14 +7721,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PartialComparisonExpressionRule__Group__0"
-    // InternalBaseLanguage.g:2266:1: rule__PartialComparisonExpressionRule__Group__0 : rule__PartialComparisonExpressionRule__Group__0__Impl rule__PartialComparisonExpressionRule__Group__1 ;
+    // InternalBaseLanguage.g:2189:1: rule__PartialComparisonExpressionRule__Group__0 : rule__PartialComparisonExpressionRule__Group__0__Impl rule__PartialComparisonExpressionRule__Group__1 ;
     public final void rule__PartialComparisonExpressionRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2270:1: ( rule__PartialComparisonExpressionRule__Group__0__Impl rule__PartialComparisonExpressionRule__Group__1 )
-            // InternalBaseLanguage.g:2271:2: rule__PartialComparisonExpressionRule__Group__0__Impl rule__PartialComparisonExpressionRule__Group__1
+            // InternalBaseLanguage.g:2193:1: ( rule__PartialComparisonExpressionRule__Group__0__Impl rule__PartialComparisonExpressionRule__Group__1 )
+            // InternalBaseLanguage.g:2194:2: rule__PartialComparisonExpressionRule__Group__0__Impl rule__PartialComparisonExpressionRule__Group__1
             {
             pushFollow(FOLLOW_5);
             rule__PartialComparisonExpressionRule__Group__0__Impl();
@@ -8060,23 +7759,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PartialComparisonExpressionRule__Group__0__Impl"
-    // InternalBaseLanguage.g:2278:1: rule__PartialComparisonExpressionRule__Group__0__Impl : ( ( rule__PartialComparisonExpressionRule__OperatorAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:2201:1: rule__PartialComparisonExpressionRule__Group__0__Impl : ( ( rule__PartialComparisonExpressionRule__OperatorAssignment_0 ) ) ;
     public final void rule__PartialComparisonExpressionRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2282:1: ( ( ( rule__PartialComparisonExpressionRule__OperatorAssignment_0 ) ) )
-            // InternalBaseLanguage.g:2283:1: ( ( rule__PartialComparisonExpressionRule__OperatorAssignment_0 ) )
+            // InternalBaseLanguage.g:2205:1: ( ( ( rule__PartialComparisonExpressionRule__OperatorAssignment_0 ) ) )
+            // InternalBaseLanguage.g:2206:1: ( ( rule__PartialComparisonExpressionRule__OperatorAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:2283:1: ( ( rule__PartialComparisonExpressionRule__OperatorAssignment_0 ) )
-            // InternalBaseLanguage.g:2284:2: ( rule__PartialComparisonExpressionRule__OperatorAssignment_0 )
+            // InternalBaseLanguage.g:2206:1: ( ( rule__PartialComparisonExpressionRule__OperatorAssignment_0 ) )
+            // InternalBaseLanguage.g:2207:2: ( rule__PartialComparisonExpressionRule__OperatorAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPartialComparisonExpressionRuleAccess().getOperatorAssignment_0()); 
             }
-            // InternalBaseLanguage.g:2285:2: ( rule__PartialComparisonExpressionRule__OperatorAssignment_0 )
-            // InternalBaseLanguage.g:2285:3: rule__PartialComparisonExpressionRule__OperatorAssignment_0
+            // InternalBaseLanguage.g:2208:2: ( rule__PartialComparisonExpressionRule__OperatorAssignment_0 )
+            // InternalBaseLanguage.g:2208:3: rule__PartialComparisonExpressionRule__OperatorAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__PartialComparisonExpressionRule__OperatorAssignment_0();
@@ -8111,14 +7810,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PartialComparisonExpressionRule__Group__1"
-    // InternalBaseLanguage.g:2293:1: rule__PartialComparisonExpressionRule__Group__1 : rule__PartialComparisonExpressionRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:2216:1: rule__PartialComparisonExpressionRule__Group__1 : rule__PartialComparisonExpressionRule__Group__1__Impl ;
     public final void rule__PartialComparisonExpressionRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2297:1: ( rule__PartialComparisonExpressionRule__Group__1__Impl )
-            // InternalBaseLanguage.g:2298:2: rule__PartialComparisonExpressionRule__Group__1__Impl
+            // InternalBaseLanguage.g:2220:1: ( rule__PartialComparisonExpressionRule__Group__1__Impl )
+            // InternalBaseLanguage.g:2221:2: rule__PartialComparisonExpressionRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__PartialComparisonExpressionRule__Group__1__Impl();
@@ -8144,23 +7843,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PartialComparisonExpressionRule__Group__1__Impl"
-    // InternalBaseLanguage.g:2304:1: rule__PartialComparisonExpressionRule__Group__1__Impl : ( ( rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 ) ) ;
+    // InternalBaseLanguage.g:2227:1: rule__PartialComparisonExpressionRule__Group__1__Impl : ( ( rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 ) ) ;
     public final void rule__PartialComparisonExpressionRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2308:1: ( ( ( rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 ) ) )
-            // InternalBaseLanguage.g:2309:1: ( ( rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 ) )
+            // InternalBaseLanguage.g:2231:1: ( ( ( rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 ) ) )
+            // InternalBaseLanguage.g:2232:1: ( ( rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 ) )
             {
-            // InternalBaseLanguage.g:2309:1: ( ( rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 ) )
-            // InternalBaseLanguage.g:2310:2: ( rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 )
+            // InternalBaseLanguage.g:2232:1: ( ( rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 ) )
+            // InternalBaseLanguage.g:2233:2: ( rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPartialComparisonExpressionRuleAccess().getSubExpressionAssignment_1()); 
             }
-            // InternalBaseLanguage.g:2311:2: ( rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 )
-            // InternalBaseLanguage.g:2311:3: rule__PartialComparisonExpressionRule__SubExpressionAssignment_1
+            // InternalBaseLanguage.g:2234:2: ( rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 )
+            // InternalBaseLanguage.g:2234:3: rule__PartialComparisonExpressionRule__SubExpressionAssignment_1
             {
             pushFollow(FOLLOW_2);
             rule__PartialComparisonExpressionRule__SubExpressionAssignment_1();
@@ -8195,14 +7894,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AddOrSubtractExpressionRule__Group__0"
-    // InternalBaseLanguage.g:2320:1: rule__AddOrSubtractExpressionRule__Group__0 : rule__AddOrSubtractExpressionRule__Group__0__Impl rule__AddOrSubtractExpressionRule__Group__1 ;
+    // InternalBaseLanguage.g:2243:1: rule__AddOrSubtractExpressionRule__Group__0 : rule__AddOrSubtractExpressionRule__Group__0__Impl rule__AddOrSubtractExpressionRule__Group__1 ;
     public final void rule__AddOrSubtractExpressionRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2324:1: ( rule__AddOrSubtractExpressionRule__Group__0__Impl rule__AddOrSubtractExpressionRule__Group__1 )
-            // InternalBaseLanguage.g:2325:2: rule__AddOrSubtractExpressionRule__Group__0__Impl rule__AddOrSubtractExpressionRule__Group__1
+            // InternalBaseLanguage.g:2247:1: ( rule__AddOrSubtractExpressionRule__Group__0__Impl rule__AddOrSubtractExpressionRule__Group__1 )
+            // InternalBaseLanguage.g:2248:2: rule__AddOrSubtractExpressionRule__Group__0__Impl rule__AddOrSubtractExpressionRule__Group__1
             {
             pushFollow(FOLLOW_12);
             rule__AddOrSubtractExpressionRule__Group__0__Impl();
@@ -8233,23 +7932,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AddOrSubtractExpressionRule__Group__0__Impl"
-    // InternalBaseLanguage.g:2332:1: rule__AddOrSubtractExpressionRule__Group__0__Impl : ( ( rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:2255:1: rule__AddOrSubtractExpressionRule__Group__0__Impl : ( ( rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 ) ) ;
     public final void rule__AddOrSubtractExpressionRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2336:1: ( ( ( rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 ) ) )
-            // InternalBaseLanguage.g:2337:1: ( ( rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 ) )
+            // InternalBaseLanguage.g:2259:1: ( ( ( rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 ) ) )
+            // InternalBaseLanguage.g:2260:1: ( ( rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:2337:1: ( ( rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 ) )
-            // InternalBaseLanguage.g:2338:2: ( rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 )
+            // InternalBaseLanguage.g:2260:1: ( ( rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 ) )
+            // InternalBaseLanguage.g:2261:2: ( rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getLeftOperandAssignment_0()); 
             }
-            // InternalBaseLanguage.g:2339:2: ( rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 )
-            // InternalBaseLanguage.g:2339:3: rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0
+            // InternalBaseLanguage.g:2262:2: ( rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 )
+            // InternalBaseLanguage.g:2262:3: rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0();
@@ -8284,14 +7983,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AddOrSubtractExpressionRule__Group__1"
-    // InternalBaseLanguage.g:2347:1: rule__AddOrSubtractExpressionRule__Group__1 : rule__AddOrSubtractExpressionRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:2270:1: rule__AddOrSubtractExpressionRule__Group__1 : rule__AddOrSubtractExpressionRule__Group__1__Impl ;
     public final void rule__AddOrSubtractExpressionRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2351:1: ( rule__AddOrSubtractExpressionRule__Group__1__Impl )
-            // InternalBaseLanguage.g:2352:2: rule__AddOrSubtractExpressionRule__Group__1__Impl
+            // InternalBaseLanguage.g:2274:1: ( rule__AddOrSubtractExpressionRule__Group__1__Impl )
+            // InternalBaseLanguage.g:2275:2: rule__AddOrSubtractExpressionRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__AddOrSubtractExpressionRule__Group__1__Impl();
@@ -8317,35 +8016,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AddOrSubtractExpressionRule__Group__1__Impl"
-    // InternalBaseLanguage.g:2358:1: rule__AddOrSubtractExpressionRule__Group__1__Impl : ( ( rule__AddOrSubtractExpressionRule__Group_1__0 )* ) ;
+    // InternalBaseLanguage.g:2281:1: rule__AddOrSubtractExpressionRule__Group__1__Impl : ( ( rule__AddOrSubtractExpressionRule__Group_1__0 )* ) ;
     public final void rule__AddOrSubtractExpressionRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2362:1: ( ( ( rule__AddOrSubtractExpressionRule__Group_1__0 )* ) )
-            // InternalBaseLanguage.g:2363:1: ( ( rule__AddOrSubtractExpressionRule__Group_1__0 )* )
+            // InternalBaseLanguage.g:2285:1: ( ( ( rule__AddOrSubtractExpressionRule__Group_1__0 )* ) )
+            // InternalBaseLanguage.g:2286:1: ( ( rule__AddOrSubtractExpressionRule__Group_1__0 )* )
             {
-            // InternalBaseLanguage.g:2363:1: ( ( rule__AddOrSubtractExpressionRule__Group_1__0 )* )
-            // InternalBaseLanguage.g:2364:2: ( rule__AddOrSubtractExpressionRule__Group_1__0 )*
+            // InternalBaseLanguage.g:2286:1: ( ( rule__AddOrSubtractExpressionRule__Group_1__0 )* )
+            // InternalBaseLanguage.g:2287:2: ( rule__AddOrSubtractExpressionRule__Group_1__0 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup_1()); 
             }
-            // InternalBaseLanguage.g:2365:2: ( rule__AddOrSubtractExpressionRule__Group_1__0 )*
-            loop20:
+            // InternalBaseLanguage.g:2288:2: ( rule__AddOrSubtractExpressionRule__Group_1__0 )*
+            loop19:
             do {
-                int alt20=2;
-                int LA20_0 = input.LA(1);
+                int alt19=2;
+                int LA19_0 = input.LA(1);
 
-                if ( ((LA20_0>=24 && LA20_0<=25)) ) {
-                    alt20=1;
+                if ( ((LA19_0>=24 && LA19_0<=25)) ) {
+                    alt19=1;
                 }
 
 
-                switch (alt20) {
+                switch (alt19) {
             	case 1 :
-            	    // InternalBaseLanguage.g:2365:3: rule__AddOrSubtractExpressionRule__Group_1__0
+            	    // InternalBaseLanguage.g:2288:3: rule__AddOrSubtractExpressionRule__Group_1__0
             	    {
             	    pushFollow(FOLLOW_13);
             	    rule__AddOrSubtractExpressionRule__Group_1__0();
@@ -8357,7 +8056,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop20;
+            	    break loop19;
                 }
             } while (true);
 
@@ -8386,14 +8085,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AddOrSubtractExpressionRule__Group_1__0"
-    // InternalBaseLanguage.g:2374:1: rule__AddOrSubtractExpressionRule__Group_1__0 : rule__AddOrSubtractExpressionRule__Group_1__0__Impl rule__AddOrSubtractExpressionRule__Group_1__1 ;
+    // InternalBaseLanguage.g:2297:1: rule__AddOrSubtractExpressionRule__Group_1__0 : rule__AddOrSubtractExpressionRule__Group_1__0__Impl rule__AddOrSubtractExpressionRule__Group_1__1 ;
     public final void rule__AddOrSubtractExpressionRule__Group_1__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2378:1: ( rule__AddOrSubtractExpressionRule__Group_1__0__Impl rule__AddOrSubtractExpressionRule__Group_1__1 )
-            // InternalBaseLanguage.g:2379:2: rule__AddOrSubtractExpressionRule__Group_1__0__Impl rule__AddOrSubtractExpressionRule__Group_1__1
+            // InternalBaseLanguage.g:2301:1: ( rule__AddOrSubtractExpressionRule__Group_1__0__Impl rule__AddOrSubtractExpressionRule__Group_1__1 )
+            // InternalBaseLanguage.g:2302:2: rule__AddOrSubtractExpressionRule__Group_1__0__Impl rule__AddOrSubtractExpressionRule__Group_1__1
             {
             pushFollow(FOLLOW_5);
             rule__AddOrSubtractExpressionRule__Group_1__0__Impl();
@@ -8424,23 +8123,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AddOrSubtractExpressionRule__Group_1__0__Impl"
-    // InternalBaseLanguage.g:2386:1: rule__AddOrSubtractExpressionRule__Group_1__0__Impl : ( ( rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 ) ) ;
+    // InternalBaseLanguage.g:2309:1: rule__AddOrSubtractExpressionRule__Group_1__0__Impl : ( ( rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 ) ) ;
     public final void rule__AddOrSubtractExpressionRule__Group_1__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2390:1: ( ( ( rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 ) ) )
-            // InternalBaseLanguage.g:2391:1: ( ( rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 ) )
+            // InternalBaseLanguage.g:2313:1: ( ( ( rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 ) ) )
+            // InternalBaseLanguage.g:2314:1: ( ( rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 ) )
             {
-            // InternalBaseLanguage.g:2391:1: ( ( rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 ) )
-            // InternalBaseLanguage.g:2392:2: ( rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 )
+            // InternalBaseLanguage.g:2314:1: ( ( rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 ) )
+            // InternalBaseLanguage.g:2315:2: ( rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperatorsAssignment_1_0()); 
             }
-            // InternalBaseLanguage.g:2393:2: ( rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 )
-            // InternalBaseLanguage.g:2393:3: rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0
+            // InternalBaseLanguage.g:2316:2: ( rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 )
+            // InternalBaseLanguage.g:2316:3: rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0
             {
             pushFollow(FOLLOW_2);
             rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0();
@@ -8475,14 +8174,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AddOrSubtractExpressionRule__Group_1__1"
-    // InternalBaseLanguage.g:2401:1: rule__AddOrSubtractExpressionRule__Group_1__1 : rule__AddOrSubtractExpressionRule__Group_1__1__Impl ;
+    // InternalBaseLanguage.g:2324:1: rule__AddOrSubtractExpressionRule__Group_1__1 : rule__AddOrSubtractExpressionRule__Group_1__1__Impl ;
     public final void rule__AddOrSubtractExpressionRule__Group_1__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2405:1: ( rule__AddOrSubtractExpressionRule__Group_1__1__Impl )
-            // InternalBaseLanguage.g:2406:2: rule__AddOrSubtractExpressionRule__Group_1__1__Impl
+            // InternalBaseLanguage.g:2328:1: ( rule__AddOrSubtractExpressionRule__Group_1__1__Impl )
+            // InternalBaseLanguage.g:2329:2: rule__AddOrSubtractExpressionRule__Group_1__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__AddOrSubtractExpressionRule__Group_1__1__Impl();
@@ -8508,23 +8207,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AddOrSubtractExpressionRule__Group_1__1__Impl"
-    // InternalBaseLanguage.g:2412:1: rule__AddOrSubtractExpressionRule__Group_1__1__Impl : ( ( rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 ) ) ;
+    // InternalBaseLanguage.g:2335:1: rule__AddOrSubtractExpressionRule__Group_1__1__Impl : ( ( rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 ) ) ;
     public final void rule__AddOrSubtractExpressionRule__Group_1__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2416:1: ( ( ( rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 ) ) )
-            // InternalBaseLanguage.g:2417:1: ( ( rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 ) )
+            // InternalBaseLanguage.g:2339:1: ( ( ( rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 ) ) )
+            // InternalBaseLanguage.g:2340:1: ( ( rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 ) )
             {
-            // InternalBaseLanguage.g:2417:1: ( ( rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 ) )
-            // InternalBaseLanguage.g:2418:2: ( rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 )
+            // InternalBaseLanguage.g:2340:1: ( ( rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 ) )
+            // InternalBaseLanguage.g:2341:2: ( rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperandsAssignment_1_1()); 
             }
-            // InternalBaseLanguage.g:2419:2: ( rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 )
-            // InternalBaseLanguage.g:2419:3: rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1
+            // InternalBaseLanguage.g:2342:2: ( rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 )
+            // InternalBaseLanguage.g:2342:3: rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1
             {
             pushFollow(FOLLOW_2);
             rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1();
@@ -8559,14 +8258,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__MultiplyDivideModuloExpressionRule__Group__0"
-    // InternalBaseLanguage.g:2428:1: rule__MultiplyDivideModuloExpressionRule__Group__0 : rule__MultiplyDivideModuloExpressionRule__Group__0__Impl rule__MultiplyDivideModuloExpressionRule__Group__1 ;
+    // InternalBaseLanguage.g:2351:1: rule__MultiplyDivideModuloExpressionRule__Group__0 : rule__MultiplyDivideModuloExpressionRule__Group__0__Impl rule__MultiplyDivideModuloExpressionRule__Group__1 ;
     public final void rule__MultiplyDivideModuloExpressionRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2432:1: ( rule__MultiplyDivideModuloExpressionRule__Group__0__Impl rule__MultiplyDivideModuloExpressionRule__Group__1 )
-            // InternalBaseLanguage.g:2433:2: rule__MultiplyDivideModuloExpressionRule__Group__0__Impl rule__MultiplyDivideModuloExpressionRule__Group__1
+            // InternalBaseLanguage.g:2355:1: ( rule__MultiplyDivideModuloExpressionRule__Group__0__Impl rule__MultiplyDivideModuloExpressionRule__Group__1 )
+            // InternalBaseLanguage.g:2356:2: rule__MultiplyDivideModuloExpressionRule__Group__0__Impl rule__MultiplyDivideModuloExpressionRule__Group__1
             {
             pushFollow(FOLLOW_14);
             rule__MultiplyDivideModuloExpressionRule__Group__0__Impl();
@@ -8597,23 +8296,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__MultiplyDivideModuloExpressionRule__Group__0__Impl"
-    // InternalBaseLanguage.g:2440:1: rule__MultiplyDivideModuloExpressionRule__Group__0__Impl : ( ( rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:2363:1: rule__MultiplyDivideModuloExpressionRule__Group__0__Impl : ( ( rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 ) ) ;
     public final void rule__MultiplyDivideModuloExpressionRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2444:1: ( ( ( rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 ) ) )
-            // InternalBaseLanguage.g:2445:1: ( ( rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 ) )
+            // InternalBaseLanguage.g:2367:1: ( ( ( rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 ) ) )
+            // InternalBaseLanguage.g:2368:1: ( ( rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:2445:1: ( ( rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 ) )
-            // InternalBaseLanguage.g:2446:2: ( rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 )
+            // InternalBaseLanguage.g:2368:1: ( ( rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 ) )
+            // InternalBaseLanguage.g:2369:2: ( rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getLeftOperandAssignment_0()); 
             }
-            // InternalBaseLanguage.g:2447:2: ( rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 )
-            // InternalBaseLanguage.g:2447:3: rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0
+            // InternalBaseLanguage.g:2370:2: ( rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 )
+            // InternalBaseLanguage.g:2370:3: rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0();
@@ -8648,14 +8347,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__MultiplyDivideModuloExpressionRule__Group__1"
-    // InternalBaseLanguage.g:2455:1: rule__MultiplyDivideModuloExpressionRule__Group__1 : rule__MultiplyDivideModuloExpressionRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:2378:1: rule__MultiplyDivideModuloExpressionRule__Group__1 : rule__MultiplyDivideModuloExpressionRule__Group__1__Impl ;
     public final void rule__MultiplyDivideModuloExpressionRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2459:1: ( rule__MultiplyDivideModuloExpressionRule__Group__1__Impl )
-            // InternalBaseLanguage.g:2460:2: rule__MultiplyDivideModuloExpressionRule__Group__1__Impl
+            // InternalBaseLanguage.g:2382:1: ( rule__MultiplyDivideModuloExpressionRule__Group__1__Impl )
+            // InternalBaseLanguage.g:2383:2: rule__MultiplyDivideModuloExpressionRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__MultiplyDivideModuloExpressionRule__Group__1__Impl();
@@ -8681,35 +8380,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__MultiplyDivideModuloExpressionRule__Group__1__Impl"
-    // InternalBaseLanguage.g:2466:1: rule__MultiplyDivideModuloExpressionRule__Group__1__Impl : ( ( rule__MultiplyDivideModuloExpressionRule__Group_1__0 )* ) ;
+    // InternalBaseLanguage.g:2389:1: rule__MultiplyDivideModuloExpressionRule__Group__1__Impl : ( ( rule__MultiplyDivideModuloExpressionRule__Group_1__0 )* ) ;
     public final void rule__MultiplyDivideModuloExpressionRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2470:1: ( ( ( rule__MultiplyDivideModuloExpressionRule__Group_1__0 )* ) )
-            // InternalBaseLanguage.g:2471:1: ( ( rule__MultiplyDivideModuloExpressionRule__Group_1__0 )* )
+            // InternalBaseLanguage.g:2393:1: ( ( ( rule__MultiplyDivideModuloExpressionRule__Group_1__0 )* ) )
+            // InternalBaseLanguage.g:2394:1: ( ( rule__MultiplyDivideModuloExpressionRule__Group_1__0 )* )
             {
-            // InternalBaseLanguage.g:2471:1: ( ( rule__MultiplyDivideModuloExpressionRule__Group_1__0 )* )
-            // InternalBaseLanguage.g:2472:2: ( rule__MultiplyDivideModuloExpressionRule__Group_1__0 )*
+            // InternalBaseLanguage.g:2394:1: ( ( rule__MultiplyDivideModuloExpressionRule__Group_1__0 )* )
+            // InternalBaseLanguage.g:2395:2: ( rule__MultiplyDivideModuloExpressionRule__Group_1__0 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup_1()); 
             }
-            // InternalBaseLanguage.g:2473:2: ( rule__MultiplyDivideModuloExpressionRule__Group_1__0 )*
-            loop21:
+            // InternalBaseLanguage.g:2396:2: ( rule__MultiplyDivideModuloExpressionRule__Group_1__0 )*
+            loop20:
             do {
-                int alt21=2;
-                int LA21_0 = input.LA(1);
+                int alt20=2;
+                int LA20_0 = input.LA(1);
 
-                if ( ((LA21_0>=26 && LA21_0<=28)) ) {
-                    alt21=1;
+                if ( ((LA20_0>=26 && LA20_0<=28)) ) {
+                    alt20=1;
                 }
 
 
-                switch (alt21) {
+                switch (alt20) {
             	case 1 :
-            	    // InternalBaseLanguage.g:2473:3: rule__MultiplyDivideModuloExpressionRule__Group_1__0
+            	    // InternalBaseLanguage.g:2396:3: rule__MultiplyDivideModuloExpressionRule__Group_1__0
             	    {
             	    pushFollow(FOLLOW_15);
             	    rule__MultiplyDivideModuloExpressionRule__Group_1__0();
@@ -8721,7 +8420,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop21;
+            	    break loop20;
                 }
             } while (true);
 
@@ -8750,14 +8449,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__MultiplyDivideModuloExpressionRule__Group_1__0"
-    // InternalBaseLanguage.g:2482:1: rule__MultiplyDivideModuloExpressionRule__Group_1__0 : rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl rule__MultiplyDivideModuloExpressionRule__Group_1__1 ;
+    // InternalBaseLanguage.g:2405:1: rule__MultiplyDivideModuloExpressionRule__Group_1__0 : rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl rule__MultiplyDivideModuloExpressionRule__Group_1__1 ;
     public final void rule__MultiplyDivideModuloExpressionRule__Group_1__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2486:1: ( rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl rule__MultiplyDivideModuloExpressionRule__Group_1__1 )
-            // InternalBaseLanguage.g:2487:2: rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl rule__MultiplyDivideModuloExpressionRule__Group_1__1
+            // InternalBaseLanguage.g:2409:1: ( rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl rule__MultiplyDivideModuloExpressionRule__Group_1__1 )
+            // InternalBaseLanguage.g:2410:2: rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl rule__MultiplyDivideModuloExpressionRule__Group_1__1
             {
             pushFollow(FOLLOW_5);
             rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl();
@@ -8788,23 +8487,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl"
-    // InternalBaseLanguage.g:2494:1: rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl : ( ( rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 ) ) ;
+    // InternalBaseLanguage.g:2417:1: rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl : ( ( rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 ) ) ;
     public final void rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2498:1: ( ( ( rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 ) ) )
-            // InternalBaseLanguage.g:2499:1: ( ( rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 ) )
+            // InternalBaseLanguage.g:2421:1: ( ( ( rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 ) ) )
+            // InternalBaseLanguage.g:2422:1: ( ( rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 ) )
             {
-            // InternalBaseLanguage.g:2499:1: ( ( rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 ) )
-            // InternalBaseLanguage.g:2500:2: ( rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 )
+            // InternalBaseLanguage.g:2422:1: ( ( rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 ) )
+            // InternalBaseLanguage.g:2423:2: ( rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperatorsAssignment_1_0()); 
             }
-            // InternalBaseLanguage.g:2501:2: ( rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 )
-            // InternalBaseLanguage.g:2501:3: rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0
+            // InternalBaseLanguage.g:2424:2: ( rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 )
+            // InternalBaseLanguage.g:2424:3: rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0
             {
             pushFollow(FOLLOW_2);
             rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0();
@@ -8839,14 +8538,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__MultiplyDivideModuloExpressionRule__Group_1__1"
-    // InternalBaseLanguage.g:2509:1: rule__MultiplyDivideModuloExpressionRule__Group_1__1 : rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl ;
+    // InternalBaseLanguage.g:2432:1: rule__MultiplyDivideModuloExpressionRule__Group_1__1 : rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl ;
     public final void rule__MultiplyDivideModuloExpressionRule__Group_1__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2513:1: ( rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl )
-            // InternalBaseLanguage.g:2514:2: rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl
+            // InternalBaseLanguage.g:2436:1: ( rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl )
+            // InternalBaseLanguage.g:2437:2: rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl();
@@ -8872,23 +8571,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl"
-    // InternalBaseLanguage.g:2520:1: rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl : ( ( rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 ) ) ;
+    // InternalBaseLanguage.g:2443:1: rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl : ( ( rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 ) ) ;
     public final void rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2524:1: ( ( ( rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 ) ) )
-            // InternalBaseLanguage.g:2525:1: ( ( rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 ) )
+            // InternalBaseLanguage.g:2447:1: ( ( ( rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 ) ) )
+            // InternalBaseLanguage.g:2448:1: ( ( rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 ) )
             {
-            // InternalBaseLanguage.g:2525:1: ( ( rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 ) )
-            // InternalBaseLanguage.g:2526:2: ( rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 )
+            // InternalBaseLanguage.g:2448:1: ( ( rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 ) )
+            // InternalBaseLanguage.g:2449:2: ( rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperandsAssignment_1_1()); 
             }
-            // InternalBaseLanguage.g:2527:2: ( rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 )
-            // InternalBaseLanguage.g:2527:3: rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1
+            // InternalBaseLanguage.g:2450:2: ( rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 )
+            // InternalBaseLanguage.g:2450:3: rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1
             {
             pushFollow(FOLLOW_2);
             rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1();
@@ -8923,14 +8622,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PowerOfExpressionRule__Group__0"
-    // InternalBaseLanguage.g:2536:1: rule__PowerOfExpressionRule__Group__0 : rule__PowerOfExpressionRule__Group__0__Impl rule__PowerOfExpressionRule__Group__1 ;
+    // InternalBaseLanguage.g:2459:1: rule__PowerOfExpressionRule__Group__0 : rule__PowerOfExpressionRule__Group__0__Impl rule__PowerOfExpressionRule__Group__1 ;
     public final void rule__PowerOfExpressionRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2540:1: ( rule__PowerOfExpressionRule__Group__0__Impl rule__PowerOfExpressionRule__Group__1 )
-            // InternalBaseLanguage.g:2541:2: rule__PowerOfExpressionRule__Group__0__Impl rule__PowerOfExpressionRule__Group__1
+            // InternalBaseLanguage.g:2463:1: ( rule__PowerOfExpressionRule__Group__0__Impl rule__PowerOfExpressionRule__Group__1 )
+            // InternalBaseLanguage.g:2464:2: rule__PowerOfExpressionRule__Group__0__Impl rule__PowerOfExpressionRule__Group__1
             {
             pushFollow(FOLLOW_16);
             rule__PowerOfExpressionRule__Group__0__Impl();
@@ -8961,23 +8660,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PowerOfExpressionRule__Group__0__Impl"
-    // InternalBaseLanguage.g:2548:1: rule__PowerOfExpressionRule__Group__0__Impl : ( ( rule__PowerOfExpressionRule__LeftOperandAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:2471:1: rule__PowerOfExpressionRule__Group__0__Impl : ( ( rule__PowerOfExpressionRule__LeftOperandAssignment_0 ) ) ;
     public final void rule__PowerOfExpressionRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2552:1: ( ( ( rule__PowerOfExpressionRule__LeftOperandAssignment_0 ) ) )
-            // InternalBaseLanguage.g:2553:1: ( ( rule__PowerOfExpressionRule__LeftOperandAssignment_0 ) )
+            // InternalBaseLanguage.g:2475:1: ( ( ( rule__PowerOfExpressionRule__LeftOperandAssignment_0 ) ) )
+            // InternalBaseLanguage.g:2476:1: ( ( rule__PowerOfExpressionRule__LeftOperandAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:2553:1: ( ( rule__PowerOfExpressionRule__LeftOperandAssignment_0 ) )
-            // InternalBaseLanguage.g:2554:2: ( rule__PowerOfExpressionRule__LeftOperandAssignment_0 )
+            // InternalBaseLanguage.g:2476:1: ( ( rule__PowerOfExpressionRule__LeftOperandAssignment_0 ) )
+            // InternalBaseLanguage.g:2477:2: ( rule__PowerOfExpressionRule__LeftOperandAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPowerOfExpressionRuleAccess().getLeftOperandAssignment_0()); 
             }
-            // InternalBaseLanguage.g:2555:2: ( rule__PowerOfExpressionRule__LeftOperandAssignment_0 )
-            // InternalBaseLanguage.g:2555:3: rule__PowerOfExpressionRule__LeftOperandAssignment_0
+            // InternalBaseLanguage.g:2478:2: ( rule__PowerOfExpressionRule__LeftOperandAssignment_0 )
+            // InternalBaseLanguage.g:2478:3: rule__PowerOfExpressionRule__LeftOperandAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__PowerOfExpressionRule__LeftOperandAssignment_0();
@@ -9012,14 +8711,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PowerOfExpressionRule__Group__1"
-    // InternalBaseLanguage.g:2563:1: rule__PowerOfExpressionRule__Group__1 : rule__PowerOfExpressionRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:2486:1: rule__PowerOfExpressionRule__Group__1 : rule__PowerOfExpressionRule__Group__1__Impl ;
     public final void rule__PowerOfExpressionRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2567:1: ( rule__PowerOfExpressionRule__Group__1__Impl )
-            // InternalBaseLanguage.g:2568:2: rule__PowerOfExpressionRule__Group__1__Impl
+            // InternalBaseLanguage.g:2490:1: ( rule__PowerOfExpressionRule__Group__1__Impl )
+            // InternalBaseLanguage.g:2491:2: rule__PowerOfExpressionRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__PowerOfExpressionRule__Group__1__Impl();
@@ -9045,31 +8744,31 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PowerOfExpressionRule__Group__1__Impl"
-    // InternalBaseLanguage.g:2574:1: rule__PowerOfExpressionRule__Group__1__Impl : ( ( rule__PowerOfExpressionRule__Group_1__0 )? ) ;
+    // InternalBaseLanguage.g:2497:1: rule__PowerOfExpressionRule__Group__1__Impl : ( ( rule__PowerOfExpressionRule__Group_1__0 )? ) ;
     public final void rule__PowerOfExpressionRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2578:1: ( ( ( rule__PowerOfExpressionRule__Group_1__0 )? ) )
-            // InternalBaseLanguage.g:2579:1: ( ( rule__PowerOfExpressionRule__Group_1__0 )? )
+            // InternalBaseLanguage.g:2501:1: ( ( ( rule__PowerOfExpressionRule__Group_1__0 )? ) )
+            // InternalBaseLanguage.g:2502:1: ( ( rule__PowerOfExpressionRule__Group_1__0 )? )
             {
-            // InternalBaseLanguage.g:2579:1: ( ( rule__PowerOfExpressionRule__Group_1__0 )? )
-            // InternalBaseLanguage.g:2580:2: ( rule__PowerOfExpressionRule__Group_1__0 )?
+            // InternalBaseLanguage.g:2502:1: ( ( rule__PowerOfExpressionRule__Group_1__0 )? )
+            // InternalBaseLanguage.g:2503:2: ( rule__PowerOfExpressionRule__Group_1__0 )?
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPowerOfExpressionRuleAccess().getGroup_1()); 
             }
-            // InternalBaseLanguage.g:2581:2: ( rule__PowerOfExpressionRule__Group_1__0 )?
-            int alt22=2;
-            int LA22_0 = input.LA(1);
+            // InternalBaseLanguage.g:2504:2: ( rule__PowerOfExpressionRule__Group_1__0 )?
+            int alt21=2;
+            int LA21_0 = input.LA(1);
 
-            if ( (LA22_0==32) ) {
-                alt22=1;
+            if ( (LA21_0==32) ) {
+                alt21=1;
             }
-            switch (alt22) {
+            switch (alt21) {
                 case 1 :
-                    // InternalBaseLanguage.g:2581:3: rule__PowerOfExpressionRule__Group_1__0
+                    // InternalBaseLanguage.g:2504:3: rule__PowerOfExpressionRule__Group_1__0
                     {
                     pushFollow(FOLLOW_2);
                     rule__PowerOfExpressionRule__Group_1__0();
@@ -9107,14 +8806,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PowerOfExpressionRule__Group_1__0"
-    // InternalBaseLanguage.g:2590:1: rule__PowerOfExpressionRule__Group_1__0 : rule__PowerOfExpressionRule__Group_1__0__Impl rule__PowerOfExpressionRule__Group_1__1 ;
+    // InternalBaseLanguage.g:2513:1: rule__PowerOfExpressionRule__Group_1__0 : rule__PowerOfExpressionRule__Group_1__0__Impl rule__PowerOfExpressionRule__Group_1__1 ;
     public final void rule__PowerOfExpressionRule__Group_1__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2594:1: ( rule__PowerOfExpressionRule__Group_1__0__Impl rule__PowerOfExpressionRule__Group_1__1 )
-            // InternalBaseLanguage.g:2595:2: rule__PowerOfExpressionRule__Group_1__0__Impl rule__PowerOfExpressionRule__Group_1__1
+            // InternalBaseLanguage.g:2517:1: ( rule__PowerOfExpressionRule__Group_1__0__Impl rule__PowerOfExpressionRule__Group_1__1 )
+            // InternalBaseLanguage.g:2518:2: rule__PowerOfExpressionRule__Group_1__0__Impl rule__PowerOfExpressionRule__Group_1__1
             {
             pushFollow(FOLLOW_5);
             rule__PowerOfExpressionRule__Group_1__0__Impl();
@@ -9145,17 +8844,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PowerOfExpressionRule__Group_1__0__Impl"
-    // InternalBaseLanguage.g:2602:1: rule__PowerOfExpressionRule__Group_1__0__Impl : ( '^' ) ;
+    // InternalBaseLanguage.g:2525:1: rule__PowerOfExpressionRule__Group_1__0__Impl : ( '^' ) ;
     public final void rule__PowerOfExpressionRule__Group_1__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2606:1: ( ( '^' ) )
-            // InternalBaseLanguage.g:2607:1: ( '^' )
+            // InternalBaseLanguage.g:2529:1: ( ( '^' ) )
+            // InternalBaseLanguage.g:2530:1: ( '^' )
             {
-            // InternalBaseLanguage.g:2607:1: ( '^' )
-            // InternalBaseLanguage.g:2608:2: '^'
+            // InternalBaseLanguage.g:2530:1: ( '^' )
+            // InternalBaseLanguage.g:2531:2: '^'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPowerOfExpressionRuleAccess().getCircumflexAccentKeyword_1_0()); 
@@ -9186,14 +8885,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PowerOfExpressionRule__Group_1__1"
-    // InternalBaseLanguage.g:2617:1: rule__PowerOfExpressionRule__Group_1__1 : rule__PowerOfExpressionRule__Group_1__1__Impl ;
+    // InternalBaseLanguage.g:2540:1: rule__PowerOfExpressionRule__Group_1__1 : rule__PowerOfExpressionRule__Group_1__1__Impl ;
     public final void rule__PowerOfExpressionRule__Group_1__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2621:1: ( rule__PowerOfExpressionRule__Group_1__1__Impl )
-            // InternalBaseLanguage.g:2622:2: rule__PowerOfExpressionRule__Group_1__1__Impl
+            // InternalBaseLanguage.g:2544:1: ( rule__PowerOfExpressionRule__Group_1__1__Impl )
+            // InternalBaseLanguage.g:2545:2: rule__PowerOfExpressionRule__Group_1__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__PowerOfExpressionRule__Group_1__1__Impl();
@@ -9219,23 +8918,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PowerOfExpressionRule__Group_1__1__Impl"
-    // InternalBaseLanguage.g:2628:1: rule__PowerOfExpressionRule__Group_1__1__Impl : ( ( rule__PowerOfExpressionRule__RightOperandAssignment_1_1 ) ) ;
+    // InternalBaseLanguage.g:2551:1: rule__PowerOfExpressionRule__Group_1__1__Impl : ( ( rule__PowerOfExpressionRule__RightOperandAssignment_1_1 ) ) ;
     public final void rule__PowerOfExpressionRule__Group_1__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2632:1: ( ( ( rule__PowerOfExpressionRule__RightOperandAssignment_1_1 ) ) )
-            // InternalBaseLanguage.g:2633:1: ( ( rule__PowerOfExpressionRule__RightOperandAssignment_1_1 ) )
+            // InternalBaseLanguage.g:2555:1: ( ( ( rule__PowerOfExpressionRule__RightOperandAssignment_1_1 ) ) )
+            // InternalBaseLanguage.g:2556:1: ( ( rule__PowerOfExpressionRule__RightOperandAssignment_1_1 ) )
             {
-            // InternalBaseLanguage.g:2633:1: ( ( rule__PowerOfExpressionRule__RightOperandAssignment_1_1 ) )
-            // InternalBaseLanguage.g:2634:2: ( rule__PowerOfExpressionRule__RightOperandAssignment_1_1 )
+            // InternalBaseLanguage.g:2556:1: ( ( rule__PowerOfExpressionRule__RightOperandAssignment_1_1 ) )
+            // InternalBaseLanguage.g:2557:2: ( rule__PowerOfExpressionRule__RightOperandAssignment_1_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandAssignment_1_1()); 
             }
-            // InternalBaseLanguage.g:2635:2: ( rule__PowerOfExpressionRule__RightOperandAssignment_1_1 )
-            // InternalBaseLanguage.g:2635:3: rule__PowerOfExpressionRule__RightOperandAssignment_1_1
+            // InternalBaseLanguage.g:2558:2: ( rule__PowerOfExpressionRule__RightOperandAssignment_1_1 )
+            // InternalBaseLanguage.g:2558:3: rule__PowerOfExpressionRule__RightOperandAssignment_1_1
             {
             pushFollow(FOLLOW_2);
             rule__PowerOfExpressionRule__RightOperandAssignment_1_1();
@@ -9270,14 +8969,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__UnaryAddOrSubtractExpressionRule__Group__0"
-    // InternalBaseLanguage.g:2644:1: rule__UnaryAddOrSubtractExpressionRule__Group__0 : rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl rule__UnaryAddOrSubtractExpressionRule__Group__1 ;
+    // InternalBaseLanguage.g:2567:1: rule__UnaryAddOrSubtractExpressionRule__Group__0 : rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl rule__UnaryAddOrSubtractExpressionRule__Group__1 ;
     public final void rule__UnaryAddOrSubtractExpressionRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2648:1: ( rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl rule__UnaryAddOrSubtractExpressionRule__Group__1 )
-            // InternalBaseLanguage.g:2649:2: rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl rule__UnaryAddOrSubtractExpressionRule__Group__1
+            // InternalBaseLanguage.g:2571:1: ( rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl rule__UnaryAddOrSubtractExpressionRule__Group__1 )
+            // InternalBaseLanguage.g:2572:2: rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl rule__UnaryAddOrSubtractExpressionRule__Group__1
             {
             pushFollow(FOLLOW_5);
             rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl();
@@ -9308,35 +9007,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl"
-    // InternalBaseLanguage.g:2656:1: rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl : ( ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 )* ) ;
+    // InternalBaseLanguage.g:2579:1: rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl : ( ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 )* ) ;
     public final void rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2660:1: ( ( ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 )* ) )
-            // InternalBaseLanguage.g:2661:1: ( ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 )* )
+            // InternalBaseLanguage.g:2583:1: ( ( ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 )* ) )
+            // InternalBaseLanguage.g:2584:1: ( ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 )* )
             {
-            // InternalBaseLanguage.g:2661:1: ( ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 )* )
-            // InternalBaseLanguage.g:2662:2: ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 )*
+            // InternalBaseLanguage.g:2584:1: ( ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 )* )
+            // InternalBaseLanguage.g:2585:2: ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAssignment_0()); 
             }
-            // InternalBaseLanguage.g:2663:2: ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 )*
-            loop23:
+            // InternalBaseLanguage.g:2586:2: ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 )*
+            loop22:
             do {
-                int alt23=2;
-                int LA23_0 = input.LA(1);
+                int alt22=2;
+                int LA22_0 = input.LA(1);
 
-                if ( ((LA23_0>=24 && LA23_0<=25)) ) {
-                    alt23=1;
+                if ( ((LA22_0>=24 && LA22_0<=25)) ) {
+                    alt22=1;
                 }
 
 
-                switch (alt23) {
+                switch (alt22) {
             	case 1 :
-            	    // InternalBaseLanguage.g:2663:3: rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0
+            	    // InternalBaseLanguage.g:2586:3: rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0
             	    {
             	    pushFollow(FOLLOW_13);
             	    rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0();
@@ -9348,7 +9047,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop23;
+            	    break loop22;
                 }
             } while (true);
 
@@ -9377,14 +9076,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__UnaryAddOrSubtractExpressionRule__Group__1"
-    // InternalBaseLanguage.g:2671:1: rule__UnaryAddOrSubtractExpressionRule__Group__1 : rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:2594:1: rule__UnaryAddOrSubtractExpressionRule__Group__1 : rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl ;
     public final void rule__UnaryAddOrSubtractExpressionRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2675:1: ( rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl )
-            // InternalBaseLanguage.g:2676:2: rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl
+            // InternalBaseLanguage.g:2598:1: ( rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl )
+            // InternalBaseLanguage.g:2599:2: rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl();
@@ -9410,23 +9109,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl"
-    // InternalBaseLanguage.g:2682:1: rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl : ( ( rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 ) ) ;
+    // InternalBaseLanguage.g:2605:1: rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl : ( ( rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 ) ) ;
     public final void rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2686:1: ( ( ( rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 ) ) )
-            // InternalBaseLanguage.g:2687:1: ( ( rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 ) )
+            // InternalBaseLanguage.g:2609:1: ( ( ( rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 ) ) )
+            // InternalBaseLanguage.g:2610:1: ( ( rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 ) )
             {
-            // InternalBaseLanguage.g:2687:1: ( ( rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 ) )
-            // InternalBaseLanguage.g:2688:2: ( rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 )
+            // InternalBaseLanguage.g:2610:1: ( ( rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 ) )
+            // InternalBaseLanguage.g:2611:2: ( rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionAssignment_1()); 
             }
-            // InternalBaseLanguage.g:2689:2: ( rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 )
-            // InternalBaseLanguage.g:2689:3: rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1
+            // InternalBaseLanguage.g:2612:2: ( rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 )
+            // InternalBaseLanguage.g:2612:3: rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1
             {
             pushFollow(FOLLOW_2);
             rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1();
@@ -9461,14 +9160,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group__0"
-    // InternalBaseLanguage.g:2698:1: rule__ArrayRule__Group__0 : rule__ArrayRule__Group__0__Impl rule__ArrayRule__Group__1 ;
+    // InternalBaseLanguage.g:2621:1: rule__ArrayRule__Group__0 : rule__ArrayRule__Group__0__Impl rule__ArrayRule__Group__1 ;
     public final void rule__ArrayRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2702:1: ( rule__ArrayRule__Group__0__Impl rule__ArrayRule__Group__1 )
-            // InternalBaseLanguage.g:2703:2: rule__ArrayRule__Group__0__Impl rule__ArrayRule__Group__1
+            // InternalBaseLanguage.g:2625:1: ( rule__ArrayRule__Group__0__Impl rule__ArrayRule__Group__1 )
+            // InternalBaseLanguage.g:2626:2: rule__ArrayRule__Group__0__Impl rule__ArrayRule__Group__1
             {
             pushFollow(FOLLOW_17);
             rule__ArrayRule__Group__0__Impl();
@@ -9499,23 +9198,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group__0__Impl"
-    // InternalBaseLanguage.g:2710:1: rule__ArrayRule__Group__0__Impl : ( () ) ;
+    // InternalBaseLanguage.g:2633:1: rule__ArrayRule__Group__0__Impl : ( () ) ;
     public final void rule__ArrayRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2714:1: ( ( () ) )
-            // InternalBaseLanguage.g:2715:1: ( () )
+            // InternalBaseLanguage.g:2637:1: ( ( () ) )
+            // InternalBaseLanguage.g:2638:1: ( () )
             {
-            // InternalBaseLanguage.g:2715:1: ( () )
-            // InternalBaseLanguage.g:2716:2: ()
+            // InternalBaseLanguage.g:2638:1: ( () )
+            // InternalBaseLanguage.g:2639:2: ()
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayRuleAccess().getArrayAction_0()); 
             }
-            // InternalBaseLanguage.g:2717:2: ()
-            // InternalBaseLanguage.g:2717:3: 
+            // InternalBaseLanguage.g:2640:2: ()
+            // InternalBaseLanguage.g:2640:3: 
             {
             }
 
@@ -9540,14 +9239,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group__1"
-    // InternalBaseLanguage.g:2725:1: rule__ArrayRule__Group__1 : rule__ArrayRule__Group__1__Impl rule__ArrayRule__Group__2 ;
+    // InternalBaseLanguage.g:2648:1: rule__ArrayRule__Group__1 : rule__ArrayRule__Group__1__Impl rule__ArrayRule__Group__2 ;
     public final void rule__ArrayRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2729:1: ( rule__ArrayRule__Group__1__Impl rule__ArrayRule__Group__2 )
-            // InternalBaseLanguage.g:2730:2: rule__ArrayRule__Group__1__Impl rule__ArrayRule__Group__2
+            // InternalBaseLanguage.g:2652:1: ( rule__ArrayRule__Group__1__Impl rule__ArrayRule__Group__2 )
+            // InternalBaseLanguage.g:2653:2: rule__ArrayRule__Group__1__Impl rule__ArrayRule__Group__2
             {
             pushFollow(FOLLOW_18);
             rule__ArrayRule__Group__1__Impl();
@@ -9578,17 +9277,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group__1__Impl"
-    // InternalBaseLanguage.g:2737:1: rule__ArrayRule__Group__1__Impl : ( '[' ) ;
+    // InternalBaseLanguage.g:2660:1: rule__ArrayRule__Group__1__Impl : ( '[' ) ;
     public final void rule__ArrayRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2741:1: ( ( '[' ) )
-            // InternalBaseLanguage.g:2742:1: ( '[' )
+            // InternalBaseLanguage.g:2664:1: ( ( '[' ) )
+            // InternalBaseLanguage.g:2665:1: ( '[' )
             {
-            // InternalBaseLanguage.g:2742:1: ( '[' )
-            // InternalBaseLanguage.g:2743:2: '['
+            // InternalBaseLanguage.g:2665:1: ( '[' )
+            // InternalBaseLanguage.g:2666:2: '['
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayRuleAccess().getLeftSquareBracketKeyword_1()); 
@@ -9619,14 +9318,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group__2"
-    // InternalBaseLanguage.g:2752:1: rule__ArrayRule__Group__2 : rule__ArrayRule__Group__2__Impl rule__ArrayRule__Group__3 ;
+    // InternalBaseLanguage.g:2675:1: rule__ArrayRule__Group__2 : rule__ArrayRule__Group__2__Impl rule__ArrayRule__Group__3 ;
     public final void rule__ArrayRule__Group__2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2756:1: ( rule__ArrayRule__Group__2__Impl rule__ArrayRule__Group__3 )
-            // InternalBaseLanguage.g:2757:2: rule__ArrayRule__Group__2__Impl rule__ArrayRule__Group__3
+            // InternalBaseLanguage.g:2679:1: ( rule__ArrayRule__Group__2__Impl rule__ArrayRule__Group__3 )
+            // InternalBaseLanguage.g:2680:2: rule__ArrayRule__Group__2__Impl rule__ArrayRule__Group__3
             {
             pushFollow(FOLLOW_18);
             rule__ArrayRule__Group__2__Impl();
@@ -9657,31 +9356,31 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group__2__Impl"
-    // InternalBaseLanguage.g:2764:1: rule__ArrayRule__Group__2__Impl : ( ( rule__ArrayRule__Group_2__0 )? ) ;
+    // InternalBaseLanguage.g:2687:1: rule__ArrayRule__Group__2__Impl : ( ( rule__ArrayRule__Group_2__0 )? ) ;
     public final void rule__ArrayRule__Group__2__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2768:1: ( ( ( rule__ArrayRule__Group_2__0 )? ) )
-            // InternalBaseLanguage.g:2769:1: ( ( rule__ArrayRule__Group_2__0 )? )
+            // InternalBaseLanguage.g:2691:1: ( ( ( rule__ArrayRule__Group_2__0 )? ) )
+            // InternalBaseLanguage.g:2692:1: ( ( rule__ArrayRule__Group_2__0 )? )
             {
-            // InternalBaseLanguage.g:2769:1: ( ( rule__ArrayRule__Group_2__0 )? )
-            // InternalBaseLanguage.g:2770:2: ( rule__ArrayRule__Group_2__0 )?
+            // InternalBaseLanguage.g:2692:1: ( ( rule__ArrayRule__Group_2__0 )? )
+            // InternalBaseLanguage.g:2693:2: ( rule__ArrayRule__Group_2__0 )?
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayRuleAccess().getGroup_2()); 
             }
-            // InternalBaseLanguage.g:2771:2: ( rule__ArrayRule__Group_2__0 )?
-            int alt24=2;
-            int LA24_0 = input.LA(1);
+            // InternalBaseLanguage.g:2694:2: ( rule__ArrayRule__Group_2__0 )?
+            int alt23=2;
+            int LA23_0 = input.LA(1);
 
-            if ( ((LA24_0>=RULE_ID && LA24_0<=RULE_INT)||LA24_0==17||(LA24_0>=24 && LA24_0<=25)||LA24_0==33||LA24_0==36||(LA24_0>=38 && LA24_0<=40)||(LA24_0>=42 && LA24_0<=44)||(LA24_0>=60 && LA24_0<=61)) ) {
-                alt24=1;
+            if ( ((LA23_0>=RULE_ID && LA23_0<=RULE_INT)||LA23_0==17||(LA23_0>=24 && LA23_0<=25)||LA23_0==33||LA23_0==36||(LA23_0>=38 && LA23_0<=39)||(LA23_0>=41 && LA23_0<=42)||(LA23_0>=58 && LA23_0<=59)) ) {
+                alt23=1;
             }
-            switch (alt24) {
+            switch (alt23) {
                 case 1 :
-                    // InternalBaseLanguage.g:2771:3: rule__ArrayRule__Group_2__0
+                    // InternalBaseLanguage.g:2694:3: rule__ArrayRule__Group_2__0
                     {
                     pushFollow(FOLLOW_2);
                     rule__ArrayRule__Group_2__0();
@@ -9719,14 +9418,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group__3"
-    // InternalBaseLanguage.g:2779:1: rule__ArrayRule__Group__3 : rule__ArrayRule__Group__3__Impl ;
+    // InternalBaseLanguage.g:2702:1: rule__ArrayRule__Group__3 : rule__ArrayRule__Group__3__Impl ;
     public final void rule__ArrayRule__Group__3() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2783:1: ( rule__ArrayRule__Group__3__Impl )
-            // InternalBaseLanguage.g:2784:2: rule__ArrayRule__Group__3__Impl
+            // InternalBaseLanguage.g:2706:1: ( rule__ArrayRule__Group__3__Impl )
+            // InternalBaseLanguage.g:2707:2: rule__ArrayRule__Group__3__Impl
             {
             pushFollow(FOLLOW_2);
             rule__ArrayRule__Group__3__Impl();
@@ -9752,17 +9451,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group__3__Impl"
-    // InternalBaseLanguage.g:2790:1: rule__ArrayRule__Group__3__Impl : ( ']' ) ;
+    // InternalBaseLanguage.g:2713:1: rule__ArrayRule__Group__3__Impl : ( ']' ) ;
     public final void rule__ArrayRule__Group__3__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2794:1: ( ( ']' ) )
-            // InternalBaseLanguage.g:2795:1: ( ']' )
+            // InternalBaseLanguage.g:2717:1: ( ( ']' ) )
+            // InternalBaseLanguage.g:2718:1: ( ']' )
             {
-            // InternalBaseLanguage.g:2795:1: ( ']' )
-            // InternalBaseLanguage.g:2796:2: ']'
+            // InternalBaseLanguage.g:2718:1: ( ']' )
+            // InternalBaseLanguage.g:2719:2: ']'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayRuleAccess().getRightSquareBracketKeyword_3()); 
@@ -9793,14 +9492,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group_2__0"
-    // InternalBaseLanguage.g:2806:1: rule__ArrayRule__Group_2__0 : rule__ArrayRule__Group_2__0__Impl rule__ArrayRule__Group_2__1 ;
+    // InternalBaseLanguage.g:2729:1: rule__ArrayRule__Group_2__0 : rule__ArrayRule__Group_2__0__Impl rule__ArrayRule__Group_2__1 ;
     public final void rule__ArrayRule__Group_2__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2810:1: ( rule__ArrayRule__Group_2__0__Impl rule__ArrayRule__Group_2__1 )
-            // InternalBaseLanguage.g:2811:2: rule__ArrayRule__Group_2__0__Impl rule__ArrayRule__Group_2__1
+            // InternalBaseLanguage.g:2733:1: ( rule__ArrayRule__Group_2__0__Impl rule__ArrayRule__Group_2__1 )
+            // InternalBaseLanguage.g:2734:2: rule__ArrayRule__Group_2__0__Impl rule__ArrayRule__Group_2__1
             {
             pushFollow(FOLLOW_19);
             rule__ArrayRule__Group_2__0__Impl();
@@ -9831,23 +9530,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group_2__0__Impl"
-    // InternalBaseLanguage.g:2818:1: rule__ArrayRule__Group_2__0__Impl : ( ( rule__ArrayRule__ValuesAssignment_2_0 ) ) ;
+    // InternalBaseLanguage.g:2741:1: rule__ArrayRule__Group_2__0__Impl : ( ( rule__ArrayRule__ValuesAssignment_2_0 ) ) ;
     public final void rule__ArrayRule__Group_2__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2822:1: ( ( ( rule__ArrayRule__ValuesAssignment_2_0 ) ) )
-            // InternalBaseLanguage.g:2823:1: ( ( rule__ArrayRule__ValuesAssignment_2_0 ) )
+            // InternalBaseLanguage.g:2745:1: ( ( ( rule__ArrayRule__ValuesAssignment_2_0 ) ) )
+            // InternalBaseLanguage.g:2746:1: ( ( rule__ArrayRule__ValuesAssignment_2_0 ) )
             {
-            // InternalBaseLanguage.g:2823:1: ( ( rule__ArrayRule__ValuesAssignment_2_0 ) )
-            // InternalBaseLanguage.g:2824:2: ( rule__ArrayRule__ValuesAssignment_2_0 )
+            // InternalBaseLanguage.g:2746:1: ( ( rule__ArrayRule__ValuesAssignment_2_0 ) )
+            // InternalBaseLanguage.g:2747:2: ( rule__ArrayRule__ValuesAssignment_2_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayRuleAccess().getValuesAssignment_2_0()); 
             }
-            // InternalBaseLanguage.g:2825:2: ( rule__ArrayRule__ValuesAssignment_2_0 )
-            // InternalBaseLanguage.g:2825:3: rule__ArrayRule__ValuesAssignment_2_0
+            // InternalBaseLanguage.g:2748:2: ( rule__ArrayRule__ValuesAssignment_2_0 )
+            // InternalBaseLanguage.g:2748:3: rule__ArrayRule__ValuesAssignment_2_0
             {
             pushFollow(FOLLOW_2);
             rule__ArrayRule__ValuesAssignment_2_0();
@@ -9882,14 +9581,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group_2__1"
-    // InternalBaseLanguage.g:2833:1: rule__ArrayRule__Group_2__1 : rule__ArrayRule__Group_2__1__Impl ;
+    // InternalBaseLanguage.g:2756:1: rule__ArrayRule__Group_2__1 : rule__ArrayRule__Group_2__1__Impl ;
     public final void rule__ArrayRule__Group_2__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2837:1: ( rule__ArrayRule__Group_2__1__Impl )
-            // InternalBaseLanguage.g:2838:2: rule__ArrayRule__Group_2__1__Impl
+            // InternalBaseLanguage.g:2760:1: ( rule__ArrayRule__Group_2__1__Impl )
+            // InternalBaseLanguage.g:2761:2: rule__ArrayRule__Group_2__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__ArrayRule__Group_2__1__Impl();
@@ -9915,35 +9614,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group_2__1__Impl"
-    // InternalBaseLanguage.g:2844:1: rule__ArrayRule__Group_2__1__Impl : ( ( rule__ArrayRule__Group_2_1__0 )* ) ;
+    // InternalBaseLanguage.g:2767:1: rule__ArrayRule__Group_2__1__Impl : ( ( rule__ArrayRule__Group_2_1__0 )* ) ;
     public final void rule__ArrayRule__Group_2__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2848:1: ( ( ( rule__ArrayRule__Group_2_1__0 )* ) )
-            // InternalBaseLanguage.g:2849:1: ( ( rule__ArrayRule__Group_2_1__0 )* )
+            // InternalBaseLanguage.g:2771:1: ( ( ( rule__ArrayRule__Group_2_1__0 )* ) )
+            // InternalBaseLanguage.g:2772:1: ( ( rule__ArrayRule__Group_2_1__0 )* )
             {
-            // InternalBaseLanguage.g:2849:1: ( ( rule__ArrayRule__Group_2_1__0 )* )
-            // InternalBaseLanguage.g:2850:2: ( rule__ArrayRule__Group_2_1__0 )*
+            // InternalBaseLanguage.g:2772:1: ( ( rule__ArrayRule__Group_2_1__0 )* )
+            // InternalBaseLanguage.g:2773:2: ( rule__ArrayRule__Group_2_1__0 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayRuleAccess().getGroup_2_1()); 
             }
-            // InternalBaseLanguage.g:2851:2: ( rule__ArrayRule__Group_2_1__0 )*
-            loop25:
+            // InternalBaseLanguage.g:2774:2: ( rule__ArrayRule__Group_2_1__0 )*
+            loop24:
             do {
-                int alt25=2;
-                int LA25_0 = input.LA(1);
+                int alt24=2;
+                int LA24_0 = input.LA(1);
 
-                if ( (LA25_0==35) ) {
-                    alt25=1;
+                if ( (LA24_0==35) ) {
+                    alt24=1;
                 }
 
 
-                switch (alt25) {
+                switch (alt24) {
             	case 1 :
-            	    // InternalBaseLanguage.g:2851:3: rule__ArrayRule__Group_2_1__0
+            	    // InternalBaseLanguage.g:2774:3: rule__ArrayRule__Group_2_1__0
             	    {
             	    pushFollow(FOLLOW_20);
             	    rule__ArrayRule__Group_2_1__0();
@@ -9955,7 +9654,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop25;
+            	    break loop24;
                 }
             } while (true);
 
@@ -9984,14 +9683,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group_2_1__0"
-    // InternalBaseLanguage.g:2860:1: rule__ArrayRule__Group_2_1__0 : rule__ArrayRule__Group_2_1__0__Impl rule__ArrayRule__Group_2_1__1 ;
+    // InternalBaseLanguage.g:2783:1: rule__ArrayRule__Group_2_1__0 : rule__ArrayRule__Group_2_1__0__Impl rule__ArrayRule__Group_2_1__1 ;
     public final void rule__ArrayRule__Group_2_1__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2864:1: ( rule__ArrayRule__Group_2_1__0__Impl rule__ArrayRule__Group_2_1__1 )
-            // InternalBaseLanguage.g:2865:2: rule__ArrayRule__Group_2_1__0__Impl rule__ArrayRule__Group_2_1__1
+            // InternalBaseLanguage.g:2787:1: ( rule__ArrayRule__Group_2_1__0__Impl rule__ArrayRule__Group_2_1__1 )
+            // InternalBaseLanguage.g:2788:2: rule__ArrayRule__Group_2_1__0__Impl rule__ArrayRule__Group_2_1__1
             {
             pushFollow(FOLLOW_5);
             rule__ArrayRule__Group_2_1__0__Impl();
@@ -10022,17 +9721,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group_2_1__0__Impl"
-    // InternalBaseLanguage.g:2872:1: rule__ArrayRule__Group_2_1__0__Impl : ( ',' ) ;
+    // InternalBaseLanguage.g:2795:1: rule__ArrayRule__Group_2_1__0__Impl : ( ',' ) ;
     public final void rule__ArrayRule__Group_2_1__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2876:1: ( ( ',' ) )
-            // InternalBaseLanguage.g:2877:1: ( ',' )
+            // InternalBaseLanguage.g:2799:1: ( ( ',' ) )
+            // InternalBaseLanguage.g:2800:1: ( ',' )
             {
-            // InternalBaseLanguage.g:2877:1: ( ',' )
-            // InternalBaseLanguage.g:2878:2: ','
+            // InternalBaseLanguage.g:2800:1: ( ',' )
+            // InternalBaseLanguage.g:2801:2: ','
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayRuleAccess().getCommaKeyword_2_1_0()); 
@@ -10063,14 +9762,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group_2_1__1"
-    // InternalBaseLanguage.g:2887:1: rule__ArrayRule__Group_2_1__1 : rule__ArrayRule__Group_2_1__1__Impl ;
+    // InternalBaseLanguage.g:2810:1: rule__ArrayRule__Group_2_1__1 : rule__ArrayRule__Group_2_1__1__Impl ;
     public final void rule__ArrayRule__Group_2_1__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2891:1: ( rule__ArrayRule__Group_2_1__1__Impl )
-            // InternalBaseLanguage.g:2892:2: rule__ArrayRule__Group_2_1__1__Impl
+            // InternalBaseLanguage.g:2814:1: ( rule__ArrayRule__Group_2_1__1__Impl )
+            // InternalBaseLanguage.g:2815:2: rule__ArrayRule__Group_2_1__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__ArrayRule__Group_2_1__1__Impl();
@@ -10096,23 +9795,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__Group_2_1__1__Impl"
-    // InternalBaseLanguage.g:2898:1: rule__ArrayRule__Group_2_1__1__Impl : ( ( rule__ArrayRule__ValuesAssignment_2_1_1 ) ) ;
+    // InternalBaseLanguage.g:2821:1: rule__ArrayRule__Group_2_1__1__Impl : ( ( rule__ArrayRule__ValuesAssignment_2_1_1 ) ) ;
     public final void rule__ArrayRule__Group_2_1__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2902:1: ( ( ( rule__ArrayRule__ValuesAssignment_2_1_1 ) ) )
-            // InternalBaseLanguage.g:2903:1: ( ( rule__ArrayRule__ValuesAssignment_2_1_1 ) )
+            // InternalBaseLanguage.g:2825:1: ( ( ( rule__ArrayRule__ValuesAssignment_2_1_1 ) ) )
+            // InternalBaseLanguage.g:2826:1: ( ( rule__ArrayRule__ValuesAssignment_2_1_1 ) )
             {
-            // InternalBaseLanguage.g:2903:1: ( ( rule__ArrayRule__ValuesAssignment_2_1_1 ) )
-            // InternalBaseLanguage.g:2904:2: ( rule__ArrayRule__ValuesAssignment_2_1_1 )
+            // InternalBaseLanguage.g:2826:1: ( ( rule__ArrayRule__ValuesAssignment_2_1_1 ) )
+            // InternalBaseLanguage.g:2827:2: ( rule__ArrayRule__ValuesAssignment_2_1_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayRuleAccess().getValuesAssignment_2_1_1()); 
             }
-            // InternalBaseLanguage.g:2905:2: ( rule__ArrayRule__ValuesAssignment_2_1_1 )
-            // InternalBaseLanguage.g:2905:3: rule__ArrayRule__ValuesAssignment_2_1_1
+            // InternalBaseLanguage.g:2828:2: ( rule__ArrayRule__ValuesAssignment_2_1_1 )
+            // InternalBaseLanguage.g:2828:3: rule__ArrayRule__ValuesAssignment_2_1_1
             {
             pushFollow(FOLLOW_2);
             rule__ArrayRule__ValuesAssignment_2_1_1();
@@ -10147,14 +9846,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParenthesesRule__Group__0"
-    // InternalBaseLanguage.g:2914:1: rule__ParenthesesRule__Group__0 : rule__ParenthesesRule__Group__0__Impl rule__ParenthesesRule__Group__1 ;
+    // InternalBaseLanguage.g:2837:1: rule__ParenthesesRule__Group__0 : rule__ParenthesesRule__Group__0__Impl rule__ParenthesesRule__Group__1 ;
     public final void rule__ParenthesesRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2918:1: ( rule__ParenthesesRule__Group__0__Impl rule__ParenthesesRule__Group__1 )
-            // InternalBaseLanguage.g:2919:2: rule__ParenthesesRule__Group__0__Impl rule__ParenthesesRule__Group__1
+            // InternalBaseLanguage.g:2841:1: ( rule__ParenthesesRule__Group__0__Impl rule__ParenthesesRule__Group__1 )
+            // InternalBaseLanguage.g:2842:2: rule__ParenthesesRule__Group__0__Impl rule__ParenthesesRule__Group__1
             {
             pushFollow(FOLLOW_5);
             rule__ParenthesesRule__Group__0__Impl();
@@ -10185,17 +9884,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParenthesesRule__Group__0__Impl"
-    // InternalBaseLanguage.g:2926:1: rule__ParenthesesRule__Group__0__Impl : ( '(' ) ;
+    // InternalBaseLanguage.g:2849:1: rule__ParenthesesRule__Group__0__Impl : ( '(' ) ;
     public final void rule__ParenthesesRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2930:1: ( ( '(' ) )
-            // InternalBaseLanguage.g:2931:1: ( '(' )
+            // InternalBaseLanguage.g:2853:1: ( ( '(' ) )
+            // InternalBaseLanguage.g:2854:1: ( '(' )
             {
-            // InternalBaseLanguage.g:2931:1: ( '(' )
-            // InternalBaseLanguage.g:2932:2: '('
+            // InternalBaseLanguage.g:2854:1: ( '(' )
+            // InternalBaseLanguage.g:2855:2: '('
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getParenthesesRuleAccess().getLeftParenthesisKeyword_0()); 
@@ -10226,14 +9925,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParenthesesRule__Group__1"
-    // InternalBaseLanguage.g:2941:1: rule__ParenthesesRule__Group__1 : rule__ParenthesesRule__Group__1__Impl rule__ParenthesesRule__Group__2 ;
+    // InternalBaseLanguage.g:2864:1: rule__ParenthesesRule__Group__1 : rule__ParenthesesRule__Group__1__Impl rule__ParenthesesRule__Group__2 ;
     public final void rule__ParenthesesRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2945:1: ( rule__ParenthesesRule__Group__1__Impl rule__ParenthesesRule__Group__2 )
-            // InternalBaseLanguage.g:2946:2: rule__ParenthesesRule__Group__1__Impl rule__ParenthesesRule__Group__2
+            // InternalBaseLanguage.g:2868:1: ( rule__ParenthesesRule__Group__1__Impl rule__ParenthesesRule__Group__2 )
+            // InternalBaseLanguage.g:2869:2: rule__ParenthesesRule__Group__1__Impl rule__ParenthesesRule__Group__2
             {
             pushFollow(FOLLOW_21);
             rule__ParenthesesRule__Group__1__Impl();
@@ -10264,23 +9963,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParenthesesRule__Group__1__Impl"
-    // InternalBaseLanguage.g:2953:1: rule__ParenthesesRule__Group__1__Impl : ( ( rule__ParenthesesRule__SubExpressionAssignment_1 ) ) ;
+    // InternalBaseLanguage.g:2876:1: rule__ParenthesesRule__Group__1__Impl : ( ( rule__ParenthesesRule__SubExpressionAssignment_1 ) ) ;
     public final void rule__ParenthesesRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2957:1: ( ( ( rule__ParenthesesRule__SubExpressionAssignment_1 ) ) )
-            // InternalBaseLanguage.g:2958:1: ( ( rule__ParenthesesRule__SubExpressionAssignment_1 ) )
+            // InternalBaseLanguage.g:2880:1: ( ( ( rule__ParenthesesRule__SubExpressionAssignment_1 ) ) )
+            // InternalBaseLanguage.g:2881:1: ( ( rule__ParenthesesRule__SubExpressionAssignment_1 ) )
             {
-            // InternalBaseLanguage.g:2958:1: ( ( rule__ParenthesesRule__SubExpressionAssignment_1 ) )
-            // InternalBaseLanguage.g:2959:2: ( rule__ParenthesesRule__SubExpressionAssignment_1 )
+            // InternalBaseLanguage.g:2881:1: ( ( rule__ParenthesesRule__SubExpressionAssignment_1 ) )
+            // InternalBaseLanguage.g:2882:2: ( rule__ParenthesesRule__SubExpressionAssignment_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getParenthesesRuleAccess().getSubExpressionAssignment_1()); 
             }
-            // InternalBaseLanguage.g:2960:2: ( rule__ParenthesesRule__SubExpressionAssignment_1 )
-            // InternalBaseLanguage.g:2960:3: rule__ParenthesesRule__SubExpressionAssignment_1
+            // InternalBaseLanguage.g:2883:2: ( rule__ParenthesesRule__SubExpressionAssignment_1 )
+            // InternalBaseLanguage.g:2883:3: rule__ParenthesesRule__SubExpressionAssignment_1
             {
             pushFollow(FOLLOW_2);
             rule__ParenthesesRule__SubExpressionAssignment_1();
@@ -10315,14 +10014,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParenthesesRule__Group__2"
-    // InternalBaseLanguage.g:2968:1: rule__ParenthesesRule__Group__2 : rule__ParenthesesRule__Group__2__Impl ;
+    // InternalBaseLanguage.g:2891:1: rule__ParenthesesRule__Group__2 : rule__ParenthesesRule__Group__2__Impl ;
     public final void rule__ParenthesesRule__Group__2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2972:1: ( rule__ParenthesesRule__Group__2__Impl )
-            // InternalBaseLanguage.g:2973:2: rule__ParenthesesRule__Group__2__Impl
+            // InternalBaseLanguage.g:2895:1: ( rule__ParenthesesRule__Group__2__Impl )
+            // InternalBaseLanguage.g:2896:2: rule__ParenthesesRule__Group__2__Impl
             {
             pushFollow(FOLLOW_2);
             rule__ParenthesesRule__Group__2__Impl();
@@ -10348,17 +10047,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParenthesesRule__Group__2__Impl"
-    // InternalBaseLanguage.g:2979:1: rule__ParenthesesRule__Group__2__Impl : ( ')' ) ;
+    // InternalBaseLanguage.g:2902:1: rule__ParenthesesRule__Group__2__Impl : ( ')' ) ;
     public final void rule__ParenthesesRule__Group__2__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2983:1: ( ( ')' ) )
-            // InternalBaseLanguage.g:2984:1: ( ')' )
+            // InternalBaseLanguage.g:2906:1: ( ( ')' ) )
+            // InternalBaseLanguage.g:2907:1: ( ')' )
             {
-            // InternalBaseLanguage.g:2984:1: ( ')' )
-            // InternalBaseLanguage.g:2985:2: ')'
+            // InternalBaseLanguage.g:2907:1: ( ')' )
+            // InternalBaseLanguage.g:2908:2: ')'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getParenthesesRuleAccess().getRightParenthesisKeyword_2()); 
@@ -10389,14 +10088,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PathExpressionRule__Group__0"
-    // InternalBaseLanguage.g:2995:1: rule__PathExpressionRule__Group__0 : rule__PathExpressionRule__Group__0__Impl rule__PathExpressionRule__Group__1 ;
+    // InternalBaseLanguage.g:2918:1: rule__PathExpressionRule__Group__0 : rule__PathExpressionRule__Group__0__Impl rule__PathExpressionRule__Group__1 ;
     public final void rule__PathExpressionRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:2999:1: ( rule__PathExpressionRule__Group__0__Impl rule__PathExpressionRule__Group__1 )
-            // InternalBaseLanguage.g:3000:2: rule__PathExpressionRule__Group__0__Impl rule__PathExpressionRule__Group__1
+            // InternalBaseLanguage.g:2922:1: ( rule__PathExpressionRule__Group__0__Impl rule__PathExpressionRule__Group__1 )
+            // InternalBaseLanguage.g:2923:2: rule__PathExpressionRule__Group__0__Impl rule__PathExpressionRule__Group__1
             {
             pushFollow(FOLLOW_22);
             rule__PathExpressionRule__Group__0__Impl();
@@ -10427,17 +10126,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PathExpressionRule__Group__0__Impl"
-    // InternalBaseLanguage.g:3007:1: rule__PathExpressionRule__Group__0__Impl : ( 'path' ) ;
+    // InternalBaseLanguage.g:2930:1: rule__PathExpressionRule__Group__0__Impl : ( 'path' ) ;
     public final void rule__PathExpressionRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3011:1: ( ( 'path' ) )
-            // InternalBaseLanguage.g:3012:1: ( 'path' )
+            // InternalBaseLanguage.g:2934:1: ( ( 'path' ) )
+            // InternalBaseLanguage.g:2935:1: ( 'path' )
             {
-            // InternalBaseLanguage.g:3012:1: ( 'path' )
-            // InternalBaseLanguage.g:3013:2: 'path'
+            // InternalBaseLanguage.g:2935:1: ( 'path' )
+            // InternalBaseLanguage.g:2936:2: 'path'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPathExpressionRuleAccess().getPathKeyword_0()); 
@@ -10468,14 +10167,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PathExpressionRule__Group__1"
-    // InternalBaseLanguage.g:3022:1: rule__PathExpressionRule__Group__1 : rule__PathExpressionRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:2945:1: rule__PathExpressionRule__Group__1 : rule__PathExpressionRule__Group__1__Impl ;
     public final void rule__PathExpressionRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3026:1: ( rule__PathExpressionRule__Group__1__Impl )
-            // InternalBaseLanguage.g:3027:2: rule__PathExpressionRule__Group__1__Impl
+            // InternalBaseLanguage.g:2949:1: ( rule__PathExpressionRule__Group__1__Impl )
+            // InternalBaseLanguage.g:2950:2: rule__PathExpressionRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__PathExpressionRule__Group__1__Impl();
@@ -10501,23 +10200,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PathExpressionRule__Group__1__Impl"
-    // InternalBaseLanguage.g:3033:1: rule__PathExpressionRule__Group__1__Impl : ( ( rule__PathExpressionRule__PathAssignment_1 ) ) ;
+    // InternalBaseLanguage.g:2956:1: rule__PathExpressionRule__Group__1__Impl : ( ( rule__PathExpressionRule__PathAssignment_1 ) ) ;
     public final void rule__PathExpressionRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3037:1: ( ( ( rule__PathExpressionRule__PathAssignment_1 ) ) )
-            // InternalBaseLanguage.g:3038:1: ( ( rule__PathExpressionRule__PathAssignment_1 ) )
+            // InternalBaseLanguage.g:2960:1: ( ( ( rule__PathExpressionRule__PathAssignment_1 ) ) )
+            // InternalBaseLanguage.g:2961:1: ( ( rule__PathExpressionRule__PathAssignment_1 ) )
             {
-            // InternalBaseLanguage.g:3038:1: ( ( rule__PathExpressionRule__PathAssignment_1 ) )
-            // InternalBaseLanguage.g:3039:2: ( rule__PathExpressionRule__PathAssignment_1 )
+            // InternalBaseLanguage.g:2961:1: ( ( rule__PathExpressionRule__PathAssignment_1 ) )
+            // InternalBaseLanguage.g:2962:2: ( rule__PathExpressionRule__PathAssignment_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPathExpressionRuleAccess().getPathAssignment_1()); 
             }
-            // InternalBaseLanguage.g:3040:2: ( rule__PathExpressionRule__PathAssignment_1 )
-            // InternalBaseLanguage.g:3040:3: rule__PathExpressionRule__PathAssignment_1
+            // InternalBaseLanguage.g:2963:2: ( rule__PathExpressionRule__PathAssignment_1 )
+            // InternalBaseLanguage.g:2963:3: rule__PathExpressionRule__PathAssignment_1
             {
             pushFollow(FOLLOW_2);
             rule__PathExpressionRule__PathAssignment_1();
@@ -10552,14 +10251,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group__0"
-    // InternalBaseLanguage.g:3049:1: rule__CallRule__Group__0 : rule__CallRule__Group__0__Impl rule__CallRule__Group__1 ;
+    // InternalBaseLanguage.g:2972:1: rule__CallRule__Group__0 : rule__CallRule__Group__0__Impl rule__CallRule__Group__1 ;
     public final void rule__CallRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3053:1: ( rule__CallRule__Group__0__Impl rule__CallRule__Group__1 )
-            // InternalBaseLanguage.g:3054:2: rule__CallRule__Group__0__Impl rule__CallRule__Group__1
+            // InternalBaseLanguage.g:2976:1: ( rule__CallRule__Group__0__Impl rule__CallRule__Group__1 )
+            // InternalBaseLanguage.g:2977:2: rule__CallRule__Group__0__Impl rule__CallRule__Group__1
             {
             pushFollow(FOLLOW_23);
             rule__CallRule__Group__0__Impl();
@@ -10590,23 +10289,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group__0__Impl"
-    // InternalBaseLanguage.g:3061:1: rule__CallRule__Group__0__Impl : ( ( rule__CallRule__FunctionAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:2984:1: rule__CallRule__Group__0__Impl : ( ( rule__CallRule__FunctionAssignment_0 ) ) ;
     public final void rule__CallRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3065:1: ( ( ( rule__CallRule__FunctionAssignment_0 ) ) )
-            // InternalBaseLanguage.g:3066:1: ( ( rule__CallRule__FunctionAssignment_0 ) )
+            // InternalBaseLanguage.g:2988:1: ( ( ( rule__CallRule__FunctionAssignment_0 ) ) )
+            // InternalBaseLanguage.g:2989:1: ( ( rule__CallRule__FunctionAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:3066:1: ( ( rule__CallRule__FunctionAssignment_0 ) )
-            // InternalBaseLanguage.g:3067:2: ( rule__CallRule__FunctionAssignment_0 )
+            // InternalBaseLanguage.g:2989:1: ( ( rule__CallRule__FunctionAssignment_0 ) )
+            // InternalBaseLanguage.g:2990:2: ( rule__CallRule__FunctionAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getCallRuleAccess().getFunctionAssignment_0()); 
             }
-            // InternalBaseLanguage.g:3068:2: ( rule__CallRule__FunctionAssignment_0 )
-            // InternalBaseLanguage.g:3068:3: rule__CallRule__FunctionAssignment_0
+            // InternalBaseLanguage.g:2991:2: ( rule__CallRule__FunctionAssignment_0 )
+            // InternalBaseLanguage.g:2991:3: rule__CallRule__FunctionAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__CallRule__FunctionAssignment_0();
@@ -10641,14 +10340,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group__1"
-    // InternalBaseLanguage.g:3076:1: rule__CallRule__Group__1 : rule__CallRule__Group__1__Impl rule__CallRule__Group__2 ;
+    // InternalBaseLanguage.g:2999:1: rule__CallRule__Group__1 : rule__CallRule__Group__1__Impl rule__CallRule__Group__2 ;
     public final void rule__CallRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3080:1: ( rule__CallRule__Group__1__Impl rule__CallRule__Group__2 )
-            // InternalBaseLanguage.g:3081:2: rule__CallRule__Group__1__Impl rule__CallRule__Group__2
+            // InternalBaseLanguage.g:3003:1: ( rule__CallRule__Group__1__Impl rule__CallRule__Group__2 )
+            // InternalBaseLanguage.g:3004:2: rule__CallRule__Group__1__Impl rule__CallRule__Group__2
             {
             pushFollow(FOLLOW_24);
             rule__CallRule__Group__1__Impl();
@@ -10679,17 +10378,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group__1__Impl"
-    // InternalBaseLanguage.g:3088:1: rule__CallRule__Group__1__Impl : ( '(' ) ;
+    // InternalBaseLanguage.g:3011:1: rule__CallRule__Group__1__Impl : ( '(' ) ;
     public final void rule__CallRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3092:1: ( ( '(' ) )
-            // InternalBaseLanguage.g:3093:1: ( '(' )
+            // InternalBaseLanguage.g:3015:1: ( ( '(' ) )
+            // InternalBaseLanguage.g:3016:1: ( '(' )
             {
-            // InternalBaseLanguage.g:3093:1: ( '(' )
-            // InternalBaseLanguage.g:3094:2: '('
+            // InternalBaseLanguage.g:3016:1: ( '(' )
+            // InternalBaseLanguage.g:3017:2: '('
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getCallRuleAccess().getLeftParenthesisKeyword_1()); 
@@ -10720,14 +10419,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group__2"
-    // InternalBaseLanguage.g:3103:1: rule__CallRule__Group__2 : rule__CallRule__Group__2__Impl rule__CallRule__Group__3 ;
+    // InternalBaseLanguage.g:3026:1: rule__CallRule__Group__2 : rule__CallRule__Group__2__Impl rule__CallRule__Group__3 ;
     public final void rule__CallRule__Group__2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3107:1: ( rule__CallRule__Group__2__Impl rule__CallRule__Group__3 )
-            // InternalBaseLanguage.g:3108:2: rule__CallRule__Group__2__Impl rule__CallRule__Group__3
+            // InternalBaseLanguage.g:3030:1: ( rule__CallRule__Group__2__Impl rule__CallRule__Group__3 )
+            // InternalBaseLanguage.g:3031:2: rule__CallRule__Group__2__Impl rule__CallRule__Group__3
             {
             pushFollow(FOLLOW_24);
             rule__CallRule__Group__2__Impl();
@@ -10758,31 +10457,31 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group__2__Impl"
-    // InternalBaseLanguage.g:3115:1: rule__CallRule__Group__2__Impl : ( ( rule__CallRule__Group_2__0 )? ) ;
+    // InternalBaseLanguage.g:3038:1: rule__CallRule__Group__2__Impl : ( ( rule__CallRule__Group_2__0 )? ) ;
     public final void rule__CallRule__Group__2__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3119:1: ( ( ( rule__CallRule__Group_2__0 )? ) )
-            // InternalBaseLanguage.g:3120:1: ( ( rule__CallRule__Group_2__0 )? )
+            // InternalBaseLanguage.g:3042:1: ( ( ( rule__CallRule__Group_2__0 )? ) )
+            // InternalBaseLanguage.g:3043:1: ( ( rule__CallRule__Group_2__0 )? )
             {
-            // InternalBaseLanguage.g:3120:1: ( ( rule__CallRule__Group_2__0 )? )
-            // InternalBaseLanguage.g:3121:2: ( rule__CallRule__Group_2__0 )?
+            // InternalBaseLanguage.g:3043:1: ( ( rule__CallRule__Group_2__0 )? )
+            // InternalBaseLanguage.g:3044:2: ( rule__CallRule__Group_2__0 )?
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getCallRuleAccess().getGroup_2()); 
             }
-            // InternalBaseLanguage.g:3122:2: ( rule__CallRule__Group_2__0 )?
-            int alt26=2;
-            int LA26_0 = input.LA(1);
+            // InternalBaseLanguage.g:3045:2: ( rule__CallRule__Group_2__0 )?
+            int alt25=2;
+            int LA25_0 = input.LA(1);
 
-            if ( ((LA26_0>=RULE_ID && LA26_0<=RULE_INT)||LA26_0==17||(LA26_0>=24 && LA26_0<=25)||LA26_0==33||LA26_0==36||(LA26_0>=38 && LA26_0<=40)||(LA26_0>=42 && LA26_0<=44)||(LA26_0>=60 && LA26_0<=61)) ) {
-                alt26=1;
+            if ( ((LA25_0>=RULE_ID && LA25_0<=RULE_INT)||LA25_0==17||(LA25_0>=24 && LA25_0<=25)||LA25_0==33||LA25_0==36||(LA25_0>=38 && LA25_0<=39)||(LA25_0>=41 && LA25_0<=42)||(LA25_0>=58 && LA25_0<=59)) ) {
+                alt25=1;
             }
-            switch (alt26) {
+            switch (alt25) {
                 case 1 :
-                    // InternalBaseLanguage.g:3122:3: rule__CallRule__Group_2__0
+                    // InternalBaseLanguage.g:3045:3: rule__CallRule__Group_2__0
                     {
                     pushFollow(FOLLOW_2);
                     rule__CallRule__Group_2__0();
@@ -10820,14 +10519,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group__3"
-    // InternalBaseLanguage.g:3130:1: rule__CallRule__Group__3 : rule__CallRule__Group__3__Impl ;
+    // InternalBaseLanguage.g:3053:1: rule__CallRule__Group__3 : rule__CallRule__Group__3__Impl ;
     public final void rule__CallRule__Group__3() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3134:1: ( rule__CallRule__Group__3__Impl )
-            // InternalBaseLanguage.g:3135:2: rule__CallRule__Group__3__Impl
+            // InternalBaseLanguage.g:3057:1: ( rule__CallRule__Group__3__Impl )
+            // InternalBaseLanguage.g:3058:2: rule__CallRule__Group__3__Impl
             {
             pushFollow(FOLLOW_2);
             rule__CallRule__Group__3__Impl();
@@ -10853,17 +10552,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group__3__Impl"
-    // InternalBaseLanguage.g:3141:1: rule__CallRule__Group__3__Impl : ( ')' ) ;
+    // InternalBaseLanguage.g:3064:1: rule__CallRule__Group__3__Impl : ( ')' ) ;
     public final void rule__CallRule__Group__3__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3145:1: ( ( ')' ) )
-            // InternalBaseLanguage.g:3146:1: ( ')' )
+            // InternalBaseLanguage.g:3068:1: ( ( ')' ) )
+            // InternalBaseLanguage.g:3069:1: ( ')' )
             {
-            // InternalBaseLanguage.g:3146:1: ( ')' )
-            // InternalBaseLanguage.g:3147:2: ')'
+            // InternalBaseLanguage.g:3069:1: ( ')' )
+            // InternalBaseLanguage.g:3070:2: ')'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getCallRuleAccess().getRightParenthesisKeyword_3()); 
@@ -10894,14 +10593,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group_2__0"
-    // InternalBaseLanguage.g:3157:1: rule__CallRule__Group_2__0 : rule__CallRule__Group_2__0__Impl rule__CallRule__Group_2__1 ;
+    // InternalBaseLanguage.g:3080:1: rule__CallRule__Group_2__0 : rule__CallRule__Group_2__0__Impl rule__CallRule__Group_2__1 ;
     public final void rule__CallRule__Group_2__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3161:1: ( rule__CallRule__Group_2__0__Impl rule__CallRule__Group_2__1 )
-            // InternalBaseLanguage.g:3162:2: rule__CallRule__Group_2__0__Impl rule__CallRule__Group_2__1
+            // InternalBaseLanguage.g:3084:1: ( rule__CallRule__Group_2__0__Impl rule__CallRule__Group_2__1 )
+            // InternalBaseLanguage.g:3085:2: rule__CallRule__Group_2__0__Impl rule__CallRule__Group_2__1
             {
             pushFollow(FOLLOW_19);
             rule__CallRule__Group_2__0__Impl();
@@ -10932,23 +10631,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group_2__0__Impl"
-    // InternalBaseLanguage.g:3169:1: rule__CallRule__Group_2__0__Impl : ( ( rule__CallRule__ParametersAssignment_2_0 ) ) ;
+    // InternalBaseLanguage.g:3092:1: rule__CallRule__Group_2__0__Impl : ( ( rule__CallRule__ParametersAssignment_2_0 ) ) ;
     public final void rule__CallRule__Group_2__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3173:1: ( ( ( rule__CallRule__ParametersAssignment_2_0 ) ) )
-            // InternalBaseLanguage.g:3174:1: ( ( rule__CallRule__ParametersAssignment_2_0 ) )
+            // InternalBaseLanguage.g:3096:1: ( ( ( rule__CallRule__ParametersAssignment_2_0 ) ) )
+            // InternalBaseLanguage.g:3097:1: ( ( rule__CallRule__ParametersAssignment_2_0 ) )
             {
-            // InternalBaseLanguage.g:3174:1: ( ( rule__CallRule__ParametersAssignment_2_0 ) )
-            // InternalBaseLanguage.g:3175:2: ( rule__CallRule__ParametersAssignment_2_0 )
+            // InternalBaseLanguage.g:3097:1: ( ( rule__CallRule__ParametersAssignment_2_0 ) )
+            // InternalBaseLanguage.g:3098:2: ( rule__CallRule__ParametersAssignment_2_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getCallRuleAccess().getParametersAssignment_2_0()); 
             }
-            // InternalBaseLanguage.g:3176:2: ( rule__CallRule__ParametersAssignment_2_0 )
-            // InternalBaseLanguage.g:3176:3: rule__CallRule__ParametersAssignment_2_0
+            // InternalBaseLanguage.g:3099:2: ( rule__CallRule__ParametersAssignment_2_0 )
+            // InternalBaseLanguage.g:3099:3: rule__CallRule__ParametersAssignment_2_0
             {
             pushFollow(FOLLOW_2);
             rule__CallRule__ParametersAssignment_2_0();
@@ -10983,14 +10682,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group_2__1"
-    // InternalBaseLanguage.g:3184:1: rule__CallRule__Group_2__1 : rule__CallRule__Group_2__1__Impl ;
+    // InternalBaseLanguage.g:3107:1: rule__CallRule__Group_2__1 : rule__CallRule__Group_2__1__Impl ;
     public final void rule__CallRule__Group_2__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3188:1: ( rule__CallRule__Group_2__1__Impl )
-            // InternalBaseLanguage.g:3189:2: rule__CallRule__Group_2__1__Impl
+            // InternalBaseLanguage.g:3111:1: ( rule__CallRule__Group_2__1__Impl )
+            // InternalBaseLanguage.g:3112:2: rule__CallRule__Group_2__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__CallRule__Group_2__1__Impl();
@@ -11016,35 +10715,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group_2__1__Impl"
-    // InternalBaseLanguage.g:3195:1: rule__CallRule__Group_2__1__Impl : ( ( rule__CallRule__Group_2_1__0 )* ) ;
+    // InternalBaseLanguage.g:3118:1: rule__CallRule__Group_2__1__Impl : ( ( rule__CallRule__Group_2_1__0 )* ) ;
     public final void rule__CallRule__Group_2__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3199:1: ( ( ( rule__CallRule__Group_2_1__0 )* ) )
-            // InternalBaseLanguage.g:3200:1: ( ( rule__CallRule__Group_2_1__0 )* )
+            // InternalBaseLanguage.g:3122:1: ( ( ( rule__CallRule__Group_2_1__0 )* ) )
+            // InternalBaseLanguage.g:3123:1: ( ( rule__CallRule__Group_2_1__0 )* )
             {
-            // InternalBaseLanguage.g:3200:1: ( ( rule__CallRule__Group_2_1__0 )* )
-            // InternalBaseLanguage.g:3201:2: ( rule__CallRule__Group_2_1__0 )*
+            // InternalBaseLanguage.g:3123:1: ( ( rule__CallRule__Group_2_1__0 )* )
+            // InternalBaseLanguage.g:3124:2: ( rule__CallRule__Group_2_1__0 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getCallRuleAccess().getGroup_2_1()); 
             }
-            // InternalBaseLanguage.g:3202:2: ( rule__CallRule__Group_2_1__0 )*
-            loop27:
+            // InternalBaseLanguage.g:3125:2: ( rule__CallRule__Group_2_1__0 )*
+            loop26:
             do {
-                int alt27=2;
-                int LA27_0 = input.LA(1);
+                int alt26=2;
+                int LA26_0 = input.LA(1);
 
-                if ( (LA27_0==35) ) {
-                    alt27=1;
+                if ( (LA26_0==35) ) {
+                    alt26=1;
                 }
 
 
-                switch (alt27) {
+                switch (alt26) {
             	case 1 :
-            	    // InternalBaseLanguage.g:3202:3: rule__CallRule__Group_2_1__0
+            	    // InternalBaseLanguage.g:3125:3: rule__CallRule__Group_2_1__0
             	    {
             	    pushFollow(FOLLOW_20);
             	    rule__CallRule__Group_2_1__0();
@@ -11056,7 +10755,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop27;
+            	    break loop26;
                 }
             } while (true);
 
@@ -11085,14 +10784,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group_2_1__0"
-    // InternalBaseLanguage.g:3211:1: rule__CallRule__Group_2_1__0 : rule__CallRule__Group_2_1__0__Impl rule__CallRule__Group_2_1__1 ;
+    // InternalBaseLanguage.g:3134:1: rule__CallRule__Group_2_1__0 : rule__CallRule__Group_2_1__0__Impl rule__CallRule__Group_2_1__1 ;
     public final void rule__CallRule__Group_2_1__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3215:1: ( rule__CallRule__Group_2_1__0__Impl rule__CallRule__Group_2_1__1 )
-            // InternalBaseLanguage.g:3216:2: rule__CallRule__Group_2_1__0__Impl rule__CallRule__Group_2_1__1
+            // InternalBaseLanguage.g:3138:1: ( rule__CallRule__Group_2_1__0__Impl rule__CallRule__Group_2_1__1 )
+            // InternalBaseLanguage.g:3139:2: rule__CallRule__Group_2_1__0__Impl rule__CallRule__Group_2_1__1
             {
             pushFollow(FOLLOW_5);
             rule__CallRule__Group_2_1__0__Impl();
@@ -11123,17 +10822,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group_2_1__0__Impl"
-    // InternalBaseLanguage.g:3223:1: rule__CallRule__Group_2_1__0__Impl : ( ',' ) ;
+    // InternalBaseLanguage.g:3146:1: rule__CallRule__Group_2_1__0__Impl : ( ',' ) ;
     public final void rule__CallRule__Group_2_1__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3227:1: ( ( ',' ) )
-            // InternalBaseLanguage.g:3228:1: ( ',' )
+            // InternalBaseLanguage.g:3150:1: ( ( ',' ) )
+            // InternalBaseLanguage.g:3151:1: ( ',' )
             {
-            // InternalBaseLanguage.g:3228:1: ( ',' )
-            // InternalBaseLanguage.g:3229:2: ','
+            // InternalBaseLanguage.g:3151:1: ( ',' )
+            // InternalBaseLanguage.g:3152:2: ','
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getCallRuleAccess().getCommaKeyword_2_1_0()); 
@@ -11164,14 +10863,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group_2_1__1"
-    // InternalBaseLanguage.g:3238:1: rule__CallRule__Group_2_1__1 : rule__CallRule__Group_2_1__1__Impl ;
+    // InternalBaseLanguage.g:3161:1: rule__CallRule__Group_2_1__1 : rule__CallRule__Group_2_1__1__Impl ;
     public final void rule__CallRule__Group_2_1__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3242:1: ( rule__CallRule__Group_2_1__1__Impl )
-            // InternalBaseLanguage.g:3243:2: rule__CallRule__Group_2_1__1__Impl
+            // InternalBaseLanguage.g:3165:1: ( rule__CallRule__Group_2_1__1__Impl )
+            // InternalBaseLanguage.g:3166:2: rule__CallRule__Group_2_1__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__CallRule__Group_2_1__1__Impl();
@@ -11197,23 +10896,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__Group_2_1__1__Impl"
-    // InternalBaseLanguage.g:3249:1: rule__CallRule__Group_2_1__1__Impl : ( ( rule__CallRule__ParametersAssignment_2_1_1 ) ) ;
+    // InternalBaseLanguage.g:3172:1: rule__CallRule__Group_2_1__1__Impl : ( ( rule__CallRule__ParametersAssignment_2_1_1 ) ) ;
     public final void rule__CallRule__Group_2_1__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3253:1: ( ( ( rule__CallRule__ParametersAssignment_2_1_1 ) ) )
-            // InternalBaseLanguage.g:3254:1: ( ( rule__CallRule__ParametersAssignment_2_1_1 ) )
+            // InternalBaseLanguage.g:3176:1: ( ( ( rule__CallRule__ParametersAssignment_2_1_1 ) ) )
+            // InternalBaseLanguage.g:3177:1: ( ( rule__CallRule__ParametersAssignment_2_1_1 ) )
             {
-            // InternalBaseLanguage.g:3254:1: ( ( rule__CallRule__ParametersAssignment_2_1_1 ) )
-            // InternalBaseLanguage.g:3255:2: ( rule__CallRule__ParametersAssignment_2_1_1 )
+            // InternalBaseLanguage.g:3177:1: ( ( rule__CallRule__ParametersAssignment_2_1_1 ) )
+            // InternalBaseLanguage.g:3178:2: ( rule__CallRule__ParametersAssignment_2_1_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getCallRuleAccess().getParametersAssignment_2_1_1()); 
             }
-            // InternalBaseLanguage.g:3256:2: ( rule__CallRule__ParametersAssignment_2_1_1 )
-            // InternalBaseLanguage.g:3256:3: rule__CallRule__ParametersAssignment_2_1_1
+            // InternalBaseLanguage.g:3179:2: ( rule__CallRule__ParametersAssignment_2_1_1 )
+            // InternalBaseLanguage.g:3179:3: rule__CallRule__ParametersAssignment_2_1_1
             {
             pushFollow(FOLLOW_2);
             rule__CallRule__ParametersAssignment_2_1_1();
@@ -11247,323 +10946,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
     // $ANTLR end "rule__CallRule__Group_2_1__1__Impl"
 
 
-    // $ANTLR start "rule__SelfReferenceRule__Group_0__0"
-    // InternalBaseLanguage.g:3265:1: rule__SelfReferenceRule__Group_0__0 : rule__SelfReferenceRule__Group_0__0__Impl rule__SelfReferenceRule__Group_0__1 ;
-    public final void rule__SelfReferenceRule__Group_0__0() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:3269:1: ( rule__SelfReferenceRule__Group_0__0__Impl rule__SelfReferenceRule__Group_0__1 )
-            // InternalBaseLanguage.g:3270:2: rule__SelfReferenceRule__Group_0__0__Impl rule__SelfReferenceRule__Group_0__1
-            {
-            pushFollow(FOLLOW_25);
-            rule__SelfReferenceRule__Group_0__0__Impl();
-
-            state._fsp--;
-            if (state.failed) return ;
-            pushFollow(FOLLOW_2);
-            rule__SelfReferenceRule__Group_0__1();
-
-            state._fsp--;
-            if (state.failed) return ;
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "rule__SelfReferenceRule__Group_0__0"
-
-
-    // $ANTLR start "rule__SelfReferenceRule__Group_0__0__Impl"
-    // InternalBaseLanguage.g:3277:1: rule__SelfReferenceRule__Group_0__0__Impl : ( () ) ;
-    public final void rule__SelfReferenceRule__Group_0__0__Impl() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:3281:1: ( ( () ) )
-            // InternalBaseLanguage.g:3282:1: ( () )
-            {
-            // InternalBaseLanguage.g:3282:1: ( () )
-            // InternalBaseLanguage.g:3283:2: ()
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getSelfReferenceRuleAccess().getSelfReferenceAction_0_0()); 
-            }
-            // InternalBaseLanguage.g:3284:2: ()
-            // InternalBaseLanguage.g:3284:3: 
-            {
-            }
-
-            if ( state.backtracking==0 ) {
-               after(grammarAccess.getSelfReferenceRuleAccess().getSelfReferenceAction_0_0()); 
-            }
-
-            }
-
-
-            }
-
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "rule__SelfReferenceRule__Group_0__0__Impl"
-
-
-    // $ANTLR start "rule__SelfReferenceRule__Group_0__1"
-    // InternalBaseLanguage.g:3292:1: rule__SelfReferenceRule__Group_0__1 : rule__SelfReferenceRule__Group_0__1__Impl ;
-    public final void rule__SelfReferenceRule__Group_0__1() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:3296:1: ( rule__SelfReferenceRule__Group_0__1__Impl )
-            // InternalBaseLanguage.g:3297:2: rule__SelfReferenceRule__Group_0__1__Impl
-            {
-            pushFollow(FOLLOW_2);
-            rule__SelfReferenceRule__Group_0__1__Impl();
-
-            state._fsp--;
-            if (state.failed) return ;
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "rule__SelfReferenceRule__Group_0__1"
-
-
-    // $ANTLR start "rule__SelfReferenceRule__Group_0__1__Impl"
-    // InternalBaseLanguage.g:3303:1: rule__SelfReferenceRule__Group_0__1__Impl : ( 'self' ) ;
-    public final void rule__SelfReferenceRule__Group_0__1__Impl() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:3307:1: ( ( 'self' ) )
-            // InternalBaseLanguage.g:3308:1: ( 'self' )
-            {
-            // InternalBaseLanguage.g:3308:1: ( 'self' )
-            // InternalBaseLanguage.g:3309:2: 'self'
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getSelfReferenceRuleAccess().getSelfKeyword_0_1()); 
-            }
-            match(input,39,FOLLOW_2); if (state.failed) return ;
-            if ( state.backtracking==0 ) {
-               after(grammarAccess.getSelfReferenceRuleAccess().getSelfKeyword_0_1()); 
-            }
-
-            }
-
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "rule__SelfReferenceRule__Group_0__1__Impl"
-
-
-    // $ANTLR start "rule__SelfReferenceRule__Group_1__0"
-    // InternalBaseLanguage.g:3319:1: rule__SelfReferenceRule__Group_1__0 : rule__SelfReferenceRule__Group_1__0__Impl rule__SelfReferenceRule__Group_1__1 ;
-    public final void rule__SelfReferenceRule__Group_1__0() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:3323:1: ( rule__SelfReferenceRule__Group_1__0__Impl rule__SelfReferenceRule__Group_1__1 )
-            // InternalBaseLanguage.g:3324:2: rule__SelfReferenceRule__Group_1__0__Impl rule__SelfReferenceRule__Group_1__1
-            {
-            pushFollow(FOLLOW_5);
-            rule__SelfReferenceRule__Group_1__0__Impl();
-
-            state._fsp--;
-            if (state.failed) return ;
-            pushFollow(FOLLOW_2);
-            rule__SelfReferenceRule__Group_1__1();
-
-            state._fsp--;
-            if (state.failed) return ;
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "rule__SelfReferenceRule__Group_1__0"
-
-
-    // $ANTLR start "rule__SelfReferenceRule__Group_1__0__Impl"
-    // InternalBaseLanguage.g:3331:1: rule__SelfReferenceRule__Group_1__0__Impl : ( () ) ;
-    public final void rule__SelfReferenceRule__Group_1__0__Impl() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:3335:1: ( ( () ) )
-            // InternalBaseLanguage.g:3336:1: ( () )
-            {
-            // InternalBaseLanguage.g:3336:1: ( () )
-            // InternalBaseLanguage.g:3337:2: ()
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getSelfReferenceRuleAccess().getSelfReferenceAction_1_0()); 
-            }
-            // InternalBaseLanguage.g:3338:2: ()
-            // InternalBaseLanguage.g:3338:3: 
-            {
-            }
-
-            if ( state.backtracking==0 ) {
-               after(grammarAccess.getSelfReferenceRuleAccess().getSelfReferenceAction_1_0()); 
-            }
-
-            }
-
-
-            }
-
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "rule__SelfReferenceRule__Group_1__0__Impl"
-
-
-    // $ANTLR start "rule__SelfReferenceRule__Group_1__1"
-    // InternalBaseLanguage.g:3346:1: rule__SelfReferenceRule__Group_1__1 : rule__SelfReferenceRule__Group_1__1__Impl ;
-    public final void rule__SelfReferenceRule__Group_1__1() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:3350:1: ( rule__SelfReferenceRule__Group_1__1__Impl )
-            // InternalBaseLanguage.g:3351:2: rule__SelfReferenceRule__Group_1__1__Impl
-            {
-            pushFollow(FOLLOW_2);
-            rule__SelfReferenceRule__Group_1__1__Impl();
-
-            state._fsp--;
-            if (state.failed) return ;
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "rule__SelfReferenceRule__Group_1__1"
-
-
-    // $ANTLR start "rule__SelfReferenceRule__Group_1__1__Impl"
-    // InternalBaseLanguage.g:3357:1: rule__SelfReferenceRule__Group_1__1__Impl : ( 'value' ) ;
-    public final void rule__SelfReferenceRule__Group_1__1__Impl() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:3361:1: ( ( 'value' ) )
-            // InternalBaseLanguage.g:3362:1: ( 'value' )
-            {
-            // InternalBaseLanguage.g:3362:1: ( 'value' )
-            // InternalBaseLanguage.g:3363:2: 'value'
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getSelfReferenceRuleAccess().getValueKeyword_1_1()); 
-            }
-            match(input,40,FOLLOW_2); if (state.failed) return ;
-            if ( state.backtracking==0 ) {
-               after(grammarAccess.getSelfReferenceRuleAccess().getValueKeyword_1_1()); 
-            }
-
-            }
-
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "rule__SelfReferenceRule__Group_1__1__Impl"
-
-
     // $ANTLR start "rule__AttributeReferenceRule__Group__0"
-    // InternalBaseLanguage.g:3373:1: rule__AttributeReferenceRule__Group__0 : rule__AttributeReferenceRule__Group__0__Impl rule__AttributeReferenceRule__Group__1 ;
+    // InternalBaseLanguage.g:3188:1: rule__AttributeReferenceRule__Group__0 : rule__AttributeReferenceRule__Group__0__Impl rule__AttributeReferenceRule__Group__1 ;
     public final void rule__AttributeReferenceRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3377:1: ( rule__AttributeReferenceRule__Group__0__Impl rule__AttributeReferenceRule__Group__1 )
-            // InternalBaseLanguage.g:3378:2: rule__AttributeReferenceRule__Group__0__Impl rule__AttributeReferenceRule__Group__1
+            // InternalBaseLanguage.g:3192:1: ( rule__AttributeReferenceRule__Group__0__Impl rule__AttributeReferenceRule__Group__1 )
+            // InternalBaseLanguage.g:3193:2: rule__AttributeReferenceRule__Group__0__Impl rule__AttributeReferenceRule__Group__1
             {
-            pushFollow(FOLLOW_26);
+            pushFollow(FOLLOW_25);
             rule__AttributeReferenceRule__Group__0__Impl();
 
             state._fsp--;
@@ -11592,34 +10985,24 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeReferenceRule__Group__0__Impl"
-    // InternalBaseLanguage.g:3385:1: rule__AttributeReferenceRule__Group__0__Impl : ( ( rule__AttributeReferenceRule__SelfAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:3200:1: rule__AttributeReferenceRule__Group__0__Impl : ( 'self' ) ;
     public final void rule__AttributeReferenceRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3389:1: ( ( ( rule__AttributeReferenceRule__SelfAssignment_0 ) ) )
-            // InternalBaseLanguage.g:3390:1: ( ( rule__AttributeReferenceRule__SelfAssignment_0 ) )
+            // InternalBaseLanguage.g:3204:1: ( ( 'self' ) )
+            // InternalBaseLanguage.g:3205:1: ( 'self' )
             {
-            // InternalBaseLanguage.g:3390:1: ( ( rule__AttributeReferenceRule__SelfAssignment_0 ) )
-            // InternalBaseLanguage.g:3391:2: ( rule__AttributeReferenceRule__SelfAssignment_0 )
+            // InternalBaseLanguage.g:3205:1: ( 'self' )
+            // InternalBaseLanguage.g:3206:2: 'self'
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getAttributeReferenceRuleAccess().getSelfAssignment_0()); 
+               before(grammarAccess.getAttributeReferenceRuleAccess().getSelfKeyword_0()); 
             }
-            // InternalBaseLanguage.g:3392:2: ( rule__AttributeReferenceRule__SelfAssignment_0 )
-            // InternalBaseLanguage.g:3392:3: rule__AttributeReferenceRule__SelfAssignment_0
-            {
-            pushFollow(FOLLOW_2);
-            rule__AttributeReferenceRule__SelfAssignment_0();
-
-            state._fsp--;
-            if (state.failed) return ;
-
-            }
-
+            match(input,39,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getAttributeReferenceRuleAccess().getSelfAssignment_0()); 
+               after(grammarAccess.getAttributeReferenceRuleAccess().getSelfKeyword_0()); 
             }
 
             }
@@ -11643,17 +11026,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeReferenceRule__Group__1"
-    // InternalBaseLanguage.g:3400:1: rule__AttributeReferenceRule__Group__1 : rule__AttributeReferenceRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:3215:1: rule__AttributeReferenceRule__Group__1 : rule__AttributeReferenceRule__Group__1__Impl rule__AttributeReferenceRule__Group__2 ;
     public final void rule__AttributeReferenceRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3404:1: ( rule__AttributeReferenceRule__Group__1__Impl )
-            // InternalBaseLanguage.g:3405:2: rule__AttributeReferenceRule__Group__1__Impl
+            // InternalBaseLanguage.g:3219:1: ( rule__AttributeReferenceRule__Group__1__Impl rule__AttributeReferenceRule__Group__2 )
+            // InternalBaseLanguage.g:3220:2: rule__AttributeReferenceRule__Group__1__Impl rule__AttributeReferenceRule__Group__2
             {
-            pushFollow(FOLLOW_2);
+            pushFollow(FOLLOW_26);
             rule__AttributeReferenceRule__Group__1__Impl();
+
+            state._fsp--;
+            if (state.failed) return ;
+            pushFollow(FOLLOW_2);
+            rule__AttributeReferenceRule__Group__2();
 
             state._fsp--;
             if (state.failed) return ;
@@ -11676,52 +11064,24 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeReferenceRule__Group__1__Impl"
-    // InternalBaseLanguage.g:3411:1: rule__AttributeReferenceRule__Group__1__Impl : ( ( rule__AttributeReferenceRule__Group_1__0 )* ) ;
+    // InternalBaseLanguage.g:3227:1: rule__AttributeReferenceRule__Group__1__Impl : ( '.' ) ;
     public final void rule__AttributeReferenceRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3415:1: ( ( ( rule__AttributeReferenceRule__Group_1__0 )* ) )
-            // InternalBaseLanguage.g:3416:1: ( ( rule__AttributeReferenceRule__Group_1__0 )* )
+            // InternalBaseLanguage.g:3231:1: ( ( '.' ) )
+            // InternalBaseLanguage.g:3232:1: ( '.' )
             {
-            // InternalBaseLanguage.g:3416:1: ( ( rule__AttributeReferenceRule__Group_1__0 )* )
-            // InternalBaseLanguage.g:3417:2: ( rule__AttributeReferenceRule__Group_1__0 )*
+            // InternalBaseLanguage.g:3232:1: ( '.' )
+            // InternalBaseLanguage.g:3233:2: '.'
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getAttributeReferenceRuleAccess().getGroup_1()); 
+               before(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_1()); 
             }
-            // InternalBaseLanguage.g:3418:2: ( rule__AttributeReferenceRule__Group_1__0 )*
-            loop28:
-            do {
-                int alt28=2;
-                int LA28_0 = input.LA(1);
-
-                if ( (LA28_0==41) ) {
-                    alt28=1;
-                }
-
-
-                switch (alt28) {
-            	case 1 :
-            	    // InternalBaseLanguage.g:3418:3: rule__AttributeReferenceRule__Group_1__0
-            	    {
-            	    pushFollow(FOLLOW_27);
-            	    rule__AttributeReferenceRule__Group_1__0();
-
-            	    state._fsp--;
-            	    if (state.failed) return ;
-
-            	    }
-            	    break;
-
-            	default :
-            	    break loop28;
-                }
-            } while (true);
-
+            match(input,40,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getAttributeReferenceRuleAccess().getGroup_1()); 
+               after(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_1()); 
             }
 
             }
@@ -11744,23 +11104,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
     // $ANTLR end "rule__AttributeReferenceRule__Group__1__Impl"
 
 
-    // $ANTLR start "rule__AttributeReferenceRule__Group_1__0"
-    // InternalBaseLanguage.g:3427:1: rule__AttributeReferenceRule__Group_1__0 : rule__AttributeReferenceRule__Group_1__0__Impl rule__AttributeReferenceRule__Group_1__1 ;
-    public final void rule__AttributeReferenceRule__Group_1__0() throws RecognitionException {
+    // $ANTLR start "rule__AttributeReferenceRule__Group__2"
+    // InternalBaseLanguage.g:3242:1: rule__AttributeReferenceRule__Group__2 : rule__AttributeReferenceRule__Group__2__Impl rule__AttributeReferenceRule__Group__3 ;
+    public final void rule__AttributeReferenceRule__Group__2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3431:1: ( rule__AttributeReferenceRule__Group_1__0__Impl rule__AttributeReferenceRule__Group_1__1 )
-            // InternalBaseLanguage.g:3432:2: rule__AttributeReferenceRule__Group_1__0__Impl rule__AttributeReferenceRule__Group_1__1
+            // InternalBaseLanguage.g:3246:1: ( rule__AttributeReferenceRule__Group__2__Impl rule__AttributeReferenceRule__Group__3 )
+            // InternalBaseLanguage.g:3247:2: rule__AttributeReferenceRule__Group__2__Impl rule__AttributeReferenceRule__Group__3
             {
-            pushFollow(FOLLOW_28);
-            rule__AttributeReferenceRule__Group_1__0__Impl();
+            pushFollow(FOLLOW_25);
+            rule__AttributeReferenceRule__Group__2__Impl();
 
             state._fsp--;
             if (state.failed) return ;
             pushFollow(FOLLOW_2);
-            rule__AttributeReferenceRule__Group_1__1();
+            rule__AttributeReferenceRule__Group__3();
 
             state._fsp--;
             if (state.failed) return ;
@@ -11779,65 +11139,42 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
         }
         return ;
     }
-    // $ANTLR end "rule__AttributeReferenceRule__Group_1__0"
+    // $ANTLR end "rule__AttributeReferenceRule__Group__2"
 
 
-    // $ANTLR start "rule__AttributeReferenceRule__Group_1__0__Impl"
-    // InternalBaseLanguage.g:3439:1: rule__AttributeReferenceRule__Group_1__0__Impl : ( '.' ) ;
-    public final void rule__AttributeReferenceRule__Group_1__0__Impl() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:3443:1: ( ( '.' ) )
-            // InternalBaseLanguage.g:3444:1: ( '.' )
-            {
-            // InternalBaseLanguage.g:3444:1: ( '.' )
-            // InternalBaseLanguage.g:3445:2: '.'
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_1_0()); 
-            }
-            match(input,41,FOLLOW_2); if (state.failed) return ;
-            if ( state.backtracking==0 ) {
-               after(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_1_0()); 
-            }
-
-            }
-
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "rule__AttributeReferenceRule__Group_1__0__Impl"
-
-
-    // $ANTLR start "rule__AttributeReferenceRule__Group_1__1"
-    // InternalBaseLanguage.g:3454:1: rule__AttributeReferenceRule__Group_1__1 : rule__AttributeReferenceRule__Group_1__1__Impl ;
-    public final void rule__AttributeReferenceRule__Group_1__1() throws RecognitionException {
+    // $ANTLR start "rule__AttributeReferenceRule__Group__2__Impl"
+    // InternalBaseLanguage.g:3254:1: rule__AttributeReferenceRule__Group__2__Impl : ( ( rule__AttributeReferenceRule__AttributeAssignment_2 ) ) ;
+    public final void rule__AttributeReferenceRule__Group__2__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3458:1: ( rule__AttributeReferenceRule__Group_1__1__Impl )
-            // InternalBaseLanguage.g:3459:2: rule__AttributeReferenceRule__Group_1__1__Impl
+            // InternalBaseLanguage.g:3258:1: ( ( ( rule__AttributeReferenceRule__AttributeAssignment_2 ) ) )
+            // InternalBaseLanguage.g:3259:1: ( ( rule__AttributeReferenceRule__AttributeAssignment_2 ) )
+            {
+            // InternalBaseLanguage.g:3259:1: ( ( rule__AttributeReferenceRule__AttributeAssignment_2 ) )
+            // InternalBaseLanguage.g:3260:2: ( rule__AttributeReferenceRule__AttributeAssignment_2 )
+            {
+            if ( state.backtracking==0 ) {
+               before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAssignment_2()); 
+            }
+            // InternalBaseLanguage.g:3261:2: ( rule__AttributeReferenceRule__AttributeAssignment_2 )
+            // InternalBaseLanguage.g:3261:3: rule__AttributeReferenceRule__AttributeAssignment_2
             {
             pushFollow(FOLLOW_2);
-            rule__AttributeReferenceRule__Group_1__1__Impl();
+            rule__AttributeReferenceRule__AttributeAssignment_2();
 
             state._fsp--;
             if (state.failed) return ;
+
+            }
+
+            if ( state.backtracking==0 ) {
+               after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAssignment_2()); 
+            }
+
+            }
+
 
             }
 
@@ -11853,38 +11190,89 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
         }
         return ;
     }
-    // $ANTLR end "rule__AttributeReferenceRule__Group_1__1"
+    // $ANTLR end "rule__AttributeReferenceRule__Group__2__Impl"
 
 
-    // $ANTLR start "rule__AttributeReferenceRule__Group_1__1__Impl"
-    // InternalBaseLanguage.g:3465:1: rule__AttributeReferenceRule__Group_1__1__Impl : ( ( rule__AttributeReferenceRule__ChainAssignment_1_1 ) ) ;
-    public final void rule__AttributeReferenceRule__Group_1__1__Impl() throws RecognitionException {
+    // $ANTLR start "rule__AttributeReferenceRule__Group__3"
+    // InternalBaseLanguage.g:3269:1: rule__AttributeReferenceRule__Group__3 : rule__AttributeReferenceRule__Group__3__Impl ;
+    public final void rule__AttributeReferenceRule__Group__3() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3469:1: ( ( ( rule__AttributeReferenceRule__ChainAssignment_1_1 ) ) )
-            // InternalBaseLanguage.g:3470:1: ( ( rule__AttributeReferenceRule__ChainAssignment_1_1 ) )
-            {
-            // InternalBaseLanguage.g:3470:1: ( ( rule__AttributeReferenceRule__ChainAssignment_1_1 ) )
-            // InternalBaseLanguage.g:3471:2: ( rule__AttributeReferenceRule__ChainAssignment_1_1 )
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getAttributeReferenceRuleAccess().getChainAssignment_1_1()); 
-            }
-            // InternalBaseLanguage.g:3472:2: ( rule__AttributeReferenceRule__ChainAssignment_1_1 )
-            // InternalBaseLanguage.g:3472:3: rule__AttributeReferenceRule__ChainAssignment_1_1
+            // InternalBaseLanguage.g:3273:1: ( rule__AttributeReferenceRule__Group__3__Impl )
+            // InternalBaseLanguage.g:3274:2: rule__AttributeReferenceRule__Group__3__Impl
             {
             pushFollow(FOLLOW_2);
-            rule__AttributeReferenceRule__ChainAssignment_1_1();
+            rule__AttributeReferenceRule__Group__3__Impl();
 
             state._fsp--;
             if (state.failed) return ;
 
             }
 
+        }
+        catch (RecognitionException re) {
+            reportError(re);
+            recover(input,re);
+        }
+        finally {
+
+            	restoreStackSize(stackSize);
+
+        }
+        return ;
+    }
+    // $ANTLR end "rule__AttributeReferenceRule__Group__3"
+
+
+    // $ANTLR start "rule__AttributeReferenceRule__Group__3__Impl"
+    // InternalBaseLanguage.g:3280:1: rule__AttributeReferenceRule__Group__3__Impl : ( ( rule__AttributeReferenceRule__Group_3__0 )* ) ;
+    public final void rule__AttributeReferenceRule__Group__3__Impl() throws RecognitionException {
+
+        		int stackSize = keepStackSize();
+        	
+        try {
+            // InternalBaseLanguage.g:3284:1: ( ( ( rule__AttributeReferenceRule__Group_3__0 )* ) )
+            // InternalBaseLanguage.g:3285:1: ( ( rule__AttributeReferenceRule__Group_3__0 )* )
+            {
+            // InternalBaseLanguage.g:3285:1: ( ( rule__AttributeReferenceRule__Group_3__0 )* )
+            // InternalBaseLanguage.g:3286:2: ( rule__AttributeReferenceRule__Group_3__0 )*
+            {
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getAttributeReferenceRuleAccess().getChainAssignment_1_1()); 
+               before(grammarAccess.getAttributeReferenceRuleAccess().getGroup_3()); 
+            }
+            // InternalBaseLanguage.g:3287:2: ( rule__AttributeReferenceRule__Group_3__0 )*
+            loop27:
+            do {
+                int alt27=2;
+                int LA27_0 = input.LA(1);
+
+                if ( (LA27_0==40) ) {
+                    alt27=1;
+                }
+
+
+                switch (alt27) {
+            	case 1 :
+            	    // InternalBaseLanguage.g:3287:3: rule__AttributeReferenceRule__Group_3__0
+            	    {
+            	    pushFollow(FOLLOW_27);
+            	    rule__AttributeReferenceRule__Group_3__0();
+
+            	    state._fsp--;
+            	    if (state.failed) return ;
+
+            	    }
+            	    break;
+
+            	default :
+            	    break loop27;
+                }
+            } while (true);
+
+            if ( state.backtracking==0 ) {
+               after(grammarAccess.getAttributeReferenceRuleAccess().getGroup_3()); 
             }
 
             }
@@ -11904,26 +11292,26 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
         }
         return ;
     }
-    // $ANTLR end "rule__AttributeReferenceRule__Group_1__1__Impl"
+    // $ANTLR end "rule__AttributeReferenceRule__Group__3__Impl"
 
 
-    // $ANTLR start "rule__ConfigurationReferenceRule__Group__0"
-    // InternalBaseLanguage.g:3481:1: rule__ConfigurationReferenceRule__Group__0 : rule__ConfigurationReferenceRule__Group__0__Impl rule__ConfigurationReferenceRule__Group__1 ;
-    public final void rule__ConfigurationReferenceRule__Group__0() throws RecognitionException {
+    // $ANTLR start "rule__AttributeReferenceRule__Group_3__0"
+    // InternalBaseLanguage.g:3296:1: rule__AttributeReferenceRule__Group_3__0 : rule__AttributeReferenceRule__Group_3__0__Impl rule__AttributeReferenceRule__Group_3__1 ;
+    public final void rule__AttributeReferenceRule__Group_3__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3485:1: ( rule__ConfigurationReferenceRule__Group__0__Impl rule__ConfigurationReferenceRule__Group__1 )
-            // InternalBaseLanguage.g:3486:2: rule__ConfigurationReferenceRule__Group__0__Impl rule__ConfigurationReferenceRule__Group__1
+            // InternalBaseLanguage.g:3300:1: ( rule__AttributeReferenceRule__Group_3__0__Impl rule__AttributeReferenceRule__Group_3__1 )
+            // InternalBaseLanguage.g:3301:2: rule__AttributeReferenceRule__Group_3__0__Impl rule__AttributeReferenceRule__Group_3__1
             {
-            pushFollow(FOLLOW_28);
-            rule__ConfigurationReferenceRule__Group__0__Impl();
+            pushFollow(FOLLOW_25);
+            rule__AttributeReferenceRule__Group_3__0__Impl();
 
             state._fsp--;
             if (state.failed) return ;
             pushFollow(FOLLOW_2);
-            rule__ConfigurationReferenceRule__Group__1();
+            rule__AttributeReferenceRule__Group_3__1();
 
             state._fsp--;
             if (state.failed) return ;
@@ -11942,28 +11330,107 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
         }
         return ;
     }
-    // $ANTLR end "rule__ConfigurationReferenceRule__Group__0"
+    // $ANTLR end "rule__AttributeReferenceRule__Group_3__0"
 
 
-    // $ANTLR start "rule__ConfigurationReferenceRule__Group__0__Impl"
-    // InternalBaseLanguage.g:3493:1: rule__ConfigurationReferenceRule__Group__0__Impl : ( 'tree' ) ;
-    public final void rule__ConfigurationReferenceRule__Group__0__Impl() throws RecognitionException {
+    // $ANTLR start "rule__AttributeReferenceRule__Group_3__0__Impl"
+    // InternalBaseLanguage.g:3308:1: rule__AttributeReferenceRule__Group_3__0__Impl : ( () ) ;
+    public final void rule__AttributeReferenceRule__Group_3__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3497:1: ( ( 'tree' ) )
-            // InternalBaseLanguage.g:3498:1: ( 'tree' )
+            // InternalBaseLanguage.g:3312:1: ( ( () ) )
+            // InternalBaseLanguage.g:3313:1: ( () )
             {
-            // InternalBaseLanguage.g:3498:1: ( 'tree' )
-            // InternalBaseLanguage.g:3499:2: 'tree'
+            // InternalBaseLanguage.g:3313:1: ( () )
+            // InternalBaseLanguage.g:3314:2: ()
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getConfigurationReferenceRuleAccess().getTreeKeyword_0()); 
+               before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeReferenceTargetAction_3_0()); 
             }
-            match(input,42,FOLLOW_2); if (state.failed) return ;
+            // InternalBaseLanguage.g:3315:2: ()
+            // InternalBaseLanguage.g:3315:3: 
+            {
+            }
+
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getConfigurationReferenceRuleAccess().getTreeKeyword_0()); 
+               after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeReferenceTargetAction_3_0()); 
+            }
+
+            }
+
+
+            }
+
+        }
+        finally {
+
+            	restoreStackSize(stackSize);
+
+        }
+        return ;
+    }
+    // $ANTLR end "rule__AttributeReferenceRule__Group_3__0__Impl"
+
+
+    // $ANTLR start "rule__AttributeReferenceRule__Group_3__1"
+    // InternalBaseLanguage.g:3323:1: rule__AttributeReferenceRule__Group_3__1 : rule__AttributeReferenceRule__Group_3__1__Impl rule__AttributeReferenceRule__Group_3__2 ;
+    public final void rule__AttributeReferenceRule__Group_3__1() throws RecognitionException {
+
+        		int stackSize = keepStackSize();
+        	
+        try {
+            // InternalBaseLanguage.g:3327:1: ( rule__AttributeReferenceRule__Group_3__1__Impl rule__AttributeReferenceRule__Group_3__2 )
+            // InternalBaseLanguage.g:3328:2: rule__AttributeReferenceRule__Group_3__1__Impl rule__AttributeReferenceRule__Group_3__2
+            {
+            pushFollow(FOLLOW_26);
+            rule__AttributeReferenceRule__Group_3__1__Impl();
+
+            state._fsp--;
+            if (state.failed) return ;
+            pushFollow(FOLLOW_2);
+            rule__AttributeReferenceRule__Group_3__2();
+
+            state._fsp--;
+            if (state.failed) return ;
+
+            }
+
+        }
+        catch (RecognitionException re) {
+            reportError(re);
+            recover(input,re);
+        }
+        finally {
+
+            	restoreStackSize(stackSize);
+
+        }
+        return ;
+    }
+    // $ANTLR end "rule__AttributeReferenceRule__Group_3__1"
+
+
+    // $ANTLR start "rule__AttributeReferenceRule__Group_3__1__Impl"
+    // InternalBaseLanguage.g:3335:1: rule__AttributeReferenceRule__Group_3__1__Impl : ( '.' ) ;
+    public final void rule__AttributeReferenceRule__Group_3__1__Impl() throws RecognitionException {
+
+        		int stackSize = keepStackSize();
+        	
+        try {
+            // InternalBaseLanguage.g:3339:1: ( ( '.' ) )
+            // InternalBaseLanguage.g:3340:1: ( '.' )
+            {
+            // InternalBaseLanguage.g:3340:1: ( '.' )
+            // InternalBaseLanguage.g:3341:2: '.'
+            {
+            if ( state.backtracking==0 ) {
+               before(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_3_1()); 
+            }
+            match(input,40,FOLLOW_2); if (state.failed) return ;
+            if ( state.backtracking==0 ) {
+               after(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_3_1()); 
             }
 
             }
@@ -11983,21 +11450,21 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
         }
         return ;
     }
-    // $ANTLR end "rule__ConfigurationReferenceRule__Group__0__Impl"
+    // $ANTLR end "rule__AttributeReferenceRule__Group_3__1__Impl"
 
 
-    // $ANTLR start "rule__ConfigurationReferenceRule__Group__1"
-    // InternalBaseLanguage.g:3508:1: rule__ConfigurationReferenceRule__Group__1 : rule__ConfigurationReferenceRule__Group__1__Impl ;
-    public final void rule__ConfigurationReferenceRule__Group__1() throws RecognitionException {
+    // $ANTLR start "rule__AttributeReferenceRule__Group_3__2"
+    // InternalBaseLanguage.g:3350:1: rule__AttributeReferenceRule__Group_3__2 : rule__AttributeReferenceRule__Group_3__2__Impl ;
+    public final void rule__AttributeReferenceRule__Group_3__2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3512:1: ( rule__ConfigurationReferenceRule__Group__1__Impl )
-            // InternalBaseLanguage.g:3513:2: rule__ConfigurationReferenceRule__Group__1__Impl
+            // InternalBaseLanguage.g:3354:1: ( rule__AttributeReferenceRule__Group_3__2__Impl )
+            // InternalBaseLanguage.g:3355:2: rule__AttributeReferenceRule__Group_3__2__Impl
             {
             pushFollow(FOLLOW_2);
-            rule__ConfigurationReferenceRule__Group__1__Impl();
+            rule__AttributeReferenceRule__Group_3__2__Impl();
 
             state._fsp--;
             if (state.failed) return ;
@@ -12016,30 +11483,30 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
         }
         return ;
     }
-    // $ANTLR end "rule__ConfigurationReferenceRule__Group__1"
+    // $ANTLR end "rule__AttributeReferenceRule__Group_3__2"
 
 
-    // $ANTLR start "rule__ConfigurationReferenceRule__Group__1__Impl"
-    // InternalBaseLanguage.g:3519:1: rule__ConfigurationReferenceRule__Group__1__Impl : ( ( rule__ConfigurationReferenceRule__ReferenceAssignment_1 ) ) ;
-    public final void rule__ConfigurationReferenceRule__Group__1__Impl() throws RecognitionException {
+    // $ANTLR start "rule__AttributeReferenceRule__Group_3__2__Impl"
+    // InternalBaseLanguage.g:3361:1: rule__AttributeReferenceRule__Group_3__2__Impl : ( ( rule__AttributeReferenceRule__AttributeAssignment_3_2 ) ) ;
+    public final void rule__AttributeReferenceRule__Group_3__2__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3523:1: ( ( ( rule__ConfigurationReferenceRule__ReferenceAssignment_1 ) ) )
-            // InternalBaseLanguage.g:3524:1: ( ( rule__ConfigurationReferenceRule__ReferenceAssignment_1 ) )
+            // InternalBaseLanguage.g:3365:1: ( ( ( rule__AttributeReferenceRule__AttributeAssignment_3_2 ) ) )
+            // InternalBaseLanguage.g:3366:1: ( ( rule__AttributeReferenceRule__AttributeAssignment_3_2 ) )
             {
-            // InternalBaseLanguage.g:3524:1: ( ( rule__ConfigurationReferenceRule__ReferenceAssignment_1 ) )
-            // InternalBaseLanguage.g:3525:2: ( rule__ConfigurationReferenceRule__ReferenceAssignment_1 )
+            // InternalBaseLanguage.g:3366:1: ( ( rule__AttributeReferenceRule__AttributeAssignment_3_2 ) )
+            // InternalBaseLanguage.g:3367:2: ( rule__AttributeReferenceRule__AttributeAssignment_3_2 )
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getConfigurationReferenceRuleAccess().getReferenceAssignment_1()); 
+               before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAssignment_3_2()); 
             }
-            // InternalBaseLanguage.g:3526:2: ( rule__ConfigurationReferenceRule__ReferenceAssignment_1 )
-            // InternalBaseLanguage.g:3526:3: rule__ConfigurationReferenceRule__ReferenceAssignment_1
+            // InternalBaseLanguage.g:3368:2: ( rule__AttributeReferenceRule__AttributeAssignment_3_2 )
+            // InternalBaseLanguage.g:3368:3: rule__AttributeReferenceRule__AttributeAssignment_3_2
             {
             pushFollow(FOLLOW_2);
-            rule__ConfigurationReferenceRule__ReferenceAssignment_1();
+            rule__AttributeReferenceRule__AttributeAssignment_3_2();
 
             state._fsp--;
             if (state.failed) return ;
@@ -12047,7 +11514,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             }
 
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getConfigurationReferenceRuleAccess().getReferenceAssignment_1()); 
+               after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAssignment_3_2()); 
             }
 
             }
@@ -12067,20 +11534,20 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
         }
         return ;
     }
-    // $ANTLR end "rule__ConfigurationReferenceRule__Group__1__Impl"
+    // $ANTLR end "rule__AttributeReferenceRule__Group_3__2__Impl"
 
 
     // $ANTLR start "rule__BaseDataReferenceRule__Group__0"
-    // InternalBaseLanguage.g:3535:1: rule__BaseDataReferenceRule__Group__0 : rule__BaseDataReferenceRule__Group__0__Impl rule__BaseDataReferenceRule__Group__1 ;
+    // InternalBaseLanguage.g:3377:1: rule__BaseDataReferenceRule__Group__0 : rule__BaseDataReferenceRule__Group__0__Impl rule__BaseDataReferenceRule__Group__1 ;
     public final void rule__BaseDataReferenceRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3539:1: ( rule__BaseDataReferenceRule__Group__0__Impl rule__BaseDataReferenceRule__Group__1 )
-            // InternalBaseLanguage.g:3540:2: rule__BaseDataReferenceRule__Group__0__Impl rule__BaseDataReferenceRule__Group__1
+            // InternalBaseLanguage.g:3381:1: ( rule__BaseDataReferenceRule__Group__0__Impl rule__BaseDataReferenceRule__Group__1 )
+            // InternalBaseLanguage.g:3382:2: rule__BaseDataReferenceRule__Group__0__Impl rule__BaseDataReferenceRule__Group__1
             {
-            pushFollow(FOLLOW_28);
+            pushFollow(FOLLOW_26);
             rule__BaseDataReferenceRule__Group__0__Impl();
 
             state._fsp--;
@@ -12109,22 +11576,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BaseDataReferenceRule__Group__0__Impl"
-    // InternalBaseLanguage.g:3547:1: rule__BaseDataReferenceRule__Group__0__Impl : ( 'data' ) ;
+    // InternalBaseLanguage.g:3389:1: rule__BaseDataReferenceRule__Group__0__Impl : ( 'data' ) ;
     public final void rule__BaseDataReferenceRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3551:1: ( ( 'data' ) )
-            // InternalBaseLanguage.g:3552:1: ( 'data' )
+            // InternalBaseLanguage.g:3393:1: ( ( 'data' ) )
+            // InternalBaseLanguage.g:3394:1: ( 'data' )
             {
-            // InternalBaseLanguage.g:3552:1: ( 'data' )
-            // InternalBaseLanguage.g:3553:2: 'data'
+            // InternalBaseLanguage.g:3394:1: ( 'data' )
+            // InternalBaseLanguage.g:3395:2: 'data'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBaseDataReferenceRuleAccess().getDataKeyword_0()); 
             }
-            match(input,43,FOLLOW_2); if (state.failed) return ;
+            match(input,41,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getBaseDataReferenceRuleAccess().getDataKeyword_0()); 
             }
@@ -12150,14 +11617,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BaseDataReferenceRule__Group__1"
-    // InternalBaseLanguage.g:3562:1: rule__BaseDataReferenceRule__Group__1 : rule__BaseDataReferenceRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:3404:1: rule__BaseDataReferenceRule__Group__1 : rule__BaseDataReferenceRule__Group__1__Impl ;
     public final void rule__BaseDataReferenceRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3566:1: ( rule__BaseDataReferenceRule__Group__1__Impl )
-            // InternalBaseLanguage.g:3567:2: rule__BaseDataReferenceRule__Group__1__Impl
+            // InternalBaseLanguage.g:3408:1: ( rule__BaseDataReferenceRule__Group__1__Impl )
+            // InternalBaseLanguage.g:3409:2: rule__BaseDataReferenceRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__BaseDataReferenceRule__Group__1__Impl();
@@ -12183,23 +11650,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BaseDataReferenceRule__Group__1__Impl"
-    // InternalBaseLanguage.g:3573:1: rule__BaseDataReferenceRule__Group__1__Impl : ( ( rule__BaseDataReferenceRule__DefinitionAssignment_1 ) ) ;
+    // InternalBaseLanguage.g:3415:1: rule__BaseDataReferenceRule__Group__1__Impl : ( ( rule__BaseDataReferenceRule__DefinitionAssignment_1 ) ) ;
     public final void rule__BaseDataReferenceRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3577:1: ( ( ( rule__BaseDataReferenceRule__DefinitionAssignment_1 ) ) )
-            // InternalBaseLanguage.g:3578:1: ( ( rule__BaseDataReferenceRule__DefinitionAssignment_1 ) )
+            // InternalBaseLanguage.g:3419:1: ( ( ( rule__BaseDataReferenceRule__DefinitionAssignment_1 ) ) )
+            // InternalBaseLanguage.g:3420:1: ( ( rule__BaseDataReferenceRule__DefinitionAssignment_1 ) )
             {
-            // InternalBaseLanguage.g:3578:1: ( ( rule__BaseDataReferenceRule__DefinitionAssignment_1 ) )
-            // InternalBaseLanguage.g:3579:2: ( rule__BaseDataReferenceRule__DefinitionAssignment_1 )
+            // InternalBaseLanguage.g:3420:1: ( ( rule__BaseDataReferenceRule__DefinitionAssignment_1 ) )
+            // InternalBaseLanguage.g:3421:2: ( rule__BaseDataReferenceRule__DefinitionAssignment_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionAssignment_1()); 
             }
-            // InternalBaseLanguage.g:3580:2: ( rule__BaseDataReferenceRule__DefinitionAssignment_1 )
-            // InternalBaseLanguage.g:3580:3: rule__BaseDataReferenceRule__DefinitionAssignment_1
+            // InternalBaseLanguage.g:3422:2: ( rule__BaseDataReferenceRule__DefinitionAssignment_1 )
+            // InternalBaseLanguage.g:3422:3: rule__BaseDataReferenceRule__DefinitionAssignment_1
             {
             pushFollow(FOLLOW_2);
             rule__BaseDataReferenceRule__DefinitionAssignment_1();
@@ -12234,16 +11701,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__StructuredDataDescriptionReferenceRule__Group__0"
-    // InternalBaseLanguage.g:3589:1: rule__StructuredDataDescriptionReferenceRule__Group__0 : rule__StructuredDataDescriptionReferenceRule__Group__0__Impl rule__StructuredDataDescriptionReferenceRule__Group__1 ;
+    // InternalBaseLanguage.g:3431:1: rule__StructuredDataDescriptionReferenceRule__Group__0 : rule__StructuredDataDescriptionReferenceRule__Group__0__Impl rule__StructuredDataDescriptionReferenceRule__Group__1 ;
     public final void rule__StructuredDataDescriptionReferenceRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3593:1: ( rule__StructuredDataDescriptionReferenceRule__Group__0__Impl rule__StructuredDataDescriptionReferenceRule__Group__1 )
-            // InternalBaseLanguage.g:3594:2: rule__StructuredDataDescriptionReferenceRule__Group__0__Impl rule__StructuredDataDescriptionReferenceRule__Group__1
+            // InternalBaseLanguage.g:3435:1: ( rule__StructuredDataDescriptionReferenceRule__Group__0__Impl rule__StructuredDataDescriptionReferenceRule__Group__1 )
+            // InternalBaseLanguage.g:3436:2: rule__StructuredDataDescriptionReferenceRule__Group__0__Impl rule__StructuredDataDescriptionReferenceRule__Group__1
             {
-            pushFollow(FOLLOW_28);
+            pushFollow(FOLLOW_26);
             rule__StructuredDataDescriptionReferenceRule__Group__0__Impl();
 
             state._fsp--;
@@ -12272,22 +11739,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__StructuredDataDescriptionReferenceRule__Group__0__Impl"
-    // InternalBaseLanguage.g:3601:1: rule__StructuredDataDescriptionReferenceRule__Group__0__Impl : ( 'instance' ) ;
+    // InternalBaseLanguage.g:3443:1: rule__StructuredDataDescriptionReferenceRule__Group__0__Impl : ( 'instance' ) ;
     public final void rule__StructuredDataDescriptionReferenceRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3605:1: ( ( 'instance' ) )
-            // InternalBaseLanguage.g:3606:1: ( 'instance' )
+            // InternalBaseLanguage.g:3447:1: ( ( 'instance' ) )
+            // InternalBaseLanguage.g:3448:1: ( 'instance' )
             {
-            // InternalBaseLanguage.g:3606:1: ( 'instance' )
-            // InternalBaseLanguage.g:3607:2: 'instance'
+            // InternalBaseLanguage.g:3448:1: ( 'instance' )
+            // InternalBaseLanguage.g:3449:2: 'instance'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getInstanceKeyword_0()); 
             }
-            match(input,44,FOLLOW_2); if (state.failed) return ;
+            match(input,42,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getInstanceKeyword_0()); 
             }
@@ -12313,14 +11780,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__StructuredDataDescriptionReferenceRule__Group__1"
-    // InternalBaseLanguage.g:3616:1: rule__StructuredDataDescriptionReferenceRule__Group__1 : rule__StructuredDataDescriptionReferenceRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:3458:1: rule__StructuredDataDescriptionReferenceRule__Group__1 : rule__StructuredDataDescriptionReferenceRule__Group__1__Impl ;
     public final void rule__StructuredDataDescriptionReferenceRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3620:1: ( rule__StructuredDataDescriptionReferenceRule__Group__1__Impl )
-            // InternalBaseLanguage.g:3621:2: rule__StructuredDataDescriptionReferenceRule__Group__1__Impl
+            // InternalBaseLanguage.g:3462:1: ( rule__StructuredDataDescriptionReferenceRule__Group__1__Impl )
+            // InternalBaseLanguage.g:3463:2: rule__StructuredDataDescriptionReferenceRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__StructuredDataDescriptionReferenceRule__Group__1__Impl();
@@ -12346,23 +11813,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__StructuredDataDescriptionReferenceRule__Group__1__Impl"
-    // InternalBaseLanguage.g:3627:1: rule__StructuredDataDescriptionReferenceRule__Group__1__Impl : ( ( rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 ) ) ;
+    // InternalBaseLanguage.g:3469:1: rule__StructuredDataDescriptionReferenceRule__Group__1__Impl : ( ( rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 ) ) ;
     public final void rule__StructuredDataDescriptionReferenceRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3631:1: ( ( ( rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 ) ) )
-            // InternalBaseLanguage.g:3632:1: ( ( rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 ) )
+            // InternalBaseLanguage.g:3473:1: ( ( ( rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 ) ) )
+            // InternalBaseLanguage.g:3474:1: ( ( rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 ) )
             {
-            // InternalBaseLanguage.g:3632:1: ( ( rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 ) )
-            // InternalBaseLanguage.g:3633:2: ( rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 )
+            // InternalBaseLanguage.g:3474:1: ( ( rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 ) )
+            // InternalBaseLanguage.g:3475:2: ( rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionAssignment_1()); 
             }
-            // InternalBaseLanguage.g:3634:2: ( rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 )
-            // InternalBaseLanguage.g:3634:3: rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1
+            // InternalBaseLanguage.g:3476:2: ( rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 )
+            // InternalBaseLanguage.g:3476:3: rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1
             {
             pushFollow(FOLLOW_2);
             rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1();
@@ -12397,16 +11864,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__InstanceLiteralRule__Group__0"
-    // InternalBaseLanguage.g:3643:1: rule__InstanceLiteralRule__Group__0 : rule__InstanceLiteralRule__Group__0__Impl rule__InstanceLiteralRule__Group__1 ;
+    // InternalBaseLanguage.g:3485:1: rule__InstanceLiteralRule__Group__0 : rule__InstanceLiteralRule__Group__0__Impl rule__InstanceLiteralRule__Group__1 ;
     public final void rule__InstanceLiteralRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3647:1: ( rule__InstanceLiteralRule__Group__0__Impl rule__InstanceLiteralRule__Group__1 )
-            // InternalBaseLanguage.g:3648:2: rule__InstanceLiteralRule__Group__0__Impl rule__InstanceLiteralRule__Group__1
+            // InternalBaseLanguage.g:3489:1: ( rule__InstanceLiteralRule__Group__0__Impl rule__InstanceLiteralRule__Group__1 )
+            // InternalBaseLanguage.g:3490:2: rule__InstanceLiteralRule__Group__0__Impl rule__InstanceLiteralRule__Group__1
             {
-            pushFollow(FOLLOW_29);
+            pushFollow(FOLLOW_28);
             rule__InstanceLiteralRule__Group__0__Impl();
 
             state._fsp--;
@@ -12435,23 +11902,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__InstanceLiteralRule__Group__0__Impl"
-    // InternalBaseLanguage.g:3655:1: rule__InstanceLiteralRule__Group__0__Impl : ( ( rule__InstanceLiteralRule__DefinitionAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:3497:1: rule__InstanceLiteralRule__Group__0__Impl : ( ( rule__InstanceLiteralRule__DefinitionAssignment_0 ) ) ;
     public final void rule__InstanceLiteralRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3659:1: ( ( ( rule__InstanceLiteralRule__DefinitionAssignment_0 ) ) )
-            // InternalBaseLanguage.g:3660:1: ( ( rule__InstanceLiteralRule__DefinitionAssignment_0 ) )
+            // InternalBaseLanguage.g:3501:1: ( ( ( rule__InstanceLiteralRule__DefinitionAssignment_0 ) ) )
+            // InternalBaseLanguage.g:3502:1: ( ( rule__InstanceLiteralRule__DefinitionAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:3660:1: ( ( rule__InstanceLiteralRule__DefinitionAssignment_0 ) )
-            // InternalBaseLanguage.g:3661:2: ( rule__InstanceLiteralRule__DefinitionAssignment_0 )
+            // InternalBaseLanguage.g:3502:1: ( ( rule__InstanceLiteralRule__DefinitionAssignment_0 ) )
+            // InternalBaseLanguage.g:3503:2: ( rule__InstanceLiteralRule__DefinitionAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionAssignment_0()); 
             }
-            // InternalBaseLanguage.g:3662:2: ( rule__InstanceLiteralRule__DefinitionAssignment_0 )
-            // InternalBaseLanguage.g:3662:3: rule__InstanceLiteralRule__DefinitionAssignment_0
+            // InternalBaseLanguage.g:3504:2: ( rule__InstanceLiteralRule__DefinitionAssignment_0 )
+            // InternalBaseLanguage.g:3504:3: rule__InstanceLiteralRule__DefinitionAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__InstanceLiteralRule__DefinitionAssignment_0();
@@ -12486,16 +11953,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__InstanceLiteralRule__Group__1"
-    // InternalBaseLanguage.g:3670:1: rule__InstanceLiteralRule__Group__1 : rule__InstanceLiteralRule__Group__1__Impl rule__InstanceLiteralRule__Group__2 ;
+    // InternalBaseLanguage.g:3512:1: rule__InstanceLiteralRule__Group__1 : rule__InstanceLiteralRule__Group__1__Impl rule__InstanceLiteralRule__Group__2 ;
     public final void rule__InstanceLiteralRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3674:1: ( rule__InstanceLiteralRule__Group__1__Impl rule__InstanceLiteralRule__Group__2 )
-            // InternalBaseLanguage.g:3675:2: rule__InstanceLiteralRule__Group__1__Impl rule__InstanceLiteralRule__Group__2
+            // InternalBaseLanguage.g:3516:1: ( rule__InstanceLiteralRule__Group__1__Impl rule__InstanceLiteralRule__Group__2 )
+            // InternalBaseLanguage.g:3517:2: rule__InstanceLiteralRule__Group__1__Impl rule__InstanceLiteralRule__Group__2
             {
-            pushFollow(FOLLOW_30);
+            pushFollow(FOLLOW_29);
             rule__InstanceLiteralRule__Group__1__Impl();
 
             state._fsp--;
@@ -12524,22 +11991,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__InstanceLiteralRule__Group__1__Impl"
-    // InternalBaseLanguage.g:3682:1: rule__InstanceLiteralRule__Group__1__Impl : ( '{' ) ;
+    // InternalBaseLanguage.g:3524:1: rule__InstanceLiteralRule__Group__1__Impl : ( '{' ) ;
     public final void rule__InstanceLiteralRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3686:1: ( ( '{' ) )
-            // InternalBaseLanguage.g:3687:1: ( '{' )
+            // InternalBaseLanguage.g:3528:1: ( ( '{' ) )
+            // InternalBaseLanguage.g:3529:1: ( '{' )
             {
-            // InternalBaseLanguage.g:3687:1: ( '{' )
-            // InternalBaseLanguage.g:3688:2: '{'
+            // InternalBaseLanguage.g:3529:1: ( '{' )
+            // InternalBaseLanguage.g:3530:2: '{'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getInstanceLiteralRuleAccess().getLeftCurlyBracketKeyword_1()); 
             }
-            match(input,45,FOLLOW_2); if (state.failed) return ;
+            match(input,43,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getInstanceLiteralRuleAccess().getLeftCurlyBracketKeyword_1()); 
             }
@@ -12565,16 +12032,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__InstanceLiteralRule__Group__2"
-    // InternalBaseLanguage.g:3697:1: rule__InstanceLiteralRule__Group__2 : rule__InstanceLiteralRule__Group__2__Impl rule__InstanceLiteralRule__Group__3 ;
+    // InternalBaseLanguage.g:3539:1: rule__InstanceLiteralRule__Group__2 : rule__InstanceLiteralRule__Group__2__Impl rule__InstanceLiteralRule__Group__3 ;
     public final void rule__InstanceLiteralRule__Group__2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3701:1: ( rule__InstanceLiteralRule__Group__2__Impl rule__InstanceLiteralRule__Group__3 )
-            // InternalBaseLanguage.g:3702:2: rule__InstanceLiteralRule__Group__2__Impl rule__InstanceLiteralRule__Group__3
+            // InternalBaseLanguage.g:3543:1: ( rule__InstanceLiteralRule__Group__2__Impl rule__InstanceLiteralRule__Group__3 )
+            // InternalBaseLanguage.g:3544:2: rule__InstanceLiteralRule__Group__2__Impl rule__InstanceLiteralRule__Group__3
             {
-            pushFollow(FOLLOW_30);
+            pushFollow(FOLLOW_29);
             rule__InstanceLiteralRule__Group__2__Impl();
 
             state._fsp--;
@@ -12603,37 +12070,37 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__InstanceLiteralRule__Group__2__Impl"
-    // InternalBaseLanguage.g:3709:1: rule__InstanceLiteralRule__Group__2__Impl : ( ( rule__InstanceLiteralRule__AttributesAssignment_2 )* ) ;
+    // InternalBaseLanguage.g:3551:1: rule__InstanceLiteralRule__Group__2__Impl : ( ( rule__InstanceLiteralRule__AttributesAssignment_2 )* ) ;
     public final void rule__InstanceLiteralRule__Group__2__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3713:1: ( ( ( rule__InstanceLiteralRule__AttributesAssignment_2 )* ) )
-            // InternalBaseLanguage.g:3714:1: ( ( rule__InstanceLiteralRule__AttributesAssignment_2 )* )
+            // InternalBaseLanguage.g:3555:1: ( ( ( rule__InstanceLiteralRule__AttributesAssignment_2 )* ) )
+            // InternalBaseLanguage.g:3556:1: ( ( rule__InstanceLiteralRule__AttributesAssignment_2 )* )
             {
-            // InternalBaseLanguage.g:3714:1: ( ( rule__InstanceLiteralRule__AttributesAssignment_2 )* )
-            // InternalBaseLanguage.g:3715:2: ( rule__InstanceLiteralRule__AttributesAssignment_2 )*
+            // InternalBaseLanguage.g:3556:1: ( ( rule__InstanceLiteralRule__AttributesAssignment_2 )* )
+            // InternalBaseLanguage.g:3557:2: ( rule__InstanceLiteralRule__AttributesAssignment_2 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getInstanceLiteralRuleAccess().getAttributesAssignment_2()); 
             }
-            // InternalBaseLanguage.g:3716:2: ( rule__InstanceLiteralRule__AttributesAssignment_2 )*
-            loop29:
+            // InternalBaseLanguage.g:3558:2: ( rule__InstanceLiteralRule__AttributesAssignment_2 )*
+            loop28:
             do {
-                int alt29=2;
-                int LA29_0 = input.LA(1);
+                int alt28=2;
+                int LA28_0 = input.LA(1);
 
-                if ( ((LA29_0>=RULE_ID && LA29_0<=RULE_QUOTED_ID)) ) {
-                    alt29=1;
+                if ( ((LA28_0>=RULE_ID && LA28_0<=RULE_QUOTED_ID)) ) {
+                    alt28=1;
                 }
 
 
-                switch (alt29) {
+                switch (alt28) {
             	case 1 :
-            	    // InternalBaseLanguage.g:3716:3: rule__InstanceLiteralRule__AttributesAssignment_2
+            	    // InternalBaseLanguage.g:3558:3: rule__InstanceLiteralRule__AttributesAssignment_2
             	    {
-            	    pushFollow(FOLLOW_31);
+            	    pushFollow(FOLLOW_30);
             	    rule__InstanceLiteralRule__AttributesAssignment_2();
 
             	    state._fsp--;
@@ -12643,7 +12110,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop29;
+            	    break loop28;
                 }
             } while (true);
 
@@ -12672,14 +12139,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__InstanceLiteralRule__Group__3"
-    // InternalBaseLanguage.g:3724:1: rule__InstanceLiteralRule__Group__3 : rule__InstanceLiteralRule__Group__3__Impl ;
+    // InternalBaseLanguage.g:3566:1: rule__InstanceLiteralRule__Group__3 : rule__InstanceLiteralRule__Group__3__Impl ;
     public final void rule__InstanceLiteralRule__Group__3() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3728:1: ( rule__InstanceLiteralRule__Group__3__Impl )
-            // InternalBaseLanguage.g:3729:2: rule__InstanceLiteralRule__Group__3__Impl
+            // InternalBaseLanguage.g:3570:1: ( rule__InstanceLiteralRule__Group__3__Impl )
+            // InternalBaseLanguage.g:3571:2: rule__InstanceLiteralRule__Group__3__Impl
             {
             pushFollow(FOLLOW_2);
             rule__InstanceLiteralRule__Group__3__Impl();
@@ -12705,22 +12172,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__InstanceLiteralRule__Group__3__Impl"
-    // InternalBaseLanguage.g:3735:1: rule__InstanceLiteralRule__Group__3__Impl : ( '}' ) ;
+    // InternalBaseLanguage.g:3577:1: rule__InstanceLiteralRule__Group__3__Impl : ( '}' ) ;
     public final void rule__InstanceLiteralRule__Group__3__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3739:1: ( ( '}' ) )
-            // InternalBaseLanguage.g:3740:1: ( '}' )
+            // InternalBaseLanguage.g:3581:1: ( ( '}' ) )
+            // InternalBaseLanguage.g:3582:1: ( '}' )
             {
-            // InternalBaseLanguage.g:3740:1: ( '}' )
-            // InternalBaseLanguage.g:3741:2: '}'
+            // InternalBaseLanguage.g:3582:1: ( '}' )
+            // InternalBaseLanguage.g:3583:2: '}'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getInstanceLiteralRuleAccess().getRightCurlyBracketKeyword_3()); 
             }
-            match(input,46,FOLLOW_2); if (state.failed) return ;
+            match(input,44,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getInstanceLiteralRuleAccess().getRightCurlyBracketKeyword_3()); 
             }
@@ -12746,16 +12213,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeRule__Group__0"
-    // InternalBaseLanguage.g:3751:1: rule__AttributeRule__Group__0 : rule__AttributeRule__Group__0__Impl rule__AttributeRule__Group__1 ;
+    // InternalBaseLanguage.g:3593:1: rule__AttributeRule__Group__0 : rule__AttributeRule__Group__0__Impl rule__AttributeRule__Group__1 ;
     public final void rule__AttributeRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3755:1: ( rule__AttributeRule__Group__0__Impl rule__AttributeRule__Group__1 )
-            // InternalBaseLanguage.g:3756:2: rule__AttributeRule__Group__0__Impl rule__AttributeRule__Group__1
+            // InternalBaseLanguage.g:3597:1: ( rule__AttributeRule__Group__0__Impl rule__AttributeRule__Group__1 )
+            // InternalBaseLanguage.g:3598:2: rule__AttributeRule__Group__0__Impl rule__AttributeRule__Group__1
             {
-            pushFollow(FOLLOW_32);
+            pushFollow(FOLLOW_31);
             rule__AttributeRule__Group__0__Impl();
 
             state._fsp--;
@@ -12784,23 +12251,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeRule__Group__0__Impl"
-    // InternalBaseLanguage.g:3763:1: rule__AttributeRule__Group__0__Impl : ( ( rule__AttributeRule__DefinitionAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:3605:1: rule__AttributeRule__Group__0__Impl : ( ( rule__AttributeRule__DefinitionAssignment_0 ) ) ;
     public final void rule__AttributeRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3767:1: ( ( ( rule__AttributeRule__DefinitionAssignment_0 ) ) )
-            // InternalBaseLanguage.g:3768:1: ( ( rule__AttributeRule__DefinitionAssignment_0 ) )
+            // InternalBaseLanguage.g:3609:1: ( ( ( rule__AttributeRule__DefinitionAssignment_0 ) ) )
+            // InternalBaseLanguage.g:3610:1: ( ( rule__AttributeRule__DefinitionAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:3768:1: ( ( rule__AttributeRule__DefinitionAssignment_0 ) )
-            // InternalBaseLanguage.g:3769:2: ( rule__AttributeRule__DefinitionAssignment_0 )
+            // InternalBaseLanguage.g:3610:1: ( ( rule__AttributeRule__DefinitionAssignment_0 ) )
+            // InternalBaseLanguage.g:3611:2: ( rule__AttributeRule__DefinitionAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeRuleAccess().getDefinitionAssignment_0()); 
             }
-            // InternalBaseLanguage.g:3770:2: ( rule__AttributeRule__DefinitionAssignment_0 )
-            // InternalBaseLanguage.g:3770:3: rule__AttributeRule__DefinitionAssignment_0
+            // InternalBaseLanguage.g:3612:2: ( rule__AttributeRule__DefinitionAssignment_0 )
+            // InternalBaseLanguage.g:3612:3: rule__AttributeRule__DefinitionAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__AttributeRule__DefinitionAssignment_0();
@@ -12835,14 +12302,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeRule__Group__1"
-    // InternalBaseLanguage.g:3778:1: rule__AttributeRule__Group__1 : rule__AttributeRule__Group__1__Impl rule__AttributeRule__Group__2 ;
+    // InternalBaseLanguage.g:3620:1: rule__AttributeRule__Group__1 : rule__AttributeRule__Group__1__Impl rule__AttributeRule__Group__2 ;
     public final void rule__AttributeRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3782:1: ( rule__AttributeRule__Group__1__Impl rule__AttributeRule__Group__2 )
-            // InternalBaseLanguage.g:3783:2: rule__AttributeRule__Group__1__Impl rule__AttributeRule__Group__2
+            // InternalBaseLanguage.g:3624:1: ( rule__AttributeRule__Group__1__Impl rule__AttributeRule__Group__2 )
+            // InternalBaseLanguage.g:3625:2: rule__AttributeRule__Group__1__Impl rule__AttributeRule__Group__2
             {
             pushFollow(FOLLOW_5);
             rule__AttributeRule__Group__1__Impl();
@@ -12873,22 +12340,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeRule__Group__1__Impl"
-    // InternalBaseLanguage.g:3790:1: rule__AttributeRule__Group__1__Impl : ( ':=' ) ;
+    // InternalBaseLanguage.g:3632:1: rule__AttributeRule__Group__1__Impl : ( ':=' ) ;
     public final void rule__AttributeRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3794:1: ( ( ':=' ) )
-            // InternalBaseLanguage.g:3795:1: ( ':=' )
+            // InternalBaseLanguage.g:3636:1: ( ( ':=' ) )
+            // InternalBaseLanguage.g:3637:1: ( ':=' )
             {
-            // InternalBaseLanguage.g:3795:1: ( ':=' )
-            // InternalBaseLanguage.g:3796:2: ':='
+            // InternalBaseLanguage.g:3637:1: ( ':=' )
+            // InternalBaseLanguage.g:3638:2: ':='
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeRuleAccess().getColonEqualsSignKeyword_1()); 
             }
-            match(input,47,FOLLOW_2); if (state.failed) return ;
+            match(input,45,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getAttributeRuleAccess().getColonEqualsSignKeyword_1()); 
             }
@@ -12914,16 +12381,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeRule__Group__2"
-    // InternalBaseLanguage.g:3805:1: rule__AttributeRule__Group__2 : rule__AttributeRule__Group__2__Impl rule__AttributeRule__Group__3 ;
+    // InternalBaseLanguage.g:3647:1: rule__AttributeRule__Group__2 : rule__AttributeRule__Group__2__Impl rule__AttributeRule__Group__3 ;
     public final void rule__AttributeRule__Group__2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3809:1: ( rule__AttributeRule__Group__2__Impl rule__AttributeRule__Group__3 )
-            // InternalBaseLanguage.g:3810:2: rule__AttributeRule__Group__2__Impl rule__AttributeRule__Group__3
+            // InternalBaseLanguage.g:3651:1: ( rule__AttributeRule__Group__2__Impl rule__AttributeRule__Group__3 )
+            // InternalBaseLanguage.g:3652:2: rule__AttributeRule__Group__2__Impl rule__AttributeRule__Group__3
             {
-            pushFollow(FOLLOW_33);
+            pushFollow(FOLLOW_32);
             rule__AttributeRule__Group__2__Impl();
 
             state._fsp--;
@@ -12952,23 +12419,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeRule__Group__2__Impl"
-    // InternalBaseLanguage.g:3817:1: rule__AttributeRule__Group__2__Impl : ( ( rule__AttributeRule__ValueAssignment_2 ) ) ;
+    // InternalBaseLanguage.g:3659:1: rule__AttributeRule__Group__2__Impl : ( ( rule__AttributeRule__ValueAssignment_2 ) ) ;
     public final void rule__AttributeRule__Group__2__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3821:1: ( ( ( rule__AttributeRule__ValueAssignment_2 ) ) )
-            // InternalBaseLanguage.g:3822:1: ( ( rule__AttributeRule__ValueAssignment_2 ) )
+            // InternalBaseLanguage.g:3663:1: ( ( ( rule__AttributeRule__ValueAssignment_2 ) ) )
+            // InternalBaseLanguage.g:3664:1: ( ( rule__AttributeRule__ValueAssignment_2 ) )
             {
-            // InternalBaseLanguage.g:3822:1: ( ( rule__AttributeRule__ValueAssignment_2 ) )
-            // InternalBaseLanguage.g:3823:2: ( rule__AttributeRule__ValueAssignment_2 )
+            // InternalBaseLanguage.g:3664:1: ( ( rule__AttributeRule__ValueAssignment_2 ) )
+            // InternalBaseLanguage.g:3665:2: ( rule__AttributeRule__ValueAssignment_2 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeRuleAccess().getValueAssignment_2()); 
             }
-            // InternalBaseLanguage.g:3824:2: ( rule__AttributeRule__ValueAssignment_2 )
-            // InternalBaseLanguage.g:3824:3: rule__AttributeRule__ValueAssignment_2
+            // InternalBaseLanguage.g:3666:2: ( rule__AttributeRule__ValueAssignment_2 )
+            // InternalBaseLanguage.g:3666:3: rule__AttributeRule__ValueAssignment_2
             {
             pushFollow(FOLLOW_2);
             rule__AttributeRule__ValueAssignment_2();
@@ -13003,14 +12470,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeRule__Group__3"
-    // InternalBaseLanguage.g:3832:1: rule__AttributeRule__Group__3 : rule__AttributeRule__Group__3__Impl ;
+    // InternalBaseLanguage.g:3674:1: rule__AttributeRule__Group__3 : rule__AttributeRule__Group__3__Impl ;
     public final void rule__AttributeRule__Group__3() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3836:1: ( rule__AttributeRule__Group__3__Impl )
-            // InternalBaseLanguage.g:3837:2: rule__AttributeRule__Group__3__Impl
+            // InternalBaseLanguage.g:3678:1: ( rule__AttributeRule__Group__3__Impl )
+            // InternalBaseLanguage.g:3679:2: rule__AttributeRule__Group__3__Impl
             {
             pushFollow(FOLLOW_2);
             rule__AttributeRule__Group__3__Impl();
@@ -13036,22 +12503,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeRule__Group__3__Impl"
-    // InternalBaseLanguage.g:3843:1: rule__AttributeRule__Group__3__Impl : ( ';' ) ;
+    // InternalBaseLanguage.g:3685:1: rule__AttributeRule__Group__3__Impl : ( ';' ) ;
     public final void rule__AttributeRule__Group__3__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3847:1: ( ( ';' ) )
-            // InternalBaseLanguage.g:3848:1: ( ';' )
+            // InternalBaseLanguage.g:3689:1: ( ( ';' ) )
+            // InternalBaseLanguage.g:3690:1: ( ';' )
             {
-            // InternalBaseLanguage.g:3848:1: ( ';' )
-            // InternalBaseLanguage.g:3849:2: ';'
+            // InternalBaseLanguage.g:3690:1: ( ';' )
+            // InternalBaseLanguage.g:3691:2: ';'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeRuleAccess().getSemicolonKeyword_3()); 
             }
-            match(input,48,FOLLOW_2); if (state.failed) return ;
+            match(input,46,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getAttributeRuleAccess().getSemicolonKeyword_3()); 
             }
@@ -13077,16 +12544,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__RealLiteralRule__Group__0"
-    // InternalBaseLanguage.g:3859:1: rule__RealLiteralRule__Group__0 : rule__RealLiteralRule__Group__0__Impl rule__RealLiteralRule__Group__1 ;
+    // InternalBaseLanguage.g:3701:1: rule__RealLiteralRule__Group__0 : rule__RealLiteralRule__Group__0__Impl rule__RealLiteralRule__Group__1 ;
     public final void rule__RealLiteralRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3863:1: ( rule__RealLiteralRule__Group__0__Impl rule__RealLiteralRule__Group__1 )
-            // InternalBaseLanguage.g:3864:2: rule__RealLiteralRule__Group__0__Impl rule__RealLiteralRule__Group__1
+            // InternalBaseLanguage.g:3705:1: ( rule__RealLiteralRule__Group__0__Impl rule__RealLiteralRule__Group__1 )
+            // InternalBaseLanguage.g:3706:2: rule__RealLiteralRule__Group__0__Impl rule__RealLiteralRule__Group__1
             {
-            pushFollow(FOLLOW_34);
+            pushFollow(FOLLOW_33);
             rule__RealLiteralRule__Group__0__Impl();
 
             state._fsp--;
@@ -13115,23 +12582,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__RealLiteralRule__Group__0__Impl"
-    // InternalBaseLanguage.g:3871:1: rule__RealLiteralRule__Group__0__Impl : ( ( rule__RealLiteralRule__LiteralAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:3713:1: rule__RealLiteralRule__Group__0__Impl : ( ( rule__RealLiteralRule__LiteralAssignment_0 ) ) ;
     public final void rule__RealLiteralRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3875:1: ( ( ( rule__RealLiteralRule__LiteralAssignment_0 ) ) )
-            // InternalBaseLanguage.g:3876:1: ( ( rule__RealLiteralRule__LiteralAssignment_0 ) )
+            // InternalBaseLanguage.g:3717:1: ( ( ( rule__RealLiteralRule__LiteralAssignment_0 ) ) )
+            // InternalBaseLanguage.g:3718:1: ( ( rule__RealLiteralRule__LiteralAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:3876:1: ( ( rule__RealLiteralRule__LiteralAssignment_0 ) )
-            // InternalBaseLanguage.g:3877:2: ( rule__RealLiteralRule__LiteralAssignment_0 )
+            // InternalBaseLanguage.g:3718:1: ( ( rule__RealLiteralRule__LiteralAssignment_0 ) )
+            // InternalBaseLanguage.g:3719:2: ( rule__RealLiteralRule__LiteralAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getRealLiteralRuleAccess().getLiteralAssignment_0()); 
             }
-            // InternalBaseLanguage.g:3878:2: ( rule__RealLiteralRule__LiteralAssignment_0 )
-            // InternalBaseLanguage.g:3878:3: rule__RealLiteralRule__LiteralAssignment_0
+            // InternalBaseLanguage.g:3720:2: ( rule__RealLiteralRule__LiteralAssignment_0 )
+            // InternalBaseLanguage.g:3720:3: rule__RealLiteralRule__LiteralAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__RealLiteralRule__LiteralAssignment_0();
@@ -13166,14 +12633,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__RealLiteralRule__Group__1"
-    // InternalBaseLanguage.g:3886:1: rule__RealLiteralRule__Group__1 : rule__RealLiteralRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:3728:1: rule__RealLiteralRule__Group__1 : rule__RealLiteralRule__Group__1__Impl ;
     public final void rule__RealLiteralRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3890:1: ( rule__RealLiteralRule__Group__1__Impl )
-            // InternalBaseLanguage.g:3891:2: rule__RealLiteralRule__Group__1__Impl
+            // InternalBaseLanguage.g:3732:1: ( rule__RealLiteralRule__Group__1__Impl )
+            // InternalBaseLanguage.g:3733:2: rule__RealLiteralRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__RealLiteralRule__Group__1__Impl();
@@ -13199,31 +12666,31 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__RealLiteralRule__Group__1__Impl"
-    // InternalBaseLanguage.g:3897:1: rule__RealLiteralRule__Group__1__Impl : ( ( rule__RealLiteralRule__PrefixAssignment_1 )? ) ;
+    // InternalBaseLanguage.g:3739:1: rule__RealLiteralRule__Group__1__Impl : ( ( rule__RealLiteralRule__PrefixAssignment_1 )? ) ;
     public final void rule__RealLiteralRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3901:1: ( ( ( rule__RealLiteralRule__PrefixAssignment_1 )? ) )
-            // InternalBaseLanguage.g:3902:1: ( ( rule__RealLiteralRule__PrefixAssignment_1 )? )
+            // InternalBaseLanguage.g:3743:1: ( ( ( rule__RealLiteralRule__PrefixAssignment_1 )? ) )
+            // InternalBaseLanguage.g:3744:1: ( ( rule__RealLiteralRule__PrefixAssignment_1 )? )
             {
-            // InternalBaseLanguage.g:3902:1: ( ( rule__RealLiteralRule__PrefixAssignment_1 )? )
-            // InternalBaseLanguage.g:3903:2: ( rule__RealLiteralRule__PrefixAssignment_1 )?
+            // InternalBaseLanguage.g:3744:1: ( ( rule__RealLiteralRule__PrefixAssignment_1 )? )
+            // InternalBaseLanguage.g:3745:2: ( rule__RealLiteralRule__PrefixAssignment_1 )?
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getRealLiteralRuleAccess().getPrefixAssignment_1()); 
             }
-            // InternalBaseLanguage.g:3904:2: ( rule__RealLiteralRule__PrefixAssignment_1 )?
-            int alt30=2;
-            int LA30_0 = input.LA(1);
+            // InternalBaseLanguage.g:3746:2: ( rule__RealLiteralRule__PrefixAssignment_1 )?
+            int alt29=2;
+            int LA29_0 = input.LA(1);
 
-            if ( (LA30_0==RULE_ID||(LA30_0>=15 && LA30_0<=16)) ) {
-                alt30=1;
+            if ( (LA29_0==RULE_ID||(LA29_0>=15 && LA29_0<=16)) ) {
+                alt29=1;
             }
-            switch (alt30) {
+            switch (alt29) {
                 case 1 :
-                    // InternalBaseLanguage.g:3904:3: rule__RealLiteralRule__PrefixAssignment_1
+                    // InternalBaseLanguage.g:3746:3: rule__RealLiteralRule__PrefixAssignment_1
                     {
                     pushFollow(FOLLOW_2);
                     rule__RealLiteralRule__PrefixAssignment_1();
@@ -13261,16 +12728,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__IntegerLiteralRule__Group__0"
-    // InternalBaseLanguage.g:3913:1: rule__IntegerLiteralRule__Group__0 : rule__IntegerLiteralRule__Group__0__Impl rule__IntegerLiteralRule__Group__1 ;
+    // InternalBaseLanguage.g:3755:1: rule__IntegerLiteralRule__Group__0 : rule__IntegerLiteralRule__Group__0__Impl rule__IntegerLiteralRule__Group__1 ;
     public final void rule__IntegerLiteralRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3917:1: ( rule__IntegerLiteralRule__Group__0__Impl rule__IntegerLiteralRule__Group__1 )
-            // InternalBaseLanguage.g:3918:2: rule__IntegerLiteralRule__Group__0__Impl rule__IntegerLiteralRule__Group__1
+            // InternalBaseLanguage.g:3759:1: ( rule__IntegerLiteralRule__Group__0__Impl rule__IntegerLiteralRule__Group__1 )
+            // InternalBaseLanguage.g:3760:2: rule__IntegerLiteralRule__Group__0__Impl rule__IntegerLiteralRule__Group__1
             {
-            pushFollow(FOLLOW_34);
+            pushFollow(FOLLOW_33);
             rule__IntegerLiteralRule__Group__0__Impl();
 
             state._fsp--;
@@ -13299,23 +12766,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__IntegerLiteralRule__Group__0__Impl"
-    // InternalBaseLanguage.g:3925:1: rule__IntegerLiteralRule__Group__0__Impl : ( ( rule__IntegerLiteralRule__LiteralAssignment_0 ) ) ;
+    // InternalBaseLanguage.g:3767:1: rule__IntegerLiteralRule__Group__0__Impl : ( ( rule__IntegerLiteralRule__LiteralAssignment_0 ) ) ;
     public final void rule__IntegerLiteralRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3929:1: ( ( ( rule__IntegerLiteralRule__LiteralAssignment_0 ) ) )
-            // InternalBaseLanguage.g:3930:1: ( ( rule__IntegerLiteralRule__LiteralAssignment_0 ) )
+            // InternalBaseLanguage.g:3771:1: ( ( ( rule__IntegerLiteralRule__LiteralAssignment_0 ) ) )
+            // InternalBaseLanguage.g:3772:1: ( ( rule__IntegerLiteralRule__LiteralAssignment_0 ) )
             {
-            // InternalBaseLanguage.g:3930:1: ( ( rule__IntegerLiteralRule__LiteralAssignment_0 ) )
-            // InternalBaseLanguage.g:3931:2: ( rule__IntegerLiteralRule__LiteralAssignment_0 )
+            // InternalBaseLanguage.g:3772:1: ( ( rule__IntegerLiteralRule__LiteralAssignment_0 ) )
+            // InternalBaseLanguage.g:3773:2: ( rule__IntegerLiteralRule__LiteralAssignment_0 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getIntegerLiteralRuleAccess().getLiteralAssignment_0()); 
             }
-            // InternalBaseLanguage.g:3932:2: ( rule__IntegerLiteralRule__LiteralAssignment_0 )
-            // InternalBaseLanguage.g:3932:3: rule__IntegerLiteralRule__LiteralAssignment_0
+            // InternalBaseLanguage.g:3774:2: ( rule__IntegerLiteralRule__LiteralAssignment_0 )
+            // InternalBaseLanguage.g:3774:3: rule__IntegerLiteralRule__LiteralAssignment_0
             {
             pushFollow(FOLLOW_2);
             rule__IntegerLiteralRule__LiteralAssignment_0();
@@ -13350,14 +12817,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__IntegerLiteralRule__Group__1"
-    // InternalBaseLanguage.g:3940:1: rule__IntegerLiteralRule__Group__1 : rule__IntegerLiteralRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:3782:1: rule__IntegerLiteralRule__Group__1 : rule__IntegerLiteralRule__Group__1__Impl ;
     public final void rule__IntegerLiteralRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3944:1: ( rule__IntegerLiteralRule__Group__1__Impl )
-            // InternalBaseLanguage.g:3945:2: rule__IntegerLiteralRule__Group__1__Impl
+            // InternalBaseLanguage.g:3786:1: ( rule__IntegerLiteralRule__Group__1__Impl )
+            // InternalBaseLanguage.g:3787:2: rule__IntegerLiteralRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__IntegerLiteralRule__Group__1__Impl();
@@ -13383,31 +12850,31 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__IntegerLiteralRule__Group__1__Impl"
-    // InternalBaseLanguage.g:3951:1: rule__IntegerLiteralRule__Group__1__Impl : ( ( rule__IntegerLiteralRule__PrefixAssignment_1 )? ) ;
+    // InternalBaseLanguage.g:3793:1: rule__IntegerLiteralRule__Group__1__Impl : ( ( rule__IntegerLiteralRule__PrefixAssignment_1 )? ) ;
     public final void rule__IntegerLiteralRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3955:1: ( ( ( rule__IntegerLiteralRule__PrefixAssignment_1 )? ) )
-            // InternalBaseLanguage.g:3956:1: ( ( rule__IntegerLiteralRule__PrefixAssignment_1 )? )
+            // InternalBaseLanguage.g:3797:1: ( ( ( rule__IntegerLiteralRule__PrefixAssignment_1 )? ) )
+            // InternalBaseLanguage.g:3798:1: ( ( rule__IntegerLiteralRule__PrefixAssignment_1 )? )
             {
-            // InternalBaseLanguage.g:3956:1: ( ( rule__IntegerLiteralRule__PrefixAssignment_1 )? )
-            // InternalBaseLanguage.g:3957:2: ( rule__IntegerLiteralRule__PrefixAssignment_1 )?
+            // InternalBaseLanguage.g:3798:1: ( ( rule__IntegerLiteralRule__PrefixAssignment_1 )? )
+            // InternalBaseLanguage.g:3799:2: ( rule__IntegerLiteralRule__PrefixAssignment_1 )?
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getIntegerLiteralRuleAccess().getPrefixAssignment_1()); 
             }
-            // InternalBaseLanguage.g:3958:2: ( rule__IntegerLiteralRule__PrefixAssignment_1 )?
-            int alt31=2;
-            int LA31_0 = input.LA(1);
+            // InternalBaseLanguage.g:3800:2: ( rule__IntegerLiteralRule__PrefixAssignment_1 )?
+            int alt30=2;
+            int LA30_0 = input.LA(1);
 
-            if ( (LA31_0==RULE_ID||(LA31_0>=15 && LA31_0<=16)) ) {
-                alt31=1;
+            if ( (LA30_0==RULE_ID||(LA30_0>=15 && LA30_0<=16)) ) {
+                alt30=1;
             }
-            switch (alt31) {
+            switch (alt30) {
                 case 1 :
-                    // InternalBaseLanguage.g:3958:3: rule__IntegerLiteralRule__PrefixAssignment_1
+                    // InternalBaseLanguage.g:3800:3: rule__IntegerLiteralRule__PrefixAssignment_1
                     {
                     pushFollow(FOLLOW_2);
                     rule__IntegerLiteralRule__PrefixAssignment_1();
@@ -13445,16 +12912,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BooleanLiteralRule__Group__0"
-    // InternalBaseLanguage.g:3967:1: rule__BooleanLiteralRule__Group__0 : rule__BooleanLiteralRule__Group__0__Impl rule__BooleanLiteralRule__Group__1 ;
+    // InternalBaseLanguage.g:3809:1: rule__BooleanLiteralRule__Group__0 : rule__BooleanLiteralRule__Group__0__Impl rule__BooleanLiteralRule__Group__1 ;
     public final void rule__BooleanLiteralRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3971:1: ( rule__BooleanLiteralRule__Group__0__Impl rule__BooleanLiteralRule__Group__1 )
-            // InternalBaseLanguage.g:3972:2: rule__BooleanLiteralRule__Group__0__Impl rule__BooleanLiteralRule__Group__1
+            // InternalBaseLanguage.g:3813:1: ( rule__BooleanLiteralRule__Group__0__Impl rule__BooleanLiteralRule__Group__1 )
+            // InternalBaseLanguage.g:3814:2: rule__BooleanLiteralRule__Group__0__Impl rule__BooleanLiteralRule__Group__1
             {
-            pushFollow(FOLLOW_35);
+            pushFollow(FOLLOW_34);
             rule__BooleanLiteralRule__Group__0__Impl();
 
             state._fsp--;
@@ -13483,23 +12950,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BooleanLiteralRule__Group__0__Impl"
-    // InternalBaseLanguage.g:3979:1: rule__BooleanLiteralRule__Group__0__Impl : ( () ) ;
+    // InternalBaseLanguage.g:3821:1: rule__BooleanLiteralRule__Group__0__Impl : ( () ) ;
     public final void rule__BooleanLiteralRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3983:1: ( ( () ) )
-            // InternalBaseLanguage.g:3984:1: ( () )
+            // InternalBaseLanguage.g:3825:1: ( ( () ) )
+            // InternalBaseLanguage.g:3826:1: ( () )
             {
-            // InternalBaseLanguage.g:3984:1: ( () )
-            // InternalBaseLanguage.g:3985:2: ()
+            // InternalBaseLanguage.g:3826:1: ( () )
+            // InternalBaseLanguage.g:3827:2: ()
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBooleanLiteralRuleAccess().getBooleanLiteralAction_0()); 
             }
-            // InternalBaseLanguage.g:3986:2: ()
-            // InternalBaseLanguage.g:3986:3: 
+            // InternalBaseLanguage.g:3828:2: ()
+            // InternalBaseLanguage.g:3828:3: 
             {
             }
 
@@ -13524,14 +12991,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BooleanLiteralRule__Group__1"
-    // InternalBaseLanguage.g:3994:1: rule__BooleanLiteralRule__Group__1 : rule__BooleanLiteralRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:3836:1: rule__BooleanLiteralRule__Group__1 : rule__BooleanLiteralRule__Group__1__Impl ;
     public final void rule__BooleanLiteralRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:3998:1: ( rule__BooleanLiteralRule__Group__1__Impl )
-            // InternalBaseLanguage.g:3999:2: rule__BooleanLiteralRule__Group__1__Impl
+            // InternalBaseLanguage.g:3840:1: ( rule__BooleanLiteralRule__Group__1__Impl )
+            // InternalBaseLanguage.g:3841:2: rule__BooleanLiteralRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__BooleanLiteralRule__Group__1__Impl();
@@ -13557,23 +13024,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BooleanLiteralRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4005:1: rule__BooleanLiteralRule__Group__1__Impl : ( ( rule__BooleanLiteralRule__Alternatives_1 ) ) ;
+    // InternalBaseLanguage.g:3847:1: rule__BooleanLiteralRule__Group__1__Impl : ( ( rule__BooleanLiteralRule__Alternatives_1 ) ) ;
     public final void rule__BooleanLiteralRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4009:1: ( ( ( rule__BooleanLiteralRule__Alternatives_1 ) ) )
-            // InternalBaseLanguage.g:4010:1: ( ( rule__BooleanLiteralRule__Alternatives_1 ) )
+            // InternalBaseLanguage.g:3851:1: ( ( ( rule__BooleanLiteralRule__Alternatives_1 ) ) )
+            // InternalBaseLanguage.g:3852:1: ( ( rule__BooleanLiteralRule__Alternatives_1 ) )
             {
-            // InternalBaseLanguage.g:4010:1: ( ( rule__BooleanLiteralRule__Alternatives_1 ) )
-            // InternalBaseLanguage.g:4011:2: ( rule__BooleanLiteralRule__Alternatives_1 )
+            // InternalBaseLanguage.g:3852:1: ( ( rule__BooleanLiteralRule__Alternatives_1 ) )
+            // InternalBaseLanguage.g:3853:2: ( rule__BooleanLiteralRule__Alternatives_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBooleanLiteralRuleAccess().getAlternatives_1()); 
             }
-            // InternalBaseLanguage.g:4012:2: ( rule__BooleanLiteralRule__Alternatives_1 )
-            // InternalBaseLanguage.g:4012:3: rule__BooleanLiteralRule__Alternatives_1
+            // InternalBaseLanguage.g:3854:2: ( rule__BooleanLiteralRule__Alternatives_1 )
+            // InternalBaseLanguage.g:3854:3: rule__BooleanLiteralRule__Alternatives_1
             {
             pushFollow(FOLLOW_2);
             rule__BooleanLiteralRule__Alternatives_1();
@@ -13608,16 +13075,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ConstraintRule__Group__0"
-    // InternalBaseLanguage.g:4021:1: rule__ConstraintRule__Group__0 : rule__ConstraintRule__Group__0__Impl rule__ConstraintRule__Group__1 ;
+    // InternalBaseLanguage.g:3863:1: rule__ConstraintRule__Group__0 : rule__ConstraintRule__Group__0__Impl rule__ConstraintRule__Group__1 ;
     public final void rule__ConstraintRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4025:1: ( rule__ConstraintRule__Group__0__Impl rule__ConstraintRule__Group__1 )
-            // InternalBaseLanguage.g:4026:2: rule__ConstraintRule__Group__0__Impl rule__ConstraintRule__Group__1
+            // InternalBaseLanguage.g:3867:1: ( rule__ConstraintRule__Group__0__Impl rule__ConstraintRule__Group__1 )
+            // InternalBaseLanguage.g:3868:2: rule__ConstraintRule__Group__0__Impl rule__ConstraintRule__Group__1
             {
-            pushFollow(FOLLOW_36);
+            pushFollow(FOLLOW_35);
             rule__ConstraintRule__Group__0__Impl();
 
             state._fsp--;
@@ -13646,22 +13113,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ConstraintRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4033:1: rule__ConstraintRule__Group__0__Impl : ( '@' ) ;
+    // InternalBaseLanguage.g:3875:1: rule__ConstraintRule__Group__0__Impl : ( '@' ) ;
     public final void rule__ConstraintRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4037:1: ( ( '@' ) )
-            // InternalBaseLanguage.g:4038:1: ( '@' )
+            // InternalBaseLanguage.g:3879:1: ( ( '@' ) )
+            // InternalBaseLanguage.g:3880:1: ( '@' )
             {
-            // InternalBaseLanguage.g:4038:1: ( '@' )
-            // InternalBaseLanguage.g:4039:2: '@'
+            // InternalBaseLanguage.g:3880:1: ( '@' )
+            // InternalBaseLanguage.g:3881:2: '@'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getConstraintRuleAccess().getCommercialAtKeyword_0()); 
             }
-            match(input,49,FOLLOW_2); if (state.failed) return ;
+            match(input,47,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getConstraintRuleAccess().getCommercialAtKeyword_0()); 
             }
@@ -13687,14 +13154,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ConstraintRule__Group__1"
-    // InternalBaseLanguage.g:4048:1: rule__ConstraintRule__Group__1 : rule__ConstraintRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:3890:1: rule__ConstraintRule__Group__1 : rule__ConstraintRule__Group__1__Impl ;
     public final void rule__ConstraintRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4052:1: ( rule__ConstraintRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4053:2: rule__ConstraintRule__Group__1__Impl
+            // InternalBaseLanguage.g:3894:1: ( rule__ConstraintRule__Group__1__Impl )
+            // InternalBaseLanguage.g:3895:2: rule__ConstraintRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__ConstraintRule__Group__1__Impl();
@@ -13720,17 +13187,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ConstraintRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4059:1: rule__ConstraintRule__Group__1__Impl : ( ruleInstanceLiteralRule ) ;
+    // InternalBaseLanguage.g:3901:1: rule__ConstraintRule__Group__1__Impl : ( ruleInstanceLiteralRule ) ;
     public final void rule__ConstraintRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4063:1: ( ( ruleInstanceLiteralRule ) )
-            // InternalBaseLanguage.g:4064:1: ( ruleInstanceLiteralRule )
+            // InternalBaseLanguage.g:3905:1: ( ( ruleInstanceLiteralRule ) )
+            // InternalBaseLanguage.g:3906:1: ( ruleInstanceLiteralRule )
             {
-            // InternalBaseLanguage.g:4064:1: ( ruleInstanceLiteralRule )
-            // InternalBaseLanguage.g:4065:2: ruleInstanceLiteralRule
+            // InternalBaseLanguage.g:3906:1: ( ruleInstanceLiteralRule )
+            // InternalBaseLanguage.g:3907:2: ruleInstanceLiteralRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getConstraintRuleAccess().getInstanceLiteralRuleParserRuleCall_1()); 
@@ -13765,16 +13232,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__0"
-    // InternalBaseLanguage.g:4075:1: rule__AttributeDefinitionRule__Group__0 : rule__AttributeDefinitionRule__Group__0__Impl rule__AttributeDefinitionRule__Group__1 ;
+    // InternalBaseLanguage.g:3917:1: rule__AttributeDefinitionRule__Group__0 : rule__AttributeDefinitionRule__Group__0__Impl rule__AttributeDefinitionRule__Group__1 ;
     public final void rule__AttributeDefinitionRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4079:1: ( rule__AttributeDefinitionRule__Group__0__Impl rule__AttributeDefinitionRule__Group__1 )
-            // InternalBaseLanguage.g:4080:2: rule__AttributeDefinitionRule__Group__0__Impl rule__AttributeDefinitionRule__Group__1
+            // InternalBaseLanguage.g:3921:1: ( rule__AttributeDefinitionRule__Group__0__Impl rule__AttributeDefinitionRule__Group__1 )
+            // InternalBaseLanguage.g:3922:2: rule__AttributeDefinitionRule__Group__0__Impl rule__AttributeDefinitionRule__Group__1
             {
-            pushFollow(FOLLOW_28);
+            pushFollow(FOLLOW_26);
             rule__AttributeDefinitionRule__Group__0__Impl();
 
             state._fsp--;
@@ -13803,37 +13270,37 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4087:1: rule__AttributeDefinitionRule__Group__0__Impl : ( ( rule__AttributeDefinitionRule__ConstraintsAssignment_0 )* ) ;
+    // InternalBaseLanguage.g:3929:1: rule__AttributeDefinitionRule__Group__0__Impl : ( ( rule__AttributeDefinitionRule__ConstraintsAssignment_0 )* ) ;
     public final void rule__AttributeDefinitionRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4091:1: ( ( ( rule__AttributeDefinitionRule__ConstraintsAssignment_0 )* ) )
-            // InternalBaseLanguage.g:4092:1: ( ( rule__AttributeDefinitionRule__ConstraintsAssignment_0 )* )
+            // InternalBaseLanguage.g:3933:1: ( ( ( rule__AttributeDefinitionRule__ConstraintsAssignment_0 )* ) )
+            // InternalBaseLanguage.g:3934:1: ( ( rule__AttributeDefinitionRule__ConstraintsAssignment_0 )* )
             {
-            // InternalBaseLanguage.g:4092:1: ( ( rule__AttributeDefinitionRule__ConstraintsAssignment_0 )* )
-            // InternalBaseLanguage.g:4093:2: ( rule__AttributeDefinitionRule__ConstraintsAssignment_0 )*
+            // InternalBaseLanguage.g:3934:1: ( ( rule__AttributeDefinitionRule__ConstraintsAssignment_0 )* )
+            // InternalBaseLanguage.g:3935:2: ( rule__AttributeDefinitionRule__ConstraintsAssignment_0 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getConstraintsAssignment_0()); 
             }
-            // InternalBaseLanguage.g:4094:2: ( rule__AttributeDefinitionRule__ConstraintsAssignment_0 )*
-            loop32:
+            // InternalBaseLanguage.g:3936:2: ( rule__AttributeDefinitionRule__ConstraintsAssignment_0 )*
+            loop31:
             do {
-                int alt32=2;
-                int LA32_0 = input.LA(1);
+                int alt31=2;
+                int LA31_0 = input.LA(1);
 
-                if ( (LA32_0==49) ) {
-                    alt32=1;
+                if ( (LA31_0==47) ) {
+                    alt31=1;
                 }
 
 
-                switch (alt32) {
+                switch (alt31) {
             	case 1 :
-            	    // InternalBaseLanguage.g:4094:3: rule__AttributeDefinitionRule__ConstraintsAssignment_0
+            	    // InternalBaseLanguage.g:3936:3: rule__AttributeDefinitionRule__ConstraintsAssignment_0
             	    {
-            	    pushFollow(FOLLOW_37);
+            	    pushFollow(FOLLOW_36);
             	    rule__AttributeDefinitionRule__ConstraintsAssignment_0();
 
             	    state._fsp--;
@@ -13843,7 +13310,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop32;
+            	    break loop31;
                 }
             } while (true);
 
@@ -13872,16 +13339,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__1"
-    // InternalBaseLanguage.g:4102:1: rule__AttributeDefinitionRule__Group__1 : rule__AttributeDefinitionRule__Group__1__Impl rule__AttributeDefinitionRule__Group__2 ;
+    // InternalBaseLanguage.g:3944:1: rule__AttributeDefinitionRule__Group__1 : rule__AttributeDefinitionRule__Group__1__Impl rule__AttributeDefinitionRule__Group__2 ;
     public final void rule__AttributeDefinitionRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4106:1: ( rule__AttributeDefinitionRule__Group__1__Impl rule__AttributeDefinitionRule__Group__2 )
-            // InternalBaseLanguage.g:4107:2: rule__AttributeDefinitionRule__Group__1__Impl rule__AttributeDefinitionRule__Group__2
+            // InternalBaseLanguage.g:3948:1: ( rule__AttributeDefinitionRule__Group__1__Impl rule__AttributeDefinitionRule__Group__2 )
+            // InternalBaseLanguage.g:3949:2: rule__AttributeDefinitionRule__Group__1__Impl rule__AttributeDefinitionRule__Group__2
             {
-            pushFollow(FOLLOW_38);
+            pushFollow(FOLLOW_37);
             rule__AttributeDefinitionRule__Group__1__Impl();
 
             state._fsp--;
@@ -13910,23 +13377,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4114:1: rule__AttributeDefinitionRule__Group__1__Impl : ( ( rule__AttributeDefinitionRule__NameAssignment_1 ) ) ;
+    // InternalBaseLanguage.g:3956:1: rule__AttributeDefinitionRule__Group__1__Impl : ( ( rule__AttributeDefinitionRule__NameAssignment_1 ) ) ;
     public final void rule__AttributeDefinitionRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4118:1: ( ( ( rule__AttributeDefinitionRule__NameAssignment_1 ) ) )
-            // InternalBaseLanguage.g:4119:1: ( ( rule__AttributeDefinitionRule__NameAssignment_1 ) )
+            // InternalBaseLanguage.g:3960:1: ( ( ( rule__AttributeDefinitionRule__NameAssignment_1 ) ) )
+            // InternalBaseLanguage.g:3961:1: ( ( rule__AttributeDefinitionRule__NameAssignment_1 ) )
             {
-            // InternalBaseLanguage.g:4119:1: ( ( rule__AttributeDefinitionRule__NameAssignment_1 ) )
-            // InternalBaseLanguage.g:4120:2: ( rule__AttributeDefinitionRule__NameAssignment_1 )
+            // InternalBaseLanguage.g:3961:1: ( ( rule__AttributeDefinitionRule__NameAssignment_1 ) )
+            // InternalBaseLanguage.g:3962:2: ( rule__AttributeDefinitionRule__NameAssignment_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getNameAssignment_1()); 
             }
-            // InternalBaseLanguage.g:4121:2: ( rule__AttributeDefinitionRule__NameAssignment_1 )
-            // InternalBaseLanguage.g:4121:3: rule__AttributeDefinitionRule__NameAssignment_1
+            // InternalBaseLanguage.g:3963:2: ( rule__AttributeDefinitionRule__NameAssignment_1 )
+            // InternalBaseLanguage.g:3963:3: rule__AttributeDefinitionRule__NameAssignment_1
             {
             pushFollow(FOLLOW_2);
             rule__AttributeDefinitionRule__NameAssignment_1();
@@ -13961,16 +13428,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__2"
-    // InternalBaseLanguage.g:4129:1: rule__AttributeDefinitionRule__Group__2 : rule__AttributeDefinitionRule__Group__2__Impl rule__AttributeDefinitionRule__Group__3 ;
+    // InternalBaseLanguage.g:3971:1: rule__AttributeDefinitionRule__Group__2 : rule__AttributeDefinitionRule__Group__2__Impl rule__AttributeDefinitionRule__Group__3 ;
     public final void rule__AttributeDefinitionRule__Group__2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4133:1: ( rule__AttributeDefinitionRule__Group__2__Impl rule__AttributeDefinitionRule__Group__3 )
-            // InternalBaseLanguage.g:4134:2: rule__AttributeDefinitionRule__Group__2__Impl rule__AttributeDefinitionRule__Group__3
+            // InternalBaseLanguage.g:3975:1: ( rule__AttributeDefinitionRule__Group__2__Impl rule__AttributeDefinitionRule__Group__3 )
+            // InternalBaseLanguage.g:3976:2: rule__AttributeDefinitionRule__Group__2__Impl rule__AttributeDefinitionRule__Group__3
             {
-            pushFollow(FOLLOW_39);
+            pushFollow(FOLLOW_38);
             rule__AttributeDefinitionRule__Group__2__Impl();
 
             state._fsp--;
@@ -13999,22 +13466,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__2__Impl"
-    // InternalBaseLanguage.g:4141:1: rule__AttributeDefinitionRule__Group__2__Impl : ( ':' ) ;
+    // InternalBaseLanguage.g:3983:1: rule__AttributeDefinitionRule__Group__2__Impl : ( ':' ) ;
     public final void rule__AttributeDefinitionRule__Group__2__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4145:1: ( ( ':' ) )
-            // InternalBaseLanguage.g:4146:1: ( ':' )
+            // InternalBaseLanguage.g:3987:1: ( ( ':' ) )
+            // InternalBaseLanguage.g:3988:1: ( ':' )
             {
-            // InternalBaseLanguage.g:4146:1: ( ':' )
-            // InternalBaseLanguage.g:4147:2: ':'
+            // InternalBaseLanguage.g:3988:1: ( ':' )
+            // InternalBaseLanguage.g:3989:2: ':'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getColonKeyword_2()); 
             }
-            match(input,50,FOLLOW_2); if (state.failed) return ;
+            match(input,48,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getAttributeDefinitionRuleAccess().getColonKeyword_2()); 
             }
@@ -14040,16 +13507,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__3"
-    // InternalBaseLanguage.g:4156:1: rule__AttributeDefinitionRule__Group__3 : rule__AttributeDefinitionRule__Group__3__Impl rule__AttributeDefinitionRule__Group__4 ;
+    // InternalBaseLanguage.g:3998:1: rule__AttributeDefinitionRule__Group__3 : rule__AttributeDefinitionRule__Group__3__Impl rule__AttributeDefinitionRule__Group__4 ;
     public final void rule__AttributeDefinitionRule__Group__3() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4160:1: ( rule__AttributeDefinitionRule__Group__3__Impl rule__AttributeDefinitionRule__Group__4 )
-            // InternalBaseLanguage.g:4161:2: rule__AttributeDefinitionRule__Group__3__Impl rule__AttributeDefinitionRule__Group__4
+            // InternalBaseLanguage.g:4002:1: ( rule__AttributeDefinitionRule__Group__3__Impl rule__AttributeDefinitionRule__Group__4 )
+            // InternalBaseLanguage.g:4003:2: rule__AttributeDefinitionRule__Group__3__Impl rule__AttributeDefinitionRule__Group__4
             {
-            pushFollow(FOLLOW_39);
+            pushFollow(FOLLOW_38);
             rule__AttributeDefinitionRule__Group__3__Impl();
 
             state._fsp--;
@@ -14078,31 +13545,31 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__3__Impl"
-    // InternalBaseLanguage.g:4168:1: rule__AttributeDefinitionRule__Group__3__Impl : ( ( rule__AttributeDefinitionRule__OptionalAssignment_3 )? ) ;
+    // InternalBaseLanguage.g:4010:1: rule__AttributeDefinitionRule__Group__3__Impl : ( ( rule__AttributeDefinitionRule__OptionalAssignment_3 )? ) ;
     public final void rule__AttributeDefinitionRule__Group__3__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4172:1: ( ( ( rule__AttributeDefinitionRule__OptionalAssignment_3 )? ) )
-            // InternalBaseLanguage.g:4173:1: ( ( rule__AttributeDefinitionRule__OptionalAssignment_3 )? )
+            // InternalBaseLanguage.g:4014:1: ( ( ( rule__AttributeDefinitionRule__OptionalAssignment_3 )? ) )
+            // InternalBaseLanguage.g:4015:1: ( ( rule__AttributeDefinitionRule__OptionalAssignment_3 )? )
             {
-            // InternalBaseLanguage.g:4173:1: ( ( rule__AttributeDefinitionRule__OptionalAssignment_3 )? )
-            // InternalBaseLanguage.g:4174:2: ( rule__AttributeDefinitionRule__OptionalAssignment_3 )?
+            // InternalBaseLanguage.g:4015:1: ( ( rule__AttributeDefinitionRule__OptionalAssignment_3 )? )
+            // InternalBaseLanguage.g:4016:2: ( rule__AttributeDefinitionRule__OptionalAssignment_3 )?
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getOptionalAssignment_3()); 
             }
-            // InternalBaseLanguage.g:4175:2: ( rule__AttributeDefinitionRule__OptionalAssignment_3 )?
-            int alt33=2;
-            int LA33_0 = input.LA(1);
+            // InternalBaseLanguage.g:4017:2: ( rule__AttributeDefinitionRule__OptionalAssignment_3 )?
+            int alt32=2;
+            int LA32_0 = input.LA(1);
 
-            if ( (LA33_0==62) ) {
-                alt33=1;
+            if ( (LA32_0==60) ) {
+                alt32=1;
             }
-            switch (alt33) {
+            switch (alt32) {
                 case 1 :
-                    // InternalBaseLanguage.g:4175:3: rule__AttributeDefinitionRule__OptionalAssignment_3
+                    // InternalBaseLanguage.g:4017:3: rule__AttributeDefinitionRule__OptionalAssignment_3
                     {
                     pushFollow(FOLLOW_2);
                     rule__AttributeDefinitionRule__OptionalAssignment_3();
@@ -14140,16 +13607,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__4"
-    // InternalBaseLanguage.g:4183:1: rule__AttributeDefinitionRule__Group__4 : rule__AttributeDefinitionRule__Group__4__Impl rule__AttributeDefinitionRule__Group__5 ;
+    // InternalBaseLanguage.g:4025:1: rule__AttributeDefinitionRule__Group__4 : rule__AttributeDefinitionRule__Group__4__Impl rule__AttributeDefinitionRule__Group__5 ;
     public final void rule__AttributeDefinitionRule__Group__4() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4187:1: ( rule__AttributeDefinitionRule__Group__4__Impl rule__AttributeDefinitionRule__Group__5 )
-            // InternalBaseLanguage.g:4188:2: rule__AttributeDefinitionRule__Group__4__Impl rule__AttributeDefinitionRule__Group__5
+            // InternalBaseLanguage.g:4029:1: ( rule__AttributeDefinitionRule__Group__4__Impl rule__AttributeDefinitionRule__Group__5 )
+            // InternalBaseLanguage.g:4030:2: rule__AttributeDefinitionRule__Group__4__Impl rule__AttributeDefinitionRule__Group__5
             {
-            pushFollow(FOLLOW_40);
+            pushFollow(FOLLOW_39);
             rule__AttributeDefinitionRule__Group__4__Impl();
 
             state._fsp--;
@@ -14178,23 +13645,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__4__Impl"
-    // InternalBaseLanguage.g:4195:1: rule__AttributeDefinitionRule__Group__4__Impl : ( ( rule__AttributeDefinitionRule__TypeAssignment_4 ) ) ;
+    // InternalBaseLanguage.g:4037:1: rule__AttributeDefinitionRule__Group__4__Impl : ( ( rule__AttributeDefinitionRule__TypeAssignment_4 ) ) ;
     public final void rule__AttributeDefinitionRule__Group__4__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4199:1: ( ( ( rule__AttributeDefinitionRule__TypeAssignment_4 ) ) )
-            // InternalBaseLanguage.g:4200:1: ( ( rule__AttributeDefinitionRule__TypeAssignment_4 ) )
+            // InternalBaseLanguage.g:4041:1: ( ( ( rule__AttributeDefinitionRule__TypeAssignment_4 ) ) )
+            // InternalBaseLanguage.g:4042:1: ( ( rule__AttributeDefinitionRule__TypeAssignment_4 ) )
             {
-            // InternalBaseLanguage.g:4200:1: ( ( rule__AttributeDefinitionRule__TypeAssignment_4 ) )
-            // InternalBaseLanguage.g:4201:2: ( rule__AttributeDefinitionRule__TypeAssignment_4 )
+            // InternalBaseLanguage.g:4042:1: ( ( rule__AttributeDefinitionRule__TypeAssignment_4 ) )
+            // InternalBaseLanguage.g:4043:2: ( rule__AttributeDefinitionRule__TypeAssignment_4 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getTypeAssignment_4()); 
             }
-            // InternalBaseLanguage.g:4202:2: ( rule__AttributeDefinitionRule__TypeAssignment_4 )
-            // InternalBaseLanguage.g:4202:3: rule__AttributeDefinitionRule__TypeAssignment_4
+            // InternalBaseLanguage.g:4044:2: ( rule__AttributeDefinitionRule__TypeAssignment_4 )
+            // InternalBaseLanguage.g:4044:3: rule__AttributeDefinitionRule__TypeAssignment_4
             {
             pushFollow(FOLLOW_2);
             rule__AttributeDefinitionRule__TypeAssignment_4();
@@ -14229,16 +13696,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__5"
-    // InternalBaseLanguage.g:4210:1: rule__AttributeDefinitionRule__Group__5 : rule__AttributeDefinitionRule__Group__5__Impl rule__AttributeDefinitionRule__Group__6 ;
+    // InternalBaseLanguage.g:4052:1: rule__AttributeDefinitionRule__Group__5 : rule__AttributeDefinitionRule__Group__5__Impl rule__AttributeDefinitionRule__Group__6 ;
     public final void rule__AttributeDefinitionRule__Group__5() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4214:1: ( rule__AttributeDefinitionRule__Group__5__Impl rule__AttributeDefinitionRule__Group__6 )
-            // InternalBaseLanguage.g:4215:2: rule__AttributeDefinitionRule__Group__5__Impl rule__AttributeDefinitionRule__Group__6
+            // InternalBaseLanguage.g:4056:1: ( rule__AttributeDefinitionRule__Group__5__Impl rule__AttributeDefinitionRule__Group__6 )
+            // InternalBaseLanguage.g:4057:2: rule__AttributeDefinitionRule__Group__5__Impl rule__AttributeDefinitionRule__Group__6
             {
-            pushFollow(FOLLOW_40);
+            pushFollow(FOLLOW_39);
             rule__AttributeDefinitionRule__Group__5__Impl();
 
             state._fsp--;
@@ -14267,31 +13734,31 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__5__Impl"
-    // InternalBaseLanguage.g:4222:1: rule__AttributeDefinitionRule__Group__5__Impl : ( ( rule__AttributeDefinitionRule__Group_5__0 )? ) ;
+    // InternalBaseLanguage.g:4064:1: rule__AttributeDefinitionRule__Group__5__Impl : ( ( rule__AttributeDefinitionRule__Group_5__0 )? ) ;
     public final void rule__AttributeDefinitionRule__Group__5__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4226:1: ( ( ( rule__AttributeDefinitionRule__Group_5__0 )? ) )
-            // InternalBaseLanguage.g:4227:1: ( ( rule__AttributeDefinitionRule__Group_5__0 )? )
+            // InternalBaseLanguage.g:4068:1: ( ( ( rule__AttributeDefinitionRule__Group_5__0 )? ) )
+            // InternalBaseLanguage.g:4069:1: ( ( rule__AttributeDefinitionRule__Group_5__0 )? )
             {
-            // InternalBaseLanguage.g:4227:1: ( ( rule__AttributeDefinitionRule__Group_5__0 )? )
-            // InternalBaseLanguage.g:4228:2: ( rule__AttributeDefinitionRule__Group_5__0 )?
+            // InternalBaseLanguage.g:4069:1: ( ( rule__AttributeDefinitionRule__Group_5__0 )? )
+            // InternalBaseLanguage.g:4070:2: ( rule__AttributeDefinitionRule__Group_5__0 )?
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getGroup_5()); 
             }
-            // InternalBaseLanguage.g:4229:2: ( rule__AttributeDefinitionRule__Group_5__0 )?
-            int alt34=2;
-            int LA34_0 = input.LA(1);
+            // InternalBaseLanguage.g:4071:2: ( rule__AttributeDefinitionRule__Group_5__0 )?
+            int alt33=2;
+            int LA33_0 = input.LA(1);
 
-            if ( (LA34_0==47) ) {
-                alt34=1;
+            if ( (LA33_0==45) ) {
+                alt33=1;
             }
-            switch (alt34) {
+            switch (alt33) {
                 case 1 :
-                    // InternalBaseLanguage.g:4229:3: rule__AttributeDefinitionRule__Group_5__0
+                    // InternalBaseLanguage.g:4071:3: rule__AttributeDefinitionRule__Group_5__0
                     {
                     pushFollow(FOLLOW_2);
                     rule__AttributeDefinitionRule__Group_5__0();
@@ -14329,14 +13796,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__6"
-    // InternalBaseLanguage.g:4237:1: rule__AttributeDefinitionRule__Group__6 : rule__AttributeDefinitionRule__Group__6__Impl ;
+    // InternalBaseLanguage.g:4079:1: rule__AttributeDefinitionRule__Group__6 : rule__AttributeDefinitionRule__Group__6__Impl ;
     public final void rule__AttributeDefinitionRule__Group__6() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4241:1: ( rule__AttributeDefinitionRule__Group__6__Impl )
-            // InternalBaseLanguage.g:4242:2: rule__AttributeDefinitionRule__Group__6__Impl
+            // InternalBaseLanguage.g:4083:1: ( rule__AttributeDefinitionRule__Group__6__Impl )
+            // InternalBaseLanguage.g:4084:2: rule__AttributeDefinitionRule__Group__6__Impl
             {
             pushFollow(FOLLOW_2);
             rule__AttributeDefinitionRule__Group__6__Impl();
@@ -14362,22 +13829,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group__6__Impl"
-    // InternalBaseLanguage.g:4248:1: rule__AttributeDefinitionRule__Group__6__Impl : ( ';' ) ;
+    // InternalBaseLanguage.g:4090:1: rule__AttributeDefinitionRule__Group__6__Impl : ( ';' ) ;
     public final void rule__AttributeDefinitionRule__Group__6__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4252:1: ( ( ';' ) )
-            // InternalBaseLanguage.g:4253:1: ( ';' )
+            // InternalBaseLanguage.g:4094:1: ( ( ';' ) )
+            // InternalBaseLanguage.g:4095:1: ( ';' )
             {
-            // InternalBaseLanguage.g:4253:1: ( ';' )
-            // InternalBaseLanguage.g:4254:2: ';'
+            // InternalBaseLanguage.g:4095:1: ( ';' )
+            // InternalBaseLanguage.g:4096:2: ';'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getSemicolonKeyword_6()); 
             }
-            match(input,48,FOLLOW_2); if (state.failed) return ;
+            match(input,46,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getAttributeDefinitionRuleAccess().getSemicolonKeyword_6()); 
             }
@@ -14403,14 +13870,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group_5__0"
-    // InternalBaseLanguage.g:4264:1: rule__AttributeDefinitionRule__Group_5__0 : rule__AttributeDefinitionRule__Group_5__0__Impl rule__AttributeDefinitionRule__Group_5__1 ;
+    // InternalBaseLanguage.g:4106:1: rule__AttributeDefinitionRule__Group_5__0 : rule__AttributeDefinitionRule__Group_5__0__Impl rule__AttributeDefinitionRule__Group_5__1 ;
     public final void rule__AttributeDefinitionRule__Group_5__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4268:1: ( rule__AttributeDefinitionRule__Group_5__0__Impl rule__AttributeDefinitionRule__Group_5__1 )
-            // InternalBaseLanguage.g:4269:2: rule__AttributeDefinitionRule__Group_5__0__Impl rule__AttributeDefinitionRule__Group_5__1
+            // InternalBaseLanguage.g:4110:1: ( rule__AttributeDefinitionRule__Group_5__0__Impl rule__AttributeDefinitionRule__Group_5__1 )
+            // InternalBaseLanguage.g:4111:2: rule__AttributeDefinitionRule__Group_5__0__Impl rule__AttributeDefinitionRule__Group_5__1
             {
             pushFollow(FOLLOW_5);
             rule__AttributeDefinitionRule__Group_5__0__Impl();
@@ -14441,22 +13908,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group_5__0__Impl"
-    // InternalBaseLanguage.g:4276:1: rule__AttributeDefinitionRule__Group_5__0__Impl : ( ':=' ) ;
+    // InternalBaseLanguage.g:4118:1: rule__AttributeDefinitionRule__Group_5__0__Impl : ( ':=' ) ;
     public final void rule__AttributeDefinitionRule__Group_5__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4280:1: ( ( ':=' ) )
-            // InternalBaseLanguage.g:4281:1: ( ':=' )
+            // InternalBaseLanguage.g:4122:1: ( ( ':=' ) )
+            // InternalBaseLanguage.g:4123:1: ( ':=' )
             {
-            // InternalBaseLanguage.g:4281:1: ( ':=' )
-            // InternalBaseLanguage.g:4282:2: ':='
+            // InternalBaseLanguage.g:4123:1: ( ':=' )
+            // InternalBaseLanguage.g:4124:2: ':='
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getColonEqualsSignKeyword_5_0()); 
             }
-            match(input,47,FOLLOW_2); if (state.failed) return ;
+            match(input,45,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getAttributeDefinitionRuleAccess().getColonEqualsSignKeyword_5_0()); 
             }
@@ -14482,14 +13949,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group_5__1"
-    // InternalBaseLanguage.g:4291:1: rule__AttributeDefinitionRule__Group_5__1 : rule__AttributeDefinitionRule__Group_5__1__Impl ;
+    // InternalBaseLanguage.g:4133:1: rule__AttributeDefinitionRule__Group_5__1 : rule__AttributeDefinitionRule__Group_5__1__Impl ;
     public final void rule__AttributeDefinitionRule__Group_5__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4295:1: ( rule__AttributeDefinitionRule__Group_5__1__Impl )
-            // InternalBaseLanguage.g:4296:2: rule__AttributeDefinitionRule__Group_5__1__Impl
+            // InternalBaseLanguage.g:4137:1: ( rule__AttributeDefinitionRule__Group_5__1__Impl )
+            // InternalBaseLanguage.g:4138:2: rule__AttributeDefinitionRule__Group_5__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__AttributeDefinitionRule__Group_5__1__Impl();
@@ -14515,23 +13982,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__Group_5__1__Impl"
-    // InternalBaseLanguage.g:4302:1: rule__AttributeDefinitionRule__Group_5__1__Impl : ( ( rule__AttributeDefinitionRule__InitialisationAssignment_5_1 ) ) ;
+    // InternalBaseLanguage.g:4144:1: rule__AttributeDefinitionRule__Group_5__1__Impl : ( ( rule__AttributeDefinitionRule__InitialisationAssignment_5_1 ) ) ;
     public final void rule__AttributeDefinitionRule__Group_5__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4306:1: ( ( ( rule__AttributeDefinitionRule__InitialisationAssignment_5_1 ) ) )
-            // InternalBaseLanguage.g:4307:1: ( ( rule__AttributeDefinitionRule__InitialisationAssignment_5_1 ) )
+            // InternalBaseLanguage.g:4148:1: ( ( ( rule__AttributeDefinitionRule__InitialisationAssignment_5_1 ) ) )
+            // InternalBaseLanguage.g:4149:1: ( ( rule__AttributeDefinitionRule__InitialisationAssignment_5_1 ) )
             {
-            // InternalBaseLanguage.g:4307:1: ( ( rule__AttributeDefinitionRule__InitialisationAssignment_5_1 ) )
-            // InternalBaseLanguage.g:4308:2: ( rule__AttributeDefinitionRule__InitialisationAssignment_5_1 )
+            // InternalBaseLanguage.g:4149:1: ( ( rule__AttributeDefinitionRule__InitialisationAssignment_5_1 ) )
+            // InternalBaseLanguage.g:4150:2: ( rule__AttributeDefinitionRule__InitialisationAssignment_5_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getInitialisationAssignment_5_1()); 
             }
-            // InternalBaseLanguage.g:4309:2: ( rule__AttributeDefinitionRule__InitialisationAssignment_5_1 )
-            // InternalBaseLanguage.g:4309:3: rule__AttributeDefinitionRule__InitialisationAssignment_5_1
+            // InternalBaseLanguage.g:4151:2: ( rule__AttributeDefinitionRule__InitialisationAssignment_5_1 )
+            // InternalBaseLanguage.g:4151:3: rule__AttributeDefinitionRule__InitialisationAssignment_5_1
             {
             pushFollow(FOLLOW_2);
             rule__AttributeDefinitionRule__InitialisationAssignment_5_1();
@@ -14566,16 +14033,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__EnumReferenceRule__Group__0"
-    // InternalBaseLanguage.g:4318:1: rule__EnumReferenceRule__Group__0 : rule__EnumReferenceRule__Group__0__Impl rule__EnumReferenceRule__Group__1 ;
+    // InternalBaseLanguage.g:4160:1: rule__EnumReferenceRule__Group__0 : rule__EnumReferenceRule__Group__0__Impl rule__EnumReferenceRule__Group__1 ;
     public final void rule__EnumReferenceRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4322:1: ( rule__EnumReferenceRule__Group__0__Impl rule__EnumReferenceRule__Group__1 )
-            // InternalBaseLanguage.g:4323:2: rule__EnumReferenceRule__Group__0__Impl rule__EnumReferenceRule__Group__1
+            // InternalBaseLanguage.g:4164:1: ( rule__EnumReferenceRule__Group__0__Impl rule__EnumReferenceRule__Group__1 )
+            // InternalBaseLanguage.g:4165:2: rule__EnumReferenceRule__Group__0__Impl rule__EnumReferenceRule__Group__1
             {
-            pushFollow(FOLLOW_28);
+            pushFollow(FOLLOW_26);
             rule__EnumReferenceRule__Group__0__Impl();
 
             state._fsp--;
@@ -14604,22 +14071,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__EnumReferenceRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4330:1: rule__EnumReferenceRule__Group__0__Impl : ( 'enum' ) ;
+    // InternalBaseLanguage.g:4172:1: rule__EnumReferenceRule__Group__0__Impl : ( 'enum' ) ;
     public final void rule__EnumReferenceRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4334:1: ( ( 'enum' ) )
-            // InternalBaseLanguage.g:4335:1: ( 'enum' )
+            // InternalBaseLanguage.g:4176:1: ( ( 'enum' ) )
+            // InternalBaseLanguage.g:4177:1: ( 'enum' )
             {
-            // InternalBaseLanguage.g:4335:1: ( 'enum' )
-            // InternalBaseLanguage.g:4336:2: 'enum'
+            // InternalBaseLanguage.g:4177:1: ( 'enum' )
+            // InternalBaseLanguage.g:4178:2: 'enum'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getEnumReferenceRuleAccess().getEnumKeyword_0()); 
             }
-            match(input,51,FOLLOW_2); if (state.failed) return ;
+            match(input,49,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getEnumReferenceRuleAccess().getEnumKeyword_0()); 
             }
@@ -14645,14 +14112,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__EnumReferenceRule__Group__1"
-    // InternalBaseLanguage.g:4345:1: rule__EnumReferenceRule__Group__1 : rule__EnumReferenceRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:4187:1: rule__EnumReferenceRule__Group__1 : rule__EnumReferenceRule__Group__1__Impl ;
     public final void rule__EnumReferenceRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4349:1: ( rule__EnumReferenceRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4350:2: rule__EnumReferenceRule__Group__1__Impl
+            // InternalBaseLanguage.g:4191:1: ( rule__EnumReferenceRule__Group__1__Impl )
+            // InternalBaseLanguage.g:4192:2: rule__EnumReferenceRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__EnumReferenceRule__Group__1__Impl();
@@ -14678,23 +14145,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__EnumReferenceRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4356:1: rule__EnumReferenceRule__Group__1__Impl : ( ( rule__EnumReferenceRule__DefinitionAssignment_1 ) ) ;
+    // InternalBaseLanguage.g:4198:1: rule__EnumReferenceRule__Group__1__Impl : ( ( rule__EnumReferenceRule__DefinitionAssignment_1 ) ) ;
     public final void rule__EnumReferenceRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4360:1: ( ( ( rule__EnumReferenceRule__DefinitionAssignment_1 ) ) )
-            // InternalBaseLanguage.g:4361:1: ( ( rule__EnumReferenceRule__DefinitionAssignment_1 ) )
+            // InternalBaseLanguage.g:4202:1: ( ( ( rule__EnumReferenceRule__DefinitionAssignment_1 ) ) )
+            // InternalBaseLanguage.g:4203:1: ( ( rule__EnumReferenceRule__DefinitionAssignment_1 ) )
             {
-            // InternalBaseLanguage.g:4361:1: ( ( rule__EnumReferenceRule__DefinitionAssignment_1 ) )
-            // InternalBaseLanguage.g:4362:2: ( rule__EnumReferenceRule__DefinitionAssignment_1 )
+            // InternalBaseLanguage.g:4203:1: ( ( rule__EnumReferenceRule__DefinitionAssignment_1 ) )
+            // InternalBaseLanguage.g:4204:2: ( rule__EnumReferenceRule__DefinitionAssignment_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getEnumReferenceRuleAccess().getDefinitionAssignment_1()); 
             }
-            // InternalBaseLanguage.g:4363:2: ( rule__EnumReferenceRule__DefinitionAssignment_1 )
-            // InternalBaseLanguage.g:4363:3: rule__EnumReferenceRule__DefinitionAssignment_1
+            // InternalBaseLanguage.g:4205:2: ( rule__EnumReferenceRule__DefinitionAssignment_1 )
+            // InternalBaseLanguage.g:4205:3: rule__EnumReferenceRule__DefinitionAssignment_1
             {
             pushFollow(FOLLOW_2);
             rule__EnumReferenceRule__DefinitionAssignment_1();
@@ -14729,16 +14196,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__TypeReferenceRule__Group__0"
-    // InternalBaseLanguage.g:4372:1: rule__TypeReferenceRule__Group__0 : rule__TypeReferenceRule__Group__0__Impl rule__TypeReferenceRule__Group__1 ;
+    // InternalBaseLanguage.g:4214:1: rule__TypeReferenceRule__Group__0 : rule__TypeReferenceRule__Group__0__Impl rule__TypeReferenceRule__Group__1 ;
     public final void rule__TypeReferenceRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4376:1: ( rule__TypeReferenceRule__Group__0__Impl rule__TypeReferenceRule__Group__1 )
-            // InternalBaseLanguage.g:4377:2: rule__TypeReferenceRule__Group__0__Impl rule__TypeReferenceRule__Group__1
+            // InternalBaseLanguage.g:4218:1: ( rule__TypeReferenceRule__Group__0__Impl rule__TypeReferenceRule__Group__1 )
+            // InternalBaseLanguage.g:4219:2: rule__TypeReferenceRule__Group__0__Impl rule__TypeReferenceRule__Group__1
             {
-            pushFollow(FOLLOW_28);
+            pushFollow(FOLLOW_26);
             rule__TypeReferenceRule__Group__0__Impl();
 
             state._fsp--;
@@ -14767,22 +14234,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__TypeReferenceRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4384:1: rule__TypeReferenceRule__Group__0__Impl : ( 'instance' ) ;
+    // InternalBaseLanguage.g:4226:1: rule__TypeReferenceRule__Group__0__Impl : ( 'instance' ) ;
     public final void rule__TypeReferenceRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4388:1: ( ( 'instance' ) )
-            // InternalBaseLanguage.g:4389:1: ( 'instance' )
+            // InternalBaseLanguage.g:4230:1: ( ( 'instance' ) )
+            // InternalBaseLanguage.g:4231:1: ( 'instance' )
             {
-            // InternalBaseLanguage.g:4389:1: ( 'instance' )
-            // InternalBaseLanguage.g:4390:2: 'instance'
+            // InternalBaseLanguage.g:4231:1: ( 'instance' )
+            // InternalBaseLanguage.g:4232:2: 'instance'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getTypeReferenceRuleAccess().getInstanceKeyword_0()); 
             }
-            match(input,44,FOLLOW_2); if (state.failed) return ;
+            match(input,42,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getTypeReferenceRuleAccess().getInstanceKeyword_0()); 
             }
@@ -14808,14 +14275,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__TypeReferenceRule__Group__1"
-    // InternalBaseLanguage.g:4399:1: rule__TypeReferenceRule__Group__1 : rule__TypeReferenceRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:4241:1: rule__TypeReferenceRule__Group__1 : rule__TypeReferenceRule__Group__1__Impl ;
     public final void rule__TypeReferenceRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4403:1: ( rule__TypeReferenceRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4404:2: rule__TypeReferenceRule__Group__1__Impl
+            // InternalBaseLanguage.g:4245:1: ( rule__TypeReferenceRule__Group__1__Impl )
+            // InternalBaseLanguage.g:4246:2: rule__TypeReferenceRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__TypeReferenceRule__Group__1__Impl();
@@ -14841,23 +14308,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__TypeReferenceRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4410:1: rule__TypeReferenceRule__Group__1__Impl : ( ( rule__TypeReferenceRule__DefinitionAssignment_1 ) ) ;
+    // InternalBaseLanguage.g:4252:1: rule__TypeReferenceRule__Group__1__Impl : ( ( rule__TypeReferenceRule__DefinitionAssignment_1 ) ) ;
     public final void rule__TypeReferenceRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4414:1: ( ( ( rule__TypeReferenceRule__DefinitionAssignment_1 ) ) )
-            // InternalBaseLanguage.g:4415:1: ( ( rule__TypeReferenceRule__DefinitionAssignment_1 ) )
+            // InternalBaseLanguage.g:4256:1: ( ( ( rule__TypeReferenceRule__DefinitionAssignment_1 ) ) )
+            // InternalBaseLanguage.g:4257:1: ( ( rule__TypeReferenceRule__DefinitionAssignment_1 ) )
             {
-            // InternalBaseLanguage.g:4415:1: ( ( rule__TypeReferenceRule__DefinitionAssignment_1 ) )
-            // InternalBaseLanguage.g:4416:2: ( rule__TypeReferenceRule__DefinitionAssignment_1 )
+            // InternalBaseLanguage.g:4257:1: ( ( rule__TypeReferenceRule__DefinitionAssignment_1 ) )
+            // InternalBaseLanguage.g:4258:2: ( rule__TypeReferenceRule__DefinitionAssignment_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getTypeReferenceRuleAccess().getDefinitionAssignment_1()); 
             }
-            // InternalBaseLanguage.g:4417:2: ( rule__TypeReferenceRule__DefinitionAssignment_1 )
-            // InternalBaseLanguage.g:4417:3: rule__TypeReferenceRule__DefinitionAssignment_1
+            // InternalBaseLanguage.g:4259:2: ( rule__TypeReferenceRule__DefinitionAssignment_1 )
+            // InternalBaseLanguage.g:4259:3: rule__TypeReferenceRule__DefinitionAssignment_1
             {
             pushFollow(FOLLOW_2);
             rule__TypeReferenceRule__DefinitionAssignment_1();
@@ -14892,16 +14359,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__LiteralTypeRule__Group__0"
-    // InternalBaseLanguage.g:4426:1: rule__LiteralTypeRule__Group__0 : rule__LiteralTypeRule__Group__0__Impl rule__LiteralTypeRule__Group__1 ;
+    // InternalBaseLanguage.g:4268:1: rule__LiteralTypeRule__Group__0 : rule__LiteralTypeRule__Group__0__Impl rule__LiteralTypeRule__Group__1 ;
     public final void rule__LiteralTypeRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4430:1: ( rule__LiteralTypeRule__Group__0__Impl rule__LiteralTypeRule__Group__1 )
-            // InternalBaseLanguage.g:4431:2: rule__LiteralTypeRule__Group__0__Impl rule__LiteralTypeRule__Group__1
+            // InternalBaseLanguage.g:4272:1: ( rule__LiteralTypeRule__Group__0__Impl rule__LiteralTypeRule__Group__1 )
+            // InternalBaseLanguage.g:4273:2: rule__LiteralTypeRule__Group__0__Impl rule__LiteralTypeRule__Group__1
             {
-            pushFollow(FOLLOW_41);
+            pushFollow(FOLLOW_40);
             rule__LiteralTypeRule__Group__0__Impl();
 
             state._fsp--;
@@ -14930,23 +14397,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__LiteralTypeRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4438:1: rule__LiteralTypeRule__Group__0__Impl : ( () ) ;
+    // InternalBaseLanguage.g:4280:1: rule__LiteralTypeRule__Group__0__Impl : ( () ) ;
     public final void rule__LiteralTypeRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4442:1: ( ( () ) )
-            // InternalBaseLanguage.g:4443:1: ( () )
+            // InternalBaseLanguage.g:4284:1: ( ( () ) )
+            // InternalBaseLanguage.g:4285:1: ( () )
             {
-            // InternalBaseLanguage.g:4443:1: ( () )
-            // InternalBaseLanguage.g:4444:2: ()
+            // InternalBaseLanguage.g:4285:1: ( () )
+            // InternalBaseLanguage.g:4286:2: ()
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getLiteralTypeRuleAccess().getLiteralTypeAction_0()); 
             }
-            // InternalBaseLanguage.g:4445:2: ()
-            // InternalBaseLanguage.g:4445:3: 
+            // InternalBaseLanguage.g:4287:2: ()
+            // InternalBaseLanguage.g:4287:3: 
             {
             }
 
@@ -14971,14 +14438,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__LiteralTypeRule__Group__1"
-    // InternalBaseLanguage.g:4453:1: rule__LiteralTypeRule__Group__1 : rule__LiteralTypeRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:4295:1: rule__LiteralTypeRule__Group__1 : rule__LiteralTypeRule__Group__1__Impl ;
     public final void rule__LiteralTypeRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4457:1: ( rule__LiteralTypeRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4458:2: rule__LiteralTypeRule__Group__1__Impl
+            // InternalBaseLanguage.g:4299:1: ( rule__LiteralTypeRule__Group__1__Impl )
+            // InternalBaseLanguage.g:4300:2: rule__LiteralTypeRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__LiteralTypeRule__Group__1__Impl();
@@ -15004,22 +14471,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__LiteralTypeRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4464:1: rule__LiteralTypeRule__Group__1__Impl : ( 'literal' ) ;
+    // InternalBaseLanguage.g:4306:1: rule__LiteralTypeRule__Group__1__Impl : ( 'literal' ) ;
     public final void rule__LiteralTypeRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4468:1: ( ( 'literal' ) )
-            // InternalBaseLanguage.g:4469:1: ( 'literal' )
+            // InternalBaseLanguage.g:4310:1: ( ( 'literal' ) )
+            // InternalBaseLanguage.g:4311:1: ( 'literal' )
             {
-            // InternalBaseLanguage.g:4469:1: ( 'literal' )
-            // InternalBaseLanguage.g:4470:2: 'literal'
+            // InternalBaseLanguage.g:4311:1: ( 'literal' )
+            // InternalBaseLanguage.g:4312:2: 'literal'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getLiteralTypeRuleAccess().getLiteralKeyword_1()); 
             }
-            match(input,52,FOLLOW_2); if (state.failed) return ;
+            match(input,50,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getLiteralTypeRuleAccess().getLiteralKeyword_1()); 
             }
@@ -15045,16 +14512,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__DataTypeRule__Group__0"
-    // InternalBaseLanguage.g:4480:1: rule__DataTypeRule__Group__0 : rule__DataTypeRule__Group__0__Impl rule__DataTypeRule__Group__1 ;
+    // InternalBaseLanguage.g:4322:1: rule__DataTypeRule__Group__0 : rule__DataTypeRule__Group__0__Impl rule__DataTypeRule__Group__1 ;
     public final void rule__DataTypeRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4484:1: ( rule__DataTypeRule__Group__0__Impl rule__DataTypeRule__Group__1 )
-            // InternalBaseLanguage.g:4485:2: rule__DataTypeRule__Group__0__Impl rule__DataTypeRule__Group__1
+            // InternalBaseLanguage.g:4326:1: ( rule__DataTypeRule__Group__0__Impl rule__DataTypeRule__Group__1 )
+            // InternalBaseLanguage.g:4327:2: rule__DataTypeRule__Group__0__Impl rule__DataTypeRule__Group__1
             {
-            pushFollow(FOLLOW_42);
+            pushFollow(FOLLOW_41);
             rule__DataTypeRule__Group__0__Impl();
 
             state._fsp--;
@@ -15083,23 +14550,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__DataTypeRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4492:1: rule__DataTypeRule__Group__0__Impl : ( () ) ;
+    // InternalBaseLanguage.g:4334:1: rule__DataTypeRule__Group__0__Impl : ( () ) ;
     public final void rule__DataTypeRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4496:1: ( ( () ) )
-            // InternalBaseLanguage.g:4497:1: ( () )
+            // InternalBaseLanguage.g:4338:1: ( ( () ) )
+            // InternalBaseLanguage.g:4339:1: ( () )
             {
-            // InternalBaseLanguage.g:4497:1: ( () )
-            // InternalBaseLanguage.g:4498:2: ()
+            // InternalBaseLanguage.g:4339:1: ( () )
+            // InternalBaseLanguage.g:4340:2: ()
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getDataTypeRuleAccess().getDataTypeAction_0()); 
             }
-            // InternalBaseLanguage.g:4499:2: ()
-            // InternalBaseLanguage.g:4499:3: 
+            // InternalBaseLanguage.g:4341:2: ()
+            // InternalBaseLanguage.g:4341:3: 
             {
             }
 
@@ -15124,14 +14591,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__DataTypeRule__Group__1"
-    // InternalBaseLanguage.g:4507:1: rule__DataTypeRule__Group__1 : rule__DataTypeRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:4349:1: rule__DataTypeRule__Group__1 : rule__DataTypeRule__Group__1__Impl ;
     public final void rule__DataTypeRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4511:1: ( rule__DataTypeRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4512:2: rule__DataTypeRule__Group__1__Impl
+            // InternalBaseLanguage.g:4353:1: ( rule__DataTypeRule__Group__1__Impl )
+            // InternalBaseLanguage.g:4354:2: rule__DataTypeRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__DataTypeRule__Group__1__Impl();
@@ -15157,22 +14624,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__DataTypeRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4518:1: rule__DataTypeRule__Group__1__Impl : ( 'data' ) ;
+    // InternalBaseLanguage.g:4360:1: rule__DataTypeRule__Group__1__Impl : ( 'data' ) ;
     public final void rule__DataTypeRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4522:1: ( ( 'data' ) )
-            // InternalBaseLanguage.g:4523:1: ( 'data' )
+            // InternalBaseLanguage.g:4364:1: ( ( 'data' ) )
+            // InternalBaseLanguage.g:4365:1: ( 'data' )
             {
-            // InternalBaseLanguage.g:4523:1: ( 'data' )
-            // InternalBaseLanguage.g:4524:2: 'data'
+            // InternalBaseLanguage.g:4365:1: ( 'data' )
+            // InternalBaseLanguage.g:4366:2: 'data'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getDataTypeRuleAccess().getDataKeyword_1()); 
             }
-            match(input,43,FOLLOW_2); if (state.failed) return ;
+            match(input,41,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getDataTypeRuleAccess().getDataKeyword_1()); 
             }
@@ -15198,16 +14665,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PathTypeRule__Group__0"
-    // InternalBaseLanguage.g:4534:1: rule__PathTypeRule__Group__0 : rule__PathTypeRule__Group__0__Impl rule__PathTypeRule__Group__1 ;
+    // InternalBaseLanguage.g:4376:1: rule__PathTypeRule__Group__0 : rule__PathTypeRule__Group__0__Impl rule__PathTypeRule__Group__1 ;
     public final void rule__PathTypeRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4538:1: ( rule__PathTypeRule__Group__0__Impl rule__PathTypeRule__Group__1 )
-            // InternalBaseLanguage.g:4539:2: rule__PathTypeRule__Group__0__Impl rule__PathTypeRule__Group__1
+            // InternalBaseLanguage.g:4380:1: ( rule__PathTypeRule__Group__0__Impl rule__PathTypeRule__Group__1 )
+            // InternalBaseLanguage.g:4381:2: rule__PathTypeRule__Group__0__Impl rule__PathTypeRule__Group__1
             {
-            pushFollow(FOLLOW_39);
+            pushFollow(FOLLOW_38);
             rule__PathTypeRule__Group__0__Impl();
 
             state._fsp--;
@@ -15236,23 +14703,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PathTypeRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4546:1: rule__PathTypeRule__Group__0__Impl : ( () ) ;
+    // InternalBaseLanguage.g:4388:1: rule__PathTypeRule__Group__0__Impl : ( () ) ;
     public final void rule__PathTypeRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4550:1: ( ( () ) )
-            // InternalBaseLanguage.g:4551:1: ( () )
+            // InternalBaseLanguage.g:4392:1: ( ( () ) )
+            // InternalBaseLanguage.g:4393:1: ( () )
             {
-            // InternalBaseLanguage.g:4551:1: ( () )
-            // InternalBaseLanguage.g:4552:2: ()
+            // InternalBaseLanguage.g:4393:1: ( () )
+            // InternalBaseLanguage.g:4394:2: ()
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPathTypeRuleAccess().getPathTypeAction_0()); 
             }
-            // InternalBaseLanguage.g:4553:2: ()
-            // InternalBaseLanguage.g:4553:3: 
+            // InternalBaseLanguage.g:4395:2: ()
+            // InternalBaseLanguage.g:4395:3: 
             {
             }
 
@@ -15277,14 +14744,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PathTypeRule__Group__1"
-    // InternalBaseLanguage.g:4561:1: rule__PathTypeRule__Group__1 : rule__PathTypeRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:4403:1: rule__PathTypeRule__Group__1 : rule__PathTypeRule__Group__1__Impl ;
     public final void rule__PathTypeRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4565:1: ( rule__PathTypeRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4566:2: rule__PathTypeRule__Group__1__Impl
+            // InternalBaseLanguage.g:4407:1: ( rule__PathTypeRule__Group__1__Impl )
+            // InternalBaseLanguage.g:4408:2: rule__PathTypeRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__PathTypeRule__Group__1__Impl();
@@ -15310,17 +14777,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PathTypeRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4572:1: rule__PathTypeRule__Group__1__Impl : ( 'path' ) ;
+    // InternalBaseLanguage.g:4414:1: rule__PathTypeRule__Group__1__Impl : ( 'path' ) ;
     public final void rule__PathTypeRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4576:1: ( ( 'path' ) )
-            // InternalBaseLanguage.g:4577:1: ( 'path' )
+            // InternalBaseLanguage.g:4418:1: ( ( 'path' ) )
+            // InternalBaseLanguage.g:4419:1: ( 'path' )
             {
-            // InternalBaseLanguage.g:4577:1: ( 'path' )
-            // InternalBaseLanguage.g:4578:2: 'path'
+            // InternalBaseLanguage.g:4419:1: ( 'path' )
+            // InternalBaseLanguage.g:4420:2: 'path'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPathTypeRuleAccess().getPathKeyword_1()); 
@@ -15351,16 +14818,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__StringTypeRule__Group__0"
-    // InternalBaseLanguage.g:4588:1: rule__StringTypeRule__Group__0 : rule__StringTypeRule__Group__0__Impl rule__StringTypeRule__Group__1 ;
+    // InternalBaseLanguage.g:4430:1: rule__StringTypeRule__Group__0 : rule__StringTypeRule__Group__0__Impl rule__StringTypeRule__Group__1 ;
     public final void rule__StringTypeRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4592:1: ( rule__StringTypeRule__Group__0__Impl rule__StringTypeRule__Group__1 )
-            // InternalBaseLanguage.g:4593:2: rule__StringTypeRule__Group__0__Impl rule__StringTypeRule__Group__1
+            // InternalBaseLanguage.g:4434:1: ( rule__StringTypeRule__Group__0__Impl rule__StringTypeRule__Group__1 )
+            // InternalBaseLanguage.g:4435:2: rule__StringTypeRule__Group__0__Impl rule__StringTypeRule__Group__1
             {
-            pushFollow(FOLLOW_43);
+            pushFollow(FOLLOW_42);
             rule__StringTypeRule__Group__0__Impl();
 
             state._fsp--;
@@ -15389,23 +14856,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__StringTypeRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4600:1: rule__StringTypeRule__Group__0__Impl : ( () ) ;
+    // InternalBaseLanguage.g:4442:1: rule__StringTypeRule__Group__0__Impl : ( () ) ;
     public final void rule__StringTypeRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4604:1: ( ( () ) )
-            // InternalBaseLanguage.g:4605:1: ( () )
+            // InternalBaseLanguage.g:4446:1: ( ( () ) )
+            // InternalBaseLanguage.g:4447:1: ( () )
             {
-            // InternalBaseLanguage.g:4605:1: ( () )
-            // InternalBaseLanguage.g:4606:2: ()
+            // InternalBaseLanguage.g:4447:1: ( () )
+            // InternalBaseLanguage.g:4448:2: ()
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStringTypeRuleAccess().getStringTypeAction_0()); 
             }
-            // InternalBaseLanguage.g:4607:2: ()
-            // InternalBaseLanguage.g:4607:3: 
+            // InternalBaseLanguage.g:4449:2: ()
+            // InternalBaseLanguage.g:4449:3: 
             {
             }
 
@@ -15430,14 +14897,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__StringTypeRule__Group__1"
-    // InternalBaseLanguage.g:4615:1: rule__StringTypeRule__Group__1 : rule__StringTypeRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:4457:1: rule__StringTypeRule__Group__1 : rule__StringTypeRule__Group__1__Impl ;
     public final void rule__StringTypeRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4619:1: ( rule__StringTypeRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4620:2: rule__StringTypeRule__Group__1__Impl
+            // InternalBaseLanguage.g:4461:1: ( rule__StringTypeRule__Group__1__Impl )
+            // InternalBaseLanguage.g:4462:2: rule__StringTypeRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__StringTypeRule__Group__1__Impl();
@@ -15463,22 +14930,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__StringTypeRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4626:1: rule__StringTypeRule__Group__1__Impl : ( 'string' ) ;
+    // InternalBaseLanguage.g:4468:1: rule__StringTypeRule__Group__1__Impl : ( 'string' ) ;
     public final void rule__StringTypeRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4630:1: ( ( 'string' ) )
-            // InternalBaseLanguage.g:4631:1: ( 'string' )
+            // InternalBaseLanguage.g:4472:1: ( ( 'string' ) )
+            // InternalBaseLanguage.g:4473:1: ( 'string' )
             {
-            // InternalBaseLanguage.g:4631:1: ( 'string' )
-            // InternalBaseLanguage.g:4632:2: 'string'
+            // InternalBaseLanguage.g:4473:1: ( 'string' )
+            // InternalBaseLanguage.g:4474:2: 'string'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStringTypeRuleAccess().getStringKeyword_1()); 
             }
-            match(input,53,FOLLOW_2); if (state.failed) return ;
+            match(input,51,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getStringTypeRuleAccess().getStringKeyword_1()); 
             }
@@ -15504,16 +14971,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ExpressionTypeRule__Group__0"
-    // InternalBaseLanguage.g:4642:1: rule__ExpressionTypeRule__Group__0 : rule__ExpressionTypeRule__Group__0__Impl rule__ExpressionTypeRule__Group__1 ;
+    // InternalBaseLanguage.g:4484:1: rule__ExpressionTypeRule__Group__0 : rule__ExpressionTypeRule__Group__0__Impl rule__ExpressionTypeRule__Group__1 ;
     public final void rule__ExpressionTypeRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4646:1: ( rule__ExpressionTypeRule__Group__0__Impl rule__ExpressionTypeRule__Group__1 )
-            // InternalBaseLanguage.g:4647:2: rule__ExpressionTypeRule__Group__0__Impl rule__ExpressionTypeRule__Group__1
+            // InternalBaseLanguage.g:4488:1: ( rule__ExpressionTypeRule__Group__0__Impl rule__ExpressionTypeRule__Group__1 )
+            // InternalBaseLanguage.g:4489:2: rule__ExpressionTypeRule__Group__0__Impl rule__ExpressionTypeRule__Group__1
             {
-            pushFollow(FOLLOW_44);
+            pushFollow(FOLLOW_43);
             rule__ExpressionTypeRule__Group__0__Impl();
 
             state._fsp--;
@@ -15542,23 +15009,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ExpressionTypeRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4654:1: rule__ExpressionTypeRule__Group__0__Impl : ( () ) ;
+    // InternalBaseLanguage.g:4496:1: rule__ExpressionTypeRule__Group__0__Impl : ( () ) ;
     public final void rule__ExpressionTypeRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4658:1: ( ( () ) )
-            // InternalBaseLanguage.g:4659:1: ( () )
+            // InternalBaseLanguage.g:4500:1: ( ( () ) )
+            // InternalBaseLanguage.g:4501:1: ( () )
             {
-            // InternalBaseLanguage.g:4659:1: ( () )
-            // InternalBaseLanguage.g:4660:2: ()
+            // InternalBaseLanguage.g:4501:1: ( () )
+            // InternalBaseLanguage.g:4502:2: ()
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getExpressionTypeRuleAccess().getExpressionTypeAction_0()); 
             }
-            // InternalBaseLanguage.g:4661:2: ()
-            // InternalBaseLanguage.g:4661:3: 
+            // InternalBaseLanguage.g:4503:2: ()
+            // InternalBaseLanguage.g:4503:3: 
             {
             }
 
@@ -15583,14 +15050,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ExpressionTypeRule__Group__1"
-    // InternalBaseLanguage.g:4669:1: rule__ExpressionTypeRule__Group__1 : rule__ExpressionTypeRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:4511:1: rule__ExpressionTypeRule__Group__1 : rule__ExpressionTypeRule__Group__1__Impl ;
     public final void rule__ExpressionTypeRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4673:1: ( rule__ExpressionTypeRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4674:2: rule__ExpressionTypeRule__Group__1__Impl
+            // InternalBaseLanguage.g:4515:1: ( rule__ExpressionTypeRule__Group__1__Impl )
+            // InternalBaseLanguage.g:4516:2: rule__ExpressionTypeRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__ExpressionTypeRule__Group__1__Impl();
@@ -15616,22 +15083,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ExpressionTypeRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4680:1: rule__ExpressionTypeRule__Group__1__Impl : ( 'expression' ) ;
+    // InternalBaseLanguage.g:4522:1: rule__ExpressionTypeRule__Group__1__Impl : ( 'expression' ) ;
     public final void rule__ExpressionTypeRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4684:1: ( ( 'expression' ) )
-            // InternalBaseLanguage.g:4685:1: ( 'expression' )
+            // InternalBaseLanguage.g:4526:1: ( ( 'expression' ) )
+            // InternalBaseLanguage.g:4527:1: ( 'expression' )
             {
-            // InternalBaseLanguage.g:4685:1: ( 'expression' )
-            // InternalBaseLanguage.g:4686:2: 'expression'
+            // InternalBaseLanguage.g:4527:1: ( 'expression' )
+            // InternalBaseLanguage.g:4528:2: 'expression'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getExpressionTypeRuleAccess().getExpressionKeyword_1()); 
             }
-            match(input,54,FOLLOW_2); if (state.failed) return ;
+            match(input,52,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getExpressionTypeRuleAccess().getExpressionKeyword_1()); 
             }
@@ -15657,16 +15124,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__IntTypeRule__Group__0"
-    // InternalBaseLanguage.g:4696:1: rule__IntTypeRule__Group__0 : rule__IntTypeRule__Group__0__Impl rule__IntTypeRule__Group__1 ;
+    // InternalBaseLanguage.g:4538:1: rule__IntTypeRule__Group__0 : rule__IntTypeRule__Group__0__Impl rule__IntTypeRule__Group__1 ;
     public final void rule__IntTypeRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4700:1: ( rule__IntTypeRule__Group__0__Impl rule__IntTypeRule__Group__1 )
-            // InternalBaseLanguage.g:4701:2: rule__IntTypeRule__Group__0__Impl rule__IntTypeRule__Group__1
+            // InternalBaseLanguage.g:4542:1: ( rule__IntTypeRule__Group__0__Impl rule__IntTypeRule__Group__1 )
+            // InternalBaseLanguage.g:4543:2: rule__IntTypeRule__Group__0__Impl rule__IntTypeRule__Group__1
             {
-            pushFollow(FOLLOW_45);
+            pushFollow(FOLLOW_44);
             rule__IntTypeRule__Group__0__Impl();
 
             state._fsp--;
@@ -15695,23 +15162,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__IntTypeRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4708:1: rule__IntTypeRule__Group__0__Impl : ( () ) ;
+    // InternalBaseLanguage.g:4550:1: rule__IntTypeRule__Group__0__Impl : ( () ) ;
     public final void rule__IntTypeRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4712:1: ( ( () ) )
-            // InternalBaseLanguage.g:4713:1: ( () )
+            // InternalBaseLanguage.g:4554:1: ( ( () ) )
+            // InternalBaseLanguage.g:4555:1: ( () )
             {
-            // InternalBaseLanguage.g:4713:1: ( () )
-            // InternalBaseLanguage.g:4714:2: ()
+            // InternalBaseLanguage.g:4555:1: ( () )
+            // InternalBaseLanguage.g:4556:2: ()
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getIntTypeRuleAccess().getIntTypeAction_0()); 
             }
-            // InternalBaseLanguage.g:4715:2: ()
-            // InternalBaseLanguage.g:4715:3: 
+            // InternalBaseLanguage.g:4557:2: ()
+            // InternalBaseLanguage.g:4557:3: 
             {
             }
 
@@ -15736,14 +15203,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__IntTypeRule__Group__1"
-    // InternalBaseLanguage.g:4723:1: rule__IntTypeRule__Group__1 : rule__IntTypeRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:4565:1: rule__IntTypeRule__Group__1 : rule__IntTypeRule__Group__1__Impl ;
     public final void rule__IntTypeRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4727:1: ( rule__IntTypeRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4728:2: rule__IntTypeRule__Group__1__Impl
+            // InternalBaseLanguage.g:4569:1: ( rule__IntTypeRule__Group__1__Impl )
+            // InternalBaseLanguage.g:4570:2: rule__IntTypeRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__IntTypeRule__Group__1__Impl();
@@ -15769,22 +15236,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__IntTypeRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4734:1: rule__IntTypeRule__Group__1__Impl : ( 'int' ) ;
+    // InternalBaseLanguage.g:4576:1: rule__IntTypeRule__Group__1__Impl : ( 'int' ) ;
     public final void rule__IntTypeRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4738:1: ( ( 'int' ) )
-            // InternalBaseLanguage.g:4739:1: ( 'int' )
+            // InternalBaseLanguage.g:4580:1: ( ( 'int' ) )
+            // InternalBaseLanguage.g:4581:1: ( 'int' )
             {
-            // InternalBaseLanguage.g:4739:1: ( 'int' )
-            // InternalBaseLanguage.g:4740:2: 'int'
+            // InternalBaseLanguage.g:4581:1: ( 'int' )
+            // InternalBaseLanguage.g:4582:2: 'int'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getIntTypeRuleAccess().getIntKeyword_1()); 
             }
-            match(input,55,FOLLOW_2); if (state.failed) return ;
+            match(input,53,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getIntTypeRuleAccess().getIntKeyword_1()); 
             }
@@ -15810,16 +15277,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__RealTypeRule__Group__0"
-    // InternalBaseLanguage.g:4750:1: rule__RealTypeRule__Group__0 : rule__RealTypeRule__Group__0__Impl rule__RealTypeRule__Group__1 ;
+    // InternalBaseLanguage.g:4592:1: rule__RealTypeRule__Group__0 : rule__RealTypeRule__Group__0__Impl rule__RealTypeRule__Group__1 ;
     public final void rule__RealTypeRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4754:1: ( rule__RealTypeRule__Group__0__Impl rule__RealTypeRule__Group__1 )
-            // InternalBaseLanguage.g:4755:2: rule__RealTypeRule__Group__0__Impl rule__RealTypeRule__Group__1
+            // InternalBaseLanguage.g:4596:1: ( rule__RealTypeRule__Group__0__Impl rule__RealTypeRule__Group__1 )
+            // InternalBaseLanguage.g:4597:2: rule__RealTypeRule__Group__0__Impl rule__RealTypeRule__Group__1
             {
-            pushFollow(FOLLOW_46);
+            pushFollow(FOLLOW_45);
             rule__RealTypeRule__Group__0__Impl();
 
             state._fsp--;
@@ -15848,23 +15315,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__RealTypeRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4762:1: rule__RealTypeRule__Group__0__Impl : ( () ) ;
+    // InternalBaseLanguage.g:4604:1: rule__RealTypeRule__Group__0__Impl : ( () ) ;
     public final void rule__RealTypeRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4766:1: ( ( () ) )
-            // InternalBaseLanguage.g:4767:1: ( () )
+            // InternalBaseLanguage.g:4608:1: ( ( () ) )
+            // InternalBaseLanguage.g:4609:1: ( () )
             {
-            // InternalBaseLanguage.g:4767:1: ( () )
-            // InternalBaseLanguage.g:4768:2: ()
+            // InternalBaseLanguage.g:4609:1: ( () )
+            // InternalBaseLanguage.g:4610:2: ()
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getRealTypeRuleAccess().getRealTypeAction_0()); 
             }
-            // InternalBaseLanguage.g:4769:2: ()
-            // InternalBaseLanguage.g:4769:3: 
+            // InternalBaseLanguage.g:4611:2: ()
+            // InternalBaseLanguage.g:4611:3: 
             {
             }
 
@@ -15889,14 +15356,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__RealTypeRule__Group__1"
-    // InternalBaseLanguage.g:4777:1: rule__RealTypeRule__Group__1 : rule__RealTypeRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:4619:1: rule__RealTypeRule__Group__1 : rule__RealTypeRule__Group__1__Impl ;
     public final void rule__RealTypeRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4781:1: ( rule__RealTypeRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4782:2: rule__RealTypeRule__Group__1__Impl
+            // InternalBaseLanguage.g:4623:1: ( rule__RealTypeRule__Group__1__Impl )
+            // InternalBaseLanguage.g:4624:2: rule__RealTypeRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__RealTypeRule__Group__1__Impl();
@@ -15922,22 +15389,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__RealTypeRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4788:1: rule__RealTypeRule__Group__1__Impl : ( 'real' ) ;
+    // InternalBaseLanguage.g:4630:1: rule__RealTypeRule__Group__1__Impl : ( 'real' ) ;
     public final void rule__RealTypeRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4792:1: ( ( 'real' ) )
-            // InternalBaseLanguage.g:4793:1: ( 'real' )
+            // InternalBaseLanguage.g:4634:1: ( ( 'real' ) )
+            // InternalBaseLanguage.g:4635:1: ( 'real' )
             {
-            // InternalBaseLanguage.g:4793:1: ( 'real' )
-            // InternalBaseLanguage.g:4794:2: 'real'
+            // InternalBaseLanguage.g:4635:1: ( 'real' )
+            // InternalBaseLanguage.g:4636:2: 'real'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getRealTypeRuleAccess().getRealKeyword_1()); 
             }
-            match(input,56,FOLLOW_2); if (state.failed) return ;
+            match(input,54,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getRealTypeRuleAccess().getRealKeyword_1()); 
             }
@@ -15963,16 +15430,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BooleanTypeRule__Group__0"
-    // InternalBaseLanguage.g:4804:1: rule__BooleanTypeRule__Group__0 : rule__BooleanTypeRule__Group__0__Impl rule__BooleanTypeRule__Group__1 ;
+    // InternalBaseLanguage.g:4646:1: rule__BooleanTypeRule__Group__0 : rule__BooleanTypeRule__Group__0__Impl rule__BooleanTypeRule__Group__1 ;
     public final void rule__BooleanTypeRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4808:1: ( rule__BooleanTypeRule__Group__0__Impl rule__BooleanTypeRule__Group__1 )
-            // InternalBaseLanguage.g:4809:2: rule__BooleanTypeRule__Group__0__Impl rule__BooleanTypeRule__Group__1
+            // InternalBaseLanguage.g:4650:1: ( rule__BooleanTypeRule__Group__0__Impl rule__BooleanTypeRule__Group__1 )
+            // InternalBaseLanguage.g:4651:2: rule__BooleanTypeRule__Group__0__Impl rule__BooleanTypeRule__Group__1
             {
-            pushFollow(FOLLOW_47);
+            pushFollow(FOLLOW_46);
             rule__BooleanTypeRule__Group__0__Impl();
 
             state._fsp--;
@@ -16001,23 +15468,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BooleanTypeRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4816:1: rule__BooleanTypeRule__Group__0__Impl : ( () ) ;
+    // InternalBaseLanguage.g:4658:1: rule__BooleanTypeRule__Group__0__Impl : ( () ) ;
     public final void rule__BooleanTypeRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4820:1: ( ( () ) )
-            // InternalBaseLanguage.g:4821:1: ( () )
+            // InternalBaseLanguage.g:4662:1: ( ( () ) )
+            // InternalBaseLanguage.g:4663:1: ( () )
             {
-            // InternalBaseLanguage.g:4821:1: ( () )
-            // InternalBaseLanguage.g:4822:2: ()
+            // InternalBaseLanguage.g:4663:1: ( () )
+            // InternalBaseLanguage.g:4664:2: ()
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBooleanTypeRuleAccess().getBooleanTypeAction_0()); 
             }
-            // InternalBaseLanguage.g:4823:2: ()
-            // InternalBaseLanguage.g:4823:3: 
+            // InternalBaseLanguage.g:4665:2: ()
+            // InternalBaseLanguage.g:4665:3: 
             {
             }
 
@@ -16042,14 +15509,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BooleanTypeRule__Group__1"
-    // InternalBaseLanguage.g:4831:1: rule__BooleanTypeRule__Group__1 : rule__BooleanTypeRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:4673:1: rule__BooleanTypeRule__Group__1 : rule__BooleanTypeRule__Group__1__Impl ;
     public final void rule__BooleanTypeRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4835:1: ( rule__BooleanTypeRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4836:2: rule__BooleanTypeRule__Group__1__Impl
+            // InternalBaseLanguage.g:4677:1: ( rule__BooleanTypeRule__Group__1__Impl )
+            // InternalBaseLanguage.g:4678:2: rule__BooleanTypeRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__BooleanTypeRule__Group__1__Impl();
@@ -16075,22 +15542,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BooleanTypeRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4842:1: rule__BooleanTypeRule__Group__1__Impl : ( 'boolean' ) ;
+    // InternalBaseLanguage.g:4684:1: rule__BooleanTypeRule__Group__1__Impl : ( 'boolean' ) ;
     public final void rule__BooleanTypeRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4846:1: ( ( 'boolean' ) )
-            // InternalBaseLanguage.g:4847:1: ( 'boolean' )
+            // InternalBaseLanguage.g:4688:1: ( ( 'boolean' ) )
+            // InternalBaseLanguage.g:4689:1: ( 'boolean' )
             {
-            // InternalBaseLanguage.g:4847:1: ( 'boolean' )
-            // InternalBaseLanguage.g:4848:2: 'boolean'
+            // InternalBaseLanguage.g:4689:1: ( 'boolean' )
+            // InternalBaseLanguage.g:4690:2: 'boolean'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBooleanTypeRuleAccess().getBooleanKeyword_1()); 
             }
-            match(input,57,FOLLOW_2); if (state.failed) return ;
+            match(input,55,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getBooleanTypeRuleAccess().getBooleanKeyword_1()); 
             }
@@ -16116,16 +15583,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__VoidTypeRule__Group__0"
-    // InternalBaseLanguage.g:4858:1: rule__VoidTypeRule__Group__0 : rule__VoidTypeRule__Group__0__Impl rule__VoidTypeRule__Group__1 ;
+    // InternalBaseLanguage.g:4700:1: rule__VoidTypeRule__Group__0 : rule__VoidTypeRule__Group__0__Impl rule__VoidTypeRule__Group__1 ;
     public final void rule__VoidTypeRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4862:1: ( rule__VoidTypeRule__Group__0__Impl rule__VoidTypeRule__Group__1 )
-            // InternalBaseLanguage.g:4863:2: rule__VoidTypeRule__Group__0__Impl rule__VoidTypeRule__Group__1
+            // InternalBaseLanguage.g:4704:1: ( rule__VoidTypeRule__Group__0__Impl rule__VoidTypeRule__Group__1 )
+            // InternalBaseLanguage.g:4705:2: rule__VoidTypeRule__Group__0__Impl rule__VoidTypeRule__Group__1
             {
-            pushFollow(FOLLOW_48);
+            pushFollow(FOLLOW_47);
             rule__VoidTypeRule__Group__0__Impl();
 
             state._fsp--;
@@ -16154,23 +15621,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__VoidTypeRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4870:1: rule__VoidTypeRule__Group__0__Impl : ( () ) ;
+    // InternalBaseLanguage.g:4712:1: rule__VoidTypeRule__Group__0__Impl : ( () ) ;
     public final void rule__VoidTypeRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4874:1: ( ( () ) )
-            // InternalBaseLanguage.g:4875:1: ( () )
+            // InternalBaseLanguage.g:4716:1: ( ( () ) )
+            // InternalBaseLanguage.g:4717:1: ( () )
             {
-            // InternalBaseLanguage.g:4875:1: ( () )
-            // InternalBaseLanguage.g:4876:2: ()
+            // InternalBaseLanguage.g:4717:1: ( () )
+            // InternalBaseLanguage.g:4718:2: ()
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getVoidTypeRuleAccess().getVoidTypeAction_0()); 
             }
-            // InternalBaseLanguage.g:4877:2: ()
-            // InternalBaseLanguage.g:4877:3: 
+            // InternalBaseLanguage.g:4719:2: ()
+            // InternalBaseLanguage.g:4719:3: 
             {
             }
 
@@ -16195,14 +15662,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__VoidTypeRule__Group__1"
-    // InternalBaseLanguage.g:4885:1: rule__VoidTypeRule__Group__1 : rule__VoidTypeRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:4727:1: rule__VoidTypeRule__Group__1 : rule__VoidTypeRule__Group__1__Impl ;
     public final void rule__VoidTypeRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4889:1: ( rule__VoidTypeRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4890:2: rule__VoidTypeRule__Group__1__Impl
+            // InternalBaseLanguage.g:4731:1: ( rule__VoidTypeRule__Group__1__Impl )
+            // InternalBaseLanguage.g:4732:2: rule__VoidTypeRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__VoidTypeRule__Group__1__Impl();
@@ -16228,22 +15695,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__VoidTypeRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4896:1: rule__VoidTypeRule__Group__1__Impl : ( 'void' ) ;
+    // InternalBaseLanguage.g:4738:1: rule__VoidTypeRule__Group__1__Impl : ( 'void' ) ;
     public final void rule__VoidTypeRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4900:1: ( ( 'void' ) )
-            // InternalBaseLanguage.g:4901:1: ( 'void' )
+            // InternalBaseLanguage.g:4742:1: ( ( 'void' ) )
+            // InternalBaseLanguage.g:4743:1: ( 'void' )
             {
-            // InternalBaseLanguage.g:4901:1: ( 'void' )
-            // InternalBaseLanguage.g:4902:2: 'void'
+            // InternalBaseLanguage.g:4743:1: ( 'void' )
+            // InternalBaseLanguage.g:4744:2: 'void'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getVoidTypeRuleAccess().getVoidKeyword_1()); 
             }
-            match(input,58,FOLLOW_2); if (state.failed) return ;
+            match(input,56,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getVoidTypeRuleAccess().getVoidKeyword_1()); 
             }
@@ -16269,16 +15736,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayTypeRule__Group__0"
-    // InternalBaseLanguage.g:4912:1: rule__ArrayTypeRule__Group__0 : rule__ArrayTypeRule__Group__0__Impl rule__ArrayTypeRule__Group__1 ;
+    // InternalBaseLanguage.g:4754:1: rule__ArrayTypeRule__Group__0 : rule__ArrayTypeRule__Group__0__Impl rule__ArrayTypeRule__Group__1 ;
     public final void rule__ArrayTypeRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4916:1: ( rule__ArrayTypeRule__Group__0__Impl rule__ArrayTypeRule__Group__1 )
-            // InternalBaseLanguage.g:4917:2: rule__ArrayTypeRule__Group__0__Impl rule__ArrayTypeRule__Group__1
+            // InternalBaseLanguage.g:4758:1: ( rule__ArrayTypeRule__Group__0__Impl rule__ArrayTypeRule__Group__1 )
+            // InternalBaseLanguage.g:4759:2: rule__ArrayTypeRule__Group__0__Impl rule__ArrayTypeRule__Group__1
             {
-            pushFollow(FOLLOW_39);
+            pushFollow(FOLLOW_38);
             rule__ArrayTypeRule__Group__0__Impl();
 
             state._fsp--;
@@ -16307,22 +15774,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayTypeRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4924:1: rule__ArrayTypeRule__Group__0__Impl : ( 'array' ) ;
+    // InternalBaseLanguage.g:4766:1: rule__ArrayTypeRule__Group__0__Impl : ( 'array' ) ;
     public final void rule__ArrayTypeRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4928:1: ( ( 'array' ) )
-            // InternalBaseLanguage.g:4929:1: ( 'array' )
+            // InternalBaseLanguage.g:4770:1: ( ( 'array' ) )
+            // InternalBaseLanguage.g:4771:1: ( 'array' )
             {
-            // InternalBaseLanguage.g:4929:1: ( 'array' )
-            // InternalBaseLanguage.g:4930:2: 'array'
+            // InternalBaseLanguage.g:4771:1: ( 'array' )
+            // InternalBaseLanguage.g:4772:2: 'array'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayTypeRuleAccess().getArrayKeyword_0()); 
             }
-            match(input,59,FOLLOW_2); if (state.failed) return ;
+            match(input,57,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getArrayTypeRuleAccess().getArrayKeyword_0()); 
             }
@@ -16348,14 +15815,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayTypeRule__Group__1"
-    // InternalBaseLanguage.g:4939:1: rule__ArrayTypeRule__Group__1 : rule__ArrayTypeRule__Group__1__Impl ;
+    // InternalBaseLanguage.g:4781:1: rule__ArrayTypeRule__Group__1 : rule__ArrayTypeRule__Group__1__Impl ;
     public final void rule__ArrayTypeRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4943:1: ( rule__ArrayTypeRule__Group__1__Impl )
-            // InternalBaseLanguage.g:4944:2: rule__ArrayTypeRule__Group__1__Impl
+            // InternalBaseLanguage.g:4785:1: ( rule__ArrayTypeRule__Group__1__Impl )
+            // InternalBaseLanguage.g:4786:2: rule__ArrayTypeRule__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__ArrayTypeRule__Group__1__Impl();
@@ -16381,23 +15848,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayTypeRule__Group__1__Impl"
-    // InternalBaseLanguage.g:4950:1: rule__ArrayTypeRule__Group__1__Impl : ( ( rule__ArrayTypeRule__ElementsAssignment_1 ) ) ;
+    // InternalBaseLanguage.g:4792:1: rule__ArrayTypeRule__Group__1__Impl : ( ( rule__ArrayTypeRule__ElementsAssignment_1 ) ) ;
     public final void rule__ArrayTypeRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4954:1: ( ( ( rule__ArrayTypeRule__ElementsAssignment_1 ) ) )
-            // InternalBaseLanguage.g:4955:1: ( ( rule__ArrayTypeRule__ElementsAssignment_1 ) )
+            // InternalBaseLanguage.g:4796:1: ( ( ( rule__ArrayTypeRule__ElementsAssignment_1 ) ) )
+            // InternalBaseLanguage.g:4797:1: ( ( rule__ArrayTypeRule__ElementsAssignment_1 ) )
             {
-            // InternalBaseLanguage.g:4955:1: ( ( rule__ArrayTypeRule__ElementsAssignment_1 ) )
-            // InternalBaseLanguage.g:4956:2: ( rule__ArrayTypeRule__ElementsAssignment_1 )
+            // InternalBaseLanguage.g:4797:1: ( ( rule__ArrayTypeRule__ElementsAssignment_1 ) )
+            // InternalBaseLanguage.g:4798:2: ( rule__ArrayTypeRule__ElementsAssignment_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayTypeRuleAccess().getElementsAssignment_1()); 
             }
-            // InternalBaseLanguage.g:4957:2: ( rule__ArrayTypeRule__ElementsAssignment_1 )
-            // InternalBaseLanguage.g:4957:3: rule__ArrayTypeRule__ElementsAssignment_1
+            // InternalBaseLanguage.g:4799:2: ( rule__ArrayTypeRule__ElementsAssignment_1 )
+            // InternalBaseLanguage.g:4799:3: rule__ArrayTypeRule__ElementsAssignment_1
             {
             pushFollow(FOLLOW_2);
             rule__ArrayTypeRule__ElementsAssignment_1();
@@ -16432,16 +15899,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParameterRule__Group__0"
-    // InternalBaseLanguage.g:4966:1: rule__ParameterRule__Group__0 : rule__ParameterRule__Group__0__Impl rule__ParameterRule__Group__1 ;
+    // InternalBaseLanguage.g:4808:1: rule__ParameterRule__Group__0 : rule__ParameterRule__Group__0__Impl rule__ParameterRule__Group__1 ;
     public final void rule__ParameterRule__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4970:1: ( rule__ParameterRule__Group__0__Impl rule__ParameterRule__Group__1 )
-            // InternalBaseLanguage.g:4971:2: rule__ParameterRule__Group__0__Impl rule__ParameterRule__Group__1
+            // InternalBaseLanguage.g:4812:1: ( rule__ParameterRule__Group__0__Impl rule__ParameterRule__Group__1 )
+            // InternalBaseLanguage.g:4813:2: rule__ParameterRule__Group__0__Impl rule__ParameterRule__Group__1
             {
-            pushFollow(FOLLOW_39);
+            pushFollow(FOLLOW_38);
             rule__ParameterRule__Group__0__Impl();
 
             state._fsp--;
@@ -16470,37 +15937,37 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParameterRule__Group__0__Impl"
-    // InternalBaseLanguage.g:4978:1: rule__ParameterRule__Group__0__Impl : ( ( rule__ParameterRule__ConstraintsAssignment_0 )* ) ;
+    // InternalBaseLanguage.g:4820:1: rule__ParameterRule__Group__0__Impl : ( ( rule__ParameterRule__ConstraintsAssignment_0 )* ) ;
     public final void rule__ParameterRule__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4982:1: ( ( ( rule__ParameterRule__ConstraintsAssignment_0 )* ) )
-            // InternalBaseLanguage.g:4983:1: ( ( rule__ParameterRule__ConstraintsAssignment_0 )* )
+            // InternalBaseLanguage.g:4824:1: ( ( ( rule__ParameterRule__ConstraintsAssignment_0 )* ) )
+            // InternalBaseLanguage.g:4825:1: ( ( rule__ParameterRule__ConstraintsAssignment_0 )* )
             {
-            // InternalBaseLanguage.g:4983:1: ( ( rule__ParameterRule__ConstraintsAssignment_0 )* )
-            // InternalBaseLanguage.g:4984:2: ( rule__ParameterRule__ConstraintsAssignment_0 )*
+            // InternalBaseLanguage.g:4825:1: ( ( rule__ParameterRule__ConstraintsAssignment_0 )* )
+            // InternalBaseLanguage.g:4826:2: ( rule__ParameterRule__ConstraintsAssignment_0 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getParameterRuleAccess().getConstraintsAssignment_0()); 
             }
-            // InternalBaseLanguage.g:4985:2: ( rule__ParameterRule__ConstraintsAssignment_0 )*
-            loop35:
+            // InternalBaseLanguage.g:4827:2: ( rule__ParameterRule__ConstraintsAssignment_0 )*
+            loop34:
             do {
-                int alt35=2;
-                int LA35_0 = input.LA(1);
+                int alt34=2;
+                int LA34_0 = input.LA(1);
 
-                if ( (LA35_0==49) ) {
-                    alt35=1;
+                if ( (LA34_0==47) ) {
+                    alt34=1;
                 }
 
 
-                switch (alt35) {
+                switch (alt34) {
             	case 1 :
-            	    // InternalBaseLanguage.g:4985:3: rule__ParameterRule__ConstraintsAssignment_0
+            	    // InternalBaseLanguage.g:4827:3: rule__ParameterRule__ConstraintsAssignment_0
             	    {
-            	    pushFollow(FOLLOW_37);
+            	    pushFollow(FOLLOW_36);
             	    rule__ParameterRule__ConstraintsAssignment_0();
 
             	    state._fsp--;
@@ -16510,7 +15977,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop35;
+            	    break loop34;
                 }
             } while (true);
 
@@ -16539,16 +16006,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParameterRule__Group__1"
-    // InternalBaseLanguage.g:4993:1: rule__ParameterRule__Group__1 : rule__ParameterRule__Group__1__Impl rule__ParameterRule__Group__2 ;
+    // InternalBaseLanguage.g:4835:1: rule__ParameterRule__Group__1 : rule__ParameterRule__Group__1__Impl rule__ParameterRule__Group__2 ;
     public final void rule__ParameterRule__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:4997:1: ( rule__ParameterRule__Group__1__Impl rule__ParameterRule__Group__2 )
-            // InternalBaseLanguage.g:4998:2: rule__ParameterRule__Group__1__Impl rule__ParameterRule__Group__2
+            // InternalBaseLanguage.g:4839:1: ( rule__ParameterRule__Group__1__Impl rule__ParameterRule__Group__2 )
+            // InternalBaseLanguage.g:4840:2: rule__ParameterRule__Group__1__Impl rule__ParameterRule__Group__2
             {
-            pushFollow(FOLLOW_28);
+            pushFollow(FOLLOW_26);
             rule__ParameterRule__Group__1__Impl();
 
             state._fsp--;
@@ -16577,23 +16044,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParameterRule__Group__1__Impl"
-    // InternalBaseLanguage.g:5005:1: rule__ParameterRule__Group__1__Impl : ( ( rule__ParameterRule__TypeAssignment_1 ) ) ;
+    // InternalBaseLanguage.g:4847:1: rule__ParameterRule__Group__1__Impl : ( ( rule__ParameterRule__TypeAssignment_1 ) ) ;
     public final void rule__ParameterRule__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5009:1: ( ( ( rule__ParameterRule__TypeAssignment_1 ) ) )
-            // InternalBaseLanguage.g:5010:1: ( ( rule__ParameterRule__TypeAssignment_1 ) )
+            // InternalBaseLanguage.g:4851:1: ( ( ( rule__ParameterRule__TypeAssignment_1 ) ) )
+            // InternalBaseLanguage.g:4852:1: ( ( rule__ParameterRule__TypeAssignment_1 ) )
             {
-            // InternalBaseLanguage.g:5010:1: ( ( rule__ParameterRule__TypeAssignment_1 ) )
-            // InternalBaseLanguage.g:5011:2: ( rule__ParameterRule__TypeAssignment_1 )
+            // InternalBaseLanguage.g:4852:1: ( ( rule__ParameterRule__TypeAssignment_1 ) )
+            // InternalBaseLanguage.g:4853:2: ( rule__ParameterRule__TypeAssignment_1 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getParameterRuleAccess().getTypeAssignment_1()); 
             }
-            // InternalBaseLanguage.g:5012:2: ( rule__ParameterRule__TypeAssignment_1 )
-            // InternalBaseLanguage.g:5012:3: rule__ParameterRule__TypeAssignment_1
+            // InternalBaseLanguage.g:4854:2: ( rule__ParameterRule__TypeAssignment_1 )
+            // InternalBaseLanguage.g:4854:3: rule__ParameterRule__TypeAssignment_1
             {
             pushFollow(FOLLOW_2);
             rule__ParameterRule__TypeAssignment_1();
@@ -16628,14 +16095,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParameterRule__Group__2"
-    // InternalBaseLanguage.g:5020:1: rule__ParameterRule__Group__2 : rule__ParameterRule__Group__2__Impl ;
+    // InternalBaseLanguage.g:4862:1: rule__ParameterRule__Group__2 : rule__ParameterRule__Group__2__Impl ;
     public final void rule__ParameterRule__Group__2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5024:1: ( rule__ParameterRule__Group__2__Impl )
-            // InternalBaseLanguage.g:5025:2: rule__ParameterRule__Group__2__Impl
+            // InternalBaseLanguage.g:4866:1: ( rule__ParameterRule__Group__2__Impl )
+            // InternalBaseLanguage.g:4867:2: rule__ParameterRule__Group__2__Impl
             {
             pushFollow(FOLLOW_2);
             rule__ParameterRule__Group__2__Impl();
@@ -16661,23 +16128,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParameterRule__Group__2__Impl"
-    // InternalBaseLanguage.g:5031:1: rule__ParameterRule__Group__2__Impl : ( ( rule__ParameterRule__NameAssignment_2 ) ) ;
+    // InternalBaseLanguage.g:4873:1: rule__ParameterRule__Group__2__Impl : ( ( rule__ParameterRule__NameAssignment_2 ) ) ;
     public final void rule__ParameterRule__Group__2__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5035:1: ( ( ( rule__ParameterRule__NameAssignment_2 ) ) )
-            // InternalBaseLanguage.g:5036:1: ( ( rule__ParameterRule__NameAssignment_2 ) )
+            // InternalBaseLanguage.g:4877:1: ( ( ( rule__ParameterRule__NameAssignment_2 ) ) )
+            // InternalBaseLanguage.g:4878:1: ( ( rule__ParameterRule__NameAssignment_2 ) )
             {
-            // InternalBaseLanguage.g:5036:1: ( ( rule__ParameterRule__NameAssignment_2 ) )
-            // InternalBaseLanguage.g:5037:2: ( rule__ParameterRule__NameAssignment_2 )
+            // InternalBaseLanguage.g:4878:1: ( ( rule__ParameterRule__NameAssignment_2 ) )
+            // InternalBaseLanguage.g:4879:2: ( rule__ParameterRule__NameAssignment_2 )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getParameterRuleAccess().getNameAssignment_2()); 
             }
-            // InternalBaseLanguage.g:5038:2: ( rule__ParameterRule__NameAssignment_2 )
-            // InternalBaseLanguage.g:5038:3: rule__ParameterRule__NameAssignment_2
+            // InternalBaseLanguage.g:4880:2: ( rule__ParameterRule__NameAssignment_2 )
+            // InternalBaseLanguage.g:4880:3: rule__ParameterRule__NameAssignment_2
             {
             pushFollow(FOLLOW_2);
             rule__ParameterRule__NameAssignment_2();
@@ -16712,16 +16179,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__QualifiedName__Group__0"
-    // InternalBaseLanguage.g:5047:1: rule__QualifiedName__Group__0 : rule__QualifiedName__Group__0__Impl rule__QualifiedName__Group__1 ;
+    // InternalBaseLanguage.g:4889:1: rule__QualifiedName__Group__0 : rule__QualifiedName__Group__0__Impl rule__QualifiedName__Group__1 ;
     public final void rule__QualifiedName__Group__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5051:1: ( rule__QualifiedName__Group__0__Impl rule__QualifiedName__Group__1 )
-            // InternalBaseLanguage.g:5052:2: rule__QualifiedName__Group__0__Impl rule__QualifiedName__Group__1
+            // InternalBaseLanguage.g:4893:1: ( rule__QualifiedName__Group__0__Impl rule__QualifiedName__Group__1 )
+            // InternalBaseLanguage.g:4894:2: rule__QualifiedName__Group__0__Impl rule__QualifiedName__Group__1
             {
-            pushFollow(FOLLOW_26);
+            pushFollow(FOLLOW_25);
             rule__QualifiedName__Group__0__Impl();
 
             state._fsp--;
@@ -16750,17 +16217,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__QualifiedName__Group__0__Impl"
-    // InternalBaseLanguage.g:5059:1: rule__QualifiedName__Group__0__Impl : ( ruleStringOrId ) ;
+    // InternalBaseLanguage.g:4901:1: rule__QualifiedName__Group__0__Impl : ( ruleStringOrId ) ;
     public final void rule__QualifiedName__Group__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5063:1: ( ( ruleStringOrId ) )
-            // InternalBaseLanguage.g:5064:1: ( ruleStringOrId )
+            // InternalBaseLanguage.g:4905:1: ( ( ruleStringOrId ) )
+            // InternalBaseLanguage.g:4906:1: ( ruleStringOrId )
             {
-            // InternalBaseLanguage.g:5064:1: ( ruleStringOrId )
-            // InternalBaseLanguage.g:5065:2: ruleStringOrId
+            // InternalBaseLanguage.g:4906:1: ( ruleStringOrId )
+            // InternalBaseLanguage.g:4907:2: ruleStringOrId
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getQualifiedNameAccess().getStringOrIdParserRuleCall_0()); 
@@ -16795,14 +16262,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__QualifiedName__Group__1"
-    // InternalBaseLanguage.g:5074:1: rule__QualifiedName__Group__1 : rule__QualifiedName__Group__1__Impl ;
+    // InternalBaseLanguage.g:4916:1: rule__QualifiedName__Group__1 : rule__QualifiedName__Group__1__Impl ;
     public final void rule__QualifiedName__Group__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5078:1: ( rule__QualifiedName__Group__1__Impl )
-            // InternalBaseLanguage.g:5079:2: rule__QualifiedName__Group__1__Impl
+            // InternalBaseLanguage.g:4920:1: ( rule__QualifiedName__Group__1__Impl )
+            // InternalBaseLanguage.g:4921:2: rule__QualifiedName__Group__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__QualifiedName__Group__1__Impl();
@@ -16828,56 +16295,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__QualifiedName__Group__1__Impl"
-    // InternalBaseLanguage.g:5085:1: rule__QualifiedName__Group__1__Impl : ( ( rule__QualifiedName__Group_1__0 )* ) ;
+    // InternalBaseLanguage.g:4927:1: rule__QualifiedName__Group__1__Impl : ( ( rule__QualifiedName__Group_1__0 )* ) ;
     public final void rule__QualifiedName__Group__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5089:1: ( ( ( rule__QualifiedName__Group_1__0 )* ) )
-            // InternalBaseLanguage.g:5090:1: ( ( rule__QualifiedName__Group_1__0 )* )
+            // InternalBaseLanguage.g:4931:1: ( ( ( rule__QualifiedName__Group_1__0 )* ) )
+            // InternalBaseLanguage.g:4932:1: ( ( rule__QualifiedName__Group_1__0 )* )
             {
-            // InternalBaseLanguage.g:5090:1: ( ( rule__QualifiedName__Group_1__0 )* )
-            // InternalBaseLanguage.g:5091:2: ( rule__QualifiedName__Group_1__0 )*
+            // InternalBaseLanguage.g:4932:1: ( ( rule__QualifiedName__Group_1__0 )* )
+            // InternalBaseLanguage.g:4933:2: ( rule__QualifiedName__Group_1__0 )*
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getQualifiedNameAccess().getGroup_1()); 
             }
-            // InternalBaseLanguage.g:5092:2: ( rule__QualifiedName__Group_1__0 )*
-            loop36:
+            // InternalBaseLanguage.g:4934:2: ( rule__QualifiedName__Group_1__0 )*
+            loop35:
             do {
-                int alt36=2;
-                int LA36_0 = input.LA(1);
+                int alt35=2;
+                int LA35_0 = input.LA(1);
 
-                if ( (LA36_0==41) ) {
-                    int LA36_2 = input.LA(2);
-
-                    if ( (LA36_2==RULE_QUOTED_ID) ) {
-                        int LA36_3 = input.LA(3);
-
-                        if ( (synpred59_InternalBaseLanguage()) ) {
-                            alt36=1;
-                        }
-
-
-                    }
-                    else if ( (LA36_2==RULE_ID) ) {
-                        int LA36_4 = input.LA(3);
-
-                        if ( (synpred59_InternalBaseLanguage()) ) {
-                            alt36=1;
-                        }
-
-
-                    }
-
-
+                if ( (LA35_0==40) ) {
+                    alt35=1;
                 }
 
 
-                switch (alt36) {
+                switch (alt35) {
             	case 1 :
-            	    // InternalBaseLanguage.g:5092:3: rule__QualifiedName__Group_1__0
+            	    // InternalBaseLanguage.g:4934:3: rule__QualifiedName__Group_1__0
             	    {
             	    pushFollow(FOLLOW_27);
             	    rule__QualifiedName__Group_1__0();
@@ -16889,7 +16335,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             	    break;
 
             	default :
-            	    break loop36;
+            	    break loop35;
                 }
             } while (true);
 
@@ -16918,16 +16364,16 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__QualifiedName__Group_1__0"
-    // InternalBaseLanguage.g:5101:1: rule__QualifiedName__Group_1__0 : rule__QualifiedName__Group_1__0__Impl rule__QualifiedName__Group_1__1 ;
+    // InternalBaseLanguage.g:4943:1: rule__QualifiedName__Group_1__0 : rule__QualifiedName__Group_1__0__Impl rule__QualifiedName__Group_1__1 ;
     public final void rule__QualifiedName__Group_1__0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5105:1: ( rule__QualifiedName__Group_1__0__Impl rule__QualifiedName__Group_1__1 )
-            // InternalBaseLanguage.g:5106:2: rule__QualifiedName__Group_1__0__Impl rule__QualifiedName__Group_1__1
+            // InternalBaseLanguage.g:4947:1: ( rule__QualifiedName__Group_1__0__Impl rule__QualifiedName__Group_1__1 )
+            // InternalBaseLanguage.g:4948:2: rule__QualifiedName__Group_1__0__Impl rule__QualifiedName__Group_1__1
             {
-            pushFollow(FOLLOW_28);
+            pushFollow(FOLLOW_26);
             rule__QualifiedName__Group_1__0__Impl();
 
             state._fsp--;
@@ -16956,22 +16402,22 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__QualifiedName__Group_1__0__Impl"
-    // InternalBaseLanguage.g:5113:1: rule__QualifiedName__Group_1__0__Impl : ( '.' ) ;
+    // InternalBaseLanguage.g:4955:1: rule__QualifiedName__Group_1__0__Impl : ( '.' ) ;
     public final void rule__QualifiedName__Group_1__0__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5117:1: ( ( '.' ) )
-            // InternalBaseLanguage.g:5118:1: ( '.' )
+            // InternalBaseLanguage.g:4959:1: ( ( '.' ) )
+            // InternalBaseLanguage.g:4960:1: ( '.' )
             {
-            // InternalBaseLanguage.g:5118:1: ( '.' )
-            // InternalBaseLanguage.g:5119:2: '.'
+            // InternalBaseLanguage.g:4960:1: ( '.' )
+            // InternalBaseLanguage.g:4961:2: '.'
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getQualifiedNameAccess().getFullStopKeyword_1_0()); 
             }
-            match(input,41,FOLLOW_2); if (state.failed) return ;
+            match(input,40,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getQualifiedNameAccess().getFullStopKeyword_1_0()); 
             }
@@ -16997,14 +16443,14 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__QualifiedName__Group_1__1"
-    // InternalBaseLanguage.g:5128:1: rule__QualifiedName__Group_1__1 : rule__QualifiedName__Group_1__1__Impl ;
+    // InternalBaseLanguage.g:4970:1: rule__QualifiedName__Group_1__1 : rule__QualifiedName__Group_1__1__Impl ;
     public final void rule__QualifiedName__Group_1__1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5132:1: ( rule__QualifiedName__Group_1__1__Impl )
-            // InternalBaseLanguage.g:5133:2: rule__QualifiedName__Group_1__1__Impl
+            // InternalBaseLanguage.g:4974:1: ( rule__QualifiedName__Group_1__1__Impl )
+            // InternalBaseLanguage.g:4975:2: rule__QualifiedName__Group_1__1__Impl
             {
             pushFollow(FOLLOW_2);
             rule__QualifiedName__Group_1__1__Impl();
@@ -17030,17 +16476,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__QualifiedName__Group_1__1__Impl"
-    // InternalBaseLanguage.g:5139:1: rule__QualifiedName__Group_1__1__Impl : ( ruleStringOrId ) ;
+    // InternalBaseLanguage.g:4981:1: rule__QualifiedName__Group_1__1__Impl : ( ruleStringOrId ) ;
     public final void rule__QualifiedName__Group_1__1__Impl() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5143:1: ( ( ruleStringOrId ) )
-            // InternalBaseLanguage.g:5144:1: ( ruleStringOrId )
+            // InternalBaseLanguage.g:4985:1: ( ( ruleStringOrId ) )
+            // InternalBaseLanguage.g:4986:1: ( ruleStringOrId )
             {
-            // InternalBaseLanguage.g:5144:1: ( ruleStringOrId )
-            // InternalBaseLanguage.g:5145:2: ruleStringOrId
+            // InternalBaseLanguage.g:4986:1: ( ruleStringOrId )
+            // InternalBaseLanguage.g:4987:2: ruleStringOrId
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getQualifiedNameAccess().getStringOrIdParserRuleCall_1_1()); 
@@ -17075,17 +16521,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__OrExpressionRule__SubExpressionsAssignment_0"
-    // InternalBaseLanguage.g:5155:1: rule__OrExpressionRule__SubExpressionsAssignment_0 : ( ruleXorExpressionRule ) ;
+    // InternalBaseLanguage.g:4997:1: rule__OrExpressionRule__SubExpressionsAssignment_0 : ( ruleXorExpressionRule ) ;
     public final void rule__OrExpressionRule__SubExpressionsAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5159:1: ( ( ruleXorExpressionRule ) )
-            // InternalBaseLanguage.g:5160:2: ( ruleXorExpressionRule )
+            // InternalBaseLanguage.g:5001:1: ( ( ruleXorExpressionRule ) )
+            // InternalBaseLanguage.g:5002:2: ( ruleXorExpressionRule )
             {
-            // InternalBaseLanguage.g:5160:2: ( ruleXorExpressionRule )
-            // InternalBaseLanguage.g:5161:3: ruleXorExpressionRule
+            // InternalBaseLanguage.g:5002:2: ( ruleXorExpressionRule )
+            // InternalBaseLanguage.g:5003:3: ruleXorExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsXorExpressionRuleParserRuleCall_0_0()); 
@@ -17120,17 +16566,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__OrExpressionRule__SubExpressionsAssignment_1_1"
-    // InternalBaseLanguage.g:5170:1: rule__OrExpressionRule__SubExpressionsAssignment_1_1 : ( ruleXorExpressionRule ) ;
+    // InternalBaseLanguage.g:5012:1: rule__OrExpressionRule__SubExpressionsAssignment_1_1 : ( ruleXorExpressionRule ) ;
     public final void rule__OrExpressionRule__SubExpressionsAssignment_1_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5174:1: ( ( ruleXorExpressionRule ) )
-            // InternalBaseLanguage.g:5175:2: ( ruleXorExpressionRule )
+            // InternalBaseLanguage.g:5016:1: ( ( ruleXorExpressionRule ) )
+            // InternalBaseLanguage.g:5017:2: ( ruleXorExpressionRule )
             {
-            // InternalBaseLanguage.g:5175:2: ( ruleXorExpressionRule )
-            // InternalBaseLanguage.g:5176:3: ruleXorExpressionRule
+            // InternalBaseLanguage.g:5017:2: ( ruleXorExpressionRule )
+            // InternalBaseLanguage.g:5018:3: ruleXorExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsXorExpressionRuleParserRuleCall_1_1_0()); 
@@ -17165,17 +16611,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__XorExpressionRule__SubExpressionsAssignment_0"
-    // InternalBaseLanguage.g:5185:1: rule__XorExpressionRule__SubExpressionsAssignment_0 : ( ruleAndExpressionRule ) ;
+    // InternalBaseLanguage.g:5027:1: rule__XorExpressionRule__SubExpressionsAssignment_0 : ( ruleAndExpressionRule ) ;
     public final void rule__XorExpressionRule__SubExpressionsAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5189:1: ( ( ruleAndExpressionRule ) )
-            // InternalBaseLanguage.g:5190:2: ( ruleAndExpressionRule )
+            // InternalBaseLanguage.g:5031:1: ( ( ruleAndExpressionRule ) )
+            // InternalBaseLanguage.g:5032:2: ( ruleAndExpressionRule )
             {
-            // InternalBaseLanguage.g:5190:2: ( ruleAndExpressionRule )
-            // InternalBaseLanguage.g:5191:3: ruleAndExpressionRule
+            // InternalBaseLanguage.g:5032:2: ( ruleAndExpressionRule )
+            // InternalBaseLanguage.g:5033:3: ruleAndExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAndExpressionRuleParserRuleCall_0_0()); 
@@ -17210,17 +16656,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__XorExpressionRule__SubExpressionsAssignment_1_1"
-    // InternalBaseLanguage.g:5200:1: rule__XorExpressionRule__SubExpressionsAssignment_1_1 : ( ruleAndExpressionRule ) ;
+    // InternalBaseLanguage.g:5042:1: rule__XorExpressionRule__SubExpressionsAssignment_1_1 : ( ruleAndExpressionRule ) ;
     public final void rule__XorExpressionRule__SubExpressionsAssignment_1_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5204:1: ( ( ruleAndExpressionRule ) )
-            // InternalBaseLanguage.g:5205:2: ( ruleAndExpressionRule )
+            // InternalBaseLanguage.g:5046:1: ( ( ruleAndExpressionRule ) )
+            // InternalBaseLanguage.g:5047:2: ( ruleAndExpressionRule )
             {
-            // InternalBaseLanguage.g:5205:2: ( ruleAndExpressionRule )
-            // InternalBaseLanguage.g:5206:3: ruleAndExpressionRule
+            // InternalBaseLanguage.g:5047:2: ( ruleAndExpressionRule )
+            // InternalBaseLanguage.g:5048:3: ruleAndExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAndExpressionRuleParserRuleCall_1_1_0()); 
@@ -17255,17 +16701,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AndExpressionRule__SubExpressionsAssignment_0"
-    // InternalBaseLanguage.g:5215:1: rule__AndExpressionRule__SubExpressionsAssignment_0 : ( ruleNotExpressionRule ) ;
+    // InternalBaseLanguage.g:5057:1: rule__AndExpressionRule__SubExpressionsAssignment_0 : ( ruleNotExpressionRule ) ;
     public final void rule__AndExpressionRule__SubExpressionsAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5219:1: ( ( ruleNotExpressionRule ) )
-            // InternalBaseLanguage.g:5220:2: ( ruleNotExpressionRule )
+            // InternalBaseLanguage.g:5061:1: ( ( ruleNotExpressionRule ) )
+            // InternalBaseLanguage.g:5062:2: ( ruleNotExpressionRule )
             {
-            // InternalBaseLanguage.g:5220:2: ( ruleNotExpressionRule )
-            // InternalBaseLanguage.g:5221:3: ruleNotExpressionRule
+            // InternalBaseLanguage.g:5062:2: ( ruleNotExpressionRule )
+            // InternalBaseLanguage.g:5063:3: ruleNotExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsNotExpressionRuleParserRuleCall_0_0()); 
@@ -17300,17 +16746,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AndExpressionRule__SubExpressionsAssignment_1_1"
-    // InternalBaseLanguage.g:5230:1: rule__AndExpressionRule__SubExpressionsAssignment_1_1 : ( ruleNotExpressionRule ) ;
+    // InternalBaseLanguage.g:5072:1: rule__AndExpressionRule__SubExpressionsAssignment_1_1 : ( ruleNotExpressionRule ) ;
     public final void rule__AndExpressionRule__SubExpressionsAssignment_1_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5234:1: ( ( ruleNotExpressionRule ) )
-            // InternalBaseLanguage.g:5235:2: ( ruleNotExpressionRule )
+            // InternalBaseLanguage.g:5076:1: ( ( ruleNotExpressionRule ) )
+            // InternalBaseLanguage.g:5077:2: ( ruleNotExpressionRule )
             {
-            // InternalBaseLanguage.g:5235:2: ( ruleNotExpressionRule )
-            // InternalBaseLanguage.g:5236:3: ruleNotExpressionRule
+            // InternalBaseLanguage.g:5077:2: ( ruleNotExpressionRule )
+            // InternalBaseLanguage.g:5078:3: ruleNotExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsNotExpressionRuleParserRuleCall_1_1_0()); 
@@ -17345,28 +16791,28 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__NotExpressionRule__NegatedAssignment_0"
-    // InternalBaseLanguage.g:5245:1: rule__NotExpressionRule__NegatedAssignment_0 : ( ( '!' ) ) ;
+    // InternalBaseLanguage.g:5087:1: rule__NotExpressionRule__NegatedAssignment_0 : ( ( '!' ) ) ;
     public final void rule__NotExpressionRule__NegatedAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5249:1: ( ( ( '!' ) ) )
-            // InternalBaseLanguage.g:5250:2: ( ( '!' ) )
+            // InternalBaseLanguage.g:5091:1: ( ( ( '!' ) ) )
+            // InternalBaseLanguage.g:5092:2: ( ( '!' ) )
             {
-            // InternalBaseLanguage.g:5250:2: ( ( '!' ) )
-            // InternalBaseLanguage.g:5251:3: ( '!' )
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getNotExpressionRuleAccess().getNegatedExclamationMarkKeyword_0_0()); 
-            }
-            // InternalBaseLanguage.g:5252:3: ( '!' )
-            // InternalBaseLanguage.g:5253:4: '!'
+            // InternalBaseLanguage.g:5092:2: ( ( '!' ) )
+            // InternalBaseLanguage.g:5093:3: ( '!' )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getNotExpressionRuleAccess().getNegatedExclamationMarkKeyword_0_0()); 
             }
-            match(input,60,FOLLOW_2); if (state.failed) return ;
+            // InternalBaseLanguage.g:5094:3: ( '!' )
+            // InternalBaseLanguage.g:5095:4: '!'
+            {
+            if ( state.backtracking==0 ) {
+               before(grammarAccess.getNotExpressionRuleAccess().getNegatedExclamationMarkKeyword_0_0()); 
+            }
+            match(input,58,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getNotExpressionRuleAccess().getNegatedExclamationMarkKeyword_0_0()); 
             }
@@ -17398,17 +16844,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__NotExpressionRule__OperandAssignment_1"
-    // InternalBaseLanguage.g:5264:1: rule__NotExpressionRule__OperandAssignment_1 : ( ruleComparisonExpressionRule ) ;
+    // InternalBaseLanguage.g:5106:1: rule__NotExpressionRule__OperandAssignment_1 : ( ruleComparisonExpressionRule ) ;
     public final void rule__NotExpressionRule__OperandAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5268:1: ( ( ruleComparisonExpressionRule ) )
-            // InternalBaseLanguage.g:5269:2: ( ruleComparisonExpressionRule )
+            // InternalBaseLanguage.g:5110:1: ( ( ruleComparisonExpressionRule ) )
+            // InternalBaseLanguage.g:5111:2: ( ruleComparisonExpressionRule )
             {
-            // InternalBaseLanguage.g:5269:2: ( ruleComparisonExpressionRule )
-            // InternalBaseLanguage.g:5270:3: ruleComparisonExpressionRule
+            // InternalBaseLanguage.g:5111:2: ( ruleComparisonExpressionRule )
+            // InternalBaseLanguage.g:5112:3: ruleComparisonExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getNotExpressionRuleAccess().getOperandComparisonExpressionRuleParserRuleCall_1_0()); 
@@ -17443,17 +16889,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ComparisonExpressionRule__LeftOperandAssignment_0"
-    // InternalBaseLanguage.g:5279:1: rule__ComparisonExpressionRule__LeftOperandAssignment_0 : ( ruleAddOrSubtractExpressionRule ) ;
+    // InternalBaseLanguage.g:5121:1: rule__ComparisonExpressionRule__LeftOperandAssignment_0 : ( ruleAddOrSubtractExpressionRule ) ;
     public final void rule__ComparisonExpressionRule__LeftOperandAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5283:1: ( ( ruleAddOrSubtractExpressionRule ) )
-            // InternalBaseLanguage.g:5284:2: ( ruleAddOrSubtractExpressionRule )
+            // InternalBaseLanguage.g:5125:1: ( ( ruleAddOrSubtractExpressionRule ) )
+            // InternalBaseLanguage.g:5126:2: ( ruleAddOrSubtractExpressionRule )
             {
-            // InternalBaseLanguage.g:5284:2: ( ruleAddOrSubtractExpressionRule )
-            // InternalBaseLanguage.g:5285:3: ruleAddOrSubtractExpressionRule
+            // InternalBaseLanguage.g:5126:2: ( ruleAddOrSubtractExpressionRule )
+            // InternalBaseLanguage.g:5127:3: ruleAddOrSubtractExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getComparisonExpressionRuleAccess().getLeftOperandAddOrSubtractExpressionRuleParserRuleCall_0_0()); 
@@ -17488,17 +16934,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ComparisonExpressionRule__ComparisonAssignment_1"
-    // InternalBaseLanguage.g:5294:1: rule__ComparisonExpressionRule__ComparisonAssignment_1 : ( rulePartialComparisonExpressionRule ) ;
+    // InternalBaseLanguage.g:5136:1: rule__ComparisonExpressionRule__ComparisonAssignment_1 : ( rulePartialComparisonExpressionRule ) ;
     public final void rule__ComparisonExpressionRule__ComparisonAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5298:1: ( ( rulePartialComparisonExpressionRule ) )
-            // InternalBaseLanguage.g:5299:2: ( rulePartialComparisonExpressionRule )
+            // InternalBaseLanguage.g:5140:1: ( ( rulePartialComparisonExpressionRule ) )
+            // InternalBaseLanguage.g:5141:2: ( rulePartialComparisonExpressionRule )
             {
-            // InternalBaseLanguage.g:5299:2: ( rulePartialComparisonExpressionRule )
-            // InternalBaseLanguage.g:5300:3: rulePartialComparisonExpressionRule
+            // InternalBaseLanguage.g:5141:2: ( rulePartialComparisonExpressionRule )
+            // InternalBaseLanguage.g:5142:3: rulePartialComparisonExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getComparisonExpressionRuleAccess().getComparisonPartialComparisonExpressionRuleParserRuleCall_1_0()); 
@@ -17533,17 +16979,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PartialComparisonExpressionRule__OperatorAssignment_0"
-    // InternalBaseLanguage.g:5309:1: rule__PartialComparisonExpressionRule__OperatorAssignment_0 : ( ruleComparisonOperatorRule ) ;
+    // InternalBaseLanguage.g:5151:1: rule__PartialComparisonExpressionRule__OperatorAssignment_0 : ( ruleComparisonOperatorRule ) ;
     public final void rule__PartialComparisonExpressionRule__OperatorAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5313:1: ( ( ruleComparisonOperatorRule ) )
-            // InternalBaseLanguage.g:5314:2: ( ruleComparisonOperatorRule )
+            // InternalBaseLanguage.g:5155:1: ( ( ruleComparisonOperatorRule ) )
+            // InternalBaseLanguage.g:5156:2: ( ruleComparisonOperatorRule )
             {
-            // InternalBaseLanguage.g:5314:2: ( ruleComparisonOperatorRule )
-            // InternalBaseLanguage.g:5315:3: ruleComparisonOperatorRule
+            // InternalBaseLanguage.g:5156:2: ( ruleComparisonOperatorRule )
+            // InternalBaseLanguage.g:5157:3: ruleComparisonOperatorRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPartialComparisonExpressionRuleAccess().getOperatorComparisonOperatorRuleEnumRuleCall_0_0()); 
@@ -17578,17 +17024,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PartialComparisonExpressionRule__SubExpressionAssignment_1"
-    // InternalBaseLanguage.g:5324:1: rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 : ( ruleAddOrSubtractExpressionRule ) ;
+    // InternalBaseLanguage.g:5166:1: rule__PartialComparisonExpressionRule__SubExpressionAssignment_1 : ( ruleAddOrSubtractExpressionRule ) ;
     public final void rule__PartialComparisonExpressionRule__SubExpressionAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5328:1: ( ( ruleAddOrSubtractExpressionRule ) )
-            // InternalBaseLanguage.g:5329:2: ( ruleAddOrSubtractExpressionRule )
+            // InternalBaseLanguage.g:5170:1: ( ( ruleAddOrSubtractExpressionRule ) )
+            // InternalBaseLanguage.g:5171:2: ( ruleAddOrSubtractExpressionRule )
             {
-            // InternalBaseLanguage.g:5329:2: ( ruleAddOrSubtractExpressionRule )
-            // InternalBaseLanguage.g:5330:3: ruleAddOrSubtractExpressionRule
+            // InternalBaseLanguage.g:5171:2: ( ruleAddOrSubtractExpressionRule )
+            // InternalBaseLanguage.g:5172:3: ruleAddOrSubtractExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPartialComparisonExpressionRuleAccess().getSubExpressionAddOrSubtractExpressionRuleParserRuleCall_1_0()); 
@@ -17623,17 +17069,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0"
-    // InternalBaseLanguage.g:5339:1: rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 : ( ruleMultiplyDivideModuloExpressionRule ) ;
+    // InternalBaseLanguage.g:5181:1: rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0 : ( ruleMultiplyDivideModuloExpressionRule ) ;
     public final void rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5343:1: ( ( ruleMultiplyDivideModuloExpressionRule ) )
-            // InternalBaseLanguage.g:5344:2: ( ruleMultiplyDivideModuloExpressionRule )
+            // InternalBaseLanguage.g:5185:1: ( ( ruleMultiplyDivideModuloExpressionRule ) )
+            // InternalBaseLanguage.g:5186:2: ( ruleMultiplyDivideModuloExpressionRule )
             {
-            // InternalBaseLanguage.g:5344:2: ( ruleMultiplyDivideModuloExpressionRule )
-            // InternalBaseLanguage.g:5345:3: ruleMultiplyDivideModuloExpressionRule
+            // InternalBaseLanguage.g:5186:2: ( ruleMultiplyDivideModuloExpressionRule )
+            // InternalBaseLanguage.g:5187:3: ruleMultiplyDivideModuloExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getLeftOperandMultiplyDivideModuloExpressionRuleParserRuleCall_0_0()); 
@@ -17668,17 +17114,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0"
-    // InternalBaseLanguage.g:5354:1: rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 : ( ruleAddOrSubtractOperatorRule ) ;
+    // InternalBaseLanguage.g:5196:1: rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0 : ( ruleAddOrSubtractOperatorRule ) ;
     public final void rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5358:1: ( ( ruleAddOrSubtractOperatorRule ) )
-            // InternalBaseLanguage.g:5359:2: ( ruleAddOrSubtractOperatorRule )
+            // InternalBaseLanguage.g:5200:1: ( ( ruleAddOrSubtractOperatorRule ) )
+            // InternalBaseLanguage.g:5201:2: ( ruleAddOrSubtractOperatorRule )
             {
-            // InternalBaseLanguage.g:5359:2: ( ruleAddOrSubtractOperatorRule )
-            // InternalBaseLanguage.g:5360:3: ruleAddOrSubtractOperatorRule
+            // InternalBaseLanguage.g:5201:2: ( ruleAddOrSubtractOperatorRule )
+            // InternalBaseLanguage.g:5202:3: ruleAddOrSubtractOperatorRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_0_0()); 
@@ -17713,17 +17159,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1"
-    // InternalBaseLanguage.g:5369:1: rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 : ( ruleMultiplyDivideModuloExpressionRule ) ;
+    // InternalBaseLanguage.g:5211:1: rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1 : ( ruleMultiplyDivideModuloExpressionRule ) ;
     public final void rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5373:1: ( ( ruleMultiplyDivideModuloExpressionRule ) )
-            // InternalBaseLanguage.g:5374:2: ( ruleMultiplyDivideModuloExpressionRule )
+            // InternalBaseLanguage.g:5215:1: ( ( ruleMultiplyDivideModuloExpressionRule ) )
+            // InternalBaseLanguage.g:5216:2: ( ruleMultiplyDivideModuloExpressionRule )
             {
-            // InternalBaseLanguage.g:5374:2: ( ruleMultiplyDivideModuloExpressionRule )
-            // InternalBaseLanguage.g:5375:3: ruleMultiplyDivideModuloExpressionRule
+            // InternalBaseLanguage.g:5216:2: ( ruleMultiplyDivideModuloExpressionRule )
+            // InternalBaseLanguage.g:5217:3: ruleMultiplyDivideModuloExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_0()); 
@@ -17758,17 +17204,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0"
-    // InternalBaseLanguage.g:5384:1: rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 : ( rulePowerOfExpressionRule ) ;
+    // InternalBaseLanguage.g:5226:1: rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0 : ( rulePowerOfExpressionRule ) ;
     public final void rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5388:1: ( ( rulePowerOfExpressionRule ) )
-            // InternalBaseLanguage.g:5389:2: ( rulePowerOfExpressionRule )
+            // InternalBaseLanguage.g:5230:1: ( ( rulePowerOfExpressionRule ) )
+            // InternalBaseLanguage.g:5231:2: ( rulePowerOfExpressionRule )
             {
-            // InternalBaseLanguage.g:5389:2: ( rulePowerOfExpressionRule )
-            // InternalBaseLanguage.g:5390:3: rulePowerOfExpressionRule
+            // InternalBaseLanguage.g:5231:2: ( rulePowerOfExpressionRule )
+            // InternalBaseLanguage.g:5232:3: rulePowerOfExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getLeftOperandPowerOfExpressionRuleParserRuleCall_0_0()); 
@@ -17803,17 +17249,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0"
-    // InternalBaseLanguage.g:5399:1: rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 : ( ruleMultiplyDivideModuloOperatorRule ) ;
+    // InternalBaseLanguage.g:5241:1: rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0 : ( ruleMultiplyDivideModuloOperatorRule ) ;
     public final void rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5403:1: ( ( ruleMultiplyDivideModuloOperatorRule ) )
-            // InternalBaseLanguage.g:5404:2: ( ruleMultiplyDivideModuloOperatorRule )
+            // InternalBaseLanguage.g:5245:1: ( ( ruleMultiplyDivideModuloOperatorRule ) )
+            // InternalBaseLanguage.g:5246:2: ( ruleMultiplyDivideModuloOperatorRule )
             {
-            // InternalBaseLanguage.g:5404:2: ( ruleMultiplyDivideModuloOperatorRule )
-            // InternalBaseLanguage.g:5405:3: ruleMultiplyDivideModuloOperatorRule
+            // InternalBaseLanguage.g:5246:2: ( ruleMultiplyDivideModuloOperatorRule )
+            // InternalBaseLanguage.g:5247:3: ruleMultiplyDivideModuloOperatorRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_0_0()); 
@@ -17848,17 +17294,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1"
-    // InternalBaseLanguage.g:5414:1: rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 : ( rulePowerOfExpressionRule ) ;
+    // InternalBaseLanguage.g:5256:1: rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1 : ( rulePowerOfExpressionRule ) ;
     public final void rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5418:1: ( ( rulePowerOfExpressionRule ) )
-            // InternalBaseLanguage.g:5419:2: ( rulePowerOfExpressionRule )
+            // InternalBaseLanguage.g:5260:1: ( ( rulePowerOfExpressionRule ) )
+            // InternalBaseLanguage.g:5261:2: ( rulePowerOfExpressionRule )
             {
-            // InternalBaseLanguage.g:5419:2: ( rulePowerOfExpressionRule )
-            // InternalBaseLanguage.g:5420:3: rulePowerOfExpressionRule
+            // InternalBaseLanguage.g:5261:2: ( rulePowerOfExpressionRule )
+            // InternalBaseLanguage.g:5262:3: rulePowerOfExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperandsPowerOfExpressionRuleParserRuleCall_1_1_0()); 
@@ -17893,17 +17339,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PowerOfExpressionRule__LeftOperandAssignment_0"
-    // InternalBaseLanguage.g:5429:1: rule__PowerOfExpressionRule__LeftOperandAssignment_0 : ( ruleUnaryAddOrSubtractExpressionRule ) ;
+    // InternalBaseLanguage.g:5271:1: rule__PowerOfExpressionRule__LeftOperandAssignment_0 : ( ruleUnaryAddOrSubtractExpressionRule ) ;
     public final void rule__PowerOfExpressionRule__LeftOperandAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5433:1: ( ( ruleUnaryAddOrSubtractExpressionRule ) )
-            // InternalBaseLanguage.g:5434:2: ( ruleUnaryAddOrSubtractExpressionRule )
+            // InternalBaseLanguage.g:5275:1: ( ( ruleUnaryAddOrSubtractExpressionRule ) )
+            // InternalBaseLanguage.g:5276:2: ( ruleUnaryAddOrSubtractExpressionRule )
             {
-            // InternalBaseLanguage.g:5434:2: ( ruleUnaryAddOrSubtractExpressionRule )
-            // InternalBaseLanguage.g:5435:3: ruleUnaryAddOrSubtractExpressionRule
+            // InternalBaseLanguage.g:5276:2: ( ruleUnaryAddOrSubtractExpressionRule )
+            // InternalBaseLanguage.g:5277:3: ruleUnaryAddOrSubtractExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPowerOfExpressionRuleAccess().getLeftOperandUnaryAddOrSubtractExpressionRuleParserRuleCall_0_0()); 
@@ -17938,17 +17384,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PowerOfExpressionRule__RightOperandAssignment_1_1"
-    // InternalBaseLanguage.g:5444:1: rule__PowerOfExpressionRule__RightOperandAssignment_1_1 : ( rulePowerOfExpressionRule ) ;
+    // InternalBaseLanguage.g:5286:1: rule__PowerOfExpressionRule__RightOperandAssignment_1_1 : ( rulePowerOfExpressionRule ) ;
     public final void rule__PowerOfExpressionRule__RightOperandAssignment_1_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5448:1: ( ( rulePowerOfExpressionRule ) )
-            // InternalBaseLanguage.g:5449:2: ( rulePowerOfExpressionRule )
+            // InternalBaseLanguage.g:5290:1: ( ( rulePowerOfExpressionRule ) )
+            // InternalBaseLanguage.g:5291:2: ( rulePowerOfExpressionRule )
             {
-            // InternalBaseLanguage.g:5449:2: ( rulePowerOfExpressionRule )
-            // InternalBaseLanguage.g:5450:3: rulePowerOfExpressionRule
+            // InternalBaseLanguage.g:5291:2: ( rulePowerOfExpressionRule )
+            // InternalBaseLanguage.g:5292:3: rulePowerOfExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandPowerOfExpressionRuleParserRuleCall_1_1_0()); 
@@ -17983,17 +17429,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0"
-    // InternalBaseLanguage.g:5459:1: rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 : ( ruleAddOrSubtractOperatorRule ) ;
+    // InternalBaseLanguage.g:5301:1: rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0 : ( ruleAddOrSubtractOperatorRule ) ;
     public final void rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5463:1: ( ( ruleAddOrSubtractOperatorRule ) )
-            // InternalBaseLanguage.g:5464:2: ( ruleAddOrSubtractOperatorRule )
+            // InternalBaseLanguage.g:5305:1: ( ( ruleAddOrSubtractOperatorRule ) )
+            // InternalBaseLanguage.g:5306:2: ( ruleAddOrSubtractOperatorRule )
             {
-            // InternalBaseLanguage.g:5464:2: ( ruleAddOrSubtractOperatorRule )
-            // InternalBaseLanguage.g:5465:3: ruleAddOrSubtractOperatorRule
+            // InternalBaseLanguage.g:5306:2: ( ruleAddOrSubtractOperatorRule )
+            // InternalBaseLanguage.g:5307:3: ruleAddOrSubtractOperatorRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_0_0()); 
@@ -18028,17 +17474,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1"
-    // InternalBaseLanguage.g:5474:1: rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 : ( ruleReadExpressionRule ) ;
+    // InternalBaseLanguage.g:5316:1: rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1 : ( ruleReadExpressionRule ) ;
     public final void rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5478:1: ( ( ruleReadExpressionRule ) )
-            // InternalBaseLanguage.g:5479:2: ( ruleReadExpressionRule )
+            // InternalBaseLanguage.g:5320:1: ( ( ruleReadExpressionRule ) )
+            // InternalBaseLanguage.g:5321:2: ( ruleReadExpressionRule )
             {
-            // InternalBaseLanguage.g:5479:2: ( ruleReadExpressionRule )
-            // InternalBaseLanguage.g:5480:3: ruleReadExpressionRule
+            // InternalBaseLanguage.g:5321:2: ( ruleReadExpressionRule )
+            // InternalBaseLanguage.g:5322:3: ruleReadExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionReadExpressionRuleParserRuleCall_1_0()); 
@@ -18073,17 +17519,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__ValuesAssignment_2_0"
-    // InternalBaseLanguage.g:5489:1: rule__ArrayRule__ValuesAssignment_2_0 : ( ruleOrExpressionRule ) ;
+    // InternalBaseLanguage.g:5331:1: rule__ArrayRule__ValuesAssignment_2_0 : ( ruleOrExpressionRule ) ;
     public final void rule__ArrayRule__ValuesAssignment_2_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5493:1: ( ( ruleOrExpressionRule ) )
-            // InternalBaseLanguage.g:5494:2: ( ruleOrExpressionRule )
+            // InternalBaseLanguage.g:5335:1: ( ( ruleOrExpressionRule ) )
+            // InternalBaseLanguage.g:5336:2: ( ruleOrExpressionRule )
             {
-            // InternalBaseLanguage.g:5494:2: ( ruleOrExpressionRule )
-            // InternalBaseLanguage.g:5495:3: ruleOrExpressionRule
+            // InternalBaseLanguage.g:5336:2: ( ruleOrExpressionRule )
+            // InternalBaseLanguage.g:5337:3: ruleOrExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayRuleAccess().getValuesOrExpressionRuleParserRuleCall_2_0_0()); 
@@ -18118,17 +17564,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayRule__ValuesAssignment_2_1_1"
-    // InternalBaseLanguage.g:5504:1: rule__ArrayRule__ValuesAssignment_2_1_1 : ( ruleOrExpressionRule ) ;
+    // InternalBaseLanguage.g:5346:1: rule__ArrayRule__ValuesAssignment_2_1_1 : ( ruleOrExpressionRule ) ;
     public final void rule__ArrayRule__ValuesAssignment_2_1_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5508:1: ( ( ruleOrExpressionRule ) )
-            // InternalBaseLanguage.g:5509:2: ( ruleOrExpressionRule )
+            // InternalBaseLanguage.g:5350:1: ( ( ruleOrExpressionRule ) )
+            // InternalBaseLanguage.g:5351:2: ( ruleOrExpressionRule )
             {
-            // InternalBaseLanguage.g:5509:2: ( ruleOrExpressionRule )
-            // InternalBaseLanguage.g:5510:3: ruleOrExpressionRule
+            // InternalBaseLanguage.g:5351:2: ( ruleOrExpressionRule )
+            // InternalBaseLanguage.g:5352:3: ruleOrExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayRuleAccess().getValuesOrExpressionRuleParserRuleCall_2_1_1_0()); 
@@ -18163,17 +17609,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParenthesesRule__SubExpressionAssignment_1"
-    // InternalBaseLanguage.g:5519:1: rule__ParenthesesRule__SubExpressionAssignment_1 : ( ruleExpressionRule ) ;
+    // InternalBaseLanguage.g:5361:1: rule__ParenthesesRule__SubExpressionAssignment_1 : ( ruleExpressionRule ) ;
     public final void rule__ParenthesesRule__SubExpressionAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5523:1: ( ( ruleExpressionRule ) )
-            // InternalBaseLanguage.g:5524:2: ( ruleExpressionRule )
+            // InternalBaseLanguage.g:5365:1: ( ( ruleExpressionRule ) )
+            // InternalBaseLanguage.g:5366:2: ( ruleExpressionRule )
             {
-            // InternalBaseLanguage.g:5524:2: ( ruleExpressionRule )
-            // InternalBaseLanguage.g:5525:3: ruleExpressionRule
+            // InternalBaseLanguage.g:5366:2: ( ruleExpressionRule )
+            // InternalBaseLanguage.g:5367:3: ruleExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getParenthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0()); 
@@ -18208,17 +17654,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__PathExpressionRule__PathAssignment_1"
-    // InternalBaseLanguage.g:5534:1: rule__PathExpressionRule__PathAssignment_1 : ( RULE_STRING ) ;
+    // InternalBaseLanguage.g:5376:1: rule__PathExpressionRule__PathAssignment_1 : ( RULE_STRING ) ;
     public final void rule__PathExpressionRule__PathAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5538:1: ( ( RULE_STRING ) )
-            // InternalBaseLanguage.g:5539:2: ( RULE_STRING )
+            // InternalBaseLanguage.g:5380:1: ( ( RULE_STRING ) )
+            // InternalBaseLanguage.g:5381:2: ( RULE_STRING )
             {
-            // InternalBaseLanguage.g:5539:2: ( RULE_STRING )
-            // InternalBaseLanguage.g:5540:3: RULE_STRING
+            // InternalBaseLanguage.g:5381:2: ( RULE_STRING )
+            // InternalBaseLanguage.g:5382:3: RULE_STRING
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getPathExpressionRuleAccess().getPathSTRINGTerminalRuleCall_1_0()); 
@@ -18249,23 +17695,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__FunctionAssignment_0"
-    // InternalBaseLanguage.g:5549:1: rule__CallRule__FunctionAssignment_0 : ( ( ruleQualifiedName ) ) ;
+    // InternalBaseLanguage.g:5391:1: rule__CallRule__FunctionAssignment_0 : ( ( ruleQualifiedName ) ) ;
     public final void rule__CallRule__FunctionAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5553:1: ( ( ( ruleQualifiedName ) ) )
-            // InternalBaseLanguage.g:5554:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5395:1: ( ( ( ruleQualifiedName ) ) )
+            // InternalBaseLanguage.g:5396:2: ( ( ruleQualifiedName ) )
             {
-            // InternalBaseLanguage.g:5554:2: ( ( ruleQualifiedName ) )
-            // InternalBaseLanguage.g:5555:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5396:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5397:3: ( ruleQualifiedName )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getCallRuleAccess().getFunctionFunctionDefinitionCrossReference_0_0()); 
             }
-            // InternalBaseLanguage.g:5556:3: ( ruleQualifiedName )
-            // InternalBaseLanguage.g:5557:4: ruleQualifiedName
+            // InternalBaseLanguage.g:5398:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5399:4: ruleQualifiedName
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getCallRuleAccess().getFunctionFunctionDefinitionQualifiedNameParserRuleCall_0_0_1()); 
@@ -18306,17 +17752,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__ParametersAssignment_2_0"
-    // InternalBaseLanguage.g:5568:1: rule__CallRule__ParametersAssignment_2_0 : ( ruleExpressionRule ) ;
+    // InternalBaseLanguage.g:5410:1: rule__CallRule__ParametersAssignment_2_0 : ( ruleExpressionRule ) ;
     public final void rule__CallRule__ParametersAssignment_2_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5572:1: ( ( ruleExpressionRule ) )
-            // InternalBaseLanguage.g:5573:2: ( ruleExpressionRule )
+            // InternalBaseLanguage.g:5414:1: ( ( ruleExpressionRule ) )
+            // InternalBaseLanguage.g:5415:2: ( ruleExpressionRule )
             {
-            // InternalBaseLanguage.g:5573:2: ( ruleExpressionRule )
-            // InternalBaseLanguage.g:5574:3: ruleExpressionRule
+            // InternalBaseLanguage.g:5415:2: ( ruleExpressionRule )
+            // InternalBaseLanguage.g:5416:3: ruleExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getCallRuleAccess().getParametersExpressionRuleParserRuleCall_2_0_0()); 
@@ -18351,17 +17797,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__CallRule__ParametersAssignment_2_1_1"
-    // InternalBaseLanguage.g:5583:1: rule__CallRule__ParametersAssignment_2_1_1 : ( ruleExpressionRule ) ;
+    // InternalBaseLanguage.g:5425:1: rule__CallRule__ParametersAssignment_2_1_1 : ( ruleExpressionRule ) ;
     public final void rule__CallRule__ParametersAssignment_2_1_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5587:1: ( ( ruleExpressionRule ) )
-            // InternalBaseLanguage.g:5588:2: ( ruleExpressionRule )
+            // InternalBaseLanguage.g:5429:1: ( ( ruleExpressionRule ) )
+            // InternalBaseLanguage.g:5430:2: ( ruleExpressionRule )
             {
-            // InternalBaseLanguage.g:5588:2: ( ruleExpressionRule )
-            // InternalBaseLanguage.g:5589:3: ruleExpressionRule
+            // InternalBaseLanguage.g:5430:2: ( ruleExpressionRule )
+            // InternalBaseLanguage.g:5431:3: ruleExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getCallRuleAccess().getParametersExpressionRuleParserRuleCall_2_1_1_0()); 
@@ -18395,111 +17841,27 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
     // $ANTLR end "rule__CallRule__ParametersAssignment_2_1_1"
 
 
-    // $ANTLR start "rule__AttributeReferenceRule__SelfAssignment_0"
-    // InternalBaseLanguage.g:5598:1: rule__AttributeReferenceRule__SelfAssignment_0 : ( ruleSelfReferenceRule ) ;
-    public final void rule__AttributeReferenceRule__SelfAssignment_0() throws RecognitionException {
+    // $ANTLR start "rule__AttributeReferenceRule__AttributeAssignment_2"
+    // InternalBaseLanguage.g:5440:1: rule__AttributeReferenceRule__AttributeAssignment_2 : ( ( ruleStringOrId ) ) ;
+    public final void rule__AttributeReferenceRule__AttributeAssignment_2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5602:1: ( ( ruleSelfReferenceRule ) )
-            // InternalBaseLanguage.g:5603:2: ( ruleSelfReferenceRule )
+            // InternalBaseLanguage.g:5444:1: ( ( ( ruleStringOrId ) ) )
+            // InternalBaseLanguage.g:5445:2: ( ( ruleStringOrId ) )
             {
-            // InternalBaseLanguage.g:5603:2: ( ruleSelfReferenceRule )
-            // InternalBaseLanguage.g:5604:3: ruleSelfReferenceRule
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getAttributeReferenceRuleAccess().getSelfSelfReferenceRuleParserRuleCall_0_0()); 
-            }
-            pushFollow(FOLLOW_2);
-            ruleSelfReferenceRule();
-
-            state._fsp--;
-            if (state.failed) return ;
-            if ( state.backtracking==0 ) {
-               after(grammarAccess.getAttributeReferenceRuleAccess().getSelfSelfReferenceRuleParserRuleCall_0_0()); 
-            }
-
-            }
-
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "rule__AttributeReferenceRule__SelfAssignment_0"
-
-
-    // $ANTLR start "rule__AttributeReferenceRule__ChainAssignment_1_1"
-    // InternalBaseLanguage.g:5613:1: rule__AttributeReferenceRule__ChainAssignment_1_1 : ( ruleValuelDefinitionReferenceRule ) ;
-    public final void rule__AttributeReferenceRule__ChainAssignment_1_1() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:5617:1: ( ( ruleValuelDefinitionReferenceRule ) )
-            // InternalBaseLanguage.g:5618:2: ( ruleValuelDefinitionReferenceRule )
-            {
-            // InternalBaseLanguage.g:5618:2: ( ruleValuelDefinitionReferenceRule )
-            // InternalBaseLanguage.g:5619:3: ruleValuelDefinitionReferenceRule
+            // InternalBaseLanguage.g:5445:2: ( ( ruleStringOrId ) )
+            // InternalBaseLanguage.g:5446:3: ( ruleStringOrId )
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getAttributeReferenceRuleAccess().getChainValuelDefinitionReferenceRuleParserRuleCall_1_1_0()); 
+               before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_2_0()); 
             }
-            pushFollow(FOLLOW_2);
-            ruleValuelDefinitionReferenceRule();
-
-            state._fsp--;
-            if (state.failed) return ;
-            if ( state.backtracking==0 ) {
-               after(grammarAccess.getAttributeReferenceRuleAccess().getChainValuelDefinitionReferenceRuleParserRuleCall_1_1_0()); 
-            }
-
-            }
-
-
-            }
-
-        }
-        catch (RecognitionException re) {
-            reportError(re);
-            recover(input,re);
-        }
-        finally {
-
-            	restoreStackSize(stackSize);
-
-        }
-        return ;
-    }
-    // $ANTLR end "rule__AttributeReferenceRule__ChainAssignment_1_1"
-
-
-    // $ANTLR start "rule__ConfigurationReferenceRule__ReferenceAssignment_1"
-    // InternalBaseLanguage.g:5628:1: rule__ConfigurationReferenceRule__ReferenceAssignment_1 : ( ruleStringOrId ) ;
-    public final void rule__ConfigurationReferenceRule__ReferenceAssignment_1() throws RecognitionException {
-
-        		int stackSize = keepStackSize();
-        	
-        try {
-            // InternalBaseLanguage.g:5632:1: ( ( ruleStringOrId ) )
-            // InternalBaseLanguage.g:5633:2: ( ruleStringOrId )
-            {
-            // InternalBaseLanguage.g:5633:2: ( ruleStringOrId )
-            // InternalBaseLanguage.g:5634:3: ruleStringOrId
+            // InternalBaseLanguage.g:5447:3: ( ruleStringOrId )
+            // InternalBaseLanguage.g:5448:4: ruleStringOrId
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getConfigurationReferenceRuleAccess().getReferenceStringOrIdParserRuleCall_1_0()); 
+               before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionStringOrIdParserRuleCall_2_0_1()); 
             }
             pushFollow(FOLLOW_2);
             ruleStringOrId();
@@ -18507,7 +17869,13 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             state._fsp--;
             if (state.failed) return ;
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getConfigurationReferenceRuleAccess().getReferenceStringOrIdParserRuleCall_1_0()); 
+               after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionStringOrIdParserRuleCall_2_0_1()); 
+            }
+
+            }
+
+            if ( state.backtracking==0 ) {
+               after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_2_0()); 
             }
 
             }
@@ -18527,27 +17895,84 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
         }
         return ;
     }
-    // $ANTLR end "rule__ConfigurationReferenceRule__ReferenceAssignment_1"
+    // $ANTLR end "rule__AttributeReferenceRule__AttributeAssignment_2"
+
+
+    // $ANTLR start "rule__AttributeReferenceRule__AttributeAssignment_3_2"
+    // InternalBaseLanguage.g:5459:1: rule__AttributeReferenceRule__AttributeAssignment_3_2 : ( ( ruleStringOrId ) ) ;
+    public final void rule__AttributeReferenceRule__AttributeAssignment_3_2() throws RecognitionException {
+
+        		int stackSize = keepStackSize();
+        	
+        try {
+            // InternalBaseLanguage.g:5463:1: ( ( ( ruleStringOrId ) ) )
+            // InternalBaseLanguage.g:5464:2: ( ( ruleStringOrId ) )
+            {
+            // InternalBaseLanguage.g:5464:2: ( ( ruleStringOrId ) )
+            // InternalBaseLanguage.g:5465:3: ( ruleStringOrId )
+            {
+            if ( state.backtracking==0 ) {
+               before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_3_2_0()); 
+            }
+            // InternalBaseLanguage.g:5466:3: ( ruleStringOrId )
+            // InternalBaseLanguage.g:5467:4: ruleStringOrId
+            {
+            if ( state.backtracking==0 ) {
+               before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionStringOrIdParserRuleCall_3_2_0_1()); 
+            }
+            pushFollow(FOLLOW_2);
+            ruleStringOrId();
+
+            state._fsp--;
+            if (state.failed) return ;
+            if ( state.backtracking==0 ) {
+               after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionStringOrIdParserRuleCall_3_2_0_1()); 
+            }
+
+            }
+
+            if ( state.backtracking==0 ) {
+               after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_3_2_0()); 
+            }
+
+            }
+
+
+            }
+
+        }
+        catch (RecognitionException re) {
+            reportError(re);
+            recover(input,re);
+        }
+        finally {
+
+            	restoreStackSize(stackSize);
+
+        }
+        return ;
+    }
+    // $ANTLR end "rule__AttributeReferenceRule__AttributeAssignment_3_2"
 
 
     // $ANTLR start "rule__ValuelDefinitionReferenceRule__DefinitionAssignment"
-    // InternalBaseLanguage.g:5643:1: rule__ValuelDefinitionReferenceRule__DefinitionAssignment : ( ( ruleQualifiedName ) ) ;
+    // InternalBaseLanguage.g:5478:1: rule__ValuelDefinitionReferenceRule__DefinitionAssignment : ( ( ruleQualifiedName ) ) ;
     public final void rule__ValuelDefinitionReferenceRule__DefinitionAssignment() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5647:1: ( ( ( ruleQualifiedName ) ) )
-            // InternalBaseLanguage.g:5648:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5482:1: ( ( ( ruleQualifiedName ) ) )
+            // InternalBaseLanguage.g:5483:2: ( ( ruleQualifiedName ) )
             {
-            // InternalBaseLanguage.g:5648:2: ( ( ruleQualifiedName ) )
-            // InternalBaseLanguage.g:5649:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5483:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5484:3: ( ruleQualifiedName )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getValuelDefinitionReferenceRuleAccess().getDefinitionValueDefinitionCrossReference_0()); 
             }
-            // InternalBaseLanguage.g:5650:3: ( ruleQualifiedName )
-            // InternalBaseLanguage.g:5651:4: ruleQualifiedName
+            // InternalBaseLanguage.g:5485:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5486:4: ruleQualifiedName
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getValuelDefinitionReferenceRuleAccess().getDefinitionValueDefinitionQualifiedNameParserRuleCall_0_1()); 
@@ -18588,23 +18013,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BaseDataReferenceRule__DefinitionAssignment_1"
-    // InternalBaseLanguage.g:5662:1: rule__BaseDataReferenceRule__DefinitionAssignment_1 : ( ( ruleQualifiedName ) ) ;
+    // InternalBaseLanguage.g:5497:1: rule__BaseDataReferenceRule__DefinitionAssignment_1 : ( ( ruleQualifiedName ) ) ;
     public final void rule__BaseDataReferenceRule__DefinitionAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5666:1: ( ( ( ruleQualifiedName ) ) )
-            // InternalBaseLanguage.g:5667:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5501:1: ( ( ( ruleQualifiedName ) ) )
+            // InternalBaseLanguage.g:5502:2: ( ( ruleQualifiedName ) )
             {
-            // InternalBaseLanguage.g:5667:2: ( ( ruleQualifiedName ) )
-            // InternalBaseLanguage.g:5668:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5502:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5503:3: ( ruleQualifiedName )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionBaseDataDescriptionCrossReference_1_0()); 
             }
-            // InternalBaseLanguage.g:5669:3: ( ruleQualifiedName )
-            // InternalBaseLanguage.g:5670:4: ruleQualifiedName
+            // InternalBaseLanguage.g:5504:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5505:4: ruleQualifiedName
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionBaseDataDescriptionQualifiedNameParserRuleCall_1_0_1()); 
@@ -18645,23 +18070,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1"
-    // InternalBaseLanguage.g:5681:1: rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 : ( ( ruleQualifiedName ) ) ;
+    // InternalBaseLanguage.g:5516:1: rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1 : ( ( ruleQualifiedName ) ) ;
     public final void rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5685:1: ( ( ( ruleQualifiedName ) ) )
-            // InternalBaseLanguage.g:5686:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5520:1: ( ( ( ruleQualifiedName ) ) )
+            // InternalBaseLanguage.g:5521:2: ( ( ruleQualifiedName ) )
             {
-            // InternalBaseLanguage.g:5686:2: ( ( ruleQualifiedName ) )
-            // InternalBaseLanguage.g:5687:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5521:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5522:3: ( ruleQualifiedName )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionStructuredDataDescriptionCrossReference_1_0()); 
             }
-            // InternalBaseLanguage.g:5688:3: ( ruleQualifiedName )
-            // InternalBaseLanguage.g:5689:4: ruleQualifiedName
+            // InternalBaseLanguage.g:5523:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5524:4: ruleQualifiedName
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionStructuredDataDescriptionQualifiedNameParserRuleCall_1_0_1()); 
@@ -18702,23 +18127,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__InstanceLiteralRule__DefinitionAssignment_0"
-    // InternalBaseLanguage.g:5700:1: rule__InstanceLiteralRule__DefinitionAssignment_0 : ( ( ruleQualifiedName ) ) ;
+    // InternalBaseLanguage.g:5535:1: rule__InstanceLiteralRule__DefinitionAssignment_0 : ( ( ruleQualifiedName ) ) ;
     public final void rule__InstanceLiteralRule__DefinitionAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5704:1: ( ( ( ruleQualifiedName ) ) )
-            // InternalBaseLanguage.g:5705:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5539:1: ( ( ( ruleQualifiedName ) ) )
+            // InternalBaseLanguage.g:5540:2: ( ( ruleQualifiedName ) )
             {
-            // InternalBaseLanguage.g:5705:2: ( ( ruleQualifiedName ) )
-            // InternalBaseLanguage.g:5706:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5540:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5541:3: ( ruleQualifiedName )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionClassDefinitionCrossReference_0_0()); 
             }
-            // InternalBaseLanguage.g:5707:3: ( ruleQualifiedName )
-            // InternalBaseLanguage.g:5708:4: ruleQualifiedName
+            // InternalBaseLanguage.g:5542:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5543:4: ruleQualifiedName
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionClassDefinitionQualifiedNameParserRuleCall_0_0_1()); 
@@ -18759,17 +18184,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__InstanceLiteralRule__AttributesAssignment_2"
-    // InternalBaseLanguage.g:5719:1: rule__InstanceLiteralRule__AttributesAssignment_2 : ( ruleAttributeRule ) ;
+    // InternalBaseLanguage.g:5554:1: rule__InstanceLiteralRule__AttributesAssignment_2 : ( ruleAttributeRule ) ;
     public final void rule__InstanceLiteralRule__AttributesAssignment_2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5723:1: ( ( ruleAttributeRule ) )
-            // InternalBaseLanguage.g:5724:2: ( ruleAttributeRule )
+            // InternalBaseLanguage.g:5558:1: ( ( ruleAttributeRule ) )
+            // InternalBaseLanguage.g:5559:2: ( ruleAttributeRule )
             {
-            // InternalBaseLanguage.g:5724:2: ( ruleAttributeRule )
-            // InternalBaseLanguage.g:5725:3: ruleAttributeRule
+            // InternalBaseLanguage.g:5559:2: ( ruleAttributeRule )
+            // InternalBaseLanguage.g:5560:3: ruleAttributeRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getInstanceLiteralRuleAccess().getAttributesAttributeRuleParserRuleCall_2_0()); 
@@ -18804,23 +18229,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeRule__DefinitionAssignment_0"
-    // InternalBaseLanguage.g:5734:1: rule__AttributeRule__DefinitionAssignment_0 : ( ( ruleStringOrId ) ) ;
+    // InternalBaseLanguage.g:5569:1: rule__AttributeRule__DefinitionAssignment_0 : ( ( ruleStringOrId ) ) ;
     public final void rule__AttributeRule__DefinitionAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5738:1: ( ( ( ruleStringOrId ) ) )
-            // InternalBaseLanguage.g:5739:2: ( ( ruleStringOrId ) )
+            // InternalBaseLanguage.g:5573:1: ( ( ( ruleStringOrId ) ) )
+            // InternalBaseLanguage.g:5574:2: ( ( ruleStringOrId ) )
             {
-            // InternalBaseLanguage.g:5739:2: ( ( ruleStringOrId ) )
-            // InternalBaseLanguage.g:5740:3: ( ruleStringOrId )
+            // InternalBaseLanguage.g:5574:2: ( ( ruleStringOrId ) )
+            // InternalBaseLanguage.g:5575:3: ( ruleStringOrId )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeRuleAccess().getDefinitionAttributeDefinitionCrossReference_0_0()); 
             }
-            // InternalBaseLanguage.g:5741:3: ( ruleStringOrId )
-            // InternalBaseLanguage.g:5742:4: ruleStringOrId
+            // InternalBaseLanguage.g:5576:3: ( ruleStringOrId )
+            // InternalBaseLanguage.g:5577:4: ruleStringOrId
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeRuleAccess().getDefinitionAttributeDefinitionStringOrIdParserRuleCall_0_0_1()); 
@@ -18861,17 +18286,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeRule__ValueAssignment_2"
-    // InternalBaseLanguage.g:5753:1: rule__AttributeRule__ValueAssignment_2 : ( ruleExpressionRule ) ;
+    // InternalBaseLanguage.g:5588:1: rule__AttributeRule__ValueAssignment_2 : ( ruleExpressionRule ) ;
     public final void rule__AttributeRule__ValueAssignment_2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5757:1: ( ( ruleExpressionRule ) )
-            // InternalBaseLanguage.g:5758:2: ( ruleExpressionRule )
+            // InternalBaseLanguage.g:5592:1: ( ( ruleExpressionRule ) )
+            // InternalBaseLanguage.g:5593:2: ( ruleExpressionRule )
             {
-            // InternalBaseLanguage.g:5758:2: ( ruleExpressionRule )
-            // InternalBaseLanguage.g:5759:3: ruleExpressionRule
+            // InternalBaseLanguage.g:5593:2: ( ruleExpressionRule )
+            // InternalBaseLanguage.g:5594:3: ruleExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeRuleAccess().getValueExpressionRuleParserRuleCall_2_0()); 
@@ -18906,17 +18331,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__RealLiteralRule__LiteralAssignment_0"
-    // InternalBaseLanguage.g:5768:1: rule__RealLiteralRule__LiteralAssignment_0 : ( RULE_DOUBLE ) ;
+    // InternalBaseLanguage.g:5603:1: rule__RealLiteralRule__LiteralAssignment_0 : ( RULE_DOUBLE ) ;
     public final void rule__RealLiteralRule__LiteralAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5772:1: ( ( RULE_DOUBLE ) )
-            // InternalBaseLanguage.g:5773:2: ( RULE_DOUBLE )
+            // InternalBaseLanguage.g:5607:1: ( ( RULE_DOUBLE ) )
+            // InternalBaseLanguage.g:5608:2: ( RULE_DOUBLE )
             {
-            // InternalBaseLanguage.g:5773:2: ( RULE_DOUBLE )
-            // InternalBaseLanguage.g:5774:3: RULE_DOUBLE
+            // InternalBaseLanguage.g:5608:2: ( RULE_DOUBLE )
+            // InternalBaseLanguage.g:5609:3: RULE_DOUBLE
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getRealLiteralRuleAccess().getLiteralDOUBLETerminalRuleCall_0_0()); 
@@ -18947,17 +18372,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__RealLiteralRule__PrefixAssignment_1"
-    // InternalBaseLanguage.g:5783:1: rule__RealLiteralRule__PrefixAssignment_1 : ( ruleSiPrefixRule ) ;
+    // InternalBaseLanguage.g:5618:1: rule__RealLiteralRule__PrefixAssignment_1 : ( ruleSiPrefixRule ) ;
     public final void rule__RealLiteralRule__PrefixAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5787:1: ( ( ruleSiPrefixRule ) )
-            // InternalBaseLanguage.g:5788:2: ( ruleSiPrefixRule )
+            // InternalBaseLanguage.g:5622:1: ( ( ruleSiPrefixRule ) )
+            // InternalBaseLanguage.g:5623:2: ( ruleSiPrefixRule )
             {
-            // InternalBaseLanguage.g:5788:2: ( ruleSiPrefixRule )
-            // InternalBaseLanguage.g:5789:3: ruleSiPrefixRule
+            // InternalBaseLanguage.g:5623:2: ( ruleSiPrefixRule )
+            // InternalBaseLanguage.g:5624:3: ruleSiPrefixRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getRealLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); 
@@ -18992,17 +18417,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__IntegerLiteralRule__LiteralAssignment_0"
-    // InternalBaseLanguage.g:5798:1: rule__IntegerLiteralRule__LiteralAssignment_0 : ( RULE_INT ) ;
+    // InternalBaseLanguage.g:5633:1: rule__IntegerLiteralRule__LiteralAssignment_0 : ( RULE_INT ) ;
     public final void rule__IntegerLiteralRule__LiteralAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5802:1: ( ( RULE_INT ) )
-            // InternalBaseLanguage.g:5803:2: ( RULE_INT )
+            // InternalBaseLanguage.g:5637:1: ( ( RULE_INT ) )
+            // InternalBaseLanguage.g:5638:2: ( RULE_INT )
             {
-            // InternalBaseLanguage.g:5803:2: ( RULE_INT )
-            // InternalBaseLanguage.g:5804:3: RULE_INT
+            // InternalBaseLanguage.g:5638:2: ( RULE_INT )
+            // InternalBaseLanguage.g:5639:3: RULE_INT
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getIntegerLiteralRuleAccess().getLiteralINTTerminalRuleCall_0_0()); 
@@ -19033,17 +18458,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__IntegerLiteralRule__PrefixAssignment_1"
-    // InternalBaseLanguage.g:5813:1: rule__IntegerLiteralRule__PrefixAssignment_1 : ( ruleSiPrefixRule ) ;
+    // InternalBaseLanguage.g:5648:1: rule__IntegerLiteralRule__PrefixAssignment_1 : ( ruleSiPrefixRule ) ;
     public final void rule__IntegerLiteralRule__PrefixAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5817:1: ( ( ruleSiPrefixRule ) )
-            // InternalBaseLanguage.g:5818:2: ( ruleSiPrefixRule )
+            // InternalBaseLanguage.g:5652:1: ( ( ruleSiPrefixRule ) )
+            // InternalBaseLanguage.g:5653:2: ( ruleSiPrefixRule )
             {
-            // InternalBaseLanguage.g:5818:2: ( ruleSiPrefixRule )
-            // InternalBaseLanguage.g:5819:3: ruleSiPrefixRule
+            // InternalBaseLanguage.g:5653:2: ( ruleSiPrefixRule )
+            // InternalBaseLanguage.g:5654:3: ruleSiPrefixRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getIntegerLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); 
@@ -19078,17 +18503,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__StringLiteralRule__LiteralAssignment"
-    // InternalBaseLanguage.g:5828:1: rule__StringLiteralRule__LiteralAssignment : ( RULE_STRING ) ;
+    // InternalBaseLanguage.g:5663:1: rule__StringLiteralRule__LiteralAssignment : ( RULE_STRING ) ;
     public final void rule__StringLiteralRule__LiteralAssignment() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5832:1: ( ( RULE_STRING ) )
-            // InternalBaseLanguage.g:5833:2: ( RULE_STRING )
+            // InternalBaseLanguage.g:5667:1: ( ( RULE_STRING ) )
+            // InternalBaseLanguage.g:5668:2: ( RULE_STRING )
             {
-            // InternalBaseLanguage.g:5833:2: ( RULE_STRING )
-            // InternalBaseLanguage.g:5834:3: RULE_STRING
+            // InternalBaseLanguage.g:5668:2: ( RULE_STRING )
+            // InternalBaseLanguage.g:5669:3: RULE_STRING
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getStringLiteralRuleAccess().getLiteralSTRINGTerminalRuleCall_0()); 
@@ -19119,28 +18544,28 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__BooleanLiteralRule__LiteralAssignment_1_0"
-    // InternalBaseLanguage.g:5843:1: rule__BooleanLiteralRule__LiteralAssignment_1_0 : ( ( 'true' ) ) ;
+    // InternalBaseLanguage.g:5678:1: rule__BooleanLiteralRule__LiteralAssignment_1_0 : ( ( 'true' ) ) ;
     public final void rule__BooleanLiteralRule__LiteralAssignment_1_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5847:1: ( ( ( 'true' ) ) )
-            // InternalBaseLanguage.g:5848:2: ( ( 'true' ) )
+            // InternalBaseLanguage.g:5682:1: ( ( ( 'true' ) ) )
+            // InternalBaseLanguage.g:5683:2: ( ( 'true' ) )
             {
-            // InternalBaseLanguage.g:5848:2: ( ( 'true' ) )
-            // InternalBaseLanguage.g:5849:3: ( 'true' )
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0()); 
-            }
-            // InternalBaseLanguage.g:5850:3: ( 'true' )
-            // InternalBaseLanguage.g:5851:4: 'true'
+            // InternalBaseLanguage.g:5683:2: ( ( 'true' ) )
+            // InternalBaseLanguage.g:5684:3: ( 'true' )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0()); 
             }
-            match(input,61,FOLLOW_2); if (state.failed) return ;
+            // InternalBaseLanguage.g:5685:3: ( 'true' )
+            // InternalBaseLanguage.g:5686:4: 'true'
+            {
+            if ( state.backtracking==0 ) {
+               before(grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0()); 
+            }
+            match(input,59,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0()); 
             }
@@ -19172,17 +18597,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__ConstraintsAssignment_0"
-    // InternalBaseLanguage.g:5862:1: rule__AttributeDefinitionRule__ConstraintsAssignment_0 : ( ruleConstraintRule ) ;
+    // InternalBaseLanguage.g:5697:1: rule__AttributeDefinitionRule__ConstraintsAssignment_0 : ( ruleConstraintRule ) ;
     public final void rule__AttributeDefinitionRule__ConstraintsAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5866:1: ( ( ruleConstraintRule ) )
-            // InternalBaseLanguage.g:5867:2: ( ruleConstraintRule )
+            // InternalBaseLanguage.g:5701:1: ( ( ruleConstraintRule ) )
+            // InternalBaseLanguage.g:5702:2: ( ruleConstraintRule )
             {
-            // InternalBaseLanguage.g:5867:2: ( ruleConstraintRule )
-            // InternalBaseLanguage.g:5868:3: ruleConstraintRule
+            // InternalBaseLanguage.g:5702:2: ( ruleConstraintRule )
+            // InternalBaseLanguage.g:5703:3: ruleConstraintRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getConstraintsConstraintRuleParserRuleCall_0_0()); 
@@ -19217,17 +18642,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__NameAssignment_1"
-    // InternalBaseLanguage.g:5877:1: rule__AttributeDefinitionRule__NameAssignment_1 : ( ruleStringOrId ) ;
+    // InternalBaseLanguage.g:5712:1: rule__AttributeDefinitionRule__NameAssignment_1 : ( ruleStringOrId ) ;
     public final void rule__AttributeDefinitionRule__NameAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5881:1: ( ( ruleStringOrId ) )
-            // InternalBaseLanguage.g:5882:2: ( ruleStringOrId )
+            // InternalBaseLanguage.g:5716:1: ( ( ruleStringOrId ) )
+            // InternalBaseLanguage.g:5717:2: ( ruleStringOrId )
             {
-            // InternalBaseLanguage.g:5882:2: ( ruleStringOrId )
-            // InternalBaseLanguage.g:5883:3: ruleStringOrId
+            // InternalBaseLanguage.g:5717:2: ( ruleStringOrId )
+            // InternalBaseLanguage.g:5718:3: ruleStringOrId
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getNameStringOrIdParserRuleCall_1_0()); 
@@ -19262,28 +18687,28 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__OptionalAssignment_3"
-    // InternalBaseLanguage.g:5892:1: rule__AttributeDefinitionRule__OptionalAssignment_3 : ( ( 'optional' ) ) ;
+    // InternalBaseLanguage.g:5727:1: rule__AttributeDefinitionRule__OptionalAssignment_3 : ( ( 'optional' ) ) ;
     public final void rule__AttributeDefinitionRule__OptionalAssignment_3() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5896:1: ( ( ( 'optional' ) ) )
-            // InternalBaseLanguage.g:5897:2: ( ( 'optional' ) )
+            // InternalBaseLanguage.g:5731:1: ( ( ( 'optional' ) ) )
+            // InternalBaseLanguage.g:5732:2: ( ( 'optional' ) )
             {
-            // InternalBaseLanguage.g:5897:2: ( ( 'optional' ) )
-            // InternalBaseLanguage.g:5898:3: ( 'optional' )
-            {
-            if ( state.backtracking==0 ) {
-               before(grammarAccess.getAttributeDefinitionRuleAccess().getOptionalOptionalKeyword_3_0()); 
-            }
-            // InternalBaseLanguage.g:5899:3: ( 'optional' )
-            // InternalBaseLanguage.g:5900:4: 'optional'
+            // InternalBaseLanguage.g:5732:2: ( ( 'optional' ) )
+            // InternalBaseLanguage.g:5733:3: ( 'optional' )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getOptionalOptionalKeyword_3_0()); 
             }
-            match(input,62,FOLLOW_2); if (state.failed) return ;
+            // InternalBaseLanguage.g:5734:3: ( 'optional' )
+            // InternalBaseLanguage.g:5735:4: 'optional'
+            {
+            if ( state.backtracking==0 ) {
+               before(grammarAccess.getAttributeDefinitionRuleAccess().getOptionalOptionalKeyword_3_0()); 
+            }
+            match(input,60,FOLLOW_2); if (state.failed) return ;
             if ( state.backtracking==0 ) {
                after(grammarAccess.getAttributeDefinitionRuleAccess().getOptionalOptionalKeyword_3_0()); 
             }
@@ -19315,17 +18740,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__TypeAssignment_4"
-    // InternalBaseLanguage.g:5911:1: rule__AttributeDefinitionRule__TypeAssignment_4 : ( ruleTypeRule ) ;
+    // InternalBaseLanguage.g:5746:1: rule__AttributeDefinitionRule__TypeAssignment_4 : ( ruleTypeRule ) ;
     public final void rule__AttributeDefinitionRule__TypeAssignment_4() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5915:1: ( ( ruleTypeRule ) )
-            // InternalBaseLanguage.g:5916:2: ( ruleTypeRule )
+            // InternalBaseLanguage.g:5750:1: ( ( ruleTypeRule ) )
+            // InternalBaseLanguage.g:5751:2: ( ruleTypeRule )
             {
-            // InternalBaseLanguage.g:5916:2: ( ruleTypeRule )
-            // InternalBaseLanguage.g:5917:3: ruleTypeRule
+            // InternalBaseLanguage.g:5751:2: ( ruleTypeRule )
+            // InternalBaseLanguage.g:5752:3: ruleTypeRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getTypeTypeRuleParserRuleCall_4_0()); 
@@ -19360,17 +18785,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__AttributeDefinitionRule__InitialisationAssignment_5_1"
-    // InternalBaseLanguage.g:5926:1: rule__AttributeDefinitionRule__InitialisationAssignment_5_1 : ( ruleExpressionRule ) ;
+    // InternalBaseLanguage.g:5761:1: rule__AttributeDefinitionRule__InitialisationAssignment_5_1 : ( ruleExpressionRule ) ;
     public final void rule__AttributeDefinitionRule__InitialisationAssignment_5_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5930:1: ( ( ruleExpressionRule ) )
-            // InternalBaseLanguage.g:5931:2: ( ruleExpressionRule )
+            // InternalBaseLanguage.g:5765:1: ( ( ruleExpressionRule ) )
+            // InternalBaseLanguage.g:5766:2: ( ruleExpressionRule )
             {
-            // InternalBaseLanguage.g:5931:2: ( ruleExpressionRule )
-            // InternalBaseLanguage.g:5932:3: ruleExpressionRule
+            // InternalBaseLanguage.g:5766:2: ( ruleExpressionRule )
+            // InternalBaseLanguage.g:5767:3: ruleExpressionRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getAttributeDefinitionRuleAccess().getInitialisationExpressionRuleParserRuleCall_5_1_0()); 
@@ -19405,23 +18830,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__EnumReferenceRule__DefinitionAssignment_1"
-    // InternalBaseLanguage.g:5941:1: rule__EnumReferenceRule__DefinitionAssignment_1 : ( ( ruleQualifiedName ) ) ;
+    // InternalBaseLanguage.g:5776:1: rule__EnumReferenceRule__DefinitionAssignment_1 : ( ( ruleQualifiedName ) ) ;
     public final void rule__EnumReferenceRule__DefinitionAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5945:1: ( ( ( ruleQualifiedName ) ) )
-            // InternalBaseLanguage.g:5946:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5780:1: ( ( ( ruleQualifiedName ) ) )
+            // InternalBaseLanguage.g:5781:2: ( ( ruleQualifiedName ) )
             {
-            // InternalBaseLanguage.g:5946:2: ( ( ruleQualifiedName ) )
-            // InternalBaseLanguage.g:5947:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5781:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5782:3: ( ruleQualifiedName )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getEnumReferenceRuleAccess().getDefinitionEnumDefinitionCrossReference_1_0()); 
             }
-            // InternalBaseLanguage.g:5948:3: ( ruleQualifiedName )
-            // InternalBaseLanguage.g:5949:4: ruleQualifiedName
+            // InternalBaseLanguage.g:5783:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5784:4: ruleQualifiedName
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getEnumReferenceRuleAccess().getDefinitionEnumDefinitionQualifiedNameParserRuleCall_1_0_1()); 
@@ -19462,23 +18887,23 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__TypeReferenceRule__DefinitionAssignment_1"
-    // InternalBaseLanguage.g:5960:1: rule__TypeReferenceRule__DefinitionAssignment_1 : ( ( ruleQualifiedName ) ) ;
+    // InternalBaseLanguage.g:5795:1: rule__TypeReferenceRule__DefinitionAssignment_1 : ( ( ruleQualifiedName ) ) ;
     public final void rule__TypeReferenceRule__DefinitionAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5964:1: ( ( ( ruleQualifiedName ) ) )
-            // InternalBaseLanguage.g:5965:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5799:1: ( ( ( ruleQualifiedName ) ) )
+            // InternalBaseLanguage.g:5800:2: ( ( ruleQualifiedName ) )
             {
-            // InternalBaseLanguage.g:5965:2: ( ( ruleQualifiedName ) )
-            // InternalBaseLanguage.g:5966:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5800:2: ( ( ruleQualifiedName ) )
+            // InternalBaseLanguage.g:5801:3: ( ruleQualifiedName )
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getTypeReferenceRuleAccess().getDefinitionClassDefinitionCrossReference_1_0()); 
             }
-            // InternalBaseLanguage.g:5967:3: ( ruleQualifiedName )
-            // InternalBaseLanguage.g:5968:4: ruleQualifiedName
+            // InternalBaseLanguage.g:5802:3: ( ruleQualifiedName )
+            // InternalBaseLanguage.g:5803:4: ruleQualifiedName
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getTypeReferenceRuleAccess().getDefinitionClassDefinitionQualifiedNameParserRuleCall_1_0_1()); 
@@ -19519,17 +18944,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ArrayTypeRule__ElementsAssignment_1"
-    // InternalBaseLanguage.g:5979:1: rule__ArrayTypeRule__ElementsAssignment_1 : ( ruleTypeRule ) ;
+    // InternalBaseLanguage.g:5814:1: rule__ArrayTypeRule__ElementsAssignment_1 : ( ruleTypeRule ) ;
     public final void rule__ArrayTypeRule__ElementsAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5983:1: ( ( ruleTypeRule ) )
-            // InternalBaseLanguage.g:5984:2: ( ruleTypeRule )
+            // InternalBaseLanguage.g:5818:1: ( ( ruleTypeRule ) )
+            // InternalBaseLanguage.g:5819:2: ( ruleTypeRule )
             {
-            // InternalBaseLanguage.g:5984:2: ( ruleTypeRule )
-            // InternalBaseLanguage.g:5985:3: ruleTypeRule
+            // InternalBaseLanguage.g:5819:2: ( ruleTypeRule )
+            // InternalBaseLanguage.g:5820:3: ruleTypeRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getArrayTypeRuleAccess().getElementsTypeRuleParserRuleCall_1_0()); 
@@ -19564,17 +18989,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParameterRule__ConstraintsAssignment_0"
-    // InternalBaseLanguage.g:5994:1: rule__ParameterRule__ConstraintsAssignment_0 : ( ruleConstraintRule ) ;
+    // InternalBaseLanguage.g:5829:1: rule__ParameterRule__ConstraintsAssignment_0 : ( ruleConstraintRule ) ;
     public final void rule__ParameterRule__ConstraintsAssignment_0() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:5998:1: ( ( ruleConstraintRule ) )
-            // InternalBaseLanguage.g:5999:2: ( ruleConstraintRule )
+            // InternalBaseLanguage.g:5833:1: ( ( ruleConstraintRule ) )
+            // InternalBaseLanguage.g:5834:2: ( ruleConstraintRule )
             {
-            // InternalBaseLanguage.g:5999:2: ( ruleConstraintRule )
-            // InternalBaseLanguage.g:6000:3: ruleConstraintRule
+            // InternalBaseLanguage.g:5834:2: ( ruleConstraintRule )
+            // InternalBaseLanguage.g:5835:3: ruleConstraintRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getParameterRuleAccess().getConstraintsConstraintRuleParserRuleCall_0_0()); 
@@ -19609,17 +19034,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParameterRule__TypeAssignment_1"
-    // InternalBaseLanguage.g:6009:1: rule__ParameterRule__TypeAssignment_1 : ( ruleTypeRule ) ;
+    // InternalBaseLanguage.g:5844:1: rule__ParameterRule__TypeAssignment_1 : ( ruleTypeRule ) ;
     public final void rule__ParameterRule__TypeAssignment_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:6013:1: ( ( ruleTypeRule ) )
-            // InternalBaseLanguage.g:6014:2: ( ruleTypeRule )
+            // InternalBaseLanguage.g:5848:1: ( ( ruleTypeRule ) )
+            // InternalBaseLanguage.g:5849:2: ( ruleTypeRule )
             {
-            // InternalBaseLanguage.g:6014:2: ( ruleTypeRule )
-            // InternalBaseLanguage.g:6015:3: ruleTypeRule
+            // InternalBaseLanguage.g:5849:2: ( ruleTypeRule )
+            // InternalBaseLanguage.g:5850:3: ruleTypeRule
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getParameterRuleAccess().getTypeTypeRuleParserRuleCall_1_0()); 
@@ -19654,17 +19079,17 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ParameterRule__NameAssignment_2"
-    // InternalBaseLanguage.g:6024:1: rule__ParameterRule__NameAssignment_2 : ( ruleStringOrId ) ;
+    // InternalBaseLanguage.g:5859:1: rule__ParameterRule__NameAssignment_2 : ( ruleStringOrId ) ;
     public final void rule__ParameterRule__NameAssignment_2() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalBaseLanguage.g:6028:1: ( ( ruleStringOrId ) )
-            // InternalBaseLanguage.g:6029:2: ( ruleStringOrId )
+            // InternalBaseLanguage.g:5863:1: ( ( ruleStringOrId ) )
+            // InternalBaseLanguage.g:5864:2: ( ruleStringOrId )
             {
-            // InternalBaseLanguage.g:6029:2: ( ruleStringOrId )
-            // InternalBaseLanguage.g:6030:3: ruleStringOrId
+            // InternalBaseLanguage.g:5864:2: ( ruleStringOrId )
+            // InternalBaseLanguage.g:5865:3: ruleStringOrId
             {
             if ( state.backtracking==0 ) {
                before(grammarAccess.getParameterRuleAccess().getNameStringOrIdParserRuleCall_2_0()); 
@@ -19697,59 +19122,29 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
     }
     // $ANTLR end "rule__ParameterRule__NameAssignment_2"
 
-    // $ANTLR start synpred59_InternalBaseLanguage
-    public final void synpred59_InternalBaseLanguage_fragment() throws RecognitionException {   
-        // InternalBaseLanguage.g:5092:3: ( rule__QualifiedName__Group_1__0 )
-        // InternalBaseLanguage.g:5092:3: rule__QualifiedName__Group_1__0
-        {
-        pushFollow(FOLLOW_2);
-        rule__QualifiedName__Group_1__0();
-
-        state._fsp--;
-        if (state.failed) return ;
-
-        }
-    }
-    // $ANTLR end synpred59_InternalBaseLanguage
-
     // Delegated rules
-
-    public final boolean synpred59_InternalBaseLanguage() {
-        state.backtracking++;
-        int start = input.mark();
-        try {
-            synpred59_InternalBaseLanguage_fragment(); // can never throw exception
-        } catch (RecognitionException re) {
-            System.err.println("impossible: "+re);
-        }
-        boolean success = !state.failed;
-        input.rewind(start);
-        state.backtracking--;
-        state.failed=false;
-        return success;
-    }
 
 
     protected DFA1 dfa1 = new DFA1(this);
     static final String dfa_1s = "\14\uffff";
     static final String dfa_2s = "\2\uffff\2\7\6\uffff\2\7";
     static final String dfa_3s = "\1\4\1\uffff\2\22\4\uffff\1\4\1\uffff\2\22";
-    static final String dfa_4s = "\1\75\1\uffff\2\60\4\uffff\1\5\1\uffff\2\60";
+    static final String dfa_4s = "\1\73\1\uffff\2\56\4\uffff\1\5\1\uffff\2\56";
     static final String dfa_5s = "\1\uffff\1\1\2\uffff\1\3\1\4\1\5\1\6\1\uffff\1\2\2\uffff";
     static final String dfa_6s = "\14\uffff}>";
     static final String[] dfa_7s = {
-            "\1\3\1\2\3\4\10\uffff\1\4\17\uffff\1\1\2\uffff\1\5\1\uffff\1\6\2\7\1\uffff\3\7\20\uffff\1\4",
+            "\1\3\1\2\3\4\10\uffff\1\4\17\uffff\1\1\2\uffff\1\5\1\uffff\1\6\1\7\1\uffff\2\7\20\uffff\1\4",
             "",
-            "\17\7\1\uffff\2\7\1\11\1\7\3\uffff\1\10\3\uffff\1\4\2\uffff\1\7",
-            "\17\7\1\uffff\2\7\1\11\1\7\3\uffff\1\10\3\uffff\1\4\2\uffff\1\7",
+            "\17\7\1\uffff\2\7\1\11\1\7\2\uffff\1\10\2\uffff\1\4\2\uffff\1\7",
+            "\17\7\1\uffff\2\7\1\11\1\7\2\uffff\1\10\2\uffff\1\4\2\uffff\1\7",
             "",
             "",
             "",
             "",
             "\1\13\1\12",
             "",
-            "\17\7\1\uffff\2\7\1\11\1\7\3\uffff\1\10\3\uffff\1\4\2\uffff\1\7",
-            "\17\7\1\uffff\2\7\1\11\1\7\3\uffff\1\10\3\uffff\1\4\2\uffff\1\7"
+            "\17\7\1\uffff\2\7\1\11\1\7\2\uffff\1\10\2\uffff\1\4\2\uffff\1\7",
+            "\17\7\1\uffff\2\7\1\11\1\7\2\uffff\1\10\2\uffff\1\4\2\uffff\1\7"
     };
 
     static final short[] dfa_1 = DFA.unpackEncodedString(dfa_1s);
@@ -19774,7 +19169,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             this.transition = dfa_7;
         }
         public String getDescription() {
-            return "1402:1: rule__ReadExpressionRule__Alternatives : ( ( ruleArrayRule ) | ( ruleCallRule ) | ( ruleLiteralRule ) | ( ruleParenthesesRule ) | ( rulePathExpressionRule ) | ( ruleReferenceRule ) );";
+            return "1352:1: rule__ReadExpressionRule__Alternatives : ( ( ruleArrayRule ) | ( ruleCallRule ) | ( ruleLiteralRule ) | ( ruleParenthesesRule ) | ( rulePathExpressionRule ) | ( ruleReferenceRule ) );";
         }
     }
  
@@ -19783,7 +19178,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
     public static final BitSet FOLLOW_2 = new BitSet(new long[]{0x0000000000000002L});
     public static final BitSet FOLLOW_3 = new BitSet(new long[]{0x0000000020000000L});
     public static final BitSet FOLLOW_4 = new BitSet(new long[]{0x0000000020000002L});
-    public static final BitSet FOLLOW_5 = new BitSet(new long[]{0x30001DD2030201F0L});
+    public static final BitSet FOLLOW_5 = new BitSet(new long[]{0x0C0006D2030201F0L});
     public static final BitSet FOLLOW_6 = new BitSet(new long[]{0x0000000040000000L});
     public static final BitSet FOLLOW_7 = new BitSet(new long[]{0x0000000040000002L});
     public static final BitSet FOLLOW_8 = new BitSet(new long[]{0x0000000080000000L});
@@ -19796,36 +19191,35 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
     public static final BitSet FOLLOW_15 = new BitSet(new long[]{0x000000001C000002L});
     public static final BitSet FOLLOW_16 = new BitSet(new long[]{0x0000000100000000L});
     public static final BitSet FOLLOW_17 = new BitSet(new long[]{0x0000000200000000L});
-    public static final BitSet FOLLOW_18 = new BitSet(new long[]{0x30001DD6030201F0L});
+    public static final BitSet FOLLOW_18 = new BitSet(new long[]{0x0C0006D6030201F0L});
     public static final BitSet FOLLOW_19 = new BitSet(new long[]{0x0000000800000000L});
     public static final BitSet FOLLOW_20 = new BitSet(new long[]{0x0000000800000002L});
     public static final BitSet FOLLOW_21 = new BitSet(new long[]{0x0000002000000000L});
     public static final BitSet FOLLOW_22 = new BitSet(new long[]{0x0000000000000040L});
     public static final BitSet FOLLOW_23 = new BitSet(new long[]{0x0000001000000000L});
-    public static final BitSet FOLLOW_24 = new BitSet(new long[]{0x30001DF2030201F0L});
-    public static final BitSet FOLLOW_25 = new BitSet(new long[]{0x0000008000000000L});
-    public static final BitSet FOLLOW_26 = new BitSet(new long[]{0x0000020000000000L});
-    public static final BitSet FOLLOW_27 = new BitSet(new long[]{0x0000020000000002L});
-    public static final BitSet FOLLOW_28 = new BitSet(new long[]{0x0000000000000030L});
-    public static final BitSet FOLLOW_29 = new BitSet(new long[]{0x0000200000000000L});
-    public static final BitSet FOLLOW_30 = new BitSet(new long[]{0x0000400000000030L});
-    public static final BitSet FOLLOW_31 = new BitSet(new long[]{0x0000000000000032L});
-    public static final BitSet FOLLOW_32 = new BitSet(new long[]{0x0000800000000000L});
-    public static final BitSet FOLLOW_33 = new BitSet(new long[]{0x0001000000000000L});
-    public static final BitSet FOLLOW_34 = new BitSet(new long[]{0x0000000000018010L});
-    public static final BitSet FOLLOW_35 = new BitSet(new long[]{0x2000000000020000L});
-    public static final BitSet FOLLOW_36 = new BitSet(new long[]{0x20000000000201F0L});
-    public static final BitSet FOLLOW_37 = new BitSet(new long[]{0x0002000000000002L});
-    public static final BitSet FOLLOW_38 = new BitSet(new long[]{0x0004000000000000L});
-    public static final BitSet FOLLOW_39 = new BitSet(new long[]{0x4FF8184000000000L});
-    public static final BitSet FOLLOW_40 = new BitSet(new long[]{0x0001800000000000L});
-    public static final BitSet FOLLOW_41 = new BitSet(new long[]{0x0010000000000000L});
-    public static final BitSet FOLLOW_42 = new BitSet(new long[]{0x0000080000000000L});
-    public static final BitSet FOLLOW_43 = new BitSet(new long[]{0x0020000000000000L});
-    public static final BitSet FOLLOW_44 = new BitSet(new long[]{0x0040000000000000L});
-    public static final BitSet FOLLOW_45 = new BitSet(new long[]{0x0080000000000000L});
-    public static final BitSet FOLLOW_46 = new BitSet(new long[]{0x0100000000000000L});
-    public static final BitSet FOLLOW_47 = new BitSet(new long[]{0x0200000000000000L});
-    public static final BitSet FOLLOW_48 = new BitSet(new long[]{0x07A0000000000000L});
+    public static final BitSet FOLLOW_24 = new BitSet(new long[]{0x0C0006F2030201F0L});
+    public static final BitSet FOLLOW_25 = new BitSet(new long[]{0x0000010000000000L});
+    public static final BitSet FOLLOW_26 = new BitSet(new long[]{0x0000000000000030L});
+    public static final BitSet FOLLOW_27 = new BitSet(new long[]{0x0000010000000002L});
+    public static final BitSet FOLLOW_28 = new BitSet(new long[]{0x0000080000000000L});
+    public static final BitSet FOLLOW_29 = new BitSet(new long[]{0x0000100000000030L});
+    public static final BitSet FOLLOW_30 = new BitSet(new long[]{0x0000000000000032L});
+    public static final BitSet FOLLOW_31 = new BitSet(new long[]{0x0000200000000000L});
+    public static final BitSet FOLLOW_32 = new BitSet(new long[]{0x0000400000000000L});
+    public static final BitSet FOLLOW_33 = new BitSet(new long[]{0x0000000000018010L});
+    public static final BitSet FOLLOW_34 = new BitSet(new long[]{0x0800000000020000L});
+    public static final BitSet FOLLOW_35 = new BitSet(new long[]{0x08000000000201F0L});
+    public static final BitSet FOLLOW_36 = new BitSet(new long[]{0x0000800000000002L});
+    public static final BitSet FOLLOW_37 = new BitSet(new long[]{0x0001000000000000L});
+    public static final BitSet FOLLOW_38 = new BitSet(new long[]{0x13FE064000000000L});
+    public static final BitSet FOLLOW_39 = new BitSet(new long[]{0x0000600000000000L});
+    public static final BitSet FOLLOW_40 = new BitSet(new long[]{0x0004000000000000L});
+    public static final BitSet FOLLOW_41 = new BitSet(new long[]{0x0000020000000000L});
+    public static final BitSet FOLLOW_42 = new BitSet(new long[]{0x0008000000000000L});
+    public static final BitSet FOLLOW_43 = new BitSet(new long[]{0x0010000000000000L});
+    public static final BitSet FOLLOW_44 = new BitSet(new long[]{0x0020000000000000L});
+    public static final BitSet FOLLOW_45 = new BitSet(new long[]{0x0040000000000000L});
+    public static final BitSet FOLLOW_46 = new BitSet(new long[]{0x0080000000000000L});
+    public static final BitSet FOLLOW_47 = new BitSet(new long[]{0x01E8000000000000L});
 
 }

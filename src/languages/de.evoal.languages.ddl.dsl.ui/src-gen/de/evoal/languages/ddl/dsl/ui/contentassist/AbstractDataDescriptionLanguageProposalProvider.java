@@ -125,7 +125,4 @@ public abstract class AbstractDataDescriptionLanguageProposalProvider extends Ba
 	public void complete_StructuredDataDescriptionRule(EObject model, RuleCall ruleCall, ContentAssistContext context, ICompletionProposalAcceptor acceptor) {
 		// subclasses may override
 	}
-	public void complete_StatementRule(EObject model, RuleCall ruleCall, ContentAssistContext context, ICompletionProposalAcceptor acceptor) {
-		// subclasses may override
-	}
 }

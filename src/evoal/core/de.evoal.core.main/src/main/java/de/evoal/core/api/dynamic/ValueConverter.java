@@ -40,7 +40,6 @@ import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
-import de.evoal.languages.v202704.base.expressions.ConfigurationReference;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.Instance;
@@ -497,8 +496,6 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
             return helper.featureOf(space.getEClass(), (DataDescription) description);
 
-        } else if (object instanceof ConfigurationReference) {
-            return object;
         } else {
             throw new IllegalStateException("Not yet implemented: " + object.eClass() + " -- " + object);
         }
@@ -515,22 +512,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
     @Override
     public Object caseAttributeReference(final AttributeReference reference) {
-        EObject base = (EObject) doSwitch(reference.getSelf());
-
-        for (final ValueDefinitionReference child : reference.getChain()) {
-            assert child.isAttributeReference();
-            final AttributeDefinition attr = (AttributeDefinition) child.getDefinition();
-
-            base = ((Instance) base)
-                    .getAttributes()
-                    .stream()
-                    .filter(a -> a.getDefinition().equals(attr))
-                    .findFirst()
-                    .get()
-                    .getValue();
-        }
-
-        return doSwitch(base);
+        throw new IllegalArgumentException("'self' can only be part of a constraint expression.");
     }
 
     @Override

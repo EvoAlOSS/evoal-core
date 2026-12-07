@@ -15,7 +15,6 @@ import de.evoal.languages.v202704.base.expressions.OrExpression;
 import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
-import de.evoal.languages.v202704.base.expressions.SelfReference;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
@@ -123,9 +122,7 @@ public class DataReferenceSwitch extends ExpressionsSwitch<DataDescription> {
 
     @Override
     public DataDescription caseValueReference(final ValueReference object) {
-        if(object instanceof SelfReference) {
-            throw  new IllegalStateException("Not yet implemented");
-        } else if(object instanceof TypeDefinitionReference){
+        if(object instanceof TypeDefinitionReference){
             return (DataDescription) ((TypeDefinitionReference)object).getDefinition();
         } else {
             throw new IllegalArgumentException("Type of reference not yet supported: " + object.getClass().getName());

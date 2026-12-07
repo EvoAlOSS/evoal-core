@@ -6,10 +6,6 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.languages.interpreter.AbstractExpressionEvaluator;
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
-import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
-import de.evoal.languages.v202704.base.expressions.Attribute;
-import de.evoal.languages.v202704.base.expressions.Instance;
-import de.evoal.languages.v202704.base.expressions.SelfReference;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.ValueReference;
 import de.evoal.languages.v202704.execution.VariableReference;
@@ -30,21 +26,13 @@ public class LiteralSwitch extends AbstractExpressionEvaluator {
 
         if(reference instanceof VariableReference varReference) {
             return state.get(varReference.getVariable());
-        } else if(reference instanceof ValueDefinitionReference definition) {
-            if (definition.getDefinition() instanceof AttributeDefinition attributeDefinition) {
-                final Instance instance = (Instance) state.getByName("self");
-                final Attribute attribute = instance.findAttribute(attributeDefinition);
-
-                return doSwitch(attribute.getValue());
-            }
+        } else if(reference instanceof ValueDefinitionReference definition
+                && definition.getDefinition() instanceof AttributeDefinition attribute) {
+            throw new IllegalArgumentException("The attribute '" + attribute.getName()
+                                               + "' can only be part of a constraint expression.");
         }
 
         return super.caseValueReference(reference);
-    }
-
-    @Override
-    public Object caseSelfReference(final SelfReference reference) {
-        return state.getByName("self");
     }
 
     @Override

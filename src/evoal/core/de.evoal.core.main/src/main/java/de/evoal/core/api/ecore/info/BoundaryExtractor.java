@@ -13,14 +13,13 @@ import de.evoal.languages.v202704.base.definitions.Constrained;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.RepresentationType;
 import de.evoal.languages.v202704.base.definitions.TypedBaseDataDescription;
-import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
 
 /**
  * Extracts the boundaries of a data description from its {@code @LowerBoundary} and
  *   {@code @UpperBoundary} constraints (types of the DL module {@code de.evoal.core.constraints}).
- *   Constraints of the data description and of its data type are considered. Other
- *   constraints, e.g., statements like {@code value >= 0.0}, are ignored.
+ *   Annotations of the data description and of its data type are considered. Other
+ *   annotations are ignored.
  *
  * The extractor works on the parsed model and is used while creating the space classes and
  *   the classes of DL types.
@@ -72,7 +71,7 @@ public final class BoundaryExtractor {
             return own;
         }
 
-        final List<Expression> typeConstraints = ((Constrained) typed.getType()).getConstraints();
+        final List<Instance> typeConstraints = ((Constrained) typed.getType()).getConstraints();
         final Extracted ofType = extract(typeConstraints, subject);
         final boolean isInteger = typed.getRepresentation() == RepresentationType.INTEGER;
         final Extracted forData = isInteger ? toWholeNumbers(ofType) : ofType;
@@ -96,7 +95,7 @@ public final class BoundaryExtractor {
      * @param subject The element in messages, e.g. {@code data 'x'}.
      * @throws IllegalStateException if the boundaries contradict each other.
      */
-    private static Extracted extract(final List<? extends Expression> constraints, final String subject) {
+    private static Extracted extract(final List<Instance> constraints, final String subject) {
         Optional<Bound> lower = Optional.empty();
         Optional<Bound> upper = Optional.empty();
 

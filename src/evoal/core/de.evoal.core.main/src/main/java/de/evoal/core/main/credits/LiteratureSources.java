@@ -141,9 +141,8 @@ public record LiteratureSources(Map<String, List<String>> dlCitations,
                                          final String citer,
                                          final String file,
                                          final List<String> problems) {
-        for(final EObject constraint : definition.getConstraints()) {
-            if(!(constraint instanceof Instance annotation) || annotation.getDefinition() == null
-               || !annotation.getDefinition().eIsProxy()) {
+        for(final Instance annotation : definition.getConstraints()) {
+            if(annotation.getDefinition() == null || !annotation.getDefinition().eIsProxy()) {
                 continue;
             }
 

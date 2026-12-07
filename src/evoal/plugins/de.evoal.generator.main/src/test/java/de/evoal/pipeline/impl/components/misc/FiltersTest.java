@@ -223,14 +223,6 @@ public class FiltersTest {
         }
 
         @Test
-        public void aConstraintThatIsNoAnnotationStopsAtStartUp() {
-            final InitializationException e = Assertions.assertThrows(InitializationException.class, () -> validation(dataOf("unsupported.ddl"), 10, "u"));
-
-            Assertions.assertTrue(e.getMessage().contains("'u'"), e.getMessage());
-            Assertions.assertTrue(e.getMessage().contains("not supported"), e.getMessage());
-        }
-
-        @Test
         public void tooManyRejectionsInARowStopTheRun() throws InitializationException {
             final ConstraintValidation validation = validation(2, "a", "b");
 

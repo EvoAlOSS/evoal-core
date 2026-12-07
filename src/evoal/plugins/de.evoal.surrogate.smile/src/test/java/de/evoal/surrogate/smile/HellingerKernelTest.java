@@ -157,8 +157,6 @@ public class HellingerKernelTest {
             final Instance requires = hellinger.getDefinition()
                                                .getConstraints()
                                                .stream()
-                                               .filter(Instance.class::isInstance)
-                                               .map(Instance.class::cast)
                                                .filter(constraint -> isNamed(constraint, "Requires"))
                                                .findFirst()
                                                .orElseThrow(() -> new AssertionError("'hellinger' has no @Requires"));

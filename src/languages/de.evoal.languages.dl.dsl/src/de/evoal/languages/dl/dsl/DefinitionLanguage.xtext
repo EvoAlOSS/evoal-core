@@ -3,7 +3,6 @@ grammar de.evoal.languages.dl.dsl.DefinitionLanguage with de.evoal.languages.bas
 import "https://evoal.de/v202704/languages/dl"
 import "https://evoal.de/v202704/languages/ddl" as ddl
 import "https://evoal.de/v202704/languages/base/definitions" as definitions
-import "https://evoal.de/v202704/languages/base/expressions" as expressions
 import "https://evoal.de/v202704/languages/base/types" as types
 
 
@@ -22,7 +21,6 @@ EnumTypeDefinitionRule returns definitions::EnumDefinition:
 	(constraints += BaseLanguage::ConstraintRule)*
 	scale = ScaleType 
 	'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
-	('with' 'constraints' ':' (constraints += StatementRule)*)?
 ';'
 ;
 
@@ -31,8 +29,4 @@ enum ScaleType returns definitions::ScaleType:
 	Ordinal = 'ordinal' |
 	Cardinal = 'cardinal' |
 	Quotient = 'quotient'
-;
-
-StatementRule returns expressions::Expression:
-	BaseLanguage::ExpressionRule ';'
 ;

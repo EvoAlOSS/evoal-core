@@ -88,8 +88,8 @@ public final class FitnessComponentRequirements {
     private static void checkType(final ClassDefinition definition, final int components)
             throws InitializationException {
         for(ClassDefinition type = definition; type != null; type = type.getSuperType()) {
-            for(final Expression constraint : type.getConstraints()) {
-                if(constraint instanceof Instance annotation && isRequirement(annotation)) {
+            for(final Instance annotation : type.getConstraints()) {
+                if(isRequirement(annotation)) {
                     checkAnnotation(definition, annotation, components);
                 }
             }

@@ -70,11 +70,10 @@ of the stream, every filter logs how many rows it kept (`PipelineFilterImpl`).
   g >= 0, g > 0 for `<` and `>`). A violated annotation leads to the reaction to its `severity`,
   a violated declaration to the reaction to errors: `'error-reaction'` (default `drop`) and
   `'warning-reaction'` (default `keep`), each one of `drop`, `keep` (pass the row and log the
-  number of such rows per constraint at the end) and `stop`; stop takes precedence over drop,
+  number of such rows per constraint at the end) and `stop`. Stop takes precedence over drop,
   drop over keep. The run stops at start-up if a constraint compares data the step does
-  not read, if a constraint is an equality (generated data almost never satisfies g = 0 exactly;
-  compute the dependent data in a step instead), or if a data description has a constraint that
-  is no annotation (`with constraints: ...`), which nothing evaluates.
+  not read or if a constraint is an equality. Generated data almost never satisfies g = 0 exactly,
+  so compute the dependent data in a step instead.
 - `'rejection-sampling'` keeps a row with the probability p that its `'acceptance-probability'`
   computes from the read data (acceptance-rejection method, von Neumann 1951; Devroye 1986). It
   draws a uniform u in [0, 1) for every row from its own random stream (`RandomStreams`) and keeps

@@ -849,7 +849,6 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	
 	//ReferenceRule returns ReadExpression:
 	//    ValuelDefinitionReferenceRule
-	//    | ConfigurationReferenceRule
 	//    | TypeDefinitionReferenceRule
 	//    | AttributeReferenceRule
 	//;
@@ -861,20 +860,14 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 		return getReferenceRuleAccess().getRule();
 	}
 	
-	//SelfReferenceRule returns SelfReference:
-	//    {SelfReference} 'self' | {SelfReference} 'value'
-	//;
-	public BaseLanguageGrammarAccess.SelfReferenceRuleElements getSelfReferenceRuleAccess() {
-		return gaBaseLanguage.getSelfReferenceRuleAccess();
-	}
-	
-	public ParserRule getSelfReferenceRuleRule() {
-		return getSelfReferenceRuleAccess().getRule();
-	}
-	
+	///**
+	// * An attribute of the object that a constraint checks, e.g. self.'lower', or of an object in one
+	// * of its attributes, e.g. self.'range'.'lower'. Every name is an attribute of the type of the one
+	// * before it (see AttributeReferenceScopes).
+	// */
 	//AttributeReferenceRule returns AttributeReference:
-	//    self = SelfReferenceRule
-	//    ('.' chain += ValuelDefinitionReferenceRule)*
+	//    'self' '.' attribute = [AttributeDefinition|StringOrId]
+	//    ({AttributeReference.target = current} '.' attribute = [AttributeDefinition|StringOrId])*
 	//;
 	public BaseLanguageGrammarAccess.AttributeReferenceRuleElements getAttributeReferenceRuleAccess() {
 		return gaBaseLanguage.getAttributeReferenceRuleAccess();
@@ -882,17 +875,6 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	
 	public ParserRule getAttributeReferenceRuleRule() {
 		return getAttributeReferenceRuleAccess().getRule();
-	}
-	
-	//ConfigurationReferenceRule returns ConfigurationReference:
-	//    'tree' reference = StringOrId
-	//;
-	public BaseLanguageGrammarAccess.ConfigurationReferenceRuleElements getConfigurationReferenceRuleAccess() {
-		return gaBaseLanguage.getConfigurationReferenceRuleAccess();
-	}
-	
-	public ParserRule getConfigurationReferenceRuleRule() {
-		return getConfigurationReferenceRuleAccess().getRule();
 	}
 	
 	///**

@@ -67,8 +67,6 @@ public final class LiteratureReader {
     private static void addOwnKeys(final Definition definition, final Set<String> keys) {
         definition.getConstraints()
                   .stream()
-                  .filter(Instance.class::isInstance)
-                  .map(Instance.class::cast)
                   .filter(LiteratureReader::isLiterature)
                   .flatMap(instance -> instance.getAttributes().stream())
                   .filter(attribute -> attribute.getDefinition() != null

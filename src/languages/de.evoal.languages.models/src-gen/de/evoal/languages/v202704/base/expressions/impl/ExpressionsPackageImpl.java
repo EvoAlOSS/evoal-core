@@ -19,7 +19,6 @@ import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.ComparisonOperator;
-import de.evoal.languages.v202704.base.expressions.ConfigurationReference;
 import de.evoal.languages.v202704.base.expressions.ConstantExpression;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
@@ -38,7 +37,6 @@ import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.ReadExpression;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
-import de.evoal.languages.v202704.base.expressions.SelfReference;
 import de.evoal.languages.v202704.base.expressions.SiPrefix;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
@@ -248,20 +246,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	private EClass attributeReferenceEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	private EClass selfReferenceEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	private EClass configurationReferenceEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -992,7 +976,7 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getAttributeReference_Self()
+	public EReference getAttributeReference_Target()
 	{
 		return (EReference)attributeReferenceEClass.getEStructuralFeatures().get(0);
 	}
@@ -1003,42 +987,9 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getAttributeReference_Chain()
+	public EReference getAttributeReference_Attribute()
 	{
 		return (EReference)attributeReferenceEClass.getEStructuralFeatures().get(1);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EClass getSelfReference()
-	{
-		return selfReferenceEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EClass getConfigurationReference()
-	{
-		return configurationReferenceEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getConfigurationReference_Reference()
-	{
-		return (EAttribute)configurationReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -1362,13 +1313,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		valueReferenceEClass = createEClass(VALUE_REFERENCE);
 
 		attributeReferenceEClass = createEClass(ATTRIBUTE_REFERENCE);
-		createEReference(attributeReferenceEClass, ATTRIBUTE_REFERENCE__SELF);
-		createEReference(attributeReferenceEClass, ATTRIBUTE_REFERENCE__CHAIN);
-
-		selfReferenceEClass = createEClass(SELF_REFERENCE);
-
-		configurationReferenceEClass = createEClass(CONFIGURATION_REFERENCE);
-		createEAttribute(configurationReferenceEClass, CONFIGURATION_REFERENCE__REFERENCE);
+		createEReference(attributeReferenceEClass, ATTRIBUTE_REFERENCE__TARGET);
+		createEReference(attributeReferenceEClass, ATTRIBUTE_REFERENCE__ATTRIBUTE);
 
 		valueDefinitionReferenceEClass = createEClass(VALUE_DEFINITION_REFERENCE);
 		createEReference(valueDefinitionReferenceEClass, VALUE_DEFINITION_REFERENCE__DEFINITION);
@@ -1454,8 +1400,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		instanceEClass.getESuperTypes().add(this.getLiteral());
 		valueReferenceEClass.getESuperTypes().add(this.getConstantExpression());
 		attributeReferenceEClass.getESuperTypes().add(this.getReadExpression());
-		selfReferenceEClass.getESuperTypes().add(this.getValueReference());
-		configurationReferenceEClass.getESuperTypes().add(this.getValueReference());
 		valueDefinitionReferenceEClass.getESuperTypes().add(this.getValueReference());
 		typeDefinitionReferenceEClass.getESuperTypes().add(this.getValueReference());
 		booleanLiteralEClass.getESuperTypes().add(this.getLiteral());
@@ -1551,20 +1495,13 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		initEClass(valueReferenceEClass, ValueReference.class, "ValueReference", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
 		initEClass(attributeReferenceEClass, AttributeReference.class, "AttributeReference", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEReference(getAttributeReference_Self(), this.getSelfReference(), null, "self", null, 1, 1, AttributeReference.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getAttributeReference_Chain(), this.getValueDefinitionReference(), null, "chain", null, 0, -1, AttributeReference.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
-
-		initEClass(selfReferenceEClass, SelfReference.class, "SelfReference", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-
-		initEClass(configurationReferenceEClass, ConfigurationReference.class, "ConfigurationReference", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getConfigurationReference_Reference(), ecorePackage.getEString(), "reference", null, 1, 1, ConfigurationReference.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getAttributeReference_Target(), this.getAttributeReference(), null, "target", null, 0, 1, AttributeReference.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getAttributeReference_Attribute(), theDefinitionsPackage.getAttributeDefinition(), null, "attribute", null, 1, 1, AttributeReference.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(valueDefinitionReferenceEClass, ValueDefinitionReference.class, "ValueDefinitionReference", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getValueDefinitionReference_Definition(), theDefinitionsPackage.getValueDefinition(), null, "definition", null, 1, 1, ValueDefinitionReference.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		addEOperation(valueDefinitionReferenceEClass, ecorePackage.getEBoolean(), "isEnumLiteralReference", 1, 1, IS_UNIQUE, IS_ORDERED);
-
-		addEOperation(valueDefinitionReferenceEClass, ecorePackage.getEBoolean(), "isAttributeReference", 1, 1, IS_UNIQUE, IS_ORDERED);
 
 		initEClass(typeDefinitionReferenceEClass, TypeDefinitionReference.class, "TypeDefinitionReference", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getTypeDefinitionReference_Definition(), theDefinitionsPackage.getTypeDefinition(), null, "definition", null, 0, 1, TypeDefinitionReference.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1710,13 +1647,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		   });
 		addAnnotation
 		  (getUnaryAddOrSubtractExpression_Operators(),
-		   source,
-		   new String[]
-		   {
-			   "nullFree", "false"
-		   });
-		addAnnotation
-		  (getAttributeReference_Chain(),
 		   source,
 		   new String[]
 		   {

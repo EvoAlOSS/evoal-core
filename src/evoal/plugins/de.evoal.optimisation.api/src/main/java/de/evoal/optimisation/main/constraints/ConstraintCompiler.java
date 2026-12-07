@@ -20,7 +20,6 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.ExpressionText;
-import de.evoal.core.api.languages.base.CallSwitch;
 import de.evoal.core.api.languages.base.DataReferenceSwitch;
 import de.evoal.core.api.languages.base.NumberSwitch;
 import de.evoal.core.api.languages.base.StringSwitch;
@@ -230,8 +229,6 @@ public class ConstraintCompiler {
         final List<Call> calls = modules.stream()
                                         .map(DataDescriptionModule::getConstraints)
                                         .flatMap(Collection::stream)
-                                        .map(ConstraintCompiler::toCall)
-                                        .flatMap(Optional::stream)
                                         .toList();
 
         return new DdlCalls(calls, searchByData, objectivesByData);
@@ -284,17 +281,6 @@ public class ConstraintCompiler {
             throw new IllegalArgumentException("'" + function + "' needs " + count + " parameters, but has " + actual
                                                + ": " + text + ".");
         }
-    }
-
-    private static Optional<Call> toCall(final Expression expression) {
-        final Call call = new CallSwitch().doSwitch(expression);
-
-        if(call == null) {
-            final String text = ExpressionText.of(expression);
-            log.warn("Ignoring the entry '{}' of a constraints section: it is no call.", text);
-        }
-
-        return Optional.ofNullable(call);
     }
 
     private static Constraint toConstraint(final int number,

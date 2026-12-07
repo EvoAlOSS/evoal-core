@@ -26,10 +26,10 @@
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EReference" name="constraints" ordered="false"
-        upperBound="-1" eType="ecore:EClass expressions.ecore#//Expression"
+        upperBound="-1" eType="ecore:EClass expressions.ecore#//Call"
         containment="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="List of global constraints"/>
+        <details key="documentation" value="The declarations of the section constraints, e.g. constraint(data 'x' &lt; data 'y', &quot;group&quot;)."/>
       </eAnnotations>
       <eAnnotations source="http://www.eclipse.org/OCL/Collection">
         <details key="nullFree" value="false"/>

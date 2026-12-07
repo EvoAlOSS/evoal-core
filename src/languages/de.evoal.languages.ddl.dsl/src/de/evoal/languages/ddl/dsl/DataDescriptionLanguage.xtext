@@ -6,7 +6,6 @@ import "http://www.eclipse.org/emf/2002/Ecore" as ecore
 import "https://evoal.de/v202704/languages/base" as base
 import "https://evoal.de/v202704/languages/base/types" as types
 import "https://evoal.de/v202704/languages/base/definitions" as definitions
-import "https://evoal.de/v202704/languages/base/expressions" as expressions
 
 
 DataDescriptionModelRule returns DataDescriptionModule: 
@@ -14,7 +13,7 @@ DataDescriptionModelRule returns DataDescriptionModule:
 	'module' name = QualifiedName '{'
 		('types' ':' (types += DataTypeDefinitionRule)* )?
 		('data' ':' (descriptions += DataDescriptionRule)* )?
-		('constraints' ':' (constraints += StatementRule)*)?
+		('constraints' ':' (constraints += BaseLanguage::CallRule ';')*)?
 	'}'
 ;
 
@@ -38,7 +37,7 @@ DataTypeDefinitionRule returns definitions::Definition:
 BaseDataTypeTypeDefinitionRule returns definitions::DataTypeTypeDefinition:
 	(constraints += BaseLanguage::ConstraintRule)*
 	scale = ScaleType 
-	'type' name = StringOrId  ('with' 'constraints' ':' (constraints += StatementRule)*)?
+	'type' name = StringOrId
 ';'
 ;
 
@@ -50,7 +49,6 @@ EnumTypeDefinitionRule returns definitions::EnumDefinition:
 	(constraints += BaseLanguage::ConstraintRule)*
 	scale = ScaleType 
 	'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
-	('with' 'constraints' ':' (constraints += StatementRule)*)?
 ';'
 ;
 
@@ -66,7 +64,6 @@ TypedBaseDataDescriptionRule returns definitions::TypedBaseDataDescription:
 		('type' type = [definitions::DataTypeTypeDefinition|QualifiedName])|
 		('enum' type = [definitions::EnumDefinition|QualifiedName])
 	)
-	('with' 'constraints' ':' (constraints += StatementRule)*)?
 	';'
 ;
 
@@ -75,7 +72,7 @@ TypedBaseDataDescriptionRule returns definitions::TypedBaseDataDescription:
  */
 UntypedBaseDataDescriptionRule returns definitions::UntypedBaseDataDescription:
 	(constraints += BaseLanguage::ConstraintRule)*
- (scale = ScaleType)? representation=RepresentationType 'data' name = StringOrId ('with' 'constraints' ':' (constraints += StatementRule)*)?
+ (scale = ScaleType)? representation=RepresentationType 'data' name = StringOrId
  ';'
 ;
 
@@ -84,6 +81,3 @@ StructuredDataDescriptionRule returns definitions::StructuredDataDescription:
 	'data' name = StringOrId 'of' 'instance'  type = [definitions::ClassDefinition|QualifiedName] ';'
 ;
 
-StatementRule returns expressions::Expression:
-	BaseLanguage::ExpressionRule ';'
-;

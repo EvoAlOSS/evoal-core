@@ -16,7 +16,6 @@ import de.evoal.languages.v202704.base.expressions.ComparisonOperator;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.Instance;
-import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 
@@ -63,12 +62,8 @@ public class MultiVariateCheckerTest {
     }
 
     private static AttributeReference reference(final AttributeDefinition attribute) {
-        final ValueDefinitionReference child = ExpressionsFactory.eINSTANCE.createValueDefinitionReference();
-        child.setDefinition(attribute);
-
         final AttributeReference reference = ExpressionsFactory.eINSTANCE.createAttributeReference();
-        reference.setSelf(ExpressionsFactory.eINSTANCE.createSelfReference());
-        reference.getChain().add(child);
+        reference.setAttribute(attribute);
 
         return reference;
     }

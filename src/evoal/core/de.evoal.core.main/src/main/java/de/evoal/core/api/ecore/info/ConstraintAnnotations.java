@@ -14,14 +14,13 @@ import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
 import de.evoal.languages.v202704.base.expressions.Attribute;
-import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
 
 /**
  * Reads the annotations of the DL module {@code de.evoal.core.constraints} that describe a
  *   value, e.g. {@code @MaximumNumberOfElements { bound := 4; }} or
  *   {@code @Scale { scale := 'measurement-scale.cardinal'; }}, from the parsed model. Other
- *   constraints of the element are ignored.
+ *   annotations of the element are ignored.
  */
 public final class ConstraintAnnotations {
     /**
@@ -49,7 +48,7 @@ public final class ConstraintAnnotations {
      * @param constraints The constraints of an element, e.g. of an attribute.
      * @param typeName The name of the annotation type, e.g. {@code LowerBoundary}.
      */
-    public static List<Instance> annotationsOf(final @NonNull List<? extends Expression> constraints,
+    public static List<Instance> annotationsOf(final @NonNull List<Instance> constraints,
                                                final @NonNull String typeName) {
         return annotationsOf(constraints, BoundaryExtractor.CONSTRAINTS_MODULE, typeName);
     }
@@ -62,12 +61,10 @@ public final class ConstraintAnnotations {
      * @param moduleName The module of the annotation type, e.g. {@code de.evoal.core.ecore}.
      * @param typeName The name of the annotation type, e.g. {@code EcoreType}.
      */
-    public static List<Instance> annotationsOf(final @NonNull List<? extends Expression> constraints,
+    public static List<Instance> annotationsOf(final @NonNull List<Instance> constraints,
                                                final @NonNull String moduleName,
                                                final @NonNull String typeName) {
         return constraints.stream()
-                          .filter(Instance.class::isInstance)
-                          .map(Instance.class::cast)
                           .filter(instance -> isConstraintType(instance, moduleName, typeName))
                           .toList();
     }

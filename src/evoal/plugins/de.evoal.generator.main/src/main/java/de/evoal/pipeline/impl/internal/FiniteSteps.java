@@ -9,7 +9,6 @@ import org.eclipse.emf.ecore.EObject;
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.languages.v202704.base.Module;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.models.v202704.pipeline.ConcreteStep;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
@@ -54,8 +53,8 @@ public final class FiniteSteps {
      */
     public static boolean isFinite(final ClassDefinition type) {
         for(ClassDefinition current = type; current != null; current = current.getSuperType()) {
-            for(final Expression constraint : current.getConstraints()) {
-                if(constraint instanceof Instance annotation && isFiniteAnnotation(annotation)) {
+            for(final Instance annotation : current.getConstraints()) {
+                if(isFiniteAnnotation(annotation)) {
                     return true;
                 }
             }

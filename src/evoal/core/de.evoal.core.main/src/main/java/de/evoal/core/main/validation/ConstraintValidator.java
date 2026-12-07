@@ -82,8 +82,8 @@ public class ConstraintValidator implements InstanceValidator {
         log.debug("Checking the constraints of instance {}.", definition.getName());
 
         for(ClassDefinition type = definition; type != null; type = type.getSuperType()) {
-            for(final Expression constraint : type.getConstraints()) {
-                apply(context, "'" + definition.getName() + "'", constraint, instance);
+            for(final Instance annotation : type.getConstraints()) {
+                apply(context, "'" + definition.getName() + "'", annotation, instance);
             }
         }
 
@@ -118,8 +118,8 @@ public class ConstraintValidator implements InstanceValidator {
             return;
         }
 
-        for(final Expression constraint : attribute.getConstraints()) {
-            apply(context, subject, constraint, computed);
+        for(final Instance annotation : attribute.getConstraints()) {
+            apply(context, subject, annotation, computed);
         }
     }
 
@@ -151,17 +151,15 @@ public class ConstraintValidator implements InstanceValidator {
             return;
         }
 
-        for(final Expression constraint : parameter.getConstraints()) {
-            apply(context, subject, constraint, computed);
+        for(final Instance annotation : parameter.getConstraints()) {
+            apply(context, subject, annotation, computed);
         }
     }
 
-    private void apply(final DiagnosticsContext context, final String subject, final Expression constraint, final Object value) {
-        if(!(constraint instanceof Instance annotation)) {
-            log.warn("Constraints of type {} are not supported.", constraint.eClass().getName());
-            return;
-        }
-
+    private void apply(final DiagnosticsContext context,
+                       final String subject,
+                       final Instance annotation,
+                       final Object value) {
         checkerFor(context, annotation).ifPresent(checker -> {
             final ConstraintCheck result = checker.check(value);
             switch(result) {

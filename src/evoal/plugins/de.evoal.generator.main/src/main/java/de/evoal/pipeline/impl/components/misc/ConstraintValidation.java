@@ -21,7 +21,6 @@ import de.evoal.languages.v202704.base.definitions.Constrained;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.TypedBaseDataDescription;
 import de.evoal.languages.v202704.base.expressions.Call;
-import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -60,9 +59,8 @@ import org.eclipse.emf.ecore.EStructuralFeature;
  *     many passed rows violated the constraint;</li>
  *   <li>{@code stop}: the run stops with the row and the violated constraint.</li>
  * </ul>
- * The step stops at start-up if a constraint compares data that it does not read, if a
- *   constraint is an equality, or if a data description has a constraint that is no
- *   annotation.
+ * The step stops at start-up if a constraint compares data that it does not read or if a
+ *   constraint is an equality.
  */
 @Slf4j
 @Dependent
@@ -245,21 +243,17 @@ public class ConstraintValidation extends PipelineFilterImpl {
     }
 
     private void readAnnotations(final DataDescription description, final EStructuralFeature feature) throws InitializationException {
-        final List<Expression> annotations = new ArrayList<>(description.getConstraints());
+        final List<Instance> annotations = new ArrayList<>(description.getConstraints());
         if(description instanceof TypedBaseDataDescription typed && typed.getType() instanceof Constrained type) {
             annotations.addAll(type.getConstraints());
         }
 
-        for(final Expression annotation : annotations) {
-            if(!(annotation instanceof Instance instance)) {
-                throw new InitializationException("The constraint '" + ExpressionText.of(annotation) + "' of the data '"
-                                                  + description.getName() + "' is not supported; use an annotation "
-                                                  + "(e.g. @UpperBoundary) or a constraint(...) declaration.");
-            }
-
-            final Optional<ConfiguredChecker> checker = checkers.create(instance);
+        for(final Instance annotation : annotations) {
+            final Optional<ConfiguredChecker> checker = checkers.create(annotation);
             if(checker.isPresent()) {
-                annotationChecks.add(new AnnotationCheck(feature, "@" + instance.getDefinition().getName(), checker.get()));
+                final String name = annotation.getDefinition()
+                                              .getName();
+                annotationChecks.add(new AnnotationCheck(feature, "@" + name, checker.get()));
             }
         }
     }

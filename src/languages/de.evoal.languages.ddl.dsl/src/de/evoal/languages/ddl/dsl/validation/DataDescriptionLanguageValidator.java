@@ -4,19 +4,11 @@
  */
 package de.evoal.languages.ddl.dsl.validation;
 
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.xtext.util.Triple;
 import org.eclipse.xtext.validation.Check;
-import org.eclipse.xtext.validation.CheckType;
 
-import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.BasePackage;
-import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.utils.validator.ModuleValidator;
-import de.evoal.languages.utils.validator.ScaleValidator;
-import de.evoal.languages.v202704.base.definitions.ScaleType;
 
 /**
  * This class contains custom validation rules. 
@@ -40,22 +32,8 @@ public class DataDescriptionLanguageValidator extends AbstractDataDescriptionLan
 	@Check
 	public void checkModule(final DataDescriptionModule module) {
 		ModuleValidator.check(module, module.getName(), "ddl", msg -> error(msg, module, BasePackage.Literals.MODULE__NAME));
-
-		for(final Expression expression : module.getConstraints()) {
-			ScaleValidator.check(expression, ScaleType.UNKNOWN, this);
-		}
 	}
 	
-	private void errorConsumer(final Triple<String, EObject, EStructuralFeature> data) {
-		error(data.getFirst(), data.getSecond(), data.getThird());
-	}
-	
-	@Check(CheckType.FAST)
-	public void checkDataDescription(final BaseDataDescription descr) {
-		for(final Expression expression : descr.getConstraints()) {
-			ScaleValidator.check(expression, descr.getScale(), this);
-		}
-	}
 	/*
 	@Check(CheckType.FAST)
 	public void checkEnumTypeDefinition(final EnumDefinition def) {

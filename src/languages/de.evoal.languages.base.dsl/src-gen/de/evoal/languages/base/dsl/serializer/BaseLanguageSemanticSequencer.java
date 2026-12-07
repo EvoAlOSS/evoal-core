@@ -21,7 +21,6 @@ import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
-import de.evoal.languages.v202704.base.expressions.ConfigurationReference;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
@@ -33,7 +32,6 @@ import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
-import de.evoal.languages.v202704.base.expressions.SelfReference;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
@@ -125,9 +123,6 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 			case ExpressionsPackage.COMPARISON_EXPRESSION:
 				sequence_ComparisonExpressionRule(context, (ComparisonExpression) semanticObject); 
 				return; 
-			case ExpressionsPackage.CONFIGURATION_REFERENCE:
-				sequence_ConfigurationReferenceRule(context, (ConfigurationReference) semanticObject); 
-				return; 
 			case ExpressionsPackage.INSTANCE:
 				sequence_InstanceLiteralRule(context, (Instance) semanticObject); 
 				return; 
@@ -157,9 +152,6 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 				return; 
 			case ExpressionsPackage.REAL_LITERAL:
 				sequence_RealLiteralRule(context, (RealLiteral) semanticObject); 
-				return; 
-			case ExpressionsPackage.SELF_REFERENCE:
-				sequence_SelfReferenceRule(context, (SelfReference) semanticObject); 
 				return; 
 			case ExpressionsPackage.STRING_LITERAL:
 				sequence_StringLiteralRule(context, (StringLiteral) semanticObject); 
@@ -317,9 +309,10 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	 *     ReadExpressionRule returns AttributeReference
 	 *     ReferenceRule returns AttributeReference
 	 *     AttributeReferenceRule returns AttributeReference
+	 *     AttributeReferenceRule.AttributeReference_3_0 returns AttributeReference
 	 *
 	 * Constraint:
-	 *     (self=SelfReferenceRule chain+=ValuelDefinitionReferenceRule*)
+	 *     (attribute=[AttributeDefinition|StringOrId] | (target=AttributeReferenceRule_AttributeReference_3_0 attribute=[AttributeDefinition|StringOrId]))
 	 * </pre>
 	 */
 	protected void sequence_AttributeReferenceRule(ISerializationContext context, AttributeReference semanticObject) {
@@ -464,28 +457,6 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	 */
 	protected void sequence_ComparisonExpressionRule(ISerializationContext context, ComparisonExpression semanticObject) {
 		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     ReadExpressionRule returns ConfigurationReference
-	 *     ReferenceRule returns ConfigurationReference
-	 *     ConfigurationReferenceRule returns ConfigurationReference
-	 *
-	 * Constraint:
-	 *     reference=StringOrId
-	 * </pre>
-	 */
-	protected void sequence_ConfigurationReferenceRule(ISerializationContext context, ConfigurationReference semanticObject) {
-		if (errorAcceptor != null) {
-			if (transientValues.isValueTransient(semanticObject, ExpressionsPackage.Literals.CONFIGURATION_REFERENCE__REFERENCE) == ValueTransient.YES)
-				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, ExpressionsPackage.Literals.CONFIGURATION_REFERENCE__REFERENCE));
-		}
-		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
-		feeder.accept(grammarAccess.getConfigurationReferenceRuleAccess().getReferenceStringOrIdParserRuleCall_1_0(), semanticObject.getReference());
-		feeder.finish();
 	}
 	
 	
@@ -848,20 +819,6 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	 * </pre>
 	 */
 	protected void sequence_RealTypeRule(ISerializationContext context, RealType semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     SelfReferenceRule returns SelfReference
-	 *
-	 * Constraint:
-	 *     {SelfReference}
-	 * </pre>
-	 */
-	protected void sequence_SelfReferenceRule(ISerializationContext context, SelfReference semanticObject) {
 		genericSequencer.createSequence(context, semanticObject);
 	}
 	

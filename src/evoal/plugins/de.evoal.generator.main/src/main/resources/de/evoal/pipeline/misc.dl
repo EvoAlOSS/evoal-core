@@ -30,13 +30,12 @@ module 'de.evoal.pipeline.misc' {
 	 *     @LowerBoundary and @UpperBoundary, and
 	 *   - the declarations constraint(comparison, "group") in the constraints sections of the
 	 *     DDL modules that declare the read data.
-	 *   A violated annotation leads to the reaction to its severity; a violated declaration
+	 *   A violated annotation leads to the reaction to its severity. A violated declaration
 	 *   has no severity and leads to the reaction to errors. If a row violates several
 	 *   constraints, stop takes precedence over drop, and drop over keep.
-	 *   The run stops at start-up if a constraint compares data that the step does not read,
-	 *   if a constraint is an equality (generated data almost never satisfies g = 0 exactly;
-	 *   compute the dependent data in a step instead), or if a data description has a
-	 *   constraint that is no annotation (e.g. value < 1.0), which is not supported.
+	 *   The run stops at start-up if a constraint compares data that the step does not read or
+	 *   if a constraint is an equality. Generated data almost never satisfies g = 0 exactly, so
+	 *   compute the dependent data in a step instead.
 	 */
 	type 'constraint-validation' extends Filter {
 		/**
