@@ -20,7 +20,7 @@ module 'search' {
 
 		and minimise data 'y:0'
 
-		// every statistics writer that EvoAl offers
+		// five of the statistics writers of EvoAl
 		document [
 			'best-candidate-per-iteration' {},
 			'best-candidate-so-far' {},

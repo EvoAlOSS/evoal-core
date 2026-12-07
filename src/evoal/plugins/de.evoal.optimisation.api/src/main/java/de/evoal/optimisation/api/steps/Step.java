@@ -5,8 +5,8 @@ import java.util.List;
 import de.evoal.optimisation.api.run.Candidate;
 
 /**
- * A step of an algorithm. Every step belongs to one kind of the meta-algorithm model,
- *   given by the interface it implements.
+ * A step of an algorithm. Every step belongs to one kind of the step model, given by the
+ *   interface it implements.
  */
 public interface Step {
     /**
@@ -23,7 +23,7 @@ public interface Step {
     void execute(SearchState state);
 
     /**
-     * @return The kind of the step in the meta-algorithm model, e.g., {@code Selection}.
+     * @return The kind of the step in the step model, e.g., {@code Selection}.
      */
     String kind();
 

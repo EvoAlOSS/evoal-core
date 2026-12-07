@@ -3,9 +3,11 @@
 ## What it shows
 
 The statistics writers in the `document [...]` list of a problem decide which
-files a search writes. This example uses all of them on a short particle swarm
+files a search writes. This example uses five of them on a short particle swarm
 optimisation (5 particles, 10 iterations) of the Rastrigin function, so the
-files stay small enough to read.
+files stay small enough to read: `'best-candidate-per-iteration'`,
+`'best-candidate-so-far'`, `'candidates-per-iteration'`, `'metrics-per-iteration'`
+and `'memory-model'`.
 
 | Writer | Output | Content |
 |---|---|---|
@@ -14,7 +16,9 @@ files stay small enough to read.
 | `'candidates-per-iteration'` | `candidates-per-iteration.csv` | all individuals of every iteration |
 | `'metrics-per-iteration'` | `metrics-per-iteration.csv` | the metrics of every iteration, e.g., the number of evaluations |
 | `'memory-model'` | `memory-model/*.json` | the whole run: individuals with objectives and fitness, their origin, ranks and metrics |
-| `none` | nothing | disables the output |
+
+The other writers, e.g. `'constraint-statistics'` or the writers of stopping criteria, are
+described in `core.dl` of `de.evoal.optimisation.api`. The writer `none` writes nothing.
 
 ## Files
 
@@ -96,7 +100,7 @@ The format of the JSON files is described by JSON schemas
 ## Try next
 
 - Write the steps version (`'memory-model' { 'steps' := true; }`) and compare
-  `iteration-1.json` with the final version; for the outputs of the steps, add the
+  `iteration-1.json` with the final version. For the outputs of the steps, add the
   writer to the example `ea-basic`.
 
 - Add `'prefix-data' := true` to a CSV writer: the columns are then named

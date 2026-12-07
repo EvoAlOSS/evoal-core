@@ -180,7 +180,7 @@
       "steps" : false
     }
   } ],
-  "citations" : [ "berger2024evoal", "rosenbrock1960automatic" ],
+  "citations" : [ "berger2024evoal", "miettinen1998nonlinear", "he2021survey", "zadeh1963optimality", "rosenbrock1960automatic" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

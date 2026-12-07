@@ -7,7 +7,7 @@ import java.util.Objects;
  * A step that the search procedure executed in an iteration, with the candidates it produced.
  *   The kernel records the outputs as the individuals of the step in the memory model.
  *
- * @param kind The kind of the step in the meta-algorithm model, e.g., {@code Selection}.
+ * @param kind The kind of the step in the step model, e.g., {@code Selection}.
  * @param description What the step did, e.g., "select 10 parents by tournament-selection".
  * @param outputs The candidates the step created or evaluated, in its order: e.g., the selected
  *   members of a selection, the children of a variation, the evaluated candidates of a fitness

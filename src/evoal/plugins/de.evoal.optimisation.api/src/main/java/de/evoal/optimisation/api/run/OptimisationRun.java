@@ -37,7 +37,7 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriterListener;
  * Executes a run of an optimisation algorithm, the algorithm-specific part is a
  *   {@link SearchProcedure}:
  * <ol>
- *   <li>Iteration 0 initialises the search ({@link SearchProcedure#initialise()}).</li>
+ *   <li>Iteration 0 initialises the search ({@link SearchProcedure#initialise(RunEventDispatcher)}).</li>
  *   <li>As long as the search can continue ({@link Progress#CONTINUE}), the budget is not
  *     exhausted, and the termination criterion agrees, the next iteration is executed
  *     ({@link SearchProcedure#iterate(int)}).</li>

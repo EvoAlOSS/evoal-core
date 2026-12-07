@@ -4,8 +4,8 @@ This module holds what all optimisation algorithms share. This README describes 
 seven parts an algorithm, step, function or listener author works with:
 
 - the **step model** (`de.evoal.optimisation.api.steps`): an algorithm is a template of
-  steps after the unified meta-algorithm model (Berger, Plump, Drechsler:
-  *Understandability and (self-)explainability in Optimisation Algorithms*, section 3.4),
+  steps, the steps of its initialisation and of one iteration, and every step has one
+  kind, e.g. selection or fitness calculation,
 - the **run kernel** (`de.evoal.optimisation.api.run`): executes a template and records
   the memory model,
 - the **fitness pipeline** (`de.evoal.optimisation.api.fitness`): turns the objectives of
@@ -198,21 +198,22 @@ value that does not fit fails with an `IllegalArgumentException` that names the 
 
 ### 3. Steps
 
-A step implements one of the kinds of the meta-algorithm model. The kind is the
-interface it implements; together with `description()` it describes the step in the
-memory model (e.g. `Initialization: sample 20 candidates`).
+A step has one of the kinds of the step model. The kind is the interface it implements.
+Together with `description()` it describes the step in the memory model (e.g.
+`Initialization: sample 20 candidates`).
 
 | Kind | Purpose | Examples |
 |---|---|---|
 | `Initialization` | creates candidates | `SampleCandidates` |
-| `Selection` | chooses candidates to work on | (EA, later) |
+| `Selection` | chooses candidates to work on | the parent selection of the EA (`GenerationSteps.selectParents`), `SelectParents` (CMA-ES) |
 | `Adaption` | creates changed candidates | `OfferNeighbours` (local search), moving the particles (PSO) |
 | `FitnessCalculation` | evaluates candidates | `EvaluateCandidates` |
 | `Acceptance` | decides which candidates form the population | `ReplacePopulation`, `AcceptNeighbour` (local search) |
 | `ParameterAdjustment` | changes the parameters of the strategy | `AdjustAcceptingStrategy` (local search), ARPSO direction |
 | `Check` | tests candidates and reacts to failures | `CheckPopulation`, `CheckNewCandidates` |
 
-The `Loop` and the `Generation Increment` of the meta-model are the kernel's main loop.
+The loop over the iterations and the increment of the iteration number are not steps but
+the kernel's main loop.
 
 Reusable steps in this module:
 
@@ -826,10 +827,17 @@ The number of threads is logged, but not recorded in the memory model.
 - Only the optimisation function runs on the threads. The fitness pipeline, the
   comparator, the counters and the `IndividualEvaluated` events run afterwards on the
   thread of the run, in the order of the candidates.
-- Batches: random search (`EvaluateCandidates` in batch mode) and particle swarm
-  optimisation (initial swarm and every iteration). The particles also move in parallel
-  (ARPSO moves them one after the other). Local search evaluates one neighbour after the
-  other.
+- Batches: random search, the evolutionary algorithm (initial population and the offspring
+  of every generation) and CMA-ES (the sampled candidates of the initialisation and of every
+  iteration) with `EvaluateCandidates` in batch mode, particle swarm optimisation (initial
+  swarm and every iteration), the replacements of `CheckPopulation` (`evaluator.evaluateAll`)
+  and the re-evaluated population of `'re-evaluation'` (`ReEvaluatePopulation`). Genetic
+  programming runs as an evolutionary algorithm and evaluates the same way. The particles
+  also move in parallel (ARPSO moves them one after the other). Local search evaluates one
+  neighbour after the other.
+- Samples: if the evaluation strategy takes several samples of a new candidate (noisy
+  evaluation), the `Evaluator` evaluates them in parallel, the samples of a single candidate
+  (`evaluateAll(nCopies(samples, …))`) as well as those of all candidates of a batch.
 - A budget with `cut-off` covers the first candidates of a batch, as in a sequential
   run (`Evaluator.evaluateAll`, `BatchEvaluation`).
 
@@ -848,10 +856,13 @@ The number of threads is logged, but not recorded in the memory model.
 
 `OptimisationFunction.isThreadSafe()` (default `false`) declares whether `evaluate` can be
 called on several threads at the same time. A function that is not thread-safe is
-evaluated on the thread of the run, one candidate after the other (logged once per run);
-the result is the same. Thread-safe are the benchmark functions, `'search-space-distance'`
-and `'random-fitness'`; the problem function forwards the answer of the function it
-delegates to, and a `'mixed-function'` is thread-safe if all its parts are. A `'surrogate'` is thread-safe if its prediction pipeline is: the model
+evaluated on the thread of the run, one candidate after the other (logged once per run),
+and the result is the same. Thread-safe are the benchmark functions,
+`'search-space-distance'`, `'random-fitness'`, `'model-measures'` (`ModelMeasures`) and the
+fitness of symbolic regression (`SymbolicRegressionFitness` of the genetic programming
+plugin). `'problem-function'` and `'noisy-function'` (`NoisyFunction.isThreadSafe`) are
+thread-safe if the function they delegate to is, and a `'mixed-function'` is thread-safe if
+all its parts are. A `'surrogate'` is thread-safe if its prediction pipeline is: the model
 (`ModelFunction.isThreadSafe()`, `true` for every model of EvoAl: identity, linear and
 quadratic regression, k-nearest neighbours, ε-SVR, Gaussian process, ONNX) and every step
 of the pipeline (`PipelineComponent.isThreadSafe()`, `true` for the preparation steps with
@@ -890,7 +901,7 @@ RunFinished
 | `RunStarted` | kernel | the `Execution`; all metric definitions are complete |
 | `IterationStarted` | kernel | the number of the iteration |
 | `StepExecuted` | `Template`, after every step | the iteration number and the step (`kind: description`) |
-| `IndividualEvaluated` | `EvaluationService`, after every evaluation | the candidate, the output and the evaluation source |
+| `IndividualEvaluated` | `EvaluationService`, after every evaluation | the candidate, the output and the set of evaluation sources of the call (`IndividualEvaluated(candidate, output, sources)`) |
 | `IterationFinished` | kernel | the recorded `Iteration`, with its metrics |
 | `RunFinished` | kernel | the `Execution` with the final execution metrics |
 

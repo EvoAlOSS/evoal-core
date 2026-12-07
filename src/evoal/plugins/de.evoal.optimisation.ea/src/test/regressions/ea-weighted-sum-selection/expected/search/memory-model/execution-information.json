@@ -157,7 +157,7 @@
       "steps" : false
     }
   } ],
-  "citations" : [ "berger2024evoal", "syswerda1989uniform", "muehlenbein1992how", "baeck1993optimal", "baker1987reducing", "rosenbrock1960automatic" ],
+  "citations" : [ "berger2024evoal", "miettinen1998nonlinear", "he2021survey", "zadeh1963optimality", "syswerda1989uniform", "muehlenbein1992how", "baeck1993optimal", "baker1987reducing", "rosenbrock1960automatic" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

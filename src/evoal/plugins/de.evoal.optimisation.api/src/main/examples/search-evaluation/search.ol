@@ -20,8 +20,8 @@ module 'search' {
 
 		and minimise data 'y:0'
 
-		// one row per iteration: the current candidate
-		// the best candidate found so far; the last row of a run is its result
+		// one row per iteration: the best candidate found up to and including the iteration,
+		// so the last row of a run is its result
 		document ['best-candidate-so-far' {}].
 	}
 
