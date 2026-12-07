@@ -186,15 +186,8 @@ final class MemoryModels {
      *   value {@code y} and the fitness {@code y}.
      */
     static IndividualRecord individual(final int id, final double[] x, final double y) {
-        final TypedEObject input = SEARCH_SPACE.newEObject();
-        final List<EAttribute> searchFeatures = SEARCH_SPACE.getEClass().getEAllAttributes();
-        for(int i = 0; i < x.length; ++i) {
-            input.eSet(searchFeatures.get(i), x[i]);
-        }
-
-        final TypedEObject output = OPTIMISATION_SPACE.newEObject();
-        final EAttribute outputFeature = OPTIMISATION_SPACE.getEClass().getEAllAttributes().getFirst();
-        output.eSet(outputFeature, y);
+        final TypedEObject input = input(x);
+        final TypedEObject output = output(y);
 
         final IndividualRecord individual = MemoryFactory.eINSTANCE.createIndividualRecord();
         individual.setId(id);
@@ -203,6 +196,21 @@ final class MemoryModels {
         individual.getFitness().add(y);
 
         return individual;
+    }
+
+    /**
+     * @return A point of the search space with the values {@code x}.
+     */
+    static TypedEObject input(final double[] x) {
+        final TypedEObject input = SEARCH_SPACE.newEObject();
+        final List<EAttribute> searchFeatures = SEARCH_SPACE.getEClass()
+                                                            .getEAllAttributes();
+        for(int i = 0; i < x.length; ++i) {
+            final EAttribute feature = searchFeatures.get(i);
+            input.eSet(feature, x[i]);
+        }
+
+        return input;
     }
 
     /**
@@ -236,6 +244,19 @@ final class MemoryModels {
      */
     private static TargetDistance noDistance(final Configuration configuration) {
         throw new IllegalStateException("The test goals have no distance.");
+    }
+
+    /**
+     * @return A point of the optimisation space with the value {@code y}.
+     */
+    static TypedEObject output(final double y) {
+        final TypedEObject output = OPTIMISATION_SPACE.newEObject();
+        final EAttribute outputFeature = OPTIMISATION_SPACE.getEClass()
+                                                           .getEAllAttributes()
+                                                           .getFirst();
+        output.eSet(outputFeature, y);
+
+        return output;
     }
 
     /**

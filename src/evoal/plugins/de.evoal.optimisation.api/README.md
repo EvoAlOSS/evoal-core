@@ -62,10 +62,14 @@ the candidate, e.g. as a personal best, and the stub goes away with it. The comp
 fitness are recorded once per run in
 `Execution.fitnessComponents`; the applications define them from the fitness pipeline
 before the run (`ExecutionRecorder.defineFitness`). The `'memory-model'` writer writes
-both; CSV writers and reports show the objectives only. The best individual so far can be no
-member of any iteration, e.g., a candidate that was re-evaluated and then left the population
-(its record from `IterationRecording.inSteps`). The final version of the memory model then holds
-it after the members of the first iteration that names it.
+both. CSV writers and reports show the objectives only. The best individual so far can be no
+member of any iteration, e.g., a candidate that was re-evaluated and then left the population,
+or a candidate that an iteration evaluated before an exhausted budget interrupted it (see
+[An exhausted evaluation budget](#6-an-exhausted-evaluation-budget)). Its record
+(`IterationRecording.outsideRanks`) is the one of the steps in the steps version and a record
+related to the individuals of the previous iteration like a member in the final version, with
+the same id. The final version of the memory model holds it after the members of the first
+iteration that names it.
 
 An algorithm therefore does not number iterations, check the criterion, assign ids,
 build the memory model or call the statistics writers.
@@ -275,8 +279,24 @@ the `EvaluationService`
 throws an `EvaluationBudgetExhaustedException` when the budget runs out. Let it pass
 through the steps. The kernel catches it, records the iteration with the population as it
 is at that point, and ends the run. A step that changes the population or the strategy
-state before the evaluation has to leave both consistent; e.g. particles that were not
+state before the evaluation has to leave both consistent, e.g. particles that were not
 evaluated undo their move.
+
+The candidates that the steps of the interrupted iteration evaluated within the budget are
+not lost (`BestSoFarTracker.updateInterrupted`):
+
+- The ranks hold the population as it is, e.g. the population of the previous iteration
+  when the budget ran out while the offspring were evaluated.
+- The evaluated outputs of the steps that are new candidates compete for the best individual
+  so far, after the members and in execution order. On an equal value the earlier one stays
+  the best. An output that continues a member of the previous iteration by its identity
+  lineage, e.g. a re-evaluated copy, is no new candidate. Under a rule that follows the
+  estimates it is an estimate of that member.
+- The steps version of the memory model holds all evaluated candidates in the steps. The
+  final version holds a cut-off candidate only if it becomes the best individual so far.
+- The iteration has the metric `interrupted` with the value 1
+  (`EvaluationService.INTERRUPTED_METRIC`), defined with the first `cut-off` budget of the
+  run.
 
 ### 7. Candidate checks
 

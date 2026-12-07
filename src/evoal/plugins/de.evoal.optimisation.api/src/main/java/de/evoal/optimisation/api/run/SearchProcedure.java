@@ -8,7 +8,8 @@ import de.evoal.optimisation.api.events.RunEventDispatcher;
  * <p>
  * {@link #initialise(RunEventDispatcher)} and {@link #iterate(int)} may throw an
  *   {@link EvaluationBudgetExhaustedException}. The kernel then still records the
- *   iteration with the {@link #population()} at that point and ends the run.
+ *   iteration with the {@link #population()} at that point and ends the run. The evaluated
+ *   outputs of the steps of that population compete for the best candidate so far as well.
  */
 public interface SearchProcedure {
     /**

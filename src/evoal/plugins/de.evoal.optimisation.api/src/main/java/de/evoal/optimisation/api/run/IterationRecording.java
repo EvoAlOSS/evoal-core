@@ -44,11 +44,13 @@ import de.evoal.optimisation.api.model.IndividualIDGenerator;
  *   original ({@link Lineage.Kind#IDENTITY}).
  * <p>
  * An individual of a step and the individual of the same member in the ranks are different
- *   objects with the same id and the same values; an individual that occurs in several steps is
- *   a copy in each further one. The recombinations of two individuals whose lineages share a
- *   pair ({@link Lineage#pair()}) refer to each other as siblings ({@code other}): in the ranks
- *   two members, in the steps two outputs of the same step that have no sibling yet, e.g. the
- *   children of a recombination.
+ *   objects with the same id and the same values. An individual that occurs in several steps is
+ *   a copy in each further one. An output of a step that is no member, e.g., the best candidate
+ *   so far of an iteration that an exhausted evaluation budget interrupted, gets the individual
+ *   of the recorded version ({@link #outsideRanks}). The recombinations of two individuals
+ *   whose lineages share a pair ({@link Lineage#pair()}) refer to each other as siblings
+ *   ({@code other}): in the ranks two members, in the steps two outputs of the same step that
+ *   have no sibling yet, e.g. the children of a recombination.
  */
 final class IterationRecording {
     /**
@@ -80,6 +82,11 @@ final class IterationRecording {
      * Checks and defines the properties of the individuals and relationships.
      */
     private final ExecutionRecorder recorder;
+
+    /**
+     * Whether the steps are created ({@link #toSteps}), i.e. the steps version is recorded.
+     */
+    private boolean withSteps;
 
     /**
      * @param idGenerator Creates the ids of the individuals.
@@ -146,6 +153,14 @@ final class IterationRecording {
         }
 
         return occurrence.inRanks;
+    }
+
+    /**
+     * @param candidate A candidate of the iteration.
+     * @return Whether the candidate is a member of the previous iteration.
+     */
+    boolean isPreviousMember(final Candidate candidate) {
+        return previous.containsKey(candidate);
     }
 
     /**
@@ -309,6 +324,18 @@ final class IterationRecording {
     }
 
     /**
+     * @return The individual of an occurrence that may be no member, e.g., the best candidate so
+     *   far among the outputs of the steps, with the same id in both versions: its individual in
+     *   the steps if the steps are created ({@link #inSteps}), else an individual related to the
+     *   individuals of the previous iteration like a member ({@link #inRanks}). So every
+     *   relationship of the individual refers to an individual that the written version
+     *   contains. Call it after {@link #toRanks}.
+     */
+    IndividualRecord outsideRanks(final Occurrence occurrence) {
+        return withSteps ? inSteps(occurrence) : inRanks(occurrence);
+    }
+
+    /**
      * Adds an {@link Influence} relationship per influence of the lineage, with the role as the
      *   property {@link Lineage#INFLUENCE_ROLE}. The final version records the influences of
      *   {@link Candidate#lineage()}, the steps version those of the step lineage, which is the
@@ -427,7 +454,8 @@ final class IterationRecording {
             case MUTATION -> MemoryFactory.eINSTANCE.createMutation();
             case RECOMBINATION -> MemoryFactory.eINSTANCE.createRecombination();
             case REPLACEMENT -> MemoryFactory.eINSTANCE.createReplacement();
-            case NONE, RECORDED -> throw new IllegalArgumentException("A lineage without predecessors has no relationship.");
+            case NONE, RECORDED -> throw new IllegalArgumentException("A lineage without predecessors has no "
+                                                                      + "relationship.");
         };
 
         lineage.properties().forEach((name, value) -> {
@@ -461,6 +489,8 @@ final class IterationRecording {
      * @return The steps, described as "kind: description".
      */
     List<IterationStep> toSteps(final List<ExecutedStep> steps) {
+        withSteps = true;
+
         final List<List<Occurrence>> outputs = steps.stream()
                                                     .map(step -> occurrencesOf(step.outputs()))
                                                     .toList();

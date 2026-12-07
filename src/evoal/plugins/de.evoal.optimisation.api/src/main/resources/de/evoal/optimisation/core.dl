@@ -1399,7 +1399,11 @@ module de.evoal.optimisation.core {
      *   'finish-iteration': the iteration is finished, so a run can use more
      *     evaluations than the budget. The run stops after the iteration.
      *   'cut-off': a run never uses more evaluations than the budget. The run stops
-     *     immediately and records the partial iteration.
+     *     immediately and records the interrupted iteration. Its ranks hold the
+     *     population as it was before the iteration. The candidates that the iteration
+     *     evaluated within the budget compete for the best candidate so far, and the
+     *     steps version of the memory model holds all of them. The iteration has the
+     *     metric 'interrupted' with the value 1.
      */
     nominal enum 'budget-exhaustion' ( 'finish-iteration', 'cut-off' );
 

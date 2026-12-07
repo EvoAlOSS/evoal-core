@@ -11,8 +11,11 @@ public enum ExhaustionPolicy {
     FINISH_ITERATION,
 
     /**
-     * A run never uses more evaluations than the budget. The run stops immediately
-     *   and records the partial iteration.
+     * A run never uses more evaluations than the budget. The run stops immediately and
+     *   records the interrupted iteration with the population as it was before. The candidates
+     *   that the iteration evaluated within the budget compete for the best candidate so far,
+     *   and the steps version of the memory model holds all of them. The iteration has the
+     *   metric {@value EvaluationService#INTERRUPTED_METRIC}.
      */
     CUT_OFF
 }

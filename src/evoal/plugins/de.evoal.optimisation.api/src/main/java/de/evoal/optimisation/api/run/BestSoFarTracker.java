@@ -1,11 +1,13 @@
 package de.evoal.optimisation.api.run;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
@@ -15,7 +17,7 @@ import de.evoal.optimisation.api.fitness.Evaluation;
 
 /**
  * Chooses the best candidate so far of a run after every iteration by the
- *   {@link BestSoFarRule} of the run. Only members of the population compete, by their
+ *   {@link BestSoFarRule} of the run. The members of the population compete, by their
  *   {@link BestSoFarRule#rankingValue ranking value}, and on an equal value the earlier
  *   candidate stays the best.
  * <ul>
@@ -32,6 +34,16 @@ import de.evoal.optimisation.api.fitness.Evaluation;
  *     estimate that did not change keeps its earlier individual, so the best candidate so
  *     far changes its id only when it changes or gets a new estimate.</li>
  * </ul>
+ * <p>
+ * In an iteration that an exhausted evaluation budget interrupted ({@link #updateInterrupted}),
+ *   the evaluated outputs of the steps that are new candidates compete as well, after the
+ *   members and in execution order, so the evaluations that the budget allowed are not lost.
+ *   An output that continues a member of the previous iteration by its identity lineage, e.g.,
+ *   a re-evaluated copy, is no new candidate: under a rule that follows the estimates it is an
+ *   estimate of that member.
+ * <p>
+ * The individual of a best candidate so far that is no member has the same id in both
+ *   versions of the memory model ({@link IterationRecording#outsideRanks}).
  */
 final class BestSoFarTracker {
     /**
@@ -106,14 +118,15 @@ final class BestSoFarTracker {
         for(final ExecutedStep step : steps) {
             for(final IterationRecording.Occurrence occurrence : recording.occurrencesOf(step.outputs())) {
                 final Candidate candidate = occurrence.candidate();
-                final Candidate previousMember = previousMemberOf(candidate, previous);
+                final Candidate previousMember = previousMemberOf(candidate, previous::containsKey);
                 if(previousMember == null || !candidate.isEvaluated()) {
                     continue;
                 }
 
                 final Recorded estimate = latest.getOrDefault(previousMember, previous.get(previousMember));
                 if(candidate.evaluation() != estimate.candidate().evaluation()) {
-                    latest.put(previousMember, new Recorded(candidate, recording.inSteps(occurrence)));
+                    final IndividualRecord individual = recording.outsideRanks(occurrence);
+                    latest.put(previousMember, new Recorded(candidate, individual));
                 }
             }
         }
@@ -122,13 +135,48 @@ final class BestSoFarTracker {
     }
 
     /**
+     * @return The evaluated outputs of the steps that are new candidates, each once, in
+     *   execution order: no member of the iteration and no candidate that continues a member of
+     *   the previous iteration by its identity lineage.
+     */
+    private static List<Recorded> newCandidatesInSteps(final IterationRecording recording,
+                                                       final List<ExecutedStep> steps,
+                                                       final List<IterationRecording.Occurrence> members) {
+        final Set<Candidate> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        members.forEach(occurrence -> seen.add(occurrence.candidate()));
+
+        final List<Recorded> candidates = new ArrayList<>();
+        for(final ExecutedStep step : steps) {
+            final List<Candidate> outputs = step.outputs();
+            final List<IterationRecording.Occurrence> occurrences = recording.occurrencesOf(outputs);
+
+            for(final IterationRecording.Occurrence occurrence : occurrences) {
+                final Candidate candidate = occurrence.candidate();
+                final Candidate previousMember = previousMemberOf(candidate, recording::isPreviousMember);
+                final boolean isNoNewCandidate = !candidate.isEvaluated() || previousMember != null;
+                if(isNoNewCandidate) {
+                    continue;
+                }
+
+                final boolean isFirstOccurrence = seen.add(candidate);
+                if(isFirstOccurrence) {
+                    final IndividualRecord individual = recording.outsideRanks(occurrence);
+                    candidates.add(new Recorded(candidate, individual));
+                }
+            }
+        }
+
+        return candidates;
+    }
+
+    /**
      * @return The member of the previous iteration that the candidate continues by its
      *   identity lineage, {@code null} if it continues none, e.g., a mutated candidate.
      */
-    private static Candidate previousMemberOf(final Candidate candidate, final Map<Candidate, Recorded> previous) {
+    private static Candidate previousMemberOf(final Candidate candidate, final Predicate<Candidate> isPreviousMember) {
         Candidate current = candidate;
 
-        while(!previous.containsKey(current)) {
+        while(!isPreviousMember.test(current)) {
             if(current.lineage().kind() != Lineage.Kind.IDENTITY) {
                 return null;
             }
@@ -150,8 +198,8 @@ final class BestSoFarTracker {
     }
 
     /**
-     * Chooses the best candidate so far after an iteration; call it after the ranks of the
-     *   iteration are created, before the members forget their predecessors.
+     * Chooses the best candidate so far after an iteration that ran to its end. Call it after
+     *   the ranks of the iteration are created, before the members forget their predecessors.
      *
      * @param recording The recording of the iteration.
      * @param steps The executed steps of the iteration, in execution order.
@@ -187,7 +235,8 @@ final class BestSoFarTracker {
         final Map<Candidate, Recorded> latest = latestEstimatesInSteps(recording, steps, previous);
         final Set<Candidate> continued = Collections.newSetFromMap(new IdentityHashMap<>());
         for(final Recorded member : members) {
-            final Candidate previousMember = previousMemberOf(member.candidate(), previous);
+            final Candidate candidate = member.candidate();
+            final Candidate previousMember = previousMemberOf(candidate, previous::containsKey);
             if(previousMember != null) {
                 continued.add(previousMember);
             }
@@ -213,6 +262,28 @@ final class BestSoFarTracker {
         }
 
         previousMembers = members;
+    }
+
+    /**
+     * Chooses the best candidate so far after an iteration that an exhausted evaluation budget
+     *   interrupted: the members compete as after every iteration ({@link #update}), then the
+     *   evaluated outputs of the steps that are new candidates, in execution order. An output
+     *   that continues a member of the previous iteration by its identity lineage, e.g., a
+     *   re-evaluated copy, is no new candidate. Call it after the ranks of the iteration are
+     *   created, before the members forget their predecessors.
+     *
+     * @param recording The recording of the iteration.
+     * @param steps The executed steps of the iteration, in execution order.
+     * @param members The occurrences of the members of the iteration.
+     */
+    void updateInterrupted(final IterationRecording recording,
+                           final List<ExecutedStep> steps,
+                           final List<IterationRecording.Occurrence> members) {
+        update(recording, steps, members);
+
+        newCandidatesInSteps(recording, steps, members).stream()
+                                                       .map(this::ranked)
+                                                       .forEach(competitor -> best = better(best, competitor));
     }
 
     /**

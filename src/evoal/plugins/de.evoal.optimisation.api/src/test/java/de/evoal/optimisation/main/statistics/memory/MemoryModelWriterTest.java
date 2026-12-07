@@ -5,7 +5,10 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import jakarta.enterprise.inject.Instance;
@@ -14,6 +17,7 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
@@ -33,6 +37,9 @@ import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.random.RandomService;
+import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
+import de.evoal.models.v202704.optimisation.execution.TerminationCriterion;
 import de.evoal.models.v202704.optimisation.memory.Execution;
 import de.evoal.models.v202704.optimisation.memory.Identity;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
@@ -42,15 +49,30 @@ import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 import de.evoal.models.v202704.optimisation.memory.UnorderedIterationStep;
 import de.evoal.models.v202704.optimisation.model.Problem;
 
+import de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException;
+import de.evoal.optimisation.api.evaluation.EvaluationSource;
+import de.evoal.optimisation.api.events.RunEventDispatcher;
 import de.evoal.optimisation.api.execution.EvaluationPosition;
 import de.evoal.optimisation.api.execution.ExecutionRecorder;
 import de.evoal.optimisation.api.execution.MetricContributor;
+import de.evoal.optimisation.api.fitness.Evaluation;
+import de.evoal.optimisation.api.fitness.Fitness;
+import de.evoal.optimisation.api.fitness.FitnessComponent;
 import de.evoal.optimisation.api.fitness.FitnessLayout;
 import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.api.fitness.Goals;
+import de.evoal.optimisation.api.model.IndividualIDGenerator;
+import de.evoal.optimisation.api.run.Candidate;
 import de.evoal.optimisation.api.run.CurrentRun;
+import de.evoal.optimisation.api.run.ExecutedStep;
+import de.evoal.optimisation.api.run.Lineage;
+import de.evoal.optimisation.api.run.OptimisationRun;
+import de.evoal.optimisation.api.run.Population;
+import de.evoal.optimisation.api.run.Progress;
 import de.evoal.optimisation.api.run.RunLiterature;
 import de.evoal.optimisation.api.run.RunParameters;
+import de.evoal.optimisation.api.run.SearchProcedure;
+import de.evoal.optimisation.main.evaluation.BestRecord;
 import de.evoal.optimisation.main.fitness.RelativeDistance;
 
 public class MemoryModelWriterTest {
@@ -84,6 +106,31 @@ public class MemoryModelWriterTest {
         final Instance<MetricContributor> noContributors = Mockito.mock(Instance.class);
         inject(recorder, "contributors", noContributors);
         inject(recorder, "reproducibility", new ReproducibilityProtocol());
+    }
+
+    /**
+     * @return A candidate with the search space values {@code x}, evaluated to {@code y}.
+     */
+    private static Candidate evaluated(final double[] x, final double y, final Lineage lineage) {
+        final TypedEObject input = MemoryModels.input(x);
+        final Evaluation evaluation = evaluation(y);
+
+        return Candidate.evaluated(input, evaluation, lineage);
+    }
+
+    /**
+     * @return An evaluation of the objective {@code y}, which is also the fitness and the
+     *   minimised optimisation value.
+     */
+    private static Evaluation evaluation(final double y) {
+        final FitnessComponent component = FitnessComponent.named("y:0");
+        final List<FitnessComponent> components = List.of(component);
+        final FitnessLayout layout = new FitnessLayout(components);
+        final Fitness fitness = new Fitness(layout, new double[] {y});
+        final TypedEObject output = MemoryModels.output(y);
+        final MinimisedValue value = new MinimisedValue(y);
+
+        return new Evaluation(output, fitness, value);
     }
 
     private static void inject(final Object target, final String name, final Object value) throws Exception {
@@ -454,6 +501,153 @@ public class MemoryModelWriterTest {
     }
 
     @Nested
+    @DisplayName("given an EA-like iteration that an exhausted budget interrupts while the offspring are evaluated")
+    class InterruptedIteration {
+        private Path memoryModel;
+
+        /**
+         * @return The ids of the individuals of the iteration file, in their order.
+         */
+        private List<Integer> idsOfIndividuals(final int number) {
+            final JsonNode file = iterationFile(number);
+
+            return file.get("individuals")
+                       .valueStream()
+                       .map(individual -> individual.get("id").intValue())
+                       .toList();
+        }
+
+        /**
+         * @return The content of the iteration file.
+         */
+        private JsonNode iterationFile(final int number) {
+            final File file = memoryModel.resolve("iteration-" + number + ".json")
+                                         .toFile();
+
+            return JsonMapper.builder()
+                             .build()
+                             .readTree(file);
+        }
+
+        /**
+         * Runs iteration 0 with the members a = 2 and b = 1.25 (ids 0, 1) and iteration 1, which
+         *   selects the survivors of a and b (ids 2, 3), recombines them into r (id 4) and
+         *   mutates r into m = 0.5 (id 5), the best so far, before the budget runs out. The
+         *   ranks of iteration 1 hold the survivors.
+         */
+        private void run(final boolean writeSteps) throws Exception {
+            startRun(null);
+            final File output = outputFolder.toFile();
+            final MemoryModelWriter writer = writer(output);
+            final AttributeHelper attributes = attributes(writeSteps);
+            inject(writer, "attributes", attributes);
+            final EObject configuration = MemoryModels.algorithmConfiguration();
+            writer.init(configuration);
+            memoryModel = outputFolder.resolve("memory-model");
+
+            final ExecutionRecorder recorderWithoutChecks = Mockito.mock(ExecutionRecorder.class);
+            final RunEventDispatcher events = new RunEventDispatcher(recorderWithoutChecks);
+            final IndividualIDGenerator ids = new IndividualIDGenerator();
+            final OptimisationRun kernel = new OptimisationRun(events, ids, recorder, writer, BestRecord.INSTANCE);
+
+            final TerminationCriterion criterion = Mockito.mock(TerminationCriterion.class);
+            Mockito.when(criterion.shouldContinue(Mockito.any()))
+                   .thenReturn(true);
+
+            final InterruptedProcedure procedure = new InterruptedProcedure();
+            kernel.execute(criterion, procedure);
+        }
+
+        @Test
+        public void theFinalVersionHoldsTheCutOffBestSoFarRelatedToThePreviousIteration() throws Exception {
+            // when
+            run(false);
+
+            // then
+            final List<Integer> ids = idsOfIndividuals(1);
+            final List<Integer> membersInRankOrderThenBest = List.of(3, 2, 5);
+            final int bestSoFar = iterationFile(1).get("bestSoFar")
+                                                  .intValue();
+            final List<Integer> unwritten = unwrittenTargets();
+            final List<Integer> targets = iterationFile(1).get("individuals")
+                                                          .get(2)
+                                                          .get("relationships")
+                                                          .get(0)
+                                                          .get("targets")
+                                                          .valueStream()
+                                                          .map(JsonNode::intValue)
+                                                          .toList();
+            final List<Integer> individualsOfAAndB = List.of(0, 1);
+            Assertions.assertEquals(membersInRankOrderThenBest, ids);
+            Assertions.assertEquals(5, bestSoFar);
+            Assertions.assertTrue(unwritten.isEmpty());
+            Assertions.assertEquals(individualsOfAAndB, targets);
+        }
+
+        @Test
+        public void theInterruptedIterationIsMarkedAndBothFilesAreValid() throws Exception {
+            // when
+            run(false);
+
+            // then
+            final JsonNode firstMark = iterationFile(0).get("metrics")
+                                                       .get("interrupted");
+            final int secondMark = iterationFile(1).get("metrics")
+                                                   .get("interrupted")
+                                                   .intValue();
+            Assertions.assertNull(firstMark);
+            Assertions.assertEquals(1, secondMark);
+
+            for(int number = 0; number < 2; ++number) {
+                final Path file = memoryModel.resolve("iteration-" + number + ".json");
+                final List<String> violations = MemoryModelSchemas.violationsOf(file);
+                Assertions.assertTrue(violations.isEmpty());
+            }
+        }
+
+        @Test
+        public void theStepsVersionHoldsEveryCandidateOfTheSteps() throws Exception {
+            // when
+            run(true);
+
+            // then
+            final List<Integer> ids = idsOfIndividuals(1);
+            final List<Integer> outputsOfTheSteps = List.of(2, 3, 4, 5);
+            final int bestSoFar = iterationFile(1).get("bestSoFar")
+                                                  .intValue();
+            final List<Integer> unwritten = unwrittenTargets();
+            Assertions.assertEquals(outputsOfTheSteps, ids);
+            Assertions.assertEquals(5, bestSoFar);
+            Assertions.assertTrue(unwritten.isEmpty());
+        }
+
+        /**
+         * @return The ids of the relationship targets in the iteration files that no file up to
+         *   the target's one contains, in file order.
+         */
+        private List<Integer> unwrittenTargets() {
+            final Set<Integer> written = new HashSet<>();
+            final List<Integer> unwritten = new ArrayList<>();
+
+            for(int number = 0; number < 2; ++number) {
+                final JsonNode individuals = iterationFile(number).get("individuals");
+                individuals.valueStream()
+                           .map(individual -> individual.get("id").intValue())
+                           .forEach(written::add);
+
+                individuals.valueStream()
+                           .flatMap(individual -> individual.get("relationships").valueStream())
+                           .flatMap(relationship -> relationship.get("targets").valueStream())
+                           .map(JsonNode::intValue)
+                           .filter(target -> !written.contains(target))
+                           .forEach(unwritten::add);
+            }
+
+            return unwritten;
+        }
+    }
+
+    @Nested
     @DisplayName("given a run of the evaluation setup with target points")
     class EvaluationSetup {
         @Test
@@ -491,6 +685,108 @@ public class MemoryModelWriterTest {
 
             // then
             Assertions.assertEquals(List.of("blocked"), contentOf(outputFolder));
+        }
+    }
+
+    /**
+     * The procedure of {@link InterruptedIteration}: an EA-like iteration 1 that the budget
+     *   interrupts after the first child is evaluated.
+     */
+    private static final class InterruptedProcedure implements SearchProcedure {
+        private List<Candidate> members = List.of();
+
+        private List<ExecutedStep> steps = List.of();
+
+        @Override
+        public void initialise(final RunEventDispatcher events) {
+            final Candidate a = evaluated(new double[] {1.0, 1.0}, 2.0, Lineage.NONE);
+            final Candidate b = evaluated(new double[] {0.5, 1.0}, 1.25, Lineage.NONE);
+            members = List.of(a, b);
+
+            final ExecutedStep sample = new ExecutedStep("Initialization", "sample", members);
+            steps = List.of(sample);
+        }
+
+        @Override
+        public Progress iterate(final int iteration) {
+            final Candidate parentA = members.get(0)
+                                             .survivor();
+            final Candidate parentB = members.get(1)
+                                             .survivor();
+            final List<Candidate> parents = List.of(parentA, parentB);
+
+            final TypedEObject recombinedInput = MemoryModels.input(new double[] {0.75, 1.0});
+            final Lineage recombination = Lineage.recombination(parents);
+            final Candidate recombined = new Candidate(recombinedInput, recombination);
+
+            final TypedEObject mutatedInput = MemoryModels.input(new double[] {0.5, 0.5});
+            final Lineage recombinationOfMutated = Lineage.recombination(parents);
+            final Lineage mutation = Lineage.mutation(recombined);
+            final Candidate mutated = new Candidate(mutatedInput, recombinationOfMutated, mutation);
+            final Evaluation evaluation = evaluation(0.5);
+            mutated.evaluate(evaluation);
+
+            final List<Candidate> recombinedChildren = List.of(recombined);
+            final List<Candidate> mutatedChildren = List.of(mutated);
+            final ExecutedStep selection = new ExecutedStep("Selection", "select", parents);
+            final ExecutedStep recombining = new ExecutedStep("Adaption", "recombine", recombinedChildren);
+            final ExecutedStep mutating = new ExecutedStep("Adaption", "mutate", mutatedChildren);
+            final ExecutedStep evaluating = new ExecutedStep("FitnessCalculation", "evaluate", mutatedChildren);
+
+            members = parents;
+            steps = List.of(selection, recombining, mutating, evaluating);
+
+            throw new EvaluationBudgetExhaustedException(EvaluationSource.REAL, 5);
+        }
+
+        @Override
+        public Population population() {
+            final List<Integer> firstRank = List.of(1);
+            final List<Integer> secondRank = List.of(0);
+            final List<List<Integer>> ranks = List.of(firstRank, secondRank);
+
+            return new Population(members, ranks, steps);
+        }
+    }
+
+    /**
+     * A minimised optimisation value with a single number: smaller values are better.
+     */
+    private static final class MinimisedValue extends MinimalEObjectImpl.Container implements OptimisationValue {
+        private final double value;
+
+        private MinimisedValue(final double value) {
+            this.value = value;
+        }
+
+        @Override
+        public int compareTo(final OptimisationValue other) {
+            return Double.compare(((MinimisedValue) other).value, value);
+        }
+
+        @Override
+        public boolean isBetter(final OptimisationValue other) {
+            return compareTo(other) > 0;
+        }
+
+        @Override
+        public boolean isEqual(final OptimisationValue other) {
+            return compareTo(other) == 0;
+        }
+
+        @Override
+        public boolean isWorse(final OptimisationValue other) {
+            return compareTo(other) < 0;
+        }
+
+        @Override
+        public TypedEObject toOptmisationSpace() {
+            return null;
+        }
+
+        @Override
+        public List<Object> toStatistics() {
+            return List.of(value);
         }
     }
 }

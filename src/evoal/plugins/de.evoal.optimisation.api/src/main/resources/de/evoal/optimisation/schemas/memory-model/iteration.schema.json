@@ -8,7 +8,7 @@
     "formatVersion": { "$ref": "common.schema.json#/$defs/formatVersion" },
     "number": { "type": "integer", "minimum": 0 },
     "individuals": {
-      "description": "The individuals of the iteration, each once. In the final version ('steps' := false) the members of the ranks and, after them, the best individual so far if no earlier file contains it (e.g. a candidate that was re-evaluated and then left the population). The steps version also holds the outputs of the steps.",
+      "description": "The individuals of the iteration, each once. In the final version ('steps' := false) the members of the ranks and, after them, the best individual so far if no earlier file contains it (e.g. a candidate that was re-evaluated and then left the population, or a candidate that an iteration interrupted by an exhausted evaluation budget evaluated), related to the individuals of the previous iteration like a member. The steps version also holds the outputs of the steps.",
       "type": "array",
       "items": { "$ref": "common.schema.json#/$defs/individual" }
     },
@@ -49,12 +49,12 @@
       }
     },
     "ranks": {
-      "description": "The final individuals of the iteration (survivors), ranked.",
+      "description": "The final individuals of the iteration (survivors), ranked. An iteration that an exhausted evaluation budget interrupted ('cut-off', metric 'interrupted') holds the population as it was before the iteration, so its ranks can be empty, e.g. if the budget ran out in iteration 0.",
       "type": "array",
       "items": { "$ref": "common.schema.json#/$defs/rank" }
     },
     "bestSoFar": {
-      "description": "The id of the best individual found up to and including this iteration. It may belong to an earlier iteration, and the memory model contains it in both versions. Missing if the algorithm does not track the best individual.",
+      "description": "The id of the best individual found up to and including this iteration. It may belong to an earlier iteration, and the memory model contains it in both versions. In an iteration that an exhausted evaluation budget interrupted ('cut-off'), the candidates evaluated within the budget compete as well, so the best individual so far can be one of them outside the ranks. Missing if the algorithm does not track the best individual.",
       "$ref": "common.schema.json#/$defs/individualId"
     },
     "metrics": {

@@ -4,8 +4,11 @@ import lombok.Getter;
 
 /**
  * Thrown by the {@link EvaluationService} instead of an evaluation that would exceed a
- *   budget with the policy {@link ExhaustionPolicy#CUT_OFF}. The algorithm records the
- *   partial iteration and stops.
+ *   budget with the policy {@link ExhaustionPolicy#CUT_OFF}. The algorithm passes it on, and
+ *   the kernel ({@link de.evoal.optimisation.api.run.OptimisationRun}) records the interrupted
+ *   iteration and ends the run: the ranks hold the population as it was, the candidates that
+ *   were evaluated within the budget compete for the best candidate so far, and the iteration
+ *   has the metric {@value EvaluationService#INTERRUPTED_METRIC}.
  */
 public class EvaluationBudgetExhaustedException extends RuntimeException {
     /**

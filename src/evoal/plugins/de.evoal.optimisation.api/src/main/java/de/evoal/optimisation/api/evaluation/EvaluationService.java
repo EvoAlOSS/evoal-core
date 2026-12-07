@@ -50,7 +50,8 @@ import de.evoal.optimisation.api.execution.MetricContributor;
  *   ({@link #limit}). The limit is the execution metric {@code evaluations.<source>.budget}
  *   ({@code evaluations.all.budget} for all sources). With the policy
  *   {@link ExhaustionPolicy#CUT_OFF}, the service throws an
- *   {@link EvaluationBudgetExhaustedException} instead of exceeding a limit. A call uses as
+ *   {@link EvaluationBudgetExhaustedException} instead of exceeding a limit, and the
+ *   interrupted iteration has the metric {@value #INTERRUPTED_METRIC}. A call uses as
  *   many evaluations of a limit as the limit counts sources of the call, e.g. two of a limit
  *   on all sources for a call with a real and a surrogate source.
  * <p>
@@ -82,6 +83,14 @@ import de.evoal.optimisation.api.execution.MetricContributor;
 @RunScoped
 @Slf4j
 public class EvaluationService implements MetricContributor {
+    /**
+     * The iteration metric that marks the iteration an exhausted budget with the policy
+     *   {@link ExhaustionPolicy#CUT_OFF} interrupted, with the value 1. It is defined with the
+     *   first such limit ({@link #limit(EvaluationCount, long, ExhaustionPolicy)}), and the
+     *   kernel records it ({@link de.evoal.optimisation.api.run.OptimisationRun}).
+     */
+    public static final String INTERRUPTED_METRIC = "interrupted";
+
     @Inject
     private OptimisationComponentProducer componentProducer;
 
@@ -397,10 +406,12 @@ public class EvaluationService implements MetricContributor {
     /**
      * Limits the number of the counted evaluations in the run. The limit is recorded as
      *   the execution metric {@link EvaluationCount#getBudgetMetricName()}, so it has to be
-     *   set in the definition phase of the run (while the algorithm is created). Setting the
-     *   same limit again has no effect, since the stopping criteria can be created more than
-     *   once (e.g., by the statistics writers). Limits of different counts apply together,
-     *   e.g., one of the real evaluations and one of all evaluations.
+     *   set in the definition phase of the run (while the algorithm is created). The first
+     *   limit with the policy {@link ExhaustionPolicy#CUT_OFF} also defines the iteration
+     *   metric {@value #INTERRUPTED_METRIC}. Setting the same limit again has no effect, since
+     *   the stopping criteria can be created more than once (e.g., by the statistics writers).
+     *   Limits of different counts apply together, e.g., one of the real evaluations and one of
+     *   all evaluations.
      *
      * @param counted The limited evaluations.
      * @param maximum The maximum number of evaluations.
@@ -431,6 +442,19 @@ public class EvaluationService implements MetricContributor {
                                                                description);
         recorder.define(definition);
         recorder.recordExecutionMetric(metricName, maximum);
+
+        final boolean interruptsIterations = policy == ExhaustionPolicy.CUT_OFF;
+        final boolean interruptionIsDefined = recorder.findDefinition(INTERRUPTED_METRIC)
+                                                      .isPresent();
+        if(interruptsIterations && !interruptionIsDefined) {
+            final String interruptionDescription = "1 if an exhausted evaluation budget interrupted the iteration "
+                                                   + "('cut-off'), missing otherwise.";
+            final MetricDefinition interruption = toMetricDefinition(INTERRUPTED_METRIC,
+                                                                     MetricKind.MEASURE,
+                                                                     MetricScope.ITERATION,
+                                                                     interruptionDescription);
+            recorder.define(interruption);
+        }
     }
 
     /**

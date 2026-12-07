@@ -21,6 +21,7 @@ import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 import de.evoal.optimisation.api.evaluation.BestSoFarRule;
 import de.evoal.optimisation.api.evaluation.ConfiguredEvaluationStrategy;
 import de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException;
+import de.evoal.optimisation.api.evaluation.EvaluationService;
 import de.evoal.optimisation.api.events.IterationFinished;
 import de.evoal.optimisation.api.events.IterationStarted;
 import de.evoal.optimisation.api.events.RunEventDispatcher;
@@ -54,6 +55,12 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriterListener;
  *   The rule of the evaluation strategy chooses the best individual so far
  *   ({@link BestSoFarRule}, {@link BestSoFarTracker}): by default the first member whose
  *   optimisation value is better than the values of all earlier ones.
+ * <p>
+ * An iteration that an exhausted evaluation budget interrupted keeps the population as it
+ *   was, and its ranks hold these members. The candidates that its steps evaluated before the
+ *   budget ran out compete for the best individual so far as well
+ *   ({@link BestSoFarTracker#updateInterrupted}), and the iteration has the metric
+ *   {@value EvaluationService#INTERRUPTED_METRIC} with the value 1.
  * <p>
  * The run happens in the {@link de.evoal.core.api.cdi.RunScoped} scope that the
  *   {@link SearchRunner} opened, and the configured statistics writers receive the events of
@@ -188,7 +195,8 @@ public class OptimisationRun {
                 logExhaustedBudget(e, number);
                 withinBudget = false;
             }
-            Iteration iteration = finishIteration(number, procedure.population());
+            final Population initialPopulation = procedure.population();
+            Iteration iteration = finishIteration(number, initialPopulation, !withinBudget);
 
             while(withinBudget && progress == Progress.CONTINUE && criterion.shouldContinue(iteration)) {
                 number += 1;
@@ -200,7 +208,8 @@ public class OptimisationRun {
                     logExhaustedBudget(e, number);
                     withinBudget = false;
                 }
-                iteration = finishIteration(number, procedure.population());
+                final Population population = procedure.population();
+                iteration = finishIteration(number, population, !withinBudget);
             }
 
             final IndividualRecord bestIndividual = bestSoFar.best();
@@ -220,9 +229,14 @@ public class OptimisationRun {
      *   outputs, if a listener reads them, and the ranked members ({@link IterationRecording}).
      *   The individuals have the same ids with and without the steps.
      *
+     * @param number The number of the iteration.
+     * @param population The population after the iteration.
+     * @param interrupted Whether an exhausted evaluation budget interrupted the iteration: then
+     *   the evaluated outputs of its steps compete for the best individual so far as well, and
+     *   the iteration gets the metric {@value EvaluationService#INTERRUPTED_METRIC}.
      * @return The memory state.
      */
-    private Iteration finishIteration(final int number, final Population population) {
+    private Iteration finishIteration(final int number, final Population population, final boolean interrupted) {
         final IterationRecording recording = new IterationRecording(idGenerator, recorder, previousIndividuals,
                                                                     execution);
 
@@ -237,7 +251,13 @@ public class OptimisationRun {
         final List<IterationRecording.Occurrence> members = recording.occurrencesOf(population.members());
         iteration.getRanks().addAll(recording.toRanks(members, population.ranks()));
 
-        bestSoFar.update(recording, population.steps(), members);
+        final List<ExecutedStep> steps = population.steps();
+        if(interrupted) {
+            bestSoFar.updateInterrupted(recording, steps, members);
+            iteration.getMetrics().put(EvaluationService.INTERRUPTED_METRIC, 1L);
+        } else {
+            bestSoFar.update(recording, steps, members);
+        }
         iteration.setBestSoFar(bestSoFar.best());
 
         final Map<Candidate, Individual> individualsOfMembers = new IdentityHashMap<>();

@@ -25,7 +25,11 @@ If the budget runs out in the middle of an iteration, `'exhaustion'` decides:
 - `'budget-exhaustion.finish-iteration'` (default): the iteration is finished, so
   the run can use a few more evaluations than the budget.
 - `'budget-exhaustion.cut-off'`: the run stops at once, never uses more than the
-  budget, and records the partial iteration.
+  budget, and records the interrupted iteration. Its ranks hold the population as it
+  was before the iteration. The candidates that it evaluated within the budget compete
+  for the best candidate so far, and the steps version of the memory model
+  (`'memory-model' { 'steps' := true; }`) holds all of them. The iteration has the
+  metric `interrupted` with the value 1.
 
 This example runs a particle swarm of 20 particles on the Rastrigin function
 with the criteria "1000 iterations" and "310 evaluations".
@@ -64,7 +68,8 @@ EVOAL_SEED=42 ./01-run-search.sh
 ## Try next
 
 - Set `'exhaustion' := 'budget-exhaustion.cut-off'`: the run ends with exactly 310
-  evaluations; the last iteration is only partly evaluated.
+  evaluations. The last iteration is only partly evaluated, and its row in
+  `metrics-per-iteration.csv` has the value 1 in the column `interrupted`.
 - Lower `'maximum-iterations'` to 5: now the iteration count stops the run first.
 - Replace the budget by
   `'stagnation' { 'iterations' := 5; 'relative-tolerance' := 0.01; 'measure' := 'best-fitness' {}; }`:

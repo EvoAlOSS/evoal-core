@@ -66,6 +66,13 @@ public class EvaluationServiceTest {
 
     private final RunListener listener = Mockito.mock(RunListener.class);
 
+    /**
+     * @return Whether the definition is the one of the metric {@value EvaluationService#INTERRUPTED_METRIC}.
+     */
+    private static boolean definesInterruption(final MetricDefinition definition) {
+        return EvaluationService.INTERRUPTED_METRIC.equals(definition.getName());
+    }
+
     private void evaluateTimes(final int numberOfEvaluations) {
         for(int i = 0; i < numberOfEvaluations; ++i) {
             service.evaluate(candidate);
@@ -557,6 +564,56 @@ public class EvaluationServiceTest {
 
             // then
             Assertions.assertEquals(3, service.numberOfEvaluations(EvaluationSource.REAL));
+        }
+    }
+
+    @Nested
+    @DisplayName("given limits with and without the policy cut-off")
+    class InterruptedMetric {
+        @Test
+        public void aCutOffBudgetDefinesTheIterationMetricInterrupted() {
+            // when
+            service.limit(EvaluationSource.REAL, 2, ExhaustionPolicy.CUT_OFF);
+
+            // then
+            final MetricDefinition definition = execution.getMetricDefinitions()
+                                                         .stream()
+                                                         .filter(EvaluationServiceTest::definesInterruption)
+                                                         .findFirst()
+                                                         .orElseThrow();
+            final MetricScope scope = definition.getScope();
+            Assertions.assertEquals(MetricScope.ITERATION, scope);
+        }
+
+        @Test
+        public void aFinishIterationBudgetDoesNotDefineTheMetricInterrupted() {
+            // when
+            service.limit(EvaluationSource.REAL, 2, ExhaustionPolicy.FINISH_ITERATION);
+
+            // then
+            final boolean isUndefined = recorder.findDefinition(EvaluationService.INTERRUPTED_METRIC)
+                                                .isEmpty();
+            Assertions.assertTrue(isUndefined);
+        }
+
+        @BeforeEach
+        public void startRun() {
+            final OptimisationFunction function = Mockito.mock(OptimisationFunction.class);
+            startRunWith(function);
+        }
+
+        @Test
+        public void twoCutOffBudgetsDefineTheMetricInterruptedOnce() {
+            // when
+            service.limit(EvaluationCount.REAL, 2, ExhaustionPolicy.CUT_OFF);
+            service.limit(EvaluationCount.ALL, 5, ExhaustionPolicy.CUT_OFF);
+
+            // then
+            final long numberOfDefinitions = execution.getMetricDefinitions()
+                                                      .stream()
+                                                      .filter(EvaluationServiceTest::definesInterruption)
+                                                      .count();
+            Assertions.assertEquals(1, numberOfDefinitions);
         }
     }
 

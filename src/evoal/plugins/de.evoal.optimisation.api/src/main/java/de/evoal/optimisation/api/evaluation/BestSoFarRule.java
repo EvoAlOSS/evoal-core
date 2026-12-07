@@ -12,11 +12,13 @@ import de.evoal.optimisation.api.fitness.Evaluation;
 
 /**
  * How the kernel chooses the best candidate so far of a run (DL type {@code 'best-so-far'}
- *   of the evaluation strategies with several samples). Only members of the population
- *   compete. Under a rule that does not {@link #followsEstimates() follow the estimates}, the
- *   best candidate so far is the member with the best ranking value ever recorded. Under a
- *   rule that does, it is the candidate with the best ranking value of its latest
- *   evaluation, so a re-evaluation can take the place away from a candidate.
+ *   of the evaluation strategies with several samples). The members of the population
+ *   compete, and in an iteration that an exhausted evaluation budget interrupted also the new
+ *   candidates that its steps evaluated. Under a rule that does not
+ *   {@link #followsEstimates() follow the estimates}, the best candidate so far is the
+ *   candidate with the best ranking value ever recorded. Under a rule that does, it is the
+ *   candidate with the best ranking value of its latest evaluation, so a re-evaluation can
+ *   take the place away from a candidate.
  */
 public interface BestSoFarRule extends EvoalComponent<BestSoFarRule> {
     /**

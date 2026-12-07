@@ -55,8 +55,10 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  * <p>
  * Both versions contain the individual that {@code bestSoFar} names. In the final version, the
  *   best individual so far can be one that no iteration has as a member, e.g., a candidate
- *   that was re-evaluated and then left the population. The first iteration that names it
- *   holds it after its members.
+ *   that was re-evaluated and then left the population, or a candidate that an iteration
+ *   evaluated before an exhausted evaluation budget interrupted it ({@code 'cut-off'}). The
+ *   first iteration that names it holds it after its members, related to the individuals of
+ *   the previous iteration like a member.
  * <p>
  * The writer is created while the metrics are still being defined. Therefore, it prepares
  *   the folder and writes {@code execution-information.json} when the run starts

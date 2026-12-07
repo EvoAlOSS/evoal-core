@@ -39,6 +39,7 @@ import de.evoal.models.v202704.optimisation.memory.UnorderedIterationStep;
 import de.evoal.optimisation.api.evaluation.BestSoFarRule;
 import de.evoal.optimisation.api.evaluation.ConfiguredEvaluationStrategy;
 import de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException;
+import de.evoal.optimisation.api.evaluation.EvaluationService;
 import de.evoal.optimisation.api.evaluation.EvaluationSource;
 import de.evoal.optimisation.api.events.RunEventDispatcher;
 import de.evoal.optimisation.api.events.RunFinished;
@@ -546,32 +547,441 @@ public class OptimisationRunTest {
     @DisplayName("given a procedure whose budget runs out")
     class ExhaustedBudget {
         @Test
-        public void anInterruptedIterationIsRecordedAndEndsTheRun() {
-            // given
-            lastIteration = 10;
-            final FakeProcedure procedure = new FakeProcedure((number, previous) -> Population.of(member(number, Lineage.NONE)));
-            procedure.exhaustedInIteration = 1;
-
-            // when
-            kernel.execute(criterion, procedure);
-
-            // then
-            Assertions.assertEquals(List.of(0, 1), iterations.stream().map(Iteration::getNumber).toList());
-            Assertions.assertTrue(protocol.contains("statistics written"));
-        }
-
-        @Test
         public void anInterruptedInitialisationIsRecordedAndEndsTheRun() {
             // given
-            final FakeProcedure procedure = new FakeProcedure((number, previous) -> Population.of(member(number, Lineage.NONE)));
+            final FakeProcedure procedure = new FakeProcedure(this::singleMember);
             procedure.exhaustedInIteration = 0;
 
             // when
             kernel.execute(criterion, procedure);
 
             // then
-            Assertions.assertEquals(List.of(0), iterations.stream().map(Iteration::getNumber).toList());
+            final List<Integer> numbers = iterations.stream()
+                                                    .map(Iteration::getNumber)
+                                                    .toList();
+            final List<Integer> expectedNumbers = List.of(0);
+            Assertions.assertEquals(expectedNumbers, numbers);
             Mockito.verifyNoInteractions(criterion);
+        }
+
+        @Test
+        public void anInterruptedInitialisationWithoutMembersHasTheBestEvaluatedCandidateAsTheBestSoFar() {
+            // given: the initialisation evaluates 1 and 2 (ids 0, 1) and not u (id 2) before
+            //   the budget runs out, so the population is empty
+            final FakeProcedure procedure = new FakeProcedure(this::sampledWithoutMembers);
+            procedure.exhaustedInIteration = 0;
+
+            // when
+            kernel.execute(criterion, procedure);
+
+            // then
+            final List<Rank> ranks = iterations.getFirst()
+                                               .getRanks();
+            final boolean hasNoRanks = ranks.isEmpty();
+            final List<Integer> bestIds = bestSoFarIds();
+            final List<Integer> expectedBestIds = List.of(1);
+            Assertions.assertTrue(hasNoRanks);
+            Assertions.assertEquals(expectedBestIds, bestIds);
+        }
+
+        @Test
+        public void anInterruptedIterationIsRecordedAndEndsTheRun() {
+            // given
+            lastIteration = 10;
+            final FakeProcedure procedure = new FakeProcedure(this::singleMember);
+            procedure.exhaustedInIteration = 1;
+
+            // when
+            kernel.execute(criterion, procedure);
+
+            // then
+            final List<Integer> numbers = iterations.stream()
+                                                    .map(Iteration::getNumber)
+                                                    .toList();
+            final List<Integer> expectedNumbers = List.of(0, 1);
+            final boolean statisticsWritten = protocol.contains("statistics written");
+            Assertions.assertEquals(expectedNumbers, numbers);
+            Assertions.assertTrue(statisticsWritten);
+        }
+
+        @Test
+        public void onlyTheInterruptedIterationHasTheMetricInterrupted() {
+            // given
+            lastIteration = 10;
+            final FakeProcedure procedure = new FakeProcedure(this::singleMember);
+            procedure.exhaustedInIteration = 1;
+
+            // when
+            kernel.execute(criterion, procedure);
+
+            // then
+            final boolean firstIsInterrupted = iterations.get(0)
+                                                         .getMetrics()
+                                                         .containsKey(EvaluationService.INTERRUPTED_METRIC);
+            final Number interrupted = iterations.get(1)
+                                                 .getMetrics()
+                                                 .get(EvaluationService.INTERRUPTED_METRIC);
+            Assertions.assertFalse(firstIsInterrupted);
+            Assertions.assertEquals(1L, interrupted);
+        }
+
+        /**
+         * @return An iteration without members whose initialisation evaluated 1 and 2 but not a
+         *   third candidate.
+         */
+        private Population sampledWithoutMembers(final int number, final List<Candidate> previous) {
+            final TypedEObject input = Mockito.mock(TypedEObject.class);
+            final Candidate unevaluated = new Candidate(input, Lineage.NONE);
+            final Candidate first = member(1, Lineage.NONE);
+            final Candidate second = member(2, Lineage.NONE);
+            final List<Candidate> sampled = List.of(first, second, unevaluated);
+            final ExecutedStep sample = new ExecutedStep("Initialization", "sample", sampled);
+            final List<Candidate> noMembers = List.of();
+            final List<List<Integer>> noRanks = List.of();
+            final List<ExecutedStep> steps = List.of(sample);
+
+            return new Population(noMembers, noRanks, steps);
+        }
+
+        /**
+         * @return A population with a single new member whose value is the iteration number.
+         */
+        private Population singleMember(final int number, final List<Candidate> previous) {
+            final Candidate member = member(number, Lineage.NONE);
+
+            return Population.of(member);
+        }
+    }
+
+    @Nested
+    @DisplayName("given an EA-like iteration whose budget runs out while the offspring are evaluated")
+    class CutOffOffspring {
+        /**
+         * The value of the child that is evaluated before the budget runs out.
+         */
+        private double childValue = 3;
+
+        @Test
+        public void aBetterCutOffCandidateBecomesTheBestSoFar() {
+            // when
+            run(BestRecord.INSTANCE);
+
+            // then
+            final List<Integer> bestIds = bestSoFarIds();
+            final List<Integer> expectedBestIds = List.of(1, 5);
+            final List<Double> fitness = iterations.get(1)
+                                                   .getBestSoFar()
+                                                   .getFitness();
+            final List<Double> expectedFitness = List.of(3.0);
+            Assertions.assertEquals(expectedBestIds, bestIds);
+            Assertions.assertEquals(expectedFitness, fitness);
+        }
+
+        @Test
+        public void aCutOffCandidateAsGoodAsTheBestSoFarLeavesIt() {
+            // given
+            childValue = 2;
+
+            // when
+            run(BestRecord.INSTANCE);
+
+            // then
+            final List<Integer> bestIds = bestSoFarIds();
+            final List<Integer> expectedBestIds = List.of(1, 1);
+            Assertions.assertEquals(expectedBestIds, bestIds);
+        }
+
+        @Test
+        public void aWorseCutOffCandidateLeavesTheBestSoFar() {
+            // given
+            childValue = 1.5;
+
+            // when
+            run(BestRecord.INSTANCE);
+
+            // then
+            final List<Integer> bestIds = bestSoFarIds();
+            final List<Integer> expectedBestIds = List.of(1, 1);
+            Assertions.assertEquals(expectedBestIds, bestIds);
+        }
+
+        /**
+         * @return Iteration 0 with a = 1 and b = 2 (ids 0, 1). Iteration 1 selects the survivors
+         *   of a and b (ids 2, 3), recombines them into r (id 4), mutates r into m with the
+         *   {@link #childValue} (id 5) and mutates b into u (id 6), and evaluates m before the
+         *   budget runs out. Its population is the survivors of a and b.
+         */
+        private Population populationOf(final int number, final List<Candidate> previous) {
+            final List<Integer> firstRank = List.of(1);
+            final List<Integer> secondRank = List.of(0);
+            final List<List<Integer>> ranks = List.of(firstRank, secondRank);
+            if(number == 0) {
+                final Candidate a = member(1, Lineage.NONE);
+                final Candidate b = member(2, Lineage.NONE);
+                final List<Candidate> initial = List.of(a, b);
+
+                return new Population(initial, ranks);
+            }
+
+            final Candidate parentA = previous.get(0)
+                                              .survivor();
+            final Candidate parentB = previous.get(1)
+                                              .survivor();
+            final List<Candidate> parents = List.of(parentA, parentB);
+
+            final TypedEObject recombinedInput = Mockito.mock(TypedEObject.class);
+            final Lineage recombination = Lineage.recombination(parents);
+            final Candidate recombined = new Candidate(recombinedInput, recombination);
+
+            final TypedEObject mutatedInput = Mockito.mock(TypedEObject.class);
+            final Lineage recombinationOfMutated = Lineage.recombination(parents);
+            final Lineage mutation = Lineage.mutation(recombined);
+            final Candidate mutated = new Candidate(mutatedInput, recombinationOfMutated, mutation);
+            final Evaluation evaluation = evaluation(childValue);
+            mutated.evaluate(evaluation);
+
+            final TypedEObject unevaluatedInput = Mockito.mock(TypedEObject.class);
+            final Lineage mutationOfB = Lineage.mutation(parentB);
+            final Candidate unevaluated = new Candidate(unevaluatedInput, mutationOfB);
+
+            final List<Candidate> recombinedChildren = List.of(recombined);
+            final List<Candidate> mutatedChildren = List.of(mutated, unevaluated);
+            final List<Candidate> evaluatedChildren = List.of(mutated);
+            final ExecutedStep selection = new ExecutedStep("Selection", "select", parents);
+            final ExecutedStep recombining = new ExecutedStep("Adaption", "recombine", recombinedChildren);
+            final ExecutedStep mutating = new ExecutedStep("Adaption", "mutate", mutatedChildren);
+            final ExecutedStep evaluating = new ExecutedStep("FitnessCalculation", "evaluate", evaluatedChildren);
+            final List<ExecutedStep> steps = List.of(selection, recombining, mutating, evaluating);
+
+            return new Population(parents, ranks, steps);
+        }
+
+        /**
+         * Runs the procedure until the budget runs out in iteration 1.
+         */
+        private void run(final BestSoFarRule rule) {
+            lastIteration = 10;
+            final FakeProcedure procedure = new FakeProcedure(this::populationOf);
+            procedure.exhaustedInIteration = 1;
+
+            kernel(rule).execute(criterion, procedure);
+        }
+
+        @Test
+        public void theFinalVersionRelatesTheCutOffBestSoFarToThePreviousIteration() {
+            // given
+            readsSteps = false;
+
+            // when
+            run(BestRecord.INSTANCE);
+
+            // then
+            final IndividualRecord best = iterations.get(1)
+                                                    .getBestSoFar();
+            final EObject container = best.eContainer();
+            final Relationship relationship = best.getRelationships()
+                                                  .getFirst();
+            final List<Integer> targets = targetIds(relationship);
+            final List<Integer> expectedTargets = List.of(0, 1);
+            Assertions.assertNull(container);
+            Assertions.assertInstanceOf(Recombination.class, relationship);
+            Assertions.assertEquals(expectedTargets, targets);
+        }
+
+        @Test
+        public void theInterruptedIterationHasTheMetricInterrupted() {
+            // when
+            run(BestRecord.INSTANCE);
+
+            // then
+            final Number interrupted = iterations.get(1)
+                                                 .getMetrics()
+                                                 .get(EvaluationService.INTERRUPTED_METRIC);
+            Assertions.assertEquals(1L, interrupted);
+        }
+
+        @Test
+        public void theRanksHoldThePopulationAsItWas() {
+            // when
+            run(BestRecord.INSTANCE);
+
+            // then
+            final Iteration interrupted = iterations.get(1);
+            final List<Integer> ids = idsOf(interrupted);
+            final List<Integer> survivorIds = List.of(2, 3);
+            Assertions.assertEquals(survivorIds, ids);
+        }
+
+        @Test
+        public void theStepsVersionHoldsTheCutOffBestSoFarInItsStepWithTheSameId() {
+            // when
+            run(BestRecord.INSTANCE);
+
+            // then
+            final IndividualRecord best = iterations.get(1)
+                                                    .getBestSoFar();
+            final EObject container = best.eContainer();
+            final Relationship relationship = best.getRelationships()
+                                                  .getFirst();
+            final List<Integer> targets = targetIds(relationship);
+            final List<Integer> expectedTargets = List.of(4);
+            final int bestId = best.getId();
+            Assertions.assertEquals(5, bestId);
+            Assertions.assertInstanceOf(UnorderedIterationStep.class, container);
+            Assertions.assertInstanceOf(Mutation.class, relationship);
+            Assertions.assertEquals(expectedTargets, targets);
+        }
+
+        @Test
+        public void underTheCurrentEstimateABetterCutOffCandidateBecomesTheBestSoFar() {
+            // given
+            final BestCurrentEstimate rule = new BestCurrentEstimate(1);
+
+            // when
+            run(rule);
+
+            // then
+            final List<Integer> bestIds = bestSoFarIds();
+            final List<Integer> expectedBestIds = List.of(1, 5);
+            Assertions.assertEquals(expectedBestIds, bestIds);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a re-evaluation in an iteration whose budget runs out while the offspring are evaluated")
+    class CutOffAfterReEvaluation {
+        /**
+         * @return Iteration 0 with a = 5 and b = 3 (ids 0, 1).
+         */
+        private Population initialPopulation() {
+            final Candidate a = member(5, Lineage.NONE);
+            final Candidate b = member(3, Lineage.NONE);
+            final List<Candidate> initial = List.of(a, b);
+            final List<Integer> indices = List.of(0, 1);
+            final List<List<Integer>> ranks = List.of(indices);
+
+            return new Population(initial, ranks);
+        }
+
+        /**
+         * @return Iteration 0 ({@link #initialPopulation()}). Iteration 1 evaluates a copy of a
+         *   once more with 9 (id 2) before the budget runs out. Its population is the survivors
+         *   of a and b (ids 3, 4).
+         */
+        private Population reEvaluatedCopy(final int number, final List<Candidate> previous) {
+            if(number == 0) {
+                return initialPopulation();
+            }
+
+            final Candidate a = previous.get(0);
+            final Candidate b = previous.get(1);
+            final Candidate copyOfA = a.copy();
+            final Candidate copy = reEvaluated(copyOfA, 9);
+            final Candidate survivorOfA = a.survivor();
+            final Candidate survivorOfB = b.survivor();
+            final List<Candidate> members = List.of(survivorOfA, survivorOfB);
+
+            final List<Candidate> reEvaluatedCandidates = List.of(copy);
+            final ExecutedStep reEvaluation = new ExecutedStep("FitnessCalculation",
+                                                               "re-evaluate",
+                                                               reEvaluatedCandidates);
+            final List<Integer> indices = List.of(0, 1);
+            final List<List<Integer>> ranks = List.of(indices);
+            final List<ExecutedStep> steps = List.of(reEvaluation);
+
+            return new Population(members, ranks, steps);
+        }
+
+        /**
+         * @return Iteration 0 ({@link #initialPopulation()}). Iteration 1 re-evaluates a to 1 and
+         *   b to 3 (ids 2, 3), and evaluates the mutated a with 4 (id 4) before the budget runs
+         *   out. Its population is the re-evaluated a and b.
+         */
+        private Population reEvaluatedMembers(final int number, final List<Candidate> previous) {
+            if(number == 0) {
+                return initialPopulation();
+            }
+
+            final Candidate survivorOfA = previous.get(0)
+                                                  .survivor();
+            final Candidate survivorOfB = previous.get(1)
+                                                  .survivor();
+            final Candidate reEvaluatedA = reEvaluated(survivorOfA, 1);
+            final Candidate reEvaluatedB = reEvaluated(survivorOfB, 3);
+            final List<Candidate> members = List.of(reEvaluatedA, reEvaluatedB);
+            final Lineage mutation = Lineage.mutation(reEvaluatedA);
+            final Candidate mutated = member(4, mutation);
+
+            final List<Candidate> mutatedChildren = List.of(mutated);
+            final ExecutedStep reEvaluation = new ExecutedStep("FitnessCalculation", "re-evaluate", members);
+            final ExecutedStep mutating = new ExecutedStep("Adaption", "mutate", mutatedChildren);
+            final ExecutedStep evaluating = new ExecutedStep("FitnessCalculation", "evaluate", mutatedChildren);
+            final List<ExecutedStep> steps = List.of(reEvaluation, mutating, evaluating);
+            final List<Integer> indices = List.of(0, 1);
+            final List<List<Integer>> ranks = List.of(indices);
+
+            return new Population(members, ranks, steps);
+        }
+
+        /**
+         * Runs the procedure until the budget runs out in iteration 1.
+         */
+        private void run(final BestSoFarRule rule, final BiFunction<Integer, List<Candidate>, Population> populations) {
+            lastIteration = 10;
+            final FakeProcedure procedure = new FakeProcedure(populations);
+            procedure.exhaustedInIteration = 1;
+
+            kernel(rule).execute(criterion, procedure);
+        }
+
+        @Test
+        public void theBestRecordKeepsTheLuckyValue() {
+            // when
+            run(BestRecord.INSTANCE, this::reEvaluatedMembers);
+
+            // then
+            final List<Integer> bestIds = bestSoFarIds();
+            final List<Integer> expectedBestIds = List.of(0, 0);
+            Assertions.assertEquals(expectedBestIds, bestIds);
+        }
+
+        @Test
+        public void theCurrentEstimateLetsTheCutOffCandidateBeatTheCorrectedMembers() {
+            // given
+            final BestCurrentEstimate rule = new BestCurrentEstimate(1);
+
+            // when
+            run(rule, this::reEvaluatedMembers);
+
+            // then
+            final List<Integer> bestIds = bestSoFarIds();
+            final List<Integer> expectedBestIds = List.of(0, 4);
+            Assertions.assertEquals(expectedBestIds, bestIds);
+        }
+
+        @Test
+        public void underTheBestRecordAReEvaluatedCopyIsNoCandidateOfItsOwn() {
+            // when
+            run(BestRecord.INSTANCE, this::reEvaluatedCopy);
+
+            // then
+            final List<Integer> bestIds = bestSoFarIds();
+            final List<Integer> expectedBestIds = List.of(0, 0);
+            Assertions.assertEquals(expectedBestIds, bestIds);
+        }
+
+        @Test
+        public void underTheCurrentEstimateAReEvaluatedCopyIsNoCandidateOfItsOwn() {
+            // given
+            final BestCurrentEstimate rule = new BestCurrentEstimate(1);
+
+            // when
+            run(rule, this::reEvaluatedCopy);
+
+            // then
+            final List<Integer> bestIds = bestSoFarIds();
+            final List<Integer> expectedBestIds = List.of(0, 0);
+            Assertions.assertEquals(expectedBestIds, bestIds);
         }
     }
 

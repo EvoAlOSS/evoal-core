@@ -153,6 +153,12 @@
     "valueType" : "integer",
     "scope" : "execution",
     "description" : "Maximum number of evaluations ('evaluations.real')."
+  }, {
+    "name" : "interrupted",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "iteration",
+    "description" : "1 if an exhausted evaluation budget interrupted the iteration ('cut-off'), missing otherwise."
   } ],
   "propertyDefinitions" : [ {
     "name" : "samples",

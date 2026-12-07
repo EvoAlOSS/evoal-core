@@ -216,6 +216,7 @@
   } ],
   "bestSoFar" : 20,
   "metrics" : {
+    "interrupted" : 1,
     "evaluations.real" : 99,
     "evaluations.surrogate" : 0
   }
