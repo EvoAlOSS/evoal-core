@@ -188,6 +188,14 @@ public class RandomSearchAlgorithm extends TemplateAlgorithm {
 be used, e.g. because the search space has variables the algorithm cannot handle.
 `template()` is called once per run and must return a new template.
 
+The provider of the initial candidates is injected with `@Named("initial")`:
+`InitialCandidatesFactory` creates it from the `initialisation` of the algorithm's
+configuration. It is the only producer of `InitialCandidatesProvider`.
+Configuration values are injected with `@ConfigurationValue(entry, access)`
+(`ConfigurationValueProducer`). Numbers are converted to the type of the field without
+losing information (`NumericConversions`), e.g. a `long` value for an `Integer` field, and a
+value that does not fit fails with an `IllegalArgumentException` that names the path.
+
 ### 3. Steps
 
 A step implements one of the kinds of the meta-algorithm model. The kind is the

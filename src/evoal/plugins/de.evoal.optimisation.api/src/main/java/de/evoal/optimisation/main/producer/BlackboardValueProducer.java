@@ -23,8 +23,10 @@ public class BlackboardValueProducer {
 
         if(result instanceof Number) {
             return ((Number)result).intValue();
-        } else if(result instanceof String) {
-            return Integer.parseInt((String)result);
+        } else if(result instanceof String text) {
+            final String key = value.value();
+
+            return parseInteger(key, text);
         }
 
         throw new IllegalArgumentException("Unable to handle type " + result.getClass());
@@ -73,5 +75,21 @@ public class BlackboardValueProducer {
 
     private <T> T castValue(final Object object) {
         return (T) object;
+    }
+
+    /**
+     * Parses the text of a blackboard entry as an integer.
+     *
+     * @param key The key of the blackboard entry.
+     * @param text The value of the entry.
+     * @return The integer.
+     * @throws IllegalArgumentException if the text is not an integer, naming the key and the value.
+     */
+    private static Integer parseInteger(final String key, final String text) {
+        try {
+            return Integer.valueOf(text);
+        } catch(final NumberFormatException e) {
+            throw new IllegalArgumentException("The value '" + text + "' of '" + key + "' is not an integer.", e);
+        }
     }
 }

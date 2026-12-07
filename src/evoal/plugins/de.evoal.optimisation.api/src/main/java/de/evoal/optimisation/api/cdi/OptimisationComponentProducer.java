@@ -6,7 +6,6 @@ import de.evoal.core.api.cdi.ComponentProducer;
 import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.models.core.cdi.EvoalComponent;
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
-import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
 import de.evoal.optimisation.api.model.OptimisationValueComparator;
 import de.evoal.optimisation.main.producer.ConfigurationValueProducer;
@@ -58,13 +57,5 @@ public class OptimisationComponentProducer {
     @Typed(OptimisationFunction.class) // OptimisationFunction is an EObject, which would clash with ConfigurationValueProducer
     public OptimisationFunction createOptimisationFunction(final InjectionPoint ip) {
         return create(OptimisationFunction.class, OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, "algorithm.optimisation-function");
-    }
-
-    @Produces
-    @Dependent
-    @Component
-    @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "")
-    public InitialCandidatesProvider createInitialCandidatesProvider(final InjectionPoint ip) {
-        return create(InitialCandidatesProvider.class, OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, "algorithm.initialisation");
     }
 }

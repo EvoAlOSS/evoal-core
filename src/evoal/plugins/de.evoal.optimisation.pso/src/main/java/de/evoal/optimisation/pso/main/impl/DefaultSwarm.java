@@ -87,7 +87,7 @@ public class DefaultSwarm implements Swarm {
     @Getter @Setter
     protected Particle[] particles;
 
-    @Inject @Component
+    @Inject @Named("initial")
     private InitialCandidatesProvider provider;
 
     @Inject
