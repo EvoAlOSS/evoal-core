@@ -1,59 +1,53 @@
 package de.evoal.optimisation.local_search.main.probability;
 
-import de.evoal.core.api.math.EvoalMath;
-import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
-import de.evoal.optimisation.local_search.api.probability.AcceptanceProbabilityFunction;
-import de.evoal.optimisation.local_search.main.accepting.ValueDistance;
-import de.evoal.core.api.languages.AttributeEvaluator;
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Named;
+
 import lombok.extern.slf4j.Slf4j;
 
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
 import org.eclipse.emf.ecore.EObject;
 
+import de.evoal.core.api.math.EvoalMath;
+import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
+
+import de.evoal.optimisation.local_search.api.probability.AcceptanceProbabilityFunction;
+import de.evoal.optimisation.local_search.main.accepting.ValueDistance;
+
 /**
- * The Metropolis criterion: a neighbour s' that is not worse than the current candidate s is always
- *   accepted, a worse one with the probability exp(-|f(s') - f(s)| / T). The probability falls
- *   with the deterioration and with the temperature. At a temperature of 0, no worse neighbour
- *   is accepted.
+ * The Metropolis criterion: a neighbour s' that is not worse than the current candidate s is
+ *   always accepted, a worse one with the probability exp(-|f(s') - f(s)| / T). The probability
+ *   falls with the deterioration and with the temperature. At a temperature of 0, no worse
+ *   neighbour is accepted.
  */
 @Slf4j
 @Dependent
 @Named("de.evoal.optimisation.local_search.optimisation.metropolis-criterion")
 public class MetropolisCriterion implements AcceptanceProbabilityFunction {
-    @Inject
-    private AttributeEvaluator evaluator;
-
     @Override
-    public double apply(final OptimisationValue currentFitness, final OptimisationValue neighbourFitness, double temperature) {
-        log.info("current value is {}, neighbour value is {}", currentFitness, neighbourFitness);
-        log.info("  temp passed to acceptance function is {}", temperature);
-
-        if(!currentFitness.isBetter(neighbourFitness)) {
-            log.info("The neighbour is not worse than the current candidate.");
+    public double apply(final OptimisationValue currentValue,
+                        final OptimisationValue neighbourValue,
+                        final double temperature) {
+        if(!currentValue.isBetter(neighbourValue)) {
             return 1.0;
         }
 
-        if (temperature <= 0.0) {
-            log.info("temperature is 0.0. No changes possible");
+        if(temperature <= 0.0) {
             return 0.0;
         }
 
-        // delta is the (non-negative) distance of the fitness values
-        final double delta = ValueDistance.between(neighbourFitness, currentFitness);
-        final double probability = EvoalMath.exp(-delta / temperature);
-        log.info("Acceptance probability is {}", probability);
+        final double deterioration = ValueDistance.between(neighbourValue, currentValue);
+        final double probability = EvoalMath.exp(-deterioration / temperature);
+        log.debug("A neighbour that is worse by {} is accepted with the probability {}.", deterioration, probability);
 
         return probability;
     }
 
     /**
      * That the fitness has one component is checked when the run builds its fitness pipeline
-     * ({@code @RequiresFitnessComponents} of {@code 'metropolis-criterion'}).
+     *   ({@code @RequiresFitnessComponents} of {@code 'metropolis-criterion'}).
      */
     @Override
-    public MetropolisCriterion init(final EObject config) {
+    public MetropolisCriterion init(final EObject configuration) {
         return this;
     }
 }

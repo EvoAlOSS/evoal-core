@@ -64,7 +64,7 @@ the current candidate (`x:0`, `x:1`) and its value (`y:0`):
 - While the threshold falls, the search only moves downhill. If it does not
   reach the target, it ends in a local minimum: the last row repeats the
   candidate and the log says
-  `No acceptable neighbour in generation … Terminating optimisation.`
+  `No acceptable neighbour in iteration … Terminating optimisation.`
 - With `EVOAL_SEED=42`, the search reaches the global minimum (0, 0) with
   `y:0` = 0 in iteration 63, so `'target-value'` ends the run after 89
   evaluations. Hill climbing from the same start ends at `y:0` = 41. Other seeds

@@ -1,13 +1,12 @@
 package de.evoal.optimisation.local_search.api.accepting;
 
-import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 import de.evoal.models.core.cdi.EvoalComponent;
+import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 
 /**
  * An accepting strategy for local searches.
  */
 public interface AcceptingStrategy extends EvoalComponent<AcceptingStrategy> {
-
     /**
      * Iff a potential candidate should be accepted. The candidate is already evaluated,
      *   strategies must not evaluate the optimisation function themselves.
@@ -15,7 +14,7 @@ public interface AcceptingStrategy extends EvoalComponent<AcceptingStrategy> {
      * @param candidateValue The optimisation value of the potential candidate.
      * @param currentValue The optimisation value of the current candidate.
      */
-    public boolean acceptCandidate(final OptimisationValue candidateValue, final OptimisationValue currentValue);
+    boolean acceptCandidate(final OptimisationValue candidateValue, final OptimisationValue currentValue);
 
     /**
      * Iff rejecting all neighbours of the current candidate is final, i.e., the strategy would
@@ -29,7 +28,7 @@ public interface AcceptingStrategy extends EvoalComponent<AcceptingStrategy> {
      * @return {@code true} (default) for deterministic strategies whose acceptance does not
      *   become less strict over time, {@code false} for randomised strategies.
      */
-    public default boolean rejectionIsFinal() {
+    default boolean rejectionIsFinal() {
         return true;
     }
 
@@ -38,7 +37,8 @@ public interface AcceptingStrategy extends EvoalComponent<AcceptingStrategy> {
      *
      * @param iteration Iteration number.
      */
-    public default void setIteration(final int iteration) {}
+    default void setIteration(final int iteration) {
+    }
 
     /**
      * Iff the local search offers only a single, randomly chosen neighbour per iteration
@@ -46,7 +46,7 @@ public interface AcceptingStrategy extends EvoalComponent<AcceptingStrategy> {
      *
      * @return {@code false} (default): all neighbours are offered, in the configured order.
      */
-    public default boolean testsSingleNeighbour() {
+    default boolean testsSingleNeighbour() {
         return false;
     }
 }

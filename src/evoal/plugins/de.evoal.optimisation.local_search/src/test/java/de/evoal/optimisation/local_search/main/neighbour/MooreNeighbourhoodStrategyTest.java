@@ -2,16 +2,21 @@ package de.evoal.optimisation.local_search.main.neighbour;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.random.RandomGenerator;
 
+import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,15 +34,34 @@ public class MooreNeighbourhoodStrategyTest {
     private final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
 
     public MooreNeighbourhoodStrategyTest() {
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(eClass);
     }
 
     private EAttribute feature(final String name, final EClassifier type) {
         final EAttribute attribute = EcoreFactory.eINSTANCE.createEAttribute();
         attribute.setName(name);
         attribute.setEType(type);
-        eClass.getEStructuralFeatures().add(attribute);
+
+        final EList<EStructuralFeature> features = eClass.getEStructuralFeatures();
+        features.add(attribute);
+
         return attribute;
+    }
+
+    /**
+     * Creates the strategy with the fixed neighbour order and the random generator of the
+     *   given seed, which only {@code randomNeighbour} uses.
+     */
+    private static MooreNeighbourhoodStrategy fixedStrategy(final long seed,
+                                                            final Space space,
+                                                            final Object... steps) throws Exception {
+        final RandomService randomService = RandomService.withSeed(seed);
+        final RandomGenerator random = randomService.random(MooreNeighbourhoodStrategy.STREAM);
+        final MooreNeighbourhoodStrategy strategy = strategy(space, steps);
+        inject(strategy, "random", random);
+
+        return strategy;
     }
 
     private static void inject(final Object target, final String name, final Object value) throws Exception {
@@ -47,54 +71,65 @@ public class MooreNeighbourhoodStrategyTest {
     }
 
     /**
-     * Creates the strategy with the fixed neighbour order. The values are pairs of
-     *   feature and step size.
+     * @return The values of the features in every neighbour of the candidate, in the order of the
+     *   neighbours.
      */
-    private MooreNeighbourhoodStrategy strategy(final Space space, final Object... steps) throws Exception {
-        final TypedEObject stepValues = space.newEObject();
-        for(int i = 0; i < steps.length; i += 2) {
-            stepValues.eSet((EAttribute) steps[i], steps[i + 1]);
-        }
-
-        final MooreNeighbourhoodStrategy strategy = new MooreNeighbourhoodStrategy();
-        inject(strategy, "space", space);
-        inject(strategy, "stepValues", stepValues);
-        inject(strategy, "boundaries", new FeatureBoundaries());
-        return strategy;
-    }
-
-    /**
-     * Creates the strategy with the fixed neighbour order and the random generator of the
-     *   given seed, which only {@code randomNeighbour} uses.
-     */
-    private MooreNeighbourhoodStrategy fixedStrategy(final long seed, final Space space, final Object... steps) throws Exception {
-        final MooreNeighbourhoodStrategy strategy = strategy(space, steps);
-        inject(strategy, "random", RandomService.withSeed(seed).random(MooreNeighbourhoodStrategy.STREAM));
-        return strategy;
+    private static List<List<Object>> neighbourValues(final MooreNeighbourhoodStrategy strategy,
+                                                      final TypedEObject candidate,
+                                                      final EAttribute... features) {
+        return strategy.neighbours(candidate)
+                       .map(neighbour -> valuesOf(neighbour, features))
+                       .toList();
     }
 
     /**
      * Creates the strategy with the random neighbour order of the given seed.
      */
-    private MooreNeighbourhoodStrategy randomStrategy(final long seed, final Space space, final Object... steps) throws Exception {
+    private static MooreNeighbourhoodStrategy randomStrategy(final long seed,
+                                                             final Space space,
+                                                             final Object... steps) throws Exception {
         final MooreNeighbourhoodStrategy strategy = fixedStrategy(seed, space, steps);
         inject(strategy, "randomOrder", true);
+
         return strategy;
     }
 
-    private static List<List<Object>> valuesOf(final List<TypedEObject> neighbours, final EAttribute... features) {
-        return neighbours.stream()
-                         .map(neighbour -> Arrays.stream(features).map(neighbour::eGet).toList())
-                         .toList();
+    /**
+     * Creates the strategy with the fixed neighbour order. The steps are pairs of feature and
+     *   step size.
+     */
+    private static MooreNeighbourhoodStrategy strategy(final Space space, final Object... steps) throws Exception {
+        final TypedEObject stepValues = space.newEObject();
+        for(int i = 0; i < steps.length; i += 2) {
+            final EAttribute feature = (EAttribute) steps[i];
+            stepValues.eSet(feature, steps[i + 1]);
+        }
+
+        final FeatureBoundaries boundaries = new FeatureBoundaries();
+        final MooreNeighbourhoodStrategy strategy = new MooreNeighbourhoodStrategy();
+        inject(strategy, "space", space);
+        inject(strategy, "stepValues", stepValues);
+        inject(strategy, "boundaries", boundaries);
+
+        return strategy;
+    }
+
+    private static List<Object> valuesOf(final TypedEObject candidate, final EAttribute... features) {
+        return Arrays.stream(features)
+                     .map(candidate::eGet)
+                     .toList();
     }
 
     @Nested
     @DisplayName("given two real features at the origin")
     class TwoRealFeatures {
-        private EAttribute x;
-        private EAttribute y;
-        private Space space;
         private TypedEObject base;
+
+        private Space space;
+
+        private EAttribute x;
+
+        private EAttribute y;
 
         @BeforeEach
         public void setUp() {
@@ -108,36 +143,50 @@ public class MooreNeighbourhoodStrategyTest {
         }
 
         @Test
-        public void allCombinationsExceptTheCandidateAreGenerated() throws Exception {
+        public void aRandomNeighbourIsRandomEvenWithTheFixedOrder() throws Exception {
+            // given
+            final MooreNeighbourhoodStrategy strategy = fixedStrategy(42, space, x, 0.5, y, 1.0);
+            final List<List<Object>> neighbours = neighbourValues(strategy, base, x, y);
+
             // when
-            final List<TypedEObject> neighbours = strategy(space, x, 0.5, y, 1.0).neighbours(base).toList();
+            final Set<List<Object>> chosen = new HashSet<>();
+            for(int i = 0; i < 200; i++) {
+                final TypedEObject neighbour = strategy.randomNeighbour(base).orElseThrow();
+                final List<Object> values = valuesOf(neighbour, x, y);
+                chosen.add(values);
+            }
+
+            // then: every choice is a neighbour, and 200 draws hit (almost surely) all 8 of them
+            final Set<List<Object>> expected = Set.copyOf(neighbours);
+            Assertions.assertEquals(expected, chosen);
+        }
+
+        @Test
+        public void allCombinationsExceptTheCandidateAreGenerated() throws Exception {
+            // given
+            final MooreNeighbourhoodStrategy strategy = strategy(space, x, 0.5, y, 1.0);
+
+            // when
+            final List<List<Object>> neighbours = neighbourValues(strategy, base, x, y);
 
             // then: 3^2 combinations without the unchanged candidate
+            final List<Object> unchanged = List.of(0.0, 0.0);
             Assertions.assertEquals(8, neighbours.size());
-            Assertions.assertTrue(neighbours.stream().noneMatch(n -> n.eGet(x).equals(0.0) && n.eGet(y).equals(0.0)));
+            Assertions.assertFalse(neighbours.contains(unchanged));
         }
 
         @Test
         public void theFixedOrderEndsWithDecreasingAllFeatures() throws Exception {
+            // given
+            final MooreNeighbourhoodStrategy strategy = strategy(space, x, 0.5, y, 1.0);
+
             // when
-            final List<TypedEObject> neighbours = strategy(space, x, 0.5, y, 1.0).neighbours(base).toList();
+            final List<List<Object>> neighbours = neighbourValues(strategy, base, x, y);
 
             // then
-            Assertions.assertEquals(-0.5, neighbours.getLast().eGet(x));
-            Assertions.assertEquals(-1.0, neighbours.getLast().eGet(y));
-        }
-
-        @Test
-        public void theRandomOrderGeneratesTheSameNeighbours() throws Exception {
-            // when
-            final List<TypedEObject> fixed = strategy(space, x, 0.5, y, 1.0).neighbours(base).toList();
-            final List<TypedEObject> random = randomStrategy(42, space, x, 0.5, y, 1.0).neighbours(base).toList();
-
-            // then
-            final Set<List<Object>> fixedValues = valuesOf(fixed, x, y).stream().collect(Collectors.toSet());
-            final Set<List<Object>> randomValues = valuesOf(random, x, y).stream().collect(Collectors.toSet());
-            Assertions.assertEquals(8, random.size());
-            Assertions.assertEquals(fixedValues, randomValues);
+            final List<Object> expected = List.of(-0.5, -1.0);
+            final List<Object> last = neighbours.getLast();
+            Assertions.assertEquals(expected, last);
         }
 
         @Test
@@ -146,37 +195,39 @@ public class MooreNeighbourhoodStrategyTest {
             final MooreNeighbourhoodStrategy strategy = randomStrategy(42, space, x, 0.5, y, 1.0);
 
             // when
-            final List<List<Object>> first = valuesOf(strategy.neighbours(base).toList(), x, y);
-            final List<List<Object>> second = valuesOf(strategy.neighbours(base).toList(), x, y);
+            final List<List<Object>> first = neighbourValues(strategy, base, x, y);
+            final List<List<Object>> second = neighbourValues(strategy, base, x, y);
 
             // then
             Assertions.assertNotEquals(first, second);
         }
 
         @Test
-        public void aRandomNeighbourIsRandomEvenWithTheFixedOrder() throws Exception {
+        public void theRandomOrderGeneratesTheSameNeighbours() throws Exception {
             // given
-            final MooreNeighbourhoodStrategy strategy = fixedStrategy(42, space, x, 0.5, y, 1.0);
-            final Set<List<Object>> allNeighbours = valuesOf(strategy.neighbours(base).toList(), x, y).stream()
-                                                                                                   .collect(Collectors.toSet());
+            final MooreNeighbourhoodStrategy fixedStrategy = strategy(space, x, 0.5, y, 1.0);
+            final MooreNeighbourhoodStrategy randomStrategy = randomStrategy(42, space, x, 0.5, y, 1.0);
 
             // when
-            final Set<List<Object>> chosen = new java.util.HashSet<>();
-            for(int i = 0; i < 200; ++i) {
-                final TypedEObject neighbour = strategy.randomNeighbour(base).orElseThrow();
-                chosen.add(List.of(neighbour.eGet(x), neighbour.eGet(y)));
-            }
+            final List<List<Object>> fixed = neighbourValues(fixedStrategy, base, x, y);
+            final List<List<Object>> random = neighbourValues(randomStrategy, base, x, y);
 
-            // then: every choice is a neighbour, and 200 draws hit (almost surely) all 8 of them
-            Assertions.assertTrue(allNeighbours.containsAll(chosen));
-            Assertions.assertEquals(allNeighbours, chosen);
+            // then
+            final Set<List<Object>> fixedValues = Set.copyOf(fixed);
+            final Set<List<Object>> randomValues = Set.copyOf(random);
+            Assertions.assertEquals(8, random.size());
+            Assertions.assertEquals(fixedValues, randomValues);
         }
 
         @Test
         public void theRandomOrderIsReproducibleWithTheSameSeed() throws Exception {
+            // given
+            final MooreNeighbourhoodStrategy firstStrategy = randomStrategy(42, space, x, 0.5, y, 1.0);
+            final MooreNeighbourhoodStrategy secondStrategy = randomStrategy(42, space, x, 0.5, y, 1.0);
+
             // when
-            final List<List<Object>> first = valuesOf(randomStrategy(42, space, x, 0.5, y, 1.0).neighbours(base).toList(), x, y);
-            final List<List<Object>> second = valuesOf(randomStrategy(42, space, x, 0.5, y, 1.0).neighbours(base).toList(), x, y);
+            final List<List<Object>> first = neighbourValues(firstStrategy, base, x, y);
+            final List<List<Object>> second = neighbourValues(secondStrategy, base, x, y);
 
             // then
             Assertions.assertEquals(first, second);
@@ -201,26 +252,32 @@ public class MooreNeighbourhoodStrategyTest {
             base.eSet(integer, 1);
             base.eSet(flag, true);
 
+            final MooreNeighbourhoodStrategy strategy = strategy(space, real, 0.1, single, 0.1f, integer, 2);
+
             // when
-            final List<TypedEObject> neighbours = strategy(space, real, 0.1, single, 0.1f, integer, 2).neighbours(base).toList();
+            final List<List<Object>> neighbours = neighbourValues(strategy, base, real, single, integer, flag);
 
             // then
-            neighbours.forEach(n -> {
-                Assertions.assertInstanceOf(Double.class, n.eGet(real));
-                Assertions.assertInstanceOf(Float.class, n.eGet(single));
-                Assertions.assertInstanceOf(Integer.class, n.eGet(integer));
-                Assertions.assertEquals(true, n.eGet(flag));
-            });
+            Assertions.assertEquals(26, neighbours.size());
+            for(final List<Object> values : neighbours) {
+                Assertions.assertInstanceOf(Double.class, values.get(0));
+                Assertions.assertInstanceOf(Float.class, values.get(1));
+                Assertions.assertInstanceOf(Integer.class, values.get(2));
+                Assertions.assertEquals(true, values.get(3));
+            }
         }
     }
 
     @Nested
     @DisplayName("given a real and a boolean feature")
     class RealAndBooleanFeature {
-        private EAttribute flag;
-        private EAttribute x;
-        private Space space;
         private TypedEObject base;
+
+        private EAttribute flag;
+
+        private Space space;
+
+        private EAttribute x;
 
         @BeforeEach
         public void setUp() {
@@ -239,12 +296,13 @@ public class MooreNeighbourhoodStrategyTest {
             final MooreNeighbourhoodStrategy strategy = strategy(space, x, 0.5);
 
             // when
-            final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
+            final List<List<Object>> neighbours = neighbourValues(strategy, base, flag, x);
 
             // then: no copies of the candidate and no neighbour twice
-            final List<List<Object>> values = valuesOf(neighbours, flag, x);
-            final List<List<Object>> expected = List.of(List.of(true, 1.5), List.of(true, 0.5));
-            Assertions.assertEquals(expected, values);
+            final List<Object> increased = List.of(true, 1.5);
+            final List<Object> decreased = List.of(true, 0.5);
+            final List<List<Object>> expected = List.of(increased, decreased);
+            Assertions.assertEquals(expected, neighbours);
         }
 
         @Test
@@ -287,10 +345,13 @@ public class MooreNeighbourhoodStrategyTest {
     @Nested
     @DisplayName("given two integer features")
     class TwoIntegerFeatures {
-        private EAttribute m;
-        private EAttribute n;
-        private Space space;
         private TypedEObject base;
+
+        private EAttribute m;
+
+        private EAttribute n;
+
+        private Space space;
 
         @BeforeEach
         public void setUp() {
@@ -304,92 +365,72 @@ public class MooreNeighbourhoodStrategyTest {
         }
 
         @Test
-        public void allCombinationsExceptTheCandidateAreGenerated() throws Exception {
-            // given
-            final MooreNeighbourhoodStrategy strategy = strategy(space, m, 1, n, 2);
-
-            // when
-            final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
-
-            // then
-            final List<List<Object>> values = valuesOf(neighbours, m, n);
-            final List<List<Object>> expected = List.of(List.of(11, 18), List.of(9, 20), List.of(11, 20), List.of(9, 22),
-                                                        List.of(10, 22), List.of(11, 22), List.of(9, 18), List.of(10, 18));
-            final Set<List<Object>> distinctValues = Set.copyOf(values);
-            final Set<List<Object>> expectedValues = Set.copyOf(expected);
-            Assertions.assertEquals(8, values.size());
-            Assertions.assertEquals(expectedValues, distinctValues);
-        }
-
-        @Test
         public void aFeatureWithAStepSizeOfZeroStaysFixed() throws Exception {
             // given
             final MooreNeighbourhoodStrategy strategy = strategy(space, m, 0, n, 2);
 
             // when
-            final List<TypedEObject> neighbours = strategy.neighbours(base).toList();
+            final List<List<Object>> neighbours = neighbourValues(strategy, base, m, n);
 
             // then
-            final List<List<Object>> values = valuesOf(neighbours, m, n);
-            final List<List<Object>> expected = List.of(List.of(10, 22), List.of(10, 18));
-            Assertions.assertEquals(expected, values);
+            final List<Object> increased = List.of(10, 22);
+            final List<Object> decreased = List.of(10, 18);
+            final List<List<Object>> expected = List.of(increased, decreased);
+            Assertions.assertEquals(expected, neighbours);
+        }
+
+        @Test
+        public void allCombinationsExceptTheCandidateAreGenerated() throws Exception {
+            // given
+            final MooreNeighbourhoodStrategy strategy = strategy(space, m, 1, n, 2);
+
+            // when
+            final List<List<Object>> neighbours = neighbourValues(strategy, base, m, n);
+
+            // then
+            final Set<List<Object>> expected = Set.of(List.of(9, 18), List.of(10, 18), List.of(11, 18),
+                                                      List.of(9, 20), List.of(11, 20),
+                                                      List.of(9, 22), List.of(10, 22), List.of(11, 22));
+            final Set<List<Object>> distinctNeighbours = Set.copyOf(neighbours);
+            Assertions.assertEquals(8, neighbours.size());
+            Assertions.assertEquals(expected, distinctNeighbours);
         }
     }
 
     @Nested
     @DisplayName("given a candidate near its boundaries")
     class NearBoundaries {
-        @Test
-        public void neighboursOutsideOfTheBoundariesAreSkipped() throws Exception {
-            // given
-            final EAttribute x = feature("x", EcorePackage.Literals.EDOUBLE);
-            FeatureBoundaries.annotate(x, new Extracted(Optional.of(new Bound(-1.0, true)), Optional.of(new Bound(1.0, false))));
-            final Space space = new Space(eClass);
+        private void annotate(final EAttribute feature, final Bound lower, final Bound upper) {
+            final Optional<Bound> lowerBound = Optional.of(lower);
+            final Optional<Bound> upperBound = Optional.of(upper);
+            final Extracted bounds = new Extracted(lowerBound, upperBound);
 
-            final TypedEObject base = space.newEObject();
-            base.eSet(x, 0.5);
-
-            // when
-            final List<Object> values = strategy(space, x, 0.5).neighbours(base).map(n -> n.eGet(x)).toList();
-
-            // then: 1.0 is excluded by the upper boundary, 0.5 is the unchanged candidate
-            Assertions.assertEquals(List.of(0.0), values);
+            FeatureBoundaries.annotate(feature, bounds);
         }
 
         @Test
         public void aRandomNeighbourIsWithinTheBoundaries() throws Exception {
             // given
             final EAttribute x = feature("x", EcorePackage.Literals.EDOUBLE);
-            FeatureBoundaries.annotate(x, new Extracted(Optional.of(new Bound(-1.0, true)), Optional.of(new Bound(1.0, false))));
+            annotate(x, new Bound(-1.0, true), new Bound(1.0, false));
             final Space space = new Space(eClass);
 
             final TypedEObject base = space.newEObject();
             base.eSet(x, 0.5);
 
-            // when
             final MooreNeighbourhoodStrategy strategy = fixedStrategy(42, space, x, 0.5);
 
-            // then: the only neighbour within the boundaries is 0.0
-            for(int i = 0; i < 10; ++i) {
-                Assertions.assertEquals(0.0, strategy.randomNeighbour(base).orElseThrow().eGet(x));
-            }
-        }
-
-        @Test
-        public void thereIsNoRandomNeighbourIfAllAreOutsideOfTheBoundaries() throws Exception {
-            // given
-            final EAttribute x = feature("x", EcorePackage.Literals.EDOUBLE);
-            FeatureBoundaries.annotate(x, new Extracted(Optional.of(new Bound(0.5, true)), Optional.of(new Bound(0.5, true))));
-            final Space space = new Space(eClass);
-
-            final TypedEObject base = space.newEObject();
-            base.eSet(x, 0.5);
-
             // when
-            final Optional<TypedEObject> neighbour = fixedStrategy(42, space, x, 0.5).randomNeighbour(base);
+            final Set<Object> chosen = new HashSet<>();
+            for(int i = 0; i < 10; i++) {
+                final TypedEObject neighbour = strategy.randomNeighbour(base).orElseThrow();
+                final Object value = neighbour.eGet(x);
+                chosen.add(value);
+            }
 
-            // then
-            Assertions.assertTrue(neighbour.isEmpty());
+            // then: the only neighbour within the boundaries is 0.0
+            final Set<Object> expected = Set.of(0.0);
+            Assertions.assertEquals(expected, chosen);
         }
 
         @Test
@@ -401,11 +442,55 @@ public class MooreNeighbourhoodStrategyTest {
             final TypedEObject base = space.newEObject();
             base.eSet(n, Integer.MAX_VALUE);
 
+            final MooreNeighbourhoodStrategy strategy = strategy(space, n, 1);
+
             // when
-            final List<Object> values = strategy(space, n, 1).neighbours(base).map(o -> o.eGet(n)).toList();
+            final List<List<Object>> neighbours = neighbourValues(strategy, base, n);
 
             // then
-            Assertions.assertEquals(List.of(Integer.MAX_VALUE - 1), values);
+            final List<Object> decreased = List.of(Integer.MAX_VALUE - 1);
+            final List<List<Object>> expected = List.of(decreased);
+            Assertions.assertEquals(expected, neighbours);
+        }
+
+        @Test
+        public void neighboursOutsideOfTheBoundariesAreSkipped() throws Exception {
+            // given
+            final EAttribute x = feature("x", EcorePackage.Literals.EDOUBLE);
+            annotate(x, new Bound(-1.0, true), new Bound(1.0, false));
+            final Space space = new Space(eClass);
+
+            final TypedEObject base = space.newEObject();
+            base.eSet(x, 0.5);
+
+            final MooreNeighbourhoodStrategy strategy = strategy(space, x, 0.5);
+
+            // when
+            final List<List<Object>> neighbours = neighbourValues(strategy, base, x);
+
+            // then: 1.0 is excluded by the upper boundary, 0.5 is the unchanged candidate
+            final List<Object> decreased = List.of(0.0);
+            final List<List<Object>> expected = List.of(decreased);
+            Assertions.assertEquals(expected, neighbours);
+        }
+
+        @Test
+        public void thereIsNoRandomNeighbourIfAllAreOutsideOfTheBoundaries() throws Exception {
+            // given
+            final EAttribute x = feature("x", EcorePackage.Literals.EDOUBLE);
+            annotate(x, new Bound(0.5, true), new Bound(0.5, true));
+            final Space space = new Space(eClass);
+
+            final TypedEObject base = space.newEObject();
+            base.eSet(x, 0.5);
+
+            final MooreNeighbourhoodStrategy strategy = fixedStrategy(42, space, x, 0.5);
+
+            // when
+            final Optional<TypedEObject> neighbour = strategy.randomNeighbour(base);
+
+            // then
+            Assertions.assertTrue(neighbour.isEmpty());
         }
     }
 }

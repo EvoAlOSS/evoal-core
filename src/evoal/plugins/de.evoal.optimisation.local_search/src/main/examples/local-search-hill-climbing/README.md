@@ -56,7 +56,7 @@ the current candidate (`x:0`, `x:1`) and its value (`y:0`):
 - After a few iterations, the candidate is an integer point, i.e., a local
   minimum. All its neighbours are worse, so the search ends. The last row
   repeats the candidate and the log says
-  `No acceptable neighbour in generation … Terminating optimisation.`
+  `No acceptable neighbour in iteration … Terminating optimisation.`
 - Which local minimum is reached depends on the order of the neighbours. With
   `EVOAL_SEED=42`, the search ends after 3 iterations at (4, -5) with
   `y:0` = 41, far from the global minimum 0. It never reaches the target 0.01.

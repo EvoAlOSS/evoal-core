@@ -42,20 +42,26 @@ final class AcceptNeighbour implements Acceptance {
 
         if(accepted.isPresent()) {
             final Candidate neighbour = accepted.get();
-            log.info("{}: {} -> {}.", state.getIteration(), neighbour.input(), neighbour.value());
+            log.atDebug()
+               .setMessage("Iteration {} moves to {} with the value {}.")
+               .addArgument(state::getIteration)
+               .addArgument(neighbour::input)
+               .addArgument(neighbour::value)
+               .log();
 
             state.setPopulation(List.of(neighbour));
             return;
         }
 
+        final int iteration = state.getIteration();
         final boolean noNeighbours = state.getCandidates().isEmpty();
         if(acceptingStrategy.rejectionIsFinal() || noNeighbours) {
-            log.info("No acceptable neighbour in generation {}. Terminating optimisation.", state.getIteration());
+            log.info("No acceptable neighbour in iteration {}. Terminating optimisation.", iteration);
             state.stop();
             return;
         }
 
-        log.info("No acceptable neighbour in generation {}. Keeping the candidate.", state.getIteration());
+        log.debug("No acceptable neighbour in iteration {}. Keeping the candidate.", iteration);
     }
 
     /**

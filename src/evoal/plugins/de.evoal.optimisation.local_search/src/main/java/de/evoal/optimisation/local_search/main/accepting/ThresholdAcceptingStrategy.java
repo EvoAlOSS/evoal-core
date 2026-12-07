@@ -1,44 +1,43 @@
 package de.evoal.optimisation.local_search.main.accepting;
 
-import de.evoal.core.api.cdi.ConfigurationValue;
-import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
-import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
-import de.evoal.optimisation.local_search.api.accepting.AcceptingStrategy;
-import de.evoal.optimisation.local_search.api.cooling.DecreasingFunction;
-import lombok.extern.slf4j.Slf4j;
-
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+
+import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.ecore.EObject;
 
-@Named("de.evoal.optimisation.local_search.optimisation.threshold-accepting")
-@Dependent
+import de.evoal.core.api.cdi.BeanFactory;
+import de.evoal.core.api.languages.AttributeEvaluator;
+import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
+
+import de.evoal.optimisation.local_search.api.accepting.AcceptingStrategy;
+import de.evoal.optimisation.local_search.api.cooling.DecreasingFunction;
+
+/**
+ * Threshold accepting: accepts a neighbour that is better, or worse by less than a threshold.
+ *   The threshold falls after every iteration.
+ */
 @Slf4j
+@Dependent
+@Named("de.evoal.optimisation.local_search.optimisation.threshold-accepting")
 public class ThresholdAcceptingStrategy implements AcceptingStrategy {
-
-    @Inject
-    @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION,
-                        access = "algorithm.accepting-strategy.initial-threshold")
-    private double initialThreshold;
-
-    private double threshold;
-
-    @Inject
-    @Named("decreasing-function")
     private DecreasingFunction decreasingFunction;
 
-    @Override
-    public AcceptingStrategy init(final EObject configuration) {
-        threshold = initialThreshold;
+    @Inject
+    private AttributeEvaluator evaluator;
 
-        return this;
-    }
+    private double initialThreshold;
+
+    /**
+     * The current threshold.
+     */
+    private double threshold;
 
     @Override
     public boolean acceptCandidate(final OptimisationValue candidateValue, final OptimisationValue currentValue) {
-        if (candidateValue.isBetter(currentValue)) {
-            log.debug("Neighbour value better, accepting.");
+        if(candidateValue.isBetter(currentValue)) {
             return true;
         }
 
@@ -61,7 +60,18 @@ public class ThresholdAcceptingStrategy implements AcceptingStrategy {
     }
 
     @Override
+    public ThresholdAcceptingStrategy init(final EObject configuration) {
+        decreasingFunction = BeanFactory.createComponentForAttribute(DecreasingFunction.class,
+                                                                     configuration,
+                                                                     "decreasing-function");
+        initialThreshold = evaluator.attributeToDouble(configuration, "initial-threshold");
+        threshold = initialThreshold;
+
+        return this;
+    }
+
+    @Override
     public void setIteration(final int iteration) {
-        threshold = decreasingFunction.decrease(threshold, this.initialThreshold, iteration);
+        threshold = decreasingFunction.decrease(threshold, initialThreshold, iteration);
     }
 }

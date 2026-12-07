@@ -11,7 +11,6 @@ import jakarta.inject.Named;
 import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.cdi.BeanFactory;
-import de.evoal.core.api.utils.AttributeHelper;
 
 import de.evoal.optimisation.api.checks.CheckPoint;
 import de.evoal.optimisation.api.fitness.Evaluator;
@@ -53,6 +52,9 @@ import de.evoal.optimisation.local_search.api.neighbour.NeighbourChoosingStrateg
 @Dependent
 @Named("de.evoal.optimisation.local_search.optimisation.local-search")
 public class LocalSearchAlgorithm extends TemplateAlgorithm {
+    /**
+     * Decides about the neighbours.
+     */
     private AcceptingStrategy acceptingStrategy;
 
     /**
@@ -61,29 +63,16 @@ public class LocalSearchAlgorithm extends TemplateAlgorithm {
     @Inject
     private Evaluator evaluator;
 
-    @Inject
-    private AttributeHelper helper;
-
-    @Inject @Named("initial")
-    private InitialCandidatesProvider provider;
-
-    @Inject @Named("neighbour-strategy")
-    private NeighbourChoosingStrategy strategy;
-
-    @Override
-    protected void configure(final EObject configuration) {
-        final EObject acceptingConfiguration = helper.lookup(configuration, "accepting-strategy");
-        acceptingStrategy = BeanFactory.createComponent(AcceptingStrategy.class, acceptingConfiguration);
-    }
+    /**
+     * Creates the neighbours of the current candidate.
+     */
+    private NeighbourChoosingStrategy neighbourStrategy;
 
     /**
-     * @return {@code true}: the current candidate is carried over and evaluated once more at
-     *   the start of every iteration with the strategy {@code 're-evaluation'}.
+     * Provides the first candidate.
      */
-    @Override
-    protected boolean supportsReEvaluation() {
-        return true;
-    }
+    @Inject @Named("initial")
+    private InitialCandidatesProvider provider;
 
     /**
      * @return The population: the current candidate is checked at the end of every
@@ -95,6 +84,25 @@ public class LocalSearchAlgorithm extends TemplateAlgorithm {
     }
 
     @Override
+    protected void configure(final EObject configuration) {
+        acceptingStrategy = BeanFactory.createComponentForAttribute(AcceptingStrategy.class,
+                                                                    configuration,
+                                                                    "accepting-strategy");
+        neighbourStrategy = BeanFactory.createComponentForAttribute(NeighbourChoosingStrategy.class,
+                                                                    configuration,
+                                                                    "neighbour-choosing-strategy");
+    }
+
+    /**
+     * @return {@code true}: the current candidate is carried over and evaluated once more at
+     *   the start of every iteration with the strategy {@code 're-evaluation'}.
+     */
+    @Override
+    protected boolean supportsReEvaluation() {
+        return true;
+    }
+
+    @Override
     protected Template template() {
         final List<Step> initialisation = List.of(new SampleCandidates(provider, 1),
                                                   new EvaluateCandidates(evaluator),
@@ -102,7 +110,7 @@ public class LocalSearchAlgorithm extends TemplateAlgorithm {
 
         final AcceptNeighbour acceptance = new AcceptNeighbour(acceptingStrategy);
         final List<Step> iteration = new ArrayList<>(reEvaluation(evaluator));
-        iteration.addAll(List.of(new OfferNeighbours(strategy, acceptingStrategy),
+        iteration.addAll(List.of(new OfferNeighbours(neighbourStrategy, acceptingStrategy),
                                  EvaluateCandidates.untilAccepted(evaluator, acceptance::isAcceptable),
                                  acceptance,
                                  new AdjustAcceptingStrategy(acceptingStrategy)));

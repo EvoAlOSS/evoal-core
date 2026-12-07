@@ -3,38 +3,38 @@ import "definitions" from 'de.evoal.core.base';
 import "definitions" from 'de.evoal.core.constraints';
 
 module de.evoal.optimisation.local_search.optimisation {
-	/**
-	 * Optimisation algorithm that implements local search strategies, such as
-	 *   * Hill Climbing
-	 *   * Simulated Annealing
-	 *   * Threshold Accepting
-	 */
-	type 'local-search' extends 'algorithm' {
-		/**
-		 * Strategy for selecting neighbours.
-		 */
-    	'neighbour-choosing-strategy' : instance 'choosing-strategy';
+    /**
+     * Optimisation algorithm that implements local search strategies, such as
+     *   * Hill Climbing
+     *   * Simulated Annealing
+     *   * Threshold Accepting
+     */
+    type 'local-search' extends 'algorithm' {
+        /**
+         * Strategy for selecting neighbours.
+         */
+        'neighbour-choosing-strategy' : instance 'choosing-strategy';
 
-		/**
-		 * Strategy for accepting new solution candidates.
-		 */
-		'accepting-strategy' : instance 'accepting-strategy';		
-	}
-	
-	/**
-	 * Base type for all accepting strategies.
-	 */
-	abstract type 'accepting-strategy' extends configuration {
-	}
+        /**
+         * Strategy for accepting new solution candidates.
+         */
+        'accepting-strategy' : instance 'accepting-strategy';
+    }
 
-	/**
-	 * The hill climber only accepts better neighbours and moves to the first one. If no
-	 *   neighbour is better, the search ends. With noise, a later evaluation could find a
-	 *   neighbour better after all, but the search also ends with the evaluation strategies
-	 *   'resampling' and 're-evaluation'.
-	 *
-	 * Hoos and Stützle (2005) call this iterative improvement with the first-improvement rule.
-	 */
+    /**
+     * Base type for all accepting strategies.
+     */
+    abstract type 'accepting-strategy' extends configuration {
+    }
+
+    /**
+     * The hill climber only accepts better neighbours and moves to the first one. If no
+     *   neighbour is better, the search ends. With noise, a later evaluation could find a
+     *   neighbour better after all, but the search also ends with the evaluation strategies
+     *   'resampling' and 're-evaluation'.
+     *
+     * Hoos and Stützle (2005) call this iterative improvement with the first-improvement rule.
+     */
     @Literature { keys := ["hoos2005sls"]; }
     type 'hill-climber' extends 'accepting-strategy' {
     }
@@ -45,19 +45,21 @@ module de.evoal.optimisation.local_search.optimisation {
      *   above 0. The threshold decreases after every accepted neighbour. The neighbours are
      *   offered in the order of the neighbour choosing strategy. If all of them are
      *   rejected, the search ends, because the threshold only falls (Nissen and Paul
-     *   1995). The original version tests one random neighbour at a time and keeps the
-     *   threshold for several trials (Dueck and Scheuer 1990). With noise, a later evaluation could be accepted after all, but the search
+     *   1995). With noise, a later evaluation could be accepted after all, but the search
      *   also ends with the evaluation strategies 'resampling' and 're-evaluation'.
+     *
+     * The original version tests one random neighbour at a time and keeps the threshold for
+     *   several trials (Dueck and Scheuer 1990).
      */
     @Literature { keys := ["dueck1990threshold", "nissen1995modification"]; }
     @RequiresFitnessComponents { minimum := 1; maximum := 1; }
     type 'threshold-accepting' extends 'accepting-strategy' {
-    	/**
-    	 * The threshold value to start with. With 0, only better neighbours are accepted.
-    	 */
+        /**
+         * The threshold value to start with. With 0, only better neighbours are accepted.
+         */
         @LowerBoundary { boundary := 0.0; }
         'initial-threshold' : real;
-        
+
         /**
          * The function for decreasing the threshold after every accepted neighbour.
          */
@@ -76,10 +78,10 @@ module de.evoal.optimisation.local_search.optimisation {
      *   while Kirkpatrick et al. and Černý test many neighbours at each temperature.
      */
     @Literature { keys := ["kirkpatrick1983optimization", "cerny1985thermodynamical"]; }
-    type 'simulated-annealing' extends 'accepting-strategy'{
-    	/**
-    	 * The temperature value to start with.
-    	 */
+    type 'simulated-annealing' extends 'accepting-strategy' {
+        /**
+         * The temperature value to start with.
+         */
         @LowerBoundary { boundary := 0.0; inclusive := false; }
         'initial-temperature' : real;
 
@@ -87,77 +89,73 @@ module de.evoal.optimisation.local_search.optimisation {
          * The function for decreasing the temperature after every iteration.
          */
         'decreasing-function' : instance 'decreasing-strategy';
-        
+
         /**
-         * The acceptance function based on the probability.
+         * The probability of accepting a neighbour.
          */
         'acceptance-probability' : instance 'probability-acceptance-function';
     }
 
     /**
-    * Base type of the strategies that choose the neighbours of a candidate.
-    */
-	abstract type 'choosing-strategy' extends configuration {
-	}
+     * Base type of the strategies that choose the neighbours of a candidate.
+     */
+    abstract type 'choosing-strategy' extends configuration {
+    }
 
     /**
-    * The Moore neighbourhood: the given step sizes in all possible directions.
-    * The name comes from cellular automata, where it is the neighbourhood
-    * {-1, 0, 1}^n without the origin (Zaitsev 2017). Pattern search uses the same
-    * steps for real variables (Lewis and Torczon 1999).
-    *
-    * Each numeric variable (integer, real) is decreased by its step size,
-    * kept, or increased by its step size. All combinations except the
-    * unchanged candidate are neighbours. Other variables, e.g., boolean ones,
-    * and variables with a step size of 0 keep their value in every neighbour.
-    * The other m variables give 3^m - 1 neighbours. The number grows
-    * quickly with the size of the search space and the strategy supports
-    * at most 19 variables, including those that keep their value.
-    *
-    * Neighbours outside of the boundaries of a variable (@LowerBoundary,
-    * @UpperBoundary) are skipped. A search without any neighbour ends.
-    */
+     * The Moore neighbourhood: the given step sizes in all possible directions. The name comes
+     *   from cellular automata, where it is the neighbourhood {-1, 0, 1}^n without the origin
+     *   (Zaitsev 2017). Pattern search uses the same steps for real variables (Lewis and Torczon
+     *   1999).
+     *
+     * Each numeric variable (integer, real) is decreased by its step size, kept, or increased by
+     *   its step size. All combinations except the unchanged candidate are neighbours. Other
+     *   variables, e.g., boolean ones, and variables with a step size of 0 keep their value in
+     *   every neighbour. The remaining m variables give 3^m - 1 neighbours. The number grows
+     *   quickly with the size of the search space. At most 19 variables are supported, including
+     *   those that keep their value.
+     *
+     * Neighbours outside of the boundaries of a variable (@LowerBoundary, @UpperBoundary) are
+     *   skipped. A search without any neighbour ends.
+     */
     @Literature { keys := ["zaitsev2017generalized", "lewis1999pattern"]; }
-	type 'moore-neighbourhood' extends 'choosing-strategy' {
-	    /**
-	    * specify a step size for each variable of the
-	    * search space. The step size has to fit the type of the
-	    * variable, e.g., integer variables require integral step
-	    * sizes. A variable with a step size of 0 stays fixed. Non-numeric
-	    * variables need an entry as well, its value is not used. At most
-	    * 19 variables are supported.
-	    */
-	    @MaximumNumberOfElements { bound := 19; }
-    	'step-size' : array instance variable;
+    type 'moore-neighbourhood' extends 'choosing-strategy' {
+        /**
+         * The step size of every variable of the search space. It has to fit the type of the
+         *   variable, e.g., integer variables require integral step sizes. A variable with a
+         *   step size of 0 stays fixed. Non-numeric variables need an entry as well, its value
+         *   is not used. At most 19 variables are supported.
+         */
+        @MaximumNumberOfElements { bound := 19; }
+        'step-size' : array instance variable;
 
-	    /**
-	    * Order in which the neighbours are offered to the accepting strategy.
-	    * The local search moves to the first neighbour that is accepted.
-	    * Simulated annealing tests a single random neighbour per iteration and
-	    * does not use the order.
-	    */
-	    'neighbour-order' : enum 'neighbour-order' := 'neighbour-order.random';
-	}
-
-	/**
-	 * Order of the neighbours of the 'moore-neighbourhood'.
-	 *
-	 *   random: a new random order in every iteration. Threshold accepting then
-	 *           accepts a random acceptable neighbour, hill climbing moves to a
-	 *           random improving neighbour.
-	 *   fixed:  always the same order, the first variable changes fastest. Threshold
-	 *           accepting then tends to walk in the direction of the first
-	 *           neighbours, because it accepts worse neighbours, too.
-	 *
-	 * Simulated annealing does not use the order.
-	 */
-	nominal enum 'neighbour-order' ( random, fixed );
+        /**
+         * Order in which the neighbours are offered to the accepting strategy. The local
+         *   search moves to the first neighbour that is accepted. Simulated annealing tests a
+         *   single random neighbour per iteration and does not use the order.
+         */
+        'neighbour-order' : enum 'neighbour-order' := 'neighbour-order.random';
+    }
 
     /**
-    * Base type of the functions that decrease the temperature of simulated annealing or the
-    * threshold of threshold accepting. T(k) is its value after k iterations, T(0) = T_0 the
-    * initial one.
-    */
+     * Order of the neighbours of the 'moore-neighbourhood'.
+     *
+     *   random: a new random order in every iteration. Threshold accepting then
+     *           accepts a random acceptable neighbour, hill climbing moves to a
+     *           random improving neighbour.
+     *   fixed:  always the same order, the first variable changes fastest. Threshold
+     *           accepting then tends to walk in the direction of the first
+     *           neighbours, because it accepts worse neighbours, too.
+     *
+     * Simulated annealing does not use the order.
+     */
+    nominal enum 'neighbour-order' ( random, fixed );
+
+    /**
+     * Base type of the functions that decrease the temperature of simulated annealing or the
+     *   threshold of threshold accepting. T(k) is its value after k iterations, T(0) = T_0 the
+     *   initial one.
+     */
     abstract type 'decreasing-strategy' extends configuration {}
 
     /**
@@ -173,7 +171,8 @@ module de.evoal.optimisation.local_search.optimisation {
      */
     @MultiVariateConstraint {
         'expression' := count(path "/algorithm/stopping-criteria([any-of]/criteria)*[iteration-count]") = 0
-                        OR self.'iterations' <= min(path "/algorithm/stopping-criteria([any-of]/criteria)*[iteration-count]/maximum-iterations");
+            OR self.'iterations'
+               <= min(path "/algorithm/stopping-criteria([any-of]/criteria)*[iteration-count]/maximum-iterations");
     }
     @Literature { keys := ["nourani1998comparison"]; }
     type 'linear-decrease' extends 'decreasing-strategy' {
@@ -185,9 +184,9 @@ module de.evoal.optimisation.local_search.optimisation {
     }
 
     /**
-    * Multiplies the value by the same rate in every iteration, also called exponential
-    * cooling: T(k) = T(k-1) * 'decrease-rate' (Kirkpatrick et al. 1983).
-    */
+     * Multiplies the value by the same rate in every iteration, also called exponential
+     *   cooling: T(k) = T(k-1) * 'decrease-rate' (Kirkpatrick et al. 1983).
+     */
     @Literature { keys := ["kirkpatrick1983optimization"]; }
     type 'geometric-decrease' extends 'decreasing-strategy' {
         /**
@@ -199,19 +198,19 @@ module de.evoal.optimisation.local_search.optimisation {
     }
 
     /**
-    * T(k) = T_0 / ln(k + e). The shift by e is EvoAl's: it makes T(0) = T_0, and the value
-    *   falls from the first iteration on. The literature uses c / ln(k + 1) (Geman and Geman
-    *   1984, Hajek 1988), so the initial value is the constant c.
-    */
+     * T(k) = T_0 / ln(k + e). The shift by e is EvoAl's: it makes T(0) = T_0, and the value
+     *   falls from the first iteration on. The literature uses c / ln(k + 1) (Geman and Geman
+     *   1984, Hajek 1988), so the initial value is the constant c.
+     */
     @Literature { keys := ["geman1984stochastic", "hajek1988cooling"]; }
     type 'logarithmic-decrease' extends 'decreasing-strategy' {}
 
     /**
-    * Decreases the value by the same amount in every iteration until it is 0:
-    * T(k) = max(T(k-1) - rate, 0) (Franzin and Stützle 2019). The value can still be above 0
-    * at the end of the run. 'linear-decrease' also decreases linearly, but states
-    * the number of iterations until the value is 0.
-    */
+     * Decreases the value by the same amount in every iteration until it is 0:
+     *   T(k) = max(T(k-1) - rate, 0) (Franzin and Stützle 2019). The value can still be above 0
+     *   at the end of the run. 'linear-decrease' also decreases linearly, but states the number
+     *   of iterations until the value is 0.
+     */
     @Literature { keys := ["franzin2019revisiting"]; }
     type 'arithmetic-decrease' extends 'decreasing-strategy' {
         /**
@@ -222,19 +221,18 @@ module de.evoal.optimisation.local_search.optimisation {
     }
 
     /**
-    * Determines probability of accepting neighbouring solutions based
-    * on fitness and temperature.
-    */
+     * Base type of the functions that determine the probability of accepting a neighbour from
+     *   its fitness and the temperature.
+     */
     abstract type 'probability-acceptance-function' extends configuration {}
 
     /**
-    * The Metropolis criterion (Metropolis et al. 1953): a neighbour s' that is better than
-    * the current candidate s or equal to it is always accepted, a worse one with the
-    * probability exp(-|f(s') - f(s)| / T(k)). At a temperature of 0, no worse neighbour is
-    * accepted.
-    */
+     * The Metropolis criterion (Metropolis et al. 1953): a neighbour s' that is better than
+     *   the current candidate s or equal to it is always accepted, a worse one with the
+     *   probability exp(-|f(s') - f(s)| / T(k)). At a temperature of 0, no worse neighbour is
+     *   accepted.
+     */
     @Literature { keys := ["metropolis1953equation"]; }
     @RequiresFitnessComponents { minimum := 1; maximum := 1; }
     type 'metropolis-criterion' extends 'probability-acceptance-function' {}
-
 }

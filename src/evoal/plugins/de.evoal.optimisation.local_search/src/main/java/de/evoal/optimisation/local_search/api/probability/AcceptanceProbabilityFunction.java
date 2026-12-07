@@ -1,18 +1,19 @@
 package de.evoal.optimisation.local_search.api.probability;
 
-import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 import de.evoal.models.core.cdi.EvoalComponent;
+import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 
 /**
- * Interface for acceptance functions for simulated annealing algorithm.
+ * Decides with which probability simulated annealing accepts a neighbour.
  */
 public interface AcceptanceProbabilityFunction extends EvoalComponent<AcceptanceProbabilityFunction> {
     /**
-     * determines acceptance probability for neighbour: P(f(s), f(s'), T)
-     * @param currentFitness
-     * @param neighbourFitness
-     * @param temperature
-     * @return  P(f(s), f(s'), T)
+     * @param currentValue The value of the current candidate.
+     * @param neighbourValue The value of the neighbour.
+     * @param temperature The current temperature, not negative.
+     * @return The probability of accepting the neighbour, from 0 to 1.
      */
-    double apply(final OptimisationValue currentFitness, final OptimisationValue neighbourFitness, double temperature);
+    double apply(final OptimisationValue currentValue,
+                 final OptimisationValue neighbourValue,
+                 final double temperature);
 }

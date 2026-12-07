@@ -8,49 +8,66 @@ import jakarta.inject.Named;
 
 import org.eclipse.emf.ecore.EObject;
 
-import de.evoal.core.api.cdi.ConfigurationValue;
+import de.evoal.core.api.cdi.BeanFactory;
+import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.random.RandomService;
-import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
-import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 
 import de.evoal.optimisation.local_search.api.accepting.AcceptingStrategy;
 import de.evoal.optimisation.local_search.api.cooling.DecreasingFunction;
 import de.evoal.optimisation.local_search.api.probability.AcceptanceProbabilityFunction;
 
-
-@Named("de.evoal.optimisation.local_search.optimisation.simulated-annealing")
+/**
+ * Simulated annealing: accepts a neighbour with a probability that depends on the temperature,
+ *   which falls after every iteration.
+ */
 @Dependent
+@Named(SimulatedAnnealingStrategy.NAME)
 public class SimulatedAnnealingStrategy implements AcceptingStrategy {
     /**
-     * The CDI name of the strategy, the start of the name of its random stream.
+     * The CDI name of the strategy, also the start of the name of its random stream.
      */
-    private static final String STREAM = "de.evoal.optimisation.local_search.optimisation.simulated-annealing";
+    static final String NAME = "de.evoal.optimisation.local_search.optimisation.simulated-annealing";
+
+    private AcceptanceProbabilityFunction acceptanceProbability;
+
+    private DecreasingFunction decreasingFunction;
 
     @Inject
-    private RandomService randomService;
+    private AttributeEvaluator evaluator;
+
+    private double initialTemperature;
 
     private RandomGenerator random;
 
     @Inject
-    @Named("decreasing-function")
-    private DecreasingFunction coolingStrategy;
+    private RandomService randomService;
 
-    @Inject
-    @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION,
-                        access = "algorithm.accepting-strategy.initial-temperature")
-    private double initialTemperature;
-
-    @Inject
-    @Named("acceptance-function")
-    private AcceptanceProbabilityFunction probabilityFunction;
-
+    /**
+     * The current temperature.
+     */
     private double temperature;
 
     @Override
-    public AcceptingStrategy init(final EObject configuration) throws InitializationException {
+    public boolean acceptCandidate(final OptimisationValue candidateValue, final OptimisationValue currentValue) {
+        final double probability = acceptanceProbability.apply(currentValue, candidateValue, temperature);
+
+        // nextDouble() is in [0, 1), so a probability of 0 never accepts and 1 always does
+        return random.nextDouble() < probability;
+    }
+
+    @Override
+    public SimulatedAnnealingStrategy init(final EObject configuration) {
+        acceptanceProbability = BeanFactory.createComponentForAttribute(AcceptanceProbabilityFunction.class,
+                                                                        configuration,
+                                                                        "acceptance-probability");
+        decreasingFunction = BeanFactory.createComponentForAttribute(DecreasingFunction.class,
+                                                                     configuration,
+                                                                     "decreasing-function");
+        initialTemperature = evaluator.attributeToDouble(configuration, "initial-temperature");
         temperature = initialTemperature;
-        final String streamName = RandomService.streamName(STREAM, configuration);
+
+        final String streamName = RandomService.streamName(NAME, configuration);
         random = randomService.random(streamName);
 
         return this;
@@ -64,25 +81,17 @@ public class SimulatedAnnealingStrategy implements AcceptingStrategy {
         return false;
     }
 
+    @Override
+    public void setIteration(final int iteration) {
+        temperature = decreasingFunction.decrease(temperature, initialTemperature, iteration);
+    }
+
     /**
-     * @return {@code true}: as in the textbook version, every iteration tests a single random
-     *   neighbour, so a worse neighbour is accepted with exactly the acceptance probability.
+     * @return {@code true}: every iteration tests a single random neighbour, so a worse neighbour
+     *   is accepted with exactly the acceptance probability.
      */
     @Override
     public boolean testsSingleNeighbour() {
         return true;
-    }
-
-    @Override
-    public boolean acceptCandidate(final OptimisationValue candidateValue, final OptimisationValue currentValue) {
-        final double acceptanceProb = probabilityFunction.apply(currentValue, candidateValue, temperature);
-
-        // nextDouble() is in [0, 1), so a probability of 0 never accepts and 1 always does
-        return random.nextDouble() < acceptanceProb;
-    }
-
-    @Override
-    public void setIteration(final int iteration) {
-        temperature = coolingStrategy.decrease(temperature, initialTemperature, iteration);
     }
 }

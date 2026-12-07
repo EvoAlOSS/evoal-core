@@ -88,8 +88,8 @@ The three local search examples with `EVOAL_SEED=42`:
 | `local-search-simulated-annealing` | 1, target not reached | 3000 | 3001 |
 | `local-search-threshold-accepting` | 0, target reached | 63 | 89 |
 
-The log shows the acceptance probability of every worse neighbour
-(`Acceptance probability is …`).
+With `EVOAL_LOGGING=debug`, the log shows the acceptance probability of every worse neighbour
+(`A neighbour that is worse by … is accepted with the probability …`).
 
 ## Try next
 
