@@ -45,6 +45,12 @@ class ExplicitConfigurationTest {
     }
 
     @Test
+    void theCriteriaOfTheStoppingCriteriaWritersAreRequired() {
+        required("stopping-criteria-per-iteration", "criteria");
+        required("stopping-criteria-per-individual", "criteria");
+    }
+
+    @Test
     void theWeightsOfTheWeightedSumAreRequired() {
         required("weighted-sum", "weights");
     }

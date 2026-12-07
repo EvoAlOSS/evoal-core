@@ -21,7 +21,8 @@ import de.evoal.optimisation.api.statistics.writer.Column;
  * Writes every named output into the CSV file {@code <name>.csv} in the output folder of
  *   the evaluation ({@link CurrentEvaluation}). The files stay open for the whole
  *   evaluation, so its runs append to the same files. They are closed when the evaluation
- *   ends.
+ *   ends. An output that failed stays stopped for the later runs of the evaluation
+ *   ({@link Writer#stop()}), so its file has no gap.
  */
 @EvaluationScoped
 @Named("csv")
@@ -65,7 +66,7 @@ public class CsvStrategy extends WriterStrategy {
         final File parentFolder = csvFile.getParentFile();
         parentFolder.mkdirs();
 
-        final CsvWriter writer = new CsvWriter(csvFile, context, header);
+        final CsvWriter writer = new CsvWriter(name, csvFile, context, header);
         writers.put(name, writer);
         headers.put(name, List.copyOf(header));
 
@@ -73,7 +74,7 @@ public class CsvStrategy extends WriterStrategy {
     }
 
     @Override
-    public void flush(final Writer writer) {
+    public void flush(final Writer writer) throws WriterException {
         writer.flush();
     }
 

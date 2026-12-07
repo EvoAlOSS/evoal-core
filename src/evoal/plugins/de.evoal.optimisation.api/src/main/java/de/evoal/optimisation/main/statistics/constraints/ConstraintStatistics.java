@@ -7,8 +7,6 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-import lombok.extern.slf4j.Slf4j;
-
 import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.models.core.exceptions.InitializationException;
@@ -21,6 +19,7 @@ import de.evoal.optimisation.api.constraints.Constraints;
 import de.evoal.optimisation.api.constraints.ViolationRecord;
 import de.evoal.optimisation.api.statistics.io.Writer;
 import de.evoal.optimisation.api.statistics.io.WriterException;
+import de.evoal.optimisation.api.statistics.io.WriterHelper;
 import de.evoal.optimisation.api.statistics.io.WriterStrategy;
 import de.evoal.optimisation.api.statistics.writer.Column;
 import de.evoal.optimisation.api.statistics.writer.ColumnType;
@@ -38,7 +37,6 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  */
 @Dependent
 @Named("de.evoal.optimisation.core.constraint-statistics")
-@Slf4j
 public class ConstraintStatistics implements StatisticsWriter {
     /**
      * The constraints of the run, read in {@link #init(EObject)}.
@@ -75,8 +73,8 @@ public class ConstraintStatistics implements StatisticsWriter {
     }
 
     /**
-     * Writes the row of the iteration and flushes the output. A failure is logged and does not
-     *   stop the run.
+     * Writes the row of the iteration and flushes the output. A failure stops the output
+     *   ({@link WriterHelper}).
      */
     @Override
     public void add(final Iteration result) {
@@ -84,13 +82,9 @@ public class ConstraintStatistics implements StatisticsWriter {
             start();
         }
 
-        try {
-            writer.addRecord(toRecord(result));
-        } catch(final WriterException e) {
-            log.warn("Failed to write the constraint statistics of iteration {}.", result.getNumber(), e);
-        }
+        final Object[] record = toRecord(result);
 
-        writer.flush();
+        WriterHelper.addRecord(writer, record);
     }
 
     /**
@@ -185,10 +179,6 @@ public class ConstraintStatistics implements StatisticsWriter {
             return;
         }
 
-        try {
-            strategy.flush(writer);
-        } catch(final WriterException e) {
-            log.error("Failed to write the constraint statistics.", e);
-        }
+        WriterHelper.flush(strategy, writer);
     }
 }

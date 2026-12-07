@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import de.evoal.optimisation.api.run.CurrentEvaluation;
 import de.evoal.optimisation.api.statistics.io.Writer;
+import de.evoal.optimisation.api.statistics.io.WriterHelper;
 import de.evoal.optimisation.api.statistics.io.WriterStrategy;
 import de.evoal.optimisation.api.statistics.writer.Column;
 import de.evoal.optimisation.api.statistics.writer.ColumnType;
@@ -145,6 +146,58 @@ public class CsvStrategyTest {
             // then
             final List<String> lines = linesOf("candidates-per-iteration.csv");
             Assertions.assertEquals(List.of("repetition,generation,x", "3,0,1.5"), lines);
+        }
+    }
+
+    @Nested
+    @DisplayName("given an output whose file failed after the first record")
+    class FailedOutput {
+        private Writer writer;
+
+        @BeforeEach
+        public void failTheOutput() throws Exception {
+            writer = strategy.create("candidates-per-iteration", HEADER);
+
+            final Object[] firstRecord = {0, 1.5};
+            WriterHelper.addRecord(writer, firstRecord);
+
+            // a closed file cannot be written to, like a full disk
+            writer.close();
+
+            final Object[] failingRecord = {1, 2.5};
+            WriterHelper.addRecord(writer, failingRecord);
+        }
+
+        @Test
+        public void aLaterRunDoesNotWriteToItsFile() throws Exception {
+            // given
+            final Writer laterRun = strategy.create("candidates-per-iteration", HEADER);
+            final Object[] record = {0, 3.5};
+
+            // when
+            WriterHelper.addRecord(laterRun, record);
+
+            // then
+            final List<String> lines = linesOf("candidates-per-iteration.csv");
+            final List<String> expected = List.of("generation,x", "0,1.5");
+            final boolean stopped = laterRun.isStopped();
+            Assertions.assertTrue(stopped);
+            Assertions.assertEquals(expected, lines);
+        }
+
+        @Test
+        public void flushingAtTheEndOfTheRunDoesNotFail() {
+            // when, then
+            Assertions.assertDoesNotThrow(() -> WriterHelper.flush(strategy, writer));
+        }
+
+        @Test
+        public void theOutputIsStopped() {
+            // when
+            final boolean stopped = writer.isStopped();
+
+            // then
+            Assertions.assertTrue(stopped);
         }
     }
 }

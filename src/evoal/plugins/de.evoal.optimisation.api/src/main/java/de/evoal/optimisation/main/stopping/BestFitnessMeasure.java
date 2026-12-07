@@ -1,10 +1,13 @@
 package de.evoal.optimisation.main.stopping;
 
+import java.util.stream.Stream;
+
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
 import org.eclipse.emf.ecore.EObject;
 
+import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 
 import de.evoal.optimisation.api.model.StagnationMeasure;
@@ -22,16 +25,14 @@ public class BestFitnessMeasure implements StagnationMeasure {
     }
 
     /**
-     * @return The smallest fitness of rank 0, {@code NaN} if the iteration has no ranks or no
-     *   individual of rank 0 has a fitness.
+     * @return The smallest fitness of rank 0, {@code NaN} if the iteration has no ranks
+     *   ({@link Iteration#bestIndividuals()} is empty) or no individual of rank 0 has a fitness.
      */
     @Override
     public double measure(final Iteration iteration) {
-        if(iteration.getRanks().isEmpty()) {
-            return Double.NaN;
-        }
+        final Stream<IndividualRecord> bestIndividuals = iteration.bestIndividuals();
 
-        return FitnessValues.of(iteration.bestIndividuals())
+        return FitnessValues.of(bestIndividuals)
                             .min()
                             .orElse(Double.NaN);
     }

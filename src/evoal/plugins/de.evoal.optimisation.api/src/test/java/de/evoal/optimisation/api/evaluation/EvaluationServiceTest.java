@@ -492,16 +492,16 @@ public class EvaluationServiceTest {
         }
 
         @Test
-        public void theSameLimitCanBeSetAgain() {
+        public void theSameLimitIsRejectedASecondTime() {
             // when
-            service.limit(EvaluationSource.REAL, 2, ExhaustionPolicy.CUT_OFF);
+            final IllegalArgumentException exception =
+                    Assertions.assertThrows(IllegalArgumentException.class,
+                                            () -> service.limit(EvaluationSource.REAL, 2, ExhaustionPolicy.CUT_OFF));
 
             // then
-            final long numberOfBudgetDefinitions = execution.getMetricDefinitions()
-                                                            .stream()
-                                                            .filter(d -> d.getName().equals("evaluations.real.budget"))
-                                                            .count();
-            Assertions.assertEquals(1, numberOfBudgetDefinitions);
+            final String message = exception.getMessage();
+            final boolean namesTheRule = message.contains("at most one 'evaluation-budget' per 'counted-evaluations'");
+            Assertions.assertTrue(namesTheRule, message);
         }
 
         @Test
@@ -516,9 +516,15 @@ public class EvaluationServiceTest {
 
         @Test
         public void aDifferentLimitIsRejected() {
-            // when, then
-            Assertions.assertThrows(IllegalArgumentException.class,
-                                    () -> service.limit(EvaluationSource.REAL, 3, ExhaustionPolicy.CUT_OFF));
+            // when
+            final IllegalArgumentException exception =
+                    Assertions.assertThrows(IllegalArgumentException.class,
+                                            () -> service.limit(EvaluationSource.REAL, 3, ExhaustionPolicy.CUT_OFF));
+
+            // then
+            final String message = exception.getMessage();
+            final boolean namesTheBudgets = message.contains("'evaluations.real', budgets 2 and 3");
+            Assertions.assertTrue(namesTheBudgets, message);
         }
 
         @Test

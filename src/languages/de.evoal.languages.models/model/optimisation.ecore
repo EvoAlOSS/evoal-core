@@ -130,8 +130,8 @@
       </eAnnotations>
       <eOperations name="bestIndividuals" lowerBound="1">
         <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-          <details key="body" value="return getRanks()&#xA;.get(0)&#xA;.getMembers()&#xA;.stream();&#xA;"/>
-          <details key="documentation" value="*&#xA;Returns a stream of the best individuals that survived the iteration.&#xA;"/>
+          <details key="body" value="return getRanks()&#xA;.stream()&#xA;.limit(1)&#xA;.flatMap(r -> r.getMembers().stream());&#xA;"/>
+          <details key="documentation" value="*&#xA;Returns a stream of the best individuals that survived the iteration (rank 0),&#xA;  empty if the iteration has no ranks.&#xA;"/>
         </eAnnotations>
         <eGenericType eClassifier="#//Stream">
           <eTypeArguments eClassifier="#//memory/IndividualRecord"/>
@@ -149,7 +149,7 @@
       <eOperations name="numberOfSurvivedIndividuals" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
         <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
           <details key="body" value="return (int) survivedIndividuals().count();&#xA;"/>
-          <details key="documentation" value="*&#xA;Calculates the number of individuals that survive the iteration.&#xA;  This excludes individuals that were created as intermediate&#xA;  individuals but that are not passed to next generation.&#xA;&#xA;@return Positive number of individuals.&#xA;*&#xA;Negation of the method {@link #shouldTerminate}.&#xA;"/>
+          <details key="documentation" value="*&#xA;Calculates the number of individuals that survive the iteration.&#xA;  This excludes individuals that were created as intermediate&#xA;  individuals but that are not passed to next generation.&#xA;&#xA;@return The number of individuals, 0 if the iteration has no ranks.&#xA;"/>
         </eAnnotations>
       </eOperations>
       <eStructuralFeatures xsi:type="ecore:EAttribute" name="number" lowerBound="1"

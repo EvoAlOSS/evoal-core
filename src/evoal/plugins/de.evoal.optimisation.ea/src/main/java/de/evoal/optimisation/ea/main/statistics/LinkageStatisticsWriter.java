@@ -7,8 +7,6 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-import lombok.extern.slf4j.Slf4j;
-
 import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.models.core.exceptions.InitializationException;
@@ -18,6 +16,7 @@ import de.evoal.optimisation.api.correlations.LinkageGroup;
 import de.evoal.optimisation.api.correlations.ProblemCorrelations;
 import de.evoal.optimisation.api.statistics.io.Writer;
 import de.evoal.optimisation.api.statistics.io.WriterException;
+import de.evoal.optimisation.api.statistics.io.WriterHelper;
 import de.evoal.optimisation.api.statistics.io.WriterStrategy;
 import de.evoal.optimisation.api.statistics.writer.Column;
 import de.evoal.optimisation.api.statistics.writer.ColumnType;
@@ -34,7 +33,6 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  */
 @Dependent
 @Named("de.evoal.optimisation.ea.optimisation.linkage-statistics")
-@Slf4j
 public class LinkageStatisticsWriter implements StatisticsWriter {
     /**
      * The building blocks and correlations of the DDL, in its order.
@@ -71,8 +69,8 @@ public class LinkageStatisticsWriter implements StatisticsWriter {
     }
 
     /**
-     * Writes the row of the iteration and flushes the output. A failure is logged and does not
-     *   stop the run.
+     * Writes the row of the iteration and flushes the output. A failure stops the output
+     *   ({@link WriterHelper}).
      */
     @Override
     public void add(final Iteration result) {
@@ -80,13 +78,9 @@ public class LinkageStatisticsWriter implements StatisticsWriter {
             start();
         }
 
-        try {
-            writer.addRecord(toRecord(result));
-        } catch(final WriterException e) {
-            log.warn("Failed to write the linkage statistics of iteration {}.", result.getNumber(), e);
-        }
+        final Object[] record = toRecord(result);
 
-        writer.flush();
+        WriterHelper.addRecord(writer, record);
     }
 
     /**
@@ -168,10 +162,6 @@ public class LinkageStatisticsWriter implements StatisticsWriter {
             return;
         }
 
-        try {
-            strategy.flush(writer);
-        } catch(final WriterException e) {
-            log.error("Failed to write the linkage statistics.", e);
-        }
+        WriterHelper.flush(strategy, writer);
     }
 }

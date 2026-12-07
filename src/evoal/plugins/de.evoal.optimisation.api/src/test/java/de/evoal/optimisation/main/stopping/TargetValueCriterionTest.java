@@ -239,4 +239,70 @@ public class TargetValueCriterionTest {
             Assertions.assertTrue(exception.getMessage().contains("'y'"), exception.getMessage());
         }
     }
+
+    @Nested
+    @DisplayName("given single individuals and a goal minimise with the target 0.01")
+    class SingleIndividuals {
+        private final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
+
+        @Test
+        public void aFeasibleIndividualBelowTheTargetIsSatisfied() throws Exception {
+            // given
+            final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y));
+            final IndividualRecord individual = individual(0.009, 0.0);
+
+            // when
+            final boolean satisfied = criterion.isSatisfied(iteration, individual);
+
+            // then
+            Assertions.assertTrue(satisfied);
+        }
+
+        @Test
+        public void anIndividualAtTheTargetIsNotSatisfied() throws Exception {
+            // given
+            final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y));
+            final IndividualRecord individual = individual(0.01, 0.0);
+
+            // when
+            final boolean satisfied = criterion.isSatisfied(iteration, individual);
+
+            // then
+            Assertions.assertFalse(satisfied);
+        }
+
+        @Test
+        public void anInfeasibleIndividualBelowTheTargetIsNotSatisfied() throws Exception {
+            // given
+            final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y));
+            final IndividualRecord individual = individual(0.0, 0.0, 0.2);
+
+            // when
+            final boolean satisfied = criterion.isSatisfied(iteration, individual);
+
+            // then
+            Assertions.assertFalse(satisfied);
+        }
+
+        @Test
+        public void theIndividualAndTheSameBestSoFarAreJudgedAlike() throws Exception {
+            // given
+            final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y));
+            final IndividualRecord above = individual(0.5, 0.0);
+            final IndividualRecord atTarget = individual(0.01, 0.0);
+            final IndividualRecord below = individual(0.009, 0.0);
+            final IndividualRecord infeasible = individual(0.0, 0.0, 0.2);
+            final List<IndividualRecord> individuals = List.of(above, atTarget, below, infeasible);
+
+            for(final IndividualRecord individual : individuals) {
+                // when
+                final boolean satisfied = criterion.isSatisfied(iteration, individual);
+                final Iteration withBestSoFar = iteration(individual);
+                final boolean terminates = criterion.shouldTerminate(withBestSoFar);
+
+                // then
+                Assertions.assertEquals(terminates, satisfied);
+            }
+        }
+    }
 }

@@ -161,4 +161,35 @@ public class CandidateWritersTest {
             Assertions.assertEquals(List.of("individual-id,generation,x,y", "7,4,0.5,1.0"), bestLines);
         }
     }
+
+    @Nested
+    @DisplayName("given an iteration 0 without ranks, e.g. one that a cut-off budget interrupted")
+    class IterationWithoutRanks {
+        private final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
+
+        @Test
+        public void theBestCandidateWriterWritesNoRow() throws Exception {
+            // given
+            final BestCandidatePerGeneration best = writer(new BestCandidatePerGeneration());
+
+            // when
+            best.add(iteration);
+            strategy.closeAll();
+
+            // then
+            final List<String> lines = linesOf("best-candidate-per-iteration.csv");
+            final List<String> expected = List.of("individual-id,generation,x,y");
+            Assertions.assertEquals(expected, lines);
+        }
+
+        @Test
+        public void theIterationHasNoBestIndividuals() {
+            // when
+            final long numberOfBestIndividuals = iteration.bestIndividuals()
+                                                          .count();
+
+            // then
+            Assertions.assertEquals(0, numberOfBestIndividuals);
+        }
+    }
 }

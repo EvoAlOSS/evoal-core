@@ -6,6 +6,8 @@ import java.util.List;
 import org.eclipse.emf.ecore.EObject;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -16,8 +18,34 @@ import de.evoal.models.v202704.optimisation.execution.impl.TerminationCriterionI
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 
+import de.evoal.optimisation.api.evaluation.BudgetDeclaring;
+import de.evoal.optimisation.api.evaluation.EvaluationCount;
+import de.evoal.optimisation.api.evaluation.EvaluationService;
+import de.evoal.optimisation.api.evaluation.ExhaustionPolicy;
+
 public class CriteriaCombinationTest {
     private final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
+
+    /**
+     * A criterion that declares a budget of the real evaluations.
+     */
+    private static final class Budget extends TerminationCriterionImpl implements BudgetDeclaring {
+        private final long maximum;
+
+        Budget(final long maximum) {
+            this.maximum = maximum;
+        }
+
+        @Override
+        public void declareBudget(final EvaluationService service) {
+            service.limit(EvaluationCount.REAL, maximum, ExhaustionPolicy.CUT_OFF);
+        }
+
+        @Override
+        public boolean shouldTerminate(final Iteration iteration) {
+            return false;
+        }
+    }
 
     /**
      * A criterion with a fixed result that counts how often it was checked.
@@ -94,5 +122,50 @@ public class CriteriaCombinationTest {
         // when / then
         Assertions.assertThrows(InitializationException.class, () -> criterion.init(configuration));
         Assertions.assertThrows(IllegalArgumentException.class, () -> new AnyOfCriterion(List.of()));
+    }
+
+    @Nested
+    @DisplayName("given an evaluation budget inside a combination")
+    class BudgetInsideCombination {
+        private final EvaluationService service = Mockito.mock(EvaluationService.class);
+
+        @Test
+        public void aNestedAllOfDeclaresTheBudget() {
+            // given
+            final List<TerminationCriterion> inner = List.of(new Fixed(true), new Budget(5));
+            final AllOfCriterion allOf = new AllOfCriterion(inner);
+            final List<TerminationCriterion> outer = List.of(new Fixed(false), allOf);
+            final AnyOfCriterion anyOf = new AnyOfCriterion(outer);
+
+            // when
+            anyOf.declareBudget(service);
+
+            // then
+            Mockito.verify(service).limit(EvaluationCount.REAL, 5, ExhaustionPolicy.CUT_OFF);
+        }
+
+        @Test
+        public void anyOfDeclaresTheBudget() {
+            // given
+            final List<TerminationCriterion> criteria = List.of(new Fixed(false), new Budget(5));
+            final AnyOfCriterion anyOf = new AnyOfCriterion(criteria);
+
+            // when
+            anyOf.declareBudget(service);
+
+            // then
+            Mockito.verify(service).limit(EvaluationCount.REAL, 5, ExhaustionPolicy.CUT_OFF);
+        }
+
+        @Test
+        public void creatingTheCombinationDeclaresNoBudget() {
+            final List<TerminationCriterion> criteria = List.of(new Budget(5));
+
+            // when
+            new AnyOfCriterion(criteria);
+
+            // then
+            Mockito.verifyNoInteractions(service);
+        }
     }
 }

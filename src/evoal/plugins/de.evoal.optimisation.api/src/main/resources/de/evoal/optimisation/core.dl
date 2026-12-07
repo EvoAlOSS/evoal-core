@@ -1358,6 +1358,14 @@ module de.evoal.optimisation.core {
     }
 
     /**
+     * Base class for the stopping criteria that can also judge a single individual, e.g.
+     *   whether it reaches a target value. Only these criteria can be used in the statistics
+     *   writer 'stopping-criteria-per-individual'.
+     */
+    abstract type 'individual-stopping-criterion' extends 'stopping-criterion' {
+    }
+
+    /**
      * Stopping criterion that is satisfied when all of its criteria are satisfied, e.g.
      *   'stagnation' together with 'iteration-count' as a minimum number of iterations.
      *   Every criterion is checked in every iteration. Combinations can be nested.
@@ -1421,10 +1429,13 @@ module de.evoal.optimisation.core {
      *   A search on a surrogate model has no real evaluations, so its budget has to count
      *   'surrogate' (or 'all'), otherwise the criterion never stops the run. Several
      *   budgets with different counted evaluations apply together, e.g. one for the real
-     *   evaluations and one for all evaluations. The numbers of evaluations are the metrics
-     *   'evaluations.real' and 'evaluations.surrogate' of every iteration, the budget is the
-     *   execution metric 'evaluations.real.budget', 'evaluations.surrogate.budget' or
-     *   'evaluations.all.budget'.
+     *   evaluations and one for all evaluations. A run allows at most one budget per counted
+     *   evaluations, also inside 'any-of' and 'all-of': two budgets that count the same
+     *   evaluations fail at the start of the run. In the 'criteria' of a statistics writer, a
+     *   budget only observes the run: it neither limits nor stops it. The numbers of
+     *   evaluations are the metrics 'evaluations.real' and 'evaluations.surrogate' of every
+     *   iteration, the budget is the execution metric 'evaluations.real.budget',
+     *   'evaluations.surrogate.budget' or 'evaluations.all.budget'.
      */
     type 'evaluation-budget' extends 'stopping-criterion' {
         /**
@@ -1449,22 +1460,24 @@ module de.evoal.optimisation.core {
      *   value of an objective, e.g. to compare how many iterations and evaluations
      *   algorithms need to get close to a known optimum. It reads the objective of the best
      *   individual so far, so it also works for algorithms that move to worse candidates.
+     *   In 'stopping-criteria-per-individual' it judges every member of an iteration with
+     *   the same check.
      *
      * The target is reached if the value is strictly better than the target, as in the
-     *   COCO benchmarks: below it for a goal {@code minimise}, above it for {@code maximise};
-     *   for a goal {@code towards}, the distance of the value from the goal's target is
+     *   COCO benchmarks: below it for a goal {@code minimise}, above it for {@code maximise}.
+     *   For a goal {@code towards}, the distance of the value from the goal's target is
      *   smaller than the distance of this criterion's target. A target equal to the optimum
-     *   is therefore never reached; use the optimum plus a precision, e.g. 0.001 for an
+     *   is therefore never reached. Use the optimum plus a precision, e.g. 0.001 for an
      *   optimum of 0.
      *
-     * An infeasible best individual (one that violates a constraint of the problem) does
-     *   not reach the target. With several goals, the best individual so far is the one the
-     *   comparator prefers; the run stops only if this individual reaches the target in the
+     * An infeasible individual (one that violates a constraint of the problem) does not
+     *   reach the target. With several goals, the best individual so far is the one the
+     *   comparator prefers. The run stops only if this individual reaches the target in the
      *   given objective.
      */
-    type 'target-value' extends 'stopping-criterion' {
+    type 'target-value' extends 'individual-stopping-criterion' {
         /**
-         * The objective; the problem must have a goal for it.
+         * The objective. The problem must have a goal for it.
          */
         'objective' : data;
 
@@ -1550,31 +1563,48 @@ module de.evoal.optimisation.core {
 
     /**
      * Writes for every iteration which of the given stopping criteria are satisfied.
-     *   File: <tt>stopping-per-candidates-per-generation.csv</tt> in the output folder.
-     *   Columns: generation, criterion-0 ... criterion-n
+     *   File: <tt>stopping-criteria-per-iteration.csv</tt> in the output folder.
+     *   Columns: iteration, criterion-0 ... criterion-n in the order of the criteria
      *   ({@code 1} if the criterion is satisfied, {@code 0} otherwise).
+     *
+     * The writer checks criteria of its own, which do not affect the run: they do not stop
+     *   it, and an 'evaluation-budget' does not limit the evaluations. The run stops by its
+     *   'stopping-criteria' only.
      *
      * In the evaluation setup ({@code heuristic-search-evaluation}), the file
      *   starts with the columns <tt>repetition</tt> and, if target points are used,
      *   <tt>target</tt>. All runs append to the same file.
      */
-    type 'stopping-per-candidates-per-generation' extends 'statistics-writer' {
-        criteria : array instance 'stopping-criterion' := [];
+    type 'stopping-criteria-per-iteration' extends 'statistics-writer' {
+        /**
+         * The criteria to check in every iteration, one column each.
+         */
+        @MinimumNumberOfElements { bound := 1; }
+        criteria : array instance 'stopping-criterion';
     }
 
     /**
-     * Writes for every individual of every iteration which of the given
-     *   candidate-based stopping criteria are satisfied.
-     *   File: <tt>stopping-per-candidates-per-iteration.csv</tt> in the output folder.
-     *   Columns: generation, individual-id (id of the individual in the memory
-     *   model), criterion-0 ... criterion-n
-     *   ({@code 1} if the criterion is satisfied, {@code 0} otherwise).
+     * Writes for every member of every iteration which of the given stopping criteria it
+     *   satisfies, e.g. which members reach a 'target-value'.
+     *   File: <tt>stopping-criteria-per-individual.csv</tt> in the output folder.
+     *   Columns: iteration, individual-id (id of the individual in the memory
+     *   model), criterion-0 ... criterion-n in the order of the criteria
+     *   ({@code 1} if the individual satisfies the criterion, {@code 0} otherwise). An
+     *   iteration without members writes no row.
+     *
+     * The writer checks criteria of its own, which do not affect the run. The run stops by
+     *   its 'stopping-criteria' only.
      *
      * In the evaluation setup ({@code heuristic-search-evaluation}), the file
      *   starts with the columns <tt>repetition</tt> and, if target points are used,
      *   <tt>target</tt>. All runs append to the same file.
      */
-    type 'stopping-per-candidates-per-iteration' extends 'statistics-writer' {
-        criteria : array instance 'stopping-criterion' := [];
+    type 'stopping-criteria-per-individual' extends 'statistics-writer' {
+        /**
+         * The criteria to check for every member, one column each. Only criteria that judge
+         *   individuals ('individual-stopping-criterion') are allowed.
+         */
+        @MinimumNumberOfElements { bound := 1; }
+        criteria : array instance 'individual-stopping-criterion';
     }
 }

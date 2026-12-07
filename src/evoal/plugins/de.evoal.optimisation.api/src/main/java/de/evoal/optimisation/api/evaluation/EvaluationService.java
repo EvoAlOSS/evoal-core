@@ -47,8 +47,9 @@ import de.evoal.optimisation.api.execution.MetricContributor;
  *   iteration.
  * <p>
  * The number of evaluations of a source, or of all sources together, can be limited
- *   ({@link #limit}). The limit is the execution metric {@code evaluations.<source>.budget}
- *   ({@code evaluations.all.budget} for all sources). With the policy
+ *   ({@link #limit}), with at most one limit per {@link EvaluationCount}. The limit is the
+ *   execution metric {@code evaluations.<source>.budget} ({@code evaluations.all.budget} for
+ *   all sources). With the policy
  *   {@link ExhaustionPolicy#CUT_OFF}, the service throws an
  *   {@link EvaluationBudgetExhaustedException} instead of exceeding a limit, and the
  *   interrupted iteration has the metric {@value #INTERRUPTED_METRIC}. A call uses as
@@ -408,27 +409,30 @@ public class EvaluationService implements MetricContributor {
      *   the execution metric {@link EvaluationCount#getBudgetMetricName()}, so it has to be
      *   set in the definition phase of the run (while the algorithm is created). The first
      *   limit with the policy {@link ExhaustionPolicy#CUT_OFF} also defines the iteration
-     *   metric {@value #INTERRUPTED_METRIC}. Setting the same limit again has no effect, since
-     *   the stopping criteria can be created more than once (e.g., by the statistics writers).
-     *   Limits of different counts apply together, e.g., one of the real evaluations and one of
-     *   all evaluations.
+     *   metric {@value #INTERRUPTED_METRIC}. The counted evaluations have at most one limit,
+     *   also one with the same values is rejected. Limits of different counts apply together,
+     *   e.g., one of the real evaluations and one of all evaluations. The termination criterion
+     *   of the run sets the limits of its {@code 'evaluation-budget'} criteria
+     *   ({@link BudgetDeclaring}).
      *
      * @param counted The limited evaluations.
      * @param maximum The maximum number of evaluations.
      * @param policy What happens if the limit is reached in the middle of an iteration.
-     * @throws IllegalArgumentException if the counted evaluations already have a different limit.
+     * @throws IllegalArgumentException if the counted evaluations already have a limit.
      * @throws IllegalStateException if the run is not in its definition phase.
      */
     public void limit(final EvaluationCount counted, final long maximum, final ExhaustionPolicy policy) {
         final Limit limit = new Limit(maximum, policy);
         final Limit existingLimit = limits.get(counted);
 
-        if(limit.equals(existingLimit)) {
-            return;
-        }
         if(existingLimit != null) {
-            throw new IllegalArgumentException("'" + counted.getName() + "' is already limited to "
-                                               + existingLimit + ", cannot limit it to " + limit + ".");
+            final String countName = counted.getName();
+            final long existingMaximum = existingLimit.maximum();
+
+            throw new IllegalArgumentException("Two evaluation budgets count the same evaluations ('" + countName
+                                               + "', budgets " + existingMaximum + " and " + maximum
+                                               + "), a run allows at most one 'evaluation-budget' per "
+                                               + "'counted-evaluations'.");
         }
 
         log.info("Limiting '{}' to {} ({}).", counted.getName(), maximum, policy);

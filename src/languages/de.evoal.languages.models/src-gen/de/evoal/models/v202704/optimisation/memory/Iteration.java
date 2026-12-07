@@ -157,7 +157,8 @@ public interface Iteration extends State {
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
 	 * *
-	 * Returns a stream of the best individuals that survived the iteration.
+	 * Returns a stream of the best individuals that survived the iteration (rank 0),
+	 *   empty if the iteration has no ranks.
 	 * 
 	 * <!-- end-model-doc -->
 	 * @model type="de.evoal.models.v202704.optimisation.Stream&lt;de.evoal.models.v202704.optimisation.memory.IndividualRecord&gt;" required="true"
@@ -187,9 +188,7 @@ public interface Iteration extends State {
 	 *   This excludes individuals that were created as intermediate
 	 *   individuals but that are not passed to next generation.
 	 * 
-	 * @return Positive number of individuals.
-	 * *
-	 * Negation of the method {@link #shouldTerminate}.
+	 * @return The number of individuals, 0 if the iteration has no ranks.
 	 * 
 	 * <!-- end-model-doc -->
 	 * @model required="true"

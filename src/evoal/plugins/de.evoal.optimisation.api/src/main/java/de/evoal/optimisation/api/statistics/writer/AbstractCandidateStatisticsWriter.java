@@ -9,7 +9,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 import lombok.SneakyThrows;
-import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -21,6 +20,7 @@ import de.evoal.models.v202704.optimisation.memory.Iteration;
 
 import de.evoal.optimisation.api.statistics.io.Writer;
 import de.evoal.optimisation.api.statistics.io.WriterException;
+import de.evoal.optimisation.api.statistics.io.WriterHelper;
 import de.evoal.optimisation.api.statistics.io.WriterStrategy;
 
 /**
@@ -34,7 +34,6 @@ import de.evoal.optimisation.api.statistics.io.WriterStrategy;
  *   of the DL types). The {@code individual-id} is the id of the individual in
  *   the memory model, so rows of different outputs can be joined.
  */
-@Slf4j
 public abstract class AbstractCandidateStatisticsWriter implements StatisticsWriter {
     /**
      * Selects the individuals of an iteration that are written.
@@ -103,24 +102,18 @@ public abstract class AbstractCandidateStatisticsWriter implements StatisticsWri
     }
 
     /**
-     * Writes one row for every selected individual of the iteration and flushes the output.
+     * Writes one row for every selected individual of the iteration and flushes the output
+     *   ({@link WriterHelper}). An iteration without selected individuals, e.g. one without
+     *   ranks, writes no row.
      */
     @Override
     public void add(final Iteration result) {
         final int iteration = result.getNumber();
+        final Stream<? extends Individual> individuals = candidatesProducer.apply(result);
+        final List<Object[]> records = individuals.map(individual -> toData(iteration, individual))
+                                                  .toList();
 
-        candidatesProducer
-                .apply(result)
-                .map(individual -> toData(iteration, individual))
-                .forEach(r -> {
-                    try {
-                        writer.addRecord(r);
-                    } catch (final WriterException e) {
-                        log.warn("Failed to writer statistics record.");
-                    }
-                });
-
-        writer.flush();
+        WriterHelper.addRecords(writer, records);
     }
 
     /**
@@ -221,10 +214,6 @@ public abstract class AbstractCandidateStatisticsWriter implements StatisticsWri
      */
     @Override
     public void write() {
-        try {
-            strategy.flush(writer);
-        } catch (final WriterException e) {
-            log.error("Failed to write statistics:", e);
-        }
+        WriterHelper.flush(strategy, writer);
     }
 }

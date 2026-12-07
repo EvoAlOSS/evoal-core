@@ -60,7 +60,6 @@ public class EvaluationBudgetCriterionTest {
 
     @BeforeEach
     public void injectDependencies() throws Exception {
-        inject("evaluationService", evaluationService);
         inject("evaluator", evaluator);
         inject("helper", helper);
     }
@@ -93,8 +92,18 @@ public class EvaluationBudgetCriterionTest {
         }
 
         @Test
-        public void limitsTheRealEvaluations() {
+        public void declaringTheBudgetLimitsTheRealEvaluations() {
+            // when
+            criterion.declareBudget(evaluationService);
+
+            // then
             Mockito.verify(evaluationService).limit(EvaluationCount.REAL, 5, ExhaustionPolicy.FINISH_ITERATION);
+        }
+
+        @Test
+        public void readingTheConfigurationDeclaresNoBudget() {
+            // then
+            Mockito.verifyNoInteractions(evaluationService);
         }
 
         @Test
@@ -135,8 +144,10 @@ public class EvaluationBudgetCriterionTest {
             // given
             configure(3, "cut-off");
 
-            // when
             criterion.init(configuration);
+
+            // when
+            criterion.declareBudget(evaluationService);
 
             // then
             Mockito.verify(evaluationService).limit(EvaluationCount.REAL, 3, ExhaustionPolicy.CUT_OFF);
@@ -153,7 +164,11 @@ public class EvaluationBudgetCriterionTest {
         }
 
         @Test
-        public void limitsTheSurrogateEvaluations() {
+        public void declaringTheBudgetLimitsTheSurrogateEvaluations() {
+            // when
+            criterion.declareBudget(evaluationService);
+
+            // then
             Mockito.verify(evaluationService).limit(EvaluationCount.SURROGATE, 5, ExhaustionPolicy.FINISH_ITERATION);
         }
 
@@ -178,7 +193,11 @@ public class EvaluationBudgetCriterionTest {
         }
 
         @Test
-        public void limitsAllEvaluations() {
+        public void declaringTheBudgetLimitsAllEvaluations() {
+            // when
+            criterion.declareBudget(evaluationService);
+
+            // then
             Mockito.verify(evaluationService).limit(EvaluationCount.ALL, 5, ExhaustionPolicy.CUT_OFF);
         }
 

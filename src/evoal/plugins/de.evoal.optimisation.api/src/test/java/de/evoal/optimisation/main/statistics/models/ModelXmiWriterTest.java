@@ -26,6 +26,8 @@ import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
@@ -287,5 +289,24 @@ public class ModelXmiWriterTest {
                                                                          () -> writer.init(EcoreFactory.eINSTANCE.createEObject()));
 
         Assertions.assertTrue(failure.getMessage().contains("has to be structured search data"), failure.getMessage());
+    }
+
+    @Nested
+    @DisplayName("given an iteration without ranks")
+    class IterationWithoutRanks {
+        private final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
+
+        @Test
+        public void theBestPerIterationWritesNoModel() throws Exception {
+            // given
+            final ModelXmiWriter writer = startedWriter("best-per-iteration");
+
+            // when
+            writer.add(iteration);
+
+            // then
+            final List<String> files = writtenFiles();
+            Assertions.assertTrue(files.isEmpty(), files.toString());
+        }
     }
 }

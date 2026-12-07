@@ -7,8 +7,6 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-import lombok.extern.slf4j.Slf4j;
-
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -22,6 +20,7 @@ import de.evoal.models.v202704.optimisation.memory.Iteration;
 
 import de.evoal.optimisation.api.statistics.io.Writer;
 import de.evoal.optimisation.api.statistics.io.WriterException;
+import de.evoal.optimisation.api.statistics.io.WriterHelper;
 import de.evoal.optimisation.api.statistics.io.WriterStrategy;
 import de.evoal.optimisation.api.statistics.writer.Column;
 import de.evoal.optimisation.api.statistics.writer.ColumnType;
@@ -44,7 +43,6 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  */
 @Named("de.evoal.optimisation.core.reference-values-per-individual")
 @Dependent
-@Slf4j
 public class ReferenceValuesPerIndividual implements StatisticsWriter {
     /**
      * The name of the output, the writer's DL type.
@@ -94,7 +92,7 @@ public class ReferenceValuesPerIndividual implements StatisticsWriter {
 
     /**
      * Writes one row with the reference values of every survivor of the iteration and
-     *   flushes the output.
+     *   flushes the output. A failure stops the output ({@link WriterHelper}).
      *
      * @throws IllegalStateException if the reference cannot evaluate a survivor.
      */
@@ -102,22 +100,11 @@ public class ReferenceValuesPerIndividual implements StatisticsWriter {
     public void add(final Iteration iteration) {
         final int number = iteration.getNumber();
 
-        iteration.survivedIndividuals()
-                 .map(individual -> toRow(number, individual))
-                 .forEach(this::addRecord);
+        final List<Object[]> rows = iteration.survivedIndividuals()
+                                             .map(individual -> toRow(number, individual))
+                                             .toList();
 
-        writer.flush();
-    }
-
-    /**
-     * Writes a row; a failure is logged.
-     */
-    private void addRecord(final Object[] row) {
-        try {
-            writer.addRecord(row);
-        } catch(final WriterException e) {
-            log.warn("Failed to write a record of '{}'.", OUTPUT_NAME, e);
-        }
+        WriterHelper.addRecords(writer, rows);
     }
 
     /**
@@ -200,10 +187,6 @@ public class ReferenceValuesPerIndividual implements StatisticsWriter {
      */
     @Override
     public void write() {
-        try {
-            strategy.flush(writer);
-        } catch(final WriterException e) {
-            log.error("Failed to write '{}'.", OUTPUT_NAME, e);
-        }
+        WriterHelper.flush(strategy, writer);
     }
 }

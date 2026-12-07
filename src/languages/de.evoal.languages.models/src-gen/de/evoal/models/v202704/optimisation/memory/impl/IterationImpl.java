@@ -236,9 +236,9 @@ public class IterationImpl extends StateImpl implements Iteration {
 	@Override
 	public Stream<IndividualRecord> bestIndividuals() {
 		return getRanks()
-		.get(0)
-		.getMembers()
-		.stream();
+		.stream()
+		.limit(1)
+		.flatMap(r -> r.getMembers().stream());
 		
 	}
 

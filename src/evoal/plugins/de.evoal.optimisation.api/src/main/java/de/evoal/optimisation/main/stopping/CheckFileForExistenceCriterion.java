@@ -40,7 +40,7 @@ public class CheckFileForExistenceCriterion extends TerminationCriterionImpl {
         String filename = evaluator.attributeToString(configuration, "file");
         file = new File(filename);
 
-        reproducibility.report("file-check", "stops the run when the file '" + filename + "' exists, so the result depends on something outside the run");
+        reproducibility.report("file-check", "checks whether the file '" + filename + "' exists, so the result depends on something outside the run");
 
         return this;
     }

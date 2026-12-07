@@ -7,8 +7,6 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-import lombok.extern.slf4j.Slf4j;
-
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -24,6 +22,7 @@ import de.evoal.optimisation.api.correlations.CorrelationKind;
 import de.evoal.optimisation.api.correlations.ProblemCorrelations;
 import de.evoal.optimisation.api.statistics.io.Writer;
 import de.evoal.optimisation.api.statistics.io.WriterException;
+import de.evoal.optimisation.api.statistics.io.WriterHelper;
 import de.evoal.optimisation.api.statistics.io.WriterStrategy;
 import de.evoal.optimisation.api.statistics.writer.Column;
 import de.evoal.optimisation.api.statistics.writer.ColumnType;
@@ -53,7 +52,6 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  */
 @Dependent
 @Named("de.evoal.optimisation.core.correlation-statistics")
-@Slf4j
 public class CorrelationStatistics implements StatisticsWriter {
     @Inject
     private AttributeEvaluator attributes;
@@ -112,8 +110,8 @@ public class CorrelationStatistics implements StatisticsWriter {
     }
 
     /**
-     * Writes the row of the iteration and flushes the output. A failure is logged and does not
-     *   stop the run.
+     * Writes the row of the iteration and flushes the output. A failure stops the output
+     *   ({@link WriterHelper}).
      */
     @Override
     public void add(final Iteration result) {
@@ -121,13 +119,9 @@ public class CorrelationStatistics implements StatisticsWriter {
             start();
         }
 
-        try {
-            writer.addRecord(toRecord(result));
-        } catch(final WriterException e) {
-            log.warn("Failed to write the correlation statistics of iteration {}.", result.getNumber(), e);
-        }
+        final Object[] record = toRecord(result);
 
-        writer.flush();
+        WriterHelper.addRecord(writer, record);
     }
 
     /**
@@ -275,10 +269,6 @@ public class CorrelationStatistics implements StatisticsWriter {
             return;
         }
 
-        try {
-            strategy.flush(writer);
-        } catch(final WriterException e) {
-            log.error("Failed to write the correlation statistics.", e);
-        }
+        WriterHelper.flush(strategy, writer);
     }
 }

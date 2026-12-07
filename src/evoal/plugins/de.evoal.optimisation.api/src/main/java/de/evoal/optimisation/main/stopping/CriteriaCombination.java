@@ -15,12 +15,16 @@ import de.evoal.models.v202704.optimisation.execution.TerminationCriterion;
 import de.evoal.models.v202704.optimisation.execution.impl.TerminationCriterionImpl;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 
+import de.evoal.optimisation.api.evaluation.BudgetDeclaring;
+import de.evoal.optimisation.api.evaluation.EvaluationService;
+
 /**
  * A combination of stopping criteria ({@code 'all-of'}, {@code 'any-of'}). It checks every
  *   criterion in every iteration, also when the result is already decided, so criteria with
- *   a state (e.g. {@code 'stagnation'}) see every iteration.
+ *   a state (e.g. {@code 'stagnation'}) see every iteration. It declares the budgets of its
+ *   criteria, also of nested combinations ({@link BudgetDeclaring}).
  */
-public abstract class CriteriaCombination extends TerminationCriterionImpl {
+public abstract class CriteriaCombination extends TerminationCriterionImpl implements BudgetDeclaring {
     /**
      * The combined criteria, in the order of the configuration.
      */
@@ -51,6 +55,19 @@ public abstract class CriteriaCombination extends TerminationCriterionImpl {
      * @return Whether the combination is satisfied.
      */
     protected abstract boolean combine(boolean[] results);
+
+    /**
+     * Declares the budgets of the combined criteria, in the order of the criteria.
+     *
+     * @throws IllegalArgumentException if two budgets count the same evaluations.
+     */
+    @Override
+    public void declareBudget(final EvaluationService service) {
+        criteria.stream()
+                .filter(BudgetDeclaring.class::isInstance)
+                .map(BudgetDeclaring.class::cast)
+                .forEach(criterion -> criterion.declareBudget(service));
+    }
 
     /**
      * @throws InitializationException if {@code criteria} is empty.

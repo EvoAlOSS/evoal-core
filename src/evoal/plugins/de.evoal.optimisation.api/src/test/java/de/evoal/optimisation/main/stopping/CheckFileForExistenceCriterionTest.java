@@ -80,7 +80,7 @@ public class CheckFileForExistenceCriterionTest {
         final List<ReproducibilityNote> notes = reproducibility.notes();
 
         // then
-        final String reason = "stops the run when the file '" + stopFile + "' exists, so the result depends on something outside the run";
+        final String reason = "checks whether the file '" + stopFile + "' exists, so the result depends on something outside the run";
         Assertions.assertEquals(List.of(new ReproducibilityNote("file-check", reason)), notes);
     }
 }

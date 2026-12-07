@@ -175,9 +175,9 @@ public class RandomSearchAlgorithm extends TemplateAlgorithm {
 }
 ```
 
-`TemplateAlgorithm` creates the termination criterion from `'stopping-criteria'` and the
-candidate checks from `'candidate-checks'` (see [Candidate checks](#candidate-checks)),
-then calls `configure`. Throw an `InitializationException` there if the configuration cannot
+`TemplateAlgorithm` creates the termination criterion from `'stopping-criteria'` (see
+[Stopping criteria](#stopping-criteria)) and the candidate checks from `'candidate-checks'`
+(see [Candidate checks](#candidate-checks)), then calls `configure`. Throw an `InitializationException` there if the configuration cannot
 be used, e.g. because the search space has variables the algorithm cannot handle.
 `template()` is called once per run and must return a new template.
 
@@ -317,6 +317,32 @@ See [Candidate checks](#candidate-checks): state the check points the algorithm 
 - Regressions go to `src/test/regressions/<name>/` (`search.ol`, `search.ddl`,
   `expected/`), see the README of `de.evoal.releng.regressions`. Examples go to
   `src/main/examples/<name>/`.
+
+## Stopping criteria
+
+A stopping criterion is a DL type that extends `'stopping-criterion'` and a class that
+implements the generated `TerminationCriterion` (`shouldTerminate(iteration)`), usually by
+extending `TerminationCriterionImpl`. The kernel asks the termination criterion of the run
+after every recorded iteration.
+
+- `TerminationCriterionProducer` creates the termination criterion of an algorithm, an
+  `AnyOfCriterion` of its `'stopping-criteria'`. The `init` of a criterion only reads its
+  configuration.
+- A criterion that limits the evaluations implements `BudgetDeclaring`
+  (`api.evaluation`): `'evaluation-budget'` (`EvaluationBudgetCriterion`) and the
+  combinations `'any-of'` and `'all-of'` (`CriteriaCombination`), which pass the call on to
+  their criteria. Only the producer calls `declareBudget(EvaluationService)`, once for the
+  termination criterion of the run. The criteria that a statistics writer creates therefore
+  only observe the run.
+- `EvaluationService.limit` allows one limit per `EvaluationCount`. Two budgets that count
+  the same evaluations, e.g. one at the top level and one inside `'any-of'`, fail when the
+  algorithm is created. Budgets of different counts apply together. The first `cut-off`
+  budget also defines the iteration metric `interrupted`.
+- A criterion that can judge a single individual implements `IndividualStoppingCriterion`
+  (`api.model`, `isSatisfied(iteration, individual)`), and its DL type extends
+  `'individual-stopping-criterion'`. `'target-value'` (`TargetValueCriterion`) is the first
+  one: an individual reaches the target if it is feasible and strictly below the target in
+  the canonical direction. The run stops when the best individual so far reaches it.
 
 ## Candidate checks
 
@@ -869,3 +895,26 @@ memory model) only if a listener reads them: `RunListener.readsSteps()` and
 `StatisticsWriter.readsSteps()` return `false` by default, the `'memory-model'` writer returns
 its `'steps'`. Without such a listener, the iterations have no steps; the outputs of the steps
 still get their ids, so the members have the same ids either way.
+
+### Statistics writers
+
+A statistics writer (`StatisticsWriter`, a DL type that extends `'statistics-writer'`)
+writes its rows into an output of the `WriterStrategy`, a CSV file of the `CsvStrategy`.
+Writers with the same name share an output, also across the runs of an evaluation.
+
+- `WriterHelper.addRecords` and `addRecord` write the rows of an iteration and flush the
+  output, `WriterHelper.flush` flushes it at the end of the run. A failure, e.g. a full
+  disk, does not end the run. The helper logs one error with the exception and the name of
+  the output and stops the output (`Writer.stop()`). The `CsvWriter` keeps the stop, and
+  the `CsvStrategy` shares it between the runs of an evaluation, so the later runs of
+  `heuristic-search-evaluation` do not write to the file either and it has no gap. The
+  `'memory-model'` writer stops the same way.
+- An iteration without ranks, e.g. an iteration 0 that a `cut-off` budget interrupted, has
+  no best individuals (`Iteration.bestIndividuals()` is empty), so the writers of
+  individuals write no row for it.
+- `'stopping-criteria-per-iteration'` and `'stopping-criteria-per-individual'` write which
+  of their own `criteria` are satisfied, per iteration or per member of an iteration. They
+  create their criteria with `BeanFactory.createComponent` and never declare budgets, so they
+  do not affect the run. The per-individual writer takes only criteria of the type
+  `'individual-stopping-criterion'`. The DL rejects other criteria when the file is loaded,
+  and the writer checks them again when it is created.
