@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
@@ -26,7 +27,8 @@ import org.eclipse.emf.ecore.EReference;
  *        annotation="http://www.eclipse.org/OCL/Import ecore='http://www.eclipse.org/emf/2002/Ecore' expr='expressions.ecore#/' types='types.ecore#/'"
  * @generated
  */
-public interface DefinitionsPackage extends EPackage {
+public interface DefinitionsPackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -1956,7 +1958,8 @@ public interface DefinitionsPackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.model.base.definitions.impl.ConstrainedImpl <em>Constrained</em>}' class.
 		 * <!-- begin-user-doc -->

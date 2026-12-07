@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -16,13 +17,15 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class FunctionNameImpl extends MinimalEObjectImpl.Container implements FunctionName {
+public class FunctionNameImpl extends MinimalEObjectImpl.Container implements FunctionName
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected FunctionNameImpl() {
+	protected FunctionNameImpl()
+	{
 		super();
 	}
 
@@ -32,7 +35,8 @@ public class FunctionNameImpl extends MinimalEObjectImpl.Container implements Fu
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.FUNCTION_NAME;
 	}
 

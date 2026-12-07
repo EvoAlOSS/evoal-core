@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -28,7 +29,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class ParameterImpl extends DefinitionImpl implements Parameter {
+public class ParameterImpl extends DefinitionImpl implements Parameter
+{
 	/**
 	 * The cached value of the '{@link #getType() <em>Type</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -44,7 +46,8 @@ public class ParameterImpl extends DefinitionImpl implements Parameter {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ParameterImpl() {
+	protected ParameterImpl()
+	{
 		super();
 	}
 
@@ -54,7 +57,8 @@ public class ParameterImpl extends DefinitionImpl implements Parameter {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.PARAMETER;
 	}
 
@@ -64,7 +68,8 @@ public class ParameterImpl extends DefinitionImpl implements Parameter {
 	 * @generated
 	 */
 	@Override
-	public Type getType() {
+	public Type getType()
+	{
 		return type;
 	}
 
@@ -73,10 +78,12 @@ public class ParameterImpl extends DefinitionImpl implements Parameter {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetType(Type newType, NotificationChain msgs) {
+	public NotificationChain basicSetType(Type newType, NotificationChain msgs)
+	{
 		Type oldType = type;
 		type = newType;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, DefinitionsPackage.PARAMETER__TYPE, oldType, newType);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -89,8 +96,10 @@ public class ParameterImpl extends DefinitionImpl implements Parameter {
 	 * @generated
 	 */
 	@Override
-	public void setType(Type newType) {
-		if (newType != type) {
+	public void setType(Type newType)
+	{
+		if (newType != type)
+		{
 			NotificationChain msgs = null;
 			if (type != null)
 				msgs = ((InternalEObject)type).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - DefinitionsPackage.PARAMETER__TYPE, null, msgs);
@@ -109,8 +118,10 @@ public class ParameterImpl extends DefinitionImpl implements Parameter {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.PARAMETER__TYPE:
 				return basicSetType(null, msgs);
 		}
@@ -123,8 +134,10 @@ public class ParameterImpl extends DefinitionImpl implements Parameter {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.PARAMETER__TYPE:
 				return getType();
 		}
@@ -137,8 +150,10 @@ public class ParameterImpl extends DefinitionImpl implements Parameter {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.PARAMETER__TYPE:
 				setType((Type)newValue);
 				return;
@@ -152,8 +167,10 @@ public class ParameterImpl extends DefinitionImpl implements Parameter {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.PARAMETER__TYPE:
 				setType((Type)null);
 				return;
@@ -167,8 +184,10 @@ public class ParameterImpl extends DefinitionImpl implements Parameter {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.PARAMETER__TYPE:
 				return type != null;
 		}

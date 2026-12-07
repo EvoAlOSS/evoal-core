@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -20,7 +21,8 @@ package de.evoal.languages.model.base.expressions;
  * @model
  * @generated
  */
-public interface NotExpression extends ReadExpression {
+public interface NotExpression extends ReadExpression
+{
 	/**
 	 * Returns the value of the '<em><b>Negated</b></em>' attribute.
 	 * The default value is <code>"false"</code>.

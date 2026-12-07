@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -38,7 +38,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
+public class ModelFunctionImpl extends FunctionImpl implements ModelFunction
+{
 	/**
 	 * The default value of the '{@link #getName() <em>Name</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -84,7 +85,8 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ModelFunctionImpl() {
+	protected ModelFunctionImpl()
+	{
 		super();
 	}
 
@@ -94,7 +96,8 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.MODEL_FUNCTION;
 	}
 
@@ -104,7 +107,8 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 		return name;
 	}
 
@@ -114,7 +118,8 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * @generated
 	 */
 	@Override
-	public void setName(String newName) {
+	public void setName(String newName)
+	{
 		String oldName = name;
 		name = newName;
 		if (eNotificationRequired())
@@ -127,8 +132,10 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * @generated
 	 */
 	@Override
-	public EList<Variable> getVariables() {
-		if (variables == null) {
+	public EList<Variable> getVariables()
+	{
+		if (variables == null)
+		{
 			variables = new EObjectContainmentEList<Variable>(Variable.class, this, ExecutionPackage.MODEL_FUNCTION__VARIABLES);
 		}
 		return variables;
@@ -140,7 +147,8 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * @generated
 	 */
 	@Override
-	public Block getBody() {
+	public Block getBody()
+	{
 		return body;
 	}
 
@@ -149,10 +157,12 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetBody(Block newBody, NotificationChain msgs) {
+	public NotificationChain basicSetBody(Block newBody, NotificationChain msgs)
+	{
 		Block oldBody = body;
 		body = newBody;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExecutionPackage.MODEL_FUNCTION__BODY, oldBody, newBody);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -165,8 +175,10 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * @generated
 	 */
 	@Override
-	public void setBody(Block newBody) {
-		if (newBody != body) {
+	public void setBody(Block newBody)
+	{
+		if (newBody != body)
+		{
 			NotificationChain msgs = null;
 			if (body != null)
 				msgs = ((InternalEObject)body).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExecutionPackage.MODEL_FUNCTION__BODY, null, msgs);
@@ -185,8 +197,10 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.MODEL_FUNCTION__VARIABLES:
 				return ((InternalEList<?>)getVariables()).basicRemove(otherEnd, msgs);
 			case ExecutionPackage.MODEL_FUNCTION__BODY:
@@ -201,8 +215,10 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.MODEL_FUNCTION__NAME:
 				return getName();
 			case ExecutionPackage.MODEL_FUNCTION__VARIABLES:
@@ -220,8 +236,10 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.MODEL_FUNCTION__NAME:
 				setName((String)newValue);
 				return;
@@ -242,8 +260,10 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.MODEL_FUNCTION__NAME:
 				setName(NAME_EDEFAULT);
 				return;
@@ -263,8 +283,10 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.MODEL_FUNCTION__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
 			case ExecutionPackage.MODEL_FUNCTION__VARIABLES:
@@ -281,7 +303,8 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

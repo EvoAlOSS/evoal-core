@@ -25,7 +25,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class ConfigurationReferenceImpl extends ValueReferenceImpl implements ConfigurationReference {
+public class ConfigurationReferenceImpl extends ValueReferenceImpl implements ConfigurationReference
+{
 	/**
 	 * The default value of the '{@link #getReference() <em>Reference</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -51,7 +52,8 @@ public class ConfigurationReferenceImpl extends ValueReferenceImpl implements Co
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ConfigurationReferenceImpl() {
+	protected ConfigurationReferenceImpl()
+	{
 		super();
 	}
 
@@ -61,7 +63,8 @@ public class ConfigurationReferenceImpl extends ValueReferenceImpl implements Co
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.CONFIGURATION_REFERENCE;
 	}
 
@@ -71,7 +74,8 @@ public class ConfigurationReferenceImpl extends ValueReferenceImpl implements Co
 	 * @generated
 	 */
 	@Override
-	public String getReference() {
+	public String getReference()
+	{
 		return reference;
 	}
 
@@ -81,7 +85,8 @@ public class ConfigurationReferenceImpl extends ValueReferenceImpl implements Co
 	 * @generated
 	 */
 	@Override
-	public void setReference(String newReference) {
+	public void setReference(String newReference)
+	{
 		String oldReference = reference;
 		reference = newReference;
 		if (eNotificationRequired())
@@ -94,8 +99,10 @@ public class ConfigurationReferenceImpl extends ValueReferenceImpl implements Co
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.CONFIGURATION_REFERENCE__REFERENCE:
 				return getReference();
 		}
@@ -108,8 +115,10 @@ public class ConfigurationReferenceImpl extends ValueReferenceImpl implements Co
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.CONFIGURATION_REFERENCE__REFERENCE:
 				setReference((String)newValue);
 				return;
@@ -123,8 +132,10 @@ public class ConfigurationReferenceImpl extends ValueReferenceImpl implements Co
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.CONFIGURATION_REFERENCE__REFERENCE:
 				setReference(REFERENCE_EDEFAULT);
 				return;
@@ -138,8 +149,10 @@ public class ConfigurationReferenceImpl extends ValueReferenceImpl implements Co
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.CONFIGURATION_REFERENCE__REFERENCE:
 				return REFERENCE_EDEFAULT == null ? reference != null : !REFERENCE_EDEFAULT.equals(reference);
 		}
@@ -152,7 +165,8 @@ public class ConfigurationReferenceImpl extends ValueReferenceImpl implements Co
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

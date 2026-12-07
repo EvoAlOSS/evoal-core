@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base;
 
@@ -12,7 +13,8 @@ import org.eclipse.emf.ecore.EFactory;
  * @see de.evoal.languages.model.base.BasePackage
  * @generated
  */
-public interface BaseFactory extends EFactory {
+public interface BaseFactory extends EFactory
+{
 	/**
 	 * The singleton instance of the factory.
 	 * <!-- begin-user-doc -->

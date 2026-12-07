@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator;
 
@@ -24,7 +24,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface GeneratorModule extends de.evoal.languages.model.base.Module {
+public interface GeneratorModule extends de.evoal.languages.model.base.Module
+{
 	/**
 	 * Returns the value of the '<em><b>Pipelines</b></em>' containment reference list.
 	 * The list contents are of type {@link de.evoal.languages.model.generator.PipelineDefinition}.

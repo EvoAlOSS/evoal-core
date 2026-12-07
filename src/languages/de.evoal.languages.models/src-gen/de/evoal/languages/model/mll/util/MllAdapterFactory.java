@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.mll.util;
 
@@ -22,7 +23,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.languages.model.mll.MllPackage
  * @generated
  */
-public class MllAdapterFactory extends AdapterFactoryImpl {
+public class MllAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -37,8 +39,10 @@ public class MllAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public MllAdapterFactory() {
-		if (modelPackage == null) {
+	public MllAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = MllPackage.eINSTANCE;
 		}
 	}
@@ -52,11 +56,14 @@ public class MllAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -69,29 +76,36 @@ public class MllAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected MllSwitch<Adapter> modelSwitch =
-		new MllSwitch<Adapter>() {
+		new MllSwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseMachineLearningModule(MachineLearningModule object) {
+			public Adapter caseMachineLearningModule(MachineLearningModule object)
+			{
 				return createMachineLearningModuleAdapter();
 			}
 			@Override
-			public Adapter caseTaskDescription(TaskDescription object) {
+			public Adapter caseTaskDescription(TaskDescription object)
+			{
 				return createTaskDescriptionAdapter();
 			}
 			@Override
-			public Adapter caseModule(de.evoal.languages.model.base.Module object) {
+			public Adapter caseModule(de.evoal.languages.model.base.Module object)
+			{
 				return createModuleAdapter();
 			}
 			@Override
-			public Adapter caseVariable(Variable object) {
+			public Adapter caseVariable(Variable object)
+			{
 				return createVariableAdapter();
 			}
 			@Override
-			public Adapter caseNamedVariable(NamedVariable object) {
+			public Adapter caseNamedVariable(NamedVariable object)
+			{
 				return createNamedVariableAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -105,7 +119,8 @@ public class MllAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -120,7 +135,8 @@ public class MllAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.mll.MachineLearningModule
 	 * @generated
 	 */
-	public Adapter createMachineLearningModuleAdapter() {
+	public Adapter createMachineLearningModuleAdapter()
+	{
 		return null;
 	}
 
@@ -134,7 +150,8 @@ public class MllAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.mll.TaskDescription
 	 * @generated
 	 */
-	public Adapter createTaskDescriptionAdapter() {
+	public Adapter createTaskDescriptionAdapter()
+	{
 		return null;
 	}
 
@@ -148,7 +165,8 @@ public class MllAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.Module
 	 * @generated
 	 */
-	public Adapter createModuleAdapter() {
+	public Adapter createModuleAdapter()
+	{
 		return null;
 	}
 
@@ -162,7 +180,8 @@ public class MllAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.Variable
 	 * @generated
 	 */
-	public Adapter createVariableAdapter() {
+	public Adapter createVariableAdapter()
+	{
 		return null;
 	}
 
@@ -176,7 +195,8 @@ public class MllAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.NamedVariable
 	 * @generated
 	 */
-	public Adapter createNamedVariableAdapter() {
+	public Adapter createNamedVariableAdapter()
+	{
 		return null;
 	}
 
@@ -188,7 +208,8 @@ public class MllAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

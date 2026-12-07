@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -33,7 +33,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ValueRangeImpl extends RangeImpl implements ValueRange {
+public class ValueRangeImpl extends RangeImpl implements ValueRange
+{
 	/**
 	 * The cached value of the '{@link #getElements() <em>Elements</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -49,7 +50,8 @@ public class ValueRangeImpl extends RangeImpl implements ValueRange {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ValueRangeImpl() {
+	protected ValueRangeImpl()
+	{
 		super();
 	}
 
@@ -59,7 +61,8 @@ public class ValueRangeImpl extends RangeImpl implements ValueRange {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.VALUE_RANGE;
 	}
 
@@ -69,8 +72,10 @@ public class ValueRangeImpl extends RangeImpl implements ValueRange {
 	 * @generated
 	 */
 	@Override
-	public EList<ReadExpression> getElements() {
-		if (elements == null) {
+	public EList<ReadExpression> getElements()
+	{
+		if (elements == null)
+		{
 			elements = new EObjectContainmentEList<ReadExpression>(ReadExpression.class, this, ExecutionPackage.VALUE_RANGE__ELEMENTS);
 		}
 		return elements;
@@ -82,8 +87,10 @@ public class ValueRangeImpl extends RangeImpl implements ValueRange {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.VALUE_RANGE__ELEMENTS:
 				return ((InternalEList<?>)getElements()).basicRemove(otherEnd, msgs);
 		}
@@ -96,8 +103,10 @@ public class ValueRangeImpl extends RangeImpl implements ValueRange {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.VALUE_RANGE__ELEMENTS:
 				return getElements();
 		}
@@ -111,8 +120,10 @@ public class ValueRangeImpl extends RangeImpl implements ValueRange {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.VALUE_RANGE__ELEMENTS:
 				getElements().clear();
 				getElements().addAll((Collection<? extends ReadExpression>)newValue);
@@ -127,8 +138,10 @@ public class ValueRangeImpl extends RangeImpl implements ValueRange {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.VALUE_RANGE__ELEMENTS:
 				getElements().clear();
 				return;
@@ -142,8 +155,10 @@ public class ValueRangeImpl extends RangeImpl implements ValueRange {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.VALUE_RANGE__ELEMENTS:
 				return elements != null && !elements.isEmpty();
 		}

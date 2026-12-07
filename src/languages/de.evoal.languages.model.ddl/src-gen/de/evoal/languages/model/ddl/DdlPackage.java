@@ -1,8 +1,10 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.ddl;
 
 import de.evoal.languages.model.base.BasePackage;
+
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
@@ -23,7 +25,8 @@ import org.eclipse.emf.ecore.EReference;
  *        annotation="http://www.eclipse.org/OCL/Import base='platform:/resource/de.evoal.languages.model.base/model/model.ecore#/' defs='platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/' dl='platform:/resource/de.evoal.languages.model.dl/model/model.ecore#/' ecore='http://www.eclipse.org/emf/2002/Ecore' exprs='platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/'"
  * @generated
  */
-public interface DdlPackage extends EPackage {
+public interface DdlPackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -185,7 +188,8 @@ public interface DdlPackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.model.ddl.impl.DataDescriptionModuleImpl <em>Data Description Module</em>}' class.
 		 * <!-- begin-user-doc -->

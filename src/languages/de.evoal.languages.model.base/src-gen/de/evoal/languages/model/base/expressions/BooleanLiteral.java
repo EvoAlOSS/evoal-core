@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -19,7 +20,8 @@ package de.evoal.languages.model.base.expressions;
  * @model
  * @generated
  */
-public interface BooleanLiteral extends Literal {
+public interface BooleanLiteral extends Literal
+{
 	/**
 	 * Returns the value of the '<em><b>Literal</b></em>' attribute.
 	 * <!-- begin-user-doc -->

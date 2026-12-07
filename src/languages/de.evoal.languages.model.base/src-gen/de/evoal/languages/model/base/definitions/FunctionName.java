@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
@@ -14,5 +15,6 @@ import org.eclipse.emf.ecore.EObject;
  * @model
  * @generated
  */
-public interface FunctionName extends EObject {
+public interface FunctionName extends EObject
+{
 } // FunctionName

@@ -23,7 +23,8 @@ import org.eclipse.emf.ecore.EPackage;
  *        annotation="http://www.eclipse.org/OCL/Import expr='platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/'"
  * @generated
  */
-public interface CorePackage extends EPackage {
+public interface CorePackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -158,7 +159,8 @@ public interface CorePackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.models.v202704.core.impl.EvoalComponentImpl <em>Evoal Component</em>}' class.
 		 * <!-- begin-user-doc -->

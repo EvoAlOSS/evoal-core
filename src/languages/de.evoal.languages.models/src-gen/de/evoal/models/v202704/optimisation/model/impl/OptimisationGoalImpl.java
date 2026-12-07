@@ -29,7 +29,8 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container implements OptimisationGoal {
+public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container implements OptimisationGoal
+{
 	/**
 	 * The cached value of the '{@link #getData() <em>Data</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -45,7 +46,8 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected OptimisationGoalImpl() {
+	protected OptimisationGoalImpl()
+	{
 		super();
 	}
 
@@ -55,7 +57,8 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ModelPackage.Literals.OPTIMISATION_GOAL;
 	}
 
@@ -65,11 +68,14 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public EStructuralFeature getData() {
-		if (data != null && data.eIsProxy()) {
+	public EStructuralFeature getData()
+	{
+		if (data != null && data.eIsProxy())
+		{
 			InternalEObject oldData = (InternalEObject)data;
 			data = (EStructuralFeature)eResolveProxy(oldData);
-			if (data != oldData) {
+			if (data != oldData)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ModelPackage.OPTIMISATION_GOAL__DATA, oldData, data));
 			}
@@ -82,7 +88,8 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public EStructuralFeature basicGetData() {
+	public EStructuralFeature basicGetData()
+	{
 		return data;
 	}
 
@@ -92,7 +99,8 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public void setData(EStructuralFeature newData) {
+	public void setData(EStructuralFeature newData)
+	{
 		EStructuralFeature oldData = data;
 		data = newData;
 		if (eNotificationRequired())
@@ -105,7 +113,8 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public Direction getDirection() {
+	public Direction getDirection()
+	{
 		// TODO: implement this method
 		// Ensure that you remove @generated or mark it @generated NOT
 		throw new UnsupportedOperationException();
@@ -117,8 +126,10 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.OPTIMISATION_GOAL__DATA:
 				if (resolve) return getData();
 				return basicGetData();
@@ -132,8 +143,10 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.OPTIMISATION_GOAL__DATA:
 				setData((EStructuralFeature)newValue);
 				return;
@@ -147,8 +160,10 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.OPTIMISATION_GOAL__DATA:
 				setData((EStructuralFeature)null);
 				return;
@@ -162,8 +177,10 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.OPTIMISATION_GOAL__DATA:
 				return data != null;
 		}

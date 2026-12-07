@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator;
 
@@ -20,7 +20,8 @@ package de.evoal.languages.model.generator;
  * @model
  * @generated
  */
-public interface PipelineStep extends Step {
+public interface PipelineStep extends Step
+{
 	/**
 	 * Returns the value of the '<em><b>Definition</b></em>' reference.
 	 * <!-- begin-user-doc -->

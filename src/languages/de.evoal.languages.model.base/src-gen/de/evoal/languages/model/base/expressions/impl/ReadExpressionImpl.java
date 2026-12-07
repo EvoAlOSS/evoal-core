@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public abstract class ReadExpressionImpl extends ExpressionImpl implements ReadExpression {
+public abstract class ReadExpressionImpl extends ExpressionImpl implements ReadExpression
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ReadExpressionImpl() {
+	protected ReadExpressionImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public abstract class ReadExpressionImpl extends ExpressionImpl implements ReadE
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.READ_EXPRESSION;
 	}
 

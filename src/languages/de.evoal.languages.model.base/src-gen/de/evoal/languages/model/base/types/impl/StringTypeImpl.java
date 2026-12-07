@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class StringTypeImpl extends BaseTypeImpl implements StringType {
+public class StringTypeImpl extends BaseTypeImpl implements StringType
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected StringTypeImpl() {
+	protected StringTypeImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public class StringTypeImpl extends BaseTypeImpl implements StringType {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return TypesPackage.Literals.STRING_TYPE;
 	}
 

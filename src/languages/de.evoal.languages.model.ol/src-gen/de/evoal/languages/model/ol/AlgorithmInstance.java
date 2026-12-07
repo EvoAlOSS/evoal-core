@@ -29,7 +29,8 @@ import de.evoal.languages.model.base.expressions.Instance;
  * @model
  * @generated
  */
-public interface AlgorithmInstance extends Instance {
+public interface AlgorithmInstance extends Instance
+{
 	/**
 	 * Returns the value of the '<em><b>Problem</b></em>' reference.
 	 * <!-- begin-user-doc -->

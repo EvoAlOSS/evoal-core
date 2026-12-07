@@ -16,13 +16,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class MaximiseGoalImpl extends OptimisationGoalImpl implements MaximiseGoal {
+public class MaximiseGoalImpl extends OptimisationGoalImpl implements MaximiseGoal
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected MaximiseGoalImpl() {
+	protected MaximiseGoalImpl()
+	{
 		super();
 	}
 
@@ -32,7 +34,8 @@ public class MaximiseGoalImpl extends OptimisationGoalImpl implements MaximiseGo
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return OLPackage.Literals.MAXIMISE_GOAL;
 	}
 
@@ -42,7 +45,8 @@ public class MaximiseGoalImpl extends OptimisationGoalImpl implements MaximiseGo
 	 * @generated
 	 */
 	@Override
-	public Direction getDirection() {
+	public Direction getDirection()
+	{
 		return Direction.MAXIMISE;
 	}
 

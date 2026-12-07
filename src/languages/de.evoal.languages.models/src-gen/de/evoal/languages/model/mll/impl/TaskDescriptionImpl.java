@@ -1,10 +1,12 @@
 /**
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.mll.impl;
 
 import de.evoal.languages.model.base.definitions.DataDescription;
 
 import de.evoal.languages.model.base.expressions.Instance;
+
 import de.evoal.languages.model.execution.impl.NamedVariableImpl;
 
 import de.evoal.languages.model.mll.MllPackage;
@@ -13,13 +15,13 @@ import de.evoal.languages.model.mll.TaskDescription;
 import java.util.Collection;
 
 import org.eclipse.emf.common.notify.Notification;
-
 import org.eclipse.emf.common.notify.NotificationChain;
+
 import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EClass;
-
 import org.eclipse.emf.ecore.InternalEObject;
+
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 
 import org.eclipse.emf.ecore.util.EDataTypeUniqueEList;
@@ -46,7 +48,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescription {
+public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescription
+{
 	/**
 	 * The cached value of the '{@link #getInputs() <em>Inputs</em>}' reference list.
 	 * <!-- begin-user-doc -->
@@ -142,7 +145,8 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected TaskDescriptionImpl() {
+	protected TaskDescriptionImpl()
+	{
 		super();
 	}
 
@@ -152,7 +156,8 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MllPackage.Literals.TASK_DESCRIPTION;
 	}
 
@@ -162,8 +167,10 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public EList<DataDescription> getInputs() {
-		if (inputs == null) {
+	public EList<DataDescription> getInputs()
+	{
+		if (inputs == null)
+		{
 			inputs = new EObjectResolvingEList<DataDescription>(DataDescription.class, this, MllPackage.TASK_DESCRIPTION__INPUTS);
 		}
 		return inputs;
@@ -175,8 +182,10 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public EList<DataDescription> getOutputs() {
-		if (outputs == null) {
+	public EList<DataDescription> getOutputs()
+	{
+		if (outputs == null)
+		{
 			outputs = new EObjectResolvingEList<DataDescription>(DataDescription.class, this, MllPackage.TASK_DESCRIPTION__OUTPUTS);
 		}
 		return outputs;
@@ -188,8 +197,10 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public EList<String> getLearningData() {
-		if (learningData == null) {
+	public EList<String> getLearningData()
+	{
+		if (learningData == null)
+		{
 			learningData = new EDataTypeUniqueEList<String>(String.class, this, MllPackage.TASK_DESCRIPTION__LEARNING_DATA);
 		}
 		return learningData;
@@ -201,8 +212,10 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public EList<String> getTestingData() {
-		if (testingData == null) {
+	public EList<String> getTestingData()
+	{
+		if (testingData == null)
+		{
 			testingData = new EDataTypeUniqueEList<String>(String.class, this, MllPackage.TASK_DESCRIPTION__TESTING_DATA);
 		}
 		return testingData;
@@ -214,8 +227,10 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public EList<Instance> getResampling() {
-		if (resampling == null) {
+	public EList<Instance> getResampling()
+	{
+		if (resampling == null)
+		{
 			resampling = new EObjectContainmentEList<Instance>(Instance.class, this, MllPackage.TASK_DESCRIPTION__RESAMPLING);
 		}
 		return resampling;
@@ -227,7 +242,8 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public String getModelFile() {
+	public String getModelFile()
+	{
 		return modelFile;
 	}
 
@@ -237,7 +253,8 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public void setModelFile(String newModelFile) {
+	public void setModelFile(String newModelFile)
+	{
 		String oldModelFile = modelFile;
 		modelFile = newModelFile;
 		if (eNotificationRequired())
@@ -250,7 +267,8 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public String getGofFile() {
+	public String getGofFile()
+	{
 		return gofFile;
 	}
 
@@ -260,7 +278,8 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public void setGofFile(String newGofFile) {
+	public void setGofFile(String newGofFile)
+	{
 		String oldGofFile = gofFile;
 		gofFile = newGofFile;
 		if (eNotificationRequired())
@@ -273,8 +292,10 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case MllPackage.TASK_DESCRIPTION__RESAMPLING:
 				return ((InternalEList<?>)getResampling()).basicRemove(otherEnd, msgs);
 		}
@@ -287,8 +308,10 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MllPackage.TASK_DESCRIPTION__INPUTS:
 				return getInputs();
 			case MllPackage.TASK_DESCRIPTION__OUTPUTS:
@@ -314,8 +337,10 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MllPackage.TASK_DESCRIPTION__INPUTS:
 				getInputs().clear();
 				getInputs().addAll((Collection<? extends DataDescription>)newValue);
@@ -352,8 +377,10 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MllPackage.TASK_DESCRIPTION__INPUTS:
 				getInputs().clear();
 				return;
@@ -385,8 +412,10 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MllPackage.TASK_DESCRIPTION__INPUTS:
 				return inputs != null && !inputs.isEmpty();
 			case MllPackage.TASK_DESCRIPTION__OUTPUTS:
@@ -411,7 +440,8 @@ public class TaskDescriptionImpl extends NamedVariableImpl implements TaskDescri
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

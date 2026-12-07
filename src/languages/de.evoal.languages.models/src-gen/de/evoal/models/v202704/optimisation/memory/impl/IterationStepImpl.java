@@ -26,7 +26,8 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public abstract class IterationStepImpl extends MinimalEObjectImpl.Container implements IterationStep {
+public abstract class IterationStepImpl extends MinimalEObjectImpl.Container implements IterationStep
+{
 	/**
 	 * The default value of the '{@link #getDescription() <em>Description</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -52,7 +53,8 @@ public abstract class IterationStepImpl extends MinimalEObjectImpl.Container imp
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected IterationStepImpl() {
+	protected IterationStepImpl()
+	{
 		super();
 	}
 
@@ -62,7 +64,8 @@ public abstract class IterationStepImpl extends MinimalEObjectImpl.Container imp
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.ITERATION_STEP;
 	}
 
@@ -72,7 +75,8 @@ public abstract class IterationStepImpl extends MinimalEObjectImpl.Container imp
 	 * @generated
 	 */
 	@Override
-	public String getDescription() {
+	public String getDescription()
+	{
 		return description;
 	}
 
@@ -82,7 +86,8 @@ public abstract class IterationStepImpl extends MinimalEObjectImpl.Container imp
 	 * @generated
 	 */
 	@Override
-	public void setDescription(String newDescription) {
+	public void setDescription(String newDescription)
+	{
 		String oldDescription = description;
 		description = newDescription;
 		if (eNotificationRequired())
@@ -95,8 +100,10 @@ public abstract class IterationStepImpl extends MinimalEObjectImpl.Container imp
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ITERATION_STEP__DESCRIPTION:
 				return getDescription();
 		}
@@ -109,8 +116,10 @@ public abstract class IterationStepImpl extends MinimalEObjectImpl.Container imp
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ITERATION_STEP__DESCRIPTION:
 				setDescription((String)newValue);
 				return;
@@ -124,8 +133,10 @@ public abstract class IterationStepImpl extends MinimalEObjectImpl.Container imp
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ITERATION_STEP__DESCRIPTION:
 				setDescription(DESCRIPTION_EDEFAULT);
 				return;
@@ -139,8 +150,10 @@ public abstract class IterationStepImpl extends MinimalEObjectImpl.Container imp
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ITERATION_STEP__DESCRIPTION:
 				return DESCRIPTION_EDEFAULT == null ? description != null : !DESCRIPTION_EDEFAULT.equals(description);
 		}
@@ -153,7 +166,8 @@ public abstract class IterationStepImpl extends MinimalEObjectImpl.Container imp
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

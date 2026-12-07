@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -25,7 +25,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class NamedVariableImpl extends VariableImpl implements NamedVariable {
+public class NamedVariableImpl extends VariableImpl implements NamedVariable
+{
 	/**
 	 * The default value of the '{@link #getName() <em>Name</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -51,7 +52,8 @@ public class NamedVariableImpl extends VariableImpl implements NamedVariable {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected NamedVariableImpl() {
+	protected NamedVariableImpl()
+	{
 		super();
 	}
 
@@ -61,7 +63,8 @@ public class NamedVariableImpl extends VariableImpl implements NamedVariable {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.NAMED_VARIABLE;
 	}
 
@@ -71,7 +74,8 @@ public class NamedVariableImpl extends VariableImpl implements NamedVariable {
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 		return name;
 	}
 
@@ -81,7 +85,8 @@ public class NamedVariableImpl extends VariableImpl implements NamedVariable {
 	 * @generated
 	 */
 	@Override
-	public void setName(String newName) {
+	public void setName(String newName)
+	{
 		String oldName = name;
 		name = newName;
 		if (eNotificationRequired())
@@ -94,8 +99,10 @@ public class NamedVariableImpl extends VariableImpl implements NamedVariable {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.NAMED_VARIABLE__NAME:
 				return getName();
 		}
@@ -108,8 +115,10 @@ public class NamedVariableImpl extends VariableImpl implements NamedVariable {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.NAMED_VARIABLE__NAME:
 				setName((String)newValue);
 				return;
@@ -123,8 +132,10 @@ public class NamedVariableImpl extends VariableImpl implements NamedVariable {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.NAMED_VARIABLE__NAME:
 				setName(NAME_EDEFAULT);
 				return;
@@ -138,8 +149,10 @@ public class NamedVariableImpl extends VariableImpl implements NamedVariable {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.NAMED_VARIABLE__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
 		}
@@ -152,7 +165,8 @@ public class NamedVariableImpl extends VariableImpl implements NamedVariable {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

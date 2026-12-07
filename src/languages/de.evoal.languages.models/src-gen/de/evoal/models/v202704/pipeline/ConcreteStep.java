@@ -33,7 +33,8 @@ import org.eclipse.emf.ecore.EStructuralFeature;
  * @model
  * @generated
  */
-public interface ConcreteStep extends Step {
+public interface ConcreteStep extends Step
+{
 	/**
 	 * Returns the value of the '<em><b>Configuration</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

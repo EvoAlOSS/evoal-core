@@ -27,7 +27,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class PipelineStepImpl extends StepImpl implements PipelineStep {
+public class PipelineStepImpl extends StepImpl implements PipelineStep
+{
 	/**
 	 * The cached value of the '{@link #getDefinition() <em>Definition</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -43,7 +44,8 @@ public class PipelineStepImpl extends StepImpl implements PipelineStep {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected PipelineStepImpl() {
+	protected PipelineStepImpl()
+	{
 		super();
 	}
 
@@ -53,7 +55,8 @@ public class PipelineStepImpl extends StepImpl implements PipelineStep {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return PipelinePackage.Literals.PIPELINE_STEP;
 	}
 
@@ -63,11 +66,14 @@ public class PipelineStepImpl extends StepImpl implements PipelineStep {
 	 * @generated
 	 */
 	@Override
-	public PipelineDefinition getDefinition() {
-		if (definition != null && definition.eIsProxy()) {
+	public PipelineDefinition getDefinition()
+	{
+		if (definition != null && definition.eIsProxy())
+		{
 			InternalEObject oldDefinition = (InternalEObject)definition;
 			definition = (PipelineDefinition)eResolveProxy(oldDefinition);
-			if (definition != oldDefinition) {
+			if (definition != oldDefinition)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, PipelinePackage.PIPELINE_STEP__DEFINITION, oldDefinition, definition));
 			}
@@ -80,7 +86,8 @@ public class PipelineStepImpl extends StepImpl implements PipelineStep {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public PipelineDefinition basicGetDefinition() {
+	public PipelineDefinition basicGetDefinition()
+	{
 		return definition;
 	}
 
@@ -90,7 +97,8 @@ public class PipelineStepImpl extends StepImpl implements PipelineStep {
 	 * @generated
 	 */
 	@Override
-	public void setDefinition(PipelineDefinition newDefinition) {
+	public void setDefinition(PipelineDefinition newDefinition)
+	{
 		PipelineDefinition oldDefinition = definition;
 		definition = newDefinition;
 		if (eNotificationRequired())
@@ -103,8 +111,10 @@ public class PipelineStepImpl extends StepImpl implements PipelineStep {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_STEP__DEFINITION:
 				if (resolve) return getDefinition();
 				return basicGetDefinition();
@@ -118,8 +128,10 @@ public class PipelineStepImpl extends StepImpl implements PipelineStep {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_STEP__DEFINITION:
 				setDefinition((PipelineDefinition)newValue);
 				return;
@@ -133,8 +145,10 @@ public class PipelineStepImpl extends StepImpl implements PipelineStep {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_STEP__DEFINITION:
 				setDefinition((PipelineDefinition)null);
 				return;
@@ -148,8 +162,10 @@ public class PipelineStepImpl extends StepImpl implements PipelineStep {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_STEP__DEFINITION:
 				return definition != null;
 		}

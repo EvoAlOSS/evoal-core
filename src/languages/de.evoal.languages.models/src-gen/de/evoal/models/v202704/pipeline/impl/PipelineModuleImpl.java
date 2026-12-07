@@ -31,7 +31,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class PipelineModuleImpl extends ModuleImpl implements PipelineModule {
+public class PipelineModuleImpl extends ModuleImpl implements PipelineModule
+{
 	/**
 	 * The cached value of the '{@link #getProgram() <em>Program</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -47,7 +48,8 @@ public class PipelineModuleImpl extends ModuleImpl implements PipelineModule {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected PipelineModuleImpl() {
+	protected PipelineModuleImpl()
+	{
 		super();
 	}
 
@@ -57,7 +59,8 @@ public class PipelineModuleImpl extends ModuleImpl implements PipelineModule {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return PipelinePackage.Literals.PIPELINE_MODULE;
 	}
 
@@ -67,7 +70,8 @@ public class PipelineModuleImpl extends ModuleImpl implements PipelineModule {
 	 * @generated
 	 */
 	@Override
-	public Program getProgram() {
+	public Program getProgram()
+	{
 		return program;
 	}
 
@@ -76,10 +80,12 @@ public class PipelineModuleImpl extends ModuleImpl implements PipelineModule {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetProgram(Program newProgram, NotificationChain msgs) {
+	public NotificationChain basicSetProgram(Program newProgram, NotificationChain msgs)
+	{
 		Program oldProgram = program;
 		program = newProgram;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, PipelinePackage.PIPELINE_MODULE__PROGRAM, oldProgram, newProgram);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -92,8 +98,10 @@ public class PipelineModuleImpl extends ModuleImpl implements PipelineModule {
 	 * @generated
 	 */
 	@Override
-	public void setProgram(Program newProgram) {
-		if (newProgram != program) {
+	public void setProgram(Program newProgram)
+	{
+		if (newProgram != program)
+		{
 			NotificationChain msgs = null;
 			if (program != null)
 				msgs = ((InternalEObject)program).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - PipelinePackage.PIPELINE_MODULE__PROGRAM, null, msgs);
@@ -112,8 +120,10 @@ public class PipelineModuleImpl extends ModuleImpl implements PipelineModule {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_MODULE__PROGRAM:
 				return basicSetProgram(null, msgs);
 		}
@@ -126,8 +136,10 @@ public class PipelineModuleImpl extends ModuleImpl implements PipelineModule {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_MODULE__PROGRAM:
 				return getProgram();
 		}
@@ -140,8 +152,10 @@ public class PipelineModuleImpl extends ModuleImpl implements PipelineModule {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_MODULE__PROGRAM:
 				setProgram((Program)newValue);
 				return;
@@ -155,8 +169,10 @@ public class PipelineModuleImpl extends ModuleImpl implements PipelineModule {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_MODULE__PROGRAM:
 				setProgram((Program)null);
 				return;
@@ -170,8 +186,10 @@ public class PipelineModuleImpl extends ModuleImpl implements PipelineModule {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_MODULE__PROGRAM:
 				return program != null;
 		}

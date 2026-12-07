@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.util;
 
@@ -22,7 +23,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.languages.model.base.expressions.ExpressionsPackage
  * @generated
  */
-public class ExpressionsSwitch<T> extends Switch<T> {
+public class ExpressionsSwitch<T> extends Switch<T>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -37,8 +39,10 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ExpressionsSwitch() {
-		if (modelPackage == null) {
+	public ExpressionsSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = ExpressionsPackage.eINSTANCE;
 		}
 	}
@@ -52,7 +56,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -64,22 +69,27 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected T doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case ExpressionsPackage.EXPRESSION: {
+	protected T doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case ExpressionsPackage.EXPRESSION:
+			{
 				Expression expression = (Expression)theEObject;
 				T result = caseExpression(expression);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.READ_EXPRESSION: {
+			case ExpressionsPackage.READ_EXPRESSION:
+			{
 				ReadExpression readExpression = (ReadExpression)theEObject;
 				T result = caseReadExpression(readExpression);
 				if (result == null) result = caseExpression(readExpression);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.CONSTANT_EXPRESSION: {
+			case ExpressionsPackage.CONSTANT_EXPRESSION:
+			{
 				ConstantExpression constantExpression = (ConstantExpression)theEObject;
 				T result = caseConstantExpression(constantExpression);
 				if (result == null) result = caseReadExpression(constantExpression);
@@ -87,14 +97,16 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.WRITE_EXPRESSION: {
+			case ExpressionsPackage.WRITE_EXPRESSION:
+			{
 				WriteExpression writeExpression = (WriteExpression)theEObject;
 				T result = caseWriteExpression(writeExpression);
 				if (result == null) result = caseExpression(writeExpression);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.OR_EXPRESSION: {
+			case ExpressionsPackage.OR_EXPRESSION:
+			{
 				OrExpression orExpression = (OrExpression)theEObject;
 				T result = caseOrExpression(orExpression);
 				if (result == null) result = caseReadExpression(orExpression);
@@ -102,7 +114,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.XOR_EXPRESSION: {
+			case ExpressionsPackage.XOR_EXPRESSION:
+			{
 				XorExpression xorExpression = (XorExpression)theEObject;
 				T result = caseXorExpression(xorExpression);
 				if (result == null) result = caseReadExpression(xorExpression);
@@ -110,7 +123,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.AND_EXPRESSION: {
+			case ExpressionsPackage.AND_EXPRESSION:
+			{
 				AndExpression andExpression = (AndExpression)theEObject;
 				T result = caseAndExpression(andExpression);
 				if (result == null) result = caseReadExpression(andExpression);
@@ -118,7 +132,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.NOT_EXPRESSION: {
+			case ExpressionsPackage.NOT_EXPRESSION:
+			{
 				NotExpression notExpression = (NotExpression)theEObject;
 				T result = caseNotExpression(notExpression);
 				if (result == null) result = caseReadExpression(notExpression);
@@ -126,7 +141,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.COMPARISON_EXPRESSION: {
+			case ExpressionsPackage.COMPARISON_EXPRESSION:
+			{
 				ComparisonExpression comparisonExpression = (ComparisonExpression)theEObject;
 				T result = caseComparisonExpression(comparisonExpression);
 				if (result == null) result = caseReadExpression(comparisonExpression);
@@ -134,7 +150,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION: {
+			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION:
+			{
 				PartialComparisonExpression partialComparisonExpression = (PartialComparisonExpression)theEObject;
 				T result = casePartialComparisonExpression(partialComparisonExpression);
 				if (result == null) result = caseReadExpression(partialComparisonExpression);
@@ -142,7 +159,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.ADD_OR_SUBTRACT_EXPRESSION: {
+			case ExpressionsPackage.ADD_OR_SUBTRACT_EXPRESSION:
+			{
 				AddOrSubtractExpression addOrSubtractExpression = (AddOrSubtractExpression)theEObject;
 				T result = caseAddOrSubtractExpression(addOrSubtractExpression);
 				if (result == null) result = caseReadExpression(addOrSubtractExpression);
@@ -150,7 +168,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.MULTIPLY_DIVIDE_MODULO_EXPRESSION: {
+			case ExpressionsPackage.MULTIPLY_DIVIDE_MODULO_EXPRESSION:
+			{
 				MultiplyDivideModuloExpression multiplyDivideModuloExpression = (MultiplyDivideModuloExpression)theEObject;
 				T result = caseMultiplyDivideModuloExpression(multiplyDivideModuloExpression);
 				if (result == null) result = caseReadExpression(multiplyDivideModuloExpression);
@@ -158,7 +177,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.POWER_OF_EXPRESSION: {
+			case ExpressionsPackage.POWER_OF_EXPRESSION:
+			{
 				PowerOfExpression powerOfExpression = (PowerOfExpression)theEObject;
 				T result = casePowerOfExpression(powerOfExpression);
 				if (result == null) result = caseReadExpression(powerOfExpression);
@@ -166,7 +186,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION: {
+			case ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION:
+			{
 				UnaryAddOrSubtractExpression unaryAddOrSubtractExpression = (UnaryAddOrSubtractExpression)theEObject;
 				T result = caseUnaryAddOrSubtractExpression(unaryAddOrSubtractExpression);
 				if (result == null) result = caseReadExpression(unaryAddOrSubtractExpression);
@@ -174,7 +195,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.LITERAL: {
+			case ExpressionsPackage.LITERAL:
+			{
 				Literal literal = (Literal)theEObject;
 				T result = caseLiteral(literal);
 				if (result == null) result = caseConstantExpression(literal);
@@ -183,7 +205,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.NUMBER_LITERAL: {
+			case ExpressionsPackage.NUMBER_LITERAL:
+			{
 				NumberLiteral numberLiteral = (NumberLiteral)theEObject;
 				T result = caseNumberLiteral(numberLiteral);
 				if (result == null) result = caseLiteral(numberLiteral);
@@ -193,7 +216,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.INTEGER_LITERAL: {
+			case ExpressionsPackage.INTEGER_LITERAL:
+			{
 				IntegerLiteral integerLiteral = (IntegerLiteral)theEObject;
 				T result = caseIntegerLiteral(integerLiteral);
 				if (result == null) result = caseNumberLiteral(integerLiteral);
@@ -204,7 +228,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.REAL_LITERAL: {
+			case ExpressionsPackage.REAL_LITERAL:
+			{
 				RealLiteral realLiteral = (RealLiteral)theEObject;
 				T result = caseRealLiteral(realLiteral);
 				if (result == null) result = caseNumberLiteral(realLiteral);
@@ -215,7 +240,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.STRING_LITERAL: {
+			case ExpressionsPackage.STRING_LITERAL:
+			{
 				StringLiteral stringLiteral = (StringLiteral)theEObject;
 				T result = caseStringLiteral(stringLiteral);
 				if (result == null) result = caseLiteral(stringLiteral);
@@ -225,7 +251,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.INSTANCE: {
+			case ExpressionsPackage.INSTANCE:
+			{
 				Instance instance = (Instance)theEObject;
 				T result = caseInstance(instance);
 				if (result == null) result = caseLiteral(instance);
@@ -235,13 +262,15 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.ATTRIBUTE: {
+			case ExpressionsPackage.ATTRIBUTE:
+			{
 				Attribute attribute = (Attribute)theEObject;
 				T result = caseAttribute(attribute);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.VALUE_REFERENCE: {
+			case ExpressionsPackage.VALUE_REFERENCE:
+			{
 				ValueReference valueReference = (ValueReference)theEObject;
 				T result = caseValueReference(valueReference);
 				if (result == null) result = caseConstantExpression(valueReference);
@@ -250,7 +279,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.ATTRIBUTE_REFERENCE: {
+			case ExpressionsPackage.ATTRIBUTE_REFERENCE:
+			{
 				AttributeReference attributeReference = (AttributeReference)theEObject;
 				T result = caseAttributeReference(attributeReference);
 				if (result == null) result = caseReadExpression(attributeReference);
@@ -258,7 +288,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.SELF_REFERENCE: {
+			case ExpressionsPackage.SELF_REFERENCE:
+			{
 				SelfReference selfReference = (SelfReference)theEObject;
 				T result = caseSelfReference(selfReference);
 				if (result == null) result = caseValueReference(selfReference);
@@ -268,7 +299,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.CONFIGURATION_REFERENCE: {
+			case ExpressionsPackage.CONFIGURATION_REFERENCE:
+			{
 				ConfigurationReference configurationReference = (ConfigurationReference)theEObject;
 				T result = caseConfigurationReference(configurationReference);
 				if (result == null) result = caseValueReference(configurationReference);
@@ -278,7 +310,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.VALUE_DEFINITION_REFERENCE: {
+			case ExpressionsPackage.VALUE_DEFINITION_REFERENCE:
+			{
 				ValueDefinitionReference valueDefinitionReference = (ValueDefinitionReference)theEObject;
 				T result = caseValueDefinitionReference(valueDefinitionReference);
 				if (result == null) result = caseValueReference(valueDefinitionReference);
@@ -288,7 +321,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.ATTRIBUTE_DEFINITION_REFERENCE: {
+			case ExpressionsPackage.ATTRIBUTE_DEFINITION_REFERENCE:
+			{
 				AttributeDefinitionReference attributeDefinitionReference = (AttributeDefinitionReference)theEObject;
 				T result = caseAttributeDefinitionReference(attributeDefinitionReference);
 				if (result == null) result = caseValueDefinitionReference(attributeDefinitionReference);
@@ -299,7 +333,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.LITERAL_DEFINITION_REFERENCE: {
+			case ExpressionsPackage.LITERAL_DEFINITION_REFERENCE:
+			{
 				LiteralDefinitionReference literalDefinitionReference = (LiteralDefinitionReference)theEObject;
 				T result = caseLiteralDefinitionReference(literalDefinitionReference);
 				if (result == null) result = caseValueDefinitionReference(literalDefinitionReference);
@@ -310,7 +345,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.TYPE_DEFINITION_REFERENCE: {
+			case ExpressionsPackage.TYPE_DEFINITION_REFERENCE:
+			{
 				TypeDefinitionReference typeDefinitionReference = (TypeDefinitionReference)theEObject;
 				T result = caseTypeDefinitionReference(typeDefinitionReference);
 				if (result == null) result = caseValueReference(typeDefinitionReference);
@@ -320,7 +356,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.BOOLEAN_LITERAL: {
+			case ExpressionsPackage.BOOLEAN_LITERAL:
+			{
 				BooleanLiteral booleanLiteral = (BooleanLiteral)theEObject;
 				T result = caseBooleanLiteral(booleanLiteral);
 				if (result == null) result = caseLiteral(booleanLiteral);
@@ -330,7 +367,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.CALL: {
+			case ExpressionsPackage.CALL:
+			{
 				Call call = (Call)theEObject;
 				T result = caseCall(call);
 				if (result == null) result = caseReadExpression(call);
@@ -338,7 +376,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.PATH_EXPRESSION: {
+			case ExpressionsPackage.PATH_EXPRESSION:
+			{
 				PathExpression pathExpression = (PathExpression)theEObject;
 				T result = casePathExpression(pathExpression);
 				if (result == null) result = caseReadExpression(pathExpression);
@@ -346,7 +385,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.PARANTHESES: {
+			case ExpressionsPackage.PARANTHESES:
+			{
 				Parantheses parantheses = (Parantheses)theEObject;
 				T result = caseParantheses(parantheses);
 				if (result == null) result = caseReadExpression(parantheses);
@@ -354,7 +394,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.ARRAY: {
+			case ExpressionsPackage.ARRAY:
+			{
 				Array array = (Array)theEObject;
 				T result = caseArray(array);
 				if (result == null) result = caseReadExpression(array);
@@ -377,7 +418,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseExpression(Expression object) {
+	public T caseExpression(Expression object)
+	{
 		return null;
 	}
 
@@ -392,7 +434,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseReadExpression(ReadExpression object) {
+	public T caseReadExpression(ReadExpression object)
+	{
 		return null;
 	}
 
@@ -407,7 +450,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseConstantExpression(ConstantExpression object) {
+	public T caseConstantExpression(ConstantExpression object)
+	{
 		return null;
 	}
 
@@ -422,7 +466,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseWriteExpression(WriteExpression object) {
+	public T caseWriteExpression(WriteExpression object)
+	{
 		return null;
 	}
 
@@ -437,7 +482,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseOrExpression(OrExpression object) {
+	public T caseOrExpression(OrExpression object)
+	{
 		return null;
 	}
 
@@ -452,7 +498,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseXorExpression(XorExpression object) {
+	public T caseXorExpression(XorExpression object)
+	{
 		return null;
 	}
 
@@ -467,7 +514,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseAndExpression(AndExpression object) {
+	public T caseAndExpression(AndExpression object)
+	{
 		return null;
 	}
 
@@ -482,7 +530,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseNotExpression(NotExpression object) {
+	public T caseNotExpression(NotExpression object)
+	{
 		return null;
 	}
 
@@ -497,7 +546,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseComparisonExpression(ComparisonExpression object) {
+	public T caseComparisonExpression(ComparisonExpression object)
+	{
 		return null;
 	}
 
@@ -512,7 +562,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T casePartialComparisonExpression(PartialComparisonExpression object) {
+	public T casePartialComparisonExpression(PartialComparisonExpression object)
+	{
 		return null;
 	}
 
@@ -527,7 +578,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseAddOrSubtractExpression(AddOrSubtractExpression object) {
+	public T caseAddOrSubtractExpression(AddOrSubtractExpression object)
+	{
 		return null;
 	}
 
@@ -542,7 +594,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseMultiplyDivideModuloExpression(MultiplyDivideModuloExpression object) {
+	public T caseMultiplyDivideModuloExpression(MultiplyDivideModuloExpression object)
+	{
 		return null;
 	}
 
@@ -557,7 +610,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T casePowerOfExpression(PowerOfExpression object) {
+	public T casePowerOfExpression(PowerOfExpression object)
+	{
 		return null;
 	}
 
@@ -572,7 +626,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseUnaryAddOrSubtractExpression(UnaryAddOrSubtractExpression object) {
+	public T caseUnaryAddOrSubtractExpression(UnaryAddOrSubtractExpression object)
+	{
 		return null;
 	}
 
@@ -587,7 +642,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseLiteral(Literal object) {
+	public T caseLiteral(Literal object)
+	{
 		return null;
 	}
 
@@ -602,7 +658,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseNumberLiteral(NumberLiteral object) {
+	public T caseNumberLiteral(NumberLiteral object)
+	{
 		return null;
 	}
 
@@ -617,7 +674,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseIntegerLiteral(IntegerLiteral object) {
+	public T caseIntegerLiteral(IntegerLiteral object)
+	{
 		return null;
 	}
 
@@ -632,7 +690,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseRealLiteral(RealLiteral object) {
+	public T caseRealLiteral(RealLiteral object)
+	{
 		return null;
 	}
 
@@ -647,7 +706,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseStringLiteral(StringLiteral object) {
+	public T caseStringLiteral(StringLiteral object)
+	{
 		return null;
 	}
 
@@ -662,7 +722,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseInstance(Instance object) {
+	public T caseInstance(Instance object)
+	{
 		return null;
 	}
 
@@ -677,7 +738,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseAttribute(Attribute object) {
+	public T caseAttribute(Attribute object)
+	{
 		return null;
 	}
 
@@ -692,7 +754,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseValueReference(ValueReference object) {
+	public T caseValueReference(ValueReference object)
+	{
 		return null;
 	}
 
@@ -707,7 +770,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseAttributeReference(AttributeReference object) {
+	public T caseAttributeReference(AttributeReference object)
+	{
 		return null;
 	}
 
@@ -722,7 +786,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseSelfReference(SelfReference object) {
+	public T caseSelfReference(SelfReference object)
+	{
 		return null;
 	}
 
@@ -737,7 +802,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseConfigurationReference(ConfigurationReference object) {
+	public T caseConfigurationReference(ConfigurationReference object)
+	{
 		return null;
 	}
 
@@ -752,7 +818,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseValueDefinitionReference(ValueDefinitionReference object) {
+	public T caseValueDefinitionReference(ValueDefinitionReference object)
+	{
 		return null;
 	}
 
@@ -767,7 +834,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseAttributeDefinitionReference(AttributeDefinitionReference object) {
+	public T caseAttributeDefinitionReference(AttributeDefinitionReference object)
+	{
 		return null;
 	}
 
@@ -782,7 +850,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseLiteralDefinitionReference(LiteralDefinitionReference object) {
+	public T caseLiteralDefinitionReference(LiteralDefinitionReference object)
+	{
 		return null;
 	}
 
@@ -797,7 +866,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseTypeDefinitionReference(TypeDefinitionReference object) {
+	public T caseTypeDefinitionReference(TypeDefinitionReference object)
+	{
 		return null;
 	}
 
@@ -812,7 +882,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseBooleanLiteral(BooleanLiteral object) {
+	public T caseBooleanLiteral(BooleanLiteral object)
+	{
 		return null;
 	}
 
@@ -827,7 +898,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseCall(Call object) {
+	public T caseCall(Call object)
+	{
 		return null;
 	}
 
@@ -842,7 +914,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T casePathExpression(PathExpression object) {
+	public T casePathExpression(PathExpression object)
+	{
 		return null;
 	}
 
@@ -857,7 +930,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseParantheses(Parantheses object) {
+	public T caseParantheses(Parantheses object)
+	{
 		return null;
 	}
 
@@ -872,7 +946,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseArray(Array object) {
+	public T caseArray(Array object)
+	{
 		return null;
 	}
 
@@ -888,7 +963,8 @@ public class ExpressionsSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	public T defaultCase(EObject object) {
+	public T defaultCase(EObject object)
+	{
 		return null;
 	}
 

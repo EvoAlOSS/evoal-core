@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types.util;
 
@@ -22,7 +23,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.languages.model.base.types.TypesPackage
  * @generated
  */
-public class TypesSwitch<T> extends Switch<T> {
+public class TypesSwitch<T> extends Switch<T>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -37,8 +39,10 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public TypesSwitch() {
-		if (modelPackage == null) {
+	public TypesSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = TypesPackage.eINSTANCE;
 		}
 	}
@@ -52,7 +56,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -64,22 +69,27 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected T doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case TypesPackage.TYPE: {
+	protected T doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case TypesPackage.TYPE:
+			{
 				Type type = (Type)theEObject;
 				T result = caseType(type);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.BASE_TYPE: {
+			case TypesPackage.BASE_TYPE:
+			{
 				BaseType baseType = (BaseType)theEObject;
 				T result = caseBaseType(baseType);
 				if (result == null) result = caseType(baseType);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.STRING_TYPE: {
+			case TypesPackage.STRING_TYPE:
+			{
 				StringType stringType = (StringType)theEObject;
 				T result = caseStringType(stringType);
 				if (result == null) result = caseBaseType(stringType);
@@ -87,7 +97,8 @@ public class TypesSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.INT_TYPE: {
+			case TypesPackage.INT_TYPE:
+			{
 				IntType intType = (IntType)theEObject;
 				T result = caseIntType(intType);
 				if (result == null) result = caseBaseType(intType);
@@ -95,7 +106,8 @@ public class TypesSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.REAL_TYPE: {
+			case TypesPackage.REAL_TYPE:
+			{
 				RealType realType = (RealType)theEObject;
 				T result = caseRealType(realType);
 				if (result == null) result = caseBaseType(realType);
@@ -103,7 +115,8 @@ public class TypesSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.BOOLEAN_TYPE: {
+			case TypesPackage.BOOLEAN_TYPE:
+			{
 				BooleanType booleanType = (BooleanType)theEObject;
 				T result = caseBooleanType(booleanType);
 				if (result == null) result = caseBaseType(booleanType);
@@ -111,7 +124,8 @@ public class TypesSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.VOID_TYPE: {
+			case TypesPackage.VOID_TYPE:
+			{
 				VoidType voidType = (VoidType)theEObject;
 				T result = caseVoidType(voidType);
 				if (result == null) result = caseBaseType(voidType);
@@ -119,7 +133,8 @@ public class TypesSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.ARRAY_TYPE: {
+			case TypesPackage.ARRAY_TYPE:
+			{
 				ArrayType arrayType = (ArrayType)theEObject;
 				T result = caseArrayType(arrayType);
 				if (result == null) result = caseBaseType(arrayType);
@@ -127,42 +142,48 @@ public class TypesSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.EXPRESSION_TYPE: {
+			case TypesPackage.EXPRESSION_TYPE:
+			{
 				ExpressionType expressionType = (ExpressionType)theEObject;
 				T result = caseExpressionType(expressionType);
 				if (result == null) result = caseType(expressionType);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.LITERAL_TYPE: {
+			case TypesPackage.LITERAL_TYPE:
+			{
 				LiteralType literalType = (LiteralType)theEObject;
 				T result = caseLiteralType(literalType);
 				if (result == null) result = caseType(literalType);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.DATA_TYPE: {
+			case TypesPackage.DATA_TYPE:
+			{
 				DataType dataType = (DataType)theEObject;
 				T result = caseDataType(dataType);
 				if (result == null) result = caseType(dataType);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.PATH_TYPE: {
+			case TypesPackage.PATH_TYPE:
+			{
 				PathType pathType = (PathType)theEObject;
 				T result = casePathType(pathType);
 				if (result == null) result = caseType(pathType);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.DEFINITION_REFERENCE: {
+			case TypesPackage.DEFINITION_REFERENCE:
+			{
 				DefinitionReference definitionReference = (DefinitionReference)theEObject;
 				T result = caseDefinitionReference(definitionReference);
 				if (result == null) result = caseType(definitionReference);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.CLASS_DEFINITION_REFERENCE: {
+			case TypesPackage.CLASS_DEFINITION_REFERENCE:
+			{
 				ClassDefinitionReference classDefinitionReference = (ClassDefinitionReference)theEObject;
 				T result = caseClassDefinitionReference(classDefinitionReference);
 				if (result == null) result = caseDefinitionReference(classDefinitionReference);
@@ -170,7 +191,8 @@ public class TypesSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case TypesPackage.ENUM_DEFINITION_REFERENCE: {
+			case TypesPackage.ENUM_DEFINITION_REFERENCE:
+			{
 				EnumDefinitionReference enumDefinitionReference = (EnumDefinitionReference)theEObject;
 				T result = caseEnumDefinitionReference(enumDefinitionReference);
 				if (result == null) result = caseDefinitionReference(enumDefinitionReference);
@@ -193,7 +215,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseType(Type object) {
+	public T caseType(Type object)
+	{
 		return null;
 	}
 
@@ -208,7 +231,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseBaseType(BaseType object) {
+	public T caseBaseType(BaseType object)
+	{
 		return null;
 	}
 
@@ -223,7 +247,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseStringType(StringType object) {
+	public T caseStringType(StringType object)
+	{
 		return null;
 	}
 
@@ -238,7 +263,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseIntType(IntType object) {
+	public T caseIntType(IntType object)
+	{
 		return null;
 	}
 
@@ -253,7 +279,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseRealType(RealType object) {
+	public T caseRealType(RealType object)
+	{
 		return null;
 	}
 
@@ -268,7 +295,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseBooleanType(BooleanType object) {
+	public T caseBooleanType(BooleanType object)
+	{
 		return null;
 	}
 
@@ -283,7 +311,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseVoidType(VoidType object) {
+	public T caseVoidType(VoidType object)
+	{
 		return null;
 	}
 
@@ -298,7 +327,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseArrayType(ArrayType object) {
+	public T caseArrayType(ArrayType object)
+	{
 		return null;
 	}
 
@@ -313,7 +343,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseExpressionType(ExpressionType object) {
+	public T caseExpressionType(ExpressionType object)
+	{
 		return null;
 	}
 
@@ -328,7 +359,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseLiteralType(LiteralType object) {
+	public T caseLiteralType(LiteralType object)
+	{
 		return null;
 	}
 
@@ -343,7 +375,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseDataType(DataType object) {
+	public T caseDataType(DataType object)
+	{
 		return null;
 	}
 
@@ -358,7 +391,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T casePathType(PathType object) {
+	public T casePathType(PathType object)
+	{
 		return null;
 	}
 
@@ -373,7 +407,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseDefinitionReference(DefinitionReference object) {
+	public T caseDefinitionReference(DefinitionReference object)
+	{
 		return null;
 	}
 
@@ -388,7 +423,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseClassDefinitionReference(ClassDefinitionReference object) {
+	public T caseClassDefinitionReference(ClassDefinitionReference object)
+	{
 		return null;
 	}
 
@@ -403,7 +439,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseEnumDefinitionReference(EnumDefinitionReference object) {
+	public T caseEnumDefinitionReference(EnumDefinitionReference object)
+	{
 		return null;
 	}
 
@@ -419,7 +456,8 @@ public class TypesSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	public T defaultCase(EObject object) {
+	public T defaultCase(EObject object)
+	{
 		return null;
 	}
 

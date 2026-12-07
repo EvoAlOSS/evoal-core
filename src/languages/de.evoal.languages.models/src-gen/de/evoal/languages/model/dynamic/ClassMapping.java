@@ -24,7 +24,8 @@ import org.eclipse.emf.ecore.EClass;
  * @model
  * @generated
  */
-public interface ClassMapping extends Mapping {
+public interface ClassMapping extends Mapping
+{
 	/**
 	 * Returns the value of the '<em><b>Source</b></em>' reference.
 	 * <!-- begin-user-doc -->

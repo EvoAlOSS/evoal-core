@@ -4,8 +4,8 @@
 package de.evoal.models.v202704.optimisation.memory;
 
 import org.eclipse.emf.common.util.EList;
-
 import org.eclipse.emf.common.util.EMap;
+
 import org.eclipse.emf.ecore.EObject;
 
 /**
@@ -31,7 +31,8 @@ import org.eclipse.emf.ecore.EObject;
  * @model abstract="true"
  * @generated
  */
-public interface Relationship extends EObject {
+public interface Relationship extends EObject
+{
 	/**
 	 * Returns the value of the '<em><b>Target</b></em>' reference list.
 	 * The list contents are of type {@link de.evoal.models.v202704.optimisation.memory.Individual}.

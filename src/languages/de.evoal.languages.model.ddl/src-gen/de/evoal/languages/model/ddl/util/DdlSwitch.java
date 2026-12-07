@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.ddl.util;
 
@@ -22,7 +23,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.languages.model.ddl.DdlPackage
  * @generated
  */
-public class DdlSwitch<T> extends Switch<T> {
+public class DdlSwitch<T> extends Switch<T>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -37,8 +39,10 @@ public class DdlSwitch<T> extends Switch<T> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public DdlSwitch() {
-		if (modelPackage == null) {
+	public DdlSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = DdlPackage.eINSTANCE;
 		}
 	}
@@ -52,7 +56,8 @@ public class DdlSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -64,9 +69,12 @@ public class DdlSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected T doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case DdlPackage.DATA_DESCRIPTION_MODULE: {
+	protected T doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case DdlPackage.DATA_DESCRIPTION_MODULE:
+			{
 				DataDescriptionModule dataDescriptionModule = (DataDescriptionModule)theEObject;
 				T result = caseDataDescriptionModule(dataDescriptionModule);
 				if (result == null) result = caseModule(dataDescriptionModule);
@@ -88,7 +96,8 @@ public class DdlSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseDataDescriptionModule(DataDescriptionModule object) {
+	public T caseDataDescriptionModule(DataDescriptionModule object)
+	{
 		return null;
 	}
 
@@ -103,7 +112,8 @@ public class DdlSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseModule(de.evoal.languages.model.base.Module object) {
+	public T caseModule(de.evoal.languages.model.base.Module object)
+	{
 		return null;
 	}
 
@@ -119,7 +129,8 @@ public class DdlSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	public T defaultCase(EObject object) {
+	public T defaultCase(EObject object)
+	{
 		return null;
 	}
 

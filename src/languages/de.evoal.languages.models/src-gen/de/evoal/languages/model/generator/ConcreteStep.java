@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator;
 
@@ -26,7 +26,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface ConcreteStep extends Step {
+public interface ConcreteStep extends Step
+{
 	/**
 	 * Returns the value of the '<em><b>Instance</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

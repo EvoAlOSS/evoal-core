@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -31,7 +32,8 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class AttributeImpl extends MinimalEObjectImpl.Container implements Attribute {
+public class AttributeImpl extends MinimalEObjectImpl.Container implements Attribute
+{
 	/**
 	 * The cached value of the '{@link #getDefinition() <em>Definition</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -57,7 +59,8 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected AttributeImpl() {
+	protected AttributeImpl()
+	{
 		super();
 	}
 
@@ -67,7 +70,8 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.ATTRIBUTE;
 	}
 
@@ -77,11 +81,14 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * @generated
 	 */
 	@Override
-	public AttributeDefinition getDefinition() {
-		if (definition != null && definition.eIsProxy()) {
+	public AttributeDefinition getDefinition()
+	{
+		if (definition != null && definition.eIsProxy())
+		{
 			InternalEObject oldDefinition = (InternalEObject)definition;
 			definition = (AttributeDefinition)eResolveProxy(oldDefinition);
-			if (definition != oldDefinition) {
+			if (definition != oldDefinition)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ExpressionsPackage.ATTRIBUTE__DEFINITION, oldDefinition, definition));
 			}
@@ -94,7 +101,8 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public AttributeDefinition basicGetDefinition() {
+	public AttributeDefinition basicGetDefinition()
+	{
 		return definition;
 	}
 
@@ -104,7 +112,8 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * @generated
 	 */
 	@Override
-	public void setDefinition(AttributeDefinition newDefinition) {
+	public void setDefinition(AttributeDefinition newDefinition)
+	{
 		AttributeDefinition oldDefinition = definition;
 		definition = newDefinition;
 		if (eNotificationRequired())
@@ -117,7 +126,8 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * @generated
 	 */
 	@Override
-	public Expression getValue() {
+	public Expression getValue()
+	{
 		return value;
 	}
 
@@ -126,10 +136,12 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetValue(Expression newValue, NotificationChain msgs) {
+	public NotificationChain basicSetValue(Expression newValue, NotificationChain msgs)
+	{
 		Expression oldValue = value;
 		value = newValue;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExpressionsPackage.ATTRIBUTE__VALUE, oldValue, newValue);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -142,8 +154,10 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * @generated
 	 */
 	@Override
-	public void setValue(Expression newValue) {
-		if (newValue != value) {
+	public void setValue(Expression newValue)
+	{
+		if (newValue != value)
+		{
 			NotificationChain msgs = null;
 			if (value != null)
 				msgs = ((InternalEObject)value).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExpressionsPackage.ATTRIBUTE__VALUE, null, msgs);
@@ -162,8 +176,10 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.ATTRIBUTE__VALUE:
 				return basicSetValue(null, msgs);
 		}
@@ -176,8 +192,10 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.ATTRIBUTE__DEFINITION:
 				if (resolve) return getDefinition();
 				return basicGetDefinition();
@@ -193,8 +211,10 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.ATTRIBUTE__DEFINITION:
 				setDefinition((AttributeDefinition)newValue);
 				return;
@@ -211,8 +231,10 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.ATTRIBUTE__DEFINITION:
 				setDefinition((AttributeDefinition)null);
 				return;
@@ -229,8 +251,10 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.ATTRIBUTE__DEFINITION:
 				return definition != null;
 			case ExpressionsPackage.ATTRIBUTE__VALUE:

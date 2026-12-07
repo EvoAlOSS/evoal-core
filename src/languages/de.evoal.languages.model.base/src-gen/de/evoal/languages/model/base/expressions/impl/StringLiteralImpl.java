@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -28,7 +29,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class StringLiteralImpl extends LiteralImpl implements StringLiteral {
+public class StringLiteralImpl extends LiteralImpl implements StringLiteral
+{
 	/**
 	 * The default value of the '{@link #getLiteral() <em>Literal</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -54,7 +56,8 @@ public class StringLiteralImpl extends LiteralImpl implements StringLiteral {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected StringLiteralImpl() {
+	protected StringLiteralImpl()
+	{
 		super();
 	}
 
@@ -64,7 +67,8 @@ public class StringLiteralImpl extends LiteralImpl implements StringLiteral {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.STRING_LITERAL;
 	}
 
@@ -74,7 +78,8 @@ public class StringLiteralImpl extends LiteralImpl implements StringLiteral {
 	 * @generated
 	 */
 	@Override
-	public String getLiteral() {
+	public String getLiteral()
+	{
 		return literal;
 	}
 
@@ -84,7 +89,8 @@ public class StringLiteralImpl extends LiteralImpl implements StringLiteral {
 	 * @generated
 	 */
 	@Override
-	public void setLiteral(String newLiteral) {
+	public void setLiteral(String newLiteral)
+	{
 		String oldLiteral = literal;
 		literal = newLiteral;
 		if (eNotificationRequired())
@@ -97,7 +103,8 @@ public class StringLiteralImpl extends LiteralImpl implements StringLiteral {
 	 * @generated
 	 */
 	@Override
-	public String getValue() {
+	public String getValue()
+	{
 		return literal;
 		
 	}
@@ -108,8 +115,10 @@ public class StringLiteralImpl extends LiteralImpl implements StringLiteral {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.STRING_LITERAL__LITERAL:
 				return getLiteral();
 		}
@@ -122,8 +131,10 @@ public class StringLiteralImpl extends LiteralImpl implements StringLiteral {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.STRING_LITERAL__LITERAL:
 				setLiteral((String)newValue);
 				return;
@@ -137,8 +148,10 @@ public class StringLiteralImpl extends LiteralImpl implements StringLiteral {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.STRING_LITERAL__LITERAL:
 				setLiteral(LITERAL_EDEFAULT);
 				return;
@@ -152,8 +165,10 @@ public class StringLiteralImpl extends LiteralImpl implements StringLiteral {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.STRING_LITERAL__LITERAL:
 				return LITERAL_EDEFAULT == null ? literal != null : !LITERAL_EDEFAULT.equals(literal);
 		}
@@ -166,8 +181,10 @@ public class StringLiteralImpl extends LiteralImpl implements StringLiteral {
 	 * @generated
 	 */
 	@Override
-	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
-		switch (operationID) {
+	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException
+	{
+		switch (operationID)
+		{
 			case ExpressionsPackage.STRING_LITERAL___GET_VALUE:
 				return getValue();
 		}
@@ -180,7 +197,8 @@ public class StringLiteralImpl extends LiteralImpl implements StringLiteral {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

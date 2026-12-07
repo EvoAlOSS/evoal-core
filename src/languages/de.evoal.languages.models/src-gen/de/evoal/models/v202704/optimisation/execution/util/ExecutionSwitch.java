@@ -25,7 +25,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.models.v202704.optimisation.execution.ExecutionPackage
  * @generated
  */
-public class ExecutionSwitch<T1> extends Switch<T1> {
+public class ExecutionSwitch<T1> extends Switch<T1>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -40,8 +41,10 @@ public class ExecutionSwitch<T1> extends Switch<T1> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ExecutionSwitch() {
-		if (modelPackage == null) {
+	public ExecutionSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = ExecutionPackage.eINSTANCE;
 		}
 	}
@@ -55,7 +58,8 @@ public class ExecutionSwitch<T1> extends Switch<T1> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -67,36 +71,43 @@ public class ExecutionSwitch<T1> extends Switch<T1> {
 	 * @generated
 	 */
 	@Override
-	protected T1 doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case ExecutionPackage.OPTIMISATION_FUNCTION: {
+	protected T1 doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case ExecutionPackage.OPTIMISATION_FUNCTION:
+			{
 				OptimisationFunction optimisationFunction = (OptimisationFunction)theEObject;
 				T1 result = caseOptimisationFunction(optimisationFunction);
 				if (result == null) result = caseEvoalComponent(optimisationFunction);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.TERMINATION_CRITERION: {
+			case ExecutionPackage.TERMINATION_CRITERION:
+			{
 				TerminationCriterion terminationCriterion = (TerminationCriterion)theEObject;
 				T1 result = caseTerminationCriterion(terminationCriterion);
 				if (result == null) result = caseEvoalComponent(terminationCriterion);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.SELECTION: {
+			case ExecutionPackage.SELECTION:
+			{
 				Selection selection = (Selection)theEObject;
 				T1 result = caseSelection(selection);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.OPTIMISATION_VALUE: {
+			case ExecutionPackage.OPTIMISATION_VALUE:
+			{
 				OptimisationValue optimisationValue = (OptimisationValue)theEObject;
 				T1 result = caseOptimisationValue(optimisationValue);
 				if (result == null) result = caseComparable(optimisationValue);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.OPTIMISATION_VALUE_WITH_DISTANCE: {
+			case ExecutionPackage.OPTIMISATION_VALUE_WITH_DISTANCE:
+			{
 				OptimisationValueWithDistance optimisationValueWithDistance = (OptimisationValueWithDistance)theEObject;
 				T1 result = caseOptimisationValueWithDistance(optimisationValueWithDistance);
 				if (result == null) result = caseOptimisationValue(optimisationValueWithDistance);
@@ -119,7 +130,8 @@ public class ExecutionSwitch<T1> extends Switch<T1> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T1 caseOptimisationFunction(OptimisationFunction object) {
+	public T1 caseOptimisationFunction(OptimisationFunction object)
+	{
 		return null;
 	}
 
@@ -134,7 +146,8 @@ public class ExecutionSwitch<T1> extends Switch<T1> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T1 caseTerminationCriterion(TerminationCriterion object) {
+	public T1 caseTerminationCriterion(TerminationCriterion object)
+	{
 		return null;
 	}
 
@@ -149,7 +162,8 @@ public class ExecutionSwitch<T1> extends Switch<T1> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T1 caseSelection(Selection object) {
+	public T1 caseSelection(Selection object)
+	{
 		return null;
 	}
 
@@ -164,7 +178,8 @@ public class ExecutionSwitch<T1> extends Switch<T1> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T1 caseOptimisationValue(OptimisationValue object) {
+	public T1 caseOptimisationValue(OptimisationValue object)
+	{
 		return null;
 	}
 
@@ -179,7 +194,8 @@ public class ExecutionSwitch<T1> extends Switch<T1> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T1 caseOptimisationValueWithDistance(OptimisationValueWithDistance object) {
+	public T1 caseOptimisationValueWithDistance(OptimisationValueWithDistance object)
+	{
 		return null;
 	}
 
@@ -194,7 +210,8 @@ public class ExecutionSwitch<T1> extends Switch<T1> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public <T extends EvoalComponent<T>> T1 caseEvoalComponent(EvoalComponent<T> object) {
+	public <T extends EvoalComponent<T>> T1 caseEvoalComponent(EvoalComponent<T> object)
+	{
 		return null;
 	}
 
@@ -209,7 +226,8 @@ public class ExecutionSwitch<T1> extends Switch<T1> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public <T> T1 caseComparable(Comparable<T> object) {
+	public <T> T1 caseComparable(Comparable<T> object)
+	{
 		return null;
 	}
 
@@ -225,7 +243,8 @@ public class ExecutionSwitch<T1> extends Switch<T1> {
 	 * @generated
 	 */
 	@Override
-	public T1 defaultCase(EObject object) {
+	public T1 defaultCase(EObject object)
+	{
 		return null;
 	}
 

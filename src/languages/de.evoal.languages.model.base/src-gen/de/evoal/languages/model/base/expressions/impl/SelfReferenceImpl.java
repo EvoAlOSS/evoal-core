@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class SelfReferenceImpl extends ValueReferenceImpl implements SelfReference {
+public class SelfReferenceImpl extends ValueReferenceImpl implements SelfReference
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected SelfReferenceImpl() {
+	protected SelfReferenceImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public class SelfReferenceImpl extends ValueReferenceImpl implements SelfReferen
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.SELF_REFERENCE;
 	}
 

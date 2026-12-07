@@ -33,7 +33,8 @@ import org.eclipse.emf.ecore.EObject;
  * @model
  * @generated
  */
-public interface OptimisationModule extends EObject {
+public interface OptimisationModule extends EObject
+{
 	/**
 	 * Returns the value of the '<em><b>Algorithm</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -34,7 +35,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container implements Constrained {
+public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container implements Constrained
+{
 	/**
 	 * The cached value of the '{@link #getConstraints() <em>Constraints</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -50,7 +52,8 @@ public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container imple
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ConstrainedImpl() {
+	protected ConstrainedImpl()
+	{
 		super();
 	}
 
@@ -60,7 +63,8 @@ public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container imple
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.CONSTRAINED;
 	}
 
@@ -70,8 +74,10 @@ public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container imple
 	 * @generated
 	 */
 	@Override
-	public EList<Expression> getConstraints() {
-		if (constraints == null) {
+	public EList<Expression> getConstraints()
+	{
+		if (constraints == null)
+		{
 			constraints = new EObjectContainmentEList<Expression>(Expression.class, this, DefinitionsPackage.CONSTRAINED__CONSTRAINTS);
 		}
 		return constraints;
@@ -83,8 +89,10 @@ public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container imple
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.CONSTRAINED__CONSTRAINTS:
 				return ((InternalEList<?>)getConstraints()).basicRemove(otherEnd, msgs);
 		}
@@ -97,8 +105,10 @@ public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container imple
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.CONSTRAINED__CONSTRAINTS:
 				return getConstraints();
 		}
@@ -112,8 +122,10 @@ public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container imple
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.CONSTRAINED__CONSTRAINTS:
 				getConstraints().clear();
 				getConstraints().addAll((Collection<? extends Expression>)newValue);
@@ -128,8 +140,10 @@ public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container imple
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.CONSTRAINED__CONSTRAINTS:
 				getConstraints().clear();
 				return;
@@ -143,8 +157,10 @@ public abstract class ConstrainedImpl extends MinimalEObjectImpl.Container imple
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.CONSTRAINED__CONSTRAINTS:
 				return constraints != null && !constraints.isEmpty();
 		}

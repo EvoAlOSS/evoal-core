@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator.impl;
 
@@ -39,7 +39,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
+public class ConcreteStepImpl extends StepImpl implements ConcreteStep
+{
 	/**
 	 * The cached value of the '{@link #getInstance() <em>Instance</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -75,7 +76,8 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ConcreteStepImpl() {
+	protected ConcreteStepImpl()
+	{
 		super();
 	}
 
@@ -85,7 +87,8 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return GeneratorPackage.Literals.CONCRETE_STEP;
 	}
 
@@ -95,7 +98,8 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public Instance getInstance() {
+	public Instance getInstance()
+	{
 		return instance;
 	}
 
@@ -104,10 +108,12 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetInstance(Instance newInstance, NotificationChain msgs) {
+	public NotificationChain basicSetInstance(Instance newInstance, NotificationChain msgs)
+	{
 		Instance oldInstance = instance;
 		instance = newInstance;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, GeneratorPackage.CONCRETE_STEP__INSTANCE, oldInstance, newInstance);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -120,8 +126,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public void setInstance(Instance newInstance) {
-		if (newInstance != instance) {
+	public void setInstance(Instance newInstance)
+	{
+		if (newInstance != instance)
+		{
 			NotificationChain msgs = null;
 			if (instance != null)
 				msgs = ((InternalEObject)instance).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - GeneratorPackage.CONCRETE_STEP__INSTANCE, null, msgs);
@@ -140,8 +148,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public EList<TypeDefinitionReference> getReads() {
-		if (reads == null) {
+	public EList<TypeDefinitionReference> getReads()
+	{
+		if (reads == null)
+		{
 			reads = new EObjectContainmentEList<TypeDefinitionReference>(TypeDefinitionReference.class, this, GeneratorPackage.CONCRETE_STEP__READS);
 		}
 		return reads;
@@ -153,8 +163,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public EList<TypeDefinitionReference> getWrites() {
-		if (writes == null) {
+	public EList<TypeDefinitionReference> getWrites()
+	{
+		if (writes == null)
+		{
 			writes = new EObjectContainmentEList<TypeDefinitionReference>(TypeDefinitionReference.class, this, GeneratorPackage.CONCRETE_STEP__WRITES);
 		}
 		return writes;
@@ -166,8 +178,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.CONCRETE_STEP__INSTANCE:
 				return basicSetInstance(null, msgs);
 			case GeneratorPackage.CONCRETE_STEP__READS:
@@ -184,8 +198,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.CONCRETE_STEP__INSTANCE:
 				return getInstance();
 			case GeneratorPackage.CONCRETE_STEP__READS:
@@ -203,8 +219,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.CONCRETE_STEP__INSTANCE:
 				setInstance((Instance)newValue);
 				return;
@@ -226,8 +244,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.CONCRETE_STEP__INSTANCE:
 				setInstance((Instance)null);
 				return;
@@ -247,8 +267,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.CONCRETE_STEP__INSTANCE:
 				return instance != null;
 			case GeneratorPackage.CONCRETE_STEP__READS:

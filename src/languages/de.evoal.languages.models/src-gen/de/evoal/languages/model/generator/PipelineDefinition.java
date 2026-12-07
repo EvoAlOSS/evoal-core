@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator;
 
@@ -23,7 +23,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface PipelineDefinition extends NamedVariable {
+public interface PipelineDefinition extends NamedVariable
+{
 	/**
 	 * Returns the value of the '<em><b>Steps</b></em>' containment reference list.
 	 * The list contents are of type {@link de.evoal.languages.model.generator.Step}.

@@ -30,7 +30,8 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements BasicEMap.Entry<String,Object> {
+public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements BasicEMap.Entry<String,Object>
+{
 	/**
 	 * The default value of the '{@link #getTypedKey() <em>Key</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -76,7 +77,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected PropertyEntryImpl() {
+	protected PropertyEntryImpl()
+	{
 		super();
 	}
 
@@ -86,7 +88,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.PROPERTY_ENTRY;
 	}
 
@@ -95,7 +98,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String getTypedKey() {
+	public String getTypedKey()
+	{
 		return key;
 	}
 
@@ -104,7 +108,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void setTypedKey(String newKey) {
+	public void setTypedKey(String newKey)
+	{
 		String oldKey = key;
 		key = newKey;
 		if (eNotificationRequired())
@@ -116,7 +121,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Object getTypedValue() {
+	public Object getTypedValue()
+	{
 		return value;
 	}
 
@@ -125,7 +131,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void setTypedValue(Object newValue) {
+	public void setTypedValue(Object newValue)
+	{
 		Object oldValue = value;
 		value = newValue;
 		if (eNotificationRequired())
@@ -138,8 +145,10 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.PROPERTY_ENTRY__KEY:
 				return getTypedKey();
 			case MemoryPackage.PROPERTY_ENTRY__VALUE:
@@ -154,8 +163,10 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.PROPERTY_ENTRY__KEY:
 				setTypedKey((String)newValue);
 				return;
@@ -172,8 +183,10 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.PROPERTY_ENTRY__KEY:
 				setTypedKey(KEY_EDEFAULT);
 				return;
@@ -190,8 +203,10 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.PROPERTY_ENTRY__KEY:
 				return KEY_EDEFAULT == null ? key != null : !KEY_EDEFAULT.equals(key);
 			case MemoryPackage.PROPERTY_ENTRY__VALUE:
@@ -206,7 +221,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());
@@ -231,8 +247,10 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@Override
-	public int getHash() {
-		if (hash == -1) {
+	public int getHash()
+	{
+		if (hash == -1)
+		{
 			Object theKey = getKey();
 			hash = (theKey == null ? 0 : theKey.hashCode());
 		}
@@ -245,7 +263,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@Override
-	public void setHash(int hash) {
+	public void setHash(int hash)
+	{
 		this.hash = hash;
 	}
 
@@ -255,7 +274,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@Override
-	public String getKey() {
+	public String getKey()
+	{
 		return getTypedKey();
 	}
 
@@ -265,7 +285,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@Override
-	public void setKey(String key) {
+	public void setKey(String key)
+	{
 		setTypedKey(key);
 	}
 
@@ -275,7 +296,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@Override
-	public Object getValue() {
+	public Object getValue()
+	{
 		return getTypedValue();
 	}
 
@@ -285,7 +307,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@Override
-	public Object setValue(Object value) {
+	public Object setValue(Object value)
+	{
 		Object oldValue = getValue();
 		setTypedValue(value);
 		return oldValue;
@@ -297,7 +320,8 @@ public class PropertyEntryImpl extends MinimalEObjectImpl.Container implements B
 	 * @generated
 	 */
 	@SuppressWarnings("unchecked")
-	public EMap<String, Object> getEMap() {
+	public EMap<String, Object> getEMap()
+	{
 		EObject container = eContainer();
 		return container == null ? null : (EMap<String, Object>)container.eGet(eContainmentFeature());
 	}

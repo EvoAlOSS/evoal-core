@@ -4,6 +4,7 @@
 package de.evoal.languages.model.ol;
 
 import de.evoal.languages.model.base.BasePackage;
+
 import de.evoal.languages.model.base.expressions.ExpressionsPackage;
 
 import org.eclipse.emf.ecore.EAttribute;
@@ -28,7 +29,8 @@ import org.eclipse.emf.ecore.EReference;
  *        annotation="http://www.eclipse.org/OCL/Import ddl='platform:/resource/de.evoal.languages.model.ddl/model/model.ecore#/' el='platform:/resource/de.evoal.languages.model.base/model/model.ecore#/' expr='platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/'"
  * @generated
  */
-public interface OLPackage extends EPackage {
+public interface OLPackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -647,7 +649,8 @@ public interface OLPackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.model.ol.impl.OptimisationModuleImpl <em>Optimisation Module</em>}' class.
 		 * <!-- begin-user-doc -->

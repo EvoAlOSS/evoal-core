@@ -41,7 +41,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
+public class ModelPackageImpl extends EPackageImpl implements ModelPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -106,7 +107,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @see #init()
 	 * @generated
 	 */
-	private ModelPackageImpl() {
+	private ModelPackageImpl()
+	{
 		super(eNS_URI, ModelFactory.eINSTANCE);
 	}
 	/**
@@ -128,7 +130,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static ModelPackage init() {
+	public static ModelPackage init()
+	{
 		if (isInited) return (ModelPackage)EPackage.Registry.INSTANCE.getEPackage(ModelPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -174,7 +177,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getOptimisationModule() {
+	public EClass getOptimisationModule()
+	{
 		return optimisationModuleEClass;
 	}
 
@@ -184,7 +188,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getOptimisationModule_Algorithm() {
+	public EReference getOptimisationModule_Algorithm()
+	{
 		return (EReference)optimisationModuleEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -194,7 +199,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getOptimisationModule_Problem() {
+	public EReference getOptimisationModule_Problem()
+	{
 		return (EReference)optimisationModuleEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -204,7 +210,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getOptimisationModule_Documentation() {
+	public EReference getOptimisationModule_Documentation()
+	{
 		return (EReference)optimisationModuleEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -214,7 +221,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getProblem() {
+	public EClass getProblem()
+	{
 		return problemEClass;
 	}
 
@@ -224,7 +232,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getProblem_Name() {
+	public EAttribute getProblem_Name()
+	{
 		return (EAttribute)problemEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -234,7 +243,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getProblem_OptimisationFunction() {
+	public EReference getProblem_OptimisationFunction()
+	{
 		return (EReference)problemEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -244,7 +254,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getProblem_OptimisationSpace() {
+	public EReference getProblem_OptimisationSpace()
+	{
 		return (EReference)problemEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -254,7 +265,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getProblem_Goals() {
+	public EReference getProblem_Goals()
+	{
 		return (EReference)problemEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -264,7 +276,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getProblem_SearchSpace() {
+	public EReference getProblem_SearchSpace()
+	{
 		return (EReference)problemEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -274,7 +287,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getProblem_Documentation() {
+	public EReference getProblem_Documentation()
+	{
 		return (EReference)problemEClass.getEStructuralFeatures().get(5);
 	}
 
@@ -284,7 +298,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getOptimisationGoal() {
+	public EClass getOptimisationGoal()
+	{
 		return optimisationGoalEClass;
 	}
 
@@ -294,7 +309,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getOptimisationGoal_Data() {
+	public EReference getOptimisationGoal_Data()
+	{
 		return (EReference)optimisationGoalEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -304,7 +320,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getMaximiseGoal() {
+	public EClass getMaximiseGoal()
+	{
 		return maximiseGoalEClass;
 	}
 
@@ -314,7 +331,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getMinimiseGoal() {
+	public EClass getMinimiseGoal()
+	{
 		return minimiseGoalEClass;
 	}
 
@@ -324,7 +342,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getTargetGoal() {
+	public EClass getTargetGoal()
+	{
 		return targetGoalEClass;
 	}
 
@@ -334,7 +353,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getTargetGoal_Value() {
+	public EAttribute getTargetGoal_Value()
+	{
 		return (EAttribute)targetGoalEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -344,7 +364,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getTargetGoal_FromEvaluation() {
+	public EAttribute getTargetGoal_FromEvaluation()
+	{
 		return (EAttribute)targetGoalEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -354,7 +375,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getTargetGoal_Distance() {
+	public EReference getTargetGoal_Distance()
+	{
 		return (EReference)targetGoalEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -364,7 +386,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public EEnum getDirection() {
+	public EEnum getDirection()
+	{
 		return directionEEnum;
 	}
 
@@ -374,7 +397,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * @generated
 	 */
 	@Override
-	public ModelFactory getModelFactory() {
+	public ModelFactory getModelFactory()
+	{
 		return (ModelFactory)getEFactoryInstance();
 	}
 
@@ -392,7 +416,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -440,7 +465,8 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -514,30 +540,35 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createConfiguredbyAnnotations() {
+	protected void createConfiguredbyAnnotations()
+	{
 		String source = "https://evoal.de/v202610/models/core/configured-by";
 		addAnnotation
 		  (getOptimisationModule_Documentation(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "type", "de.evoal.optimisation.core.statistics-writer"
 		   });
 		addAnnotation
 		  (getProblem_OptimisationFunction(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "type", "de.evoal.optimisation.core.optimisation-function"
 		   });
 		addAnnotation
 		  (getProblem_Documentation(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "type", "de.evoal.optimisation.core.statistics-writer"
 		   });
 		addAnnotation
 		  (getTargetGoal_Distance(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "type", "de.evoal.optimisation.core.target-distance"
 		   });
 	}
@@ -548,18 +579,21 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createCollectionAnnotations() {
+	protected void createCollectionAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Collection";
 		addAnnotation
 		  (getOptimisationModule_Documentation(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getProblem_Documentation(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 	}

@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.dynamic.util;
 
@@ -20,7 +20,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.languages.model.dynamic.DynamicPackage
  * @generated
  */
-public class DynamicAdapterFactory extends AdapterFactoryImpl {
+public class DynamicAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -35,8 +36,10 @@ public class DynamicAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public DynamicAdapterFactory() {
-		if (modelPackage == null) {
+	public DynamicAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = DynamicPackage.eINSTANCE;
 		}
 	}
@@ -50,11 +53,14 @@ public class DynamicAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -67,25 +73,31 @@ public class DynamicAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected DynamicSwitch<Adapter> modelSwitch =
-		new DynamicSwitch<Adapter>() {
+		new DynamicSwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseMapping(Mapping object) {
+			public Adapter caseMapping(Mapping object)
+			{
 				return createMappingAdapter();
 			}
 			@Override
-			public Adapter caseDefinitionMapping(DefinitionMapping object) {
+			public Adapter caseDefinitionMapping(DefinitionMapping object)
+			{
 				return createDefinitionMappingAdapter();
 			}
 			@Override
-			public Adapter caseClassMapping(ClassMapping object) {
+			public Adapter caseClassMapping(ClassMapping object)
+			{
 				return createClassMappingAdapter();
 			}
 			@Override
-			public Adapter caseAttributeMapping(AttributeMapping object) {
+			public Adapter caseAttributeMapping(AttributeMapping object)
+			{
 				return createAttributeMappingAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -99,7 +111,8 @@ public class DynamicAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -114,7 +127,8 @@ public class DynamicAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.dynamic.Mapping
 	 * @generated
 	 */
-	public Adapter createMappingAdapter() {
+	public Adapter createMappingAdapter()
+	{
 		return null;
 	}
 
@@ -128,7 +142,8 @@ public class DynamicAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.dynamic.DefinitionMapping
 	 * @generated
 	 */
-	public Adapter createDefinitionMappingAdapter() {
+	public Adapter createDefinitionMappingAdapter()
+	{
 		return null;
 	}
 
@@ -142,7 +157,8 @@ public class DynamicAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.dynamic.ClassMapping
 	 * @generated
 	 */
-	public Adapter createClassMappingAdapter() {
+	public Adapter createClassMappingAdapter()
+	{
 		return null;
 	}
 
@@ -156,7 +172,8 @@ public class DynamicAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.dynamic.AttributeMapping
 	 * @generated
 	 */
-	public Adapter createAttributeMappingAdapter() {
+	public Adapter createAttributeMappingAdapter()
+	{
 		return null;
 	}
 
@@ -168,7 +185,8 @@ public class DynamicAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

@@ -1,7 +1,8 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution;
+
 
 /**
  * <!-- begin-user-doc -->
@@ -25,7 +26,8 @@ package de.evoal.languages.model.execution;
  * @model
  * @generated
  */
-public interface ExecutionModule extends de.evoal.languages.model.base.Module {
+public interface ExecutionModule extends de.evoal.languages.model.base.Module
+{
 	/**
 	 * Returns the value of the '<em><b>Program</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

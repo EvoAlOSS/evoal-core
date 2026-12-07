@@ -24,7 +24,8 @@ import org.eclipse.emf.ecore.EReference;
  * @model kind="package"
  * @generated
  */
-public interface ModelPackage extends EPackage {
+public interface ModelPackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -560,7 +561,8 @@ public interface ModelPackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.models.v202704.optimisation.model.impl.OptimisationModuleImpl <em>Optimisation Module</em>}' class.
 		 * <!-- begin-user-doc -->

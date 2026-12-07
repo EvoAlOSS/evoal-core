@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.impl;
 
@@ -30,7 +31,8 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
+public class ImportImpl extends MinimalEObjectImpl.Container implements Import
+{
 	/**
 	 * The default value of the '{@link #getLanguage() <em>Language</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -76,7 +78,8 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ImportImpl() {
+	protected ImportImpl()
+	{
 		super();
 	}
 
@@ -86,7 +89,8 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return BasePackage.Literals.IMPORT;
 	}
 
@@ -96,7 +100,8 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * @generated
 	 */
 	@Override
-	public String getLanguage() {
+	public String getLanguage()
+	{
 		return language;
 	}
 
@@ -106,7 +111,8 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * @generated
 	 */
 	@Override
-	public void setLanguage(String newLanguage) {
+	public void setLanguage(String newLanguage)
+	{
 		String oldLanguage = language;
 		language = newLanguage;
 		if (eNotificationRequired())
@@ -119,7 +125,8 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * @generated
 	 */
 	@Override
-	public String getImportedNamespace() {
+	public String getImportedNamespace()
+	{
 		return importedNamespace;
 	}
 
@@ -129,7 +136,8 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * @generated
 	 */
 	@Override
-	public void setImportedNamespace(String newImportedNamespace) {
+	public void setImportedNamespace(String newImportedNamespace)
+	{
 		String oldImportedNamespace = importedNamespace;
 		importedNamespace = newImportedNamespace;
 		if (eNotificationRequired())
@@ -142,7 +150,8 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * @generated
 	 */
 	@Override
-	public String getFilename() {
+	public String getFilename()
+	{
 		String result = getImportedNamespace();
 		
 		// turn into path
@@ -176,8 +185,10 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case BasePackage.IMPORT__LANGUAGE:
 				return getLanguage();
 			case BasePackage.IMPORT__IMPORTED_NAMESPACE:
@@ -192,8 +203,10 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case BasePackage.IMPORT__LANGUAGE:
 				setLanguage((String)newValue);
 				return;
@@ -210,8 +223,10 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case BasePackage.IMPORT__LANGUAGE:
 				setLanguage(LANGUAGE_EDEFAULT);
 				return;
@@ -228,8 +243,10 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case BasePackage.IMPORT__LANGUAGE:
 				return LANGUAGE_EDEFAULT == null ? language != null : !LANGUAGE_EDEFAULT.equals(language);
 			case BasePackage.IMPORT__IMPORTED_NAMESPACE:
@@ -244,8 +261,10 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * @generated
 	 */
 	@Override
-	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
-		switch (operationID) {
+	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException
+	{
+		switch (operationID)
+		{
 			case BasePackage.IMPORT___GET_FILENAME:
 				return getFilename();
 		}
@@ -258,7 +277,8 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

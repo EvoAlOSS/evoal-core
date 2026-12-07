@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -26,7 +27,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implements UntypedBaseDataDescription {
+public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implements UntypedBaseDataDescription
+{
 	/**
 	 * The default value of the '{@link #getScale() <em>Scale</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -52,7 +54,8 @@ public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl impl
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected UntypedBaseDataDescriptionImpl() {
+	protected UntypedBaseDataDescriptionImpl()
+	{
 		super();
 	}
 
@@ -62,7 +65,8 @@ public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl impl
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.UNTYPED_BASE_DATA_DESCRIPTION;
 	}
 
@@ -72,7 +76,8 @@ public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl impl
 	 * @generated
 	 */
 	@Override
-	public ScaleType getScale() {
+	public ScaleType getScale()
+	{
 		return scale;
 	}
 
@@ -82,7 +87,8 @@ public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl impl
 	 * @generated
 	 */
 	@Override
-	public void setScale(ScaleType newScale) {
+	public void setScale(ScaleType newScale)
+	{
 		ScaleType oldScale = scale;
 		scale = newScale == null ? SCALE_EDEFAULT : newScale;
 		if (eNotificationRequired())
@@ -95,8 +101,10 @@ public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl impl
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.UNTYPED_BASE_DATA_DESCRIPTION__SCALE:
 				return getScale();
 		}
@@ -109,8 +117,10 @@ public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl impl
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.UNTYPED_BASE_DATA_DESCRIPTION__SCALE:
 				setScale((ScaleType)newValue);
 				return;
@@ -124,8 +134,10 @@ public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl impl
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.UNTYPED_BASE_DATA_DESCRIPTION__SCALE:
 				setScale(SCALE_EDEFAULT);
 				return;
@@ -139,8 +151,10 @@ public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl impl
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.UNTYPED_BASE_DATA_DESCRIPTION__SCALE:
 				return scale != SCALE_EDEFAULT;
 		}
@@ -153,9 +167,12 @@ public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl impl
 	 * @generated
 	 */
 	@Override
-	public int eBaseStructuralFeatureID(int derivedFeatureID, Class<?> baseClass) {
-		if (baseClass == ScaledDefinition.class) {
-			switch (derivedFeatureID) {
+	public int eBaseStructuralFeatureID(int derivedFeatureID, Class<?> baseClass)
+	{
+		if (baseClass == ScaledDefinition.class)
+		{
+			switch (derivedFeatureID)
+			{
 				case DefinitionsPackage.UNTYPED_BASE_DATA_DESCRIPTION__SCALE: return DefinitionsPackage.SCALED_DEFINITION__SCALE;
 				default: return -1;
 			}
@@ -169,9 +186,12 @@ public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl impl
 	 * @generated
 	 */
 	@Override
-	public int eDerivedStructuralFeatureID(int baseFeatureID, Class<?> baseClass) {
-		if (baseClass == ScaledDefinition.class) {
-			switch (baseFeatureID) {
+	public int eDerivedStructuralFeatureID(int baseFeatureID, Class<?> baseClass)
+	{
+		if (baseClass == ScaledDefinition.class)
+		{
+			switch (baseFeatureID)
+			{
 				case DefinitionsPackage.SCALED_DEFINITION__SCALE: return DefinitionsPackage.UNTYPED_BASE_DATA_DESCRIPTION__SCALE;
 				default: return -1;
 			}
@@ -185,7 +205,8 @@ public class UntypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl impl
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

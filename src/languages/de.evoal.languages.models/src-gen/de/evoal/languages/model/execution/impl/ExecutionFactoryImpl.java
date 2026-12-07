@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -19,21 +19,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFactory {
+public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static ExecutionFactory init() {
-		try {
+	public static ExecutionFactory init()
+	{
+		try
+		{
 			ExecutionFactory theExecutionFactory = (ExecutionFactory)EPackage.Registry.INSTANCE.getEFactory(ExecutionPackage.eNS_URI);
-			if (theExecutionFactory != null) {
+			if (theExecutionFactory != null)
+			{
 				return theExecutionFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new ExecutionFactoryImpl();
@@ -45,7 +50,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ExecutionFactoryImpl() {
+	public ExecutionFactoryImpl()
+	{
 		super();
 	}
 
@@ -55,8 +61,10 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case ExecutionPackage.EXECUTION_MODULE: return createExecutionModule();
 			case ExecutionPackage.PROGRAM: return createProgram();
 			case ExecutionPackage.MODEL_FUNCTION: return createModelFunction();
@@ -82,7 +90,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public ExecutionModule createExecutionModule() {
+	public ExecutionModule createExecutionModule()
+	{
 		ExecutionModuleImpl executionModule = new ExecutionModuleImpl();
 		return executionModule;
 	}
@@ -93,7 +102,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public Program createProgram() {
+	public Program createProgram()
+	{
 		ProgramImpl program = new ProgramImpl();
 		return program;
 	}
@@ -104,7 +114,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public ModelFunction createModelFunction() {
+	public ModelFunction createModelFunction()
+	{
 		ModelFunctionImpl modelFunction = new ModelFunctionImpl();
 		return modelFunction;
 	}
@@ -115,7 +126,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public Statement createStatement() {
+	public Statement createStatement()
+	{
 		StatementImpl statement = new StatementImpl();
 		return statement;
 	}
@@ -126,7 +138,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public CallModelFunction createCallModelFunction() {
+	public CallModelFunction createCallModelFunction()
+	{
 		CallModelFunctionImpl callModelFunction = new CallModelFunctionImpl();
 		return callModelFunction;
 	}
@@ -137,7 +150,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public CallBuiltinFunction createCallBuiltinFunction() {
+	public CallBuiltinFunction createCallBuiltinFunction()
+	{
 		CallBuiltinFunctionImpl callBuiltinFunction = new CallBuiltinFunctionImpl();
 		return callBuiltinFunction;
 	}
@@ -148,7 +162,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public Block createBlock() {
+	public Block createBlock()
+	{
 		BlockImpl block = new BlockImpl();
 		return block;
 	}
@@ -159,7 +174,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public ForStatement createForStatement() {
+	public ForStatement createForStatement()
+	{
 		ForStatementImpl forStatement = new ForStatementImpl();
 		return forStatement;
 	}
@@ -170,7 +186,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public Range createRange() {
+	public Range createRange()
+	{
 		RangeImpl range = new RangeImpl();
 		return range;
 	}
@@ -181,7 +198,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public CounterRange createCounterRange() {
+	public CounterRange createCounterRange()
+	{
 		CounterRangeImpl counterRange = new CounterRangeImpl();
 		return counterRange;
 	}
@@ -192,7 +210,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public ValueRange createValueRange() {
+	public ValueRange createValueRange()
+	{
 		ValueRangeImpl valueRange = new ValueRangeImpl();
 		return valueRange;
 	}
@@ -203,7 +222,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public VariableReference createVariableReference() {
+	public VariableReference createVariableReference()
+	{
 		VariableReferenceImpl variableReference = new VariableReferenceImpl();
 		return variableReference;
 	}
@@ -214,7 +234,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public Variable createVariable() {
+	public Variable createVariable()
+	{
 		VariableImpl variable = new VariableImpl();
 		return variable;
 	}
@@ -225,7 +246,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public NamedVariable createNamedVariable() {
+	public NamedVariable createNamedVariable()
+	{
 		NamedVariableImpl namedVariable = new NamedVariableImpl();
 		return namedVariable;
 	}
@@ -236,7 +258,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public ExecutionPackage getExecutionPackage() {
+	public ExecutionPackage getExecutionPackage()
+	{
 		return (ExecutionPackage)getEPackage();
 	}
 
@@ -247,7 +270,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Deprecated
-	public static ExecutionPackage getPackage() {
+	public static ExecutionPackage getPackage()
+	{
 		return ExecutionPackage.eINSTANCE;
 	}
 

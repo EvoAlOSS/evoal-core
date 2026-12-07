@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -27,7 +27,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class CallModelFunctionImpl extends CallStatementImpl implements CallModelFunction {
+public class CallModelFunctionImpl extends CallStatementImpl implements CallModelFunction
+{
 	/**
 	 * The cached value of the '{@link #getFunction() <em>Function</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -43,7 +44,8 @@ public class CallModelFunctionImpl extends CallStatementImpl implements CallMode
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected CallModelFunctionImpl() {
+	protected CallModelFunctionImpl()
+	{
 		super();
 	}
 
@@ -53,7 +55,8 @@ public class CallModelFunctionImpl extends CallStatementImpl implements CallMode
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.CALL_MODEL_FUNCTION;
 	}
 
@@ -63,11 +66,14 @@ public class CallModelFunctionImpl extends CallStatementImpl implements CallMode
 	 * @generated
 	 */
 	@Override
-	public ModelFunction getFunction() {
-		if (function != null && function.eIsProxy()) {
+	public ModelFunction getFunction()
+	{
+		if (function != null && function.eIsProxy())
+		{
 			InternalEObject oldFunction = (InternalEObject)function;
 			function = (ModelFunction)eResolveProxy(oldFunction);
-			if (function != oldFunction) {
+			if (function != oldFunction)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ExecutionPackage.CALL_MODEL_FUNCTION__FUNCTION, oldFunction, function));
 			}
@@ -80,7 +86,8 @@ public class CallModelFunctionImpl extends CallStatementImpl implements CallMode
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ModelFunction basicGetFunction() {
+	public ModelFunction basicGetFunction()
+	{
 		return function;
 	}
 
@@ -90,7 +97,8 @@ public class CallModelFunctionImpl extends CallStatementImpl implements CallMode
 	 * @generated
 	 */
 	@Override
-	public void setFunction(ModelFunction newFunction) {
+	public void setFunction(ModelFunction newFunction)
+	{
 		ModelFunction oldFunction = function;
 		function = newFunction;
 		if (eNotificationRequired())
@@ -103,8 +111,10 @@ public class CallModelFunctionImpl extends CallStatementImpl implements CallMode
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.CALL_MODEL_FUNCTION__FUNCTION:
 				if (resolve) return getFunction();
 				return basicGetFunction();
@@ -118,8 +128,10 @@ public class CallModelFunctionImpl extends CallStatementImpl implements CallMode
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.CALL_MODEL_FUNCTION__FUNCTION:
 				setFunction((ModelFunction)newValue);
 				return;
@@ -133,8 +145,10 @@ public class CallModelFunctionImpl extends CallStatementImpl implements CallMode
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.CALL_MODEL_FUNCTION__FUNCTION:
 				setFunction((ModelFunction)null);
 				return;
@@ -148,8 +162,10 @@ public class CallModelFunctionImpl extends CallStatementImpl implements CallMode
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.CALL_MODEL_FUNCTION__FUNCTION:
 				return function != null;
 		}

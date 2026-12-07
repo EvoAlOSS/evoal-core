@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public abstract class DataDescriptionImpl extends DataTypeDefinitionImpl implements DataDescription {
+public abstract class DataDescriptionImpl extends DataTypeDefinitionImpl implements DataDescription
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected DataDescriptionImpl() {
+	protected DataDescriptionImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public abstract class DataDescriptionImpl extends DataTypeDefinitionImpl impleme
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.DATA_DESCRIPTION;
 	}
 

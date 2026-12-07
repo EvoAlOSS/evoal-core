@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.ddl.util;
 
@@ -19,7 +20,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.languages.model.ddl.DdlPackage
  * @generated
  */
-public class DdlAdapterFactory extends AdapterFactoryImpl {
+public class DdlAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -34,8 +36,10 @@ public class DdlAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public DdlAdapterFactory() {
-		if (modelPackage == null) {
+	public DdlAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = DdlPackage.eINSTANCE;
 		}
 	}
@@ -49,11 +53,14 @@ public class DdlAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -66,17 +73,21 @@ public class DdlAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected DdlSwitch<Adapter> modelSwitch =
-		new DdlSwitch<Adapter>() {
+		new DdlSwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseDataDescriptionModule(DataDescriptionModule object) {
+			public Adapter caseDataDescriptionModule(DataDescriptionModule object)
+			{
 				return createDataDescriptionModuleAdapter();
 			}
 			@Override
-			public Adapter caseModule(de.evoal.languages.model.base.Module object) {
+			public Adapter caseModule(de.evoal.languages.model.base.Module object)
+			{
 				return createModuleAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -90,7 +101,8 @@ public class DdlAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -105,7 +117,8 @@ public class DdlAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.ddl.DataDescriptionModule
 	 * @generated
 	 */
-	public Adapter createDataDescriptionModuleAdapter() {
+	public Adapter createDataDescriptionModuleAdapter()
+	{
 		return null;
 	}
 
@@ -119,7 +132,8 @@ public class DdlAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.Module
 	 * @generated
 	 */
-	public Adapter createModuleAdapter() {
+	public Adapter createModuleAdapter()
+	{
 		return null;
 	}
 
@@ -131,7 +145,8 @@ public class DdlAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

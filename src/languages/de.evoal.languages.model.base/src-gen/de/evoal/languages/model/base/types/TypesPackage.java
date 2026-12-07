@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types;
 
@@ -24,7 +25,8 @@ import org.eclipse.emf.ecore.EReference;
  *        annotation="http://www.eclipse.org/OCL/Import defs='definitions.ecore#/'"
  * @generated
  */
-public interface TypesPackage extends EPackage {
+public interface TypesPackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -439,7 +441,6 @@ public interface TypesPackage extends EPackage {
 	 */
 	int DEFINITION_REFERENCE_OPERATION_COUNT = TYPE_OPERATION_COUNT + 1;
 
-
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.model.base.types.impl.ClassDefinitionReferenceImpl <em>Class Definition Reference</em>}' class.
 	 * <!-- begin-user-doc -->
@@ -748,7 +749,8 @@ public interface TypesPackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.model.base.types.impl.TypeImpl <em>Type</em>}' class.
 		 * <!-- begin-user-doc -->

@@ -10,4 +10,9 @@
 
   <artifactId>de.evoal.languages.model.base</artifactId>
   <packaging>eclipse-plugin</packaging>
+
+  <properties>
+    <mwe2.workflow>workflow/GenerateModels.mwe2</mwe2.workflow>
+    <mwe2.skip>false</mwe2.skip>
+  </properties>
 </project>

@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class DataTypeImpl extends TypeImpl implements DataType {
+public class DataTypeImpl extends TypeImpl implements DataType
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected DataTypeImpl() {
+	protected DataTypeImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public class DataTypeImpl extends TypeImpl implements DataType {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return TypesPackage.Literals.DATA_TYPE;
 	}
 

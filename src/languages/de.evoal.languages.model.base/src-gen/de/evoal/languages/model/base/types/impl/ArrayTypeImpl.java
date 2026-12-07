@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types.impl;
 
@@ -27,7 +28,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class ArrayTypeImpl extends BaseTypeImpl implements ArrayType {
+public class ArrayTypeImpl extends BaseTypeImpl implements ArrayType
+{
 	/**
 	 * The cached value of the '{@link #getElements() <em>Elements</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -43,7 +45,8 @@ public class ArrayTypeImpl extends BaseTypeImpl implements ArrayType {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ArrayTypeImpl() {
+	protected ArrayTypeImpl()
+	{
 		super();
 	}
 
@@ -53,7 +56,8 @@ public class ArrayTypeImpl extends BaseTypeImpl implements ArrayType {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return TypesPackage.Literals.ARRAY_TYPE;
 	}
 
@@ -63,7 +67,8 @@ public class ArrayTypeImpl extends BaseTypeImpl implements ArrayType {
 	 * @generated
 	 */
 	@Override
-	public Type getElements() {
+	public Type getElements()
+	{
 		return elements;
 	}
 
@@ -72,10 +77,12 @@ public class ArrayTypeImpl extends BaseTypeImpl implements ArrayType {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetElements(Type newElements, NotificationChain msgs) {
+	public NotificationChain basicSetElements(Type newElements, NotificationChain msgs)
+	{
 		Type oldElements = elements;
 		elements = newElements;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, TypesPackage.ARRAY_TYPE__ELEMENTS, oldElements, newElements);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -88,8 +95,10 @@ public class ArrayTypeImpl extends BaseTypeImpl implements ArrayType {
 	 * @generated
 	 */
 	@Override
-	public void setElements(Type newElements) {
-		if (newElements != elements) {
+	public void setElements(Type newElements)
+	{
+		if (newElements != elements)
+		{
 			NotificationChain msgs = null;
 			if (elements != null)
 				msgs = ((InternalEObject)elements).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - TypesPackage.ARRAY_TYPE__ELEMENTS, null, msgs);
@@ -108,8 +117,10 @@ public class ArrayTypeImpl extends BaseTypeImpl implements ArrayType {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case TypesPackage.ARRAY_TYPE__ELEMENTS:
 				return basicSetElements(null, msgs);
 		}
@@ -122,8 +133,10 @@ public class ArrayTypeImpl extends BaseTypeImpl implements ArrayType {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case TypesPackage.ARRAY_TYPE__ELEMENTS:
 				return getElements();
 		}
@@ -136,8 +149,10 @@ public class ArrayTypeImpl extends BaseTypeImpl implements ArrayType {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case TypesPackage.ARRAY_TYPE__ELEMENTS:
 				setElements((Type)newValue);
 				return;
@@ -151,8 +166,10 @@ public class ArrayTypeImpl extends BaseTypeImpl implements ArrayType {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case TypesPackage.ARRAY_TYPE__ELEMENTS:
 				setElements((Type)null);
 				return;
@@ -166,8 +183,10 @@ public class ArrayTypeImpl extends BaseTypeImpl implements ArrayType {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case TypesPackage.ARRAY_TYPE__ELEMENTS:
 				return elements != null;
 		}

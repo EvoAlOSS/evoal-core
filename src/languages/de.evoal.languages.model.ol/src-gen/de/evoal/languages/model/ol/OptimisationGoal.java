@@ -29,7 +29,8 @@ import org.eclipse.emf.ecore.EObject;
  * @model abstract="true"
  * @generated
  */
-public interface OptimisationGoal extends EObject {
+public interface OptimisationGoal extends EObject
+{
 	/**
 	 * Returns the value of the '<em><b>Data</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

@@ -27,7 +27,8 @@ import de.evoal.languages.model.execution.Program;
  * @model
  * @generated
  */
-public interface PipelineModule extends de.evoal.languages.model.base.Module {
+public interface PipelineModule extends de.evoal.languages.model.base.Module
+{
 	/**
 	 * Returns the value of the '<em><b>Program</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

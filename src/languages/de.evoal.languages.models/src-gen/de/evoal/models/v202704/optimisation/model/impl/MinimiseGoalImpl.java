@@ -16,13 +16,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class MinimiseGoalImpl extends OptimisationGoalImpl implements MinimiseGoal {
+public class MinimiseGoalImpl extends OptimisationGoalImpl implements MinimiseGoal
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected MinimiseGoalImpl() {
+	protected MinimiseGoalImpl()
+	{
 		super();
 	}
 
@@ -32,7 +34,8 @@ public class MinimiseGoalImpl extends OptimisationGoalImpl implements MinimiseGo
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ModelPackage.Literals.MINIMISE_GOAL;
 	}
 
@@ -42,7 +45,8 @@ public class MinimiseGoalImpl extends OptimisationGoalImpl implements MinimiseGo
 	 * @generated
 	 */
 	@Override
-	public Direction getDirection() {
+	public Direction getDirection()
+	{
 		return Direction.MINIMISE;
 	}
 

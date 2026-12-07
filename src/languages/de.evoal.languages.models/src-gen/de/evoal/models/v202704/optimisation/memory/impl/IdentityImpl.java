@@ -15,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class IdentityImpl extends RelationshipImpl implements Identity {
+public class IdentityImpl extends RelationshipImpl implements Identity
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected IdentityImpl() {
+	protected IdentityImpl()
+	{
 		super();
 	}
 
@@ -31,7 +33,8 @@ public class IdentityImpl extends RelationshipImpl implements Identity {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.IDENTITY;
 	}
 

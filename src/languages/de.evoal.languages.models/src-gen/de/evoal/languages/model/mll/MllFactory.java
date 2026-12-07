@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.mll;
 
@@ -12,7 +13,8 @@ import org.eclipse.emf.ecore.EFactory;
  * @see de.evoal.languages.model.mll.MllPackage
  * @generated
  */
-public interface MllFactory extends EFactory {
+public interface MllFactory extends EFactory
+{
 	/**
 	 * The singleton instance of the factory.
 	 * <!-- begin-user-doc -->

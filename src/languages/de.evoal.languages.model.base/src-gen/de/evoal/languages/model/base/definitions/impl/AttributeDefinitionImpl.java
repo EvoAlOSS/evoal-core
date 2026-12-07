@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -32,7 +33,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class AttributeDefinitionImpl extends DefinitionImpl implements AttributeDefinition {
+public class AttributeDefinitionImpl extends DefinitionImpl implements AttributeDefinition
+{
 	/**
 	 * The cached value of the '{@link #getType() <em>Type</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -78,7 +80,8 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected AttributeDefinitionImpl() {
+	protected AttributeDefinitionImpl()
+	{
 		super();
 	}
 
@@ -88,7 +91,8 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.ATTRIBUTE_DEFINITION;
 	}
 
@@ -98,7 +102,8 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	public Type getType() {
+	public Type getType()
+	{
 		return type;
 	}
 
@@ -107,10 +112,12 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetType(Type newType, NotificationChain msgs) {
+	public NotificationChain basicSetType(Type newType, NotificationChain msgs)
+	{
 		Type oldType = type;
 		type = newType;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, DefinitionsPackage.ATTRIBUTE_DEFINITION__TYPE, oldType, newType);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -123,8 +130,10 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	public void setType(Type newType) {
-		if (newType != type) {
+	public void setType(Type newType)
+	{
+		if (newType != type)
+		{
 			NotificationChain msgs = null;
 			if (type != null)
 				msgs = ((InternalEObject)type).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - DefinitionsPackage.ATTRIBUTE_DEFINITION__TYPE, null, msgs);
@@ -143,7 +152,8 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	public Expression getInitialisation() {
+	public Expression getInitialisation()
+	{
 		return initialisation;
 	}
 
@@ -152,10 +162,12 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetInitialisation(Expression newInitialisation, NotificationChain msgs) {
+	public NotificationChain basicSetInitialisation(Expression newInitialisation, NotificationChain msgs)
+	{
 		Expression oldInitialisation = initialisation;
 		initialisation = newInitialisation;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, DefinitionsPackage.ATTRIBUTE_DEFINITION__INITIALISATION, oldInitialisation, newInitialisation);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -168,8 +180,10 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	public void setInitialisation(Expression newInitialisation) {
-		if (newInitialisation != initialisation) {
+	public void setInitialisation(Expression newInitialisation)
+	{
+		if (newInitialisation != initialisation)
+		{
 			NotificationChain msgs = null;
 			if (initialisation != null)
 				msgs = ((InternalEObject)initialisation).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - DefinitionsPackage.ATTRIBUTE_DEFINITION__INITIALISATION, null, msgs);
@@ -188,7 +202,8 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	public boolean isOptional() {
+	public boolean isOptional()
+	{
 		return optional;
 	}
 
@@ -198,7 +213,8 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	public void setOptional(boolean newOptional) {
+	public void setOptional(boolean newOptional)
+	{
 		boolean oldOptional = optional;
 		optional = newOptional;
 		if (eNotificationRequired())
@@ -211,8 +227,10 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.ATTRIBUTE_DEFINITION__TYPE:
 				return basicSetType(null, msgs);
 			case DefinitionsPackage.ATTRIBUTE_DEFINITION__INITIALISATION:
@@ -227,8 +245,10 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.ATTRIBUTE_DEFINITION__TYPE:
 				return getType();
 			case DefinitionsPackage.ATTRIBUTE_DEFINITION__INITIALISATION:
@@ -245,8 +265,10 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.ATTRIBUTE_DEFINITION__TYPE:
 				setType((Type)newValue);
 				return;
@@ -266,8 +288,10 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.ATTRIBUTE_DEFINITION__TYPE:
 				setType((Type)null);
 				return;
@@ -287,8 +311,10 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.ATTRIBUTE_DEFINITION__TYPE:
 				return type != null;
 			case DefinitionsPackage.ATTRIBUTE_DEFINITION__INITIALISATION:
@@ -305,7 +331,8 @@ public class AttributeDefinitionImpl extends DefinitionImpl implements Attribute
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

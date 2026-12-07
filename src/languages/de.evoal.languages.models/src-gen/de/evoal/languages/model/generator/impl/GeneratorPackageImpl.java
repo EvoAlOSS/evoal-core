@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator.impl;
 
@@ -35,7 +35,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPackage {
+public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -93,7 +94,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @see #init()
 	 * @generated
 	 */
-	private GeneratorPackageImpl() {
+	private GeneratorPackageImpl()
+	{
 		super(eNS_URI, GeneratorFactory.eINSTANCE);
 	}
 	/**
@@ -115,7 +117,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static GeneratorPackage init() {
+	public static GeneratorPackage init()
+	{
 		if (isInited) return (GeneratorPackage)EPackage.Registry.INSTANCE.getEPackage(GeneratorPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -151,7 +154,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getGeneratorModule() {
+	public EClass getGeneratorModule()
+	{
 		return generatorModuleEClass;
 	}
 
@@ -161,7 +165,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getGeneratorModule_Pipelines() {
+	public EReference getGeneratorModule_Pipelines()
+	{
 		return (EReference)generatorModuleEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -171,7 +176,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getGeneratorModule_Body() {
+	public EReference getGeneratorModule_Body()
+	{
 		return (EReference)generatorModuleEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -181,7 +187,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getPipelineDefinition() {
+	public EClass getPipelineDefinition()
+	{
 		return pipelineDefinitionEClass;
 	}
 
@@ -191,7 +198,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getPipelineDefinition_Steps() {
+	public EReference getPipelineDefinition_Steps()
+	{
 		return (EReference)pipelineDefinitionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -201,7 +209,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getStep() {
+	public EClass getStep()
+	{
 		return stepEClass;
 	}
 
@@ -211,7 +220,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getPipelineStep() {
+	public EClass getPipelineStep()
+	{
 		return pipelineStepEClass;
 	}
 
@@ -221,7 +231,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getPipelineStep_Definition() {
+	public EReference getPipelineStep_Definition()
+	{
 		return (EReference)pipelineStepEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -231,7 +242,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getConcreteStep() {
+	public EClass getConcreteStep()
+	{
 		return concreteStepEClass;
 	}
 
@@ -241,7 +253,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getConcreteStep_Instance() {
+	public EReference getConcreteStep_Instance()
+	{
 		return (EReference)concreteStepEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -251,7 +264,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getConcreteStep_Reads() {
+	public EReference getConcreteStep_Reads()
+	{
 		return (EReference)concreteStepEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -261,7 +275,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getConcreteStep_Writes() {
+	public EReference getConcreteStep_Writes()
+	{
 		return (EReference)concreteStepEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -271,7 +286,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getApplyStatement() {
+	public EClass getApplyStatement()
+	{
 		return applyStatementEClass;
 	}
 
@@ -281,7 +297,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EAttribute getApplyStatement_File() {
+	public EAttribute getApplyStatement_File()
+	{
 		return (EAttribute)applyStatementEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -291,7 +308,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getApplyStatement_Count() {
+	public EReference getApplyStatement_Count()
+	{
 		return (EReference)applyStatementEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -301,7 +319,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EAttribute getApplyStatement_All() {
+	public EAttribute getApplyStatement_All()
+	{
 		return (EAttribute)applyStatementEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -311,7 +330,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getApplyStatement_Pipelines() {
+	public EReference getApplyStatement_Pipelines()
+	{
 		return (EReference)applyStatementEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -321,7 +341,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public GeneratorFactory getGeneratorFactory() {
+	public GeneratorFactory getGeneratorFactory()
+	{
 		return (GeneratorFactory)getEFactoryInstance();
 	}
 
@@ -339,7 +360,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -382,7 +404,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -450,12 +473,14 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "base", "platform:/resource/de.evoal.languages.model.base/model/model.ecore#/",
 			   "defs", "platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/",
 			   "exec", "execution.ecore#/",
@@ -470,36 +495,42 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createCollectionAnnotations() {
+	protected void createCollectionAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Collection";
 		addAnnotation
 		  (getGeneratorModule_Pipelines(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getPipelineDefinition_Steps(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getConcreteStep_Reads(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getConcreteStep_Writes(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getApplyStatement_Pipelines(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 	}

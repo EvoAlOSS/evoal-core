@@ -1,10 +1,11 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
 import org.eclipse.emf.common.util.EList;
-import org.eclipse.emf.ecore.EAnnotation;
 
+import org.eclipse.emf.ecore.EAnnotation;
 
 /**
  * <!-- begin-user-doc -->
@@ -28,7 +29,8 @@ import org.eclipse.emf.ecore.EAnnotation;
  * @model abstract="true"
  * @generated
  */
-public interface Definition extends Constrained {
+public interface Definition extends Constrained
+{
 	/**
 	 * Returns the value of the '<em><b>Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->

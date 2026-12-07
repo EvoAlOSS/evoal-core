@@ -32,7 +32,8 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container implements PropertyDefinition {
+public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container implements PropertyDefinition
+{
 	/**
 	 * The default value of the '{@link #getName() <em>Name</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -138,7 +139,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected PropertyDefinitionImpl() {
+	protected PropertyDefinitionImpl()
+	{
 		super();
 	}
 
@@ -148,7 +150,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.PROPERTY_DEFINITION;
 	}
 
@@ -158,7 +161,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 		return name;
 	}
 
@@ -168,7 +172,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public void setName(String newName) {
+	public void setName(String newName)
+	{
 		String oldName = name;
 		name = newName;
 		if (eNotificationRequired())
@@ -181,7 +186,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public PropertyScope getScope() {
+	public PropertyScope getScope()
+	{
 		return scope;
 	}
 
@@ -191,7 +197,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public void setScope(PropertyScope newScope) {
+	public void setScope(PropertyScope newScope)
+	{
 		PropertyScope oldScope = scope;
 		scope = newScope == null ? SCOPE_EDEFAULT : newScope;
 		if (eNotificationRequired())
@@ -204,7 +211,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public PropertyValueType getValueType() {
+	public PropertyValueType getValueType()
+	{
 		return valueType;
 	}
 
@@ -214,7 +222,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public void setValueType(PropertyValueType newValueType) {
+	public void setValueType(PropertyValueType newValueType)
+	{
 		PropertyValueType oldValueType = valueType;
 		valueType = newValueType == null ? VALUE_TYPE_EDEFAULT : newValueType;
 		if (eNotificationRequired())
@@ -227,7 +236,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public boolean isList() {
+	public boolean isList()
+	{
 		return list;
 	}
 
@@ -237,7 +247,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public void setList(boolean newList) {
+	public void setList(boolean newList)
+	{
 		boolean oldList = list;
 		list = newList;
 		if (eNotificationRequired())
@@ -250,7 +261,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public String getDescription() {
+	public String getDescription()
+	{
 		return description;
 	}
 
@@ -260,7 +272,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public void setDescription(String newDescription) {
+	public void setDescription(String newDescription)
+	{
 		String oldDescription = description;
 		description = newDescription;
 		if (eNotificationRequired())
@@ -273,8 +286,10 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.PROPERTY_DEFINITION__NAME:
 				return getName();
 			case MemoryPackage.PROPERTY_DEFINITION__SCOPE:
@@ -295,8 +310,10 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.PROPERTY_DEFINITION__NAME:
 				setName((String)newValue);
 				return;
@@ -322,8 +339,10 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.PROPERTY_DEFINITION__NAME:
 				setName(NAME_EDEFAULT);
 				return;
@@ -349,8 +368,10 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.PROPERTY_DEFINITION__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
 			case MemoryPackage.PROPERTY_DEFINITION__SCOPE:
@@ -371,7 +392,8 @@ public class PropertyDefinitionImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

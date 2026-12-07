@@ -20,7 +20,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.models.v202704.optimisation.model.ModelPackage
  * @generated
  */
-public class ModelAdapterFactory extends AdapterFactoryImpl {
+public class ModelAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -35,8 +36,10 @@ public class ModelAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ModelAdapterFactory() {
-		if (modelPackage == null) {
+	public ModelAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = ModelPackage.eINSTANCE;
 		}
 	}
@@ -50,11 +53,14 @@ public class ModelAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -67,33 +73,41 @@ public class ModelAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected ModelSwitch<Adapter> modelSwitch =
-		new ModelSwitch<Adapter>() {
+		new ModelSwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseOptimisationModule(OptimisationModule object) {
+			public Adapter caseOptimisationModule(OptimisationModule object)
+			{
 				return createOptimisationModuleAdapter();
 			}
 			@Override
-			public Adapter caseProblem(Problem object) {
+			public Adapter caseProblem(Problem object)
+			{
 				return createProblemAdapter();
 			}
 			@Override
-			public Adapter caseOptimisationGoal(OptimisationGoal object) {
+			public Adapter caseOptimisationGoal(OptimisationGoal object)
+			{
 				return createOptimisationGoalAdapter();
 			}
 			@Override
-			public Adapter caseMaximiseGoal(MaximiseGoal object) {
+			public Adapter caseMaximiseGoal(MaximiseGoal object)
+			{
 				return createMaximiseGoalAdapter();
 			}
 			@Override
-			public Adapter caseMinimiseGoal(MinimiseGoal object) {
+			public Adapter caseMinimiseGoal(MinimiseGoal object)
+			{
 				return createMinimiseGoalAdapter();
 			}
 			@Override
-			public Adapter caseTargetGoal(TargetGoal object) {
+			public Adapter caseTargetGoal(TargetGoal object)
+			{
 				return createTargetGoalAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -107,7 +121,8 @@ public class ModelAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -122,7 +137,8 @@ public class ModelAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.model.OptimisationModule
 	 * @generated
 	 */
-	public Adapter createOptimisationModuleAdapter() {
+	public Adapter createOptimisationModuleAdapter()
+	{
 		return null;
 	}
 
@@ -136,7 +152,8 @@ public class ModelAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.model.Problem
 	 * @generated
 	 */
-	public Adapter createProblemAdapter() {
+	public Adapter createProblemAdapter()
+	{
 		return null;
 	}
 
@@ -150,7 +167,8 @@ public class ModelAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.model.OptimisationGoal
 	 * @generated
 	 */
-	public Adapter createOptimisationGoalAdapter() {
+	public Adapter createOptimisationGoalAdapter()
+	{
 		return null;
 	}
 
@@ -164,7 +182,8 @@ public class ModelAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.model.MaximiseGoal
 	 * @generated
 	 */
-	public Adapter createMaximiseGoalAdapter() {
+	public Adapter createMaximiseGoalAdapter()
+	{
 		return null;
 	}
 
@@ -178,7 +197,8 @@ public class ModelAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.model.MinimiseGoal
 	 * @generated
 	 */
-	public Adapter createMinimiseGoalAdapter() {
+	public Adapter createMinimiseGoalAdapter()
+	{
 		return null;
 	}
 
@@ -192,7 +212,8 @@ public class ModelAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.model.TargetGoal
 	 * @generated
 	 */
-	public Adapter createTargetGoalAdapter() {
+	public Adapter createTargetGoalAdapter()
+	{
 		return null;
 	}
 
@@ -204,7 +225,8 @@ public class ModelAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

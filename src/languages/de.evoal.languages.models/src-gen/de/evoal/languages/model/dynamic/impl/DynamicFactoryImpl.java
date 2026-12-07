@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.dynamic.impl;
 
@@ -19,21 +19,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class DynamicFactoryImpl extends EFactoryImpl implements DynamicFactory {
+public class DynamicFactoryImpl extends EFactoryImpl implements DynamicFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static DynamicFactory init() {
-		try {
+	public static DynamicFactory init()
+	{
+		try
+		{
 			DynamicFactory theDynamicFactory = (DynamicFactory)EPackage.Registry.INSTANCE.getEFactory(DynamicPackage.eNS_URI);
-			if (theDynamicFactory != null) {
+			if (theDynamicFactory != null)
+			{
 				return theDynamicFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new DynamicFactoryImpl();
@@ -45,7 +50,8 @@ public class DynamicFactoryImpl extends EFactoryImpl implements DynamicFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public DynamicFactoryImpl() {
+	public DynamicFactoryImpl()
+	{
 		super();
 	}
 
@@ -55,8 +61,10 @@ public class DynamicFactoryImpl extends EFactoryImpl implements DynamicFactory {
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case DynamicPackage.DEFINITION_MAPPING: return createDefinitionMapping();
 			case DynamicPackage.CLASS_MAPPING: return createClassMapping();
 			case DynamicPackage.ATTRIBUTE_MAPPING: return createAttributeMapping();
@@ -71,7 +79,8 @@ public class DynamicFactoryImpl extends EFactoryImpl implements DynamicFactory {
 	 * @generated
 	 */
 	@Override
-	public DefinitionMapping createDefinitionMapping() {
+	public DefinitionMapping createDefinitionMapping()
+	{
 		DefinitionMappingImpl definitionMapping = new DefinitionMappingImpl();
 		return definitionMapping;
 	}
@@ -82,7 +91,8 @@ public class DynamicFactoryImpl extends EFactoryImpl implements DynamicFactory {
 	 * @generated
 	 */
 	@Override
-	public ClassMapping createClassMapping() {
+	public ClassMapping createClassMapping()
+	{
 		ClassMappingImpl classMapping = new ClassMappingImpl();
 		return classMapping;
 	}
@@ -93,7 +103,8 @@ public class DynamicFactoryImpl extends EFactoryImpl implements DynamicFactory {
 	 * @generated
 	 */
 	@Override
-	public AttributeMapping createAttributeMapping() {
+	public AttributeMapping createAttributeMapping()
+	{
 		AttributeMappingImpl attributeMapping = new AttributeMappingImpl();
 		return attributeMapping;
 	}
@@ -104,7 +115,8 @@ public class DynamicFactoryImpl extends EFactoryImpl implements DynamicFactory {
 	 * @generated
 	 */
 	@Override
-	public DynamicPackage getDynamicPackage() {
+	public DynamicPackage getDynamicPackage()
+	{
 		return (DynamicPackage)getEPackage();
 	}
 
@@ -115,7 +127,8 @@ public class DynamicFactoryImpl extends EFactoryImpl implements DynamicFactory {
 	 * @generated
 	 */
 	@Deprecated
-	public static DynamicPackage getPackage() {
+	public static DynamicPackage getPackage()
+	{
 		return DynamicPackage.eINSTANCE;
 	}
 

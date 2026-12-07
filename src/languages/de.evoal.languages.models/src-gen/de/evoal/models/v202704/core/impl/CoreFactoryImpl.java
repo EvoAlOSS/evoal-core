@@ -22,21 +22,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class CoreFactoryImpl extends EFactoryImpl implements CoreFactory {
+public class CoreFactoryImpl extends EFactoryImpl implements CoreFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static CoreFactory init() {
-		try {
+	public static CoreFactory init()
+	{
+		try
+		{
 			CoreFactory theCoreFactory = (CoreFactory)EPackage.Registry.INSTANCE.getEFactory(CorePackage.eNS_URI);
-			if (theCoreFactory != null) {
+			if (theCoreFactory != null)
+			{
 				return theCoreFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new CoreFactoryImpl();
@@ -48,7 +53,8 @@ public class CoreFactoryImpl extends EFactoryImpl implements CoreFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public CoreFactoryImpl() {
+	public CoreFactoryImpl()
+	{
 		super();
 	}
 
@@ -58,8 +64,10 @@ public class CoreFactoryImpl extends EFactoryImpl implements CoreFactory {
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case CorePackage.EVOAL_COMPONENT: return (EObject)createEvoalComponent();
 			case CorePackage.CONFIGURATION: return createConfiguration();
 			default:
@@ -73,8 +81,10 @@ public class CoreFactoryImpl extends EFactoryImpl implements CoreFactory {
 	 * @generated
 	 */
 	@Override
-	public Object createFromString(EDataType eDataType, String initialValue) {
-		switch (eDataType.getClassifierID()) {
+	public Object createFromString(EDataType eDataType, String initialValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			default:
 				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
@@ -86,8 +96,10 @@ public class CoreFactoryImpl extends EFactoryImpl implements CoreFactory {
 	 * @generated
 	 */
 	@Override
-	public String convertToString(EDataType eDataType, Object instanceValue) {
-		switch (eDataType.getClassifierID()) {
+	public String convertToString(EDataType eDataType, Object instanceValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			default:
 				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
@@ -99,7 +111,8 @@ public class CoreFactoryImpl extends EFactoryImpl implements CoreFactory {
 	 * @generated
 	 */
 	@Override
-	public <T extends EvoalComponent<T>> EvoalComponent<T> createEvoalComponent() {
+	public <T extends EvoalComponent<T>> EvoalComponent<T> createEvoalComponent()
+	{
 		EvoalComponentImpl<T> evoalComponent = new EvoalComponentImpl<T>();
 		return evoalComponent;
 	}
@@ -110,7 +123,8 @@ public class CoreFactoryImpl extends EFactoryImpl implements CoreFactory {
 	 * @generated
 	 */
 	@Override
-	public Configuration createConfiguration() {
+	public Configuration createConfiguration()
+	{
 		ConfigurationImpl configuration = new ConfigurationImpl();
 		return configuration;
 	}
@@ -121,7 +135,8 @@ public class CoreFactoryImpl extends EFactoryImpl implements CoreFactory {
 	 * @generated
 	 */
 	@Override
-	public CorePackage getCorePackage() {
+	public CorePackage getCorePackage()
+	{
 		return (CorePackage)getEPackage();
 	}
 
@@ -132,7 +147,8 @@ public class CoreFactoryImpl extends EFactoryImpl implements CoreFactory {
 	 * @generated
 	 */
 	@Deprecated
-	public static CorePackage getPackage() {
+	public static CorePackage getPackage()
+	{
 		return CorePackage.eINSTANCE;
 	}
 

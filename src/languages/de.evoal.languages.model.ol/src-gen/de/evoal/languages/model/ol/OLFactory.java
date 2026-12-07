@@ -13,7 +13,8 @@ import org.eclipse.emf.ecore.EFactory;
  * @see de.evoal.languages.model.ol.OLPackage
  * @generated
  */
-public interface OLFactory extends EFactory {
+public interface OLFactory extends EFactory
+{
 	/**
 	 * The singleton instance of the factory.
 	 * <!-- begin-user-doc -->

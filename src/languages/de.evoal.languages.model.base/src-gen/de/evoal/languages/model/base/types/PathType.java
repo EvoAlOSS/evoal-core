@@ -18,5 +18,6 @@ package de.evoal.languages.model.base.types;
  * @model
  * @generated
  */
-public interface PathType extends Type {
+public interface PathType extends Type
+{
 } // PathType

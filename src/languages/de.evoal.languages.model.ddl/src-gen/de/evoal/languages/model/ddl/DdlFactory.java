@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.ddl;
 
@@ -12,7 +13,8 @@ import org.eclipse.emf.ecore.EFactory;
  * @see de.evoal.languages.model.ddl.DdlPackage
  * @generated
  */
-public interface DdlFactory extends EFactory {
+public interface DdlFactory extends EFactory
+{
 	/**
 	 * The singleton instance of the factory.
 	 * <!-- begin-user-doc -->

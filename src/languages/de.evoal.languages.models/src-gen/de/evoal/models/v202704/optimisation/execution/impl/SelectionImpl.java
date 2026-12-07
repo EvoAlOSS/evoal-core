@@ -19,13 +19,15 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class SelectionImpl extends MinimalEObjectImpl.Container implements Selection {
+public class SelectionImpl extends MinimalEObjectImpl.Container implements Selection
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected SelectionImpl() {
+	protected SelectionImpl()
+	{
 		super();
 	}
 
@@ -35,7 +37,8 @@ public class SelectionImpl extends MinimalEObjectImpl.Container implements Selec
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.SELECTION;
 	}
 
@@ -45,7 +48,8 @@ public class SelectionImpl extends MinimalEObjectImpl.Container implements Selec
 	 * @generated
 	 */
 	@Override
-	public IterationStep select(IterationStep input) {
+	public IterationStep select(IterationStep input)
+	{
 		// TODO: implement this method
 		// Ensure that you remove @generated or mark it @generated NOT
 		throw new UnsupportedOperationException();

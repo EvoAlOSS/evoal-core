@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator.util;
 
@@ -32,7 +32,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.languages.model.generator.GeneratorPackage
  * @generated
  */
-public class GeneratorSwitch<T> extends Switch<T> {
+public class GeneratorSwitch<T> extends Switch<T>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -47,8 +48,10 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public GeneratorSwitch() {
-		if (modelPackage == null) {
+	public GeneratorSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = GeneratorPackage.eINSTANCE;
 		}
 	}
@@ -62,7 +65,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -74,16 +78,20 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected T doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case GeneratorPackage.GENERATOR_MODULE: {
+	protected T doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case GeneratorPackage.GENERATOR_MODULE:
+			{
 				GeneratorModule generatorModule = (GeneratorModule)theEObject;
 				T result = caseGeneratorModule(generatorModule);
 				if (result == null) result = caseModule(generatorModule);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case GeneratorPackage.PIPELINE_DEFINITION: {
+			case GeneratorPackage.PIPELINE_DEFINITION:
+			{
 				PipelineDefinition pipelineDefinition = (PipelineDefinition)theEObject;
 				T result = casePipelineDefinition(pipelineDefinition);
 				if (result == null) result = caseNamedVariable(pipelineDefinition);
@@ -91,7 +99,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case GeneratorPackage.STEP: {
+			case GeneratorPackage.STEP:
+			{
 				Step step = (Step)theEObject;
 				T result = caseStep(step);
 				if (result == null) result = caseLiteral(step);
@@ -101,7 +110,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case GeneratorPackage.PIPELINE_STEP: {
+			case GeneratorPackage.PIPELINE_STEP:
+			{
 				PipelineStep pipelineStep = (PipelineStep)theEObject;
 				T result = casePipelineStep(pipelineStep);
 				if (result == null) result = caseStep(pipelineStep);
@@ -112,7 +122,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case GeneratorPackage.CONCRETE_STEP: {
+			case GeneratorPackage.CONCRETE_STEP:
+			{
 				ConcreteStep concreteStep = (ConcreteStep)theEObject;
 				T result = caseConcreteStep(concreteStep);
 				if (result == null) result = caseStep(concreteStep);
@@ -123,7 +134,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case GeneratorPackage.APPLY_STATEMENT: {
+			case GeneratorPackage.APPLY_STATEMENT:
+			{
 				ApplyStatement applyStatement = (ApplyStatement)theEObject;
 				T result = caseApplyStatement(applyStatement);
 				if (result == null) result = caseStatement(applyStatement);
@@ -145,7 +157,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseGeneratorModule(GeneratorModule object) {
+	public T caseGeneratorModule(GeneratorModule object)
+	{
 		return null;
 	}
 
@@ -160,7 +173,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T casePipelineDefinition(PipelineDefinition object) {
+	public T casePipelineDefinition(PipelineDefinition object)
+	{
 		return null;
 	}
 
@@ -175,7 +189,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseStep(Step object) {
+	public T caseStep(Step object)
+	{
 		return null;
 	}
 
@@ -190,7 +205,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T casePipelineStep(PipelineStep object) {
+	public T casePipelineStep(PipelineStep object)
+	{
 		return null;
 	}
 
@@ -205,7 +221,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseConcreteStep(ConcreteStep object) {
+	public T caseConcreteStep(ConcreteStep object)
+	{
 		return null;
 	}
 
@@ -220,7 +237,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseApplyStatement(ApplyStatement object) {
+	public T caseApplyStatement(ApplyStatement object)
+	{
 		return null;
 	}
 
@@ -235,7 +253,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseModule(de.evoal.languages.model.base.Module object) {
+	public T caseModule(de.evoal.languages.model.base.Module object)
+	{
 		return null;
 	}
 
@@ -250,7 +269,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseVariable(Variable object) {
+	public T caseVariable(Variable object)
+	{
 		return null;
 	}
 
@@ -265,7 +285,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseNamedVariable(NamedVariable object) {
+	public T caseNamedVariable(NamedVariable object)
+	{
 		return null;
 	}
 
@@ -280,7 +301,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseExpression(Expression object) {
+	public T caseExpression(Expression object)
+	{
 		return null;
 	}
 
@@ -295,7 +317,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseReadExpression(ReadExpression object) {
+	public T caseReadExpression(ReadExpression object)
+	{
 		return null;
 	}
 
@@ -310,7 +333,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseConstantExpression(ConstantExpression object) {
+	public T caseConstantExpression(ConstantExpression object)
+	{
 		return null;
 	}
 
@@ -325,7 +349,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseLiteral(Literal object) {
+	public T caseLiteral(Literal object)
+	{
 		return null;
 	}
 
@@ -340,7 +365,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseStatement(Statement object) {
+	public T caseStatement(Statement object)
+	{
 		return null;
 	}
 
@@ -356,7 +382,8 @@ public class GeneratorSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	public T defaultCase(EObject object) {
+	public T defaultCase(EObject object)
+	{
 		return null;
 	}
 

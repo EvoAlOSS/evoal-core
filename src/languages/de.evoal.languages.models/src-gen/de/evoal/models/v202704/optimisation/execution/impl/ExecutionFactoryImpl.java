@@ -19,21 +19,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFactory {
+public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static ExecutionFactory init() {
-		try {
+	public static ExecutionFactory init()
+	{
+		try
+		{
 			ExecutionFactory theExecutionFactory = (ExecutionFactory)EPackage.Registry.INSTANCE.getEFactory(ExecutionPackage.eNS_URI);
-			if (theExecutionFactory != null) {
+			if (theExecutionFactory != null)
+			{
 				return theExecutionFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new ExecutionFactoryImpl();
@@ -45,7 +50,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ExecutionFactoryImpl() {
+	public ExecutionFactoryImpl()
+	{
 		super();
 	}
 
@@ -55,8 +61,10 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case ExecutionPackage.OPTIMISATION_FUNCTION: return createOptimisationFunction();
 			case ExecutionPackage.TERMINATION_CRITERION: return createTerminationCriterion();
 			case ExecutionPackage.SELECTION: return createSelection();
@@ -71,7 +79,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public OptimisationFunction createOptimisationFunction() {
+	public OptimisationFunction createOptimisationFunction()
+	{
 		OptimisationFunctionImpl optimisationFunction = new OptimisationFunctionImpl();
 		return optimisationFunction;
 	}
@@ -82,7 +91,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public TerminationCriterion createTerminationCriterion() {
+	public TerminationCriterion createTerminationCriterion()
+	{
 		TerminationCriterionImpl terminationCriterion = new TerminationCriterionImpl();
 		return terminationCriterion;
 	}
@@ -93,7 +103,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public Selection createSelection() {
+	public Selection createSelection()
+	{
 		SelectionImpl selection = new SelectionImpl();
 		return selection;
 	}
@@ -104,7 +115,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public ExecutionPackage getExecutionPackage() {
+	public ExecutionPackage getExecutionPackage()
+	{
 		return (ExecutionPackage)getEPackage();
 	}
 
@@ -115,7 +127,8 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Deprecated
-	public static ExecutionPackage getPackage() {
+	public static ExecutionPackage getPackage()
+	{
 		return ExecutionPackage.eINSTANCE;
 	}
 

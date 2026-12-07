@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -13,7 +14,8 @@ package de.evoal.languages.model.base.expressions;
  * @model abstract="true"
  * @generated
  */
-public interface Literal extends ConstantExpression {
+public interface Literal extends ConstantExpression
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

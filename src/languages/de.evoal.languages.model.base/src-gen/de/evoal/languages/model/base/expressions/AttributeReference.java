@@ -5,7 +5,6 @@ package de.evoal.languages.model.base.expressions;
 
 import org.eclipse.emf.common.util.EList;
 
-
 /**
  * <!-- begin-user-doc -->
  * A representation of the model object '<em><b>Attribute Reference</b></em>'.
@@ -29,7 +28,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface AttributeReference extends ReadExpression {
+public interface AttributeReference extends ReadExpression
+{
 	/**
 	 * Returns the value of the '<em><b>Self</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

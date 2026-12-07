@@ -1,8 +1,10 @@
 /**
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.mll;
 
 import de.evoal.languages.model.base.BasePackage;
+
 import de.evoal.languages.model.execution.ExecutionPackage;
 
 import org.eclipse.emf.ecore.EAttribute;
@@ -31,7 +33,8 @@ import org.eclipse.emf.ecore.EReference;
  *        annotation="http://www.eclipse.org/OCL/Import base='platform:/resource/de.evoal.languages.model.base/model/model.ecore#/' defs='platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/' exec='execution.ecore#/' expr='platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/' generator='generator.ecore#/'"
  * @generated
  */
-public interface MllPackage extends EPackage {
+public interface MllPackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -491,7 +494,8 @@ public interface MllPackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.model.mll.impl.MachineLearningModuleImpl <em>Machine Learning Module</em>}' class.
 		 * <!-- begin-user-doc -->

@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -52,7 +53,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsPackage {
+public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -236,7 +238,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @see #init()
 	 * @generated
 	 */
-	private DefinitionsPackageImpl() {
+	private DefinitionsPackageImpl()
+	{
 		super(eNS_URI, DefinitionsFactory.eINSTANCE);
 	}
 	/**
@@ -258,7 +261,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static DefinitionsPackage init() {
+	public static DefinitionsPackage init()
+	{
 		if (isInited) return (DefinitionsPackage)EPackage.Registry.INSTANCE.getEPackage(DefinitionsPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -297,7 +301,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getConstrained() {
+	public EClass getConstrained()
+	{
 		return constrainedEClass;
 	}
 
@@ -307,7 +312,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getConstrained_Constraints() {
+	public EReference getConstrained_Constraints()
+	{
 		return (EReference)constrainedEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -317,7 +323,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getDefinition() {
+	public EClass getDefinition()
+	{
 		return definitionEClass;
 	}
 
@@ -327,7 +334,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getDefinition_Name() {
+	public EAttribute getDefinition_Name()
+	{
 		return (EAttribute)definitionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -337,7 +345,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getDefinition_EAnnotations() {
+	public EReference getDefinition_EAnnotations()
+	{
 		return (EReference)definitionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -347,7 +356,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getValueDefinition() {
+	public EClass getValueDefinition()
+	{
 		return valueDefinitionEClass;
 	}
 
@@ -357,7 +367,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getTypeDefinition() {
+	public EClass getTypeDefinition()
+	{
 		return typeDefinitionEClass;
 	}
 
@@ -367,7 +378,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getLiteralDefinition() {
+	public EClass getLiteralDefinition()
+	{
 		return literalDefinitionEClass;
 	}
 
@@ -377,7 +389,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getScaledDefinition() {
+	public EClass getScaledDefinition()
+	{
 		return scaledDefinitionEClass;
 	}
 
@@ -387,7 +400,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getScaledDefinition_Scale() {
+	public EAttribute getScaledDefinition_Scale()
+	{
 		return (EAttribute)scaledDefinitionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -397,7 +411,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getClassDefinition() {
+	public EClass getClassDefinition()
+	{
 		return classDefinitionEClass;
 	}
 
@@ -407,7 +422,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getClassDefinition_Attributes() {
+	public EReference getClassDefinition_Attributes()
+	{
 		return (EReference)classDefinitionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -417,7 +433,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getClassDefinition_SuperType() {
+	public EReference getClassDefinition_SuperType()
+	{
 		return (EReference)classDefinitionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -427,7 +444,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassDefinition_Abstract() {
+	public EAttribute getClassDefinition_Abstract()
+	{
 		return (EAttribute)classDefinitionEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -437,7 +455,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getClassDefinition__FindAttribute__String() {
+	public EOperation getClassDefinition__FindAttribute__String()
+	{
 		return classDefinitionEClass.getEOperations().get(0);
 	}
 
@@ -447,7 +466,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getClassDefinition__GetAllAttributes() {
+	public EOperation getClassDefinition__GetAllAttributes()
+	{
 		return classDefinitionEClass.getEOperations().get(1);
 	}
 
@@ -457,7 +477,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getAttributeDefinition() {
+	public EClass getAttributeDefinition()
+	{
 		return attributeDefinitionEClass;
 	}
 
@@ -467,7 +488,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getAttributeDefinition_Type() {
+	public EReference getAttributeDefinition_Type()
+	{
 		return (EReference)attributeDefinitionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -477,7 +499,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getAttributeDefinition_Initialisation() {
+	public EReference getAttributeDefinition_Initialisation()
+	{
 		return (EReference)attributeDefinitionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -487,7 +510,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getAttributeDefinition_Optional() {
+	public EAttribute getAttributeDefinition_Optional()
+	{
 		return (EAttribute)attributeDefinitionEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -497,7 +521,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getEnumLiteralDefinition() {
+	public EClass getEnumLiteralDefinition()
+	{
 		return enumLiteralDefinitionEClass;
 	}
 
@@ -507,7 +532,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getEnumDefinition() {
+	public EClass getEnumDefinition()
+	{
 		return enumDefinitionEClass;
 	}
 
@@ -517,7 +543,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getEnumDefinition_Literals() {
+	public EReference getEnumDefinition_Literals()
+	{
 		return (EReference)enumDefinitionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -527,7 +554,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getDataTypeDefinition() {
+	public EClass getDataTypeDefinition()
+	{
 		return dataTypeDefinitionEClass;
 	}
 
@@ -537,7 +565,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getDataTypeTypeDefinition() {
+	public EClass getDataTypeTypeDefinition()
+	{
 		return dataTypeTypeDefinitionEClass;
 	}
 
@@ -547,7 +576,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getDataDescription() {
+	public EClass getDataDescription()
+	{
 		return dataDescriptionEClass;
 	}
 
@@ -557,7 +587,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getBaseDataDescription() {
+	public EClass getBaseDataDescription()
+	{
 		return baseDataDescriptionEClass;
 	}
 
@@ -567,7 +598,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getBaseDataDescription_Representation() {
+	public EAttribute getBaseDataDescription_Representation()
+	{
 		return (EAttribute)baseDataDescriptionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -577,7 +609,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getBaseDataDescription__GetScale() {
+	public EOperation getBaseDataDescription__GetScale()
+	{
 		return baseDataDescriptionEClass.getEOperations().get(0);
 	}
 
@@ -587,7 +620,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getTypedBaseDataDescription() {
+	public EClass getTypedBaseDataDescription()
+	{
 		return typedBaseDataDescriptionEClass;
 	}
 
@@ -597,7 +631,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getTypedBaseDataDescription_Type() {
+	public EReference getTypedBaseDataDescription_Type()
+	{
 		return (EReference)typedBaseDataDescriptionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -607,7 +642,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getTypedBaseDataDescription__GetScale() {
+	public EOperation getTypedBaseDataDescription__GetScale()
+	{
 		return typedBaseDataDescriptionEClass.getEOperations().get(0);
 	}
 
@@ -617,7 +653,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getUntypedBaseDataDescription() {
+	public EClass getUntypedBaseDataDescription()
+	{
 		return untypedBaseDataDescriptionEClass;
 	}
 
@@ -627,7 +664,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getStructuredDataDescription() {
+	public EClass getStructuredDataDescription()
+	{
 		return structuredDataDescriptionEClass;
 	}
 
@@ -637,7 +675,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getStructuredDataDescription_Type() {
+	public EReference getStructuredDataDescription_Type()
+	{
 		return (EReference)structuredDataDescriptionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -647,7 +686,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getFunctionDefinition() {
+	public EClass getFunctionDefinition()
+	{
 		return functionDefinitionEClass;
 	}
 
@@ -657,7 +697,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getFunctionDefinition_Type() {
+	public EReference getFunctionDefinition_Type()
+	{
 		return (EReference)functionDefinitionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -667,7 +708,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getFunctionDefinition_Parameters() {
+	public EReference getFunctionDefinition_Parameters()
+	{
 		return (EReference)functionDefinitionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -677,7 +719,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getParameter() {
+	public EClass getParameter()
+	{
 		return parameterEClass;
 	}
 
@@ -687,7 +730,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getParameter_Type() {
+	public EReference getParameter_Type()
+	{
 		return (EReference)parameterEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -697,7 +741,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getConstantDefinition() {
+	public EClass getConstantDefinition()
+	{
 		return constantDefinitionEClass;
 	}
 
@@ -707,7 +752,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getConstantDefinition_Type() {
+	public EReference getConstantDefinition_Type()
+	{
 		return (EReference)constantDefinitionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -717,7 +763,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getConstantDefinition_Value() {
+	public EReference getConstantDefinition_Value()
+	{
 		return (EReference)constantDefinitionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -727,7 +774,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getFunctionName() {
+	public EClass getFunctionName()
+	{
 		return functionNameEClass;
 	}
 
@@ -737,7 +785,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getDefinedFunctionName() {
+	public EClass getDefinedFunctionName()
+	{
 		return definedFunctionNameEClass;
 	}
 
@@ -747,7 +796,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getDefinedFunctionName_Definition() {
+	public EReference getDefinedFunctionName_Definition()
+	{
 		return (EReference)definedFunctionNameEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -757,7 +807,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EEnum getScaleType() {
+	public EEnum getScaleType()
+	{
 		return scaleTypeEEnum;
 	}
 
@@ -767,7 +818,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public EEnum getRepresentationType() {
+	public EEnum getRepresentationType()
+	{
 		return representationTypeEEnum;
 	}
 
@@ -777,7 +829,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
-	public DefinitionsFactory getDefinitionsFactory() {
+	public DefinitionsFactory getDefinitionsFactory()
+	{
 		return (DefinitionsFactory)getEFactoryInstance();
 	}
 
@@ -795,7 +848,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -887,7 +941,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -1033,12 +1088,14 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "ecore", "http://www.eclipse.org/emf/2002/Ecore",
 			   "expr", "expressions.ecore#/",
 			   "types", "types.ecore#/"
@@ -1051,30 +1108,35 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createCollectionAnnotations() {
+	protected void createCollectionAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Collection";
 		addAnnotation
 		  (getConstrained_Constraints(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getDefinition_EAnnotations(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getEnumDefinition_Literals(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getFunctionDefinition_Parameters(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 	}

@@ -20,7 +20,8 @@ import org.eclipse.emf.ecore.EObject;
  *        annotation="https://evoal.de/v202610/models/core/configured-by type='de.evoal.optimisation.core.optimisation-function'"
  * @generated
  */
-public interface OptimisationFunction extends EObject, EvoalComponent<OptimisationFunction> {
+public interface OptimisationFunction extends EObject, EvoalComponent<OptimisationFunction>
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

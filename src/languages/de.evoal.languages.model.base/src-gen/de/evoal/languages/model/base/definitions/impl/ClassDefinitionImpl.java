@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -39,7 +40,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefinition {
+public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefinition
+{
 	/**
 	 * The cached value of the '{@link #getAttributes() <em>Attributes</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -85,7 +87,8 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ClassDefinitionImpl() {
+	protected ClassDefinitionImpl()
+	{
 		super();
 	}
 
@@ -95,7 +98,8 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.CLASS_DEFINITION;
 	}
 
@@ -105,8 +109,10 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public EList<AttributeDefinition> getAttributes() {
-		if (attributes == null) {
+	public EList<AttributeDefinition> getAttributes()
+	{
+		if (attributes == null)
+		{
 			attributes = new EObjectContainmentEList<AttributeDefinition>(AttributeDefinition.class, this, DefinitionsPackage.CLASS_DEFINITION__ATTRIBUTES);
 		}
 		return attributes;
@@ -118,11 +124,14 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public ClassDefinition getSuperType() {
-		if (superType != null && superType.eIsProxy()) {
+	public ClassDefinition getSuperType()
+	{
+		if (superType != null && superType.eIsProxy())
+		{
 			InternalEObject oldSuperType = (InternalEObject)superType;
 			superType = (ClassDefinition)eResolveProxy(oldSuperType);
-			if (superType != oldSuperType) {
+			if (superType != oldSuperType)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, DefinitionsPackage.CLASS_DEFINITION__SUPER_TYPE, oldSuperType, superType));
 			}
@@ -135,7 +144,8 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ClassDefinition basicGetSuperType() {
+	public ClassDefinition basicGetSuperType()
+	{
 		return superType;
 	}
 
@@ -145,7 +155,8 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public void setSuperType(ClassDefinition newSuperType) {
+	public void setSuperType(ClassDefinition newSuperType)
+	{
 		ClassDefinition oldSuperType = superType;
 		superType = newSuperType;
 		if (eNotificationRequired())
@@ -158,7 +169,8 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public boolean isAbstract() {
+	public boolean isAbstract()
+	{
 		return abstract_;
 	}
 
@@ -168,7 +180,8 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public void setAbstract(boolean newAbstract) {
+	public void setAbstract(boolean newAbstract)
+	{
 		boolean oldAbstract = abstract_;
 		abstract_ = newAbstract;
 		if (eNotificationRequired())
@@ -181,7 +194,8 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public AttributeDefinition findAttribute(final String name) {
+	public AttributeDefinition findAttribute(final String name)
+	{
 		AttributeDefinition attribute =  getAttributes().stream()
 			.filter(a -> a.getName().equals(name))
 			.findFirst()
@@ -200,7 +214,8 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public EList<AttributeDefinition> getAllAttributes() {
+	public EList<AttributeDefinition> getAllAttributes()
+	{
 		EList<AttributeDefinition> attributes = new BasicEList<>();
 		
 		ClassDefinition current = this;
@@ -221,8 +236,10 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.CLASS_DEFINITION__ATTRIBUTES:
 				return ((InternalEList<?>)getAttributes()).basicRemove(otherEnd, msgs);
 		}
@@ -235,8 +252,10 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.CLASS_DEFINITION__ATTRIBUTES:
 				return getAttributes();
 			case DefinitionsPackage.CLASS_DEFINITION__SUPER_TYPE:
@@ -255,8 +274,10 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.CLASS_DEFINITION__ATTRIBUTES:
 				getAttributes().clear();
 				getAttributes().addAll((Collection<? extends AttributeDefinition>)newValue);
@@ -277,8 +298,10 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.CLASS_DEFINITION__ATTRIBUTES:
 				getAttributes().clear();
 				return;
@@ -298,8 +321,10 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.CLASS_DEFINITION__ATTRIBUTES:
 				return attributes != null && !attributes.isEmpty();
 			case DefinitionsPackage.CLASS_DEFINITION__SUPER_TYPE:
@@ -316,8 +341,10 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
-		switch (operationID) {
+	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException
+	{
+		switch (operationID)
+		{
 			case DefinitionsPackage.CLASS_DEFINITION___FIND_ATTRIBUTE__STRING:
 				return findAttribute((String)arguments.get(0));
 			case DefinitionsPackage.CLASS_DEFINITION___GET_ALL_ATTRIBUTES:
@@ -332,7 +359,8 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

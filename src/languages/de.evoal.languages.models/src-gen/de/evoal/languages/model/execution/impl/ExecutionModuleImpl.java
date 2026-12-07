@@ -1,9 +1,10 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
 import de.evoal.languages.model.base.impl.ModuleImpl;
+
 import de.evoal.languages.model.execution.ExecutionModule;
 import de.evoal.languages.model.execution.ExecutionPackage;
 import de.evoal.languages.model.execution.Program;
@@ -29,7 +30,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule {
+public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule
+{
 	/**
 	 * The cached value of the '{@link #getProgram() <em>Program</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -45,7 +47,8 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ExecutionModuleImpl() {
+	protected ExecutionModuleImpl()
+	{
 		super();
 	}
 
@@ -55,7 +58,8 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.EXECUTION_MODULE;
 	}
 
@@ -65,7 +69,8 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule {
 	 * @generated
 	 */
 	@Override
-	public Program getProgram() {
+	public Program getProgram()
+	{
 		return program;
 	}
 
@@ -74,10 +79,12 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetProgram(Program newProgram, NotificationChain msgs) {
+	public NotificationChain basicSetProgram(Program newProgram, NotificationChain msgs)
+	{
 		Program oldProgram = program;
 		program = newProgram;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExecutionPackage.EXECUTION_MODULE__PROGRAM, oldProgram, newProgram);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -90,8 +97,10 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule {
 	 * @generated
 	 */
 	@Override
-	public void setProgram(Program newProgram) {
-		if (newProgram != program) {
+	public void setProgram(Program newProgram)
+	{
+		if (newProgram != program)
+		{
 			NotificationChain msgs = null;
 			if (program != null)
 				msgs = ((InternalEObject)program).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExecutionPackage.EXECUTION_MODULE__PROGRAM, null, msgs);
@@ -110,8 +119,10 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.EXECUTION_MODULE__PROGRAM:
 				return basicSetProgram(null, msgs);
 		}
@@ -124,8 +135,10 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.EXECUTION_MODULE__PROGRAM:
 				return getProgram();
 		}
@@ -138,8 +151,10 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.EXECUTION_MODULE__PROGRAM:
 				setProgram((Program)newValue);
 				return;
@@ -153,8 +168,10 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.EXECUTION_MODULE__PROGRAM:
 				setProgram((Program)null);
 				return;
@@ -168,8 +185,10 @@ public class ExecutionModuleImpl extends ModuleImpl implements ExecutionModule {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.EXECUTION_MODULE__PROGRAM:
 				return program != null;
 		}

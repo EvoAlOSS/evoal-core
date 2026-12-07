@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -31,7 +32,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class AndExpressionImpl extends ReadExpressionImpl implements AndExpression {
+public class AndExpressionImpl extends ReadExpressionImpl implements AndExpression
+{
 	/**
 	 * The cached value of the '{@link #getSubExpressions() <em>Sub Expressions</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -47,7 +49,8 @@ public class AndExpressionImpl extends ReadExpressionImpl implements AndExpressi
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected AndExpressionImpl() {
+	protected AndExpressionImpl()
+	{
 		super();
 	}
 
@@ -57,7 +60,8 @@ public class AndExpressionImpl extends ReadExpressionImpl implements AndExpressi
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.AND_EXPRESSION;
 	}
 
@@ -67,8 +71,10 @@ public class AndExpressionImpl extends ReadExpressionImpl implements AndExpressi
 	 * @generated
 	 */
 	@Override
-	public EList<NotExpression> getSubExpressions() {
-		if (subExpressions == null) {
+	public EList<NotExpression> getSubExpressions()
+	{
+		if (subExpressions == null)
+		{
 			subExpressions = new EObjectContainmentEList<NotExpression>(NotExpression.class, this, ExpressionsPackage.AND_EXPRESSION__SUB_EXPRESSIONS);
 		}
 		return subExpressions;
@@ -80,8 +86,10 @@ public class AndExpressionImpl extends ReadExpressionImpl implements AndExpressi
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.AND_EXPRESSION__SUB_EXPRESSIONS:
 				return ((InternalEList<?>)getSubExpressions()).basicRemove(otherEnd, msgs);
 		}
@@ -94,8 +102,10 @@ public class AndExpressionImpl extends ReadExpressionImpl implements AndExpressi
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.AND_EXPRESSION__SUB_EXPRESSIONS:
 				return getSubExpressions();
 		}
@@ -109,8 +119,10 @@ public class AndExpressionImpl extends ReadExpressionImpl implements AndExpressi
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.AND_EXPRESSION__SUB_EXPRESSIONS:
 				getSubExpressions().clear();
 				getSubExpressions().addAll((Collection<? extends NotExpression>)newValue);
@@ -125,8 +137,10 @@ public class AndExpressionImpl extends ReadExpressionImpl implements AndExpressi
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.AND_EXPRESSION__SUB_EXPRESSIONS:
 				getSubExpressions().clear();
 				return;
@@ -140,8 +154,10 @@ public class AndExpressionImpl extends ReadExpressionImpl implements AndExpressi
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.AND_EXPRESSION__SUB_EXPRESSIONS:
 				return subExpressions != null && !subExpressions.isEmpty();
 		}

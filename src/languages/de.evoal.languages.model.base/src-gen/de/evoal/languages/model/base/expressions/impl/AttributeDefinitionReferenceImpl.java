@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class AttributeDefinitionReferenceImpl extends ValueDefinitionReferenceImpl implements AttributeDefinitionReference {
+public class AttributeDefinitionReferenceImpl extends ValueDefinitionReferenceImpl implements AttributeDefinitionReference
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected AttributeDefinitionReferenceImpl() {
+	protected AttributeDefinitionReferenceImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public class AttributeDefinitionReferenceImpl extends ValueDefinitionReferenceIm
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.ATTRIBUTE_DEFINITION_REFERENCE;
 	}
 

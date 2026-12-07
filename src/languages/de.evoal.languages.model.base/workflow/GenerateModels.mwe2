@@ -1,0 +1,104 @@
+module GenerateModels
+
+var rootPath = ".."
+
+/*
+ * Generates the code of all Ecore models from their genmodels (mvn -P regenerate, see the pom.xml of
+ * the languages). The src-gen folders are emptied first, so that no class of a deleted classifier
+ * stays behind.
+ */
+Workflow {
+
+	// Maps platform:/resource to the projects next to this one, for runs outside Eclipse
+	// (mvn -P regenerate). Eclipse runs are unaffected.
+	bean = org.eclipse.emf.mwe.utils.StandaloneSetup {
+		platformUri = rootPath
+		scanClassPath = true
+	}
+
+	component = org.eclipse.emf.mwe.utils.DirectoryCleaner {
+		directory = "${rootPath}/de.evoal.languages.model.base/src-gen"
+	}
+	component = org.eclipse.emf.mwe.utils.DirectoryCleaner {
+		directory = "${rootPath}/de.evoal.languages.model.ddl/src-gen"
+	}
+	component = org.eclipse.emf.mwe.utils.DirectoryCleaner {
+		directory = "${rootPath}/de.evoal.languages.model.dl/src-gen"
+	}
+	component = org.eclipse.emf.mwe.utils.DirectoryCleaner {
+		directory = "${rootPath}/de.evoal.languages.model.ol/src-gen"
+	}
+	component = org.eclipse.emf.mwe.utils.DirectoryCleaner {
+		directory = "${rootPath}/de.evoal.languages.models/src-gen"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.model.base/model/model.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.model.base/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.model.base/model/definitions.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.model.base/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.model.base/model/expressions.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.model.base/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.model.base/model/types.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.model.base/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.model.ddl/model/model.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.model.ddl/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.model.dl/model/model.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.model.dl/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.model.ol/model/model.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.model.ol/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.models/model/execution.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.models/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.models/model/generator.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.models/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.models/model/mll.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.models/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.models/model/core.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.models/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.models/model/optimisation.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.models/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.models/model/pipeline.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.models/src-gen"
+		lineDelimiter = "\n"
+	}
+	component = org.eclipse.emf.mwe2.ecore.EcoreGenerator {
+		genModel = "platform:/resource/de.evoal.languages.models/model/dynamic.genmodel"
+		srcPath = "platform:/resource/de.evoal.languages.models/src-gen"
+		lineDelimiter = "\n"
+	}
+}

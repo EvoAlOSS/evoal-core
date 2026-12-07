@@ -24,7 +24,8 @@ package de.evoal.languages.model.base.expressions;
  * @model
  * @generated
  */
-public interface PathExpression extends ReadExpression {
+public interface PathExpression extends ReadExpression
+{
 	/**
 	 * Returns the value of the '<em><b>Path</b></em>' attribute.
 	 * <!-- begin-user-doc -->

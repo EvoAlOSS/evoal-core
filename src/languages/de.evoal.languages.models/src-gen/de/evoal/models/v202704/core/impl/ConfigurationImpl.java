@@ -17,13 +17,15 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class ConfigurationImpl extends MinimalEObjectImpl.Container implements Configuration {
+public class ConfigurationImpl extends MinimalEObjectImpl.Container implements Configuration
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ConfigurationImpl() {
+	protected ConfigurationImpl()
+	{
 		super();
 	}
 
@@ -33,7 +35,8 @@ public class ConfigurationImpl extends MinimalEObjectImpl.Container implements C
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return CorePackage.Literals.CONFIGURATION;
 	}
 

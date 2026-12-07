@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.ddl.impl;
 
@@ -13,6 +14,7 @@ import de.evoal.languages.model.base.types.TypesPackage;
 import de.evoal.languages.model.ddl.DataDescriptionModule;
 import de.evoal.languages.model.ddl.DdlFactory;
 import de.evoal.languages.model.ddl.DdlPackage;
+
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
@@ -25,7 +27,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class DdlPackageImpl extends EPackageImpl implements DdlPackage {
+public class DdlPackageImpl extends EPackageImpl implements DdlPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -48,7 +51,8 @@ public class DdlPackageImpl extends EPackageImpl implements DdlPackage {
 	 * @see #init()
 	 * @generated
 	 */
-	private DdlPackageImpl() {
+	private DdlPackageImpl()
+	{
 		super(eNS_URI, DdlFactory.eINSTANCE);
 	}
 	/**
@@ -70,7 +74,8 @@ public class DdlPackageImpl extends EPackageImpl implements DdlPackage {
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static DdlPackage init() {
+	public static DdlPackage init()
+	{
 		if (isInited) return (DdlPackage)EPackage.Registry.INSTANCE.getEPackage(DdlPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -105,7 +110,8 @@ public class DdlPackageImpl extends EPackageImpl implements DdlPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getDataDescriptionModule() {
+	public EClass getDataDescriptionModule()
+	{
 		return dataDescriptionModuleEClass;
 	}
 
@@ -115,7 +121,8 @@ public class DdlPackageImpl extends EPackageImpl implements DdlPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getDataDescriptionModule_Types() {
+	public EReference getDataDescriptionModule_Types()
+	{
 		return (EReference)dataDescriptionModuleEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -125,7 +132,8 @@ public class DdlPackageImpl extends EPackageImpl implements DdlPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getDataDescriptionModule_Descriptions() {
+	public EReference getDataDescriptionModule_Descriptions()
+	{
 		return (EReference)dataDescriptionModuleEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -135,7 +143,8 @@ public class DdlPackageImpl extends EPackageImpl implements DdlPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getDataDescriptionModule_Constraints() {
+	public EReference getDataDescriptionModule_Constraints()
+	{
 		return (EReference)dataDescriptionModuleEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -145,7 +154,8 @@ public class DdlPackageImpl extends EPackageImpl implements DdlPackage {
 	 * @generated
 	 */
 	@Override
-	public DdlFactory getDdlFactory() {
+	public DdlFactory getDdlFactory()
+	{
 		return (DdlFactory)getEFactoryInstance();
 	}
 
@@ -163,7 +173,8 @@ public class DdlPackageImpl extends EPackageImpl implements DdlPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -188,7 +199,8 @@ public class DdlPackageImpl extends EPackageImpl implements DdlPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -231,12 +243,14 @@ public class DdlPackageImpl extends EPackageImpl implements DdlPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "base", "platform:/resource/de.evoal.languages.model.base/model/model.ecore#/",
 			   "defs", "platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/",
 			   "dl", "platform:/resource/de.evoal.languages.model.dl/model/model.ecore#/",
@@ -251,24 +265,28 @@ public class DdlPackageImpl extends EPackageImpl implements DdlPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createCollectionAnnotations() {
+	protected void createCollectionAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Collection";
 		addAnnotation
 		  (getDataDescriptionModule_Types(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getDataDescriptionModule_Descriptions(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getDataDescriptionModule_Constraints(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 	}

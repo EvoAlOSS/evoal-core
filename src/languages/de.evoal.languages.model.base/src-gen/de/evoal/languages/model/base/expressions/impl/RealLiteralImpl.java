@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -30,7 +31,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
+public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral
+{
 	/**
 	 * The default value of the '{@link #getLiteral() <em>Literal</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -56,7 +58,8 @@ public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected RealLiteralImpl() {
+	protected RealLiteralImpl()
+	{
 		super();
 	}
 
@@ -66,7 +69,8 @@ public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.REAL_LITERAL;
 	}
 
@@ -76,7 +80,8 @@ public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
 	 * @generated
 	 */
 	@Override
-	public double getLiteral() {
+	public double getLiteral()
+	{
 		return literal;
 	}
 
@@ -86,7 +91,8 @@ public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
 	 * @generated
 	 */
 	@Override
-	public void setLiteral(double newLiteral) {
+	public void setLiteral(double newLiteral)
+	{
 		double oldLiteral = literal;
 		literal = newLiteral;
 		if (eNotificationRequired())
@@ -99,7 +105,8 @@ public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
 	 * @generated
 	 */
 	@Override
-	public Double getValue() {
+	public Double getValue()
+	{
 		// scale exactly, e.g. 100.0µ is 1.0E-4 and not 9.999999999999999E-5
 		return java.math.BigDecimal.valueOf(literal).scaleByPowerOfTen(getFactor().getValue()).doubleValue();
 		
@@ -111,8 +118,10 @@ public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.REAL_LITERAL__LITERAL:
 				return getLiteral();
 		}
@@ -125,8 +134,10 @@ public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.REAL_LITERAL__LITERAL:
 				setLiteral((Double)newValue);
 				return;
@@ -140,8 +151,10 @@ public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.REAL_LITERAL__LITERAL:
 				setLiteral(LITERAL_EDEFAULT);
 				return;
@@ -155,8 +168,10 @@ public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.REAL_LITERAL__LITERAL:
 				return literal != LITERAL_EDEFAULT;
 		}
@@ -169,15 +184,20 @@ public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
 	 * @generated
 	 */
 	@Override
-	public int eDerivedOperationID(int baseOperationID, Class<?> baseClass) {
-		if (baseClass == Literal.class) {
-			switch (baseOperationID) {
+	public int eDerivedOperationID(int baseOperationID, Class<?> baseClass)
+	{
+		if (baseClass == Literal.class)
+		{
+			switch (baseOperationID)
+			{
 				case ExpressionsPackage.LITERAL___GET_VALUE: return ExpressionsPackage.REAL_LITERAL___GET_VALUE;
 				default: return super.eDerivedOperationID(baseOperationID, baseClass);
 			}
 		}
-		if (baseClass == NumberLiteral.class) {
-			switch (baseOperationID) {
+		if (baseClass == NumberLiteral.class)
+		{
+			switch (baseOperationID)
+			{
 				case ExpressionsPackage.NUMBER_LITERAL___GET_VALUE: return ExpressionsPackage.REAL_LITERAL___GET_VALUE;
 				default: return super.eDerivedOperationID(baseOperationID, baseClass);
 			}
@@ -191,8 +211,10 @@ public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
 	 * @generated
 	 */
 	@Override
-	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
-		switch (operationID) {
+	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException
+	{
+		switch (operationID)
+		{
 			case ExpressionsPackage.REAL_LITERAL___GET_VALUE:
 				return getValue();
 		}
@@ -205,7 +227,8 @@ public class RealLiteralImpl extends NumberLiteralImpl implements RealLiteral {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

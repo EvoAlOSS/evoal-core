@@ -26,7 +26,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.languages.model.ol.OLPackage
  * @generated
  */
-public class OLAdapterFactory extends AdapterFactoryImpl {
+public class OLAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -41,8 +42,10 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public OLAdapterFactory() {
-		if (modelPackage == null) {
+	public OLAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = OLPackage.eINSTANCE;
 		}
 	}
@@ -56,11 +59,14 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -73,61 +79,76 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected OLSwitch<Adapter> modelSwitch =
-		new OLSwitch<Adapter>() {
+		new OLSwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseOptimisationModule(OptimisationModule object) {
+			public Adapter caseOptimisationModule(OptimisationModule object)
+			{
 				return createOptimisationModuleAdapter();
 			}
 			@Override
-			public Adapter caseProblemInstance(ProblemInstance object) {
+			public Adapter caseProblemInstance(ProblemInstance object)
+			{
 				return createProblemInstanceAdapter();
 			}
 			@Override
-			public Adapter caseOptimisationGoal(OptimisationGoal object) {
+			public Adapter caseOptimisationGoal(OptimisationGoal object)
+			{
 				return createOptimisationGoalAdapter();
 			}
 			@Override
-			public Adapter caseMaximiseGoal(MaximiseGoal object) {
+			public Adapter caseMaximiseGoal(MaximiseGoal object)
+			{
 				return createMaximiseGoalAdapter();
 			}
 			@Override
-			public Adapter caseMinimiseGoal(MinimiseGoal object) {
+			public Adapter caseMinimiseGoal(MinimiseGoal object)
+			{
 				return createMinimiseGoalAdapter();
 			}
 			@Override
-			public Adapter caseTargetGoal(TargetGoal object) {
+			public Adapter caseTargetGoal(TargetGoal object)
+			{
 				return createTargetGoalAdapter();
 			}
 			@Override
-			public Adapter caseAlgorithmInstance(AlgorithmInstance object) {
+			public Adapter caseAlgorithmInstance(AlgorithmInstance object)
+			{
 				return createAlgorithmInstanceAdapter();
 			}
 			@Override
-			public Adapter caseModule(de.evoal.languages.model.base.Module object) {
+			public Adapter caseModule(de.evoal.languages.model.base.Module object)
+			{
 				return createModuleAdapter();
 			}
 			@Override
-			public Adapter caseExpression(Expression object) {
+			public Adapter caseExpression(Expression object)
+			{
 				return createExpressionAdapter();
 			}
 			@Override
-			public Adapter caseReadExpression(ReadExpression object) {
+			public Adapter caseReadExpression(ReadExpression object)
+			{
 				return createReadExpressionAdapter();
 			}
 			@Override
-			public Adapter caseConstantExpression(ConstantExpression object) {
+			public Adapter caseConstantExpression(ConstantExpression object)
+			{
 				return createConstantExpressionAdapter();
 			}
 			@Override
-			public Adapter caseLiteral(Literal object) {
+			public Adapter caseLiteral(Literal object)
+			{
 				return createLiteralAdapter();
 			}
 			@Override
-			public Adapter caseInstance(Instance object) {
+			public Adapter caseInstance(Instance object)
+			{
 				return createInstanceAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -141,7 +162,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -156,7 +178,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.ol.OptimisationModule
 	 * @generated
 	 */
-	public Adapter createOptimisationModuleAdapter() {
+	public Adapter createOptimisationModuleAdapter()
+	{
 		return null;
 	}
 
@@ -170,7 +193,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.ol.ProblemInstance
 	 * @generated
 	 */
-	public Adapter createProblemInstanceAdapter() {
+	public Adapter createProblemInstanceAdapter()
+	{
 		return null;
 	}
 
@@ -184,7 +208,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.ol.OptimisationGoal
 	 * @generated
 	 */
-	public Adapter createOptimisationGoalAdapter() {
+	public Adapter createOptimisationGoalAdapter()
+	{
 		return null;
 	}
 
@@ -198,7 +223,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.ol.MaximiseGoal
 	 * @generated
 	 */
-	public Adapter createMaximiseGoalAdapter() {
+	public Adapter createMaximiseGoalAdapter()
+	{
 		return null;
 	}
 
@@ -212,7 +238,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.ol.MinimiseGoal
 	 * @generated
 	 */
-	public Adapter createMinimiseGoalAdapter() {
+	public Adapter createMinimiseGoalAdapter()
+	{
 		return null;
 	}
 
@@ -226,7 +253,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.ol.TargetGoal
 	 * @generated
 	 */
-	public Adapter createTargetGoalAdapter() {
+	public Adapter createTargetGoalAdapter()
+	{
 		return null;
 	}
 
@@ -240,7 +268,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.ol.AlgorithmInstance
 	 * @generated
 	 */
-	public Adapter createAlgorithmInstanceAdapter() {
+	public Adapter createAlgorithmInstanceAdapter()
+	{
 		return null;
 	}
 
@@ -254,7 +283,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.Module
 	 * @generated
 	 */
-	public Adapter createModuleAdapter() {
+	public Adapter createModuleAdapter()
+	{
 		return null;
 	}
 
@@ -268,7 +298,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Expression
 	 * @generated
 	 */
-	public Adapter createExpressionAdapter() {
+	public Adapter createExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -282,7 +313,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ReadExpression
 	 * @generated
 	 */
-	public Adapter createReadExpressionAdapter() {
+	public Adapter createReadExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -296,7 +328,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ConstantExpression
 	 * @generated
 	 */
-	public Adapter createConstantExpressionAdapter() {
+	public Adapter createConstantExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -310,7 +343,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Literal
 	 * @generated
 	 */
-	public Adapter createLiteralAdapter() {
+	public Adapter createLiteralAdapter()
+	{
 		return null;
 	}
 
@@ -324,7 +358,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Instance
 	 * @generated
 	 */
-	public Adapter createInstanceAdapter() {
+	public Adapter createInstanceAdapter()
+	{
 		return null;
 	}
 
@@ -336,7 +371,8 @@ public class OLAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

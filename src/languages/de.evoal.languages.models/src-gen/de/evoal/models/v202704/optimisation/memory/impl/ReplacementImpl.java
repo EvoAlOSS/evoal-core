@@ -15,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class ReplacementImpl extends RelationshipImpl implements Replacement {
+public class ReplacementImpl extends RelationshipImpl implements Replacement
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ReplacementImpl() {
+	protected ReplacementImpl()
+	{
 		super();
 	}
 
@@ -31,7 +33,8 @@ public class ReplacementImpl extends RelationshipImpl implements Replacement {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.REPLACEMENT;
 	}
 

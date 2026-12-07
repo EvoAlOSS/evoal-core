@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
@@ -23,7 +24,8 @@ package de.evoal.languages.model.base.definitions;
  * @model
  * @generated
  */
-public interface DefinedFunctionName extends FunctionName {
+public interface DefinedFunctionName extends FunctionName
+{
 	/**
 	 * Returns the value of the '<em><b>Definition</b></em>' reference.
 	 * <!-- begin-user-doc -->

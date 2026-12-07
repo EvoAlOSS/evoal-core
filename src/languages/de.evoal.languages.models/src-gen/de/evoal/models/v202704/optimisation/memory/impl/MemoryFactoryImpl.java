@@ -22,21 +22,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
+public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static MemoryFactory init() {
-		try {
+	public static MemoryFactory init()
+	{
+		try
+		{
 			MemoryFactory theMemoryFactory = (MemoryFactory)EPackage.Registry.INSTANCE.getEFactory(MemoryPackage.eNS_URI);
-			if (theMemoryFactory != null) {
+			if (theMemoryFactory != null)
+			{
 				return theMemoryFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new MemoryFactoryImpl();
@@ -48,7 +53,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public MemoryFactoryImpl() {
+	public MemoryFactoryImpl()
+	{
 		super();
 	}
 
@@ -58,8 +64,10 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case MemoryPackage.EXECUTION: return createExecution();
 			case MemoryPackage.FITNESS_COMPONENT_DEFINITION: return createFitnessComponentDefinition();
 			case MemoryPackage.REPRODUCIBILITY_NOTE: return createReproducibilityNote();
@@ -89,8 +97,10 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public Object createFromString(EDataType eDataType, String initialValue) {
-		switch (eDataType.getClassifierID()) {
+	public Object createFromString(EDataType eDataType, String initialValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			case MemoryPackage.PROPERTY_SCOPE:
 				return createPropertyScopeFromString(eDataType, initialValue);
 			case MemoryPackage.PROPERTY_VALUE_TYPE:
@@ -112,8 +122,10 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public String convertToString(EDataType eDataType, Object instanceValue) {
-		switch (eDataType.getClassifierID()) {
+	public String convertToString(EDataType eDataType, Object instanceValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			case MemoryPackage.PROPERTY_SCOPE:
 				return convertPropertyScopeToString(eDataType, instanceValue);
 			case MemoryPackage.PROPERTY_VALUE_TYPE:
@@ -135,7 +147,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public Execution createExecution() {
+	public Execution createExecution()
+	{
 		ExecutionImpl execution = new ExecutionImpl();
 		return execution;
 	}
@@ -146,7 +159,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public FitnessComponentDefinition createFitnessComponentDefinition() {
+	public FitnessComponentDefinition createFitnessComponentDefinition()
+	{
 		FitnessComponentDefinitionImpl fitnessComponentDefinition = new FitnessComponentDefinitionImpl();
 		return fitnessComponentDefinition;
 	}
@@ -157,7 +171,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public ReproducibilityNote createReproducibilityNote() {
+	public ReproducibilityNote createReproducibilityNote()
+	{
 		ReproducibilityNoteImpl reproducibilityNote = new ReproducibilityNoteImpl();
 		return reproducibilityNote;
 	}
@@ -168,7 +183,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public Iteration createIteration() {
+	public Iteration createIteration()
+	{
 		IterationImpl iteration = new IterationImpl();
 		return iteration;
 	}
@@ -179,7 +195,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public OrderedIterationStep createOrderedIterationStep() {
+	public OrderedIterationStep createOrderedIterationStep()
+	{
 		OrderedIterationStepImpl orderedIterationStep = new OrderedIterationStepImpl();
 		return orderedIterationStep;
 	}
@@ -190,7 +207,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public UnorderedIterationStep createUnorderedIterationStep() {
+	public UnorderedIterationStep createUnorderedIterationStep()
+	{
 		UnorderedIterationStepImpl unorderedIterationStep = new UnorderedIterationStepImpl();
 		return unorderedIterationStep;
 	}
@@ -201,7 +219,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public Rank createRank() {
+	public Rank createRank()
+	{
 		RankImpl rank = new RankImpl();
 		return rank;
 	}
@@ -212,7 +231,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public IndividualRecord createIndividualRecord() {
+	public IndividualRecord createIndividualRecord()
+	{
 		IndividualRecordImpl individualRecord = new IndividualRecordImpl();
 		return individualRecord;
 	}
@@ -223,7 +243,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public IndividualStub createIndividualStub() {
+	public IndividualStub createIndividualStub()
+	{
 		IndividualStubImpl individualStub = new IndividualStubImpl();
 		return individualStub;
 	}
@@ -234,7 +255,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public Identity createIdentity() {
+	public Identity createIdentity()
+	{
 		IdentityImpl identity = new IdentityImpl();
 		return identity;
 	}
@@ -245,7 +267,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public Mutation createMutation() {
+	public Mutation createMutation()
+	{
 		MutationImpl mutation = new MutationImpl();
 		return mutation;
 	}
@@ -256,7 +279,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public Recombination createRecombination() {
+	public Recombination createRecombination()
+	{
 		RecombinationImpl recombination = new RecombinationImpl();
 		return recombination;
 	}
@@ -267,7 +291,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public Replacement createReplacement() {
+	public Replacement createReplacement()
+	{
 		ReplacementImpl replacement = new ReplacementImpl();
 		return replacement;
 	}
@@ -278,7 +303,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public Influence createInfluence() {
+	public Influence createInfluence()
+	{
 		InfluenceImpl influence = new InfluenceImpl();
 		return influence;
 	}
@@ -288,7 +314,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Map.Entry<String, Object> createPropertyEntry() {
+	public Map.Entry<String, Object> createPropertyEntry()
+	{
 		PropertyEntryImpl propertyEntry = new PropertyEntryImpl();
 		return propertyEntry;
 	}
@@ -299,7 +326,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public PropertyDefinition createPropertyDefinition() {
+	public PropertyDefinition createPropertyDefinition()
+	{
 		PropertyDefinitionImpl propertyDefinition = new PropertyDefinitionImpl();
 		return propertyDefinition;
 	}
@@ -309,7 +337,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Map.Entry<String, Number> createMetricEntry() {
+	public Map.Entry<String, Number> createMetricEntry()
+	{
 		MetricEntryImpl metricEntry = new MetricEntryImpl();
 		return metricEntry;
 	}
@@ -320,7 +349,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public MetricDefinition createMetricDefinition() {
+	public MetricDefinition createMetricDefinition()
+	{
 		MetricDefinitionImpl metricDefinition = new MetricDefinitionImpl();
 		return metricDefinition;
 	}
@@ -330,7 +360,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public PropertyScope createPropertyScopeFromString(EDataType eDataType, String initialValue) {
+	public PropertyScope createPropertyScopeFromString(EDataType eDataType, String initialValue)
+	{
 		PropertyScope result = PropertyScope.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -341,7 +372,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertPropertyScopeToString(EDataType eDataType, Object instanceValue) {
+	public String convertPropertyScopeToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -350,7 +382,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public PropertyValueType createPropertyValueTypeFromString(EDataType eDataType, String initialValue) {
+	public PropertyValueType createPropertyValueTypeFromString(EDataType eDataType, String initialValue)
+	{
 		PropertyValueType result = PropertyValueType.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -361,7 +394,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertPropertyValueTypeToString(EDataType eDataType, Object instanceValue) {
+	public String convertPropertyValueTypeToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -370,7 +404,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public MetricKind createMetricKindFromString(EDataType eDataType, String initialValue) {
+	public MetricKind createMetricKindFromString(EDataType eDataType, String initialValue)
+	{
 		MetricKind result = MetricKind.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -381,7 +416,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertMetricKindToString(EDataType eDataType, Object instanceValue) {
+	public String convertMetricKindToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -390,7 +426,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public MetricValueType createMetricValueTypeFromString(EDataType eDataType, String initialValue) {
+	public MetricValueType createMetricValueTypeFromString(EDataType eDataType, String initialValue)
+	{
 		MetricValueType result = MetricValueType.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -401,7 +438,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertMetricValueTypeToString(EDataType eDataType, Object instanceValue) {
+	public String convertMetricValueTypeToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -410,7 +448,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public MetricScope createMetricScopeFromString(EDataType eDataType, String initialValue) {
+	public MetricScope createMetricScopeFromString(EDataType eDataType, String initialValue)
+	{
 		MetricScope result = MetricScope.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -421,7 +460,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertMetricScopeToString(EDataType eDataType, Object instanceValue) {
+	public String convertMetricScopeToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -431,7 +471,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Override
-	public MemoryPackage getMemoryPackage() {
+	public MemoryPackage getMemoryPackage()
+	{
 		return (MemoryPackage)getEPackage();
 	}
 
@@ -442,7 +483,8 @@ public class MemoryFactoryImpl extends EFactoryImpl implements MemoryFactory {
 	 * @generated
 	 */
 	@Deprecated
-	public static MemoryPackage getPackage() {
+	public static MemoryPackage getPackage()
+	{
 		return MemoryPackage.eINSTANCE;
 	}
 

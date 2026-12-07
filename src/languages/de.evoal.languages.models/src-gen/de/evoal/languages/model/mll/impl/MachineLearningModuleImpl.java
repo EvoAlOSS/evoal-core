@@ -1,10 +1,12 @@
 /**
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.mll.impl;
 
 import de.evoal.languages.model.base.expressions.Instance;
 
 import de.evoal.languages.model.base.impl.ModuleImpl;
+
 import de.evoal.languages.model.execution.Block;
 
 import de.evoal.languages.model.generator.PipelineDefinition;
@@ -12,8 +14,10 @@ import de.evoal.languages.model.generator.PipelineDefinition;
 import de.evoal.languages.model.mll.MachineLearningModule;
 import de.evoal.languages.model.mll.MllPackage;
 import de.evoal.languages.model.mll.TaskDescription;
+
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.NotificationChain;
+
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.InternalEObject;
 
@@ -40,7 +44,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class MachineLearningModuleImpl extends ModuleImpl implements MachineLearningModule {
+public class MachineLearningModuleImpl extends ModuleImpl implements MachineLearningModule
+{
 	/**
 	 * The cached value of the '{@link #getTask() <em>Task</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -136,7 +141,8 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected MachineLearningModuleImpl() {
+	protected MachineLearningModuleImpl()
+	{
 		super();
 	}
 
@@ -146,7 +152,8 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MllPackage.Literals.MACHINE_LEARNING_MODULE;
 	}
 
@@ -156,7 +163,8 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public TaskDescription getTask() {
+	public TaskDescription getTask()
+	{
 		return task;
 	}
 
@@ -165,10 +173,12 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetTask(TaskDescription newTask, NotificationChain msgs) {
+	public NotificationChain basicSetTask(TaskDescription newTask, NotificationChain msgs)
+	{
 		TaskDescription oldTask = task;
 		task = newTask;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, MllPackage.MACHINE_LEARNING_MODULE__TASK, oldTask, newTask);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -181,8 +191,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public void setTask(TaskDescription newTask) {
-		if (newTask != task) {
+	public void setTask(TaskDescription newTask)
+	{
+		if (newTask != task)
+		{
 			NotificationChain msgs = null;
 			if (task != null)
 				msgs = ((InternalEObject)task).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - MllPackage.MACHINE_LEARNING_MODULE__TASK, null, msgs);
@@ -201,7 +213,8 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public PipelineDefinition getValidation() {
+	public PipelineDefinition getValidation()
+	{
 		return validation;
 	}
 
@@ -210,10 +223,12 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetValidation(PipelineDefinition newValidation, NotificationChain msgs) {
+	public NotificationChain basicSetValidation(PipelineDefinition newValidation, NotificationChain msgs)
+	{
 		PipelineDefinition oldValidation = validation;
 		validation = newValidation;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, MllPackage.MACHINE_LEARNING_MODULE__VALIDATION, oldValidation, newValidation);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -226,8 +241,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public void setValidation(PipelineDefinition newValidation) {
-		if (newValidation != validation) {
+	public void setValidation(PipelineDefinition newValidation)
+	{
+		if (newValidation != validation)
+		{
 			NotificationChain msgs = null;
 			if (validation != null)
 				msgs = ((InternalEObject)validation).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - MllPackage.MACHINE_LEARNING_MODULE__VALIDATION, null, msgs);
@@ -246,7 +263,8 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public PipelineDefinition getPreparation() {
+	public PipelineDefinition getPreparation()
+	{
 		return preparation;
 	}
 
@@ -255,10 +273,12 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetPreparation(PipelineDefinition newPreparation, NotificationChain msgs) {
+	public NotificationChain basicSetPreparation(PipelineDefinition newPreparation, NotificationChain msgs)
+	{
 		PipelineDefinition oldPreparation = preparation;
 		preparation = newPreparation;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, MllPackage.MACHINE_LEARNING_MODULE__PREPARATION, oldPreparation, newPreparation);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -271,8 +291,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public void setPreparation(PipelineDefinition newPreparation) {
-		if (newPreparation != preparation) {
+	public void setPreparation(PipelineDefinition newPreparation)
+	{
+		if (newPreparation != preparation)
+		{
 			NotificationChain msgs = null;
 			if (preparation != null)
 				msgs = ((InternalEObject)preparation).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - MllPackage.MACHINE_LEARNING_MODULE__PREPARATION, null, msgs);
@@ -291,7 +313,8 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public Instance getModel() {
+	public Instance getModel()
+	{
 		return model;
 	}
 
@@ -300,10 +323,12 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetModel(Instance newModel, NotificationChain msgs) {
+	public NotificationChain basicSetModel(Instance newModel, NotificationChain msgs)
+	{
 		Instance oldModel = model;
 		model = newModel;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, MllPackage.MACHINE_LEARNING_MODULE__MODEL, oldModel, newModel);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -316,8 +341,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public void setModel(Instance newModel) {
-		if (newModel != model) {
+	public void setModel(Instance newModel)
+	{
+		if (newModel != model)
+		{
 			NotificationChain msgs = null;
 			if (model != null)
 				msgs = ((InternalEObject)model).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - MllPackage.MACHINE_LEARNING_MODULE__MODEL, null, msgs);
@@ -336,7 +363,8 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public Block getGof() {
+	public Block getGof()
+	{
 		return gof;
 	}
 
@@ -345,10 +373,12 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetGof(Block newGof, NotificationChain msgs) {
+	public NotificationChain basicSetGof(Block newGof, NotificationChain msgs)
+	{
 		Block oldGof = gof;
 		gof = newGof;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, MllPackage.MACHINE_LEARNING_MODULE__GOF, oldGof, newGof);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -361,8 +391,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public void setGof(Block newGof) {
-		if (newGof != gof) {
+	public void setGof(Block newGof)
+	{
+		if (newGof != gof)
+		{
 			NotificationChain msgs = null;
 			if (gof != null)
 				msgs = ((InternalEObject)gof).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - MllPackage.MACHINE_LEARNING_MODULE__GOF, null, msgs);
@@ -381,7 +413,8 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public Block getLearningUseCase() {
+	public Block getLearningUseCase()
+	{
 		return learningUseCase;
 	}
 
@@ -390,10 +423,12 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetLearningUseCase(Block newLearningUseCase, NotificationChain msgs) {
+	public NotificationChain basicSetLearningUseCase(Block newLearningUseCase, NotificationChain msgs)
+	{
 		Block oldLearningUseCase = learningUseCase;
 		learningUseCase = newLearningUseCase;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, MllPackage.MACHINE_LEARNING_MODULE__LEARNING_USE_CASE, oldLearningUseCase, newLearningUseCase);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -406,8 +441,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public void setLearningUseCase(Block newLearningUseCase) {
-		if (newLearningUseCase != learningUseCase) {
+	public void setLearningUseCase(Block newLearningUseCase)
+	{
+		if (newLearningUseCase != learningUseCase)
+		{
 			NotificationChain msgs = null;
 			if (learningUseCase != null)
 				msgs = ((InternalEObject)learningUseCase).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - MllPackage.MACHINE_LEARNING_MODULE__LEARNING_USE_CASE, null, msgs);
@@ -426,7 +463,8 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public PipelineDefinition getPredictionUseCase() {
+	public PipelineDefinition getPredictionUseCase()
+	{
 		return predictionUseCase;
 	}
 
@@ -435,10 +473,12 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetPredictionUseCase(PipelineDefinition newPredictionUseCase, NotificationChain msgs) {
+	public NotificationChain basicSetPredictionUseCase(PipelineDefinition newPredictionUseCase, NotificationChain msgs)
+	{
 		PipelineDefinition oldPredictionUseCase = predictionUseCase;
 		predictionUseCase = newPredictionUseCase;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, MllPackage.MACHINE_LEARNING_MODULE__PREDICTION_USE_CASE, oldPredictionUseCase, newPredictionUseCase);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -451,8 +491,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public void setPredictionUseCase(PipelineDefinition newPredictionUseCase) {
-		if (newPredictionUseCase != predictionUseCase) {
+	public void setPredictionUseCase(PipelineDefinition newPredictionUseCase)
+	{
+		if (newPredictionUseCase != predictionUseCase)
+		{
 			NotificationChain msgs = null;
 			if (predictionUseCase != null)
 				msgs = ((InternalEObject)predictionUseCase).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - MllPackage.MACHINE_LEARNING_MODULE__PREDICTION_USE_CASE, null, msgs);
@@ -471,7 +513,8 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public Block getTestingUseCase() {
+	public Block getTestingUseCase()
+	{
 		return testingUseCase;
 	}
 
@@ -480,10 +523,12 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetTestingUseCase(Block newTestingUseCase, NotificationChain msgs) {
+	public NotificationChain basicSetTestingUseCase(Block newTestingUseCase, NotificationChain msgs)
+	{
 		Block oldTestingUseCase = testingUseCase;
 		testingUseCase = newTestingUseCase;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, MllPackage.MACHINE_LEARNING_MODULE__TESTING_USE_CASE, oldTestingUseCase, newTestingUseCase);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -496,8 +541,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public void setTestingUseCase(Block newTestingUseCase) {
-		if (newTestingUseCase != testingUseCase) {
+	public void setTestingUseCase(Block newTestingUseCase)
+	{
+		if (newTestingUseCase != testingUseCase)
+		{
 			NotificationChain msgs = null;
 			if (testingUseCase != null)
 				msgs = ((InternalEObject)testingUseCase).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - MllPackage.MACHINE_LEARNING_MODULE__TESTING_USE_CASE, null, msgs);
@@ -516,7 +563,8 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public Block getResamplingUseCase() {
+	public Block getResamplingUseCase()
+	{
 		return resamplingUseCase;
 	}
 
@@ -525,10 +573,12 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetResamplingUseCase(Block newResamplingUseCase, NotificationChain msgs) {
+	public NotificationChain basicSetResamplingUseCase(Block newResamplingUseCase, NotificationChain msgs)
+	{
 		Block oldResamplingUseCase = resamplingUseCase;
 		resamplingUseCase = newResamplingUseCase;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, MllPackage.MACHINE_LEARNING_MODULE__RESAMPLING_USE_CASE, oldResamplingUseCase, newResamplingUseCase);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -541,8 +591,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public void setResamplingUseCase(Block newResamplingUseCase) {
-		if (newResamplingUseCase != resamplingUseCase) {
+	public void setResamplingUseCase(Block newResamplingUseCase)
+	{
+		if (newResamplingUseCase != resamplingUseCase)
+		{
 			NotificationChain msgs = null;
 			if (resamplingUseCase != null)
 				msgs = ((InternalEObject)resamplingUseCase).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - MllPackage.MACHINE_LEARNING_MODULE__RESAMPLING_USE_CASE, null, msgs);
@@ -561,8 +613,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case MllPackage.MACHINE_LEARNING_MODULE__TASK:
 				return basicSetTask(null, msgs);
 			case MllPackage.MACHINE_LEARNING_MODULE__VALIDATION:
@@ -591,8 +645,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MllPackage.MACHINE_LEARNING_MODULE__TASK:
 				return getTask();
 			case MllPackage.MACHINE_LEARNING_MODULE__VALIDATION:
@@ -621,8 +677,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MllPackage.MACHINE_LEARNING_MODULE__TASK:
 				setTask((TaskDescription)newValue);
 				return;
@@ -660,8 +718,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MllPackage.MACHINE_LEARNING_MODULE__TASK:
 				setTask((TaskDescription)null);
 				return;
@@ -699,8 +759,10 @@ public class MachineLearningModuleImpl extends ModuleImpl implements MachineLear
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MllPackage.MACHINE_LEARNING_MODULE__TASK:
 				return task != null;
 			case MllPackage.MACHINE_LEARNING_MODULE__VALIDATION:

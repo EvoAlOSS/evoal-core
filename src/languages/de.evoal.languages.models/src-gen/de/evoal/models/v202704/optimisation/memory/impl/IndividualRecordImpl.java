@@ -36,7 +36,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class IndividualRecordImpl extends IndividualImpl implements IndividualRecord {
+public class IndividualRecordImpl extends IndividualImpl implements IndividualRecord
+{
 	/**
 	 * The cached value of the '{@link #getRelationships() <em>Relationships</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -62,7 +63,8 @@ public class IndividualRecordImpl extends IndividualImpl implements IndividualRe
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected IndividualRecordImpl() {
+	protected IndividualRecordImpl()
+	{
 		super();
 	}
 
@@ -72,7 +74,8 @@ public class IndividualRecordImpl extends IndividualImpl implements IndividualRe
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.INDIVIDUAL_RECORD;
 	}
 
@@ -82,8 +85,10 @@ public class IndividualRecordImpl extends IndividualImpl implements IndividualRe
 	 * @generated
 	 */
 	@Override
-	public EList<Relationship> getRelationships() {
-		if (relationships == null) {
+	public EList<Relationship> getRelationships()
+	{
+		if (relationships == null)
+		{
 			relationships = new EObjectContainmentEList<Relationship>(Relationship.class, this, MemoryPackage.INDIVIDUAL_RECORD__RELATIONSHIPS);
 		}
 		return relationships;
@@ -95,8 +100,10 @@ public class IndividualRecordImpl extends IndividualImpl implements IndividualRe
 	 * @generated
 	 */
 	@Override
-	public EMap<String, Object> getProperties() {
-		if (properties == null) {
+	public EMap<String, Object> getProperties()
+	{
+		if (properties == null)
+		{
 			properties = new EcoreEMap<String,Object>(MemoryPackage.Literals.PROPERTY_ENTRY, PropertyEntryImpl.class, this, MemoryPackage.INDIVIDUAL_RECORD__PROPERTIES);
 		}
 		return properties;
@@ -108,8 +115,10 @@ public class IndividualRecordImpl extends IndividualImpl implements IndividualRe
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL_RECORD__RELATIONSHIPS:
 				return ((InternalEList<?>)getRelationships()).basicRemove(otherEnd, msgs);
 			case MemoryPackage.INDIVIDUAL_RECORD__PROPERTIES:
@@ -124,8 +133,10 @@ public class IndividualRecordImpl extends IndividualImpl implements IndividualRe
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL_RECORD__RELATIONSHIPS:
 				return getRelationships();
 			case MemoryPackage.INDIVIDUAL_RECORD__PROPERTIES:
@@ -142,8 +153,10 @@ public class IndividualRecordImpl extends IndividualImpl implements IndividualRe
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL_RECORD__RELATIONSHIPS:
 				getRelationships().clear();
 				getRelationships().addAll((Collection<? extends Relationship>)newValue);
@@ -161,8 +174,10 @@ public class IndividualRecordImpl extends IndividualImpl implements IndividualRe
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL_RECORD__RELATIONSHIPS:
 				getRelationships().clear();
 				return;
@@ -179,8 +194,10 @@ public class IndividualRecordImpl extends IndividualImpl implements IndividualRe
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL_RECORD__RELATIONSHIPS:
 				return relationships != null && !relationships.isEmpty();
 			case MemoryPackage.INDIVIDUAL_RECORD__PROPERTIES:

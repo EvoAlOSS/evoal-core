@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -19,7 +20,8 @@ package de.evoal.languages.model.base.expressions;
  * @model
  * @generated
  */
-public interface RealLiteral extends NumberLiteral {
+public interface RealLiteral extends NumberLiteral
+{
 	/**
 	 * Returns the value of the '<em><b>Literal</b></em>' attribute.
 	 * <!-- begin-user-doc -->

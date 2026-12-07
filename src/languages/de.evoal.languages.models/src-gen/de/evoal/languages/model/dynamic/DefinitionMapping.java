@@ -30,7 +30,8 @@ import org.eclipse.emf.ecore.EStructuralFeature;
  * @model
  * @generated
  */
-public interface DefinitionMapping extends Mapping {
+public interface DefinitionMapping extends Mapping
+{
 	/**
 	 * Returns the value of the '<em><b>Source</b></em>' reference.
 	 * <!-- begin-user-doc -->

@@ -20,21 +20,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
+public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static ModelFactory init() {
-		try {
+	public static ModelFactory init()
+	{
+		try
+		{
 			ModelFactory theModelFactory = (ModelFactory)EPackage.Registry.INSTANCE.getEFactory(ModelPackage.eNS_URI);
-			if (theModelFactory != null) {
+			if (theModelFactory != null)
+			{
 				return theModelFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new ModelFactoryImpl();
@@ -46,7 +51,8 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ModelFactoryImpl() {
+	public ModelFactoryImpl()
+	{
 		super();
 	}
 
@@ -56,8 +62,10 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case ModelPackage.OPTIMISATION_MODULE: return createOptimisationModule();
 			case ModelPackage.PROBLEM: return createProblem();
 			case ModelPackage.MAXIMISE_GOAL: return createMaximiseGoal();
@@ -74,8 +82,10 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * @generated
 	 */
 	@Override
-	public Object createFromString(EDataType eDataType, String initialValue) {
-		switch (eDataType.getClassifierID()) {
+	public Object createFromString(EDataType eDataType, String initialValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			case ModelPackage.DIRECTION:
 				return createDirectionFromString(eDataType, initialValue);
 			default:
@@ -89,8 +99,10 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * @generated
 	 */
 	@Override
-	public String convertToString(EDataType eDataType, Object instanceValue) {
-		switch (eDataType.getClassifierID()) {
+	public String convertToString(EDataType eDataType, Object instanceValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			case ModelPackage.DIRECTION:
 				return convertDirectionToString(eDataType, instanceValue);
 			default:
@@ -104,7 +116,8 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * @generated
 	 */
 	@Override
-	public OptimisationModule createOptimisationModule() {
+	public OptimisationModule createOptimisationModule()
+	{
 		OptimisationModuleImpl optimisationModule = new OptimisationModuleImpl();
 		return optimisationModule;
 	}
@@ -115,7 +128,8 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * @generated
 	 */
 	@Override
-	public Problem createProblem() {
+	public Problem createProblem()
+	{
 		ProblemImpl problem = new ProblemImpl();
 		return problem;
 	}
@@ -126,7 +140,8 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * @generated
 	 */
 	@Override
-	public MaximiseGoal createMaximiseGoal() {
+	public MaximiseGoal createMaximiseGoal()
+	{
 		MaximiseGoalImpl maximiseGoal = new MaximiseGoalImpl();
 		return maximiseGoal;
 	}
@@ -137,7 +152,8 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * @generated
 	 */
 	@Override
-	public MinimiseGoal createMinimiseGoal() {
+	public MinimiseGoal createMinimiseGoal()
+	{
 		MinimiseGoalImpl minimiseGoal = new MinimiseGoalImpl();
 		return minimiseGoal;
 	}
@@ -148,7 +164,8 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * @generated
 	 */
 	@Override
-	public TargetGoal createTargetGoal() {
+	public TargetGoal createTargetGoal()
+	{
 		TargetGoalImpl targetGoal = new TargetGoalImpl();
 		return targetGoal;
 	}
@@ -158,7 +175,8 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Direction createDirectionFromString(EDataType eDataType, String initialValue) {
+	public Direction createDirectionFromString(EDataType eDataType, String initialValue)
+	{
 		Direction result = Direction.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -169,7 +187,8 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertDirectionToString(EDataType eDataType, Object instanceValue) {
+	public String convertDirectionToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -179,7 +198,8 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * @generated
 	 */
 	@Override
-	public ModelPackage getModelPackage() {
+	public ModelPackage getModelPackage()
+	{
 		return (ModelPackage)getEPackage();
 	}
 
@@ -190,7 +210,8 @@ public class ModelFactoryImpl extends EFactoryImpl implements ModelFactory {
 	 * @generated
 	 */
 	@Deprecated
-	public static ModelPackage getPackage() {
+	public static ModelPackage getPackage()
+	{
 		return ModelPackage.eINSTANCE;
 	}
 

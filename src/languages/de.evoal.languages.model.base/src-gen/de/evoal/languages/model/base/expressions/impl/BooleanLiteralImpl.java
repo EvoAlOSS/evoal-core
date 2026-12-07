@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -28,7 +29,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral {
+public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral
+{
 	/**
 	 * The default value of the '{@link #isLiteral() <em>Literal</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -54,7 +56,8 @@ public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected BooleanLiteralImpl() {
+	protected BooleanLiteralImpl()
+	{
 		super();
 	}
 
@@ -64,7 +67,8 @@ public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.BOOLEAN_LITERAL;
 	}
 
@@ -74,7 +78,8 @@ public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral {
 	 * @generated
 	 */
 	@Override
-	public boolean isLiteral() {
+	public boolean isLiteral()
+	{
 		return literal;
 	}
 
@@ -84,7 +89,8 @@ public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral {
 	 * @generated
 	 */
 	@Override
-	public void setLiteral(boolean newLiteral) {
+	public void setLiteral(boolean newLiteral)
+	{
 		boolean oldLiteral = literal;
 		literal = newLiteral;
 		if (eNotificationRequired())
@@ -97,7 +103,8 @@ public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral {
 	 * @generated
 	 */
 	@Override
-	public Boolean getValue() {
+	public Boolean getValue()
+	{
 		return isLiteral();
 	}
 
@@ -107,8 +114,10 @@ public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.BOOLEAN_LITERAL__LITERAL:
 				return isLiteral();
 		}
@@ -121,8 +130,10 @@ public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.BOOLEAN_LITERAL__LITERAL:
 				setLiteral((Boolean)newValue);
 				return;
@@ -136,8 +147,10 @@ public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.BOOLEAN_LITERAL__LITERAL:
 				setLiteral(LITERAL_EDEFAULT);
 				return;
@@ -151,8 +164,10 @@ public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.BOOLEAN_LITERAL__LITERAL:
 				return literal != LITERAL_EDEFAULT;
 		}
@@ -165,8 +180,10 @@ public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral {
 	 * @generated
 	 */
 	@Override
-	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
-		switch (operationID) {
+	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException
+	{
+		switch (operationID)
+		{
 			case ExpressionsPackage.BOOLEAN_LITERAL___GET_VALUE:
 				return getValue();
 		}
@@ -179,7 +196,8 @@ public class BooleanLiteralImpl extends LiteralImpl implements BooleanLiteral {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

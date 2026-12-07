@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class BooleanTypeImpl extends BaseTypeImpl implements BooleanType {
+public class BooleanTypeImpl extends BaseTypeImpl implements BooleanType
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected BooleanTypeImpl() {
+	protected BooleanTypeImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public class BooleanTypeImpl extends BaseTypeImpl implements BooleanType {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return TypesPackage.Literals.BOOLEAN_TYPE;
 	}
 

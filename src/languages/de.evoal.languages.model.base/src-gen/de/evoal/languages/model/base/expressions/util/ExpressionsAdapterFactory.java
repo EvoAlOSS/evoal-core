@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.util;
 
@@ -19,7 +20,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.languages.model.base.expressions.ExpressionsPackage
  * @generated
  */
-public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
+public class ExpressionsAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -34,8 +36,10 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ExpressionsAdapterFactory() {
-		if (modelPackage == null) {
+	public ExpressionsAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = ExpressionsPackage.eINSTANCE;
 		}
 	}
@@ -49,11 +53,14 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -66,145 +73,181 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected ExpressionsSwitch<Adapter> modelSwitch =
-		new ExpressionsSwitch<Adapter>() {
+		new ExpressionsSwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseExpression(Expression object) {
+			public Adapter caseExpression(Expression object)
+			{
 				return createExpressionAdapter();
 			}
 			@Override
-			public Adapter caseReadExpression(ReadExpression object) {
+			public Adapter caseReadExpression(ReadExpression object)
+			{
 				return createReadExpressionAdapter();
 			}
 			@Override
-			public Adapter caseConstantExpression(ConstantExpression object) {
+			public Adapter caseConstantExpression(ConstantExpression object)
+			{
 				return createConstantExpressionAdapter();
 			}
 			@Override
-			public Adapter caseWriteExpression(WriteExpression object) {
+			public Adapter caseWriteExpression(WriteExpression object)
+			{
 				return createWriteExpressionAdapter();
 			}
 			@Override
-			public Adapter caseOrExpression(OrExpression object) {
+			public Adapter caseOrExpression(OrExpression object)
+			{
 				return createOrExpressionAdapter();
 			}
 			@Override
-			public Adapter caseXorExpression(XorExpression object) {
+			public Adapter caseXorExpression(XorExpression object)
+			{
 				return createXorExpressionAdapter();
 			}
 			@Override
-			public Adapter caseAndExpression(AndExpression object) {
+			public Adapter caseAndExpression(AndExpression object)
+			{
 				return createAndExpressionAdapter();
 			}
 			@Override
-			public Adapter caseNotExpression(NotExpression object) {
+			public Adapter caseNotExpression(NotExpression object)
+			{
 				return createNotExpressionAdapter();
 			}
 			@Override
-			public Adapter caseComparisonExpression(ComparisonExpression object) {
+			public Adapter caseComparisonExpression(ComparisonExpression object)
+			{
 				return createComparisonExpressionAdapter();
 			}
 			@Override
-			public Adapter casePartialComparisonExpression(PartialComparisonExpression object) {
+			public Adapter casePartialComparisonExpression(PartialComparisonExpression object)
+			{
 				return createPartialComparisonExpressionAdapter();
 			}
 			@Override
-			public Adapter caseAddOrSubtractExpression(AddOrSubtractExpression object) {
+			public Adapter caseAddOrSubtractExpression(AddOrSubtractExpression object)
+			{
 				return createAddOrSubtractExpressionAdapter();
 			}
 			@Override
-			public Adapter caseMultiplyDivideModuloExpression(MultiplyDivideModuloExpression object) {
+			public Adapter caseMultiplyDivideModuloExpression(MultiplyDivideModuloExpression object)
+			{
 				return createMultiplyDivideModuloExpressionAdapter();
 			}
 			@Override
-			public Adapter casePowerOfExpression(PowerOfExpression object) {
+			public Adapter casePowerOfExpression(PowerOfExpression object)
+			{
 				return createPowerOfExpressionAdapter();
 			}
 			@Override
-			public Adapter caseUnaryAddOrSubtractExpression(UnaryAddOrSubtractExpression object) {
+			public Adapter caseUnaryAddOrSubtractExpression(UnaryAddOrSubtractExpression object)
+			{
 				return createUnaryAddOrSubtractExpressionAdapter();
 			}
 			@Override
-			public Adapter caseLiteral(Literal object) {
+			public Adapter caseLiteral(Literal object)
+			{
 				return createLiteralAdapter();
 			}
 			@Override
-			public Adapter caseNumberLiteral(NumberLiteral object) {
+			public Adapter caseNumberLiteral(NumberLiteral object)
+			{
 				return createNumberLiteralAdapter();
 			}
 			@Override
-			public Adapter caseIntegerLiteral(IntegerLiteral object) {
+			public Adapter caseIntegerLiteral(IntegerLiteral object)
+			{
 				return createIntegerLiteralAdapter();
 			}
 			@Override
-			public Adapter caseRealLiteral(RealLiteral object) {
+			public Adapter caseRealLiteral(RealLiteral object)
+			{
 				return createRealLiteralAdapter();
 			}
 			@Override
-			public Adapter caseStringLiteral(StringLiteral object) {
+			public Adapter caseStringLiteral(StringLiteral object)
+			{
 				return createStringLiteralAdapter();
 			}
 			@Override
-			public Adapter caseInstance(Instance object) {
+			public Adapter caseInstance(Instance object)
+			{
 				return createInstanceAdapter();
 			}
 			@Override
-			public Adapter caseAttribute(Attribute object) {
+			public Adapter caseAttribute(Attribute object)
+			{
 				return createAttributeAdapter();
 			}
 			@Override
-			public Adapter caseValueReference(ValueReference object) {
+			public Adapter caseValueReference(ValueReference object)
+			{
 				return createValueReferenceAdapter();
 			}
 			@Override
-			public Adapter caseAttributeReference(AttributeReference object) {
+			public Adapter caseAttributeReference(AttributeReference object)
+			{
 				return createAttributeReferenceAdapter();
 			}
 			@Override
-			public Adapter caseSelfReference(SelfReference object) {
+			public Adapter caseSelfReference(SelfReference object)
+			{
 				return createSelfReferenceAdapter();
 			}
 			@Override
-			public Adapter caseConfigurationReference(ConfigurationReference object) {
+			public Adapter caseConfigurationReference(ConfigurationReference object)
+			{
 				return createConfigurationReferenceAdapter();
 			}
 			@Override
-			public Adapter caseValueDefinitionReference(ValueDefinitionReference object) {
+			public Adapter caseValueDefinitionReference(ValueDefinitionReference object)
+			{
 				return createValueDefinitionReferenceAdapter();
 			}
 			@Override
-			public Adapter caseAttributeDefinitionReference(AttributeDefinitionReference object) {
+			public Adapter caseAttributeDefinitionReference(AttributeDefinitionReference object)
+			{
 				return createAttributeDefinitionReferenceAdapter();
 			}
 			@Override
-			public Adapter caseLiteralDefinitionReference(LiteralDefinitionReference object) {
+			public Adapter caseLiteralDefinitionReference(LiteralDefinitionReference object)
+			{
 				return createLiteralDefinitionReferenceAdapter();
 			}
 			@Override
-			public Adapter caseTypeDefinitionReference(TypeDefinitionReference object) {
+			public Adapter caseTypeDefinitionReference(TypeDefinitionReference object)
+			{
 				return createTypeDefinitionReferenceAdapter();
 			}
 			@Override
-			public Adapter caseBooleanLiteral(BooleanLiteral object) {
+			public Adapter caseBooleanLiteral(BooleanLiteral object)
+			{
 				return createBooleanLiteralAdapter();
 			}
 			@Override
-			public Adapter caseCall(Call object) {
+			public Adapter caseCall(Call object)
+			{
 				return createCallAdapter();
 			}
 			@Override
-			public Adapter casePathExpression(PathExpression object) {
+			public Adapter casePathExpression(PathExpression object)
+			{
 				return createPathExpressionAdapter();
 			}
 			@Override
-			public Adapter caseParantheses(Parantheses object) {
+			public Adapter caseParantheses(Parantheses object)
+			{
 				return createParanthesesAdapter();
 			}
 			@Override
-			public Adapter caseArray(Array object) {
+			public Adapter caseArray(Array object)
+			{
 				return createArrayAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -218,7 +261,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -233,7 +277,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Expression
 	 * @generated
 	 */
-	public Adapter createExpressionAdapter() {
+	public Adapter createExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -247,7 +292,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ReadExpression
 	 * @generated
 	 */
-	public Adapter createReadExpressionAdapter() {
+	public Adapter createReadExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -261,7 +307,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ConstantExpression
 	 * @generated
 	 */
-	public Adapter createConstantExpressionAdapter() {
+	public Adapter createConstantExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -275,7 +322,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.WriteExpression
 	 * @generated
 	 */
-	public Adapter createWriteExpressionAdapter() {
+	public Adapter createWriteExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -289,7 +337,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.OrExpression
 	 * @generated
 	 */
-	public Adapter createOrExpressionAdapter() {
+	public Adapter createOrExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -303,7 +352,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.XorExpression
 	 * @generated
 	 */
-	public Adapter createXorExpressionAdapter() {
+	public Adapter createXorExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -317,7 +367,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.AndExpression
 	 * @generated
 	 */
-	public Adapter createAndExpressionAdapter() {
+	public Adapter createAndExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -331,7 +382,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.NotExpression
 	 * @generated
 	 */
-	public Adapter createNotExpressionAdapter() {
+	public Adapter createNotExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -345,7 +397,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ComparisonExpression
 	 * @generated
 	 */
-	public Adapter createComparisonExpressionAdapter() {
+	public Adapter createComparisonExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -359,7 +412,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.PartialComparisonExpression
 	 * @generated
 	 */
-	public Adapter createPartialComparisonExpressionAdapter() {
+	public Adapter createPartialComparisonExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -373,7 +427,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.AddOrSubtractExpression
 	 * @generated
 	 */
-	public Adapter createAddOrSubtractExpressionAdapter() {
+	public Adapter createAddOrSubtractExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -387,7 +442,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.MultiplyDivideModuloExpression
 	 * @generated
 	 */
-	public Adapter createMultiplyDivideModuloExpressionAdapter() {
+	public Adapter createMultiplyDivideModuloExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -401,7 +457,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.PowerOfExpression
 	 * @generated
 	 */
-	public Adapter createPowerOfExpressionAdapter() {
+	public Adapter createPowerOfExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -415,7 +472,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.UnaryAddOrSubtractExpression
 	 * @generated
 	 */
-	public Adapter createUnaryAddOrSubtractExpressionAdapter() {
+	public Adapter createUnaryAddOrSubtractExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -429,7 +487,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Literal
 	 * @generated
 	 */
-	public Adapter createLiteralAdapter() {
+	public Adapter createLiteralAdapter()
+	{
 		return null;
 	}
 
@@ -443,7 +502,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.NumberLiteral
 	 * @generated
 	 */
-	public Adapter createNumberLiteralAdapter() {
+	public Adapter createNumberLiteralAdapter()
+	{
 		return null;
 	}
 
@@ -457,7 +517,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.IntegerLiteral
 	 * @generated
 	 */
-	public Adapter createIntegerLiteralAdapter() {
+	public Adapter createIntegerLiteralAdapter()
+	{
 		return null;
 	}
 
@@ -471,7 +532,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.RealLiteral
 	 * @generated
 	 */
-	public Adapter createRealLiteralAdapter() {
+	public Adapter createRealLiteralAdapter()
+	{
 		return null;
 	}
 
@@ -485,7 +547,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.StringLiteral
 	 * @generated
 	 */
-	public Adapter createStringLiteralAdapter() {
+	public Adapter createStringLiteralAdapter()
+	{
 		return null;
 	}
 
@@ -499,7 +562,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Instance
 	 * @generated
 	 */
-	public Adapter createInstanceAdapter() {
+	public Adapter createInstanceAdapter()
+	{
 		return null;
 	}
 
@@ -513,7 +577,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Attribute
 	 * @generated
 	 */
-	public Adapter createAttributeAdapter() {
+	public Adapter createAttributeAdapter()
+	{
 		return null;
 	}
 
@@ -527,7 +592,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ValueReference
 	 * @generated
 	 */
-	public Adapter createValueReferenceAdapter() {
+	public Adapter createValueReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -541,7 +607,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.AttributeReference
 	 * @generated
 	 */
-	public Adapter createAttributeReferenceAdapter() {
+	public Adapter createAttributeReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -555,7 +622,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.SelfReference
 	 * @generated
 	 */
-	public Adapter createSelfReferenceAdapter() {
+	public Adapter createSelfReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -569,7 +637,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ConfigurationReference
 	 * @generated
 	 */
-	public Adapter createConfigurationReferenceAdapter() {
+	public Adapter createConfigurationReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -583,7 +652,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ValueDefinitionReference
 	 * @generated
 	 */
-	public Adapter createValueDefinitionReferenceAdapter() {
+	public Adapter createValueDefinitionReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -597,7 +667,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.AttributeDefinitionReference
 	 * @generated
 	 */
-	public Adapter createAttributeDefinitionReferenceAdapter() {
+	public Adapter createAttributeDefinitionReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -611,7 +682,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.LiteralDefinitionReference
 	 * @generated
 	 */
-	public Adapter createLiteralDefinitionReferenceAdapter() {
+	public Adapter createLiteralDefinitionReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -625,7 +697,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.TypeDefinitionReference
 	 * @generated
 	 */
-	public Adapter createTypeDefinitionReferenceAdapter() {
+	public Adapter createTypeDefinitionReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -639,7 +712,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.BooleanLiteral
 	 * @generated
 	 */
-	public Adapter createBooleanLiteralAdapter() {
+	public Adapter createBooleanLiteralAdapter()
+	{
 		return null;
 	}
 
@@ -653,7 +727,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Call
 	 * @generated
 	 */
-	public Adapter createCallAdapter() {
+	public Adapter createCallAdapter()
+	{
 		return null;
 	}
 
@@ -667,7 +742,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.PathExpression
 	 * @generated
 	 */
-	public Adapter createPathExpressionAdapter() {
+	public Adapter createPathExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -681,7 +757,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Parantheses
 	 * @generated
 	 */
-	public Adapter createParanthesesAdapter() {
+	public Adapter createParanthesesAdapter()
+	{
 		return null;
 	}
 
@@ -695,7 +772,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Array
 	 * @generated
 	 */
-	public Adapter createArrayAdapter() {
+	public Adapter createArrayAdapter()
+	{
 		return null;
 	}
 
@@ -707,7 +785,8 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

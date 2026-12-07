@@ -31,7 +31,8 @@ package de.evoal.models.v202704.optimisation.memory;
  * @model
  * @generated
  */
-public interface IndividualStub extends Individual {
+public interface IndividualStub extends Individual
+{
 	/**
 	 * Returns the value of the '<em><b>Iteration</b></em>' attribute.
 	 * <!-- begin-user-doc -->

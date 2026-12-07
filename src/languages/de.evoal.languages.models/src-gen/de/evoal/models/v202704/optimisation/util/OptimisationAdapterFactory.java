@@ -24,7 +24,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.models.v202704.optimisation.OptimisationPackage
  * @generated
  */
-public class OptimisationAdapterFactory extends AdapterFactoryImpl {
+public class OptimisationAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -39,8 +40,10 @@ public class OptimisationAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public OptimisationAdapterFactory() {
-		if (modelPackage == null) {
+	public OptimisationAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = OptimisationPackage.eINSTANCE;
 		}
 	}
@@ -54,11 +57,14 @@ public class OptimisationAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -71,21 +77,26 @@ public class OptimisationAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected OptimisationSwitch<Adapter> modelSwitch =
-		new OptimisationSwitch<Adapter>() {
+		new OptimisationSwitch<Adapter>()
+		{
 			@Override
-			public <T> Adapter caseComparable(Comparable<T> object) {
+			public <T> Adapter caseComparable(Comparable<T> object)
+			{
 				return createComparableAdapter();
 			}
 			@Override
-			public <T> Adapter caseStream(Stream<T> object) {
+			public <T> Adapter caseStream(Stream<T> object)
+			{
 				return createStreamAdapter();
 			}
 			@Override
-			public <T> Adapter caseList(List<T> object) {
+			public <T> Adapter caseList(List<T> object)
+			{
 				return createListAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -99,7 +110,8 @@ public class OptimisationAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -114,7 +126,8 @@ public class OptimisationAdapterFactory extends AdapterFactoryImpl {
 	 * @see java.lang.Comparable
 	 * @generated
 	 */
-	public Adapter createComparableAdapter() {
+	public Adapter createComparableAdapter()
+	{
 		return null;
 	}
 
@@ -128,7 +141,8 @@ public class OptimisationAdapterFactory extends AdapterFactoryImpl {
 	 * @see java.util.stream.Stream
 	 * @generated
 	 */
-	public Adapter createStreamAdapter() {
+	public Adapter createStreamAdapter()
+	{
 		return null;
 	}
 
@@ -142,7 +156,8 @@ public class OptimisationAdapterFactory extends AdapterFactoryImpl {
 	 * @see java.util.List
 	 * @generated
 	 */
-	public Adapter createListAdapter() {
+	public Adapter createListAdapter()
+	{
 		return null;
 	}
 
@@ -154,7 +169,8 @@ public class OptimisationAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

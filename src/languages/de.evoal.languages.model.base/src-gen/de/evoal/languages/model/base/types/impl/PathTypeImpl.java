@@ -15,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class PathTypeImpl extends TypeImpl implements PathType {
+public class PathTypeImpl extends TypeImpl implements PathType
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected PathTypeImpl() {
+	protected PathTypeImpl()
+	{
 		super();
 	}
 
@@ -31,7 +33,8 @@ public class PathTypeImpl extends TypeImpl implements PathType {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return TypesPackage.Literals.PATH_TYPE;
 	}
 

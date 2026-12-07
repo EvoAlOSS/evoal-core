@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -30,7 +31,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implements BaseDataDescription {
+public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implements BaseDataDescription
+{
 	/**
 	 * The default value of the '{@link #getRepresentation() <em>Representation</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -56,7 +58,8 @@ public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implem
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected BaseDataDescriptionImpl() {
+	protected BaseDataDescriptionImpl()
+	{
 		super();
 	}
 
@@ -66,7 +69,8 @@ public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.BASE_DATA_DESCRIPTION;
 	}
 
@@ -76,7 +80,8 @@ public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public RepresentationType getRepresentation() {
+	public RepresentationType getRepresentation()
+	{
 		return representation;
 	}
 
@@ -86,7 +91,8 @@ public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public void setRepresentation(RepresentationType newRepresentation) {
+	public void setRepresentation(RepresentationType newRepresentation)
+	{
 		RepresentationType oldRepresentation = representation;
 		representation = newRepresentation == null ? REPRESENTATION_EDEFAULT : newRepresentation;
 		if (eNotificationRequired())
@@ -99,7 +105,8 @@ public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public ScaleType getScale() {
+	public ScaleType getScale()
+	{
 		// TODO: implement this method
 		// Ensure that you remove @generated or mark it @generated NOT
 		throw new UnsupportedOperationException();
@@ -111,8 +118,10 @@ public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.BASE_DATA_DESCRIPTION__REPRESENTATION:
 				return getRepresentation();
 		}
@@ -125,8 +134,10 @@ public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.BASE_DATA_DESCRIPTION__REPRESENTATION:
 				setRepresentation((RepresentationType)newValue);
 				return;
@@ -140,8 +151,10 @@ public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.BASE_DATA_DESCRIPTION__REPRESENTATION:
 				setRepresentation(REPRESENTATION_EDEFAULT);
 				return;
@@ -155,8 +168,10 @@ public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.BASE_DATA_DESCRIPTION__REPRESENTATION:
 				return representation != REPRESENTATION_EDEFAULT;
 		}
@@ -169,8 +184,10 @@ public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
-		switch (operationID) {
+	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException
+	{
+		switch (operationID)
+		{
 			case DefinitionsPackage.BASE_DATA_DESCRIPTION___GET_SCALE:
 				return getScale();
 		}
@@ -183,7 +200,8 @@ public abstract class BaseDataDescriptionImpl extends DataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

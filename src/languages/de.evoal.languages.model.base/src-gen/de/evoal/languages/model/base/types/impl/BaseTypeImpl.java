@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class BaseTypeImpl extends TypeImpl implements BaseType {
+public class BaseTypeImpl extends TypeImpl implements BaseType
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected BaseTypeImpl() {
+	protected BaseTypeImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public class BaseTypeImpl extends TypeImpl implements BaseType {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return TypesPackage.Literals.BASE_TYPE;
 	}
 

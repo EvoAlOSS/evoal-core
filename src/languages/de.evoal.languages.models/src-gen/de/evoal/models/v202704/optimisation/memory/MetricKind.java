@@ -23,7 +23,8 @@ import org.eclipse.emf.common.util.Enumerator;
  * @model
  * @generated
  */
-public enum MetricKind implements Enumerator {
+public enum MetricKind implements Enumerator
+{
 	/**
 	 * The '<em><b>Counter</b></em>' literal object.
 	 * <!-- begin-user-doc -->
@@ -93,7 +94,8 @@ public enum MetricKind implements Enumerator {
 	 * @generated
 	 */
 	private static final MetricKind[] VALUES_ARRAY =
-		new MetricKind[] {
+		new MetricKind[]
+		{
 			COUNTER,
 			MEASURE,
 		};
@@ -114,10 +116,13 @@ public enum MetricKind implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static MetricKind get(String literal) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static MetricKind get(String literal)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			MetricKind result = VALUES_ARRAY[i];
-			if (result.toString().equals(literal)) {
+			if (result.toString().equals(literal))
+			{
 				return result;
 			}
 		}
@@ -132,10 +137,13 @@ public enum MetricKind implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static MetricKind getByName(String name) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static MetricKind getByName(String name)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			MetricKind result = VALUES_ARRAY[i];
-			if (result.getName().equals(name)) {
+			if (result.getName().equals(name))
+			{
 				return result;
 			}
 		}
@@ -150,8 +158,10 @@ public enum MetricKind implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static MetricKind get(int value) {
-		switch (value) {
+	public static MetricKind get(int value)
+	{
+		switch (value)
+		{
 			case COUNTER_VALUE: return COUNTER;
 			case MEASURE_VALUE: return MEASURE;
 		}
@@ -185,7 +195,8 @@ public enum MetricKind implements Enumerator {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private MetricKind(int value, String name, String literal) {
+	private MetricKind(int value, String name, String literal)
+	{
 		this.value = value;
 		this.name = name;
 		this.literal = literal;
@@ -197,7 +208,8 @@ public enum MetricKind implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public int getValue() {
+	public int getValue()
+	{
 	  return value;
 	}
 
@@ -207,7 +219,8 @@ public enum MetricKind implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 	  return name;
 	}
 
@@ -217,7 +230,8 @@ public enum MetricKind implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getLiteral() {
+	public String getLiteral()
+	{
 	  return literal;
 	}
 
@@ -228,7 +242,8 @@ public enum MetricKind implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		return literal;
 	}
 	

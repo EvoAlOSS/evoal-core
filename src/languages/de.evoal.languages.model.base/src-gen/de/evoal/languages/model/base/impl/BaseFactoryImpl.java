@@ -1,10 +1,12 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.impl;
 
 import de.evoal.languages.model.base.BaseFactory;
 import de.evoal.languages.model.base.BasePackage;
 import de.evoal.languages.model.base.Import;
+
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
@@ -19,21 +21,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class BaseFactoryImpl extends EFactoryImpl implements BaseFactory {
+public class BaseFactoryImpl extends EFactoryImpl implements BaseFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static BaseFactory init() {
-		try {
+	public static BaseFactory init()
+	{
+		try
+		{
 			BaseFactory theBaseFactory = (BaseFactory)EPackage.Registry.INSTANCE.getEFactory(BasePackage.eNS_URI);
-			if (theBaseFactory != null) {
+			if (theBaseFactory != null)
+			{
 				return theBaseFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new BaseFactoryImpl();
@@ -45,7 +52,8 @@ public class BaseFactoryImpl extends EFactoryImpl implements BaseFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public BaseFactoryImpl() {
+	public BaseFactoryImpl()
+	{
 		super();
 	}
 
@@ -55,8 +63,10 @@ public class BaseFactoryImpl extends EFactoryImpl implements BaseFactory {
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case BasePackage.IMPORT: return createImport();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
@@ -69,7 +79,8 @@ public class BaseFactoryImpl extends EFactoryImpl implements BaseFactory {
 	 * @generated
 	 */
 	@Override
-	public Import createImport() {
+	public Import createImport()
+	{
 		ImportImpl import_ = new ImportImpl();
 		return import_;
 	}
@@ -80,7 +91,8 @@ public class BaseFactoryImpl extends EFactoryImpl implements BaseFactory {
 	 * @generated
 	 */
 	@Override
-	public BasePackage getBasePackage() {
+	public BasePackage getBasePackage()
+	{
 		return (BasePackage)getEPackage();
 	}
 
@@ -91,7 +103,8 @@ public class BaseFactoryImpl extends EFactoryImpl implements BaseFactory {
 	 * @generated
 	 */
 	@Deprecated
-	public static BasePackage getPackage() {
+	public static BasePackage getPackage()
+	{
 		return BasePackage.eINSTANCE;
 	}
 

@@ -27,7 +27,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface OrderedIterationStep extends IterationStep {
+public interface OrderedIterationStep extends IterationStep
+{
 	/**
 	 * Returns the value of the '<em><b>Ranks</b></em>' containment reference list.
 	 * The list contents are of type {@link de.evoal.models.v202704.optimisation.memory.Rank}.

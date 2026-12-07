@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution;
 
@@ -26,7 +26,8 @@ package de.evoal.languages.model.execution;
  * @model
  * @generated
  */
-public interface NamedVariable extends Variable {
+public interface NamedVariable extends Variable
+{
 	/**
 	 * Returns the value of the '<em><b>Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->

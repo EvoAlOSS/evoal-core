@@ -41,7 +41,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class OptimisationPackageImpl extends EPackageImpl implements OptimisationPackage {
+public class OptimisationPackageImpl extends EPackageImpl implements OptimisationPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -99,7 +100,8 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 	 * @see #init()
 	 * @generated
 	 */
-	private OptimisationPackageImpl() {
+	private OptimisationPackageImpl()
+	{
 		super(eNS_URI, OptimisationFactory.eINSTANCE);
 	}
 	/**
@@ -121,7 +123,8 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static OptimisationPackage init() {
+	public static OptimisationPackage init()
+	{
 		if (isInited) return (OptimisationPackage)EPackage.Registry.INSTANCE.getEPackage(OptimisationPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -167,7 +170,8 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 	 * @generated
 	 */
 	@Override
-	public EClass getComparable() {
+	public EClass getComparable()
+	{
 		return comparableEClass;
 	}
 
@@ -177,7 +181,8 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 	 * @generated
 	 */
 	@Override
-	public EClass getStream() {
+	public EClass getStream()
+	{
 		return streamEClass;
 	}
 
@@ -187,7 +192,8 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 	 * @generated
 	 */
 	@Override
-	public EClass getList() {
+	public EClass getList()
+	{
 		return listEClass;
 	}
 
@@ -197,7 +203,8 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 	 * @generated
 	 */
 	@Override
-	public EDataType getSpace() {
+	public EDataType getSpace()
+	{
 		return spaceEDataType;
 	}
 
@@ -207,7 +214,8 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 	 * @generated
 	 */
 	@Override
-	public EDataType getTypedEObject() {
+	public EDataType getTypedEObject()
+	{
 		return typedEObjectEDataType;
 	}
 
@@ -217,7 +225,8 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 	 * @generated
 	 */
 	@Override
-	public EDataType getNumber() {
+	public EDataType getNumber()
+	{
 		return numberEDataType;
 	}
 
@@ -227,7 +236,8 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 	 * @generated
 	 */
 	@Override
-	public OptimisationFactory getOptimisationFactory() {
+	public OptimisationFactory getOptimisationFactory()
+	{
 		return (OptimisationFactory)getEFactoryInstance();
 	}
 
@@ -245,7 +255,8 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -276,7 +287,8 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -330,12 +342,14 @@ public class OptimisationPackageImpl extends EPackageImpl implements Optimisatio
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "core", "core.ecore#/",
 			   "ecore", "http://www.eclipse.org/emf/2002/Ecore"
 		   });

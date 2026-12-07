@@ -33,7 +33,8 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implements MetricDefinition {
+public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implements MetricDefinition
+{
 	/**
 	 * The default value of the '{@link #getName() <em>Name</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -139,7 +140,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected MetricDefinitionImpl() {
+	protected MetricDefinitionImpl()
+	{
 		super();
 	}
 
@@ -149,7 +151,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.METRIC_DEFINITION;
 	}
 
@@ -159,7 +162,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 		return name;
 	}
 
@@ -169,7 +173,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public void setName(String newName) {
+	public void setName(String newName)
+	{
 		String oldName = name;
 		name = newName;
 		if (eNotificationRequired())
@@ -182,7 +187,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public MetricKind getKind() {
+	public MetricKind getKind()
+	{
 		return kind;
 	}
 
@@ -192,7 +198,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public void setKind(MetricKind newKind) {
+	public void setKind(MetricKind newKind)
+	{
 		MetricKind oldKind = kind;
 		kind = newKind == null ? KIND_EDEFAULT : newKind;
 		if (eNotificationRequired())
@@ -205,7 +212,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public MetricValueType getValueType() {
+	public MetricValueType getValueType()
+	{
 		return valueType;
 	}
 
@@ -215,7 +223,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public void setValueType(MetricValueType newValueType) {
+	public void setValueType(MetricValueType newValueType)
+	{
 		MetricValueType oldValueType = valueType;
 		valueType = newValueType == null ? VALUE_TYPE_EDEFAULT : newValueType;
 		if (eNotificationRequired())
@@ -228,7 +237,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public MetricScope getScope() {
+	public MetricScope getScope()
+	{
 		return scope;
 	}
 
@@ -238,7 +248,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public void setScope(MetricScope newScope) {
+	public void setScope(MetricScope newScope)
+	{
 		MetricScope oldScope = scope;
 		scope = newScope == null ? SCOPE_EDEFAULT : newScope;
 		if (eNotificationRequired())
@@ -251,7 +262,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public String getDescription() {
+	public String getDescription()
+	{
 		return description;
 	}
 
@@ -261,7 +273,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public void setDescription(String newDescription) {
+	public void setDescription(String newDescription)
+	{
 		String oldDescription = description;
 		description = newDescription;
 		if (eNotificationRequired())
@@ -274,8 +287,10 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.METRIC_DEFINITION__NAME:
 				return getName();
 			case MemoryPackage.METRIC_DEFINITION__KIND:
@@ -296,8 +311,10 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.METRIC_DEFINITION__NAME:
 				setName((String)newValue);
 				return;
@@ -323,8 +340,10 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.METRIC_DEFINITION__NAME:
 				setName(NAME_EDEFAULT);
 				return;
@@ -350,8 +369,10 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.METRIC_DEFINITION__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
 			case MemoryPackage.METRIC_DEFINITION__KIND:
@@ -372,7 +393,8 @@ public class MetricDefinitionImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

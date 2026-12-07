@@ -23,7 +23,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.models.v202704.optimisation.model.ModelPackage
  * @generated
  */
-public class ModelSwitch<T> extends Switch<T> {
+public class ModelSwitch<T> extends Switch<T>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -38,8 +39,10 @@ public class ModelSwitch<T> extends Switch<T> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ModelSwitch() {
-		if (modelPackage == null) {
+	public ModelSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = ModelPackage.eINSTANCE;
 		}
 	}
@@ -53,7 +56,8 @@ public class ModelSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -65,41 +69,49 @@ public class ModelSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected T doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case ModelPackage.OPTIMISATION_MODULE: {
+	protected T doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case ModelPackage.OPTIMISATION_MODULE:
+			{
 				OptimisationModule optimisationModule = (OptimisationModule)theEObject;
 				T result = caseOptimisationModule(optimisationModule);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ModelPackage.PROBLEM: {
+			case ModelPackage.PROBLEM:
+			{
 				Problem problem = (Problem)theEObject;
 				T result = caseProblem(problem);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ModelPackage.OPTIMISATION_GOAL: {
+			case ModelPackage.OPTIMISATION_GOAL:
+			{
 				OptimisationGoal optimisationGoal = (OptimisationGoal)theEObject;
 				T result = caseOptimisationGoal(optimisationGoal);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ModelPackage.MAXIMISE_GOAL: {
+			case ModelPackage.MAXIMISE_GOAL:
+			{
 				MaximiseGoal maximiseGoal = (MaximiseGoal)theEObject;
 				T result = caseMaximiseGoal(maximiseGoal);
 				if (result == null) result = caseOptimisationGoal(maximiseGoal);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ModelPackage.MINIMISE_GOAL: {
+			case ModelPackage.MINIMISE_GOAL:
+			{
 				MinimiseGoal minimiseGoal = (MinimiseGoal)theEObject;
 				T result = caseMinimiseGoal(minimiseGoal);
 				if (result == null) result = caseOptimisationGoal(minimiseGoal);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ModelPackage.TARGET_GOAL: {
+			case ModelPackage.TARGET_GOAL:
+			{
 				TargetGoal targetGoal = (TargetGoal)theEObject;
 				T result = caseTargetGoal(targetGoal);
 				if (result == null) result = caseOptimisationGoal(targetGoal);
@@ -121,7 +133,8 @@ public class ModelSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseOptimisationModule(OptimisationModule object) {
+	public T caseOptimisationModule(OptimisationModule object)
+	{
 		return null;
 	}
 
@@ -136,7 +149,8 @@ public class ModelSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseProblem(Problem object) {
+	public T caseProblem(Problem object)
+	{
 		return null;
 	}
 
@@ -151,7 +165,8 @@ public class ModelSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseOptimisationGoal(OptimisationGoal object) {
+	public T caseOptimisationGoal(OptimisationGoal object)
+	{
 		return null;
 	}
 
@@ -166,7 +181,8 @@ public class ModelSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseMaximiseGoal(MaximiseGoal object) {
+	public T caseMaximiseGoal(MaximiseGoal object)
+	{
 		return null;
 	}
 
@@ -181,7 +197,8 @@ public class ModelSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseMinimiseGoal(MinimiseGoal object) {
+	public T caseMinimiseGoal(MinimiseGoal object)
+	{
 		return null;
 	}
 
@@ -196,7 +213,8 @@ public class ModelSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseTargetGoal(TargetGoal object) {
+	public T caseTargetGoal(TargetGoal object)
+	{
 		return null;
 	}
 
@@ -212,7 +230,8 @@ public class ModelSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	public T defaultCase(EObject object) {
+	public T defaultCase(EObject object)
+	{
 		return null;
 	}
 

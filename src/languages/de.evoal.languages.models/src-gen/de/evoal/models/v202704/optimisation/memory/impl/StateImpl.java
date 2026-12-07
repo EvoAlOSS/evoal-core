@@ -17,13 +17,15 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public abstract class StateImpl extends MinimalEObjectImpl.Container implements State {
+public abstract class StateImpl extends MinimalEObjectImpl.Container implements State
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected StateImpl() {
+	protected StateImpl()
+	{
 		super();
 	}
 
@@ -33,7 +35,8 @@ public abstract class StateImpl extends MinimalEObjectImpl.Container implements 
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.STATE;
 	}
 

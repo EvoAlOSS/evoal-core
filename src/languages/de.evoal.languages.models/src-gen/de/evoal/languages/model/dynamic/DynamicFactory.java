@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.dynamic;
 
@@ -13,7 +13,8 @@ import org.eclipse.emf.ecore.EFactory;
  * @see de.evoal.languages.model.dynamic.DynamicPackage
  * @generated
  */
-public interface DynamicFactory extends EFactory {
+public interface DynamicFactory extends EFactory
+{
 	/**
 	 * The singleton instance of the factory.
 	 * <!-- begin-user-doc -->

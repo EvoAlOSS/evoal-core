@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
@@ -24,7 +25,8 @@ package de.evoal.languages.model.base.definitions;
  * @model abstract="true"
  * @generated
  */
-public interface BaseDataDescription extends DataDescription {
+public interface BaseDataDescription extends DataDescription
+{
 	/**
 	 * Returns the value of the '<em><b>Representation</b></em>' attribute.
 	 * The default value is <code>"real"</code>.

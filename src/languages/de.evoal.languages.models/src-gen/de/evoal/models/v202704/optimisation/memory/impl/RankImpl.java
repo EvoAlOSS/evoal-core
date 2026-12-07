@@ -37,7 +37,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class RankImpl extends MinimalEObjectImpl.Container implements Rank {
+public class RankImpl extends MinimalEObjectImpl.Container implements Rank
+{
 	/**
 	 * The default value of the '{@link #getNumber() <em>Number</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -73,7 +74,8 @@ public class RankImpl extends MinimalEObjectImpl.Container implements Rank {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected RankImpl() {
+	protected RankImpl()
+	{
 		super();
 	}
 
@@ -83,7 +85,8 @@ public class RankImpl extends MinimalEObjectImpl.Container implements Rank {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.RANK;
 	}
 
@@ -93,7 +96,8 @@ public class RankImpl extends MinimalEObjectImpl.Container implements Rank {
 	 * @generated
 	 */
 	@Override
-	public int getNumber() {
+	public int getNumber()
+	{
 		return number;
 	}
 
@@ -103,7 +107,8 @@ public class RankImpl extends MinimalEObjectImpl.Container implements Rank {
 	 * @generated
 	 */
 	@Override
-	public void setNumber(int newNumber) {
+	public void setNumber(int newNumber)
+	{
 		int oldNumber = number;
 		number = newNumber;
 		if (eNotificationRequired())
@@ -116,8 +121,10 @@ public class RankImpl extends MinimalEObjectImpl.Container implements Rank {
 	 * @generated
 	 */
 	@Override
-	public EList<IndividualRecord> getMembers() {
-		if (members == null) {
+	public EList<IndividualRecord> getMembers()
+	{
+		if (members == null)
+		{
 			members = new EObjectContainmentEList<IndividualRecord>(IndividualRecord.class, this, MemoryPackage.RANK__MEMBERS);
 		}
 		return members;
@@ -129,8 +136,10 @@ public class RankImpl extends MinimalEObjectImpl.Container implements Rank {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RANK__MEMBERS:
 				return ((InternalEList<?>)getMembers()).basicRemove(otherEnd, msgs);
 		}
@@ -143,8 +152,10 @@ public class RankImpl extends MinimalEObjectImpl.Container implements Rank {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RANK__NUMBER:
 				return getNumber();
 			case MemoryPackage.RANK__MEMBERS:
@@ -160,8 +171,10 @@ public class RankImpl extends MinimalEObjectImpl.Container implements Rank {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RANK__NUMBER:
 				setNumber((Integer)newValue);
 				return;
@@ -179,8 +192,10 @@ public class RankImpl extends MinimalEObjectImpl.Container implements Rank {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RANK__NUMBER:
 				setNumber(NUMBER_EDEFAULT);
 				return;
@@ -197,8 +212,10 @@ public class RankImpl extends MinimalEObjectImpl.Container implements Rank {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RANK__NUMBER:
 				return number != NUMBER_EDEFAULT;
 			case MemoryPackage.RANK__MEMBERS:
@@ -213,7 +230,8 @@ public class RankImpl extends MinimalEObjectImpl.Container implements Rank {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

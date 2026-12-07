@@ -50,7 +50,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execution {
+public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execution
+{
 	/**
 	 * The cached value of the '{@link #getInputSpace() <em>Input Space</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -136,7 +137,8 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ExecutionImpl() {
+	protected ExecutionImpl()
+	{
 		super();
 	}
 
@@ -146,7 +148,8 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.EXECUTION;
 	}
 
@@ -156,11 +159,14 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public EClass getInputSpace() {
-		if (inputSpace != null && inputSpace.eIsProxy()) {
+	public EClass getInputSpace()
+	{
+		if (inputSpace != null && inputSpace.eIsProxy())
+		{
 			InternalEObject oldInputSpace = (InternalEObject)inputSpace;
 			inputSpace = (EClass)eResolveProxy(oldInputSpace);
-			if (inputSpace != oldInputSpace) {
+			if (inputSpace != oldInputSpace)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, MemoryPackage.EXECUTION__INPUT_SPACE, oldInputSpace, inputSpace));
 			}
@@ -173,7 +179,8 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public EClass basicGetInputSpace() {
+	public EClass basicGetInputSpace()
+	{
 		return inputSpace;
 	}
 
@@ -183,7 +190,8 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public void setInputSpace(EClass newInputSpace) {
+	public void setInputSpace(EClass newInputSpace)
+	{
 		EClass oldInputSpace = inputSpace;
 		inputSpace = newInputSpace;
 		if (eNotificationRequired())
@@ -196,11 +204,14 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public EClass getOutputSpace() {
-		if (outputSpace != null && outputSpace.eIsProxy()) {
+	public EClass getOutputSpace()
+	{
+		if (outputSpace != null && outputSpace.eIsProxy())
+		{
 			InternalEObject oldOutputSpace = (InternalEObject)outputSpace;
 			outputSpace = (EClass)eResolveProxy(oldOutputSpace);
-			if (outputSpace != oldOutputSpace) {
+			if (outputSpace != oldOutputSpace)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, MemoryPackage.EXECUTION__OUTPUT_SPACE, oldOutputSpace, outputSpace));
 			}
@@ -213,7 +224,8 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public EClass basicGetOutputSpace() {
+	public EClass basicGetOutputSpace()
+	{
 		return outputSpace;
 	}
 
@@ -223,7 +235,8 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public void setOutputSpace(EClass newOutputSpace) {
+	public void setOutputSpace(EClass newOutputSpace)
+	{
 		EClass oldOutputSpace = outputSpace;
 		outputSpace = newOutputSpace;
 		if (eNotificationRequired())
@@ -236,8 +249,10 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public EList<State> getStates() {
-		if (states == null) {
+	public EList<State> getStates()
+	{
+		if (states == null)
+		{
 			states = new EObjectContainmentEList<State>(State.class, this, MemoryPackage.EXECUTION__STATES);
 		}
 		return states;
@@ -249,8 +264,10 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public EList<MetricDefinition> getMetricDefinitions() {
-		if (metricDefinitions == null) {
+	public EList<MetricDefinition> getMetricDefinitions()
+	{
+		if (metricDefinitions == null)
+		{
 			metricDefinitions = new EObjectContainmentEList<MetricDefinition>(MetricDefinition.class, this, MemoryPackage.EXECUTION__METRIC_DEFINITIONS);
 		}
 		return metricDefinitions;
@@ -262,8 +279,10 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public EMap<String, Number> getMetrics() {
-		if (metrics == null) {
+	public EMap<String, Number> getMetrics()
+	{
+		if (metrics == null)
+		{
 			metrics = new EcoreEMap<String,Number>(MemoryPackage.Literals.METRIC_ENTRY, MetricEntryImpl.class, this, MemoryPackage.EXECUTION__METRICS);
 		}
 		return metrics;
@@ -275,8 +294,10 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public EList<PropertyDefinition> getPropertyDefinitions() {
-		if (propertyDefinitions == null) {
+	public EList<PropertyDefinition> getPropertyDefinitions()
+	{
+		if (propertyDefinitions == null)
+		{
 			propertyDefinitions = new EObjectContainmentEList<PropertyDefinition>(PropertyDefinition.class, this, MemoryPackage.EXECUTION__PROPERTY_DEFINITIONS);
 		}
 		return propertyDefinitions;
@@ -288,8 +309,10 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public EList<FitnessComponentDefinition> getFitnessComponents() {
-		if (fitnessComponents == null) {
+	public EList<FitnessComponentDefinition> getFitnessComponents()
+	{
+		if (fitnessComponents == null)
+		{
 			fitnessComponents = new EObjectContainmentEList<FitnessComponentDefinition>(FitnessComponentDefinition.class, this, MemoryPackage.EXECUTION__FITNESS_COMPONENTS);
 		}
 		return fitnessComponents;
@@ -301,8 +324,10 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public EList<ReproducibilityNote> getReproducibilityNotes() {
-		if (reproducibilityNotes == null) {
+	public EList<ReproducibilityNote> getReproducibilityNotes()
+	{
+		if (reproducibilityNotes == null)
+		{
 			reproducibilityNotes = new EObjectContainmentEList<ReproducibilityNote>(ReproducibilityNote.class, this, MemoryPackage.EXECUTION__REPRODUCIBILITY_NOTES);
 		}
 		return reproducibilityNotes;
@@ -314,8 +339,10 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.EXECUTION__STATES:
 				return ((InternalEList<?>)getStates()).basicRemove(otherEnd, msgs);
 			case MemoryPackage.EXECUTION__METRIC_DEFINITIONS:
@@ -338,8 +365,10 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.EXECUTION__INPUT_SPACE:
 				if (resolve) return getInputSpace();
 				return basicGetInputSpace();
@@ -370,8 +399,10 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.EXECUTION__INPUT_SPACE:
 				setInputSpace((EClass)newValue);
 				return;
@@ -411,8 +442,10 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.EXECUTION__INPUT_SPACE:
 				setInputSpace((EClass)null);
 				return;
@@ -447,8 +480,10 @@ public class ExecutionImpl extends MinimalEObjectImpl.Container implements Execu
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.EXECUTION__INPUT_SPACE:
 				return inputSpace != null;
 			case MemoryPackage.EXECUTION__OUTPUT_SPACE:

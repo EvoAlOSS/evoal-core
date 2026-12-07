@@ -21,7 +21,8 @@ import de.evoal.languages.model.base.definitions.ClassDefinition;
  * @model
  * @generated
  */
-public interface ClassDefinitionReference extends DefinitionReference {
+public interface ClassDefinitionReference extends DefinitionReference
+{
 	/**
 	 * Returns the value of the '<em><b>Definition</b></em>' reference.
 	 * <!-- begin-user-doc -->

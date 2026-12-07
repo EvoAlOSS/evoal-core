@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -26,7 +27,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class DefinedFunctionNameImpl extends FunctionNameImpl implements DefinedFunctionName {
+public class DefinedFunctionNameImpl extends FunctionNameImpl implements DefinedFunctionName
+{
 	/**
 	 * The cached value of the '{@link #getDefinition() <em>Definition</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -42,7 +44,8 @@ public class DefinedFunctionNameImpl extends FunctionNameImpl implements Defined
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected DefinedFunctionNameImpl() {
+	protected DefinedFunctionNameImpl()
+	{
 		super();
 	}
 
@@ -52,7 +55,8 @@ public class DefinedFunctionNameImpl extends FunctionNameImpl implements Defined
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.DEFINED_FUNCTION_NAME;
 	}
 
@@ -62,11 +66,14 @@ public class DefinedFunctionNameImpl extends FunctionNameImpl implements Defined
 	 * @generated
 	 */
 	@Override
-	public FunctionDefinition getDefinition() {
-		if (definition != null && definition.eIsProxy()) {
+	public FunctionDefinition getDefinition()
+	{
+		if (definition != null && definition.eIsProxy())
+		{
 			InternalEObject oldDefinition = (InternalEObject)definition;
 			definition = (FunctionDefinition)eResolveProxy(oldDefinition);
-			if (definition != oldDefinition) {
+			if (definition != oldDefinition)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, DefinitionsPackage.DEFINED_FUNCTION_NAME__DEFINITION, oldDefinition, definition));
 			}
@@ -79,7 +86,8 @@ public class DefinedFunctionNameImpl extends FunctionNameImpl implements Defined
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public FunctionDefinition basicGetDefinition() {
+	public FunctionDefinition basicGetDefinition()
+	{
 		return definition;
 	}
 
@@ -89,7 +97,8 @@ public class DefinedFunctionNameImpl extends FunctionNameImpl implements Defined
 	 * @generated
 	 */
 	@Override
-	public void setDefinition(FunctionDefinition newDefinition) {
+	public void setDefinition(FunctionDefinition newDefinition)
+	{
 		FunctionDefinition oldDefinition = definition;
 		definition = newDefinition;
 		if (eNotificationRequired())
@@ -102,8 +111,10 @@ public class DefinedFunctionNameImpl extends FunctionNameImpl implements Defined
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.DEFINED_FUNCTION_NAME__DEFINITION:
 				if (resolve) return getDefinition();
 				return basicGetDefinition();
@@ -117,8 +128,10 @@ public class DefinedFunctionNameImpl extends FunctionNameImpl implements Defined
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.DEFINED_FUNCTION_NAME__DEFINITION:
 				setDefinition((FunctionDefinition)newValue);
 				return;
@@ -132,8 +145,10 @@ public class DefinedFunctionNameImpl extends FunctionNameImpl implements Defined
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.DEFINED_FUNCTION_NAME__DEFINITION:
 				setDefinition((FunctionDefinition)null);
 				return;
@@ -147,8 +162,10 @@ public class DefinedFunctionNameImpl extends FunctionNameImpl implements Defined
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.DEFINED_FUNCTION_NAME__DEFINITION:
 				return definition != null;
 		}

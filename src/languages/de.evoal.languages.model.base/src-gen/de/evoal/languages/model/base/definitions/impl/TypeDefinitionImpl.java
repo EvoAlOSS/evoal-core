@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public abstract class TypeDefinitionImpl extends DefinitionImpl implements TypeDefinition {
+public abstract class TypeDefinitionImpl extends DefinitionImpl implements TypeDefinition
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected TypeDefinitionImpl() {
+	protected TypeDefinitionImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public abstract class TypeDefinitionImpl extends DefinitionImpl implements TypeD
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.TYPE_DEFINITION;
 	}
 

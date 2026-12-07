@@ -1,9 +1,10 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator.impl;
 
 import de.evoal.languages.model.base.impl.ModuleImpl;
+
 import de.evoal.languages.model.execution.Block;
 
 import de.evoal.languages.model.generator.GeneratorModule;
@@ -39,7 +40,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule {
+public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule
+{
 	/**
 	 * The cached value of the '{@link #getPipelines() <em>Pipelines</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -65,7 +67,8 @@ public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected GeneratorModuleImpl() {
+	protected GeneratorModuleImpl()
+	{
 		super();
 	}
 
@@ -75,7 +78,8 @@ public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return GeneratorPackage.Literals.GENERATOR_MODULE;
 	}
 
@@ -85,8 +89,10 @@ public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule {
 	 * @generated
 	 */
 	@Override
-	public EList<PipelineDefinition> getPipelines() {
-		if (pipelines == null) {
+	public EList<PipelineDefinition> getPipelines()
+	{
+		if (pipelines == null)
+		{
 			pipelines = new EObjectContainmentEList<PipelineDefinition>(PipelineDefinition.class, this, GeneratorPackage.GENERATOR_MODULE__PIPELINES);
 		}
 		return pipelines;
@@ -98,7 +104,8 @@ public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule {
 	 * @generated
 	 */
 	@Override
-	public Block getBody() {
+	public Block getBody()
+	{
 		return body;
 	}
 
@@ -107,10 +114,12 @@ public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetBody(Block newBody, NotificationChain msgs) {
+	public NotificationChain basicSetBody(Block newBody, NotificationChain msgs)
+	{
 		Block oldBody = body;
 		body = newBody;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, GeneratorPackage.GENERATOR_MODULE__BODY, oldBody, newBody);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -123,8 +132,10 @@ public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule {
 	 * @generated
 	 */
 	@Override
-	public void setBody(Block newBody) {
-		if (newBody != body) {
+	public void setBody(Block newBody)
+	{
+		if (newBody != body)
+		{
 			NotificationChain msgs = null;
 			if (body != null)
 				msgs = ((InternalEObject)body).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - GeneratorPackage.GENERATOR_MODULE__BODY, null, msgs);
@@ -143,8 +154,10 @@ public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.GENERATOR_MODULE__PIPELINES:
 				return ((InternalEList<?>)getPipelines()).basicRemove(otherEnd, msgs);
 			case GeneratorPackage.GENERATOR_MODULE__BODY:
@@ -159,8 +172,10 @@ public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.GENERATOR_MODULE__PIPELINES:
 				return getPipelines();
 			case GeneratorPackage.GENERATOR_MODULE__BODY:
@@ -176,8 +191,10 @@ public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.GENERATOR_MODULE__PIPELINES:
 				getPipelines().clear();
 				getPipelines().addAll((Collection<? extends PipelineDefinition>)newValue);
@@ -195,8 +212,10 @@ public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.GENERATOR_MODULE__PIPELINES:
 				getPipelines().clear();
 				return;
@@ -213,8 +232,10 @@ public class GeneratorModuleImpl extends ModuleImpl implements GeneratorModule {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.GENERATOR_MODULE__PIPELINES:
 				return pipelines != null && !pipelines.isEmpty();
 			case GeneratorPackage.GENERATOR_MODULE__BODY:

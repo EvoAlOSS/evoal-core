@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution;
 
@@ -32,7 +32,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface CallBuiltinFunction extends CallStatement {
+public interface CallBuiltinFunction extends CallStatement
+{
 	/**
 	 * Returns the value of the '<em><b>Definition</b></em>' reference.
 	 * <!-- begin-user-doc -->

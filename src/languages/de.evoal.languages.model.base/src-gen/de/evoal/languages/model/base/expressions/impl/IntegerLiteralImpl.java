@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -30,7 +31,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLiteral {
+public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLiteral
+{
 	/**
 	 * The default value of the '{@link #getLiteral() <em>Literal</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -56,7 +58,8 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected IntegerLiteralImpl() {
+	protected IntegerLiteralImpl()
+	{
 		super();
 	}
 
@@ -66,7 +69,8 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.INTEGER_LITERAL;
 	}
 
@@ -76,7 +80,8 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	 * @generated
 	 */
 	@Override
-	public int getLiteral() {
+	public int getLiteral()
+	{
 		return literal;
 	}
 
@@ -86,7 +91,8 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	 * @generated
 	 */
 	@Override
-	public void setLiteral(int newLiteral) {
+	public void setLiteral(int newLiteral)
+	{
 		int oldLiteral = literal;
 		literal = newLiteral;
 		if (eNotificationRequired())
@@ -99,7 +105,8 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	 * @generated
 	 */
 	@Override
-	public Number getValue() {
+	public Number getValue()
+	{
 		// scale exactly, e.g. 100µ is 1.0E-4 and 3000m is 3
 		final java.math.BigDecimal value = java.math.BigDecimal.valueOf(literal).scaleByPowerOfTen(getFactor().getValue());
 		try {
@@ -118,8 +125,10 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.INTEGER_LITERAL__LITERAL:
 				return getLiteral();
 		}
@@ -132,8 +141,10 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.INTEGER_LITERAL__LITERAL:
 				setLiteral((Integer)newValue);
 				return;
@@ -147,8 +158,10 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.INTEGER_LITERAL__LITERAL:
 				setLiteral(LITERAL_EDEFAULT);
 				return;
@@ -162,8 +175,10 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.INTEGER_LITERAL__LITERAL:
 				return literal != LITERAL_EDEFAULT;
 		}
@@ -176,15 +191,20 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	 * @generated
 	 */
 	@Override
-	public int eDerivedOperationID(int baseOperationID, Class<?> baseClass) {
-		if (baseClass == Literal.class) {
-			switch (baseOperationID) {
+	public int eDerivedOperationID(int baseOperationID, Class<?> baseClass)
+	{
+		if (baseClass == Literal.class)
+		{
+			switch (baseOperationID)
+			{
 				case ExpressionsPackage.LITERAL___GET_VALUE: return ExpressionsPackage.INTEGER_LITERAL___GET_VALUE;
 				default: return super.eDerivedOperationID(baseOperationID, baseClass);
 			}
 		}
-		if (baseClass == NumberLiteral.class) {
-			switch (baseOperationID) {
+		if (baseClass == NumberLiteral.class)
+		{
+			switch (baseOperationID)
+			{
 				case ExpressionsPackage.NUMBER_LITERAL___GET_VALUE: return ExpressionsPackage.INTEGER_LITERAL___GET_VALUE;
 				default: return super.eDerivedOperationID(baseOperationID, baseClass);
 			}
@@ -198,8 +218,10 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	 * @generated
 	 */
 	@Override
-	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
-		switch (operationID) {
+	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException
+	{
+		switch (operationID)
+		{
 			case ExpressionsPackage.INTEGER_LITERAL___GET_VALUE:
 				return getValue();
 		}
@@ -212,7 +234,8 @@ public class IntegerLiteralImpl extends NumberLiteralImpl implements IntegerLite
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

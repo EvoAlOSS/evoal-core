@@ -19,13 +19,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class OptimisationFunctionImpl extends EvoalComponentImpl<OptimisationFunction> implements OptimisationFunction {
+public class OptimisationFunctionImpl extends EvoalComponentImpl<OptimisationFunction> implements OptimisationFunction
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected OptimisationFunctionImpl() {
+	protected OptimisationFunctionImpl()
+	{
 		super();
 	}
 
@@ -35,7 +37,8 @@ public class OptimisationFunctionImpl extends EvoalComponentImpl<OptimisationFun
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.OPTIMISATION_FUNCTION;
 	}
 
@@ -45,7 +48,8 @@ public class OptimisationFunctionImpl extends EvoalComponentImpl<OptimisationFun
 	 * @generated
 	 */
 	@Override
-	public TypedEObject evaluate(TypedEObject input) {
+	public TypedEObject evaluate(TypedEObject input)
+	{
 		// TODO: implement this method
 		// Ensure that you remove @generated or mark it @generated NOT
 		throw new UnsupportedOperationException();
@@ -57,7 +61,8 @@ public class OptimisationFunctionImpl extends EvoalComponentImpl<OptimisationFun
 	 * @generated
 	 */
 	@Override
-	public boolean isThreadSafe() {
+	public boolean isThreadSafe()
+	{
 		return false;
 		
 	}

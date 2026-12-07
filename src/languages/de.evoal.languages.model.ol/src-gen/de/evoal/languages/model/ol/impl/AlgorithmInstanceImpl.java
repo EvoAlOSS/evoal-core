@@ -33,7 +33,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInstance {
+public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInstance
+{
 	/**
 	 * The cached value of the '{@link #getProblem() <em>Problem</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -59,7 +60,8 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected AlgorithmInstanceImpl() {
+	protected AlgorithmInstanceImpl()
+	{
 		super();
 	}
 
@@ -69,7 +71,8 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return OLPackage.Literals.ALGORITHM_INSTANCE;
 	}
 
@@ -79,11 +82,14 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 */
 	@Override
-	public ProblemInstance getProblem() {
-		if (problem != null && problem.eIsProxy()) {
+	public ProblemInstance getProblem()
+	{
+		if (problem != null && problem.eIsProxy())
+		{
 			InternalEObject oldProblem = (InternalEObject)problem;
 			problem = (ProblemInstance)eResolveProxy(oldProblem);
-			if (problem != oldProblem) {
+			if (problem != oldProblem)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, OLPackage.ALGORITHM_INSTANCE__PROBLEM, oldProblem, problem));
 			}
@@ -96,7 +102,8 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ProblemInstance basicGetProblem() {
+	public ProblemInstance basicGetProblem()
+	{
 		return problem;
 	}
 
@@ -106,7 +113,8 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 */
 	@Override
-	public void setProblem(ProblemInstance newProblem) {
+	public void setProblem(ProblemInstance newProblem)
+	{
 		ProblemInstance oldProblem = problem;
 		problem = newProblem;
 		if (eNotificationRequired())
@@ -119,7 +127,8 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 */
 	@Override
-	public Array getDocumentation() {
+	public Array getDocumentation()
+	{
 		return documentation;
 	}
 
@@ -128,10 +137,12 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetDocumentation(Array newDocumentation, NotificationChain msgs) {
+	public NotificationChain basicSetDocumentation(Array newDocumentation, NotificationChain msgs)
+	{
 		Array oldDocumentation = documentation;
 		documentation = newDocumentation;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, OLPackage.ALGORITHM_INSTANCE__DOCUMENTATION, oldDocumentation, newDocumentation);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -144,8 +155,10 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 */
 	@Override
-	public void setDocumentation(Array newDocumentation) {
-		if (newDocumentation != documentation) {
+	public void setDocumentation(Array newDocumentation)
+	{
+		if (newDocumentation != documentation)
+		{
 			NotificationChain msgs = null;
 			if (documentation != null)
 				msgs = ((InternalEObject)documentation).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - OLPackage.ALGORITHM_INSTANCE__DOCUMENTATION, null, msgs);
@@ -164,8 +177,10 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case OLPackage.ALGORITHM_INSTANCE__DOCUMENTATION:
 				return basicSetDocumentation(null, msgs);
 		}
@@ -178,8 +193,10 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case OLPackage.ALGORITHM_INSTANCE__PROBLEM:
 				if (resolve) return getProblem();
 				return basicGetProblem();
@@ -195,8 +212,10 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case OLPackage.ALGORITHM_INSTANCE__PROBLEM:
 				setProblem((ProblemInstance)newValue);
 				return;
@@ -213,8 +232,10 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case OLPackage.ALGORITHM_INSTANCE__PROBLEM:
 				setProblem((ProblemInstance)null);
 				return;
@@ -231,8 +252,10 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case OLPackage.ALGORITHM_INSTANCE__PROBLEM:
 				return problem != null;
 			case OLPackage.ALGORITHM_INSTANCE__DOCUMENTATION:

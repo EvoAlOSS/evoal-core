@@ -36,7 +36,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class OLPackageImpl extends EPackageImpl implements OLPackage {
+public class OLPackageImpl extends EPackageImpl implements OLPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -108,7 +109,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @see #init()
 	 * @generated
 	 */
-	private OLPackageImpl() {
+	private OLPackageImpl()
+	{
 		super(eNS_URI, OLFactory.eINSTANCE);
 	}
 	/**
@@ -130,7 +132,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static OLPackage init() {
+	public static OLPackage init()
+	{
 		if (isInited) return (OLPackage)EPackage.Registry.INSTANCE.getEPackage(OLPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -165,7 +168,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getOptimisationModule() {
+	public EClass getOptimisationModule()
+	{
 		return optimisationModuleEClass;
 	}
 
@@ -175,7 +179,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getOptimisationModule_Algorithm() {
+	public EReference getOptimisationModule_Algorithm()
+	{
 		return (EReference)optimisationModuleEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -185,7 +190,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getOptimisationModule_Problem() {
+	public EReference getOptimisationModule_Problem()
+	{
 		return (EReference)optimisationModuleEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -195,7 +201,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getProblemInstance() {
+	public EClass getProblemInstance()
+	{
 		return problemInstanceEClass;
 	}
 
@@ -205,7 +212,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getProblemInstance_Documentation() {
+	public EReference getProblemInstance_Documentation()
+	{
 		return (EReference)problemInstanceEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -215,7 +223,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getProblemInstance_Name() {
+	public EAttribute getProblemInstance_Name()
+	{
 		return (EAttribute)problemInstanceEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -225,7 +234,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getProblemInstance_OptimisationFunction() {
+	public EReference getProblemInstance_OptimisationFunction()
+	{
 		return (EReference)problemInstanceEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -235,7 +245,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getProblemInstance_OptimisationSpace() {
+	public EReference getProblemInstance_OptimisationSpace()
+	{
 		return (EReference)problemInstanceEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -245,7 +256,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getProblemInstance_SearchSpace() {
+	public EReference getProblemInstance_SearchSpace()
+	{
 		return (EReference)problemInstanceEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -255,7 +267,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getOptimisationGoal() {
+	public EClass getOptimisationGoal()
+	{
 		return optimisationGoalEClass;
 	}
 
@@ -265,7 +278,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getOptimisationGoal_Data() {
+	public EReference getOptimisationGoal_Data()
+	{
 		return (EReference)optimisationGoalEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -275,7 +289,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getMaximiseGoal() {
+	public EClass getMaximiseGoal()
+	{
 		return maximiseGoalEClass;
 	}
 
@@ -285,7 +300,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getMinimiseGoal() {
+	public EClass getMinimiseGoal()
+	{
 		return minimiseGoalEClass;
 	}
 
@@ -295,7 +311,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getTargetGoal() {
+	public EClass getTargetGoal()
+	{
 		return targetGoalEClass;
 	}
 
@@ -305,7 +322,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getTargetGoal_Value() {
+	public EReference getTargetGoal_Value()
+	{
 		return (EReference)targetGoalEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -315,7 +333,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getTargetGoal_FromEvaluation() {
+	public EAttribute getTargetGoal_FromEvaluation()
+	{
 		return (EAttribute)targetGoalEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -325,7 +344,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getTargetGoal_Distance() {
+	public EReference getTargetGoal_Distance()
+	{
 		return (EReference)targetGoalEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -335,7 +355,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getAlgorithmInstance() {
+	public EClass getAlgorithmInstance()
+	{
 		return algorithmInstanceEClass;
 	}
 
@@ -345,7 +366,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getAlgorithmInstance_Problem() {
+	public EReference getAlgorithmInstance_Problem()
+	{
 		return (EReference)algorithmInstanceEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -355,7 +377,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getAlgorithmInstance_Documentation() {
+	public EReference getAlgorithmInstance_Documentation()
+	{
 		return (EReference)algorithmInstanceEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -365,7 +388,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public EEnum getDirection() {
+	public EEnum getDirection()
+	{
 		return directionEEnum;
 	}
 
@@ -375,7 +399,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * @generated
 	 */
 	@Override
-	public OLFactory getOLFactory() {
+	public OLFactory getOLFactory()
+	{
 		return (OLFactory)getEFactoryInstance();
 	}
 
@@ -393,7 +418,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -443,7 +469,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -526,12 +553,14 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "ddl", "platform:/resource/de.evoal.languages.model.ddl/model/model.ecore#/",
 			   "el", "platform:/resource/de.evoal.languages.model.base/model/model.ecore#/",
 			   "expr", "platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/"
@@ -544,18 +573,21 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createCollectionAnnotations() {
+	protected void createCollectionAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Collection";
 		addAnnotation
 		  (getProblemInstance_OptimisationSpace(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getProblemInstance_SearchSpace(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 	}

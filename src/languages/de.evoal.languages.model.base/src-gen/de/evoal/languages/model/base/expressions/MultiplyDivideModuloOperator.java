@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -17,7 +18,8 @@ import org.eclipse.emf.common.util.Enumerator;
  * @model
  * @generated
  */
-public enum MultiplyDivideModuloOperator implements Enumerator {
+public enum MultiplyDivideModuloOperator implements Enumerator
+{
 	/**
 	 * The '<em><b>Multiply</b></em>' literal object.
 	 * <!-- begin-user-doc -->
@@ -88,7 +90,8 @@ public enum MultiplyDivideModuloOperator implements Enumerator {
 	 * @generated
 	 */
 	private static final MultiplyDivideModuloOperator[] VALUES_ARRAY =
-		new MultiplyDivideModuloOperator[] {
+		new MultiplyDivideModuloOperator[]
+		{
 			MULTIPLY,
 			DIVIDE,
 			MODULO,
@@ -110,10 +113,13 @@ public enum MultiplyDivideModuloOperator implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static MultiplyDivideModuloOperator get(String literal) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static MultiplyDivideModuloOperator get(String literal)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			MultiplyDivideModuloOperator result = VALUES_ARRAY[i];
-			if (result.toString().equals(literal)) {
+			if (result.toString().equals(literal))
+			{
 				return result;
 			}
 		}
@@ -128,10 +134,13 @@ public enum MultiplyDivideModuloOperator implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static MultiplyDivideModuloOperator getByName(String name) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static MultiplyDivideModuloOperator getByName(String name)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			MultiplyDivideModuloOperator result = VALUES_ARRAY[i];
-			if (result.getName().equals(name)) {
+			if (result.getName().equals(name))
+			{
 				return result;
 			}
 		}
@@ -146,8 +155,10 @@ public enum MultiplyDivideModuloOperator implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static MultiplyDivideModuloOperator get(int value) {
-		switch (value) {
+	public static MultiplyDivideModuloOperator get(int value)
+	{
+		switch (value)
+		{
 			case MULTIPLY_VALUE: return MULTIPLY;
 			case DIVIDE_VALUE: return DIVIDE;
 			case MODULO_VALUE: return MODULO;
@@ -182,7 +193,8 @@ public enum MultiplyDivideModuloOperator implements Enumerator {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private MultiplyDivideModuloOperator(int value, String name, String literal) {
+	private MultiplyDivideModuloOperator(int value, String name, String literal)
+	{
 		this.value = value;
 		this.name = name;
 		this.literal = literal;
@@ -194,7 +206,8 @@ public enum MultiplyDivideModuloOperator implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public int getValue() {
+	public int getValue()
+	{
 	  return value;
 	}
 
@@ -204,7 +217,8 @@ public enum MultiplyDivideModuloOperator implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 	  return name;
 	}
 
@@ -214,7 +228,8 @@ public enum MultiplyDivideModuloOperator implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getLiteral() {
+	public String getLiteral()
+	{
 	  return literal;
 	}
 
@@ -225,7 +240,8 @@ public enum MultiplyDivideModuloOperator implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		return literal;
 	}
 	

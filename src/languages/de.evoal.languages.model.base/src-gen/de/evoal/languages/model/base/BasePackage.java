@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base;
 
@@ -25,7 +26,8 @@ import org.eclipse.emf.ecore.EReference;
  *        annotation="http://www.eclipse.org/OCL/Import ecore='http://www.eclipse.org/emf/2002/Ecore'"
  * @generated
  */
-public interface BasePackage extends EPackage {
+public interface BasePackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -112,7 +114,6 @@ public interface BasePackage extends EPackage {
 	 * @ordered
 	 */
 	int IMPORT_OPERATION_COUNT = 1;
-
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.model.base.impl.ModuleImpl <em>Module</em>}' class.
@@ -257,7 +258,8 @@ public interface BasePackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.model.base.impl.ImportImpl <em>Import</em>}' class.
 		 * <!-- begin-user-doc -->

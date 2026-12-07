@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.util;
 
@@ -23,7 +24,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.languages.model.base.BasePackage
  * @generated
  */
-public class BaseSwitch<T> extends Switch<T> {
+public class BaseSwitch<T> extends Switch<T>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -38,8 +40,10 @@ public class BaseSwitch<T> extends Switch<T> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public BaseSwitch() {
-		if (modelPackage == null) {
+	public BaseSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = BasePackage.eINSTANCE;
 		}
 	}
@@ -53,7 +57,8 @@ public class BaseSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -65,15 +70,19 @@ public class BaseSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected T doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case BasePackage.IMPORT: {
+	protected T doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case BasePackage.IMPORT:
+			{
 				Import import_ = (Import)theEObject;
 				T result = caseImport(import_);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case BasePackage.MODULE: {
+			case BasePackage.MODULE:
+			{
 				de.evoal.languages.model.base.Module module = (de.evoal.languages.model.base.Module)theEObject;
 				T result = caseModule(module);
 				if (result == null) result = defaultCase(theEObject);
@@ -94,7 +103,8 @@ public class BaseSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseImport(Import object) {
+	public T caseImport(Import object)
+	{
 		return null;
 	}
 
@@ -109,7 +119,8 @@ public class BaseSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseModule(de.evoal.languages.model.base.Module object) {
+	public T caseModule(de.evoal.languages.model.base.Module object)
+	{
 		return null;
 	}
 
@@ -125,7 +136,8 @@ public class BaseSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	public T defaultCase(EObject object) {
+	public T defaultCase(EObject object)
+	{
 		return null;
 	}
 

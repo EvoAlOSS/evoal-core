@@ -30,7 +30,8 @@ import org.eclipse.emf.ecore.EObject;
  * @model
  * @generated
  */
-public interface Selection extends EObject {
+public interface Selection extends EObject
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

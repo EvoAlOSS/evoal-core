@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public abstract class ConstantExpressionImpl extends ReadExpressionImpl implements ConstantExpression {
+public abstract class ConstantExpressionImpl extends ReadExpressionImpl implements ConstantExpression
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ConstantExpressionImpl() {
+	protected ConstantExpressionImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public abstract class ConstantExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.CONSTANT_EXPRESSION;
 	}
 

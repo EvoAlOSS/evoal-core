@@ -15,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class InfluenceImpl extends RelationshipImpl implements Influence {
+public class InfluenceImpl extends RelationshipImpl implements Influence
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected InfluenceImpl() {
+	protected InfluenceImpl()
+	{
 		super();
 	}
 
@@ -31,7 +33,8 @@ public class InfluenceImpl extends RelationshipImpl implements Influence {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.INFLUENCE;
 	}
 

@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
@@ -25,7 +26,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface EnumDefinition extends TypeDefinition, ScaledDefinition {
+public interface EnumDefinition extends TypeDefinition, ScaledDefinition
+{
 	/**
 	 * Returns the value of the '<em><b>Literals</b></em>' containment reference list.
 	 * The list contents are of type {@link de.evoal.languages.model.base.definitions.EnumLiteralDefinition}.

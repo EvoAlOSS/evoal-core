@@ -29,7 +29,8 @@ import org.eclipse.emf.ecore.EObject;
  * @model
  * @generated
  */
-public interface ReproducibilityNote extends EObject {
+public interface ReproducibilityNote extends EObject
+{
 	/**
 	 * Returns the value of the '<em><b>Component</b></em>' attribute.
 	 * <!-- begin-user-doc -->

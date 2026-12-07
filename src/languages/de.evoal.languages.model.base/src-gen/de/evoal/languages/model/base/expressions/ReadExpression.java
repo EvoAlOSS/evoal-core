@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -13,5 +14,6 @@ package de.evoal.languages.model.base.expressions;
  * @model abstract="true"
  * @generated
  */
-public interface ReadExpression extends Expression {
+public interface ReadExpression extends Expression
+{
 } // ReadExpression

@@ -16,13 +16,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public abstract class OptimisationValueWithDistanceImpl extends OptimisationValueImpl implements OptimisationValueWithDistance {
+public abstract class OptimisationValueWithDistanceImpl extends OptimisationValueImpl implements OptimisationValueWithDistance
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected OptimisationValueWithDistanceImpl() {
+	protected OptimisationValueWithDistanceImpl()
+	{
 		super();
 	}
 
@@ -32,7 +34,8 @@ public abstract class OptimisationValueWithDistanceImpl extends OptimisationValu
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.OPTIMISATION_VALUE_WITH_DISTANCE;
 	}
 
@@ -42,7 +45,8 @@ public abstract class OptimisationValueWithDistanceImpl extends OptimisationValu
 	 * @generated
 	 */
 	@Override
-	public double distanceFrom(OptimisationValue other) {
+	public double distanceFrom(OptimisationValue other)
+	{
 		// TODO: implement this method
 		// Ensure that you remove @generated or mark it @generated NOT
 		throw new UnsupportedOperationException();

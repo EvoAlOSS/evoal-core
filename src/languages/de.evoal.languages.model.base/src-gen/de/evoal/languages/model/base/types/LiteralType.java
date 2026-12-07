@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types;
 
@@ -13,5 +14,6 @@ package de.evoal.languages.model.base.types;
  * @model
  * @generated
  */
-public interface LiteralType extends Type {
+public interface LiteralType extends Type
+{
 } // LiteralType

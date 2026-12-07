@@ -17,13 +17,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public abstract class StepImpl extends LiteralImpl implements Step {
+public abstract class StepImpl extends LiteralImpl implements Step
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected StepImpl() {
+	protected StepImpl()
+	{
 		super();
 	}
 
@@ -33,7 +35,8 @@ public abstract class StepImpl extends LiteralImpl implements Step {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return PipelinePackage.Literals.STEP;
 	}
 
@@ -43,7 +46,8 @@ public abstract class StepImpl extends LiteralImpl implements Step {
 	 * @generated
 	 */
 	@Override
-	public Step getValue() {
+	public Step getValue()
+	{
 		return this;
 		
 	}

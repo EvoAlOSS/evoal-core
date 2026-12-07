@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -33,7 +34,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements ValueDefinitionReference {
+public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements ValueDefinitionReference
+{
 	/**
 	 * The cached value of the '{@link #getDefinition() <em>Definition</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -49,7 +51,8 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ValueDefinitionReferenceImpl() {
+	protected ValueDefinitionReferenceImpl()
+	{
 		super();
 	}
 
@@ -59,7 +62,8 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.VALUE_DEFINITION_REFERENCE;
 	}
 
@@ -69,11 +73,14 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	 * @generated
 	 */
 	@Override
-	public ValueDefinition getDefinition() {
-		if (definition != null && definition.eIsProxy()) {
+	public ValueDefinition getDefinition()
+	{
+		if (definition != null && definition.eIsProxy())
+		{
 			InternalEObject oldDefinition = (InternalEObject)definition;
 			definition = (ValueDefinition)eResolveProxy(oldDefinition);
-			if (definition != oldDefinition) {
+			if (definition != oldDefinition)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ExpressionsPackage.VALUE_DEFINITION_REFERENCE__DEFINITION, oldDefinition, definition));
 			}
@@ -86,7 +93,8 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ValueDefinition basicGetDefinition() {
+	public ValueDefinition basicGetDefinition()
+	{
 		return definition;
 	}
 
@@ -96,7 +104,8 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	 * @generated
 	 */
 	@Override
-	public void setDefinition(ValueDefinition newDefinition) {
+	public void setDefinition(ValueDefinition newDefinition)
+	{
 		ValueDefinition oldDefinition = definition;
 		definition = newDefinition;
 		if (eNotificationRequired())
@@ -109,7 +118,8 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	 * @generated
 	 */
 	@Override
-	public boolean isEnumLiteralReference() {
+	public boolean isEnumLiteralReference()
+	{
 		return this.getDefinition() instanceof LiteralDefinition;
 	}
 
@@ -119,7 +129,8 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	 * @generated
 	 */
 	@Override
-	public boolean isAttributeReference() {
+	public boolean isAttributeReference()
+	{
 		return this.getDefinition() instanceof AttributeDefinition;
 		
 	}
@@ -130,8 +141,10 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.VALUE_DEFINITION_REFERENCE__DEFINITION:
 				if (resolve) return getDefinition();
 				return basicGetDefinition();
@@ -145,8 +158,10 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.VALUE_DEFINITION_REFERENCE__DEFINITION:
 				setDefinition((ValueDefinition)newValue);
 				return;
@@ -160,8 +175,10 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.VALUE_DEFINITION_REFERENCE__DEFINITION:
 				setDefinition((ValueDefinition)null);
 				return;
@@ -175,8 +192,10 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.VALUE_DEFINITION_REFERENCE__DEFINITION:
 				return definition != null;
 		}
@@ -189,8 +208,10 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 	 * @generated
 	 */
 	@Override
-	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
-		switch (operationID) {
+	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException
+	{
+		switch (operationID)
+		{
 			case ExpressionsPackage.VALUE_DEFINITION_REFERENCE___IS_ENUM_LITERAL_REFERENCE:
 				return isEnumLiteralReference();
 			case ExpressionsPackage.VALUE_DEFINITION_REFERENCE___IS_ATTRIBUTE_REFERENCE:

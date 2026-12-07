@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.ddl.impl;
 
@@ -18,21 +19,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class DdlFactoryImpl extends EFactoryImpl implements DdlFactory {
+public class DdlFactoryImpl extends EFactoryImpl implements DdlFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static DdlFactory init() {
-		try {
+	public static DdlFactory init()
+	{
+		try
+		{
 			DdlFactory theDdlFactory = (DdlFactory)EPackage.Registry.INSTANCE.getEFactory(DdlPackage.eNS_URI);
-			if (theDdlFactory != null) {
+			if (theDdlFactory != null)
+			{
 				return theDdlFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new DdlFactoryImpl();
@@ -44,7 +50,8 @@ public class DdlFactoryImpl extends EFactoryImpl implements DdlFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public DdlFactoryImpl() {
+	public DdlFactoryImpl()
+	{
 		super();
 	}
 
@@ -54,8 +61,10 @@ public class DdlFactoryImpl extends EFactoryImpl implements DdlFactory {
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case DdlPackage.DATA_DESCRIPTION_MODULE: return createDataDescriptionModule();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
@@ -68,7 +77,8 @@ public class DdlFactoryImpl extends EFactoryImpl implements DdlFactory {
 	 * @generated
 	 */
 	@Override
-	public DataDescriptionModule createDataDescriptionModule() {
+	public DataDescriptionModule createDataDescriptionModule()
+	{
 		DataDescriptionModuleImpl dataDescriptionModule = new DataDescriptionModuleImpl();
 		return dataDescriptionModule;
 	}
@@ -79,7 +89,8 @@ public class DdlFactoryImpl extends EFactoryImpl implements DdlFactory {
 	 * @generated
 	 */
 	@Override
-	public DdlPackage getDdlPackage() {
+	public DdlPackage getDdlPackage()
+	{
 		return (DdlPackage)getEPackage();
 	}
 
@@ -90,7 +101,8 @@ public class DdlFactoryImpl extends EFactoryImpl implements DdlFactory {
 	 * @generated
 	 */
 	@Deprecated
-	public static DdlPackage getPackage() {
+	public static DdlPackage getPackage()
+	{
 		return DdlPackage.eINSTANCE;
 	}
 

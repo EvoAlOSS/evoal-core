@@ -30,7 +30,8 @@ import de.evoal.languages.model.base.expressions.Literal;
  * @model
  * @generated
  */
-public interface TargetGoal extends OptimisationGoal {
+public interface TargetGoal extends OptimisationGoal
+{
 	/**
 	 * Returns the value of the '<em><b>Value</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

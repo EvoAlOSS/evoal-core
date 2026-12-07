@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -36,7 +37,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ComparisonExpressionImpl extends ReadExpressionImpl implements ComparisonExpression {
+public class ComparisonExpressionImpl extends ReadExpressionImpl implements ComparisonExpression
+{
 	/**
 	 * The cached value of the '{@link #getLeftOperand() <em>Left Operand</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -62,7 +64,8 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ComparisonExpressionImpl() {
+	protected ComparisonExpressionImpl()
+	{
 		super();
 	}
 
@@ -72,7 +75,8 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.COMPARISON_EXPRESSION;
 	}
 
@@ -82,7 +86,8 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * @generated
 	 */
 	@Override
-	public AddOrSubtractExpression getLeftOperand() {
+	public AddOrSubtractExpression getLeftOperand()
+	{
 		return leftOperand;
 	}
 
@@ -91,10 +96,12 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetLeftOperand(AddOrSubtractExpression newLeftOperand, NotificationChain msgs) {
+	public NotificationChain basicSetLeftOperand(AddOrSubtractExpression newLeftOperand, NotificationChain msgs)
+	{
 		AddOrSubtractExpression oldLeftOperand = leftOperand;
 		leftOperand = newLeftOperand;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExpressionsPackage.COMPARISON_EXPRESSION__LEFT_OPERAND, oldLeftOperand, newLeftOperand);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -107,8 +114,10 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * @generated
 	 */
 	@Override
-	public void setLeftOperand(AddOrSubtractExpression newLeftOperand) {
-		if (newLeftOperand != leftOperand) {
+	public void setLeftOperand(AddOrSubtractExpression newLeftOperand)
+	{
+		if (newLeftOperand != leftOperand)
+		{
 			NotificationChain msgs = null;
 			if (leftOperand != null)
 				msgs = ((InternalEObject)leftOperand).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExpressionsPackage.COMPARISON_EXPRESSION__LEFT_OPERAND, null, msgs);
@@ -127,8 +136,10 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * @generated
 	 */
 	@Override
-	public EList<PartialComparisonExpression> getComparison() {
-		if (comparison == null) {
+	public EList<PartialComparisonExpression> getComparison()
+	{
+		if (comparison == null)
+		{
 			comparison = new EObjectContainmentEList<PartialComparisonExpression>(PartialComparisonExpression.class, this, ExpressionsPackage.COMPARISON_EXPRESSION__COMPARISON);
 		}
 		return comparison;
@@ -140,8 +151,10 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.COMPARISON_EXPRESSION__LEFT_OPERAND:
 				return basicSetLeftOperand(null, msgs);
 			case ExpressionsPackage.COMPARISON_EXPRESSION__COMPARISON:
@@ -156,8 +169,10 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.COMPARISON_EXPRESSION__LEFT_OPERAND:
 				return getLeftOperand();
 			case ExpressionsPackage.COMPARISON_EXPRESSION__COMPARISON:
@@ -173,8 +188,10 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.COMPARISON_EXPRESSION__LEFT_OPERAND:
 				setLeftOperand((AddOrSubtractExpression)newValue);
 				return;
@@ -192,8 +209,10 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.COMPARISON_EXPRESSION__LEFT_OPERAND:
 				setLeftOperand((AddOrSubtractExpression)null);
 				return;
@@ -210,8 +229,10 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.COMPARISON_EXPRESSION__LEFT_OPERAND:
 				return leftOperand != null;
 			case ExpressionsPackage.COMPARISON_EXPRESSION__COMPARISON:

@@ -13,7 +13,8 @@ import org.eclipse.emf.ecore.EFactory;
  * @see de.evoal.models.v202704.optimisation.memory.MemoryPackage
  * @generated
  */
-public interface MemoryFactory extends EFactory {
+public interface MemoryFactory extends EFactory
+{
 	/**
 	 * The singleton instance of the factory.
 	 * <!-- begin-user-doc -->

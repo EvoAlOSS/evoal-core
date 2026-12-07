@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -20,7 +21,8 @@ import de.evoal.languages.model.base.definitions.TypeDefinition;
  * @model
  * @generated
  */
-public interface TypeDefinitionReference extends ValueReference {
+public interface TypeDefinitionReference extends ValueReference
+{
 	/**
 	 * Returns the value of the '<em><b>Definition</b></em>' reference.
 	 * <!-- begin-user-doc -->

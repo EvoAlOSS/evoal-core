@@ -26,7 +26,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class RecombinationImpl extends RelationshipImpl implements Recombination {
+public class RecombinationImpl extends RelationshipImpl implements Recombination
+{
 	/**
 	 * The cached value of the '{@link #getOther() <em>Other</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -42,7 +43,8 @@ public class RecombinationImpl extends RelationshipImpl implements Recombination
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected RecombinationImpl() {
+	protected RecombinationImpl()
+	{
 		super();
 	}
 
@@ -52,7 +54,8 @@ public class RecombinationImpl extends RelationshipImpl implements Recombination
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.RECOMBINATION;
 	}
 
@@ -62,11 +65,14 @@ public class RecombinationImpl extends RelationshipImpl implements Recombination
 	 * @generated
 	 */
 	@Override
-	public Recombination getOther() {
-		if (other != null && other.eIsProxy()) {
+	public Recombination getOther()
+	{
+		if (other != null && other.eIsProxy())
+		{
 			InternalEObject oldOther = (InternalEObject)other;
 			other = (Recombination)eResolveProxy(oldOther);
-			if (other != oldOther) {
+			if (other != oldOther)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, MemoryPackage.RECOMBINATION__OTHER, oldOther, other));
 			}
@@ -79,7 +85,8 @@ public class RecombinationImpl extends RelationshipImpl implements Recombination
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Recombination basicGetOther() {
+	public Recombination basicGetOther()
+	{
 		return other;
 	}
 
@@ -89,7 +96,8 @@ public class RecombinationImpl extends RelationshipImpl implements Recombination
 	 * @generated
 	 */
 	@Override
-	public void setOther(Recombination newOther) {
+	public void setOther(Recombination newOther)
+	{
 		Recombination oldOther = other;
 		other = newOther;
 		if (eNotificationRequired())
@@ -102,8 +110,10 @@ public class RecombinationImpl extends RelationshipImpl implements Recombination
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RECOMBINATION__OTHER:
 				if (resolve) return getOther();
 				return basicGetOther();
@@ -117,8 +127,10 @@ public class RecombinationImpl extends RelationshipImpl implements Recombination
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RECOMBINATION__OTHER:
 				setOther((Recombination)newValue);
 				return;
@@ -132,8 +144,10 @@ public class RecombinationImpl extends RelationshipImpl implements Recombination
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RECOMBINATION__OTHER:
 				setOther((Recombination)null);
 				return;
@@ -147,8 +161,10 @@ public class RecombinationImpl extends RelationshipImpl implements Recombination
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RECOMBINATION__OTHER:
 				return other != null;
 		}

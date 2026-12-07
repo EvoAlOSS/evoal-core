@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -17,7 +18,8 @@ import org.eclipse.emf.common.util.Enumerator;
  * @model
  * @generated
  */
-public enum AddOrSubtractOperator implements Enumerator {
+public enum AddOrSubtractOperator implements Enumerator
+{
 	/**
 	 * The '<em><b>Add</b></em>' literal object.
 	 * <!-- begin-user-doc -->
@@ -67,7 +69,8 @@ public enum AddOrSubtractOperator implements Enumerator {
 	 * @generated
 	 */
 	private static final AddOrSubtractOperator[] VALUES_ARRAY =
-		new AddOrSubtractOperator[] {
+		new AddOrSubtractOperator[]
+		{
 			ADD,
 			SUBTRACT,
 		};
@@ -88,10 +91,13 @@ public enum AddOrSubtractOperator implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static AddOrSubtractOperator get(String literal) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static AddOrSubtractOperator get(String literal)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			AddOrSubtractOperator result = VALUES_ARRAY[i];
-			if (result.toString().equals(literal)) {
+			if (result.toString().equals(literal))
+			{
 				return result;
 			}
 		}
@@ -106,10 +112,13 @@ public enum AddOrSubtractOperator implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static AddOrSubtractOperator getByName(String name) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static AddOrSubtractOperator getByName(String name)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			AddOrSubtractOperator result = VALUES_ARRAY[i];
-			if (result.getName().equals(name)) {
+			if (result.getName().equals(name))
+			{
 				return result;
 			}
 		}
@@ -124,8 +133,10 @@ public enum AddOrSubtractOperator implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static AddOrSubtractOperator get(int value) {
-		switch (value) {
+	public static AddOrSubtractOperator get(int value)
+	{
+		switch (value)
+		{
 			case ADD_VALUE: return ADD;
 			case SUBTRACT_VALUE: return SUBTRACT;
 		}
@@ -159,7 +170,8 @@ public enum AddOrSubtractOperator implements Enumerator {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private AddOrSubtractOperator(int value, String name, String literal) {
+	private AddOrSubtractOperator(int value, String name, String literal)
+	{
 		this.value = value;
 		this.name = name;
 		this.literal = literal;
@@ -171,7 +183,8 @@ public enum AddOrSubtractOperator implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public int getValue() {
+	public int getValue()
+	{
 	  return value;
 	}
 
@@ -181,7 +194,8 @@ public enum AddOrSubtractOperator implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 	  return name;
 	}
 
@@ -191,7 +205,8 @@ public enum AddOrSubtractOperator implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getLiteral() {
+	public String getLiteral()
+	{
 	  return literal;
 	}
 
@@ -202,7 +217,8 @@ public enum AddOrSubtractOperator implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		return literal;
 	}
 	

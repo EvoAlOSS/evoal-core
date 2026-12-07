@@ -26,7 +26,8 @@ package de.evoal.models.v202704.pipeline;
  * @model
  * @generated
  */
-public interface PipelineStep extends Step {
+public interface PipelineStep extends Step
+{
 	/**
 	 * Returns the value of the '<em><b>Definition</b></em>' reference.
 	 * <!-- begin-user-doc -->

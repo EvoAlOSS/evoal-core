@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator.util;
 
@@ -29,7 +29,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.languages.model.generator.GeneratorPackage
  * @generated
  */
-public class GeneratorAdapterFactory extends AdapterFactoryImpl {
+public class GeneratorAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -44,8 +45,10 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public GeneratorAdapterFactory() {
-		if (modelPackage == null) {
+	public GeneratorAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = GeneratorPackage.eINSTANCE;
 		}
 	}
@@ -59,11 +62,14 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -76,65 +82,81 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected GeneratorSwitch<Adapter> modelSwitch =
-		new GeneratorSwitch<Adapter>() {
+		new GeneratorSwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseGeneratorModule(GeneratorModule object) {
+			public Adapter caseGeneratorModule(GeneratorModule object)
+			{
 				return createGeneratorModuleAdapter();
 			}
 			@Override
-			public Adapter casePipelineDefinition(PipelineDefinition object) {
+			public Adapter casePipelineDefinition(PipelineDefinition object)
+			{
 				return createPipelineDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseStep(Step object) {
+			public Adapter caseStep(Step object)
+			{
 				return createStepAdapter();
 			}
 			@Override
-			public Adapter casePipelineStep(PipelineStep object) {
+			public Adapter casePipelineStep(PipelineStep object)
+			{
 				return createPipelineStepAdapter();
 			}
 			@Override
-			public Adapter caseConcreteStep(ConcreteStep object) {
+			public Adapter caseConcreteStep(ConcreteStep object)
+			{
 				return createConcreteStepAdapter();
 			}
 			@Override
-			public Adapter caseApplyStatement(ApplyStatement object) {
+			public Adapter caseApplyStatement(ApplyStatement object)
+			{
 				return createApplyStatementAdapter();
 			}
 			@Override
-			public Adapter caseModule(de.evoal.languages.model.base.Module object) {
+			public Adapter caseModule(de.evoal.languages.model.base.Module object)
+			{
 				return createModuleAdapter();
 			}
 			@Override
-			public Adapter caseVariable(Variable object) {
+			public Adapter caseVariable(Variable object)
+			{
 				return createVariableAdapter();
 			}
 			@Override
-			public Adapter caseNamedVariable(NamedVariable object) {
+			public Adapter caseNamedVariable(NamedVariable object)
+			{
 				return createNamedVariableAdapter();
 			}
 			@Override
-			public Adapter caseExpression(Expression object) {
+			public Adapter caseExpression(Expression object)
+			{
 				return createExpressionAdapter();
 			}
 			@Override
-			public Adapter caseReadExpression(ReadExpression object) {
+			public Adapter caseReadExpression(ReadExpression object)
+			{
 				return createReadExpressionAdapter();
 			}
 			@Override
-			public Adapter caseConstantExpression(ConstantExpression object) {
+			public Adapter caseConstantExpression(ConstantExpression object)
+			{
 				return createConstantExpressionAdapter();
 			}
 			@Override
-			public Adapter caseLiteral(Literal object) {
+			public Adapter caseLiteral(Literal object)
+			{
 				return createLiteralAdapter();
 			}
 			@Override
-			public Adapter caseStatement(Statement object) {
+			public Adapter caseStatement(Statement object)
+			{
 				return createStatementAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -148,7 +170,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -163,7 +186,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.generator.GeneratorModule
 	 * @generated
 	 */
-	public Adapter createGeneratorModuleAdapter() {
+	public Adapter createGeneratorModuleAdapter()
+	{
 		return null;
 	}
 
@@ -177,7 +201,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.generator.PipelineDefinition
 	 * @generated
 	 */
-	public Adapter createPipelineDefinitionAdapter() {
+	public Adapter createPipelineDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -191,7 +216,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.generator.Step
 	 * @generated
 	 */
-	public Adapter createStepAdapter() {
+	public Adapter createStepAdapter()
+	{
 		return null;
 	}
 
@@ -205,7 +231,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.generator.PipelineStep
 	 * @generated
 	 */
-	public Adapter createPipelineStepAdapter() {
+	public Adapter createPipelineStepAdapter()
+	{
 		return null;
 	}
 
@@ -219,7 +246,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.generator.ConcreteStep
 	 * @generated
 	 */
-	public Adapter createConcreteStepAdapter() {
+	public Adapter createConcreteStepAdapter()
+	{
 		return null;
 	}
 
@@ -233,7 +261,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.generator.ApplyStatement
 	 * @generated
 	 */
-	public Adapter createApplyStatementAdapter() {
+	public Adapter createApplyStatementAdapter()
+	{
 		return null;
 	}
 
@@ -247,7 +276,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.Module
 	 * @generated
 	 */
-	public Adapter createModuleAdapter() {
+	public Adapter createModuleAdapter()
+	{
 		return null;
 	}
 
@@ -261,7 +291,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.Variable
 	 * @generated
 	 */
-	public Adapter createVariableAdapter() {
+	public Adapter createVariableAdapter()
+	{
 		return null;
 	}
 
@@ -275,7 +306,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.NamedVariable
 	 * @generated
 	 */
-	public Adapter createNamedVariableAdapter() {
+	public Adapter createNamedVariableAdapter()
+	{
 		return null;
 	}
 
@@ -289,7 +321,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Expression
 	 * @generated
 	 */
-	public Adapter createExpressionAdapter() {
+	public Adapter createExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -303,7 +336,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ReadExpression
 	 * @generated
 	 */
-	public Adapter createReadExpressionAdapter() {
+	public Adapter createReadExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -317,7 +351,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ConstantExpression
 	 * @generated
 	 */
-	public Adapter createConstantExpressionAdapter() {
+	public Adapter createConstantExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -331,7 +366,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Literal
 	 * @generated
 	 */
-	public Adapter createLiteralAdapter() {
+	public Adapter createLiteralAdapter()
+	{
 		return null;
 	}
 
@@ -345,7 +381,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.Statement
 	 * @generated
 	 */
-	public Adapter createStatementAdapter() {
+	public Adapter createStatementAdapter()
+	{
 		return null;
 	}
 
@@ -357,7 +394,8 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

@@ -1,9 +1,10 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator;
 
 import de.evoal.languages.model.base.BasePackage;
+
 import de.evoal.languages.model.base.expressions.ExpressionsPackage;
 
 import de.evoal.languages.model.execution.ExecutionPackage;
@@ -29,7 +30,8 @@ import org.eclipse.emf.ecore.EReference;
  *        annotation="http://www.eclipse.org/OCL/Import base='platform:/resource/de.evoal.languages.model.base/model/model.ecore#/' defs='platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/' exec='execution.ecore#/' expr='platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/' types='platform:/resource/de.evoal.languages.model.base/model/types.ecore#/'"
  * @generated
  */
-public interface GeneratorPackage extends EPackage {
+public interface GeneratorPackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -505,7 +507,8 @@ public interface GeneratorPackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.model.generator.impl.GeneratorModuleImpl <em>Module</em>}' class.
 		 * <!-- begin-user-doc -->

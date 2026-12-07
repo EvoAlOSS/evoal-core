@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution;
 
@@ -27,7 +27,8 @@ import de.evoal.languages.model.base.expressions.ValueReference;
  * @model
  * @generated
  */
-public interface VariableReference extends ValueReference {
+public interface VariableReference extends ValueReference
+{
 	/**
 	 * Returns the value of the '<em><b>Variable</b></em>' reference.
 	 * <!-- begin-user-doc -->

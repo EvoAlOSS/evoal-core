@@ -32,7 +32,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class UnorderedIterationStepImpl extends IterationStepImpl implements UnorderedIterationStep {
+public class UnorderedIterationStepImpl extends IterationStepImpl implements UnorderedIterationStep
+{
 	/**
 	 * The cached value of the '{@link #getIndividuals() <em>Individuals</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -48,7 +49,8 @@ public class UnorderedIterationStepImpl extends IterationStepImpl implements Uno
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected UnorderedIterationStepImpl() {
+	protected UnorderedIterationStepImpl()
+	{
 		super();
 	}
 
@@ -58,7 +60,8 @@ public class UnorderedIterationStepImpl extends IterationStepImpl implements Uno
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.UNORDERED_ITERATION_STEP;
 	}
 
@@ -68,8 +71,10 @@ public class UnorderedIterationStepImpl extends IterationStepImpl implements Uno
 	 * @generated
 	 */
 	@Override
-	public EList<IndividualRecord> getIndividuals() {
-		if (individuals == null) {
+	public EList<IndividualRecord> getIndividuals()
+	{
+		if (individuals == null)
+		{
 			individuals = new EObjectContainmentEList<IndividualRecord>(IndividualRecord.class, this, MemoryPackage.UNORDERED_ITERATION_STEP__INDIVIDUALS);
 		}
 		return individuals;
@@ -81,8 +86,10 @@ public class UnorderedIterationStepImpl extends IterationStepImpl implements Uno
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.UNORDERED_ITERATION_STEP__INDIVIDUALS:
 				return ((InternalEList<?>)getIndividuals()).basicRemove(otherEnd, msgs);
 		}
@@ -95,8 +102,10 @@ public class UnorderedIterationStepImpl extends IterationStepImpl implements Uno
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.UNORDERED_ITERATION_STEP__INDIVIDUALS:
 				return getIndividuals();
 		}
@@ -110,8 +119,10 @@ public class UnorderedIterationStepImpl extends IterationStepImpl implements Uno
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.UNORDERED_ITERATION_STEP__INDIVIDUALS:
 				getIndividuals().clear();
 				getIndividuals().addAll((Collection<? extends IndividualRecord>)newValue);
@@ -126,8 +137,10 @@ public class UnorderedIterationStepImpl extends IterationStepImpl implements Uno
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.UNORDERED_ITERATION_STEP__INDIVIDUALS:
 				getIndividuals().clear();
 				return;
@@ -141,8 +154,10 @@ public class UnorderedIterationStepImpl extends IterationStepImpl implements Uno
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.UNORDERED_ITERATION_STEP__INDIVIDUALS:
 				return individuals != null && !individuals.isEmpty();
 		}

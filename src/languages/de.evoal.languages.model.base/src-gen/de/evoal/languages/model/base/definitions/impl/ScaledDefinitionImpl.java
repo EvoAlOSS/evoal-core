@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -26,7 +27,8 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public abstract class ScaledDefinitionImpl extends MinimalEObjectImpl.Container implements ScaledDefinition {
+public abstract class ScaledDefinitionImpl extends MinimalEObjectImpl.Container implements ScaledDefinition
+{
 	/**
 	 * The default value of the '{@link #getScale() <em>Scale</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -52,7 +54,8 @@ public abstract class ScaledDefinitionImpl extends MinimalEObjectImpl.Container 
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ScaledDefinitionImpl() {
+	protected ScaledDefinitionImpl()
+	{
 		super();
 	}
 
@@ -62,7 +65,8 @@ public abstract class ScaledDefinitionImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.SCALED_DEFINITION;
 	}
 
@@ -72,7 +76,8 @@ public abstract class ScaledDefinitionImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public ScaleType getScale() {
+	public ScaleType getScale()
+	{
 		return scale;
 	}
 
@@ -82,7 +87,8 @@ public abstract class ScaledDefinitionImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public void setScale(ScaleType newScale) {
+	public void setScale(ScaleType newScale)
+	{
 		ScaleType oldScale = scale;
 		scale = newScale == null ? SCALE_EDEFAULT : newScale;
 		if (eNotificationRequired())
@@ -95,8 +101,10 @@ public abstract class ScaledDefinitionImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.SCALED_DEFINITION__SCALE:
 				return getScale();
 		}
@@ -109,8 +117,10 @@ public abstract class ScaledDefinitionImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.SCALED_DEFINITION__SCALE:
 				setScale((ScaleType)newValue);
 				return;
@@ -124,8 +134,10 @@ public abstract class ScaledDefinitionImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.SCALED_DEFINITION__SCALE:
 				setScale(SCALE_EDEFAULT);
 				return;
@@ -139,8 +151,10 @@ public abstract class ScaledDefinitionImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.SCALED_DEFINITION__SCALE:
 				return scale != SCALE_EDEFAULT;
 		}
@@ -153,7 +167,8 @@ public abstract class ScaledDefinitionImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

@@ -13,7 +13,8 @@ import org.eclipse.emf.ecore.EFactory;
  * @see de.evoal.models.v202704.pipeline.PipelinePackage
  * @generated
  */
-public interface PipelineFactory extends EFactory {
+public interface PipelineFactory extends EFactory
+{
 	/**
 	 * The singleton instance of the factory.
 	 * <!-- begin-user-doc -->

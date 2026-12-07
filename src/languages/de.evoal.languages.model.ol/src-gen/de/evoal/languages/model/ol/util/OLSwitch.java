@@ -29,7 +29,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.languages.model.ol.OLPackage
  * @generated
  */
-public class OLSwitch<T> extends Switch<T> {
+public class OLSwitch<T> extends Switch<T>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -44,8 +45,10 @@ public class OLSwitch<T> extends Switch<T> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public OLSwitch() {
-		if (modelPackage == null) {
+	public OLSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = OLPackage.eINSTANCE;
 		}
 	}
@@ -59,7 +62,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -71,16 +75,20 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected T doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case OLPackage.OPTIMISATION_MODULE: {
+	protected T doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case OLPackage.OPTIMISATION_MODULE:
+			{
 				OptimisationModule optimisationModule = (OptimisationModule)theEObject;
 				T result = caseOptimisationModule(optimisationModule);
 				if (result == null) result = caseModule(optimisationModule);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case OLPackage.PROBLEM_INSTANCE: {
+			case OLPackage.PROBLEM_INSTANCE:
+			{
 				ProblemInstance problemInstance = (ProblemInstance)theEObject;
 				T result = caseProblemInstance(problemInstance);
 				if (result == null) result = caseInstance(problemInstance);
@@ -91,34 +99,39 @@ public class OLSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case OLPackage.OPTIMISATION_GOAL: {
+			case OLPackage.OPTIMISATION_GOAL:
+			{
 				OptimisationGoal optimisationGoal = (OptimisationGoal)theEObject;
 				T result = caseOptimisationGoal(optimisationGoal);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case OLPackage.MAXIMISE_GOAL: {
+			case OLPackage.MAXIMISE_GOAL:
+			{
 				MaximiseGoal maximiseGoal = (MaximiseGoal)theEObject;
 				T result = caseMaximiseGoal(maximiseGoal);
 				if (result == null) result = caseOptimisationGoal(maximiseGoal);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case OLPackage.MINIMISE_GOAL: {
+			case OLPackage.MINIMISE_GOAL:
+			{
 				MinimiseGoal minimiseGoal = (MinimiseGoal)theEObject;
 				T result = caseMinimiseGoal(minimiseGoal);
 				if (result == null) result = caseOptimisationGoal(minimiseGoal);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case OLPackage.TARGET_GOAL: {
+			case OLPackage.TARGET_GOAL:
+			{
 				TargetGoal targetGoal = (TargetGoal)theEObject;
 				T result = caseTargetGoal(targetGoal);
 				if (result == null) result = caseOptimisationGoal(targetGoal);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case OLPackage.ALGORITHM_INSTANCE: {
+			case OLPackage.ALGORITHM_INSTANCE:
+			{
 				AlgorithmInstance algorithmInstance = (AlgorithmInstance)theEObject;
 				T result = caseAlgorithmInstance(algorithmInstance);
 				if (result == null) result = caseInstance(algorithmInstance);
@@ -144,7 +157,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseOptimisationModule(OptimisationModule object) {
+	public T caseOptimisationModule(OptimisationModule object)
+	{
 		return null;
 	}
 
@@ -159,7 +173,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseProblemInstance(ProblemInstance object) {
+	public T caseProblemInstance(ProblemInstance object)
+	{
 		return null;
 	}
 
@@ -174,7 +189,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseOptimisationGoal(OptimisationGoal object) {
+	public T caseOptimisationGoal(OptimisationGoal object)
+	{
 		return null;
 	}
 
@@ -189,7 +205,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseMaximiseGoal(MaximiseGoal object) {
+	public T caseMaximiseGoal(MaximiseGoal object)
+	{
 		return null;
 	}
 
@@ -204,7 +221,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseMinimiseGoal(MinimiseGoal object) {
+	public T caseMinimiseGoal(MinimiseGoal object)
+	{
 		return null;
 	}
 
@@ -219,7 +237,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseTargetGoal(TargetGoal object) {
+	public T caseTargetGoal(TargetGoal object)
+	{
 		return null;
 	}
 
@@ -234,7 +253,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseAlgorithmInstance(AlgorithmInstance object) {
+	public T caseAlgorithmInstance(AlgorithmInstance object)
+	{
 		return null;
 	}
 
@@ -249,7 +269,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseModule(de.evoal.languages.model.base.Module object) {
+	public T caseModule(de.evoal.languages.model.base.Module object)
+	{
 		return null;
 	}
 
@@ -264,7 +285,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseExpression(Expression object) {
+	public T caseExpression(Expression object)
+	{
 		return null;
 	}
 
@@ -279,7 +301,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseReadExpression(ReadExpression object) {
+	public T caseReadExpression(ReadExpression object)
+	{
 		return null;
 	}
 
@@ -294,7 +317,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseConstantExpression(ConstantExpression object) {
+	public T caseConstantExpression(ConstantExpression object)
+	{
 		return null;
 	}
 
@@ -309,7 +333,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseLiteral(Literal object) {
+	public T caseLiteral(Literal object)
+	{
 		return null;
 	}
 
@@ -324,7 +349,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseInstance(Instance object) {
+	public T caseInstance(Instance object)
+	{
 		return null;
 	}
 
@@ -340,7 +366,8 @@ public class OLSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	public T defaultCase(EObject object) {
+	public T defaultCase(EObject object)
+	{
 		return null;
 	}
 

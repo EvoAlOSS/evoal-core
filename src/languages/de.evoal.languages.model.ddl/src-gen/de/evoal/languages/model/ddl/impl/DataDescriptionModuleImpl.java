@@ -1,21 +1,27 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.ddl.impl;
 
 import de.evoal.languages.model.base.definitions.DataDescription;
 import de.evoal.languages.model.base.definitions.Definition;
+
 import de.evoal.languages.model.base.expressions.Expression;
+
 import de.evoal.languages.model.base.impl.ModuleImpl;
+
 import de.evoal.languages.model.ddl.DataDescriptionModule;
 import de.evoal.languages.model.ddl.DdlPackage;
 
 import java.util.Collection;
+
 import org.eclipse.emf.common.notify.NotificationChain;
 
 import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.InternalEObject;
+
 import org.eclipse.emf.ecore.util.EObjectContainmentEList;
 import org.eclipse.emf.ecore.util.InternalEList;
 
@@ -34,7 +40,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescriptionModule {
+public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescriptionModule
+{
 	/**
 	 * The cached value of the '{@link #getTypes() <em>Types</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -70,7 +77,8 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected DataDescriptionModuleImpl() {
+	protected DataDescriptionModuleImpl()
+	{
 		super();
 	}
 
@@ -80,7 +88,8 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DdlPackage.Literals.DATA_DESCRIPTION_MODULE;
 	}
 
@@ -90,8 +99,10 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 	 * @generated
 	 */
 	@Override
-	public EList<Definition> getTypes() {
-		if (types == null) {
+	public EList<Definition> getTypes()
+	{
+		if (types == null)
+		{
 			types = new EObjectContainmentEList<Definition>(Definition.class, this, DdlPackage.DATA_DESCRIPTION_MODULE__TYPES);
 		}
 		return types;
@@ -103,8 +114,10 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 	 * @generated
 	 */
 	@Override
-	public EList<DataDescription> getDescriptions() {
-		if (descriptions == null) {
+	public EList<DataDescription> getDescriptions()
+	{
+		if (descriptions == null)
+		{
 			descriptions = new EObjectContainmentEList<DataDescription>(DataDescription.class, this, DdlPackage.DATA_DESCRIPTION_MODULE__DESCRIPTIONS);
 		}
 		return descriptions;
@@ -116,8 +129,10 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 	 * @generated
 	 */
 	@Override
-	public EList<Expression> getConstraints() {
-		if (constraints == null) {
+	public EList<Expression> getConstraints()
+	{
+		if (constraints == null)
+		{
 			constraints = new EObjectContainmentEList<Expression>(Expression.class, this, DdlPackage.DATA_DESCRIPTION_MODULE__CONSTRAINTS);
 		}
 		return constraints;
@@ -129,8 +144,10 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case DdlPackage.DATA_DESCRIPTION_MODULE__TYPES:
 				return ((InternalEList<?>)getTypes()).basicRemove(otherEnd, msgs);
 			case DdlPackage.DATA_DESCRIPTION_MODULE__DESCRIPTIONS:
@@ -147,8 +164,10 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DdlPackage.DATA_DESCRIPTION_MODULE__TYPES:
 				return getTypes();
 			case DdlPackage.DATA_DESCRIPTION_MODULE__DESCRIPTIONS:
@@ -166,8 +185,10 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DdlPackage.DATA_DESCRIPTION_MODULE__TYPES:
 				getTypes().clear();
 				getTypes().addAll((Collection<? extends Definition>)newValue);
@@ -190,8 +211,10 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DdlPackage.DATA_DESCRIPTION_MODULE__TYPES:
 				getTypes().clear();
 				return;
@@ -211,8 +234,10 @@ public class DataDescriptionModuleImpl extends ModuleImpl implements DataDescrip
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DdlPackage.DATA_DESCRIPTION_MODULE__TYPES:
 				return types != null && !types.isEmpty();
 			case DdlPackage.DATA_DESCRIPTION_MODULE__DESCRIPTIONS:

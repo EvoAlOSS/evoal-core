@@ -22,7 +22,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.models.v202704.optimisation.memory.MemoryPackage
  * @generated
  */
-public class MemoryAdapterFactory extends AdapterFactoryImpl {
+public class MemoryAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -37,8 +38,10 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public MemoryAdapterFactory() {
-		if (modelPackage == null) {
+	public MemoryAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = MemoryPackage.eINSTANCE;
 		}
 	}
@@ -52,11 +55,14 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -69,97 +75,121 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected MemorySwitch<Adapter> modelSwitch =
-		new MemorySwitch<Adapter>() {
+		new MemorySwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseExecution(Execution object) {
+			public Adapter caseExecution(Execution object)
+			{
 				return createExecutionAdapter();
 			}
 			@Override
-			public Adapter caseFitnessComponentDefinition(FitnessComponentDefinition object) {
+			public Adapter caseFitnessComponentDefinition(FitnessComponentDefinition object)
+			{
 				return createFitnessComponentDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseReproducibilityNote(ReproducibilityNote object) {
+			public Adapter caseReproducibilityNote(ReproducibilityNote object)
+			{
 				return createReproducibilityNoteAdapter();
 			}
 			@Override
-			public Adapter caseState(State object) {
+			public Adapter caseState(State object)
+			{
 				return createStateAdapter();
 			}
 			@Override
-			public Adapter caseIteration(Iteration object) {
+			public Adapter caseIteration(Iteration object)
+			{
 				return createIterationAdapter();
 			}
 			@Override
-			public Adapter caseIterationStep(IterationStep object) {
+			public Adapter caseIterationStep(IterationStep object)
+			{
 				return createIterationStepAdapter();
 			}
 			@Override
-			public Adapter caseOrderedIterationStep(OrderedIterationStep object) {
+			public Adapter caseOrderedIterationStep(OrderedIterationStep object)
+			{
 				return createOrderedIterationStepAdapter();
 			}
 			@Override
-			public Adapter caseUnorderedIterationStep(UnorderedIterationStep object) {
+			public Adapter caseUnorderedIterationStep(UnorderedIterationStep object)
+			{
 				return createUnorderedIterationStepAdapter();
 			}
 			@Override
-			public Adapter caseRank(Rank object) {
+			public Adapter caseRank(Rank object)
+			{
 				return createRankAdapter();
 			}
 			@Override
-			public Adapter caseIndividual(Individual object) {
+			public Adapter caseIndividual(Individual object)
+			{
 				return createIndividualAdapter();
 			}
 			@Override
-			public Adapter caseIndividualRecord(IndividualRecord object) {
+			public Adapter caseIndividualRecord(IndividualRecord object)
+			{
 				return createIndividualRecordAdapter();
 			}
 			@Override
-			public Adapter caseIndividualStub(IndividualStub object) {
+			public Adapter caseIndividualStub(IndividualStub object)
+			{
 				return createIndividualStubAdapter();
 			}
 			@Override
-			public Adapter caseRelationship(Relationship object) {
+			public Adapter caseRelationship(Relationship object)
+			{
 				return createRelationshipAdapter();
 			}
 			@Override
-			public Adapter caseIdentity(Identity object) {
+			public Adapter caseIdentity(Identity object)
+			{
 				return createIdentityAdapter();
 			}
 			@Override
-			public Adapter caseMutation(Mutation object) {
+			public Adapter caseMutation(Mutation object)
+			{
 				return createMutationAdapter();
 			}
 			@Override
-			public Adapter caseRecombination(Recombination object) {
+			public Adapter caseRecombination(Recombination object)
+			{
 				return createRecombinationAdapter();
 			}
 			@Override
-			public Adapter caseReplacement(Replacement object) {
+			public Adapter caseReplacement(Replacement object)
+			{
 				return createReplacementAdapter();
 			}
 			@Override
-			public Adapter caseInfluence(Influence object) {
+			public Adapter caseInfluence(Influence object)
+			{
 				return createInfluenceAdapter();
 			}
 			@Override
-			public Adapter casePropertyEntry(Map.Entry<String, Object> object) {
+			public Adapter casePropertyEntry(Map.Entry<String, Object> object)
+			{
 				return createPropertyEntryAdapter();
 			}
 			@Override
-			public Adapter casePropertyDefinition(PropertyDefinition object) {
+			public Adapter casePropertyDefinition(PropertyDefinition object)
+			{
 				return createPropertyDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseMetricEntry(Map.Entry<String, Number> object) {
+			public Adapter caseMetricEntry(Map.Entry<String, Number> object)
+			{
 				return createMetricEntryAdapter();
 			}
 			@Override
-			public Adapter caseMetricDefinition(MetricDefinition object) {
+			public Adapter caseMetricDefinition(MetricDefinition object)
+			{
 				return createMetricDefinitionAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -173,7 +203,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -188,7 +219,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.Execution
 	 * @generated
 	 */
-	public Adapter createExecutionAdapter() {
+	public Adapter createExecutionAdapter()
+	{
 		return null;
 	}
 
@@ -202,7 +234,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.FitnessComponentDefinition
 	 * @generated
 	 */
-	public Adapter createFitnessComponentDefinitionAdapter() {
+	public Adapter createFitnessComponentDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -216,7 +249,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.ReproducibilityNote
 	 * @generated
 	 */
-	public Adapter createReproducibilityNoteAdapter() {
+	public Adapter createReproducibilityNoteAdapter()
+	{
 		return null;
 	}
 
@@ -230,7 +264,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.State
 	 * @generated
 	 */
-	public Adapter createStateAdapter() {
+	public Adapter createStateAdapter()
+	{
 		return null;
 	}
 
@@ -244,7 +279,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.Iteration
 	 * @generated
 	 */
-	public Adapter createIterationAdapter() {
+	public Adapter createIterationAdapter()
+	{
 		return null;
 	}
 
@@ -258,7 +294,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.IterationStep
 	 * @generated
 	 */
-	public Adapter createIterationStepAdapter() {
+	public Adapter createIterationStepAdapter()
+	{
 		return null;
 	}
 
@@ -272,7 +309,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.OrderedIterationStep
 	 * @generated
 	 */
-	public Adapter createOrderedIterationStepAdapter() {
+	public Adapter createOrderedIterationStepAdapter()
+	{
 		return null;
 	}
 
@@ -286,7 +324,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.UnorderedIterationStep
 	 * @generated
 	 */
-	public Adapter createUnorderedIterationStepAdapter() {
+	public Adapter createUnorderedIterationStepAdapter()
+	{
 		return null;
 	}
 
@@ -300,7 +339,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.Rank
 	 * @generated
 	 */
-	public Adapter createRankAdapter() {
+	public Adapter createRankAdapter()
+	{
 		return null;
 	}
 
@@ -314,7 +354,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.Individual
 	 * @generated
 	 */
-	public Adapter createIndividualAdapter() {
+	public Adapter createIndividualAdapter()
+	{
 		return null;
 	}
 
@@ -328,7 +369,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.IndividualRecord
 	 * @generated
 	 */
-	public Adapter createIndividualRecordAdapter() {
+	public Adapter createIndividualRecordAdapter()
+	{
 		return null;
 	}
 
@@ -342,7 +384,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.IndividualStub
 	 * @generated
 	 */
-	public Adapter createIndividualStubAdapter() {
+	public Adapter createIndividualStubAdapter()
+	{
 		return null;
 	}
 
@@ -356,7 +399,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.Relationship
 	 * @generated
 	 */
-	public Adapter createRelationshipAdapter() {
+	public Adapter createRelationshipAdapter()
+	{
 		return null;
 	}
 
@@ -370,7 +414,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.Identity
 	 * @generated
 	 */
-	public Adapter createIdentityAdapter() {
+	public Adapter createIdentityAdapter()
+	{
 		return null;
 	}
 
@@ -384,7 +429,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.Mutation
 	 * @generated
 	 */
-	public Adapter createMutationAdapter() {
+	public Adapter createMutationAdapter()
+	{
 		return null;
 	}
 
@@ -398,7 +444,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.Recombination
 	 * @generated
 	 */
-	public Adapter createRecombinationAdapter() {
+	public Adapter createRecombinationAdapter()
+	{
 		return null;
 	}
 
@@ -412,7 +459,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.Replacement
 	 * @generated
 	 */
-	public Adapter createReplacementAdapter() {
+	public Adapter createReplacementAdapter()
+	{
 		return null;
 	}
 
@@ -426,7 +474,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.Influence
 	 * @generated
 	 */
-	public Adapter createInfluenceAdapter() {
+	public Adapter createInfluenceAdapter()
+	{
 		return null;
 	}
 
@@ -440,7 +489,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see java.util.Map.Entry
 	 * @generated
 	 */
-	public Adapter createPropertyEntryAdapter() {
+	public Adapter createPropertyEntryAdapter()
+	{
 		return null;
 	}
 
@@ -454,7 +504,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.PropertyDefinition
 	 * @generated
 	 */
-	public Adapter createPropertyDefinitionAdapter() {
+	public Adapter createPropertyDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -468,7 +519,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see java.util.Map.Entry
 	 * @generated
 	 */
-	public Adapter createMetricEntryAdapter() {
+	public Adapter createMetricEntryAdapter()
+	{
 		return null;
 	}
 
@@ -482,7 +534,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.memory.MetricDefinition
 	 * @generated
 	 */
-	public Adapter createMetricDefinitionAdapter() {
+	public Adapter createMetricDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -494,7 +547,8 @@ public class MemoryAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

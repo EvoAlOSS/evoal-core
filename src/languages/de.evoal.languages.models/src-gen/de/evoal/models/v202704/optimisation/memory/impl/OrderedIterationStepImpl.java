@@ -32,7 +32,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class OrderedIterationStepImpl extends IterationStepImpl implements OrderedIterationStep {
+public class OrderedIterationStepImpl extends IterationStepImpl implements OrderedIterationStep
+{
 	/**
 	 * The cached value of the '{@link #getRanks() <em>Ranks</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -48,7 +49,8 @@ public class OrderedIterationStepImpl extends IterationStepImpl implements Order
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected OrderedIterationStepImpl() {
+	protected OrderedIterationStepImpl()
+	{
 		super();
 	}
 
@@ -58,7 +60,8 @@ public class OrderedIterationStepImpl extends IterationStepImpl implements Order
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.ORDERED_ITERATION_STEP;
 	}
 
@@ -68,8 +71,10 @@ public class OrderedIterationStepImpl extends IterationStepImpl implements Order
 	 * @generated
 	 */
 	@Override
-	public EList<Rank> getRanks() {
-		if (ranks == null) {
+	public EList<Rank> getRanks()
+	{
+		if (ranks == null)
+		{
 			ranks = new EObjectContainmentEList<Rank>(Rank.class, this, MemoryPackage.ORDERED_ITERATION_STEP__RANKS);
 		}
 		return ranks;
@@ -81,8 +86,10 @@ public class OrderedIterationStepImpl extends IterationStepImpl implements Order
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ORDERED_ITERATION_STEP__RANKS:
 				return ((InternalEList<?>)getRanks()).basicRemove(otherEnd, msgs);
 		}
@@ -95,8 +102,10 @@ public class OrderedIterationStepImpl extends IterationStepImpl implements Order
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ORDERED_ITERATION_STEP__RANKS:
 				return getRanks();
 		}
@@ -110,8 +119,10 @@ public class OrderedIterationStepImpl extends IterationStepImpl implements Order
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ORDERED_ITERATION_STEP__RANKS:
 				getRanks().clear();
 				getRanks().addAll((Collection<? extends Rank>)newValue);
@@ -126,8 +137,10 @@ public class OrderedIterationStepImpl extends IterationStepImpl implements Order
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ORDERED_ITERATION_STEP__RANKS:
 				getRanks().clear();
 				return;
@@ -141,8 +154,10 @@ public class OrderedIterationStepImpl extends IterationStepImpl implements Order
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ORDERED_ITERATION_STEP__RANKS:
 				return ranks != null && !ranks.isEmpty();
 		}

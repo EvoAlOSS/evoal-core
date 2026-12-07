@@ -21,7 +21,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface UnorderedIterationStep extends IterationStep {
+public interface UnorderedIterationStep extends IterationStep
+{
 	/**
 	 * Returns the value of the '<em><b>Individuals</b></em>' containment reference list.
 	 * The list contents are of type {@link de.evoal.models.v202704.optimisation.memory.IndividualRecord}.

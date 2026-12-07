@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -35,7 +36,8 @@ import org.eclipse.emf.ecore.util.EDataTypeEList;
  *
  * @generated
  */
-public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl implements UnaryAddOrSubtractExpression {
+public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl implements UnaryAddOrSubtractExpression
+{
 	/**
 	 * The cached value of the '{@link #getOperators() <em>Operators</em>}' attribute list.
 	 * <!-- begin-user-doc -->
@@ -61,7 +63,8 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected UnaryAddOrSubtractExpressionImpl() {
+	protected UnaryAddOrSubtractExpressionImpl()
+	{
 		super();
 	}
 
@@ -71,7 +74,8 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.UNARY_ADD_OR_SUBTRACT_EXPRESSION;
 	}
 
@@ -81,8 +85,10 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * @generated
 	 */
 	@Override
-	public EList<AddOrSubtractOperator> getOperators() {
-		if (operators == null) {
+	public EList<AddOrSubtractOperator> getOperators()
+	{
+		if (operators == null)
+		{
 			operators = new EDataTypeEList<AddOrSubtractOperator>(AddOrSubtractOperator.class, this, ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION__OPERATORS);
 		}
 		return operators;
@@ -94,7 +100,8 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * @generated
 	 */
 	@Override
-	public ReadExpression getSubExpression() {
+	public ReadExpression getSubExpression()
+	{
 		return subExpression;
 	}
 
@@ -103,10 +110,12 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetSubExpression(ReadExpression newSubExpression, NotificationChain msgs) {
+	public NotificationChain basicSetSubExpression(ReadExpression newSubExpression, NotificationChain msgs)
+	{
 		ReadExpression oldSubExpression = subExpression;
 		subExpression = newSubExpression;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION__SUB_EXPRESSION, oldSubExpression, newSubExpression);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -119,8 +128,10 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * @generated
 	 */
 	@Override
-	public void setSubExpression(ReadExpression newSubExpression) {
-		if (newSubExpression != subExpression) {
+	public void setSubExpression(ReadExpression newSubExpression)
+	{
+		if (newSubExpression != subExpression)
+		{
 			NotificationChain msgs = null;
 			if (subExpression != null)
 				msgs = ((InternalEObject)subExpression).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION__SUB_EXPRESSION, null, msgs);
@@ -139,8 +150,10 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION__SUB_EXPRESSION:
 				return basicSetSubExpression(null, msgs);
 		}
@@ -153,8 +166,10 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION__OPERATORS:
 				return getOperators();
 			case ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION__SUB_EXPRESSION:
@@ -170,8 +185,10 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION__OPERATORS:
 				getOperators().clear();
 				getOperators().addAll((Collection<? extends AddOrSubtractOperator>)newValue);
@@ -189,8 +206,10 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION__OPERATORS:
 				getOperators().clear();
 				return;
@@ -207,8 +226,10 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION__OPERATORS:
 				return operators != null && !operators.isEmpty();
 			case ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION__SUB_EXPRESSION:
@@ -223,7 +244,8 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
@@ -18,5 +19,6 @@ package de.evoal.languages.model.base.definitions;
  * @model
  * @generated
  */
-public interface EnumLiteralDefinition extends LiteralDefinition {
+public interface EnumLiteralDefinition extends LiteralDefinition
+{
 } // EnumLiteralDefinition

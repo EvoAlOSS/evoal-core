@@ -1,11 +1,10 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
-import de.evoal.languages.model.base.expressions.Literal;
-
 import de.evoal.languages.model.base.expressions.ReadExpression;
+
 import de.evoal.languages.model.execution.CounterRange;
 import de.evoal.languages.model.execution.ExecutionPackage;
 
@@ -32,7 +31,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class CounterRangeImpl extends RangeImpl implements CounterRange {
+public class CounterRangeImpl extends RangeImpl implements CounterRange
+{
 	/**
 	 * The cached value of the '{@link #getStart() <em>Start</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -68,7 +68,8 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected CounterRangeImpl() {
+	protected CounterRangeImpl()
+	{
 		super();
 	}
 
@@ -78,7 +79,8 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.COUNTER_RANGE;
 	}
 
@@ -88,7 +90,8 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * @generated
 	 */
 	@Override
-	public ReadExpression getStart() {
+	public ReadExpression getStart()
+	{
 		return start;
 	}
 
@@ -97,10 +100,12 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetStart(ReadExpression newStart, NotificationChain msgs) {
+	public NotificationChain basicSetStart(ReadExpression newStart, NotificationChain msgs)
+	{
 		ReadExpression oldStart = start;
 		start = newStart;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExecutionPackage.COUNTER_RANGE__START, oldStart, newStart);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -113,8 +118,10 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * @generated
 	 */
 	@Override
-	public void setStart(ReadExpression newStart) {
-		if (newStart != start) {
+	public void setStart(ReadExpression newStart)
+	{
+		if (newStart != start)
+		{
 			NotificationChain msgs = null;
 			if (start != null)
 				msgs = ((InternalEObject)start).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExecutionPackage.COUNTER_RANGE__START, null, msgs);
@@ -133,7 +140,8 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * @generated
 	 */
 	@Override
-	public ReadExpression getEnd() {
+	public ReadExpression getEnd()
+	{
 		return end;
 	}
 
@@ -142,10 +150,12 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetEnd(ReadExpression newEnd, NotificationChain msgs) {
+	public NotificationChain basicSetEnd(ReadExpression newEnd, NotificationChain msgs)
+	{
 		ReadExpression oldEnd = end;
 		end = newEnd;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExecutionPackage.COUNTER_RANGE__END, oldEnd, newEnd);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -158,8 +168,10 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * @generated
 	 */
 	@Override
-	public void setEnd(ReadExpression newEnd) {
-		if (newEnd != end) {
+	public void setEnd(ReadExpression newEnd)
+	{
+		if (newEnd != end)
+		{
 			NotificationChain msgs = null;
 			if (end != null)
 				msgs = ((InternalEObject)end).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExecutionPackage.COUNTER_RANGE__END, null, msgs);
@@ -178,7 +190,8 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * @generated
 	 */
 	@Override
-	public ReadExpression getIncrement() {
+	public ReadExpression getIncrement()
+	{
 		return increment;
 	}
 
@@ -187,10 +200,12 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetIncrement(ReadExpression newIncrement, NotificationChain msgs) {
+	public NotificationChain basicSetIncrement(ReadExpression newIncrement, NotificationChain msgs)
+	{
 		ReadExpression oldIncrement = increment;
 		increment = newIncrement;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExecutionPackage.COUNTER_RANGE__INCREMENT, oldIncrement, newIncrement);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -203,8 +218,10 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * @generated
 	 */
 	@Override
-	public void setIncrement(ReadExpression newIncrement) {
-		if (newIncrement != increment) {
+	public void setIncrement(ReadExpression newIncrement)
+	{
+		if (newIncrement != increment)
+		{
 			NotificationChain msgs = null;
 			if (increment != null)
 				msgs = ((InternalEObject)increment).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExecutionPackage.COUNTER_RANGE__INCREMENT, null, msgs);
@@ -223,8 +240,10 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.COUNTER_RANGE__START:
 				return basicSetStart(null, msgs);
 			case ExecutionPackage.COUNTER_RANGE__END:
@@ -241,8 +260,10 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.COUNTER_RANGE__START:
 				return getStart();
 			case ExecutionPackage.COUNTER_RANGE__END:
@@ -259,8 +280,10 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.COUNTER_RANGE__START:
 				setStart((ReadExpression)newValue);
 				return;
@@ -280,8 +303,10 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.COUNTER_RANGE__START:
 				setStart((ReadExpression)null);
 				return;
@@ -301,8 +326,10 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.COUNTER_RANGE__START:
 				return start != null;
 			case ExecutionPackage.COUNTER_RANGE__END:

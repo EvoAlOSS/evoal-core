@@ -26,7 +26,8 @@ package de.evoal.models.v202704.optimisation.memory;
  * @model
  * @generated
  */
-public interface Recombination extends Relationship {
+public interface Recombination extends Relationship
+{
 	/**
 	 * Returns the value of the '<em><b>Other</b></em>' reference.
 	 * <!-- begin-user-doc -->

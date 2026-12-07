@@ -30,7 +30,8 @@ import org.eclipse.emf.ecore.EPackage;
  * @model kind="package"
  * @generated
  */
-public interface ExecutionPackage extends EPackage {
+public interface ExecutionPackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -230,7 +231,8 @@ public interface ExecutionPackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionImpl <em>Optimisation Function</em>}' class.
 		 * <!-- begin-user-doc -->

@@ -22,7 +22,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.models.v202704.optimisation.execution.ExecutionPackage
  * @generated
  */
-public class ExecutionAdapterFactory extends AdapterFactoryImpl {
+public class ExecutionAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -37,8 +38,10 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ExecutionAdapterFactory() {
-		if (modelPackage == null) {
+	public ExecutionAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = ExecutionPackage.eINSTANCE;
 		}
 	}
@@ -52,11 +55,14 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -69,37 +75,46 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected ExecutionSwitch<Adapter> modelSwitch =
-		new ExecutionSwitch<Adapter>() {
+		new ExecutionSwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseOptimisationFunction(OptimisationFunction object) {
+			public Adapter caseOptimisationFunction(OptimisationFunction object)
+			{
 				return createOptimisationFunctionAdapter();
 			}
 			@Override
-			public Adapter caseTerminationCriterion(TerminationCriterion object) {
+			public Adapter caseTerminationCriterion(TerminationCriterion object)
+			{
 				return createTerminationCriterionAdapter();
 			}
 			@Override
-			public Adapter caseSelection(Selection object) {
+			public Adapter caseSelection(Selection object)
+			{
 				return createSelectionAdapter();
 			}
 			@Override
-			public Adapter caseOptimisationValue(OptimisationValue object) {
+			public Adapter caseOptimisationValue(OptimisationValue object)
+			{
 				return createOptimisationValueAdapter();
 			}
 			@Override
-			public Adapter caseOptimisationValueWithDistance(OptimisationValueWithDistance object) {
+			public Adapter caseOptimisationValueWithDistance(OptimisationValueWithDistance object)
+			{
 				return createOptimisationValueWithDistanceAdapter();
 			}
 			@Override
-			public <T extends EvoalComponent<T>> Adapter caseEvoalComponent(EvoalComponent<T> object) {
+			public <T extends EvoalComponent<T>> Adapter caseEvoalComponent(EvoalComponent<T> object)
+			{
 				return createEvoalComponentAdapter();
 			}
 			@Override
-			public <T> Adapter caseComparable(Comparable<T> object) {
+			public <T> Adapter caseComparable(Comparable<T> object)
+			{
 				return createComparableAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -113,7 +128,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -128,7 +144,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.execution.OptimisationFunction
 	 * @generated
 	 */
-	public Adapter createOptimisationFunctionAdapter() {
+	public Adapter createOptimisationFunctionAdapter()
+	{
 		return null;
 	}
 
@@ -142,7 +159,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.execution.TerminationCriterion
 	 * @generated
 	 */
-	public Adapter createTerminationCriterionAdapter() {
+	public Adapter createTerminationCriterionAdapter()
+	{
 		return null;
 	}
 
@@ -156,7 +174,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.execution.Selection
 	 * @generated
 	 */
-	public Adapter createSelectionAdapter() {
+	public Adapter createSelectionAdapter()
+	{
 		return null;
 	}
 
@@ -170,7 +189,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.execution.OptimisationValue
 	 * @generated
 	 */
-	public Adapter createOptimisationValueAdapter() {
+	public Adapter createOptimisationValueAdapter()
+	{
 		return null;
 	}
 
@@ -184,7 +204,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.optimisation.execution.OptimisationValueWithDistance
 	 * @generated
 	 */
-	public Adapter createOptimisationValueWithDistanceAdapter() {
+	public Adapter createOptimisationValueWithDistanceAdapter()
+	{
 		return null;
 	}
 
@@ -198,7 +219,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.core.cdi.EvoalComponent
 	 * @generated
 	 */
-	public Adapter createEvoalComponentAdapter() {
+	public Adapter createEvoalComponentAdapter()
+	{
 		return null;
 	}
 
@@ -212,7 +234,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see java.lang.Comparable
 	 * @generated
 	 */
-	public Adapter createComparableAdapter() {
+	public Adapter createComparableAdapter()
+	{
 		return null;
 	}
 
@@ -224,7 +247,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.util;
 
@@ -19,7 +20,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.languages.model.base.definitions.DefinitionsPackage
  * @generated
  */
-public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
+public class DefinitionsAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -34,8 +36,10 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public DefinitionsAdapterFactory() {
-		if (modelPackage == null) {
+	public DefinitionsAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = DefinitionsPackage.eINSTANCE;
 		}
 	}
@@ -49,11 +53,14 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -66,97 +73,121 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected DefinitionsSwitch<Adapter> modelSwitch =
-		new DefinitionsSwitch<Adapter>() {
+		new DefinitionsSwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseConstrained(Constrained object) {
+			public Adapter caseConstrained(Constrained object)
+			{
 				return createConstrainedAdapter();
 			}
 			@Override
-			public Adapter caseDefinition(Definition object) {
+			public Adapter caseDefinition(Definition object)
+			{
 				return createDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseValueDefinition(ValueDefinition object) {
+			public Adapter caseValueDefinition(ValueDefinition object)
+			{
 				return createValueDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseTypeDefinition(TypeDefinition object) {
+			public Adapter caseTypeDefinition(TypeDefinition object)
+			{
 				return createTypeDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseLiteralDefinition(LiteralDefinition object) {
+			public Adapter caseLiteralDefinition(LiteralDefinition object)
+			{
 				return createLiteralDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseScaledDefinition(ScaledDefinition object) {
+			public Adapter caseScaledDefinition(ScaledDefinition object)
+			{
 				return createScaledDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseClassDefinition(ClassDefinition object) {
+			public Adapter caseClassDefinition(ClassDefinition object)
+			{
 				return createClassDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseAttributeDefinition(AttributeDefinition object) {
+			public Adapter caseAttributeDefinition(AttributeDefinition object)
+			{
 				return createAttributeDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseEnumLiteralDefinition(EnumLiteralDefinition object) {
+			public Adapter caseEnumLiteralDefinition(EnumLiteralDefinition object)
+			{
 				return createEnumLiteralDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseEnumDefinition(EnumDefinition object) {
+			public Adapter caseEnumDefinition(EnumDefinition object)
+			{
 				return createEnumDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseDataTypeDefinition(DataTypeDefinition object) {
+			public Adapter caseDataTypeDefinition(DataTypeDefinition object)
+			{
 				return createDataTypeDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseDataTypeTypeDefinition(DataTypeTypeDefinition object) {
+			public Adapter caseDataTypeTypeDefinition(DataTypeTypeDefinition object)
+			{
 				return createDataTypeTypeDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseDataDescription(DataDescription object) {
+			public Adapter caseDataDescription(DataDescription object)
+			{
 				return createDataDescriptionAdapter();
 			}
 			@Override
-			public Adapter caseBaseDataDescription(BaseDataDescription object) {
+			public Adapter caseBaseDataDescription(BaseDataDescription object)
+			{
 				return createBaseDataDescriptionAdapter();
 			}
 			@Override
-			public Adapter caseTypedBaseDataDescription(TypedBaseDataDescription object) {
+			public Adapter caseTypedBaseDataDescription(TypedBaseDataDescription object)
+			{
 				return createTypedBaseDataDescriptionAdapter();
 			}
 			@Override
-			public Adapter caseUntypedBaseDataDescription(UntypedBaseDataDescription object) {
+			public Adapter caseUntypedBaseDataDescription(UntypedBaseDataDescription object)
+			{
 				return createUntypedBaseDataDescriptionAdapter();
 			}
 			@Override
-			public Adapter caseStructuredDataDescription(StructuredDataDescription object) {
+			public Adapter caseStructuredDataDescription(StructuredDataDescription object)
+			{
 				return createStructuredDataDescriptionAdapter();
 			}
 			@Override
-			public Adapter caseFunctionDefinition(FunctionDefinition object) {
+			public Adapter caseFunctionDefinition(FunctionDefinition object)
+			{
 				return createFunctionDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseParameter(Parameter object) {
+			public Adapter caseParameter(Parameter object)
+			{
 				return createParameterAdapter();
 			}
 			@Override
-			public Adapter caseConstantDefinition(ConstantDefinition object) {
+			public Adapter caseConstantDefinition(ConstantDefinition object)
+			{
 				return createConstantDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseFunctionName(FunctionName object) {
+			public Adapter caseFunctionName(FunctionName object)
+			{
 				return createFunctionNameAdapter();
 			}
 			@Override
-			public Adapter caseDefinedFunctionName(DefinedFunctionName object) {
+			public Adapter caseDefinedFunctionName(DefinedFunctionName object)
+			{
 				return createDefinedFunctionNameAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -170,7 +201,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -185,7 +217,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.Constrained
 	 * @generated
 	 */
-	public Adapter createConstrainedAdapter() {
+	public Adapter createConstrainedAdapter()
+	{
 		return null;
 	}
 
@@ -199,7 +232,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.Definition
 	 * @generated
 	 */
-	public Adapter createDefinitionAdapter() {
+	public Adapter createDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -213,7 +247,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.ValueDefinition
 	 * @generated
 	 */
-	public Adapter createValueDefinitionAdapter() {
+	public Adapter createValueDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -227,7 +262,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.TypeDefinition
 	 * @generated
 	 */
-	public Adapter createTypeDefinitionAdapter() {
+	public Adapter createTypeDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -241,7 +277,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.LiteralDefinition
 	 * @generated
 	 */
-	public Adapter createLiteralDefinitionAdapter() {
+	public Adapter createLiteralDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -255,7 +292,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.ScaledDefinition
 	 * @generated
 	 */
-	public Adapter createScaledDefinitionAdapter() {
+	public Adapter createScaledDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -269,7 +307,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.ClassDefinition
 	 * @generated
 	 */
-	public Adapter createClassDefinitionAdapter() {
+	public Adapter createClassDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -283,7 +322,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.AttributeDefinition
 	 * @generated
 	 */
-	public Adapter createAttributeDefinitionAdapter() {
+	public Adapter createAttributeDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -297,7 +337,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.EnumLiteralDefinition
 	 * @generated
 	 */
-	public Adapter createEnumLiteralDefinitionAdapter() {
+	public Adapter createEnumLiteralDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -311,7 +352,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.EnumDefinition
 	 * @generated
 	 */
-	public Adapter createEnumDefinitionAdapter() {
+	public Adapter createEnumDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -325,7 +367,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.DataTypeDefinition
 	 * @generated
 	 */
-	public Adapter createDataTypeDefinitionAdapter() {
+	public Adapter createDataTypeDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -339,7 +382,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.DataTypeTypeDefinition
 	 * @generated
 	 */
-	public Adapter createDataTypeTypeDefinitionAdapter() {
+	public Adapter createDataTypeTypeDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -353,7 +397,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.DataDescription
 	 * @generated
 	 */
-	public Adapter createDataDescriptionAdapter() {
+	public Adapter createDataDescriptionAdapter()
+	{
 		return null;
 	}
 
@@ -367,7 +412,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.BaseDataDescription
 	 * @generated
 	 */
-	public Adapter createBaseDataDescriptionAdapter() {
+	public Adapter createBaseDataDescriptionAdapter()
+	{
 		return null;
 	}
 
@@ -381,7 +427,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.TypedBaseDataDescription
 	 * @generated
 	 */
-	public Adapter createTypedBaseDataDescriptionAdapter() {
+	public Adapter createTypedBaseDataDescriptionAdapter()
+	{
 		return null;
 	}
 
@@ -395,7 +442,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.UntypedBaseDataDescription
 	 * @generated
 	 */
-	public Adapter createUntypedBaseDataDescriptionAdapter() {
+	public Adapter createUntypedBaseDataDescriptionAdapter()
+	{
 		return null;
 	}
 
@@ -409,7 +457,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.StructuredDataDescription
 	 * @generated
 	 */
-	public Adapter createStructuredDataDescriptionAdapter() {
+	public Adapter createStructuredDataDescriptionAdapter()
+	{
 		return null;
 	}
 
@@ -423,7 +472,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.FunctionDefinition
 	 * @generated
 	 */
-	public Adapter createFunctionDefinitionAdapter() {
+	public Adapter createFunctionDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -437,7 +487,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.Parameter
 	 * @generated
 	 */
-	public Adapter createParameterAdapter() {
+	public Adapter createParameterAdapter()
+	{
 		return null;
 	}
 
@@ -451,7 +502,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.ConstantDefinition
 	 * @generated
 	 */
-	public Adapter createConstantDefinitionAdapter() {
+	public Adapter createConstantDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -465,7 +517,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.FunctionName
 	 * @generated
 	 */
-	public Adapter createFunctionNameAdapter() {
+	public Adapter createFunctionNameAdapter()
+	{
 		return null;
 	}
 
@@ -479,7 +532,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.definitions.DefinedFunctionName
 	 * @generated
 	 */
-	public Adapter createDefinedFunctionNameAdapter() {
+	public Adapter createDefinedFunctionNameAdapter()
+	{
 		return null;
 	}
 
@@ -491,7 +545,8 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -17,7 +18,8 @@ import org.eclipse.emf.common.util.Enumerator;
  * @model
  * @generated
  */
-public enum Factor implements Enumerator {
+public enum Factor implements Enumerator
+{
 	/**
 	 * The '<em><b>Yotta</b></em>' literal object.
 	 * <!-- begin-user-doc -->
@@ -466,7 +468,8 @@ public enum Factor implements Enumerator {
 	 * @generated
 	 */
 	private static final Factor[] VALUES_ARRAY =
-		new Factor[] {
+		new Factor[]
+		{
 			YOTTA,
 			ZETTA,
 			EXA,
@@ -506,10 +509,13 @@ public enum Factor implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static Factor get(String literal) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static Factor get(String literal)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			Factor result = VALUES_ARRAY[i];
-			if (result.toString().equals(literal)) {
+			if (result.toString().equals(literal))
+			{
 				return result;
 			}
 		}
@@ -524,10 +530,13 @@ public enum Factor implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static Factor getByName(String name) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static Factor getByName(String name)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			Factor result = VALUES_ARRAY[i];
-			if (result.getName().equals(name)) {
+			if (result.getName().equals(name))
+			{
 				return result;
 			}
 		}
@@ -542,8 +551,10 @@ public enum Factor implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static Factor get(int value) {
-		switch (value) {
+	public static Factor get(int value)
+	{
+		switch (value)
+		{
 			case YOTTA_VALUE: return YOTTA;
 			case ZETTA_VALUE: return ZETTA;
 			case EXA_VALUE: return EXA;
@@ -596,7 +607,8 @@ public enum Factor implements Enumerator {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private Factor(int value, String name, String literal) {
+	private Factor(int value, String name, String literal)
+	{
 		this.value = value;
 		this.name = name;
 		this.literal = literal;
@@ -608,7 +620,8 @@ public enum Factor implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public int getValue() {
+	public int getValue()
+	{
 	  return value;
 	}
 
@@ -618,7 +631,8 @@ public enum Factor implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 	  return name;
 	}
 
@@ -628,7 +642,8 @@ public enum Factor implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getLiteral() {
+	public String getLiteral()
+	{
 	  return literal;
 	}
 
@@ -639,7 +654,8 @@ public enum Factor implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		return literal;
 	}
 	

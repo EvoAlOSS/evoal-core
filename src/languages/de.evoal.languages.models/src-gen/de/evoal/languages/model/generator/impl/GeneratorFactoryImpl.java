@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator.impl;
 
@@ -19,21 +19,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFactory {
+public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static GeneratorFactory init() {
-		try {
+	public static GeneratorFactory init()
+	{
+		try
+		{
 			GeneratorFactory theGeneratorFactory = (GeneratorFactory)EPackage.Registry.INSTANCE.getEFactory(GeneratorPackage.eNS_URI);
-			if (theGeneratorFactory != null) {
+			if (theGeneratorFactory != null)
+			{
 				return theGeneratorFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new GeneratorFactoryImpl();
@@ -45,7 +50,8 @@ public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFacto
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public GeneratorFactoryImpl() {
+	public GeneratorFactoryImpl()
+	{
 		super();
 	}
 
@@ -55,8 +61,10 @@ public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFacto
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case GeneratorPackage.GENERATOR_MODULE: return createGeneratorModule();
 			case GeneratorPackage.PIPELINE_DEFINITION: return createPipelineDefinition();
 			case GeneratorPackage.PIPELINE_STEP: return createPipelineStep();
@@ -73,7 +81,8 @@ public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFacto
 	 * @generated
 	 */
 	@Override
-	public GeneratorModule createGeneratorModule() {
+	public GeneratorModule createGeneratorModule()
+	{
 		GeneratorModuleImpl generatorModule = new GeneratorModuleImpl();
 		return generatorModule;
 	}
@@ -84,7 +93,8 @@ public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFacto
 	 * @generated
 	 */
 	@Override
-	public PipelineDefinition createPipelineDefinition() {
+	public PipelineDefinition createPipelineDefinition()
+	{
 		PipelineDefinitionImpl pipelineDefinition = new PipelineDefinitionImpl();
 		return pipelineDefinition;
 	}
@@ -95,7 +105,8 @@ public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFacto
 	 * @generated
 	 */
 	@Override
-	public PipelineStep createPipelineStep() {
+	public PipelineStep createPipelineStep()
+	{
 		PipelineStepImpl pipelineStep = new PipelineStepImpl();
 		return pipelineStep;
 	}
@@ -106,7 +117,8 @@ public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFacto
 	 * @generated
 	 */
 	@Override
-	public ConcreteStep createConcreteStep() {
+	public ConcreteStep createConcreteStep()
+	{
 		ConcreteStepImpl concreteStep = new ConcreteStepImpl();
 		return concreteStep;
 	}
@@ -117,7 +129,8 @@ public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFacto
 	 * @generated
 	 */
 	@Override
-	public ApplyStatement createApplyStatement() {
+	public ApplyStatement createApplyStatement()
+	{
 		ApplyStatementImpl applyStatement = new ApplyStatementImpl();
 		return applyStatement;
 	}
@@ -128,7 +141,8 @@ public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFacto
 	 * @generated
 	 */
 	@Override
-	public GeneratorPackage getGeneratorPackage() {
+	public GeneratorPackage getGeneratorPackage()
+	{
 		return (GeneratorPackage)getEPackage();
 	}
 
@@ -139,7 +153,8 @@ public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFacto
 	 * @generated
 	 */
 	@Deprecated
-	public static GeneratorPackage getPackage() {
+	public static GeneratorPackage getPackage()
+	{
 		return GeneratorPackage.eINSTANCE;
 	}
 

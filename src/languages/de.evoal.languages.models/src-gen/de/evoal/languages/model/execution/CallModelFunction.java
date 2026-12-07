@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution;
 
@@ -26,7 +26,8 @@ package de.evoal.languages.model.execution;
  * @model
  * @generated
  */
-public interface CallModelFunction extends CallStatement {
+public interface CallModelFunction extends CallStatement
+{
 	/**
 	 * Returns the value of the '<em><b>Function</b></em>' reference.
 	 * <!-- begin-user-doc -->

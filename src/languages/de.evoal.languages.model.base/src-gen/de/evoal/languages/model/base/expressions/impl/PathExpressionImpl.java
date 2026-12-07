@@ -25,7 +25,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class PathExpressionImpl extends ReadExpressionImpl implements PathExpression {
+public class PathExpressionImpl extends ReadExpressionImpl implements PathExpression
+{
 	/**
 	 * The default value of the '{@link #getPath() <em>Path</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -51,7 +52,8 @@ public class PathExpressionImpl extends ReadExpressionImpl implements PathExpres
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected PathExpressionImpl() {
+	protected PathExpressionImpl()
+	{
 		super();
 	}
 
@@ -61,7 +63,8 @@ public class PathExpressionImpl extends ReadExpressionImpl implements PathExpres
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.PATH_EXPRESSION;
 	}
 
@@ -71,7 +74,8 @@ public class PathExpressionImpl extends ReadExpressionImpl implements PathExpres
 	 * @generated
 	 */
 	@Override
-	public String getPath() {
+	public String getPath()
+	{
 		return path;
 	}
 
@@ -81,7 +85,8 @@ public class PathExpressionImpl extends ReadExpressionImpl implements PathExpres
 	 * @generated
 	 */
 	@Override
-	public void setPath(String newPath) {
+	public void setPath(String newPath)
+	{
 		String oldPath = path;
 		path = newPath;
 		if (eNotificationRequired())
@@ -94,8 +99,10 @@ public class PathExpressionImpl extends ReadExpressionImpl implements PathExpres
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PATH_EXPRESSION__PATH:
 				return getPath();
 		}
@@ -108,8 +115,10 @@ public class PathExpressionImpl extends ReadExpressionImpl implements PathExpres
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PATH_EXPRESSION__PATH:
 				setPath((String)newValue);
 				return;
@@ -123,8 +132,10 @@ public class PathExpressionImpl extends ReadExpressionImpl implements PathExpres
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PATH_EXPRESSION__PATH:
 				setPath(PATH_EDEFAULT);
 				return;
@@ -138,8 +149,10 @@ public class PathExpressionImpl extends ReadExpressionImpl implements PathExpres
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PATH_EXPRESSION__PATH:
 				return PATH_EDEFAULT == null ? path != null : !PATH_EDEFAULT.equals(path);
 		}
@@ -152,7 +165,8 @@ public class PathExpressionImpl extends ReadExpressionImpl implements PathExpres
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

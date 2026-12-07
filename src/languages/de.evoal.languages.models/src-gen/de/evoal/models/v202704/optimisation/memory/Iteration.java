@@ -34,7 +34,8 @@ import org.eclipse.emf.common.util.EMap;
  * @model
  * @generated
  */
-public interface Iteration extends State {
+public interface Iteration extends State
+{
 	/**
 	 * Returns the value of the '<em><b>Number</b></em>' attribute.
 	 * <!-- begin-user-doc -->

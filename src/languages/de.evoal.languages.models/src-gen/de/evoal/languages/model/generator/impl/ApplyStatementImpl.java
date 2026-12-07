@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator.impl;
 
@@ -43,7 +43,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ApplyStatementImpl extends StatementImpl implements ApplyStatement {
+public class ApplyStatementImpl extends StatementImpl implements ApplyStatement
+{
 	/**
 	 * The default value of the '{@link #getFile() <em>File</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -109,7 +110,8 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ApplyStatementImpl() {
+	protected ApplyStatementImpl()
+	{
 		super();
 	}
 
@@ -119,7 +121,8 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return GeneratorPackage.Literals.APPLY_STATEMENT;
 	}
 
@@ -129,7 +132,8 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	public String getFile() {
+	public String getFile()
+	{
 		return file;
 	}
 
@@ -139,7 +143,8 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	public void setFile(String newFile) {
+	public void setFile(String newFile)
+	{
 		String oldFile = file;
 		file = newFile;
 		if (eNotificationRequired())
@@ -152,7 +157,8 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	public Literal getCount() {
+	public Literal getCount()
+	{
 		return count;
 	}
 
@@ -161,10 +167,12 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetCount(Literal newCount, NotificationChain msgs) {
+	public NotificationChain basicSetCount(Literal newCount, NotificationChain msgs)
+	{
 		Literal oldCount = count;
 		count = newCount;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, GeneratorPackage.APPLY_STATEMENT__COUNT, oldCount, newCount);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -177,8 +185,10 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	public void setCount(Literal newCount) {
-		if (newCount != count) {
+	public void setCount(Literal newCount)
+	{
+		if (newCount != count)
+		{
 			NotificationChain msgs = null;
 			if (count != null)
 				msgs = ((InternalEObject)count).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - GeneratorPackage.APPLY_STATEMENT__COUNT, null, msgs);
@@ -197,7 +207,8 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	public boolean isAll() {
+	public boolean isAll()
+	{
 		return all;
 	}
 
@@ -207,7 +218,8 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	public void setAll(boolean newAll) {
+	public void setAll(boolean newAll)
+	{
 		boolean oldAll = all;
 		all = newAll;
 		if (eNotificationRequired())
@@ -220,8 +232,10 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	public EList<VariableReference> getPipelines() {
-		if (pipelines == null) {
+	public EList<VariableReference> getPipelines()
+	{
+		if (pipelines == null)
+		{
 			pipelines = new EObjectContainmentEList<VariableReference>(VariableReference.class, this, GeneratorPackage.APPLY_STATEMENT__PIPELINES);
 		}
 		return pipelines;
@@ -233,8 +247,10 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.APPLY_STATEMENT__COUNT:
 				return basicSetCount(null, msgs);
 			case GeneratorPackage.APPLY_STATEMENT__PIPELINES:
@@ -249,8 +265,10 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.APPLY_STATEMENT__FILE:
 				return getFile();
 			case GeneratorPackage.APPLY_STATEMENT__COUNT:
@@ -270,8 +288,10 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.APPLY_STATEMENT__FILE:
 				setFile((String)newValue);
 				return;
@@ -295,8 +315,10 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.APPLY_STATEMENT__FILE:
 				setFile(FILE_EDEFAULT);
 				return;
@@ -319,8 +341,10 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case GeneratorPackage.APPLY_STATEMENT__FILE:
 				return FILE_EDEFAULT == null ? file != null : !FILE_EDEFAULT.equals(file);
 			case GeneratorPackage.APPLY_STATEMENT__COUNT:
@@ -339,7 +363,8 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement 
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

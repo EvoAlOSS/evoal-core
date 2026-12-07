@@ -21,5 +21,6 @@ import org.eclipse.emf.ecore.EObject;
  * @model annotation="https://evoal.de/v202610/models/core/DL-Mapping type='de.evoal.core.base.configuration'"
  * @generated
  */
-public interface Configuration extends EObject {
+public interface Configuration extends EObject
+{
 } // Configuration

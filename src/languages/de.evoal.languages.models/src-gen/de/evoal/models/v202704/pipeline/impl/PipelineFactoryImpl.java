@@ -19,21 +19,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class PipelineFactoryImpl extends EFactoryImpl implements PipelineFactory {
+public class PipelineFactoryImpl extends EFactoryImpl implements PipelineFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static PipelineFactory init() {
-		try {
+	public static PipelineFactory init()
+	{
+		try
+		{
 			PipelineFactory thePipelineFactory = (PipelineFactory)EPackage.Registry.INSTANCE.getEFactory(PipelinePackage.eNS_URI);
-			if (thePipelineFactory != null) {
+			if (thePipelineFactory != null)
+			{
 				return thePipelineFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new PipelineFactoryImpl();
@@ -45,7 +50,8 @@ public class PipelineFactoryImpl extends EFactoryImpl implements PipelineFactory
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public PipelineFactoryImpl() {
+	public PipelineFactoryImpl()
+	{
 		super();
 	}
 
@@ -55,8 +61,10 @@ public class PipelineFactoryImpl extends EFactoryImpl implements PipelineFactory
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case PipelinePackage.PIPELINE_MODULE: return createPipelineModule();
 			case PipelinePackage.PIPELINE_DEFINITION: return createPipelineDefinition();
 			case PipelinePackage.CONCRETE_STEP: return createConcreteStep();
@@ -72,7 +80,8 @@ public class PipelineFactoryImpl extends EFactoryImpl implements PipelineFactory
 	 * @generated
 	 */
 	@Override
-	public PipelineModule createPipelineModule() {
+	public PipelineModule createPipelineModule()
+	{
 		PipelineModuleImpl pipelineModule = new PipelineModuleImpl();
 		return pipelineModule;
 	}
@@ -83,7 +92,8 @@ public class PipelineFactoryImpl extends EFactoryImpl implements PipelineFactory
 	 * @generated
 	 */
 	@Override
-	public PipelineDefinition createPipelineDefinition() {
+	public PipelineDefinition createPipelineDefinition()
+	{
 		PipelineDefinitionImpl pipelineDefinition = new PipelineDefinitionImpl();
 		return pipelineDefinition;
 	}
@@ -94,7 +104,8 @@ public class PipelineFactoryImpl extends EFactoryImpl implements PipelineFactory
 	 * @generated
 	 */
 	@Override
-	public ConcreteStep createConcreteStep() {
+	public ConcreteStep createConcreteStep()
+	{
 		ConcreteStepImpl concreteStep = new ConcreteStepImpl();
 		return concreteStep;
 	}
@@ -105,7 +116,8 @@ public class PipelineFactoryImpl extends EFactoryImpl implements PipelineFactory
 	 * @generated
 	 */
 	@Override
-	public PipelineStep createPipelineStep() {
+	public PipelineStep createPipelineStep()
+	{
 		PipelineStepImpl pipelineStep = new PipelineStepImpl();
 		return pipelineStep;
 	}
@@ -116,7 +128,8 @@ public class PipelineFactoryImpl extends EFactoryImpl implements PipelineFactory
 	 * @generated
 	 */
 	@Override
-	public PipelinePackage getPipelinePackage() {
+	public PipelinePackage getPipelinePackage()
+	{
 		return (PipelinePackage)getEPackage();
 	}
 
@@ -127,7 +140,8 @@ public class PipelineFactoryImpl extends EFactoryImpl implements PipelineFactory
 	 * @generated
 	 */
 	@Deprecated
-	public static PipelinePackage getPackage() {
+	public static PipelinePackage getPackage()
+	{
 		return PipelinePackage.eINSTANCE;
 	}
 

@@ -27,7 +27,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.models.v202704.optimisation.OptimisationPackage
  * @generated
  */
-public class OptimisationSwitch<T1> extends Switch<T1> {
+public class OptimisationSwitch<T1> extends Switch<T1>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -42,8 +43,10 @@ public class OptimisationSwitch<T1> extends Switch<T1> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public OptimisationSwitch() {
-		if (modelPackage == null) {
+	public OptimisationSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = OptimisationPackage.eINSTANCE;
 		}
 	}
@@ -57,7 +60,8 @@ public class OptimisationSwitch<T1> extends Switch<T1> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -69,21 +73,26 @@ public class OptimisationSwitch<T1> extends Switch<T1> {
 	 * @generated
 	 */
 	@Override
-	protected T1 doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case OptimisationPackage.COMPARABLE: {
+	protected T1 doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case OptimisationPackage.COMPARABLE:
+			{
 				Comparable<?> comparable = (Comparable<?>)theEObject;
 				T1 result = caseComparable(comparable);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case OptimisationPackage.STREAM: {
+			case OptimisationPackage.STREAM:
+			{
 				Stream<?> stream = (Stream<?>)theEObject;
 				T1 result = caseStream(stream);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case OptimisationPackage.LIST: {
+			case OptimisationPackage.LIST:
+			{
 				List<?> list = (List<?>)theEObject;
 				T1 result = caseList(list);
 				if (result == null) result = defaultCase(theEObject);
@@ -104,7 +113,8 @@ public class OptimisationSwitch<T1> extends Switch<T1> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public <T> T1 caseComparable(Comparable<T> object) {
+	public <T> T1 caseComparable(Comparable<T> object)
+	{
 		return null;
 	}
 
@@ -119,7 +129,8 @@ public class OptimisationSwitch<T1> extends Switch<T1> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public <T> T1 caseStream(Stream<T> object) {
+	public <T> T1 caseStream(Stream<T> object)
+	{
 		return null;
 	}
 
@@ -134,7 +145,8 @@ public class OptimisationSwitch<T1> extends Switch<T1> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public <T> T1 caseList(List<T> object) {
+	public <T> T1 caseList(List<T> object)
+	{
 		return null;
 	}
 
@@ -150,7 +162,8 @@ public class OptimisationSwitch<T1> extends Switch<T1> {
 	 * @generated
 	 */
 	@Override
-	public T1 defaultCase(EObject object) {
+	public T1 defaultCase(EObject object)
+	{
 		return null;
 	}
 

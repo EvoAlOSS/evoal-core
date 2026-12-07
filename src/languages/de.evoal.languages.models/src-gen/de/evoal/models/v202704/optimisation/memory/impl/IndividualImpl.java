@@ -7,11 +7,15 @@ import de.evoal.models.core.ecore.TypedEObject;
 
 import de.evoal.models.v202704.optimisation.memory.Individual;
 import de.evoal.models.v202704.optimisation.memory.MemoryPackage;
+
 import java.util.Collection;
 
 import org.eclipse.emf.common.notify.Notification;
+
 import org.eclipse.emf.common.util.EList;
+
 import org.eclipse.emf.ecore.EClass;
+
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 
@@ -33,7 +37,8 @@ import org.eclipse.emf.ecore.util.EDataTypeUniqueEList;
  *
  * @generated
  */
-public abstract class IndividualImpl extends MinimalEObjectImpl.Container implements Individual {
+public abstract class IndividualImpl extends MinimalEObjectImpl.Container implements Individual
+{
 	/**
 	 * The default value of the '{@link #getId() <em>Id</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -109,7 +114,8 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected IndividualImpl() {
+	protected IndividualImpl()
+	{
 		super();
 	}
 
@@ -119,7 +125,8 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.INDIVIDUAL;
 	}
 
@@ -129,7 +136,8 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public int getId() {
+	public int getId()
+	{
 		return id;
 	}
 
@@ -139,7 +147,8 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public void setId(int newId) {
+	public void setId(int newId)
+	{
 		int oldId = id;
 		id = newId;
 		if (eNotificationRequired())
@@ -152,7 +161,8 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public TypedEObject getInput() {
+	public TypedEObject getInput()
+	{
 		return input;
 	}
 
@@ -162,7 +172,8 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public void setInput(TypedEObject newInput) {
+	public void setInput(TypedEObject newInput)
+	{
 		TypedEObject oldInput = input;
 		input = newInput;
 		if (eNotificationRequired())
@@ -175,7 +186,8 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public TypedEObject getOutput() {
+	public TypedEObject getOutput()
+	{
 		return output;
 	}
 
@@ -185,7 +197,8 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public void setOutput(TypedEObject newOutput) {
+	public void setOutput(TypedEObject newOutput)
+	{
 		TypedEObject oldOutput = output;
 		output = newOutput;
 		if (eNotificationRequired())
@@ -198,8 +211,10 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public EList<Double> getFitness() {
-		if (fitness == null) {
+	public EList<Double> getFitness()
+	{
+		if (fitness == null)
+		{
 			fitness = new EDataTypeUniqueEList<Double>(Double.class, this, MemoryPackage.INDIVIDUAL__FITNESS);
 		}
 		return fitness;
@@ -211,8 +226,10 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL__ID:
 				return getId();
 			case MemoryPackage.INDIVIDUAL__INPUT:
@@ -232,8 +249,10 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL__ID:
 				setId((Integer)newValue);
 				return;
@@ -257,8 +276,10 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL__ID:
 				setId(ID_EDEFAULT);
 				return;
@@ -281,8 +302,10 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL__ID:
 				return id != ID_EDEFAULT;
 			case MemoryPackage.INDIVIDUAL__INPUT:
@@ -301,7 +324,8 @@ public abstract class IndividualImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

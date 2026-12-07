@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class VoidTypeImpl extends BaseTypeImpl implements VoidType {
+public class VoidTypeImpl extends BaseTypeImpl implements VoidType
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected VoidTypeImpl() {
+	protected VoidTypeImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public class VoidTypeImpl extends BaseTypeImpl implements VoidType {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return TypesPackage.Literals.VOID_TYPE;
 	}
 

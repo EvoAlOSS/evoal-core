@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -37,7 +38,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefinition {
+public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefinition
+{
 	/**
 	 * The default value of the '{@link #getScale() <em>Scale</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -73,7 +75,8 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected EnumDefinitionImpl() {
+	protected EnumDefinitionImpl()
+	{
 		super();
 	}
 
@@ -83,7 +86,8 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.ENUM_DEFINITION;
 	}
 
@@ -93,7 +97,8 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 * @generated
 	 */
 	@Override
-	public ScaleType getScale() {
+	public ScaleType getScale()
+	{
 		return scale;
 	}
 
@@ -103,7 +108,8 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 * @generated
 	 */
 	@Override
-	public void setScale(ScaleType newScale) {
+	public void setScale(ScaleType newScale)
+	{
 		ScaleType oldScale = scale;
 		scale = newScale == null ? SCALE_EDEFAULT : newScale;
 		if (eNotificationRequired())
@@ -116,8 +122,10 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 * @generated
 	 */
 	@Override
-	public EList<EnumLiteralDefinition> getLiterals() {
-		if (literals == null) {
+	public EList<EnumLiteralDefinition> getLiterals()
+	{
+		if (literals == null)
+		{
 			literals = new EObjectContainmentEList<EnumLiteralDefinition>(EnumLiteralDefinition.class, this, DefinitionsPackage.ENUM_DEFINITION__LITERALS);
 		}
 		return literals;
@@ -129,8 +137,10 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.ENUM_DEFINITION__LITERALS:
 				return ((InternalEList<?>)getLiterals()).basicRemove(otherEnd, msgs);
 		}
@@ -143,8 +153,10 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.ENUM_DEFINITION__SCALE:
 				return getScale();
 			case DefinitionsPackage.ENUM_DEFINITION__LITERALS:
@@ -160,8 +172,10 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.ENUM_DEFINITION__SCALE:
 				setScale((ScaleType)newValue);
 				return;
@@ -179,8 +193,10 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.ENUM_DEFINITION__SCALE:
 				setScale(SCALE_EDEFAULT);
 				return;
@@ -197,8 +213,10 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.ENUM_DEFINITION__SCALE:
 				return scale != SCALE_EDEFAULT;
 			case DefinitionsPackage.ENUM_DEFINITION__LITERALS:
@@ -213,9 +231,12 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 * @generated
 	 */
 	@Override
-	public int eBaseStructuralFeatureID(int derivedFeatureID, Class<?> baseClass) {
-		if (baseClass == ScaledDefinition.class) {
-			switch (derivedFeatureID) {
+	public int eBaseStructuralFeatureID(int derivedFeatureID, Class<?> baseClass)
+	{
+		if (baseClass == ScaledDefinition.class)
+		{
+			switch (derivedFeatureID)
+			{
 				case DefinitionsPackage.ENUM_DEFINITION__SCALE: return DefinitionsPackage.SCALED_DEFINITION__SCALE;
 				default: return -1;
 			}
@@ -229,9 +250,12 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 * @generated
 	 */
 	@Override
-	public int eDerivedStructuralFeatureID(int baseFeatureID, Class<?> baseClass) {
-		if (baseClass == ScaledDefinition.class) {
-			switch (baseFeatureID) {
+	public int eDerivedStructuralFeatureID(int baseFeatureID, Class<?> baseClass)
+	{
+		if (baseClass == ScaledDefinition.class)
+		{
+			switch (baseFeatureID)
+			{
 				case DefinitionsPackage.SCALED_DEFINITION__SCALE: return DefinitionsPackage.ENUM_DEFINITION__SCALE;
 				default: return -1;
 			}
@@ -245,7 +269,8 @@ public class EnumDefinitionImpl extends TypeDefinitionImpl implements EnumDefini
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

@@ -14,7 +14,8 @@ package de.evoal.models.v202704.optimisation.execution;
  * @model abstract="true"
  * @generated
  */
-public interface OptimisationValueWithDistance extends OptimisationValue {
+public interface OptimisationValueWithDistance extends OptimisationValue
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

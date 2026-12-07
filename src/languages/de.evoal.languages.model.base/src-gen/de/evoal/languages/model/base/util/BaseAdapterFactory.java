@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.util;
 
@@ -20,7 +21,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.languages.model.base.BasePackage
  * @generated
  */
-public class BaseAdapterFactory extends AdapterFactoryImpl {
+public class BaseAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -35,8 +37,10 @@ public class BaseAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public BaseAdapterFactory() {
-		if (modelPackage == null) {
+	public BaseAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = BasePackage.eINSTANCE;
 		}
 	}
@@ -50,11 +54,14 @@ public class BaseAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -67,17 +74,21 @@ public class BaseAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected BaseSwitch<Adapter> modelSwitch =
-		new BaseSwitch<Adapter>() {
+		new BaseSwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseImport(Import object) {
+			public Adapter caseImport(Import object)
+			{
 				return createImportAdapter();
 			}
 			@Override
-			public Adapter caseModule(de.evoal.languages.model.base.Module object) {
+			public Adapter caseModule(de.evoal.languages.model.base.Module object)
+			{
 				return createModuleAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -91,7 +102,8 @@ public class BaseAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -106,7 +118,8 @@ public class BaseAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.Import
 	 * @generated
 	 */
-	public Adapter createImportAdapter() {
+	public Adapter createImportAdapter()
+	{
 		return null;
 	}
 
@@ -120,7 +133,8 @@ public class BaseAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.Module
 	 * @generated
 	 */
-	public Adapter createModuleAdapter() {
+	public Adapter createModuleAdapter()
+	{
 		return null;
 	}
 
@@ -132,7 +146,8 @@ public class BaseAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

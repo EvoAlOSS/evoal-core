@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -19,21 +20,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsFactory {
+public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static ExpressionsFactory init() {
-		try {
+	public static ExpressionsFactory init()
+	{
+		try
+		{
 			ExpressionsFactory theExpressionsFactory = (ExpressionsFactory)EPackage.Registry.INSTANCE.getEFactory(ExpressionsPackage.eNS_URI);
-			if (theExpressionsFactory != null) {
+			if (theExpressionsFactory != null)
+			{
 				return theExpressionsFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new ExpressionsFactoryImpl();
@@ -45,7 +51,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ExpressionsFactoryImpl() {
+	public ExpressionsFactoryImpl()
+	{
 		super();
 	}
 
@@ -55,8 +62,10 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case ExpressionsPackage.OR_EXPRESSION: return createOrExpression();
 			case ExpressionsPackage.XOR_EXPRESSION: return createXorExpression();
 			case ExpressionsPackage.AND_EXPRESSION: return createAndExpression();
@@ -96,8 +105,10 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public Object createFromString(EDataType eDataType, String initialValue) {
-		switch (eDataType.getClassifierID()) {
+	public Object createFromString(EDataType eDataType, String initialValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			case ExpressionsPackage.COMPARISON_OPERATOR:
 				return createComparisonOperatorFromString(eDataType, initialValue);
 			case ExpressionsPackage.ADD_OR_SUBTRACT_OPERATOR:
@@ -117,8 +128,10 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public String convertToString(EDataType eDataType, Object instanceValue) {
-		switch (eDataType.getClassifierID()) {
+	public String convertToString(EDataType eDataType, Object instanceValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			case ExpressionsPackage.COMPARISON_OPERATOR:
 				return convertComparisonOperatorToString(eDataType, instanceValue);
 			case ExpressionsPackage.ADD_OR_SUBTRACT_OPERATOR:
@@ -138,7 +151,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public OrExpression createOrExpression() {
+	public OrExpression createOrExpression()
+	{
 		OrExpressionImpl orExpression = new OrExpressionImpl();
 		return orExpression;
 	}
@@ -149,7 +163,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public XorExpression createXorExpression() {
+	public XorExpression createXorExpression()
+	{
 		XorExpressionImpl xorExpression = new XorExpressionImpl();
 		return xorExpression;
 	}
@@ -160,7 +175,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public AndExpression createAndExpression() {
+	public AndExpression createAndExpression()
+	{
 		AndExpressionImpl andExpression = new AndExpressionImpl();
 		return andExpression;
 	}
@@ -171,7 +187,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public NotExpression createNotExpression() {
+	public NotExpression createNotExpression()
+	{
 		NotExpressionImpl notExpression = new NotExpressionImpl();
 		return notExpression;
 	}
@@ -182,7 +199,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public ComparisonExpression createComparisonExpression() {
+	public ComparisonExpression createComparisonExpression()
+	{
 		ComparisonExpressionImpl comparisonExpression = new ComparisonExpressionImpl();
 		return comparisonExpression;
 	}
@@ -193,7 +211,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public PartialComparisonExpression createPartialComparisonExpression() {
+	public PartialComparisonExpression createPartialComparisonExpression()
+	{
 		PartialComparisonExpressionImpl partialComparisonExpression = new PartialComparisonExpressionImpl();
 		return partialComparisonExpression;
 	}
@@ -204,7 +223,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public AddOrSubtractExpression createAddOrSubtractExpression() {
+	public AddOrSubtractExpression createAddOrSubtractExpression()
+	{
 		AddOrSubtractExpressionImpl addOrSubtractExpression = new AddOrSubtractExpressionImpl();
 		return addOrSubtractExpression;
 	}
@@ -215,7 +235,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public MultiplyDivideModuloExpression createMultiplyDivideModuloExpression() {
+	public MultiplyDivideModuloExpression createMultiplyDivideModuloExpression()
+	{
 		MultiplyDivideModuloExpressionImpl multiplyDivideModuloExpression = new MultiplyDivideModuloExpressionImpl();
 		return multiplyDivideModuloExpression;
 	}
@@ -226,7 +247,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public PowerOfExpression createPowerOfExpression() {
+	public PowerOfExpression createPowerOfExpression()
+	{
 		PowerOfExpressionImpl powerOfExpression = new PowerOfExpressionImpl();
 		return powerOfExpression;
 	}
@@ -237,7 +259,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public UnaryAddOrSubtractExpression createUnaryAddOrSubtractExpression() {
+	public UnaryAddOrSubtractExpression createUnaryAddOrSubtractExpression()
+	{
 		UnaryAddOrSubtractExpressionImpl unaryAddOrSubtractExpression = new UnaryAddOrSubtractExpressionImpl();
 		return unaryAddOrSubtractExpression;
 	}
@@ -248,7 +271,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public IntegerLiteral createIntegerLiteral() {
+	public IntegerLiteral createIntegerLiteral()
+	{
 		IntegerLiteralImpl integerLiteral = new IntegerLiteralImpl();
 		return integerLiteral;
 	}
@@ -259,7 +283,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public RealLiteral createRealLiteral() {
+	public RealLiteral createRealLiteral()
+	{
 		RealLiteralImpl realLiteral = new RealLiteralImpl();
 		return realLiteral;
 	}
@@ -270,7 +295,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public StringLiteral createStringLiteral() {
+	public StringLiteral createStringLiteral()
+	{
 		StringLiteralImpl stringLiteral = new StringLiteralImpl();
 		return stringLiteral;
 	}
@@ -281,7 +307,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public Instance createInstance() {
+	public Instance createInstance()
+	{
 		InstanceImpl instance = new InstanceImpl();
 		return instance;
 	}
@@ -292,7 +319,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public Attribute createAttribute() {
+	public Attribute createAttribute()
+	{
 		AttributeImpl attribute = new AttributeImpl();
 		return attribute;
 	}
@@ -303,7 +331,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public ValueReference createValueReference() {
+	public ValueReference createValueReference()
+	{
 		ValueReferenceImpl valueReference = new ValueReferenceImpl();
 		return valueReference;
 	}
@@ -314,7 +343,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public AttributeReference createAttributeReference() {
+	public AttributeReference createAttributeReference()
+	{
 		AttributeReferenceImpl attributeReference = new AttributeReferenceImpl();
 		return attributeReference;
 	}
@@ -325,7 +355,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public SelfReference createSelfReference() {
+	public SelfReference createSelfReference()
+	{
 		SelfReferenceImpl selfReference = new SelfReferenceImpl();
 		return selfReference;
 	}
@@ -336,7 +367,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public ConfigurationReference createConfigurationReference() {
+	public ConfigurationReference createConfigurationReference()
+	{
 		ConfigurationReferenceImpl configurationReference = new ConfigurationReferenceImpl();
 		return configurationReference;
 	}
@@ -347,7 +379,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public ValueDefinitionReference createValueDefinitionReference() {
+	public ValueDefinitionReference createValueDefinitionReference()
+	{
 		ValueDefinitionReferenceImpl valueDefinitionReference = new ValueDefinitionReferenceImpl();
 		return valueDefinitionReference;
 	}
@@ -358,7 +391,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public AttributeDefinitionReference createAttributeDefinitionReference() {
+	public AttributeDefinitionReference createAttributeDefinitionReference()
+	{
 		AttributeDefinitionReferenceImpl attributeDefinitionReference = new AttributeDefinitionReferenceImpl();
 		return attributeDefinitionReference;
 	}
@@ -369,7 +403,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public LiteralDefinitionReference createLiteralDefinitionReference() {
+	public LiteralDefinitionReference createLiteralDefinitionReference()
+	{
 		LiteralDefinitionReferenceImpl literalDefinitionReference = new LiteralDefinitionReferenceImpl();
 		return literalDefinitionReference;
 	}
@@ -380,7 +415,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public TypeDefinitionReference createTypeDefinitionReference() {
+	public TypeDefinitionReference createTypeDefinitionReference()
+	{
 		TypeDefinitionReferenceImpl typeDefinitionReference = new TypeDefinitionReferenceImpl();
 		return typeDefinitionReference;
 	}
@@ -391,7 +427,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public BooleanLiteral createBooleanLiteral() {
+	public BooleanLiteral createBooleanLiteral()
+	{
 		BooleanLiteralImpl booleanLiteral = new BooleanLiteralImpl();
 		return booleanLiteral;
 	}
@@ -402,7 +439,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public Call createCall() {
+	public Call createCall()
+	{
 		CallImpl call = new CallImpl();
 		return call;
 	}
@@ -413,7 +451,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public PathExpression createPathExpression() {
+	public PathExpression createPathExpression()
+	{
 		PathExpressionImpl pathExpression = new PathExpressionImpl();
 		return pathExpression;
 	}
@@ -424,7 +463,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public Parantheses createParantheses() {
+	public Parantheses createParantheses()
+	{
 		ParanthesesImpl parantheses = new ParanthesesImpl();
 		return parantheses;
 	}
@@ -435,7 +475,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public Array createArray() {
+	public Array createArray()
+	{
 		ArrayImpl array = new ArrayImpl();
 		return array;
 	}
@@ -445,7 +486,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ComparisonOperator createComparisonOperatorFromString(EDataType eDataType, String initialValue) {
+	public ComparisonOperator createComparisonOperatorFromString(EDataType eDataType, String initialValue)
+	{
 		ComparisonOperator result = ComparisonOperator.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -456,7 +498,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertComparisonOperatorToString(EDataType eDataType, Object instanceValue) {
+	public String convertComparisonOperatorToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -465,7 +508,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public AddOrSubtractOperator createAddOrSubtractOperatorFromString(EDataType eDataType, String initialValue) {
+	public AddOrSubtractOperator createAddOrSubtractOperatorFromString(EDataType eDataType, String initialValue)
+	{
 		AddOrSubtractOperator result = AddOrSubtractOperator.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -476,7 +520,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertAddOrSubtractOperatorToString(EDataType eDataType, Object instanceValue) {
+	public String convertAddOrSubtractOperatorToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -485,7 +530,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public MultiplyDivideModuloOperator createMultiplyDivideModuloOperatorFromString(EDataType eDataType, String initialValue) {
+	public MultiplyDivideModuloOperator createMultiplyDivideModuloOperatorFromString(EDataType eDataType, String initialValue)
+	{
 		MultiplyDivideModuloOperator result = MultiplyDivideModuloOperator.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -496,7 +542,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertMultiplyDivideModuloOperatorToString(EDataType eDataType, Object instanceValue) {
+	public String convertMultiplyDivideModuloOperatorToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -505,7 +552,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Factor createFactorFromString(EDataType eDataType, String initialValue) {
+	public Factor createFactorFromString(EDataType eDataType, String initialValue)
+	{
 		Factor result = Factor.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -516,7 +564,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertFactorToString(EDataType eDataType, Object instanceValue) {
+	public String convertFactorToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -526,7 +575,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Override
-	public ExpressionsPackage getExpressionsPackage() {
+	public ExpressionsPackage getExpressionsPackage()
+	{
 		return (ExpressionsPackage)getEPackage();
 	}
 
@@ -537,7 +587,8 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	 * @generated
 	 */
 	@Deprecated
-	public static ExpressionsPackage getPackage() {
+	public static ExpressionsPackage getPackage()
+	{
 		return ExpressionsPackage.eINSTANCE;
 	}
 

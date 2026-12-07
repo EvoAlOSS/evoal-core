@@ -33,7 +33,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
+public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal
+{
 	/**
 	 * The cached value of the '{@link #getValue() <em>Value</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -53,6 +54,7 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @ordered
 	 */
 	protected static final boolean FROM_EVALUATION_EDEFAULT = false;
+
 	/**
 	 * The cached value of the '{@link #isFromEvaluation() <em>From Evaluation</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -62,6 +64,7 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @ordered
 	 */
 	protected boolean fromEvaluation = FROM_EVALUATION_EDEFAULT;
+
 	/**
 	 * The cached value of the '{@link #getDistance() <em>Distance</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -77,7 +80,8 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected TargetGoalImpl() {
+	protected TargetGoalImpl()
+	{
 		super();
 	}
 
@@ -87,7 +91,8 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return OLPackage.Literals.TARGET_GOAL;
 	}
 
@@ -97,7 +102,8 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public Literal getValue() {
+	public Literal getValue()
+	{
 		return value;
 	}
 
@@ -106,10 +112,12 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetValue(Literal newValue, NotificationChain msgs) {
+	public NotificationChain basicSetValue(Literal newValue, NotificationChain msgs)
+	{
 		Literal oldValue = value;
 		value = newValue;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, OLPackage.TARGET_GOAL__VALUE, oldValue, newValue);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -122,8 +130,10 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public void setValue(Literal newValue) {
-		if (newValue != value) {
+	public void setValue(Literal newValue)
+	{
+		if (newValue != value)
+		{
 			NotificationChain msgs = null;
 			if (value != null)
 				msgs = ((InternalEObject)value).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - OLPackage.TARGET_GOAL__VALUE, null, msgs);
@@ -142,7 +152,8 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public boolean isFromEvaluation() {
+	public boolean isFromEvaluation()
+	{
 		return fromEvaluation;
 	}
 
@@ -152,7 +163,8 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public void setFromEvaluation(boolean newFromEvaluation) {
+	public void setFromEvaluation(boolean newFromEvaluation)
+	{
 		boolean oldFromEvaluation = fromEvaluation;
 		fromEvaluation = newFromEvaluation;
 		if (eNotificationRequired())
@@ -165,7 +177,8 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public Instance getDistance() {
+	public Instance getDistance()
+	{
 		return distance;
 	}
 
@@ -174,10 +187,12 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetDistance(Instance newDistance, NotificationChain msgs) {
+	public NotificationChain basicSetDistance(Instance newDistance, NotificationChain msgs)
+	{
 		Instance oldDistance = distance;
 		distance = newDistance;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, OLPackage.TARGET_GOAL__DISTANCE, oldDistance, newDistance);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -190,8 +205,10 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public void setDistance(Instance newDistance) {
-		if (newDistance != distance) {
+	public void setDistance(Instance newDistance)
+	{
+		if (newDistance != distance)
+		{
 			NotificationChain msgs = null;
 			if (distance != null)
 				msgs = ((InternalEObject)distance).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - OLPackage.TARGET_GOAL__DISTANCE, null, msgs);
@@ -210,7 +227,8 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public Direction getDirection() {
+	public Direction getDirection()
+	{
 		return Direction.TARGET;
 	}
 
@@ -220,8 +238,10 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case OLPackage.TARGET_GOAL__VALUE:
 				return basicSetValue(null, msgs);
 			case OLPackage.TARGET_GOAL__DISTANCE:
@@ -236,8 +256,10 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case OLPackage.TARGET_GOAL__VALUE:
 				return getValue();
 			case OLPackage.TARGET_GOAL__FROM_EVALUATION:
@@ -254,8 +276,10 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case OLPackage.TARGET_GOAL__VALUE:
 				setValue((Literal)newValue);
 				return;
@@ -275,8 +299,10 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case OLPackage.TARGET_GOAL__VALUE:
 				setValue((Literal)null);
 				return;
@@ -296,8 +322,10 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case OLPackage.TARGET_GOAL__VALUE:
 				return value != null;
 			case OLPackage.TARGET_GOAL__FROM_EVALUATION:
@@ -314,7 +342,8 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

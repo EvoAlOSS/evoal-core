@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -17,13 +17,15 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class StatementImpl extends MinimalEObjectImpl.Container implements Statement {
+public class StatementImpl extends MinimalEObjectImpl.Container implements Statement
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected StatementImpl() {
+	protected StatementImpl()
+	{
 		super();
 	}
 
@@ -33,7 +35,8 @@ public class StatementImpl extends MinimalEObjectImpl.Container implements State
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.STATEMENT;
 	}
 

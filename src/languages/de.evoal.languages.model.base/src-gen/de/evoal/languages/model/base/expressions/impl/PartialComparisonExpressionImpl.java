@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -29,7 +30,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class PartialComparisonExpressionImpl extends ReadExpressionImpl implements PartialComparisonExpression {
+public class PartialComparisonExpressionImpl extends ReadExpressionImpl implements PartialComparisonExpression
+{
 	/**
 	 * The default value of the '{@link #getOperator() <em>Operator</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -65,7 +67,8 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected PartialComparisonExpressionImpl() {
+	protected PartialComparisonExpressionImpl()
+	{
 		super();
 	}
 
@@ -75,7 +78,8 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.PARTIAL_COMPARISON_EXPRESSION;
 	}
 
@@ -85,7 +89,8 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	public ComparisonOperator getOperator() {
+	public ComparisonOperator getOperator()
+	{
 		return operator;
 	}
 
@@ -95,7 +100,8 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	public void setOperator(ComparisonOperator newOperator) {
+	public void setOperator(ComparisonOperator newOperator)
+	{
 		ComparisonOperator oldOperator = operator;
 		operator = newOperator == null ? OPERATOR_EDEFAULT : newOperator;
 		if (eNotificationRequired())
@@ -108,7 +114,8 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	public AddOrSubtractExpression getSubExpression() {
+	public AddOrSubtractExpression getSubExpression()
+	{
 		return subExpression;
 	}
 
@@ -117,10 +124,12 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetSubExpression(AddOrSubtractExpression newSubExpression, NotificationChain msgs) {
+	public NotificationChain basicSetSubExpression(AddOrSubtractExpression newSubExpression, NotificationChain msgs)
+	{
 		AddOrSubtractExpression oldSubExpression = subExpression;
 		subExpression = newSubExpression;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION__SUB_EXPRESSION, oldSubExpression, newSubExpression);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -133,8 +142,10 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	public void setSubExpression(AddOrSubtractExpression newSubExpression) {
-		if (newSubExpression != subExpression) {
+	public void setSubExpression(AddOrSubtractExpression newSubExpression)
+	{
+		if (newSubExpression != subExpression)
+		{
 			NotificationChain msgs = null;
 			if (subExpression != null)
 				msgs = ((InternalEObject)subExpression).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION__SUB_EXPRESSION, null, msgs);
@@ -153,8 +164,10 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION__SUB_EXPRESSION:
 				return basicSetSubExpression(null, msgs);
 		}
@@ -167,8 +180,10 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION__OPERATOR:
 				return getOperator();
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION__SUB_EXPRESSION:
@@ -183,8 +198,10 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION__OPERATOR:
 				setOperator((ComparisonOperator)newValue);
 				return;
@@ -201,8 +218,10 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION__OPERATOR:
 				setOperator(OPERATOR_EDEFAULT);
 				return;
@@ -219,8 +238,10 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION__OPERATOR:
 				return operator != OPERATOR_EDEFAULT;
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION__SUB_EXPRESSION:
@@ -235,7 +256,8 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.mll.impl;
 
@@ -32,7 +33,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class MllPackageImpl extends EPackageImpl implements MllPackage {
+public class MllPackageImpl extends EPackageImpl implements MllPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -62,7 +64,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @see #init()
 	 * @generated
 	 */
-	private MllPackageImpl() {
+	private MllPackageImpl()
+	{
 		super(eNS_URI, MllFactory.eINSTANCE);
 	}
 	/**
@@ -84,7 +87,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static MllPackage init() {
+	public static MllPackage init()
+	{
 		if (isInited) return (MllPackage)EPackage.Registry.INSTANCE.getEPackage(MllPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -121,7 +125,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getMachineLearningModule() {
+	public EClass getMachineLearningModule()
+	{
 		return machineLearningModuleEClass;
 	}
 
@@ -131,7 +136,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getMachineLearningModule_Task() {
+	public EReference getMachineLearningModule_Task()
+	{
 		return (EReference)machineLearningModuleEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -141,7 +147,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getMachineLearningModule_Validation() {
+	public EReference getMachineLearningModule_Validation()
+	{
 		return (EReference)machineLearningModuleEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -151,7 +158,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getMachineLearningModule_Preparation() {
+	public EReference getMachineLearningModule_Preparation()
+	{
 		return (EReference)machineLearningModuleEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -161,7 +169,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getMachineLearningModule_Model() {
+	public EReference getMachineLearningModule_Model()
+	{
 		return (EReference)machineLearningModuleEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -171,7 +180,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getMachineLearningModule_Gof() {
+	public EReference getMachineLearningModule_Gof()
+	{
 		return (EReference)machineLearningModuleEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -181,7 +191,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getMachineLearningModule_LearningUseCase() {
+	public EReference getMachineLearningModule_LearningUseCase()
+	{
 		return (EReference)machineLearningModuleEClass.getEStructuralFeatures().get(5);
 	}
 
@@ -191,7 +202,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getMachineLearningModule_PredictionUseCase() {
+	public EReference getMachineLearningModule_PredictionUseCase()
+	{
 		return (EReference)machineLearningModuleEClass.getEStructuralFeatures().get(6);
 	}
 
@@ -201,7 +213,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getMachineLearningModule_TestingUseCase() {
+	public EReference getMachineLearningModule_TestingUseCase()
+	{
 		return (EReference)machineLearningModuleEClass.getEStructuralFeatures().get(7);
 	}
 
@@ -211,7 +224,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getMachineLearningModule_ResamplingUseCase() {
+	public EReference getMachineLearningModule_ResamplingUseCase()
+	{
 		return (EReference)machineLearningModuleEClass.getEStructuralFeatures().get(8);
 	}
 
@@ -221,7 +235,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getTaskDescription() {
+	public EClass getTaskDescription()
+	{
 		return taskDescriptionEClass;
 	}
 
@@ -231,7 +246,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getTaskDescription_Inputs() {
+	public EReference getTaskDescription_Inputs()
+	{
 		return (EReference)taskDescriptionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -241,7 +257,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getTaskDescription_Outputs() {
+	public EReference getTaskDescription_Outputs()
+	{
 		return (EReference)taskDescriptionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -251,7 +268,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getTaskDescription_LearningData() {
+	public EAttribute getTaskDescription_LearningData()
+	{
 		return (EAttribute)taskDescriptionEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -261,7 +279,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getTaskDescription_TestingData() {
+	public EAttribute getTaskDescription_TestingData()
+	{
 		return (EAttribute)taskDescriptionEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -271,7 +290,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getTaskDescription_Resampling() {
+	public EReference getTaskDescription_Resampling()
+	{
 		return (EReference)taskDescriptionEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -281,7 +301,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getTaskDescription_ModelFile() {
+	public EAttribute getTaskDescription_ModelFile()
+	{
 		return (EAttribute)taskDescriptionEClass.getEStructuralFeatures().get(5);
 	}
 
@@ -291,7 +312,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getTaskDescription_GofFile() {
+	public EAttribute getTaskDescription_GofFile()
+	{
 		return (EAttribute)taskDescriptionEClass.getEStructuralFeatures().get(6);
 	}
 
@@ -301,7 +323,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * @generated
 	 */
 	@Override
-	public MllFactory getMllFactory() {
+	public MllFactory getMllFactory()
+	{
 		return (MllFactory)getEFactoryInstance();
 	}
 
@@ -319,7 +342,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -359,7 +383,8 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -420,12 +445,14 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "base", "platform:/resource/de.evoal.languages.model.base/model/model.ecore#/",
 			   "defs", "platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/",
 			   "exec", "execution.ecore#/",
@@ -440,30 +467,35 @@ public class MllPackageImpl extends EPackageImpl implements MllPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createCollectionAnnotations() {
+	protected void createCollectionAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Collection";
 		addAnnotation
 		  (getTaskDescription_Inputs(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getTaskDescription_Outputs(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getTaskDescription_LearningData(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getTaskDescription_TestingData(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 	}

@@ -20,5 +20,6 @@ package de.evoal.models.v202704.optimisation.memory;
  * @model
  * @generated
  */
-public interface Identity extends Relationship {
+public interface Identity extends Relationship
+{
 } // Identity

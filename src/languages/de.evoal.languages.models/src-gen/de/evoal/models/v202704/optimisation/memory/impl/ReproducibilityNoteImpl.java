@@ -27,7 +27,8 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implements ReproducibilityNote {
+public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implements ReproducibilityNote
+{
 	/**
 	 * The default value of the '{@link #getComponent() <em>Component</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -73,7 +74,8 @@ public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implem
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ReproducibilityNoteImpl() {
+	protected ReproducibilityNoteImpl()
+	{
 		super();
 	}
 
@@ -83,7 +85,8 @@ public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.REPRODUCIBILITY_NOTE;
 	}
 
@@ -93,7 +96,8 @@ public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public String getComponent() {
+	public String getComponent()
+	{
 		return component;
 	}
 
@@ -103,7 +107,8 @@ public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public void setComponent(String newComponent) {
+	public void setComponent(String newComponent)
+	{
 		String oldComponent = component;
 		component = newComponent;
 		if (eNotificationRequired())
@@ -116,7 +121,8 @@ public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public String getReason() {
+	public String getReason()
+	{
 		return reason;
 	}
 
@@ -126,7 +132,8 @@ public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public void setReason(String newReason) {
+	public void setReason(String newReason)
+	{
 		String oldReason = reason;
 		reason = newReason;
 		if (eNotificationRequired())
@@ -139,8 +146,10 @@ public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.REPRODUCIBILITY_NOTE__COMPONENT:
 				return getComponent();
 			case MemoryPackage.REPRODUCIBILITY_NOTE__REASON:
@@ -155,8 +164,10 @@ public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.REPRODUCIBILITY_NOTE__COMPONENT:
 				setComponent((String)newValue);
 				return;
@@ -173,8 +184,10 @@ public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.REPRODUCIBILITY_NOTE__COMPONENT:
 				setComponent(COMPONENT_EDEFAULT);
 				return;
@@ -191,8 +204,10 @@ public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.REPRODUCIBILITY_NOTE__COMPONENT:
 				return COMPONENT_EDEFAULT == null ? component != null : !COMPONENT_EDEFAULT.equals(component);
 			case MemoryPackage.REPRODUCIBILITY_NOTE__REASON:
@@ -207,7 +222,8 @@ public class ReproducibilityNoteImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

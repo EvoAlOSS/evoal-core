@@ -18,13 +18,15 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class EvoalComponentImpl<T extends EvoalComponent<T>> extends MinimalEObjectImpl.Container implements EvoalComponent<T> {
+public class EvoalComponentImpl<T extends EvoalComponent<T>> extends MinimalEObjectImpl.Container implements EvoalComponent<T>
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected EvoalComponentImpl() {
+	protected EvoalComponentImpl()
+	{
 		super();
 	}
 
@@ -34,7 +36,8 @@ public class EvoalComponentImpl<T extends EvoalComponent<T>> extends MinimalEObj
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return CorePackage.Literals.EVOAL_COMPONENT;
 	}
 

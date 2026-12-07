@@ -10,13 +10,14 @@ import de.evoal.models.v202704.optimisation.memory.Relationship;
 import java.util.Collection;
 
 import org.eclipse.emf.common.notify.NotificationChain;
+
 import org.eclipse.emf.common.util.EList;
-
 import org.eclipse.emf.common.util.EMap;
-import org.eclipse.emf.ecore.EClass;
 
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.InternalEObject;
+
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 
 import org.eclipse.emf.ecore.util.EObjectResolvingEList;
@@ -37,7 +38,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public abstract class RelationshipImpl extends MinimalEObjectImpl.Container implements Relationship {
+public abstract class RelationshipImpl extends MinimalEObjectImpl.Container implements Relationship
+{
 	/**
 	 * The cached value of the '{@link #getTarget() <em>Target</em>}' reference list.
 	 * <!-- begin-user-doc -->
@@ -63,7 +65,8 @@ public abstract class RelationshipImpl extends MinimalEObjectImpl.Container impl
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected RelationshipImpl() {
+	protected RelationshipImpl()
+	{
 		super();
 	}
 
@@ -73,7 +76,8 @@ public abstract class RelationshipImpl extends MinimalEObjectImpl.Container impl
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.RELATIONSHIP;
 	}
 
@@ -83,8 +87,10 @@ public abstract class RelationshipImpl extends MinimalEObjectImpl.Container impl
 	 * @generated
 	 */
 	@Override
-	public EList<Individual> getTarget() {
-		if (target == null) {
+	public EList<Individual> getTarget()
+	{
+		if (target == null)
+		{
 			target = new EObjectResolvingEList<Individual>(Individual.class, this, MemoryPackage.RELATIONSHIP__TARGET);
 		}
 		return target;
@@ -96,8 +102,10 @@ public abstract class RelationshipImpl extends MinimalEObjectImpl.Container impl
 	 * @generated
 	 */
 	@Override
-	public EMap<String, Object> getProperties() {
-		if (properties == null) {
+	public EMap<String, Object> getProperties()
+	{
+		if (properties == null)
+		{
 			properties = new EcoreEMap<String,Object>(MemoryPackage.Literals.PROPERTY_ENTRY, PropertyEntryImpl.class, this, MemoryPackage.RELATIONSHIP__PROPERTIES);
 		}
 		return properties;
@@ -109,8 +117,10 @@ public abstract class RelationshipImpl extends MinimalEObjectImpl.Container impl
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RELATIONSHIP__PROPERTIES:
 				return ((InternalEList<?>)getProperties()).basicRemove(otherEnd, msgs);
 		}
@@ -123,8 +133,10 @@ public abstract class RelationshipImpl extends MinimalEObjectImpl.Container impl
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RELATIONSHIP__TARGET:
 				return getTarget();
 			case MemoryPackage.RELATIONSHIP__PROPERTIES:
@@ -141,8 +153,10 @@ public abstract class RelationshipImpl extends MinimalEObjectImpl.Container impl
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RELATIONSHIP__TARGET:
 				getTarget().clear();
 				getTarget().addAll((Collection<? extends Individual>)newValue);
@@ -160,8 +174,10 @@ public abstract class RelationshipImpl extends MinimalEObjectImpl.Container impl
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RELATIONSHIP__TARGET:
 				getTarget().clear();
 				return;
@@ -178,8 +194,10 @@ public abstract class RelationshipImpl extends MinimalEObjectImpl.Container impl
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.RELATIONSHIP__TARGET:
 				return target != null && !target.isEmpty();
 			case MemoryPackage.RELATIONSHIP__PROPERTIES:

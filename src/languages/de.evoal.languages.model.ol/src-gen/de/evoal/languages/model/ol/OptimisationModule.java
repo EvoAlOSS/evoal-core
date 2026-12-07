@@ -3,6 +3,7 @@
  */
 package de.evoal.languages.model.ol;
 
+
 /**
  * <!-- begin-user-doc -->
  * A representation of the model object '<em><b>Optimisation Module</b></em>'.
@@ -26,7 +27,8 @@ package de.evoal.languages.model.ol;
  * @model
  * @generated
  */
-public interface OptimisationModule extends de.evoal.languages.model.base.Module {
+public interface OptimisationModule extends de.evoal.languages.model.base.Module
+{
 	/**
 	 * Returns the value of the '<em><b>Algorithm</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

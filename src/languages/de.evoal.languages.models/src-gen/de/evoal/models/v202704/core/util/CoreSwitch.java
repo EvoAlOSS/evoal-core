@@ -25,7 +25,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.models.v202704.core.CorePackage
  * @generated
  */
-public class CoreSwitch<T1> extends Switch<T1> {
+public class CoreSwitch<T1> extends Switch<T1>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -40,8 +41,10 @@ public class CoreSwitch<T1> extends Switch<T1> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public CoreSwitch() {
-		if (modelPackage == null) {
+	public CoreSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = CorePackage.eINSTANCE;
 		}
 	}
@@ -55,7 +58,8 @@ public class CoreSwitch<T1> extends Switch<T1> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -67,15 +71,19 @@ public class CoreSwitch<T1> extends Switch<T1> {
 	 * @generated
 	 */
 	@Override
-	protected T1 doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case CorePackage.EVOAL_COMPONENT: {
+	protected T1 doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case CorePackage.EVOAL_COMPONENT:
+			{
 				EvoalComponent<?> evoalComponent = (EvoalComponent<?>)theEObject;
 				T1 result = caseEvoalComponent(evoalComponent);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case CorePackage.CONFIGURATION: {
+			case CorePackage.CONFIGURATION:
+			{
 				Configuration configuration = (Configuration)theEObject;
 				T1 result = caseConfiguration(configuration);
 				if (result == null) result = defaultCase(theEObject);
@@ -96,7 +104,8 @@ public class CoreSwitch<T1> extends Switch<T1> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public <T extends EvoalComponent<T>> T1 caseEvoalComponent(EvoalComponent<T> object) {
+	public <T extends EvoalComponent<T>> T1 caseEvoalComponent(EvoalComponent<T> object)
+	{
 		return null;
 	}
 
@@ -111,7 +120,8 @@ public class CoreSwitch<T1> extends Switch<T1> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T1 caseConfiguration(Configuration object) {
+	public T1 caseConfiguration(Configuration object)
+	{
 		return null;
 	}
 
@@ -127,7 +137,8 @@ public class CoreSwitch<T1> extends Switch<T1> {
 	 * @generated
 	 */
 	@Override
-	public T1 defaultCase(EObject object) {
+	public T1 defaultCase(EObject object)
+	{
 		return null;
 	}
 

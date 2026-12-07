@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -13,5 +14,6 @@ package de.evoal.languages.model.base.expressions;
  * @model
  * @generated
  */
-public interface ValueReference extends ConstantExpression {
+public interface ValueReference extends ConstantExpression
+{
 } // ValueReference

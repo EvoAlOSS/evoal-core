@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -18,13 +19,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public abstract class LiteralImpl extends ConstantExpressionImpl implements Literal {
+public abstract class LiteralImpl extends ConstantExpressionImpl implements Literal
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected LiteralImpl() {
+	protected LiteralImpl()
+	{
 		super();
 	}
 
@@ -34,7 +37,8 @@ public abstract class LiteralImpl extends ConstantExpressionImpl implements Lite
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.LITERAL;
 	}
 
@@ -44,7 +48,8 @@ public abstract class LiteralImpl extends ConstantExpressionImpl implements Lite
 	 * @generated
 	 */
 	@Override
-	public Object getValue() {
+	public Object getValue()
+	{
 		// TODO: implement this method
 		// Ensure that you remove @generated or mark it @generated NOT
 		throw new UnsupportedOperationException();
@@ -56,8 +61,10 @@ public abstract class LiteralImpl extends ConstantExpressionImpl implements Lite
 	 * @generated
 	 */
 	@Override
-	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
-		switch (operationID) {
+	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException
+	{
+		switch (operationID)
+		{
 			case ExpressionsPackage.LITERAL___GET_VALUE:
 				return getValue();
 		}

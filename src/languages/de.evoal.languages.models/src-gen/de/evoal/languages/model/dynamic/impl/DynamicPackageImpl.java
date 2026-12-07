@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.dynamic.impl;
 
@@ -14,8 +14,8 @@ import de.evoal.languages.model.dynamic.ClassMapping;
 import de.evoal.languages.model.dynamic.DefinitionMapping;
 import de.evoal.languages.model.dynamic.DynamicFactory;
 import de.evoal.languages.model.dynamic.DynamicPackage;
-
 import de.evoal.languages.model.dynamic.Mapping;
+
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
@@ -28,13 +28,15 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
+public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
 	private EClass mappingEClass = null;
+
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -48,6 +50,7 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @generated
 	 */
 	private EClass classMappingEClass = null;
+
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -70,7 +73,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @see #init()
 	 * @generated
 	 */
-	private DynamicPackageImpl() {
+	private DynamicPackageImpl()
+	{
 		super(eNS_URI, DynamicFactory.eINSTANCE);
 	}
 	/**
@@ -92,7 +96,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static DynamicPackage init() {
+	public static DynamicPackage init()
+	{
 		if (isInited) return (DynamicPackage)EPackage.Registry.INSTANCE.getEPackage(DynamicPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -126,7 +131,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getMapping() {
+	public EClass getMapping()
+	{
 		return mappingEClass;
 	}
 
@@ -136,7 +142,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getDefinitionMapping() {
+	public EClass getDefinitionMapping()
+	{
 		return definitionMappingEClass;
 	}
 
@@ -146,7 +153,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getDefinitionMapping_Source() {
+	public EReference getDefinitionMapping_Source()
+	{
 		return (EReference)definitionMappingEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -156,7 +164,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getDefinitionMapping_Target() {
+	public EReference getDefinitionMapping_Target()
+	{
 		return (EReference)definitionMappingEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -166,7 +175,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getClassMapping() {
+	public EClass getClassMapping()
+	{
 		return classMappingEClass;
 	}
 
@@ -176,7 +186,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getClassMapping_Source() {
+	public EReference getClassMapping_Source()
+	{
 		return (EReference)classMappingEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -186,7 +197,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getClassMapping_Target() {
+	public EReference getClassMapping_Target()
+	{
 		return (EReference)classMappingEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -196,7 +208,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getAttributeMapping() {
+	public EClass getAttributeMapping()
+	{
 		return attributeMappingEClass;
 	}
 
@@ -206,7 +219,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getAttributeMapping_Source() {
+	public EReference getAttributeMapping_Source()
+	{
 		return (EReference)attributeMappingEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -216,7 +230,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getAttributeMapping_Target() {
+	public EReference getAttributeMapping_Target()
+	{
 		return (EReference)attributeMappingEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -226,7 +241,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * @generated
 	 */
 	@Override
-	public DynamicFactory getDynamicFactory() {
+	public DynamicFactory getDynamicFactory()
+	{
 		return (DynamicFactory)getEFactoryInstance();
 	}
 
@@ -244,7 +260,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -278,7 +295,8 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -328,12 +346,14 @@ public class DynamicPackageImpl extends EPackageImpl implements DynamicPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "base", "platform:/resource/de.evoal.languages.model.base/model/model.ecore#/",
 			   "defs", "platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/",
 			   "ecore", "http://www.eclipse.org/emf/2002/Ecore"

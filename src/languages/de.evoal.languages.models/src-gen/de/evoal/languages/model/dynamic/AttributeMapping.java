@@ -24,7 +24,8 @@ import org.eclipse.emf.ecore.EStructuralFeature;
  * @model
  * @generated
  */
-public interface AttributeMapping extends Mapping {
+public interface AttributeMapping extends Mapping
+{
 	/**
 	 * Returns the value of the '<em><b>Source</b></em>' reference.
 	 * <!-- begin-user-doc -->

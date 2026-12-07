@@ -18,13 +18,15 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public abstract class StreamImpl<T> extends MinimalEObjectImpl.Container implements Stream<T> {
+public abstract class StreamImpl<T> extends MinimalEObjectImpl.Container implements Stream<T>
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected StreamImpl() {
+	protected StreamImpl()
+	{
 		super();
 	}
 
@@ -34,7 +36,8 @@ public abstract class StreamImpl<T> extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return OptimisationPackage.Literals.STREAM;
 	}
 

@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -15,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public abstract class CallStatementImpl extends StatementImpl implements CallStatement {
+public abstract class CallStatementImpl extends StatementImpl implements CallStatement
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected CallStatementImpl() {
+	protected CallStatementImpl()
+	{
 		super();
 	}
 
@@ -31,7 +33,8 @@ public abstract class CallStatementImpl extends StatementImpl implements CallSta
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.CALL_STATEMENT;
 	}
 

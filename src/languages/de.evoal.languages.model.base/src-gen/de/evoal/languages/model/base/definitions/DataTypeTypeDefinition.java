@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
@@ -13,5 +14,6 @@ package de.evoal.languages.model.base.definitions;
  * @model
  * @generated
  */
-public interface DataTypeTypeDefinition extends DataTypeDefinition, ScaledDefinition {
+public interface DataTypeTypeDefinition extends DataTypeDefinition, ScaledDefinition
+{
 } // DataTypeTypeDefinition

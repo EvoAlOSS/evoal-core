@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -29,7 +30,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLiteral {
+public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLiteral
+{
 	/**
 	 * The default value of the '{@link #getFactor() <em>Factor</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -55,7 +57,8 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected NumberLiteralImpl() {
+	protected NumberLiteralImpl()
+	{
 		super();
 	}
 
@@ -65,7 +68,8 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.NUMBER_LITERAL;
 	}
 
@@ -75,7 +79,8 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * @generated
 	 */
 	@Override
-	public Factor getFactor() {
+	public Factor getFactor()
+	{
 		return factor;
 	}
 
@@ -85,7 +90,8 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * @generated
 	 */
 	@Override
-	public void setFactor(Factor newFactor) {
+	public void setFactor(Factor newFactor)
+	{
 		Factor oldFactor = factor;
 		factor = newFactor == null ? FACTOR_EDEFAULT : newFactor;
 		if (eNotificationRequired())
@@ -98,7 +104,8 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * @generated
 	 */
 	@Override
-	public Number getValue() {
+	public Number getValue()
+	{
 		// TODO: implement this method
 		// Ensure that you remove @generated or mark it @generated NOT
 		throw new UnsupportedOperationException();
@@ -110,8 +117,10 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.NUMBER_LITERAL__FACTOR:
 				return getFactor();
 		}
@@ -124,8 +133,10 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.NUMBER_LITERAL__FACTOR:
 				setFactor((Factor)newValue);
 				return;
@@ -139,8 +150,10 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.NUMBER_LITERAL__FACTOR:
 				setFactor(FACTOR_EDEFAULT);
 				return;
@@ -154,8 +167,10 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.NUMBER_LITERAL__FACTOR:
 				return factor != FACTOR_EDEFAULT;
 		}
@@ -168,8 +183,10 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * @generated
 	 */
 	@Override
-	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
-		switch (operationID) {
+	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException
+	{
+		switch (operationID)
+		{
 			case ExpressionsPackage.NUMBER_LITERAL___GET_VALUE:
 				return getValue();
 		}
@@ -182,7 +199,8 @@ public abstract class NumberLiteralImpl extends LiteralImpl implements NumberLit
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -32,7 +32,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class BlockImpl extends StatementImpl implements Block {
+public class BlockImpl extends StatementImpl implements Block
+{
 	/**
 	 * The cached value of the '{@link #getStatements() <em>Statements</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -48,7 +49,8 @@ public class BlockImpl extends StatementImpl implements Block {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected BlockImpl() {
+	protected BlockImpl()
+	{
 		super();
 	}
 
@@ -58,7 +60,8 @@ public class BlockImpl extends StatementImpl implements Block {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.BLOCK;
 	}
 
@@ -68,8 +71,10 @@ public class BlockImpl extends StatementImpl implements Block {
 	 * @generated
 	 */
 	@Override
-	public EList<Statement> getStatements() {
-		if (statements == null) {
+	public EList<Statement> getStatements()
+	{
+		if (statements == null)
+		{
 			statements = new EObjectContainmentEList<Statement>(Statement.class, this, ExecutionPackage.BLOCK__STATEMENTS);
 		}
 		return statements;
@@ -81,8 +86,10 @@ public class BlockImpl extends StatementImpl implements Block {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.BLOCK__STATEMENTS:
 				return ((InternalEList<?>)getStatements()).basicRemove(otherEnd, msgs);
 		}
@@ -95,8 +102,10 @@ public class BlockImpl extends StatementImpl implements Block {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.BLOCK__STATEMENTS:
 				return getStatements();
 		}
@@ -110,8 +119,10 @@ public class BlockImpl extends StatementImpl implements Block {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.BLOCK__STATEMENTS:
 				getStatements().clear();
 				getStatements().addAll((Collection<? extends Statement>)newValue);
@@ -126,8 +137,10 @@ public class BlockImpl extends StatementImpl implements Block {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.BLOCK__STATEMENTS:
 				getStatements().clear();
 				return;
@@ -141,8 +154,10 @@ public class BlockImpl extends StatementImpl implements Block {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.BLOCK__STATEMENTS:
 				return statements != null && !statements.isEmpty();
 		}

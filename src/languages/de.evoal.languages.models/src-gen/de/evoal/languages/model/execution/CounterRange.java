@@ -1,9 +1,8 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution;
 
-import de.evoal.languages.model.base.expressions.Literal;
 import de.evoal.languages.model.base.expressions.ReadExpression;
 
 /**
@@ -30,7 +29,8 @@ import de.evoal.languages.model.base.expressions.ReadExpression;
  * @model
  * @generated
  */
-public interface CounterRange extends Range {
+public interface CounterRange extends Range
+{
 	/**
 	 * Returns the value of the '<em><b>Start</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

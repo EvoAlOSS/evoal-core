@@ -20,7 +20,8 @@ package de.evoal.languages.model.base.expressions;
  * @model
  * @generated
  */
-public interface ConfigurationReference extends ValueReference {
+public interface ConfigurationReference extends ValueReference
+{
 	/**
 	 * Returns the value of the '<em><b>Reference</b></em>' attribute.
 	 * <!-- begin-user-doc -->

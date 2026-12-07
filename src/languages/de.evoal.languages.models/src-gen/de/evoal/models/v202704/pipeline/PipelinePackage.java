@@ -29,7 +29,8 @@ import org.eclipse.emf.ecore.EReference;
  *        annotation="http://www.eclipse.org/OCL/Import base='platform:/resource/de.evoal.languages.model.base/model/model.ecore#/' core='core.ecore#/' ecore='http://www.eclipse.org/emf/2002/Ecore' exec='execution.ecore#/' expr='platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/'"
  * @generated
  */
-public interface PipelinePackage extends EPackage {
+public interface PipelinePackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -376,7 +377,8 @@ public interface PipelinePackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.models.v202704.pipeline.impl.PipelineModuleImpl <em>Module</em>}' class.
 		 * <!-- begin-user-doc -->

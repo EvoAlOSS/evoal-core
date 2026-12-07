@@ -15,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class MutationImpl extends RelationshipImpl implements Mutation {
+public class MutationImpl extends RelationshipImpl implements Mutation
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected MutationImpl() {
+	protected MutationImpl()
+	{
 		super();
 	}
 
@@ -31,7 +33,8 @@ public class MutationImpl extends RelationshipImpl implements Mutation {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.MUTATION;
 	}
 

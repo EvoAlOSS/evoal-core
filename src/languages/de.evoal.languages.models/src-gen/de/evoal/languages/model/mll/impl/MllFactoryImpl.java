@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.mll.impl;
 
@@ -18,21 +19,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class MllFactoryImpl extends EFactoryImpl implements MllFactory {
+public class MllFactoryImpl extends EFactoryImpl implements MllFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static MllFactory init() {
-		try {
+	public static MllFactory init()
+	{
+		try
+		{
 			MllFactory theMllFactory = (MllFactory)EPackage.Registry.INSTANCE.getEFactory(MllPackage.eNS_URI);
-			if (theMllFactory != null) {
+			if (theMllFactory != null)
+			{
 				return theMllFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new MllFactoryImpl();
@@ -44,7 +50,8 @@ public class MllFactoryImpl extends EFactoryImpl implements MllFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public MllFactoryImpl() {
+	public MllFactoryImpl()
+	{
 		super();
 	}
 
@@ -54,8 +61,10 @@ public class MllFactoryImpl extends EFactoryImpl implements MllFactory {
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case MllPackage.MACHINE_LEARNING_MODULE: return createMachineLearningModule();
 			case MllPackage.TASK_DESCRIPTION: return createTaskDescription();
 			default:
@@ -69,7 +78,8 @@ public class MllFactoryImpl extends EFactoryImpl implements MllFactory {
 	 * @generated
 	 */
 	@Override
-	public MachineLearningModule createMachineLearningModule() {
+	public MachineLearningModule createMachineLearningModule()
+	{
 		MachineLearningModuleImpl machineLearningModule = new MachineLearningModuleImpl();
 		return machineLearningModule;
 	}
@@ -80,7 +90,8 @@ public class MllFactoryImpl extends EFactoryImpl implements MllFactory {
 	 * @generated
 	 */
 	@Override
-	public TaskDescription createTaskDescription() {
+	public TaskDescription createTaskDescription()
+	{
 		TaskDescriptionImpl taskDescription = new TaskDescriptionImpl();
 		return taskDescription;
 	}
@@ -91,7 +102,8 @@ public class MllFactoryImpl extends EFactoryImpl implements MllFactory {
 	 * @generated
 	 */
 	@Override
-	public MllPackage getMllPackage() {
+	public MllPackage getMllPackage()
+	{
 		return (MllPackage)getEPackage();
 	}
 
@@ -102,7 +114,8 @@ public class MllFactoryImpl extends EFactoryImpl implements MllFactory {
 	 * @generated
 	 */
 	@Deprecated
-	public static MllPackage getPackage() {
+	public static MllPackage getPackage()
+	{
 		return MllPackage.eINSTANCE;
 	}
 

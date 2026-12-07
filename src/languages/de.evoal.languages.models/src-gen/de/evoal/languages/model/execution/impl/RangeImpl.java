@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -17,13 +17,15 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class RangeImpl extends MinimalEObjectImpl.Container implements Range {
+public class RangeImpl extends MinimalEObjectImpl.Container implements Range
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected RangeImpl() {
+	protected RangeImpl()
+	{
 		super();
 	}
 
@@ -33,7 +35,8 @@ public class RangeImpl extends MinimalEObjectImpl.Container implements Range {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.RANGE;
 	}
 

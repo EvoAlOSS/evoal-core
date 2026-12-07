@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.mll.util;
 
@@ -25,7 +26,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.languages.model.mll.MllPackage
  * @generated
  */
-public class MllSwitch<T> extends Switch<T> {
+public class MllSwitch<T> extends Switch<T>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -40,8 +42,10 @@ public class MllSwitch<T> extends Switch<T> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public MllSwitch() {
-		if (modelPackage == null) {
+	public MllSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = MllPackage.eINSTANCE;
 		}
 	}
@@ -55,7 +59,8 @@ public class MllSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -67,16 +72,20 @@ public class MllSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected T doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case MllPackage.MACHINE_LEARNING_MODULE: {
+	protected T doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case MllPackage.MACHINE_LEARNING_MODULE:
+			{
 				MachineLearningModule machineLearningModule = (MachineLearningModule)theEObject;
 				T result = caseMachineLearningModule(machineLearningModule);
 				if (result == null) result = caseModule(machineLearningModule);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case MllPackage.TASK_DESCRIPTION: {
+			case MllPackage.TASK_DESCRIPTION:
+			{
 				TaskDescription taskDescription = (TaskDescription)theEObject;
 				T result = caseTaskDescription(taskDescription);
 				if (result == null) result = caseNamedVariable(taskDescription);
@@ -99,7 +108,8 @@ public class MllSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseMachineLearningModule(MachineLearningModule object) {
+	public T caseMachineLearningModule(MachineLearningModule object)
+	{
 		return null;
 	}
 
@@ -114,7 +124,8 @@ public class MllSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseTaskDescription(TaskDescription object) {
+	public T caseTaskDescription(TaskDescription object)
+	{
 		return null;
 	}
 
@@ -129,7 +140,8 @@ public class MllSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseModule(de.evoal.languages.model.base.Module object) {
+	public T caseModule(de.evoal.languages.model.base.Module object)
+	{
 		return null;
 	}
 
@@ -144,7 +156,8 @@ public class MllSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseVariable(Variable object) {
+	public T caseVariable(Variable object)
+	{
 		return null;
 	}
 
@@ -159,7 +172,8 @@ public class MllSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseNamedVariable(NamedVariable object) {
+	public T caseNamedVariable(NamedVariable object)
+	{
 		return null;
 	}
 
@@ -175,7 +189,8 @@ public class MllSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	public T defaultCase(EObject object) {
+	public T defaultCase(EObject object)
+	{
 		return null;
 	}
 

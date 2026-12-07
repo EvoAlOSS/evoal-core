@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution;
 
@@ -20,5 +20,6 @@ package de.evoal.languages.model.execution;
  * @model abstract="true"
  * @generated
  */
-public interface CallStatement extends Statement {
+public interface CallStatement extends Statement
+{
 } // CallStatement

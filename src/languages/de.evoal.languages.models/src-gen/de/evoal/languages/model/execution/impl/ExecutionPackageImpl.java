@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -43,7 +43,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPackage {
+public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -171,7 +172,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @see #init()
 	 * @generated
 	 */
-	private ExecutionPackageImpl() {
+	private ExecutionPackageImpl()
+	{
 		super(eNS_URI, ExecutionFactory.eINSTANCE);
 	}
 	/**
@@ -193,7 +195,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static ExecutionPackage init() {
+	public static ExecutionPackage init()
+	{
 		if (isInited) return (ExecutionPackage)EPackage.Registry.INSTANCE.getEPackage(ExecutionPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -228,7 +231,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getExecutionModule() {
+	public EClass getExecutionModule()
+	{
 		return executionModuleEClass;
 	}
 
@@ -238,7 +242,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getExecutionModule_Program() {
+	public EReference getExecutionModule_Program()
+	{
 		return (EReference)executionModuleEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -248,7 +253,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getProgram() {
+	public EClass getProgram()
+	{
 		return programEClass;
 	}
 
@@ -258,7 +264,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getProgram_Functions() {
+	public EReference getProgram_Functions()
+	{
 		return (EReference)programEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -268,7 +275,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getProgram_Main() {
+	public EReference getProgram_Main()
+	{
 		return (EReference)programEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -278,7 +286,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getProgram_Variables() {
+	public EReference getProgram_Variables()
+	{
 		return (EReference)programEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -288,7 +297,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getFunction() {
+	public EClass getFunction()
+	{
 		return functionEClass;
 	}
 
@@ -298,7 +308,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getModelFunction() {
+	public EClass getModelFunction()
+	{
 		return modelFunctionEClass;
 	}
 
@@ -308,7 +319,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EAttribute getModelFunction_Name() {
+	public EAttribute getModelFunction_Name()
+	{
 		return (EAttribute)modelFunctionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -318,7 +330,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getModelFunction_Variables() {
+	public EReference getModelFunction_Variables()
+	{
 		return (EReference)modelFunctionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -328,7 +341,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getModelFunction_Body() {
+	public EReference getModelFunction_Body()
+	{
 		return (EReference)modelFunctionEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -338,7 +352,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getStatement() {
+	public EClass getStatement()
+	{
 		return statementEClass;
 	}
 
@@ -348,7 +363,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getCallStatement() {
+	public EClass getCallStatement()
+	{
 		return callStatementEClass;
 	}
 
@@ -358,7 +374,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getCallModelFunction() {
+	public EClass getCallModelFunction()
+	{
 		return callModelFunctionEClass;
 	}
 
@@ -368,7 +385,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getCallModelFunction_Function() {
+	public EReference getCallModelFunction_Function()
+	{
 		return (EReference)callModelFunctionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -378,7 +396,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getCallBuiltinFunction() {
+	public EClass getCallBuiltinFunction()
+	{
 		return callBuiltinFunctionEClass;
 	}
 
@@ -388,7 +407,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getCallBuiltinFunction_Definition() {
+	public EReference getCallBuiltinFunction_Definition()
+	{
 		return (EReference)callBuiltinFunctionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -398,7 +418,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getCallBuiltinFunction_Parameters() {
+	public EReference getCallBuiltinFunction_Parameters()
+	{
 		return (EReference)callBuiltinFunctionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -408,7 +429,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getBlock() {
+	public EClass getBlock()
+	{
 		return blockEClass;
 	}
 
@@ -418,7 +440,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getBlock_Statements() {
+	public EReference getBlock_Statements()
+	{
 		return (EReference)blockEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -428,7 +451,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getForStatement() {
+	public EClass getForStatement()
+	{
 		return forStatementEClass;
 	}
 
@@ -438,7 +462,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getForStatement_Var() {
+	public EReference getForStatement_Var()
+	{
 		return (EReference)forStatementEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -448,7 +473,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getForStatement_Range() {
+	public EReference getForStatement_Range()
+	{
 		return (EReference)forStatementEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -458,7 +484,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getForStatement_Body() {
+	public EReference getForStatement_Body()
+	{
 		return (EReference)forStatementEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -468,7 +495,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getRange() {
+	public EClass getRange()
+	{
 		return rangeEClass;
 	}
 
@@ -478,7 +506,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getCounterRange() {
+	public EClass getCounterRange()
+	{
 		return counterRangeEClass;
 	}
 
@@ -488,7 +517,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getCounterRange_Start() {
+	public EReference getCounterRange_Start()
+	{
 		return (EReference)counterRangeEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -498,7 +528,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getCounterRange_End() {
+	public EReference getCounterRange_End()
+	{
 		return (EReference)counterRangeEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -508,7 +539,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getCounterRange_Increment() {
+	public EReference getCounterRange_Increment()
+	{
 		return (EReference)counterRangeEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -518,7 +550,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getValueRange() {
+	public EClass getValueRange()
+	{
 		return valueRangeEClass;
 	}
 
@@ -528,7 +561,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getValueRange_Elements() {
+	public EReference getValueRange_Elements()
+	{
 		return (EReference)valueRangeEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -538,7 +572,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getVariableReference() {
+	public EClass getVariableReference()
+	{
 		return variableReferenceEClass;
 	}
 
@@ -548,7 +583,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getVariableReference_Variable() {
+	public EReference getVariableReference_Variable()
+	{
 		return (EReference)variableReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -558,7 +594,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getVariable() {
+	public EClass getVariable()
+	{
 		return variableEClass;
 	}
 
@@ -568,7 +605,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getNamedVariable() {
+	public EClass getNamedVariable()
+	{
 		return namedVariableEClass;
 	}
 
@@ -578,7 +616,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EAttribute getNamedVariable_Name() {
+	public EAttribute getNamedVariable_Name()
+	{
 		return (EAttribute)namedVariableEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -588,7 +627,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public ExecutionFactory getExecutionFactory() {
+	public ExecutionFactory getExecutionFactory()
+	{
 		return (ExecutionFactory)getEFactoryInstance();
 	}
 
@@ -606,7 +646,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -678,7 +719,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -778,12 +820,14 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "base", "platform:/resource/de.evoal.languages.model.base/model/model.ecore#/",
 			   "defs", "platform:/resource/de.evoal.languages.model.base/model/definitions.ecore#/",
 			   "ecore", "http://www.eclipse.org/emf/2002/Ecore",
@@ -797,24 +841,28 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createCollectionAnnotations() {
+	protected void createCollectionAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Collection";
 		addAnnotation
 		  (getProgram_Functions(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getCallBuiltinFunction_Parameters(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getValueRange_Elements(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 	}

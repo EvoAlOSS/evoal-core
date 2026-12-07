@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class EnumLiteralDefinitionImpl extends LiteralDefinitionImpl implements EnumLiteralDefinition {
+public class EnumLiteralDefinitionImpl extends LiteralDefinitionImpl implements EnumLiteralDefinition
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected EnumLiteralDefinitionImpl() {
+	protected EnumLiteralDefinitionImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public class EnumLiteralDefinitionImpl extends LiteralDefinitionImpl implements 
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.ENUM_LITERAL_DEFINITION;
 	}
 

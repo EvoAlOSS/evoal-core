@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.mll;
 
@@ -36,7 +37,8 @@ import de.evoal.languages.model.generator.PipelineDefinition;
  * @model
  * @generated
  */
-public interface MachineLearningModule extends de.evoal.languages.model.base.Module {
+public interface MachineLearningModule extends de.evoal.languages.model.base.Module
+{
 	/**
 	 * Returns the value of the '<em><b>Task</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

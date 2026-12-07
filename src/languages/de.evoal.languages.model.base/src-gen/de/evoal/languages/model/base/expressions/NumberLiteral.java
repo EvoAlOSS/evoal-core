@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -19,7 +20,8 @@ package de.evoal.languages.model.base.expressions;
  * @model abstract="true"
  * @generated
  */
-public interface NumberLiteral extends Literal {
+public interface NumberLiteral extends Literal
+{
 	/**
 	 * Returns the value of the '<em><b>Factor</b></em>' attribute.
 	 * The default value is <code>"None"</code>.

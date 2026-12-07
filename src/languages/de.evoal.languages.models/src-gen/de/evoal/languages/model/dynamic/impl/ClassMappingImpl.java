@@ -29,7 +29,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class ClassMappingImpl extends MappingImpl implements ClassMapping {
+public class ClassMappingImpl extends MappingImpl implements ClassMapping
+{
 	/**
 	 * The cached value of the '{@link #getSource() <em>Source</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -55,7 +56,8 @@ public class ClassMappingImpl extends MappingImpl implements ClassMapping {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ClassMappingImpl() {
+	protected ClassMappingImpl()
+	{
 		super();
 	}
 
@@ -65,7 +67,8 @@ public class ClassMappingImpl extends MappingImpl implements ClassMapping {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DynamicPackage.Literals.CLASS_MAPPING;
 	}
 
@@ -75,11 +78,14 @@ public class ClassMappingImpl extends MappingImpl implements ClassMapping {
 	 * @generated
 	 */
 	@Override
-	public ClassDefinition getSource() {
-		if (source != null && source.eIsProxy()) {
+	public ClassDefinition getSource()
+	{
+		if (source != null && source.eIsProxy())
+		{
 			InternalEObject oldSource = (InternalEObject)source;
 			source = (ClassDefinition)eResolveProxy(oldSource);
-			if (source != oldSource) {
+			if (source != oldSource)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, DynamicPackage.CLASS_MAPPING__SOURCE, oldSource, source));
 			}
@@ -92,7 +98,8 @@ public class ClassMappingImpl extends MappingImpl implements ClassMapping {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ClassDefinition basicGetSource() {
+	public ClassDefinition basicGetSource()
+	{
 		return source;
 	}
 
@@ -102,7 +109,8 @@ public class ClassMappingImpl extends MappingImpl implements ClassMapping {
 	 * @generated
 	 */
 	@Override
-	public void setSource(ClassDefinition newSource) {
+	public void setSource(ClassDefinition newSource)
+	{
 		ClassDefinition oldSource = source;
 		source = newSource;
 		if (eNotificationRequired())
@@ -115,11 +123,14 @@ public class ClassMappingImpl extends MappingImpl implements ClassMapping {
 	 * @generated
 	 */
 	@Override
-	public EClass getTarget() {
-		if (target != null && target.eIsProxy()) {
+	public EClass getTarget()
+	{
+		if (target != null && target.eIsProxy())
+		{
 			InternalEObject oldTarget = (InternalEObject)target;
 			target = (EClass)eResolveProxy(oldTarget);
-			if (target != oldTarget) {
+			if (target != oldTarget)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, DynamicPackage.CLASS_MAPPING__TARGET, oldTarget, target));
 			}
@@ -132,7 +143,8 @@ public class ClassMappingImpl extends MappingImpl implements ClassMapping {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public EClass basicGetTarget() {
+	public EClass basicGetTarget()
+	{
 		return target;
 	}
 
@@ -142,7 +154,8 @@ public class ClassMappingImpl extends MappingImpl implements ClassMapping {
 	 * @generated
 	 */
 	@Override
-	public void setTarget(EClass newTarget) {
+	public void setTarget(EClass newTarget)
+	{
 		EClass oldTarget = target;
 		target = newTarget;
 		if (eNotificationRequired())
@@ -155,8 +168,10 @@ public class ClassMappingImpl extends MappingImpl implements ClassMapping {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DynamicPackage.CLASS_MAPPING__SOURCE:
 				if (resolve) return getSource();
 				return basicGetSource();
@@ -173,8 +188,10 @@ public class ClassMappingImpl extends MappingImpl implements ClassMapping {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DynamicPackage.CLASS_MAPPING__SOURCE:
 				setSource((ClassDefinition)newValue);
 				return;
@@ -191,8 +208,10 @@ public class ClassMappingImpl extends MappingImpl implements ClassMapping {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DynamicPackage.CLASS_MAPPING__SOURCE:
 				setSource((ClassDefinition)null);
 				return;
@@ -209,8 +228,10 @@ public class ClassMappingImpl extends MappingImpl implements ClassMapping {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DynamicPackage.CLASS_MAPPING__SOURCE:
 				return source != null;
 			case DynamicPackage.CLASS_MAPPING__TARGET:

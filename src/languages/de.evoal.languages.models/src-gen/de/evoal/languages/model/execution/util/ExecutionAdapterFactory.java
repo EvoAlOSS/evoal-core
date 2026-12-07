@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.util;
 
@@ -25,7 +25,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.languages.model.execution.ExecutionPackage
  * @generated
  */
-public class ExecutionAdapterFactory extends AdapterFactoryImpl {
+public class ExecutionAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -40,8 +41,10 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ExecutionAdapterFactory() {
-		if (modelPackage == null) {
+	public ExecutionAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = ExecutionPackage.eINSTANCE;
 		}
 	}
@@ -55,11 +58,14 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -72,93 +78,116 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected ExecutionSwitch<Adapter> modelSwitch =
-		new ExecutionSwitch<Adapter>() {
+		new ExecutionSwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseExecutionModule(ExecutionModule object) {
+			public Adapter caseExecutionModule(ExecutionModule object)
+			{
 				return createExecutionModuleAdapter();
 			}
 			@Override
-			public Adapter caseProgram(Program object) {
+			public Adapter caseProgram(Program object)
+			{
 				return createProgramAdapter();
 			}
 			@Override
-			public Adapter caseFunction(Function object) {
+			public Adapter caseFunction(Function object)
+			{
 				return createFunctionAdapter();
 			}
 			@Override
-			public Adapter caseModelFunction(ModelFunction object) {
+			public Adapter caseModelFunction(ModelFunction object)
+			{
 				return createModelFunctionAdapter();
 			}
 			@Override
-			public Adapter caseStatement(Statement object) {
+			public Adapter caseStatement(Statement object)
+			{
 				return createStatementAdapter();
 			}
 			@Override
-			public Adapter caseCallStatement(CallStatement object) {
+			public Adapter caseCallStatement(CallStatement object)
+			{
 				return createCallStatementAdapter();
 			}
 			@Override
-			public Adapter caseCallModelFunction(CallModelFunction object) {
+			public Adapter caseCallModelFunction(CallModelFunction object)
+			{
 				return createCallModelFunctionAdapter();
 			}
 			@Override
-			public Adapter caseCallBuiltinFunction(CallBuiltinFunction object) {
+			public Adapter caseCallBuiltinFunction(CallBuiltinFunction object)
+			{
 				return createCallBuiltinFunctionAdapter();
 			}
 			@Override
-			public Adapter caseBlock(Block object) {
+			public Adapter caseBlock(Block object)
+			{
 				return createBlockAdapter();
 			}
 			@Override
-			public Adapter caseForStatement(ForStatement object) {
+			public Adapter caseForStatement(ForStatement object)
+			{
 				return createForStatementAdapter();
 			}
 			@Override
-			public Adapter caseRange(Range object) {
+			public Adapter caseRange(Range object)
+			{
 				return createRangeAdapter();
 			}
 			@Override
-			public Adapter caseCounterRange(CounterRange object) {
+			public Adapter caseCounterRange(CounterRange object)
+			{
 				return createCounterRangeAdapter();
 			}
 			@Override
-			public Adapter caseValueRange(ValueRange object) {
+			public Adapter caseValueRange(ValueRange object)
+			{
 				return createValueRangeAdapter();
 			}
 			@Override
-			public Adapter caseVariableReference(VariableReference object) {
+			public Adapter caseVariableReference(VariableReference object)
+			{
 				return createVariableReferenceAdapter();
 			}
 			@Override
-			public Adapter caseVariable(Variable object) {
+			public Adapter caseVariable(Variable object)
+			{
 				return createVariableAdapter();
 			}
 			@Override
-			public Adapter caseNamedVariable(NamedVariable object) {
+			public Adapter caseNamedVariable(NamedVariable object)
+			{
 				return createNamedVariableAdapter();
 			}
 			@Override
-			public Adapter caseModule(de.evoal.languages.model.base.Module object) {
+			public Adapter caseModule(de.evoal.languages.model.base.Module object)
+			{
 				return createModuleAdapter();
 			}
 			@Override
-			public Adapter caseExpression(Expression object) {
+			public Adapter caseExpression(Expression object)
+			{
 				return createExpressionAdapter();
 			}
 			@Override
-			public Adapter caseReadExpression(ReadExpression object) {
+			public Adapter caseReadExpression(ReadExpression object)
+			{
 				return createReadExpressionAdapter();
 			}
 			@Override
-			public Adapter caseConstantExpression(ConstantExpression object) {
+			public Adapter caseConstantExpression(ConstantExpression object)
+			{
 				return createConstantExpressionAdapter();
 			}
 			@Override
-			public Adapter caseValueReference(ValueReference object) {
+			public Adapter caseValueReference(ValueReference object)
+			{
 				return createValueReferenceAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -172,7 +201,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -187,7 +217,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.ExecutionModule
 	 * @generated
 	 */
-	public Adapter createExecutionModuleAdapter() {
+	public Adapter createExecutionModuleAdapter()
+	{
 		return null;
 	}
 
@@ -201,7 +232,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.Program
 	 * @generated
 	 */
-	public Adapter createProgramAdapter() {
+	public Adapter createProgramAdapter()
+	{
 		return null;
 	}
 
@@ -215,7 +247,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.Function
 	 * @generated
 	 */
-	public Adapter createFunctionAdapter() {
+	public Adapter createFunctionAdapter()
+	{
 		return null;
 	}
 
@@ -229,7 +262,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.ModelFunction
 	 * @generated
 	 */
-	public Adapter createModelFunctionAdapter() {
+	public Adapter createModelFunctionAdapter()
+	{
 		return null;
 	}
 
@@ -243,7 +277,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.Statement
 	 * @generated
 	 */
-	public Adapter createStatementAdapter() {
+	public Adapter createStatementAdapter()
+	{
 		return null;
 	}
 
@@ -257,7 +292,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.CallStatement
 	 * @generated
 	 */
-	public Adapter createCallStatementAdapter() {
+	public Adapter createCallStatementAdapter()
+	{
 		return null;
 	}
 
@@ -271,7 +307,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.CallModelFunction
 	 * @generated
 	 */
-	public Adapter createCallModelFunctionAdapter() {
+	public Adapter createCallModelFunctionAdapter()
+	{
 		return null;
 	}
 
@@ -285,7 +322,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.CallBuiltinFunction
 	 * @generated
 	 */
-	public Adapter createCallBuiltinFunctionAdapter() {
+	public Adapter createCallBuiltinFunctionAdapter()
+	{
 		return null;
 	}
 
@@ -299,7 +337,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.Block
 	 * @generated
 	 */
-	public Adapter createBlockAdapter() {
+	public Adapter createBlockAdapter()
+	{
 		return null;
 	}
 
@@ -313,7 +352,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.ForStatement
 	 * @generated
 	 */
-	public Adapter createForStatementAdapter() {
+	public Adapter createForStatementAdapter()
+	{
 		return null;
 	}
 
@@ -327,7 +367,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.Range
 	 * @generated
 	 */
-	public Adapter createRangeAdapter() {
+	public Adapter createRangeAdapter()
+	{
 		return null;
 	}
 
@@ -341,7 +382,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.CounterRange
 	 * @generated
 	 */
-	public Adapter createCounterRangeAdapter() {
+	public Adapter createCounterRangeAdapter()
+	{
 		return null;
 	}
 
@@ -355,7 +397,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.ValueRange
 	 * @generated
 	 */
-	public Adapter createValueRangeAdapter() {
+	public Adapter createValueRangeAdapter()
+	{
 		return null;
 	}
 
@@ -369,7 +412,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.VariableReference
 	 * @generated
 	 */
-	public Adapter createVariableReferenceAdapter() {
+	public Adapter createVariableReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -383,7 +427,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.Variable
 	 * @generated
 	 */
-	public Adapter createVariableAdapter() {
+	public Adapter createVariableAdapter()
+	{
 		return null;
 	}
 
@@ -397,7 +442,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.NamedVariable
 	 * @generated
 	 */
-	public Adapter createNamedVariableAdapter() {
+	public Adapter createNamedVariableAdapter()
+	{
 		return null;
 	}
 
@@ -411,7 +457,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.Module
 	 * @generated
 	 */
-	public Adapter createModuleAdapter() {
+	public Adapter createModuleAdapter()
+	{
 		return null;
 	}
 
@@ -425,7 +472,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Expression
 	 * @generated
 	 */
-	public Adapter createExpressionAdapter() {
+	public Adapter createExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -439,7 +487,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ReadExpression
 	 * @generated
 	 */
-	public Adapter createReadExpressionAdapter() {
+	public Adapter createReadExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -453,7 +502,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ConstantExpression
 	 * @generated
 	 */
-	public Adapter createConstantExpressionAdapter() {
+	public Adapter createConstantExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -467,7 +517,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ValueReference
 	 * @generated
 	 */
-	public Adapter createValueReferenceAdapter() {
+	public Adapter createValueReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -479,7 +530,8 @@ public class ExecutionAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

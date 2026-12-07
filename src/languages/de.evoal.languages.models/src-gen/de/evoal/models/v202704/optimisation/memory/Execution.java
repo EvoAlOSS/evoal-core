@@ -38,7 +38,8 @@ import org.eclipse.emf.ecore.EObject;
  * @model
  * @generated
  */
-public interface Execution extends EObject {
+public interface Execution extends EObject
+{
 	/**
 	 * Returns the value of the '<em><b>Input Space</b></em>' reference.
 	 * <!-- begin-user-doc -->

@@ -21,5 +21,6 @@ package de.evoal.models.v202704.optimisation.memory;
  * @model
  * @generated
  */
-public interface Replacement extends Relationship {
+public interface Replacement extends Relationship
+{
 } // Replacement

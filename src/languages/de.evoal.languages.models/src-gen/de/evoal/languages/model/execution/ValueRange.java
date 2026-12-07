@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution;
 
@@ -29,7 +29,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface ValueRange extends Range {
+public interface ValueRange extends Range
+{
 	/**
 	 * Returns the value of the '<em><b>Elements</b></em>' containment reference list.
 	 * The list contents are of type {@link de.evoal.languages.model.base.expressions.ReadExpression}.

@@ -15,7 +15,8 @@ import org.eclipse.emf.ecore.EFactory;
  * @see de.evoal.models.v202704.core.CorePackage
  * @generated
  */
-public interface CoreFactory extends EFactory {
+public interface CoreFactory extends EFactory
+{
 	/**
 	 * The singleton instance of the factory.
 	 * <!-- begin-user-doc -->

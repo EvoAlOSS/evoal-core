@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class RealTypeImpl extends BaseTypeImpl implements RealType {
+public class RealTypeImpl extends BaseTypeImpl implements RealType
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected RealTypeImpl() {
+	protected RealTypeImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public class RealTypeImpl extends BaseTypeImpl implements RealType {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return TypesPackage.Literals.REAL_TYPE;
 	}
 

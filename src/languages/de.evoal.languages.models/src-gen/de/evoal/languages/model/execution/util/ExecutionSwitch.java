@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.util;
 
@@ -28,7 +28,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.languages.model.execution.ExecutionPackage
  * @generated
  */
-public class ExecutionSwitch<T> extends Switch<T> {
+public class ExecutionSwitch<T> extends Switch<T>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -43,8 +44,10 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ExecutionSwitch() {
-		if (modelPackage == null) {
+	public ExecutionSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = ExecutionPackage.eINSTANCE;
 		}
 	}
@@ -58,7 +61,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -70,48 +74,57 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected T doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case ExecutionPackage.EXECUTION_MODULE: {
+	protected T doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case ExecutionPackage.EXECUTION_MODULE:
+			{
 				ExecutionModule executionModule = (ExecutionModule)theEObject;
 				T result = caseExecutionModule(executionModule);
 				if (result == null) result = caseModule(executionModule);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.PROGRAM: {
+			case ExecutionPackage.PROGRAM:
+			{
 				Program program = (Program)theEObject;
 				T result = caseProgram(program);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.FUNCTION: {
+			case ExecutionPackage.FUNCTION:
+			{
 				Function function = (Function)theEObject;
 				T result = caseFunction(function);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.MODEL_FUNCTION: {
+			case ExecutionPackage.MODEL_FUNCTION:
+			{
 				ModelFunction modelFunction = (ModelFunction)theEObject;
 				T result = caseModelFunction(modelFunction);
 				if (result == null) result = caseFunction(modelFunction);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.STATEMENT: {
+			case ExecutionPackage.STATEMENT:
+			{
 				Statement statement = (Statement)theEObject;
 				T result = caseStatement(statement);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.CALL_STATEMENT: {
+			case ExecutionPackage.CALL_STATEMENT:
+			{
 				CallStatement callStatement = (CallStatement)theEObject;
 				T result = caseCallStatement(callStatement);
 				if (result == null) result = caseStatement(callStatement);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.CALL_MODEL_FUNCTION: {
+			case ExecutionPackage.CALL_MODEL_FUNCTION:
+			{
 				CallModelFunction callModelFunction = (CallModelFunction)theEObject;
 				T result = caseCallModelFunction(callModelFunction);
 				if (result == null) result = caseCallStatement(callModelFunction);
@@ -119,7 +132,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.CALL_BUILTIN_FUNCTION: {
+			case ExecutionPackage.CALL_BUILTIN_FUNCTION:
+			{
 				CallBuiltinFunction callBuiltinFunction = (CallBuiltinFunction)theEObject;
 				T result = caseCallBuiltinFunction(callBuiltinFunction);
 				if (result == null) result = caseCallStatement(callBuiltinFunction);
@@ -127,41 +141,47 @@ public class ExecutionSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.BLOCK: {
+			case ExecutionPackage.BLOCK:
+			{
 				Block block = (Block)theEObject;
 				T result = caseBlock(block);
 				if (result == null) result = caseStatement(block);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.FOR_STATEMENT: {
+			case ExecutionPackage.FOR_STATEMENT:
+			{
 				ForStatement forStatement = (ForStatement)theEObject;
 				T result = caseForStatement(forStatement);
 				if (result == null) result = caseStatement(forStatement);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.RANGE: {
+			case ExecutionPackage.RANGE:
+			{
 				Range range = (Range)theEObject;
 				T result = caseRange(range);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.COUNTER_RANGE: {
+			case ExecutionPackage.COUNTER_RANGE:
+			{
 				CounterRange counterRange = (CounterRange)theEObject;
 				T result = caseCounterRange(counterRange);
 				if (result == null) result = caseRange(counterRange);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.VALUE_RANGE: {
+			case ExecutionPackage.VALUE_RANGE:
+			{
 				ValueRange valueRange = (ValueRange)theEObject;
 				T result = caseValueRange(valueRange);
 				if (result == null) result = caseRange(valueRange);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.VARIABLE_REFERENCE: {
+			case ExecutionPackage.VARIABLE_REFERENCE:
+			{
 				VariableReference variableReference = (VariableReference)theEObject;
 				T result = caseVariableReference(variableReference);
 				if (result == null) result = caseValueReference(variableReference);
@@ -171,13 +191,15 @@ public class ExecutionSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.VARIABLE: {
+			case ExecutionPackage.VARIABLE:
+			{
 				Variable variable = (Variable)theEObject;
 				T result = caseVariable(variable);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.NAMED_VARIABLE: {
+			case ExecutionPackage.NAMED_VARIABLE:
+			{
 				NamedVariable namedVariable = (NamedVariable)theEObject;
 				T result = caseNamedVariable(namedVariable);
 				if (result == null) result = caseVariable(namedVariable);
@@ -199,7 +221,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseExecutionModule(ExecutionModule object) {
+	public T caseExecutionModule(ExecutionModule object)
+	{
 		return null;
 	}
 
@@ -214,7 +237,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseProgram(Program object) {
+	public T caseProgram(Program object)
+	{
 		return null;
 	}
 
@@ -229,7 +253,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseFunction(Function object) {
+	public T caseFunction(Function object)
+	{
 		return null;
 	}
 
@@ -244,7 +269,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseModelFunction(ModelFunction object) {
+	public T caseModelFunction(ModelFunction object)
+	{
 		return null;
 	}
 
@@ -259,7 +285,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseStatement(Statement object) {
+	public T caseStatement(Statement object)
+	{
 		return null;
 	}
 
@@ -274,7 +301,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseCallStatement(CallStatement object) {
+	public T caseCallStatement(CallStatement object)
+	{
 		return null;
 	}
 
@@ -289,7 +317,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseCallModelFunction(CallModelFunction object) {
+	public T caseCallModelFunction(CallModelFunction object)
+	{
 		return null;
 	}
 
@@ -304,7 +333,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseCallBuiltinFunction(CallBuiltinFunction object) {
+	public T caseCallBuiltinFunction(CallBuiltinFunction object)
+	{
 		return null;
 	}
 
@@ -319,7 +349,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseBlock(Block object) {
+	public T caseBlock(Block object)
+	{
 		return null;
 	}
 
@@ -334,7 +365,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseForStatement(ForStatement object) {
+	public T caseForStatement(ForStatement object)
+	{
 		return null;
 	}
 
@@ -349,7 +381,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseRange(Range object) {
+	public T caseRange(Range object)
+	{
 		return null;
 	}
 
@@ -364,7 +397,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseCounterRange(CounterRange object) {
+	public T caseCounterRange(CounterRange object)
+	{
 		return null;
 	}
 
@@ -379,7 +413,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseValueRange(ValueRange object) {
+	public T caseValueRange(ValueRange object)
+	{
 		return null;
 	}
 
@@ -394,7 +429,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseVariableReference(VariableReference object) {
+	public T caseVariableReference(VariableReference object)
+	{
 		return null;
 	}
 
@@ -409,7 +445,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseVariable(Variable object) {
+	public T caseVariable(Variable object)
+	{
 		return null;
 	}
 
@@ -424,7 +461,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseNamedVariable(NamedVariable object) {
+	public T caseNamedVariable(NamedVariable object)
+	{
 		return null;
 	}
 
@@ -439,7 +477,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseModule(de.evoal.languages.model.base.Module object) {
+	public T caseModule(de.evoal.languages.model.base.Module object)
+	{
 		return null;
 	}
 
@@ -454,7 +493,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseExpression(Expression object) {
+	public T caseExpression(Expression object)
+	{
 		return null;
 	}
 
@@ -469,7 +509,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseReadExpression(ReadExpression object) {
+	public T caseReadExpression(ReadExpression object)
+	{
 		return null;
 	}
 
@@ -484,7 +525,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseConstantExpression(ConstantExpression object) {
+	public T caseConstantExpression(ConstantExpression object)
+	{
 		return null;
 	}
 
@@ -499,7 +541,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseValueReference(ValueReference object) {
+	public T caseValueReference(ValueReference object)
+	{
 		return null;
 	}
 
@@ -515,7 +558,8 @@ public class ExecutionSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	public T defaultCase(EObject object) {
+	public T defaultCase(EObject object)
+	{
 		return null;
 	}
 

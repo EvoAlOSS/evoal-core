@@ -24,5 +24,6 @@ package de.evoal.models.v202704.optimisation.memory;
  * @model
  * @generated
  */
-public interface Influence extends Relationship {
+public interface Influence extends Relationship
+{
 } // Influence

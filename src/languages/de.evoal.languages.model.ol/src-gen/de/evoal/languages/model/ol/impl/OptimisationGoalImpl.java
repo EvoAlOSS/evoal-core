@@ -31,7 +31,8 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container implements OptimisationGoal {
+public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container implements OptimisationGoal
+{
 	/**
 	 * The cached value of the '{@link #getData() <em>Data</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -47,7 +48,8 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected OptimisationGoalImpl() {
+	protected OptimisationGoalImpl()
+	{
 		super();
 	}
 
@@ -57,7 +59,8 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return OLPackage.Literals.OPTIMISATION_GOAL;
 	}
 
@@ -67,7 +70,8 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public TypeDefinitionReference getData() {
+	public TypeDefinitionReference getData()
+	{
 		return data;
 	}
 
@@ -76,10 +80,12 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetData(TypeDefinitionReference newData, NotificationChain msgs) {
+	public NotificationChain basicSetData(TypeDefinitionReference newData, NotificationChain msgs)
+	{
 		TypeDefinitionReference oldData = data;
 		data = newData;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, OLPackage.OPTIMISATION_GOAL__DATA, oldData, newData);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -92,8 +98,10 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public void setData(TypeDefinitionReference newData) {
-		if (newData != data) {
+	public void setData(TypeDefinitionReference newData)
+	{
+		if (newData != data)
+		{
 			NotificationChain msgs = null;
 			if (data != null)
 				msgs = ((InternalEObject)data).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - OLPackage.OPTIMISATION_GOAL__DATA, null, msgs);
@@ -112,7 +120,8 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public Direction getDirection() {
+	public Direction getDirection()
+	{
 		// TODO: implement this method
 		// Ensure that you remove @generated or mark it @generated NOT
 		throw new UnsupportedOperationException();
@@ -124,8 +133,10 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case OLPackage.OPTIMISATION_GOAL__DATA:
 				return basicSetData(null, msgs);
 		}
@@ -138,8 +149,10 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case OLPackage.OPTIMISATION_GOAL__DATA:
 				return getData();
 		}
@@ -152,8 +165,10 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case OLPackage.OPTIMISATION_GOAL__DATA:
 				setData((TypeDefinitionReference)newValue);
 				return;
@@ -167,8 +182,10 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case OLPackage.OPTIMISATION_GOAL__DATA:
 				setData((TypeDefinitionReference)null);
 				return;
@@ -182,8 +199,10 @@ public abstract class OptimisationGoalImpl extends MinimalEObjectImpl.Container 
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case OLPackage.OPTIMISATION_GOAL__DATA:
 				return data != null;
 		}

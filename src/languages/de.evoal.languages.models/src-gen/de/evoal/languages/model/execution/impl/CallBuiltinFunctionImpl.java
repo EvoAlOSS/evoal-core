@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -39,7 +39,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBuiltinFunction {
+public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBuiltinFunction
+{
 	/**
 	 * The cached value of the '{@link #getDefinition() <em>Definition</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -65,7 +66,8 @@ public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBu
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected CallBuiltinFunctionImpl() {
+	protected CallBuiltinFunctionImpl()
+	{
 		super();
 	}
 
@@ -75,7 +77,8 @@ public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBu
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.CALL_BUILTIN_FUNCTION;
 	}
 
@@ -85,11 +88,14 @@ public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBu
 	 * @generated
 	 */
 	@Override
-	public FunctionDefinition getDefinition() {
-		if (definition != null && definition.eIsProxy()) {
+	public FunctionDefinition getDefinition()
+	{
+		if (definition != null && definition.eIsProxy())
+		{
 			InternalEObject oldDefinition = (InternalEObject)definition;
 			definition = (FunctionDefinition)eResolveProxy(oldDefinition);
-			if (definition != oldDefinition) {
+			if (definition != oldDefinition)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ExecutionPackage.CALL_BUILTIN_FUNCTION__DEFINITION, oldDefinition, definition));
 			}
@@ -102,7 +108,8 @@ public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBu
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public FunctionDefinition basicGetDefinition() {
+	public FunctionDefinition basicGetDefinition()
+	{
 		return definition;
 	}
 
@@ -112,7 +119,8 @@ public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBu
 	 * @generated
 	 */
 	@Override
-	public void setDefinition(FunctionDefinition newDefinition) {
+	public void setDefinition(FunctionDefinition newDefinition)
+	{
 		FunctionDefinition oldDefinition = definition;
 		definition = newDefinition;
 		if (eNotificationRequired())
@@ -125,8 +133,10 @@ public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBu
 	 * @generated
 	 */
 	@Override
-	public EList<Expression> getParameters() {
-		if (parameters == null) {
+	public EList<Expression> getParameters()
+	{
+		if (parameters == null)
+		{
 			parameters = new EObjectContainmentEList<Expression>(Expression.class, this, ExecutionPackage.CALL_BUILTIN_FUNCTION__PARAMETERS);
 		}
 		return parameters;
@@ -138,8 +148,10 @@ public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBu
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.CALL_BUILTIN_FUNCTION__PARAMETERS:
 				return ((InternalEList<?>)getParameters()).basicRemove(otherEnd, msgs);
 		}
@@ -152,8 +164,10 @@ public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBu
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.CALL_BUILTIN_FUNCTION__DEFINITION:
 				if (resolve) return getDefinition();
 				return basicGetDefinition();
@@ -170,8 +184,10 @@ public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBu
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.CALL_BUILTIN_FUNCTION__DEFINITION:
 				setDefinition((FunctionDefinition)newValue);
 				return;
@@ -189,8 +205,10 @@ public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBu
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.CALL_BUILTIN_FUNCTION__DEFINITION:
 				setDefinition((FunctionDefinition)null);
 				return;
@@ -207,8 +225,10 @@ public class CallBuiltinFunctionImpl extends CallStatementImpl implements CallBu
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.CALL_BUILTIN_FUNCTION__DEFINITION:
 				return definition != null;
 			case ExecutionPackage.CALL_BUILTIN_FUNCTION__PARAMETERS:

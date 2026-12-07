@@ -21,13 +21,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public abstract class OptimisationValueImpl extends ComparableImpl<OptimisationValue> implements OptimisationValue {
+public abstract class OptimisationValueImpl extends ComparableImpl<OptimisationValue> implements OptimisationValue
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected OptimisationValueImpl() {
+	protected OptimisationValueImpl()
+	{
 		super();
 	}
 
@@ -37,7 +39,8 @@ public abstract class OptimisationValueImpl extends ComparableImpl<OptimisationV
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.OPTIMISATION_VALUE;
 	}
 
@@ -47,7 +50,8 @@ public abstract class OptimisationValueImpl extends ComparableImpl<OptimisationV
 	 * @generated
 	 */
 	@Override
-	public boolean isBetter(final OptimisationValue other) {
+	public boolean isBetter(final OptimisationValue other)
+	{
 		return this.compareTo(other) > 0;
 		
 	}
@@ -58,7 +62,8 @@ public abstract class OptimisationValueImpl extends ComparableImpl<OptimisationV
 	 * @generated
 	 */
 	@Override
-	public boolean isEqual(final OptimisationValue other) {
+	public boolean isEqual(final OptimisationValue other)
+	{
 		return this.compareTo(other) == 0;
 		
 	}
@@ -69,7 +74,8 @@ public abstract class OptimisationValueImpl extends ComparableImpl<OptimisationV
 	 * @generated
 	 */
 	@Override
-	public boolean isWorse(final OptimisationValue other) {
+	public boolean isWorse(final OptimisationValue other)
+	{
 		return this.compareTo(other) < 0;
 		
 	}
@@ -80,7 +86,8 @@ public abstract class OptimisationValueImpl extends ComparableImpl<OptimisationV
 	 * @generated
 	 */
 	@Override
-	public TypedEObject toOptmisationSpace() {
+	public TypedEObject toOptmisationSpace()
+	{
 		// TODO: implement this method
 		// Ensure that you remove @generated or mark it @generated NOT
 		throw new UnsupportedOperationException();
@@ -92,7 +99,8 @@ public abstract class OptimisationValueImpl extends ComparableImpl<OptimisationV
 	 * @generated
 	 */
 	@Override
-	public List<Object> toStatistics() {
+	public List<Object> toStatistics()
+	{
 		// TODO: implement this method
 		// Ensure that you remove @generated or mark it @generated NOT
 		throw new UnsupportedOperationException();

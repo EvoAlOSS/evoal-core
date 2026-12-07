@@ -21,5 +21,6 @@ import org.eclipse.emf.ecore.EObject;
  * @model abstract="true"
  * @generated
  */
-public interface State extends EObject {
+public interface State extends EObject
+{
 } // State

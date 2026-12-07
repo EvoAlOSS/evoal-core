@@ -40,7 +40,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class OptimisationModuleImpl extends MinimalEObjectImpl.Container implements OptimisationModule {
+public class OptimisationModuleImpl extends MinimalEObjectImpl.Container implements OptimisationModule
+{
 	/**
 	 * The cached value of the '{@link #getAlgorithm() <em>Algorithm</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -76,7 +77,8 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected OptimisationModuleImpl() {
+	protected OptimisationModuleImpl()
+	{
 		super();
 	}
 
@@ -86,7 +88,8 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ModelPackage.Literals.OPTIMISATION_MODULE;
 	}
 
@@ -96,7 +99,8 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public Configuration getAlgorithm() {
+	public Configuration getAlgorithm()
+	{
 		return algorithm;
 	}
 
@@ -105,10 +109,12 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetAlgorithm(Configuration newAlgorithm, NotificationChain msgs) {
+	public NotificationChain basicSetAlgorithm(Configuration newAlgorithm, NotificationChain msgs)
+	{
 		Configuration oldAlgorithm = algorithm;
 		algorithm = newAlgorithm;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ModelPackage.OPTIMISATION_MODULE__ALGORITHM, oldAlgorithm, newAlgorithm);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -121,8 +127,10 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public void setAlgorithm(Configuration newAlgorithm) {
-		if (newAlgorithm != algorithm) {
+	public void setAlgorithm(Configuration newAlgorithm)
+	{
+		if (newAlgorithm != algorithm)
+		{
 			NotificationChain msgs = null;
 			if (algorithm != null)
 				msgs = ((InternalEObject)algorithm).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ModelPackage.OPTIMISATION_MODULE__ALGORITHM, null, msgs);
@@ -141,7 +149,8 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public Problem getProblem() {
+	public Problem getProblem()
+	{
 		return problem;
 	}
 
@@ -150,10 +159,12 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetProblem(Problem newProblem, NotificationChain msgs) {
+	public NotificationChain basicSetProblem(Problem newProblem, NotificationChain msgs)
+	{
 		Problem oldProblem = problem;
 		problem = newProblem;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ModelPackage.OPTIMISATION_MODULE__PROBLEM, oldProblem, newProblem);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -166,8 +177,10 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public void setProblem(Problem newProblem) {
-		if (newProblem != problem) {
+	public void setProblem(Problem newProblem)
+	{
+		if (newProblem != problem)
+		{
 			NotificationChain msgs = null;
 			if (problem != null)
 				msgs = ((InternalEObject)problem).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ModelPackage.OPTIMISATION_MODULE__PROBLEM, null, msgs);
@@ -186,8 +199,10 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public EList<Configuration> getDocumentation() {
-		if (documentation == null) {
+	public EList<Configuration> getDocumentation()
+	{
+		if (documentation == null)
+		{
 			documentation = new EObjectContainmentEList<Configuration>(Configuration.class, this, ModelPackage.OPTIMISATION_MODULE__DOCUMENTATION);
 		}
 		return documentation;
@@ -199,8 +214,10 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.OPTIMISATION_MODULE__ALGORITHM:
 				return basicSetAlgorithm(null, msgs);
 			case ModelPackage.OPTIMISATION_MODULE__PROBLEM:
@@ -217,8 +234,10 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.OPTIMISATION_MODULE__ALGORITHM:
 				return getAlgorithm();
 			case ModelPackage.OPTIMISATION_MODULE__PROBLEM:
@@ -236,8 +255,10 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.OPTIMISATION_MODULE__ALGORITHM:
 				setAlgorithm((Configuration)newValue);
 				return;
@@ -258,8 +279,10 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.OPTIMISATION_MODULE__ALGORITHM:
 				setAlgorithm((Configuration)null);
 				return;
@@ -279,8 +302,10 @@ public class OptimisationModuleImpl extends MinimalEObjectImpl.Container impleme
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.OPTIMISATION_MODULE__ALGORITHM:
 				return algorithm != null;
 			case ModelPackage.OPTIMISATION_MODULE__PROBLEM:

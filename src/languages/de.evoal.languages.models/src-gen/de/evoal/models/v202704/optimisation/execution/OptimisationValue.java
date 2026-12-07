@@ -26,7 +26,8 @@ import org.eclipse.emf.ecore.EObject;
  * @model abstract="true" superTypes="de.evoal.models.v202704.optimisation.Comparable&lt;de.evoal.models.v202704.optimisation.execution.OptimisationValue&gt;"
  * @generated
  */
-public interface OptimisationValue extends EObject, Comparable<OptimisationValue> {
+public interface OptimisationValue extends EObject, Comparable<OptimisationValue>
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

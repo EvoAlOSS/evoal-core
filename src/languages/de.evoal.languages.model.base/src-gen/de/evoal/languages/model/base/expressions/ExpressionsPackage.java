@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -31,7 +32,8 @@ import org.eclipse.emf.ecore.EReference;
  *        annotation="http://www.eclipse.org/OCL/Import defs='definitions.ecore#/' ecore='http://www.eclipse.org/emf/2002/Ecore' types='types.ecore#/'"
  * @generated
  */
-public interface ExpressionsPackage extends EPackage {
+public interface ExpressionsPackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -2511,7 +2513,8 @@ public interface ExpressionsPackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.model.base.expressions.impl.ExpressionImpl <em>Expression</em>}' class.
 		 * <!-- begin-user-doc -->

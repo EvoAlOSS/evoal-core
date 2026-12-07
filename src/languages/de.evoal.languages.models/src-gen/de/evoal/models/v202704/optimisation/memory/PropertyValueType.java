@@ -23,7 +23,8 @@ import org.eclipse.emf.common.util.Enumerator;
  * @model
  * @generated
  */
-public enum PropertyValueType implements Enumerator {
+public enum PropertyValueType implements Enumerator
+{
 	/**
 	 * The '<em><b>Integer</b></em>' literal object.
 	 * <!-- begin-user-doc -->
@@ -155,7 +156,8 @@ public enum PropertyValueType implements Enumerator {
 	 * @generated
 	 */
 	private static final PropertyValueType[] VALUES_ARRAY =
-		new PropertyValueType[] {
+		new PropertyValueType[]
+		{
 			INTEGER,
 			REAL,
 			TEXT,
@@ -178,10 +180,13 @@ public enum PropertyValueType implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static PropertyValueType get(String literal) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static PropertyValueType get(String literal)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			PropertyValueType result = VALUES_ARRAY[i];
-			if (result.toString().equals(literal)) {
+			if (result.toString().equals(literal))
+			{
 				return result;
 			}
 		}
@@ -196,10 +201,13 @@ public enum PropertyValueType implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static PropertyValueType getByName(String name) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static PropertyValueType getByName(String name)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			PropertyValueType result = VALUES_ARRAY[i];
-			if (result.getName().equals(name)) {
+			if (result.getName().equals(name))
+			{
 				return result;
 			}
 		}
@@ -214,8 +222,10 @@ public enum PropertyValueType implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static PropertyValueType get(int value) {
-		switch (value) {
+	public static PropertyValueType get(int value)
+	{
+		switch (value)
+		{
 			case INTEGER_VALUE: return INTEGER;
 			case REAL_VALUE: return REAL;
 			case TEXT_VALUE: return TEXT;
@@ -251,7 +261,8 @@ public enum PropertyValueType implements Enumerator {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private PropertyValueType(int value, String name, String literal) {
+	private PropertyValueType(int value, String name, String literal)
+	{
 		this.value = value;
 		this.name = name;
 		this.literal = literal;
@@ -263,7 +274,8 @@ public enum PropertyValueType implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public int getValue() {
+	public int getValue()
+	{
 	  return value;
 	}
 
@@ -273,7 +285,8 @@ public enum PropertyValueType implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 	  return name;
 	}
 
@@ -283,7 +296,8 @@ public enum PropertyValueType implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getLiteral() {
+	public String getLiteral()
+	{
 	  return literal;
 	}
 
@@ -294,7 +308,8 @@ public enum PropertyValueType implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		return literal;
 	}
 	

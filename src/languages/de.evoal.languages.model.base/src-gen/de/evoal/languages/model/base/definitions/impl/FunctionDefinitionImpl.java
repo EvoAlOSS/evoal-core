@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -37,7 +38,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDefinition {
+public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDefinition
+{
 	/**
 	 * The cached value of the '{@link #getType() <em>Type</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -63,7 +65,8 @@ public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDe
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected FunctionDefinitionImpl() {
+	protected FunctionDefinitionImpl()
+	{
 		super();
 	}
 
@@ -73,7 +76,8 @@ public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDe
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.FUNCTION_DEFINITION;
 	}
 
@@ -83,7 +87,8 @@ public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDe
 	 * @generated
 	 */
 	@Override
-	public Type getType() {
+	public Type getType()
+	{
 		return type;
 	}
 
@@ -92,10 +97,12 @@ public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDe
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetType(Type newType, NotificationChain msgs) {
+	public NotificationChain basicSetType(Type newType, NotificationChain msgs)
+	{
 		Type oldType = type;
 		type = newType;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, DefinitionsPackage.FUNCTION_DEFINITION__TYPE, oldType, newType);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -108,8 +115,10 @@ public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDe
 	 * @generated
 	 */
 	@Override
-	public void setType(Type newType) {
-		if (newType != type) {
+	public void setType(Type newType)
+	{
+		if (newType != type)
+		{
 			NotificationChain msgs = null;
 			if (type != null)
 				msgs = ((InternalEObject)type).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - DefinitionsPackage.FUNCTION_DEFINITION__TYPE, null, msgs);
@@ -128,8 +137,10 @@ public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDe
 	 * @generated
 	 */
 	@Override
-	public EList<Parameter> getParameters() {
-		if (parameters == null) {
+	public EList<Parameter> getParameters()
+	{
+		if (parameters == null)
+		{
 			parameters = new EObjectContainmentEList<Parameter>(Parameter.class, this, DefinitionsPackage.FUNCTION_DEFINITION__PARAMETERS);
 		}
 		return parameters;
@@ -141,8 +152,10 @@ public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDe
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.FUNCTION_DEFINITION__TYPE:
 				return basicSetType(null, msgs);
 			case DefinitionsPackage.FUNCTION_DEFINITION__PARAMETERS:
@@ -157,8 +170,10 @@ public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDe
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.FUNCTION_DEFINITION__TYPE:
 				return getType();
 			case DefinitionsPackage.FUNCTION_DEFINITION__PARAMETERS:
@@ -174,8 +189,10 @@ public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDe
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.FUNCTION_DEFINITION__TYPE:
 				setType((Type)newValue);
 				return;
@@ -193,8 +210,10 @@ public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDe
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.FUNCTION_DEFINITION__TYPE:
 				setType((Type)null);
 				return;
@@ -211,8 +230,10 @@ public class FunctionDefinitionImpl extends DefinitionImpl implements FunctionDe
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.FUNCTION_DEFINITION__TYPE:
 				return type != null;
 			case DefinitionsPackage.FUNCTION_DEFINITION__PARAMETERS:

@@ -20,7 +20,8 @@ package de.evoal.languages.model.ol;
  * @model
  * @generated
  */
-public interface MaximiseGoal extends OptimisationGoal {
+public interface MaximiseGoal extends OptimisationGoal
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

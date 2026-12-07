@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -40,7 +40,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ProgramImpl extends MinimalEObjectImpl.Container implements Program {
+public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
+{
 	/**
 	 * The cached value of the '{@link #getFunctions() <em>Functions</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -76,7 +77,8 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ProgramImpl() {
+	protected ProgramImpl()
+	{
 		super();
 	}
 
@@ -86,7 +88,8 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.PROGRAM;
 	}
 
@@ -96,8 +99,10 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * @generated
 	 */
 	@Override
-	public EList<Function> getFunctions() {
-		if (functions == null) {
+	public EList<Function> getFunctions()
+	{
+		if (functions == null)
+		{
 			functions = new EObjectContainmentEList<Function>(Function.class, this, ExecutionPackage.PROGRAM__FUNCTIONS);
 		}
 		return functions;
@@ -109,11 +114,14 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * @generated
 	 */
 	@Override
-	public ModelFunction getMain() {
-		if (main != null && main.eIsProxy()) {
+	public ModelFunction getMain()
+	{
+		if (main != null && main.eIsProxy())
+		{
 			InternalEObject oldMain = (InternalEObject)main;
 			main = (ModelFunction)eResolveProxy(oldMain);
-			if (main != oldMain) {
+			if (main != oldMain)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ExecutionPackage.PROGRAM__MAIN, oldMain, main));
 			}
@@ -126,7 +134,8 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ModelFunction basicGetMain() {
+	public ModelFunction basicGetMain()
+	{
 		return main;
 	}
 
@@ -136,7 +145,8 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * @generated
 	 */
 	@Override
-	public void setMain(ModelFunction newMain) {
+	public void setMain(ModelFunction newMain)
+	{
 		ModelFunction oldMain = main;
 		main = newMain;
 		if (eNotificationRequired())
@@ -149,8 +159,10 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * @generated
 	 */
 	@Override
-	public EList<Variable> getVariables() {
-		if (variables == null) {
+	public EList<Variable> getVariables()
+	{
+		if (variables == null)
+		{
 			variables = new EObjectContainmentEList<Variable>(Variable.class, this, ExecutionPackage.PROGRAM__VARIABLES);
 		}
 		return variables;
@@ -162,8 +174,10 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.PROGRAM__FUNCTIONS:
 				return ((InternalEList<?>)getFunctions()).basicRemove(otherEnd, msgs);
 			case ExecutionPackage.PROGRAM__VARIABLES:
@@ -178,8 +192,10 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.PROGRAM__FUNCTIONS:
 				return getFunctions();
 			case ExecutionPackage.PROGRAM__MAIN:
@@ -198,8 +214,10 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.PROGRAM__FUNCTIONS:
 				getFunctions().clear();
 				getFunctions().addAll((Collection<? extends Function>)newValue);
@@ -221,8 +239,10 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.PROGRAM__FUNCTIONS:
 				getFunctions().clear();
 				return;
@@ -242,8 +262,10 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.PROGRAM__FUNCTIONS:
 				return functions != null && !functions.isEmpty();
 			case ExecutionPackage.PROGRAM__MAIN:

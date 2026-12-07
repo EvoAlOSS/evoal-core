@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -27,7 +28,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class ParanthesesImpl extends ReadExpressionImpl implements Parantheses {
+public class ParanthesesImpl extends ReadExpressionImpl implements Parantheses
+{
 	/**
 	 * The cached value of the '{@link #getSubExpression() <em>Sub Expression</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -43,7 +45,8 @@ public class ParanthesesImpl extends ReadExpressionImpl implements Parantheses {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ParanthesesImpl() {
+	protected ParanthesesImpl()
+	{
 		super();
 	}
 
@@ -53,7 +56,8 @@ public class ParanthesesImpl extends ReadExpressionImpl implements Parantheses {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.PARANTHESES;
 	}
 
@@ -63,7 +67,8 @@ public class ParanthesesImpl extends ReadExpressionImpl implements Parantheses {
 	 * @generated
 	 */
 	@Override
-	public Expression getSubExpression() {
+	public Expression getSubExpression()
+	{
 		return subExpression;
 	}
 
@@ -72,10 +77,12 @@ public class ParanthesesImpl extends ReadExpressionImpl implements Parantheses {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetSubExpression(Expression newSubExpression, NotificationChain msgs) {
+	public NotificationChain basicSetSubExpression(Expression newSubExpression, NotificationChain msgs)
+	{
 		Expression oldSubExpression = subExpression;
 		subExpression = newSubExpression;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExpressionsPackage.PARANTHESES__SUB_EXPRESSION, oldSubExpression, newSubExpression);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -88,8 +95,10 @@ public class ParanthesesImpl extends ReadExpressionImpl implements Parantheses {
 	 * @generated
 	 */
 	@Override
-	public void setSubExpression(Expression newSubExpression) {
-		if (newSubExpression != subExpression) {
+	public void setSubExpression(Expression newSubExpression)
+	{
+		if (newSubExpression != subExpression)
+		{
 			NotificationChain msgs = null;
 			if (subExpression != null)
 				msgs = ((InternalEObject)subExpression).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExpressionsPackage.PARANTHESES__SUB_EXPRESSION, null, msgs);
@@ -108,8 +117,10 @@ public class ParanthesesImpl extends ReadExpressionImpl implements Parantheses {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PARANTHESES__SUB_EXPRESSION:
 				return basicSetSubExpression(null, msgs);
 		}
@@ -122,8 +133,10 @@ public class ParanthesesImpl extends ReadExpressionImpl implements Parantheses {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PARANTHESES__SUB_EXPRESSION:
 				return getSubExpression();
 		}
@@ -136,8 +149,10 @@ public class ParanthesesImpl extends ReadExpressionImpl implements Parantheses {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PARANTHESES__SUB_EXPRESSION:
 				setSubExpression((Expression)newValue);
 				return;
@@ -151,8 +166,10 @@ public class ParanthesesImpl extends ReadExpressionImpl implements Parantheses {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PARANTHESES__SUB_EXPRESSION:
 				setSubExpression((Expression)null);
 				return;
@@ -166,8 +183,10 @@ public class ParanthesesImpl extends ReadExpressionImpl implements Parantheses {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.PARANTHESES__SUB_EXPRESSION:
 				return subExpression != null;
 		}

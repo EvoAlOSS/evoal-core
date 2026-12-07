@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -31,7 +32,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ArrayImpl extends ReadExpressionImpl implements Array {
+public class ArrayImpl extends ReadExpressionImpl implements Array
+{
 	/**
 	 * The cached value of the '{@link #getValues() <em>Values</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -47,7 +49,8 @@ public class ArrayImpl extends ReadExpressionImpl implements Array {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ArrayImpl() {
+	protected ArrayImpl()
+	{
 		super();
 	}
 
@@ -57,7 +60,8 @@ public class ArrayImpl extends ReadExpressionImpl implements Array {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.ARRAY;
 	}
 
@@ -67,8 +71,10 @@ public class ArrayImpl extends ReadExpressionImpl implements Array {
 	 * @generated
 	 */
 	@Override
-	public EList<ReadExpression> getValues() {
-		if (values == null) {
+	public EList<ReadExpression> getValues()
+	{
+		if (values == null)
+		{
 			values = new EObjectContainmentEList<ReadExpression>(ReadExpression.class, this, ExpressionsPackage.ARRAY__VALUES);
 		}
 		return values;
@@ -80,8 +86,10 @@ public class ArrayImpl extends ReadExpressionImpl implements Array {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.ARRAY__VALUES:
 				return ((InternalEList<?>)getValues()).basicRemove(otherEnd, msgs);
 		}
@@ -94,8 +102,10 @@ public class ArrayImpl extends ReadExpressionImpl implements Array {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.ARRAY__VALUES:
 				return getValues();
 		}
@@ -109,8 +119,10 @@ public class ArrayImpl extends ReadExpressionImpl implements Array {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.ARRAY__VALUES:
 				getValues().clear();
 				getValues().addAll((Collection<? extends ReadExpression>)newValue);
@@ -125,8 +137,10 @@ public class ArrayImpl extends ReadExpressionImpl implements Array {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.ARRAY__VALUES:
 				getValues().clear();
 				return;
@@ -140,8 +154,10 @@ public class ArrayImpl extends ReadExpressionImpl implements Array {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.ARRAY__VALUES:
 				return values != null && !values.isEmpty();
 		}

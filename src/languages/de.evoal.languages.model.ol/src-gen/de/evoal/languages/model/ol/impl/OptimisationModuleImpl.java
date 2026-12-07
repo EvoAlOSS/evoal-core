@@ -4,6 +4,7 @@
 package de.evoal.languages.model.ol.impl;
 
 import de.evoal.languages.model.base.impl.ModuleImpl;
+
 import de.evoal.languages.model.ol.AlgorithmInstance;
 import de.evoal.languages.model.ol.OLPackage;
 import de.evoal.languages.model.ol.OptimisationModule;
@@ -31,7 +32,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class OptimisationModuleImpl extends ModuleImpl implements OptimisationModule {
+public class OptimisationModuleImpl extends ModuleImpl implements OptimisationModule
+{
 	/**
 	 * The cached value of the '{@link #getAlgorithm() <em>Algorithm</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -57,7 +59,8 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected OptimisationModuleImpl() {
+	protected OptimisationModuleImpl()
+	{
 		super();
 	}
 
@@ -67,7 +70,8 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return OLPackage.Literals.OPTIMISATION_MODULE;
 	}
 
@@ -77,7 +81,8 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * @generated
 	 */
 	@Override
-	public AlgorithmInstance getAlgorithm() {
+	public AlgorithmInstance getAlgorithm()
+	{
 		return algorithm;
 	}
 
@@ -86,10 +91,12 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetAlgorithm(AlgorithmInstance newAlgorithm, NotificationChain msgs) {
+	public NotificationChain basicSetAlgorithm(AlgorithmInstance newAlgorithm, NotificationChain msgs)
+	{
 		AlgorithmInstance oldAlgorithm = algorithm;
 		algorithm = newAlgorithm;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, OLPackage.OPTIMISATION_MODULE__ALGORITHM, oldAlgorithm, newAlgorithm);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -102,8 +109,10 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * @generated
 	 */
 	@Override
-	public void setAlgorithm(AlgorithmInstance newAlgorithm) {
-		if (newAlgorithm != algorithm) {
+	public void setAlgorithm(AlgorithmInstance newAlgorithm)
+	{
+		if (newAlgorithm != algorithm)
+		{
 			NotificationChain msgs = null;
 			if (algorithm != null)
 				msgs = ((InternalEObject)algorithm).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - OLPackage.OPTIMISATION_MODULE__ALGORITHM, null, msgs);
@@ -122,7 +131,8 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * @generated
 	 */
 	@Override
-	public ProblemInstance getProblem() {
+	public ProblemInstance getProblem()
+	{
 		return problem;
 	}
 
@@ -131,10 +141,12 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetProblem(ProblemInstance newProblem, NotificationChain msgs) {
+	public NotificationChain basicSetProblem(ProblemInstance newProblem, NotificationChain msgs)
+	{
 		ProblemInstance oldProblem = problem;
 		problem = newProblem;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, OLPackage.OPTIMISATION_MODULE__PROBLEM, oldProblem, newProblem);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -147,8 +159,10 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * @generated
 	 */
 	@Override
-	public void setProblem(ProblemInstance newProblem) {
-		if (newProblem != problem) {
+	public void setProblem(ProblemInstance newProblem)
+	{
+		if (newProblem != problem)
+		{
 			NotificationChain msgs = null;
 			if (problem != null)
 				msgs = ((InternalEObject)problem).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - OLPackage.OPTIMISATION_MODULE__PROBLEM, null, msgs);
@@ -167,8 +181,10 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case OLPackage.OPTIMISATION_MODULE__ALGORITHM:
 				return basicSetAlgorithm(null, msgs);
 			case OLPackage.OPTIMISATION_MODULE__PROBLEM:
@@ -183,8 +199,10 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case OLPackage.OPTIMISATION_MODULE__ALGORITHM:
 				return getAlgorithm();
 			case OLPackage.OPTIMISATION_MODULE__PROBLEM:
@@ -199,8 +217,10 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case OLPackage.OPTIMISATION_MODULE__ALGORITHM:
 				setAlgorithm((AlgorithmInstance)newValue);
 				return;
@@ -217,8 +237,10 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case OLPackage.OPTIMISATION_MODULE__ALGORITHM:
 				setAlgorithm((AlgorithmInstance)null);
 				return;
@@ -235,8 +257,10 @@ public class OptimisationModuleImpl extends ModuleImpl implements OptimisationMo
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case OLPackage.OPTIMISATION_MODULE__ALGORITHM:
 				return algorithm != null;
 			case OLPackage.OPTIMISATION_MODULE__PROBLEM:

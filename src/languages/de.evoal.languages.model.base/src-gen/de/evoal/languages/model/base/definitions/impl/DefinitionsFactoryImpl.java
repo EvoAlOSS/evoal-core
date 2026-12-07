@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -19,21 +20,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsFactory {
+public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static DefinitionsFactory init() {
-		try {
+	public static DefinitionsFactory init()
+	{
+		try
+		{
 			DefinitionsFactory theDefinitionsFactory = (DefinitionsFactory)EPackage.Registry.INSTANCE.getEFactory(DefinitionsPackage.eNS_URI);
-			if (theDefinitionsFactory != null) {
+			if (theDefinitionsFactory != null)
+			{
 				return theDefinitionsFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new DefinitionsFactoryImpl();
@@ -45,7 +51,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public DefinitionsFactoryImpl() {
+	public DefinitionsFactoryImpl()
+	{
 		super();
 	}
 
@@ -55,8 +62,10 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case DefinitionsPackage.CLASS_DEFINITION: return createClassDefinition();
 			case DefinitionsPackage.ATTRIBUTE_DEFINITION: return createAttributeDefinition();
 			case DefinitionsPackage.ENUM_LITERAL_DEFINITION: return createEnumLiteralDefinition();
@@ -81,8 +90,10 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public Object createFromString(EDataType eDataType, String initialValue) {
-		switch (eDataType.getClassifierID()) {
+	public Object createFromString(EDataType eDataType, String initialValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			case DefinitionsPackage.SCALE_TYPE:
 				return createScaleTypeFromString(eDataType, initialValue);
 			case DefinitionsPackage.REPRESENTATION_TYPE:
@@ -98,8 +109,10 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public String convertToString(EDataType eDataType, Object instanceValue) {
-		switch (eDataType.getClassifierID()) {
+	public String convertToString(EDataType eDataType, Object instanceValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			case DefinitionsPackage.SCALE_TYPE:
 				return convertScaleTypeToString(eDataType, instanceValue);
 			case DefinitionsPackage.REPRESENTATION_TYPE:
@@ -115,7 +128,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public ClassDefinition createClassDefinition() {
+	public ClassDefinition createClassDefinition()
+	{
 		ClassDefinitionImpl classDefinition = new ClassDefinitionImpl();
 		return classDefinition;
 	}
@@ -126,7 +140,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public AttributeDefinition createAttributeDefinition() {
+	public AttributeDefinition createAttributeDefinition()
+	{
 		AttributeDefinitionImpl attributeDefinition = new AttributeDefinitionImpl();
 		return attributeDefinition;
 	}
@@ -137,7 +152,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public EnumLiteralDefinition createEnumLiteralDefinition() {
+	public EnumLiteralDefinition createEnumLiteralDefinition()
+	{
 		EnumLiteralDefinitionImpl enumLiteralDefinition = new EnumLiteralDefinitionImpl();
 		return enumLiteralDefinition;
 	}
@@ -148,7 +164,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public EnumDefinition createEnumDefinition() {
+	public EnumDefinition createEnumDefinition()
+	{
 		EnumDefinitionImpl enumDefinition = new EnumDefinitionImpl();
 		return enumDefinition;
 	}
@@ -159,7 +176,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public DataTypeTypeDefinition createDataTypeTypeDefinition() {
+	public DataTypeTypeDefinition createDataTypeTypeDefinition()
+	{
 		DataTypeTypeDefinitionImpl dataTypeTypeDefinition = new DataTypeTypeDefinitionImpl();
 		return dataTypeTypeDefinition;
 	}
@@ -170,7 +188,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public TypedBaseDataDescription createTypedBaseDataDescription() {
+	public TypedBaseDataDescription createTypedBaseDataDescription()
+	{
 		TypedBaseDataDescriptionImpl typedBaseDataDescription = new TypedBaseDataDescriptionImpl();
 		return typedBaseDataDescription;
 	}
@@ -181,7 +200,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public UntypedBaseDataDescription createUntypedBaseDataDescription() {
+	public UntypedBaseDataDescription createUntypedBaseDataDescription()
+	{
 		UntypedBaseDataDescriptionImpl untypedBaseDataDescription = new UntypedBaseDataDescriptionImpl();
 		return untypedBaseDataDescription;
 	}
@@ -192,7 +212,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public StructuredDataDescription createStructuredDataDescription() {
+	public StructuredDataDescription createStructuredDataDescription()
+	{
 		StructuredDataDescriptionImpl structuredDataDescription = new StructuredDataDescriptionImpl();
 		return structuredDataDescription;
 	}
@@ -203,7 +224,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public FunctionDefinition createFunctionDefinition() {
+	public FunctionDefinition createFunctionDefinition()
+	{
 		FunctionDefinitionImpl functionDefinition = new FunctionDefinitionImpl();
 		return functionDefinition;
 	}
@@ -214,7 +236,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public Parameter createParameter() {
+	public Parameter createParameter()
+	{
 		ParameterImpl parameter = new ParameterImpl();
 		return parameter;
 	}
@@ -225,7 +248,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public ConstantDefinition createConstantDefinition() {
+	public ConstantDefinition createConstantDefinition()
+	{
 		ConstantDefinitionImpl constantDefinition = new ConstantDefinitionImpl();
 		return constantDefinition;
 	}
@@ -236,7 +260,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public FunctionName createFunctionName() {
+	public FunctionName createFunctionName()
+	{
 		FunctionNameImpl functionName = new FunctionNameImpl();
 		return functionName;
 	}
@@ -247,7 +272,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public DefinedFunctionName createDefinedFunctionName() {
+	public DefinedFunctionName createDefinedFunctionName()
+	{
 		DefinedFunctionNameImpl definedFunctionName = new DefinedFunctionNameImpl();
 		return definedFunctionName;
 	}
@@ -257,7 +283,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ScaleType createScaleTypeFromString(EDataType eDataType, String initialValue) {
+	public ScaleType createScaleTypeFromString(EDataType eDataType, String initialValue)
+	{
 		ScaleType result = ScaleType.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -268,7 +295,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertScaleTypeToString(EDataType eDataType, Object instanceValue) {
+	public String convertScaleTypeToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -277,7 +305,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public RepresentationType createRepresentationTypeFromString(EDataType eDataType, String initialValue) {
+	public RepresentationType createRepresentationTypeFromString(EDataType eDataType, String initialValue)
+	{
 		RepresentationType result = RepresentationType.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -288,7 +317,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertRepresentationTypeToString(EDataType eDataType, Object instanceValue) {
+	public String convertRepresentationTypeToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -298,7 +328,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Override
-	public DefinitionsPackage getDefinitionsPackage() {
+	public DefinitionsPackage getDefinitionsPackage()
+	{
 		return (DefinitionsPackage)getEPackage();
 	}
 
@@ -309,7 +340,8 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	 * @generated
 	 */
 	@Deprecated
-	public static DefinitionsPackage getPackage() {
+	public static DefinitionsPackage getPackage()
+	{
 		return DefinitionsPackage.eINSTANCE;
 	}
 

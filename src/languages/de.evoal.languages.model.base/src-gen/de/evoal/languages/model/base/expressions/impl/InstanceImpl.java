@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -40,7 +41,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class InstanceImpl extends LiteralImpl implements Instance {
+public class InstanceImpl extends LiteralImpl implements Instance
+{
 	/**
 	 * The cached value of the '{@link #getDefinition() <em>Definition</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -66,7 +68,8 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected InstanceImpl() {
+	protected InstanceImpl()
+	{
 		super();
 	}
 
@@ -76,7 +79,8 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.INSTANCE;
 	}
 
@@ -86,11 +90,14 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * @generated
 	 */
 	@Override
-	public ClassDefinition getDefinition() {
-		if (definition != null && definition.eIsProxy()) {
+	public ClassDefinition getDefinition()
+	{
+		if (definition != null && definition.eIsProxy())
+		{
 			InternalEObject oldDefinition = (InternalEObject)definition;
 			definition = (ClassDefinition)eResolveProxy(oldDefinition);
-			if (definition != oldDefinition) {
+			if (definition != oldDefinition)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ExpressionsPackage.INSTANCE__DEFINITION, oldDefinition, definition));
 			}
@@ -103,7 +110,8 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ClassDefinition basicGetDefinition() {
+	public ClassDefinition basicGetDefinition()
+	{
 		return definition;
 	}
 
@@ -113,7 +121,8 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * @generated
 	 */
 	@Override
-	public void setDefinition(ClassDefinition newDefinition) {
+	public void setDefinition(ClassDefinition newDefinition)
+	{
 		ClassDefinition oldDefinition = definition;
 		definition = newDefinition;
 		if (eNotificationRequired())
@@ -126,8 +135,10 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * @generated
 	 */
 	@Override
-	public EList<Attribute> getAttributes() {
-		if (attributes == null) {
+	public EList<Attribute> getAttributes()
+	{
+		if (attributes == null)
+		{
 			attributes = new EObjectContainmentEList<Attribute>(Attribute.class, this, ExpressionsPackage.INSTANCE__ATTRIBUTES);
 		}
 		return attributes;
@@ -139,7 +150,8 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * @generated
 	 */
 	@Override
-	public Attribute findAttribute(final String name) {
+	public Attribute findAttribute(final String name)
+	{
 		return this.getAttributes()
 		                 .stream()
 		                 .filter(n -> name.equals(n.getDefinition().getName()))
@@ -153,7 +165,8 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * @generated
 	 */
 	@Override
-	public Attribute findAttribute(final AttributeDefinition definition) {
+	public Attribute findAttribute(final AttributeDefinition definition)
+	{
 		return this.getAttributes()
 		                 .stream()
 		                 .filter(a -> definition.equals(a.getDefinition()))
@@ -167,8 +180,10 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.INSTANCE__ATTRIBUTES:
 				return ((InternalEList<?>)getAttributes()).basicRemove(otherEnd, msgs);
 		}
@@ -181,8 +196,10 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.INSTANCE__DEFINITION:
 				if (resolve) return getDefinition();
 				return basicGetDefinition();
@@ -199,8 +216,10 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.INSTANCE__DEFINITION:
 				setDefinition((ClassDefinition)newValue);
 				return;
@@ -218,8 +237,10 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.INSTANCE__DEFINITION:
 				setDefinition((ClassDefinition)null);
 				return;
@@ -236,8 +257,10 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.INSTANCE__DEFINITION:
 				return definition != null;
 			case ExpressionsPackage.INSTANCE__ATTRIBUTES:
@@ -252,8 +275,10 @@ public class InstanceImpl extends LiteralImpl implements Instance {
 	 * @generated
 	 */
 	@Override
-	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
-		switch (operationID) {
+	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException
+	{
+		switch (operationID)
+		{
 			case ExpressionsPackage.INSTANCE___FIND_ATTRIBUTE__STRING:
 				return findAttribute((String)arguments.get(0));
 			case ExpressionsPackage.INSTANCE___FIND_ATTRIBUTE__ATTRIBUTEDEFINITION:

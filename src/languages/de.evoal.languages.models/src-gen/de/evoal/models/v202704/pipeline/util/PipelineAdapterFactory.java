@@ -28,7 +28,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.models.v202704.pipeline.PipelinePackage
  * @generated
  */
-public class PipelineAdapterFactory extends AdapterFactoryImpl {
+public class PipelineAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -43,8 +44,10 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public PipelineAdapterFactory() {
-		if (modelPackage == null) {
+	public PipelineAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = PipelinePackage.eINSTANCE;
 		}
 	}
@@ -58,11 +61,14 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -75,57 +81,71 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected PipelineSwitch<Adapter> modelSwitch =
-		new PipelineSwitch<Adapter>() {
+		new PipelineSwitch<Adapter>()
+		{
 			@Override
-			public Adapter casePipelineModule(PipelineModule object) {
+			public Adapter casePipelineModule(PipelineModule object)
+			{
 				return createPipelineModuleAdapter();
 			}
 			@Override
-			public Adapter casePipelineDefinition(PipelineDefinition object) {
+			public Adapter casePipelineDefinition(PipelineDefinition object)
+			{
 				return createPipelineDefinitionAdapter();
 			}
 			@Override
-			public Adapter caseStep(Step object) {
+			public Adapter caseStep(Step object)
+			{
 				return createStepAdapter();
 			}
 			@Override
-			public Adapter caseConcreteStep(ConcreteStep object) {
+			public Adapter caseConcreteStep(ConcreteStep object)
+			{
 				return createConcreteStepAdapter();
 			}
 			@Override
-			public Adapter casePipelineStep(PipelineStep object) {
+			public Adapter casePipelineStep(PipelineStep object)
+			{
 				return createPipelineStepAdapter();
 			}
 			@Override
-			public Adapter caseModule(de.evoal.languages.model.base.Module object) {
+			public Adapter caseModule(de.evoal.languages.model.base.Module object)
+			{
 				return createModuleAdapter();
 			}
 			@Override
-			public Adapter caseVariable(Variable object) {
+			public Adapter caseVariable(Variable object)
+			{
 				return createVariableAdapter();
 			}
 			@Override
-			public Adapter caseNamedVariable(NamedVariable object) {
+			public Adapter caseNamedVariable(NamedVariable object)
+			{
 				return createNamedVariableAdapter();
 			}
 			@Override
-			public Adapter caseExpression(Expression object) {
+			public Adapter caseExpression(Expression object)
+			{
 				return createExpressionAdapter();
 			}
 			@Override
-			public Adapter caseReadExpression(ReadExpression object) {
+			public Adapter caseReadExpression(ReadExpression object)
+			{
 				return createReadExpressionAdapter();
 			}
 			@Override
-			public Adapter caseConstantExpression(ConstantExpression object) {
+			public Adapter caseConstantExpression(ConstantExpression object)
+			{
 				return createConstantExpressionAdapter();
 			}
 			@Override
-			public Adapter caseLiteral(Literal object) {
+			public Adapter caseLiteral(Literal object)
+			{
 				return createLiteralAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -139,7 +159,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -154,7 +175,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.pipeline.PipelineModule
 	 * @generated
 	 */
-	public Adapter createPipelineModuleAdapter() {
+	public Adapter createPipelineModuleAdapter()
+	{
 		return null;
 	}
 
@@ -168,7 +190,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.pipeline.PipelineDefinition
 	 * @generated
 	 */
-	public Adapter createPipelineDefinitionAdapter() {
+	public Adapter createPipelineDefinitionAdapter()
+	{
 		return null;
 	}
 
@@ -182,7 +205,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.pipeline.Step
 	 * @generated
 	 */
-	public Adapter createStepAdapter() {
+	public Adapter createStepAdapter()
+	{
 		return null;
 	}
 
@@ -196,7 +220,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.pipeline.ConcreteStep
 	 * @generated
 	 */
-	public Adapter createConcreteStepAdapter() {
+	public Adapter createConcreteStepAdapter()
+	{
 		return null;
 	}
 
@@ -210,7 +235,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.pipeline.PipelineStep
 	 * @generated
 	 */
-	public Adapter createPipelineStepAdapter() {
+	public Adapter createPipelineStepAdapter()
+	{
 		return null;
 	}
 
@@ -224,7 +250,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.Module
 	 * @generated
 	 */
-	public Adapter createModuleAdapter() {
+	public Adapter createModuleAdapter()
+	{
 		return null;
 	}
 
@@ -238,7 +265,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.Variable
 	 * @generated
 	 */
-	public Adapter createVariableAdapter() {
+	public Adapter createVariableAdapter()
+	{
 		return null;
 	}
 
@@ -252,7 +280,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.execution.NamedVariable
 	 * @generated
 	 */
-	public Adapter createNamedVariableAdapter() {
+	public Adapter createNamedVariableAdapter()
+	{
 		return null;
 	}
 
@@ -266,7 +295,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Expression
 	 * @generated
 	 */
-	public Adapter createExpressionAdapter() {
+	public Adapter createExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -280,7 +310,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ReadExpression
 	 * @generated
 	 */
-	public Adapter createReadExpressionAdapter() {
+	public Adapter createReadExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -294,7 +325,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.ConstantExpression
 	 * @generated
 	 */
-	public Adapter createConstantExpressionAdapter() {
+	public Adapter createConstantExpressionAdapter()
+	{
 		return null;
 	}
 
@@ -308,7 +340,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.expressions.Literal
 	 * @generated
 	 */
-	public Adapter createLiteralAdapter() {
+	public Adapter createLiteralAdapter()
+	{
 		return null;
 	}
 
@@ -320,7 +353,8 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

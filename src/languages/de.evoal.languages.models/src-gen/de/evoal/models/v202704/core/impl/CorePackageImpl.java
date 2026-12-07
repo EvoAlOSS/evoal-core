@@ -25,7 +25,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class CorePackageImpl extends EPackageImpl implements CorePackage {
+public class CorePackageImpl extends EPackageImpl implements CorePackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -62,7 +63,8 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage {
 	 * @see #init()
 	 * @generated
 	 */
-	private CorePackageImpl() {
+	private CorePackageImpl()
+	{
 		super(eNS_URI, CoreFactory.eINSTANCE);
 	}
 	/**
@@ -84,7 +86,8 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage {
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static CorePackage init() {
+	public static CorePackage init()
+	{
 		if (isInited) return (CorePackage)EPackage.Registry.INSTANCE.getEPackage(CorePackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -113,7 +116,8 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getEvoalComponent() {
+	public EClass getEvoalComponent()
+	{
 		return evoalComponentEClass;
 	}
 
@@ -123,7 +127,8 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getConfiguration() {
+	public EClass getConfiguration()
+	{
 		return configurationEClass;
 	}
 
@@ -133,7 +138,8 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage {
 	 * @generated
 	 */
 	@Override
-	public EDataType getInitializationException() {
+	public EDataType getInitializationException()
+	{
 		return initializationExceptionEDataType;
 	}
 
@@ -143,7 +149,8 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage {
 	 * @generated
 	 */
 	@Override
-	public CoreFactory getCoreFactory() {
+	public CoreFactory getCoreFactory()
+	{
 		return (CoreFactory)getEFactoryInstance();
 	}
 
@@ -161,7 +168,8 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -188,7 +196,8 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -232,12 +241,14 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "expr", "platform:/resource/de.evoal.languages.model.base/model/expressions.ecore#/"
 		   });
 	}
@@ -248,12 +259,14 @@ public class CorePackageImpl extends EPackageImpl implements CorePackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createDLMappingAnnotations() {
+	protected void createDLMappingAnnotations()
+	{
 		String source = "https://evoal.de/v202610/models/core/DL-Mapping";
 		addAnnotation
 		  (configurationEClass,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "type", "de.evoal.core.base.configuration"
 		   });
 	}

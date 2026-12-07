@@ -36,7 +36,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements de.evoal.languages.model.base.Module {
+public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements de.evoal.languages.model.base.Module
+{
 	/**
 	 * The cached value of the '{@link #getImports() <em>Imports</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -72,7 +73,8 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ModuleImpl() {
+	protected ModuleImpl()
+	{
 		super();
 	}
 
@@ -82,7 +84,8 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return BasePackage.Literals.MODULE;
 	}
 
@@ -92,8 +95,10 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
-	public EList<Import> getImports() {
-		if (imports == null) {
+	public EList<Import> getImports()
+	{
+		if (imports == null)
+		{
 			imports = new EObjectContainmentEList<Import>(Import.class, this, BasePackage.MODULE__IMPORTS);
 		}
 		return imports;
@@ -105,7 +110,8 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 		return name;
 	}
 
@@ -115,7 +121,8 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
-	public void setName(String newName) {
+	public void setName(String newName)
+	{
 		String oldName = name;
 		name = newName;
 		if (eNotificationRequired())
@@ -128,8 +135,10 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case BasePackage.MODULE__IMPORTS:
 				return ((InternalEList<?>)getImports()).basicRemove(otherEnd, msgs);
 		}
@@ -142,8 +151,10 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case BasePackage.MODULE__IMPORTS:
 				return getImports();
 			case BasePackage.MODULE__NAME:
@@ -159,8 +170,10 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case BasePackage.MODULE__IMPORTS:
 				getImports().clear();
 				getImports().addAll((Collection<? extends Import>)newValue);
@@ -178,8 +191,10 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case BasePackage.MODULE__IMPORTS:
 				getImports().clear();
 				return;
@@ -196,8 +211,10 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case BasePackage.MODULE__IMPORTS:
 				return imports != null && !imports.isEmpty();
 			case BasePackage.MODULE__NAME:
@@ -212,7 +229,8 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

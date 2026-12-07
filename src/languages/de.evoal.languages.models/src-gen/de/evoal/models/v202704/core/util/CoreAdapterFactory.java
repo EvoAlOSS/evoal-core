@@ -22,7 +22,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.models.v202704.core.CorePackage
  * @generated
  */
-public class CoreAdapterFactory extends AdapterFactoryImpl {
+public class CoreAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -37,8 +38,10 @@ public class CoreAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public CoreAdapterFactory() {
-		if (modelPackage == null) {
+	public CoreAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = CorePackage.eINSTANCE;
 		}
 	}
@@ -52,11 +55,14 @@ public class CoreAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -69,17 +75,21 @@ public class CoreAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected CoreSwitch<Adapter> modelSwitch =
-		new CoreSwitch<Adapter>() {
+		new CoreSwitch<Adapter>()
+		{
 			@Override
-			public <T extends EvoalComponent<T>> Adapter caseEvoalComponent(EvoalComponent<T> object) {
+			public <T extends EvoalComponent<T>> Adapter caseEvoalComponent(EvoalComponent<T> object)
+			{
 				return createEvoalComponentAdapter();
 			}
 			@Override
-			public Adapter caseConfiguration(Configuration object) {
+			public Adapter caseConfiguration(Configuration object)
+			{
 				return createConfigurationAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -93,7 +103,8 @@ public class CoreAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -108,7 +119,8 @@ public class CoreAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.core.cdi.EvoalComponent
 	 * @generated
 	 */
-	public Adapter createEvoalComponentAdapter() {
+	public Adapter createEvoalComponentAdapter()
+	{
 		return null;
 	}
 
@@ -122,7 +134,8 @@ public class CoreAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.models.v202704.core.Configuration
 	 * @generated
 	 */
-	public Adapter createConfigurationAdapter() {
+	public Adapter createConfigurationAdapter()
+	{
 		return null;
 	}
 
@@ -134,7 +147,8 @@ public class CoreAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

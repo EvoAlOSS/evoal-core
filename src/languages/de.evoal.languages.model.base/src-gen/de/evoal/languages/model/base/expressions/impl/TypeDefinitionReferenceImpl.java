@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -27,7 +28,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class TypeDefinitionReferenceImpl extends ValueReferenceImpl implements TypeDefinitionReference {
+public class TypeDefinitionReferenceImpl extends ValueReferenceImpl implements TypeDefinitionReference
+{
 	/**
 	 * The cached value of the '{@link #getDefinition() <em>Definition</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -43,7 +45,8 @@ public class TypeDefinitionReferenceImpl extends ValueReferenceImpl implements T
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected TypeDefinitionReferenceImpl() {
+	protected TypeDefinitionReferenceImpl()
+	{
 		super();
 	}
 
@@ -53,7 +56,8 @@ public class TypeDefinitionReferenceImpl extends ValueReferenceImpl implements T
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.TYPE_DEFINITION_REFERENCE;
 	}
 
@@ -63,11 +67,14 @@ public class TypeDefinitionReferenceImpl extends ValueReferenceImpl implements T
 	 * @generated
 	 */
 	@Override
-	public TypeDefinition getDefinition() {
-		if (definition != null && definition.eIsProxy()) {
+	public TypeDefinition getDefinition()
+	{
+		if (definition != null && definition.eIsProxy())
+		{
 			InternalEObject oldDefinition = (InternalEObject)definition;
 			definition = (TypeDefinition)eResolveProxy(oldDefinition);
-			if (definition != oldDefinition) {
+			if (definition != oldDefinition)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ExpressionsPackage.TYPE_DEFINITION_REFERENCE__DEFINITION, oldDefinition, definition));
 			}
@@ -80,7 +87,8 @@ public class TypeDefinitionReferenceImpl extends ValueReferenceImpl implements T
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public TypeDefinition basicGetDefinition() {
+	public TypeDefinition basicGetDefinition()
+	{
 		return definition;
 	}
 
@@ -90,7 +98,8 @@ public class TypeDefinitionReferenceImpl extends ValueReferenceImpl implements T
 	 * @generated
 	 */
 	@Override
-	public void setDefinition(TypeDefinition newDefinition) {
+	public void setDefinition(TypeDefinition newDefinition)
+	{
 		TypeDefinition oldDefinition = definition;
 		definition = newDefinition;
 		if (eNotificationRequired())
@@ -103,8 +112,10 @@ public class TypeDefinitionReferenceImpl extends ValueReferenceImpl implements T
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.TYPE_DEFINITION_REFERENCE__DEFINITION:
 				if (resolve) return getDefinition();
 				return basicGetDefinition();
@@ -118,8 +129,10 @@ public class TypeDefinitionReferenceImpl extends ValueReferenceImpl implements T
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.TYPE_DEFINITION_REFERENCE__DEFINITION:
 				setDefinition((TypeDefinition)newValue);
 				return;
@@ -133,8 +146,10 @@ public class TypeDefinitionReferenceImpl extends ValueReferenceImpl implements T
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.TYPE_DEFINITION_REFERENCE__DEFINITION:
 				setDefinition((TypeDefinition)null);
 				return;
@@ -148,8 +163,10 @@ public class TypeDefinitionReferenceImpl extends ValueReferenceImpl implements T
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.TYPE_DEFINITION_REFERENCE__DEFINITION:
 				return definition != null;
 		}

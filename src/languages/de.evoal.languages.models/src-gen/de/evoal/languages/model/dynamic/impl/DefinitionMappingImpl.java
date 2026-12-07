@@ -30,7 +30,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapping {
+public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapping
+{
 	/**
 	 * The cached value of the '{@link #getSource() <em>Source</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -56,7 +57,8 @@ public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapp
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected DefinitionMappingImpl() {
+	protected DefinitionMappingImpl()
+	{
 		super();
 	}
 
@@ -66,7 +68,8 @@ public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapp
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DynamicPackage.Literals.DEFINITION_MAPPING;
 	}
 
@@ -76,11 +79,14 @@ public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapp
 	 * @generated
 	 */
 	@Override
-	public Definition getSource() {
-		if (source != null && source.eIsProxy()) {
+	public Definition getSource()
+	{
+		if (source != null && source.eIsProxy())
+		{
 			InternalEObject oldSource = (InternalEObject)source;
 			source = (Definition)eResolveProxy(oldSource);
-			if (source != oldSource) {
+			if (source != oldSource)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, DynamicPackage.DEFINITION_MAPPING__SOURCE, oldSource, source));
 			}
@@ -93,7 +99,8 @@ public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapp
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Definition basicGetSource() {
+	public Definition basicGetSource()
+	{
 		return source;
 	}
 
@@ -103,7 +110,8 @@ public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapp
 	 * @generated
 	 */
 	@Override
-	public void setSource(Definition newSource) {
+	public void setSource(Definition newSource)
+	{
 		Definition oldSource = source;
 		source = newSource;
 		if (eNotificationRequired())
@@ -116,11 +124,14 @@ public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapp
 	 * @generated
 	 */
 	@Override
-	public EStructuralFeature getTarget() {
-		if (target != null && target.eIsProxy()) {
+	public EStructuralFeature getTarget()
+	{
+		if (target != null && target.eIsProxy())
+		{
 			InternalEObject oldTarget = (InternalEObject)target;
 			target = (EStructuralFeature)eResolveProxy(oldTarget);
-			if (target != oldTarget) {
+			if (target != oldTarget)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, DynamicPackage.DEFINITION_MAPPING__TARGET, oldTarget, target));
 			}
@@ -133,7 +144,8 @@ public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapp
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public EStructuralFeature basicGetTarget() {
+	public EStructuralFeature basicGetTarget()
+	{
 		return target;
 	}
 
@@ -143,7 +155,8 @@ public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapp
 	 * @generated
 	 */
 	@Override
-	public void setTarget(EStructuralFeature newTarget) {
+	public void setTarget(EStructuralFeature newTarget)
+	{
 		EStructuralFeature oldTarget = target;
 		target = newTarget;
 		if (eNotificationRequired())
@@ -156,8 +169,10 @@ public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapp
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DynamicPackage.DEFINITION_MAPPING__SOURCE:
 				if (resolve) return getSource();
 				return basicGetSource();
@@ -174,8 +189,10 @@ public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapp
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DynamicPackage.DEFINITION_MAPPING__SOURCE:
 				setSource((Definition)newValue);
 				return;
@@ -192,8 +209,10 @@ public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapp
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DynamicPackage.DEFINITION_MAPPING__SOURCE:
 				setSource((Definition)null);
 				return;
@@ -210,8 +229,10 @@ public class DefinitionMappingImpl extends MappingImpl implements DefinitionMapp
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DynamicPackage.DEFINITION_MAPPING__SOURCE:
 				return source != null;
 			case DynamicPackage.DEFINITION_MAPPING__TARGET:

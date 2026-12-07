@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types.impl;
 
@@ -18,21 +19,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
+public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static TypesFactory init() {
-		try {
+	public static TypesFactory init()
+	{
+		try
+		{
 			TypesFactory theTypesFactory = (TypesFactory)EPackage.Registry.INSTANCE.getEFactory(TypesPackage.eNS_URI);
-			if (theTypesFactory != null) {
+			if (theTypesFactory != null)
+			{
 				return theTypesFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new TypesFactoryImpl();
@@ -44,7 +50,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public TypesFactoryImpl() {
+	public TypesFactoryImpl()
+	{
 		super();
 	}
 
@@ -54,8 +61,10 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case TypesPackage.BASE_TYPE: return createBaseType();
 			case TypesPackage.STRING_TYPE: return createStringType();
 			case TypesPackage.INT_TYPE: return createIntType();
@@ -80,7 +89,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public BaseType createBaseType() {
+	public BaseType createBaseType()
+	{
 		BaseTypeImpl baseType = new BaseTypeImpl();
 		return baseType;
 	}
@@ -91,7 +101,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public StringType createStringType() {
+	public StringType createStringType()
+	{
 		StringTypeImpl stringType = new StringTypeImpl();
 		return stringType;
 	}
@@ -102,7 +113,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public IntType createIntType() {
+	public IntType createIntType()
+	{
 		IntTypeImpl intType = new IntTypeImpl();
 		return intType;
 	}
@@ -113,7 +125,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public RealType createRealType() {
+	public RealType createRealType()
+	{
 		RealTypeImpl realType = new RealTypeImpl();
 		return realType;
 	}
@@ -124,7 +137,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public BooleanType createBooleanType() {
+	public BooleanType createBooleanType()
+	{
 		BooleanTypeImpl booleanType = new BooleanTypeImpl();
 		return booleanType;
 	}
@@ -135,7 +149,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public VoidType createVoidType() {
+	public VoidType createVoidType()
+	{
 		VoidTypeImpl voidType = new VoidTypeImpl();
 		return voidType;
 	}
@@ -146,7 +161,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public ArrayType createArrayType() {
+	public ArrayType createArrayType()
+	{
 		ArrayTypeImpl arrayType = new ArrayTypeImpl();
 		return arrayType;
 	}
@@ -157,7 +173,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public ExpressionType createExpressionType() {
+	public ExpressionType createExpressionType()
+	{
 		ExpressionTypeImpl expressionType = new ExpressionTypeImpl();
 		return expressionType;
 	}
@@ -168,7 +185,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public LiteralType createLiteralType() {
+	public LiteralType createLiteralType()
+	{
 		LiteralTypeImpl literalType = new LiteralTypeImpl();
 		return literalType;
 	}
@@ -179,7 +197,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public DataType createDataType() {
+	public DataType createDataType()
+	{
 		DataTypeImpl dataType = new DataTypeImpl();
 		return dataType;
 	}
@@ -190,7 +209,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public PathType createPathType() {
+	public PathType createPathType()
+	{
 		PathTypeImpl pathType = new PathTypeImpl();
 		return pathType;
 	}
@@ -201,7 +221,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public ClassDefinitionReference createClassDefinitionReference() {
+	public ClassDefinitionReference createClassDefinitionReference()
+	{
 		ClassDefinitionReferenceImpl classDefinitionReference = new ClassDefinitionReferenceImpl();
 		return classDefinitionReference;
 	}
@@ -212,7 +233,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public EnumDefinitionReference createEnumDefinitionReference() {
+	public EnumDefinitionReference createEnumDefinitionReference()
+	{
 		EnumDefinitionReferenceImpl enumDefinitionReference = new EnumDefinitionReferenceImpl();
 		return enumDefinitionReference;
 	}
@@ -223,7 +245,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Override
-	public TypesPackage getTypesPackage() {
+	public TypesPackage getTypesPackage()
+	{
 		return (TypesPackage)getEPackage();
 	}
 
@@ -234,7 +257,8 @@ public class TypesFactoryImpl extends EFactoryImpl implements TypesFactory {
 	 * @generated
 	 */
 	@Deprecated
-	public static TypesPackage getPackage() {
+	public static TypesPackage getPackage()
+	{
 		return TypesPackage.eINSTANCE;
 	}
 

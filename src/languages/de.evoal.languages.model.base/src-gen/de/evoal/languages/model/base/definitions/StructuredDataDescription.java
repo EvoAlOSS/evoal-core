@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
@@ -24,7 +25,8 @@ package de.evoal.languages.model.base.definitions;
  * @model
  * @generated
  */
-public interface StructuredDataDescription extends DataDescription {
+public interface StructuredDataDescription extends DataDescription
+{
 	/**
 	 * Returns the value of the '<em><b>Type</b></em>' reference.
 	 * <!-- begin-user-doc -->

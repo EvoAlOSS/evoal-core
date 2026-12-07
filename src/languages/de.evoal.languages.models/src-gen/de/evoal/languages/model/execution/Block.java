@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution;
 
@@ -27,7 +27,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface Block extends Statement {
+public interface Block extends Statement
+{
 	/**
 	 * Returns the value of the '<em><b>Statements</b></em>' containment reference list.
 	 * The list contents are of type {@link de.evoal.languages.model.execution.Statement}.

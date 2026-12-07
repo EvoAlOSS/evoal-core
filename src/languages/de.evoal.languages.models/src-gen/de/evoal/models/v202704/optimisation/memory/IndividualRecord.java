@@ -30,7 +30,8 @@ import org.eclipse.emf.common.util.EMap;
  * @model
  * @generated
  */
-public interface IndividualRecord extends Individual {
+public interface IndividualRecord extends Individual
+{
 	/**
 	 * Returns the value of the '<em><b>Relationships</b></em>' containment reference list.
 	 * The list contents are of type {@link de.evoal.models.v202704.optimisation.memory.Relationship}.

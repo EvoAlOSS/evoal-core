@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class ExpressionTypeImpl extends TypeImpl implements ExpressionType {
+public class ExpressionTypeImpl extends TypeImpl implements ExpressionType
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ExpressionTypeImpl() {
+	protected ExpressionTypeImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public class ExpressionTypeImpl extends TypeImpl implements ExpressionType {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return TypesPackage.Literals.EXPRESSION_TYPE;
 	}
 

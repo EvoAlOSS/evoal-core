@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.dynamic.util;
 
@@ -23,7 +23,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.languages.model.dynamic.DynamicPackage
  * @generated
  */
-public class DynamicSwitch<T> extends Switch<T> {
+public class DynamicSwitch<T> extends Switch<T>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -38,8 +39,10 @@ public class DynamicSwitch<T> extends Switch<T> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public DynamicSwitch() {
-		if (modelPackage == null) {
+	public DynamicSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = DynamicPackage.eINSTANCE;
 		}
 	}
@@ -53,7 +56,8 @@ public class DynamicSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -65,29 +69,35 @@ public class DynamicSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected T doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case DynamicPackage.MAPPING: {
+	protected T doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case DynamicPackage.MAPPING:
+			{
 				Mapping mapping = (Mapping)theEObject;
 				T result = caseMapping(mapping);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DynamicPackage.DEFINITION_MAPPING: {
+			case DynamicPackage.DEFINITION_MAPPING:
+			{
 				DefinitionMapping definitionMapping = (DefinitionMapping)theEObject;
 				T result = caseDefinitionMapping(definitionMapping);
 				if (result == null) result = caseMapping(definitionMapping);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DynamicPackage.CLASS_MAPPING: {
+			case DynamicPackage.CLASS_MAPPING:
+			{
 				ClassMapping classMapping = (ClassMapping)theEObject;
 				T result = caseClassMapping(classMapping);
 				if (result == null) result = caseMapping(classMapping);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DynamicPackage.ATTRIBUTE_MAPPING: {
+			case DynamicPackage.ATTRIBUTE_MAPPING:
+			{
 				AttributeMapping attributeMapping = (AttributeMapping)theEObject;
 				T result = caseAttributeMapping(attributeMapping);
 				if (result == null) result = caseMapping(attributeMapping);
@@ -109,7 +119,8 @@ public class DynamicSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseMapping(Mapping object) {
+	public T caseMapping(Mapping object)
+	{
 		return null;
 	}
 
@@ -124,7 +135,8 @@ public class DynamicSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseDefinitionMapping(DefinitionMapping object) {
+	public T caseDefinitionMapping(DefinitionMapping object)
+	{
 		return null;
 	}
 
@@ -139,7 +151,8 @@ public class DynamicSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseClassMapping(ClassMapping object) {
+	public T caseClassMapping(ClassMapping object)
+	{
 		return null;
 	}
 
@@ -154,7 +167,8 @@ public class DynamicSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseAttributeMapping(AttributeMapping object) {
+	public T caseAttributeMapping(AttributeMapping object)
+	{
 		return null;
 	}
 
@@ -170,7 +184,8 @@ public class DynamicSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	public T defaultCase(EObject object) {
+	public T defaultCase(EObject object)
+	{
 		return null;
 	}
 

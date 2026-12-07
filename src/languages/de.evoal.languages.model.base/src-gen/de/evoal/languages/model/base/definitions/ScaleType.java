@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
@@ -20,7 +21,8 @@ import org.eclipse.emf.common.util.Enumerator;
  * @model
  * @generated
  */
-public enum ScaleType implements Enumerator {
+public enum ScaleType implements Enumerator
+{
 	/**
 	 * The '<em><b>Nominal</b></em>' literal object.
 	 * <!-- begin-user-doc -->
@@ -133,7 +135,8 @@ public enum ScaleType implements Enumerator {
 	 * @generated
 	 */
 	private static final ScaleType[] VALUES_ARRAY =
-		new ScaleType[] {
+		new ScaleType[]
+		{
 			NOMINAL,
 			ORDINAL,
 			CARDINAL,
@@ -157,10 +160,13 @@ public enum ScaleType implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static ScaleType get(String literal) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static ScaleType get(String literal)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			ScaleType result = VALUES_ARRAY[i];
-			if (result.toString().equals(literal)) {
+			if (result.toString().equals(literal))
+			{
 				return result;
 			}
 		}
@@ -175,10 +181,13 @@ public enum ScaleType implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static ScaleType getByName(String name) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static ScaleType getByName(String name)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			ScaleType result = VALUES_ARRAY[i];
-			if (result.getName().equals(name)) {
+			if (result.getName().equals(name))
+			{
 				return result;
 			}
 		}
@@ -193,8 +202,10 @@ public enum ScaleType implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static ScaleType get(int value) {
-		switch (value) {
+	public static ScaleType get(int value)
+	{
+		switch (value)
+		{
 			case NOMINAL_VALUE: return NOMINAL;
 			case ORDINAL_VALUE: return ORDINAL;
 			case CARDINAL_VALUE: return CARDINAL;
@@ -231,7 +242,8 @@ public enum ScaleType implements Enumerator {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private ScaleType(int value, String name, String literal) {
+	private ScaleType(int value, String name, String literal)
+	{
 		this.value = value;
 		this.name = name;
 		this.literal = literal;
@@ -243,7 +255,8 @@ public enum ScaleType implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public int getValue() {
+	public int getValue()
+	{
 	  return value;
 	}
 
@@ -253,7 +266,8 @@ public enum ScaleType implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 	  return name;
 	}
 
@@ -263,7 +277,8 @@ public enum ScaleType implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getLiteral() {
+	public String getLiteral()
+	{
 	  return literal;
 	}
 
@@ -274,7 +289,8 @@ public enum ScaleType implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		return literal;
 	}
 	

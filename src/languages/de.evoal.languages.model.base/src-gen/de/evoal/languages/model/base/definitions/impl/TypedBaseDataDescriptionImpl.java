@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -32,7 +33,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implements TypedBaseDataDescription {
+public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implements TypedBaseDataDescription
+{
 	/**
 	 * The cached value of the '{@link #getType() <em>Type</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -48,7 +50,8 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected TypedBaseDataDescriptionImpl() {
+	protected TypedBaseDataDescriptionImpl()
+	{
 		super();
 	}
 
@@ -58,7 +61,8 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.TYPED_BASE_DATA_DESCRIPTION;
 	}
 
@@ -68,11 +72,14 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public Definition getType() {
-		if (type != null && type.eIsProxy()) {
+	public Definition getType()
+	{
+		if (type != null && type.eIsProxy())
+		{
 			InternalEObject oldType = (InternalEObject)type;
 			type = (Definition)eResolveProxy(oldType);
-			if (type != oldType) {
+			if (type != oldType)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, DefinitionsPackage.TYPED_BASE_DATA_DESCRIPTION__TYPE, oldType, type));
 			}
@@ -85,7 +92,8 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Definition basicGetType() {
+	public Definition basicGetType()
+	{
 		return type;
 	}
 
@@ -95,7 +103,8 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public void setType(Definition newType) {
+	public void setType(Definition newType)
+	{
 		Definition oldType = type;
 		type = newType;
 		if (eNotificationRequired())
@@ -108,7 +117,8 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public ScaleType getScale() {
+	public ScaleType getScale()
+	{
 		return getType() instanceof ScaledDefinition ? ((ScaledDefinition)getType()).getScale() : null;
 		
 	}
@@ -119,8 +129,10 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.TYPED_BASE_DATA_DESCRIPTION__TYPE:
 				if (resolve) return getType();
 				return basicGetType();
@@ -134,8 +146,10 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.TYPED_BASE_DATA_DESCRIPTION__TYPE:
 				setType((Definition)newValue);
 				return;
@@ -149,8 +163,10 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.TYPED_BASE_DATA_DESCRIPTION__TYPE:
 				setType((Definition)null);
 				return;
@@ -164,8 +180,10 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.TYPED_BASE_DATA_DESCRIPTION__TYPE:
 				return type != null;
 		}
@@ -178,8 +196,10 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException {
-		switch (operationID) {
+	public Object eInvoke(int operationID, EList<?> arguments) throws InvocationTargetException
+	{
+		switch (operationID)
+		{
 			case DefinitionsPackage.TYPED_BASE_DATA_DESCRIPTION___GET_SCALE:
 				return getScale();
 		}

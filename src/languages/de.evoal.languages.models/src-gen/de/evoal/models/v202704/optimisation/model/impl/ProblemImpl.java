@@ -43,7 +43,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem {
+public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
+{
 	/**
 	 * The default value of the '{@link #getName() <em>Name</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -119,7 +120,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ProblemImpl() {
+	protected ProblemImpl()
+	{
 		super();
 	}
 
@@ -129,7 +131,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ModelPackage.Literals.PROBLEM;
 	}
 
@@ -139,7 +142,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 		return name;
 	}
 
@@ -149,7 +153,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public void setName(String newName) {
+	public void setName(String newName)
+	{
 		String oldName = name;
 		name = newName;
 		if (eNotificationRequired())
@@ -162,7 +167,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public Configuration getOptimisationFunction() {
+	public Configuration getOptimisationFunction()
+	{
 		return optimisationFunction;
 	}
 
@@ -171,10 +177,12 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetOptimisationFunction(Configuration newOptimisationFunction, NotificationChain msgs) {
+	public NotificationChain basicSetOptimisationFunction(Configuration newOptimisationFunction, NotificationChain msgs)
+	{
 		Configuration oldOptimisationFunction = optimisationFunction;
 		optimisationFunction = newOptimisationFunction;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ModelPackage.PROBLEM__OPTIMISATION_FUNCTION, oldOptimisationFunction, newOptimisationFunction);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -187,8 +195,10 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public void setOptimisationFunction(Configuration newOptimisationFunction) {
-		if (newOptimisationFunction != optimisationFunction) {
+	public void setOptimisationFunction(Configuration newOptimisationFunction)
+	{
+		if (newOptimisationFunction != optimisationFunction)
+		{
 			NotificationChain msgs = null;
 			if (optimisationFunction != null)
 				msgs = ((InternalEObject)optimisationFunction).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ModelPackage.PROBLEM__OPTIMISATION_FUNCTION, null, msgs);
@@ -207,11 +217,14 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public EClass getOptimisationSpace() {
-		if (optimisationSpace != null && optimisationSpace.eIsProxy()) {
+	public EClass getOptimisationSpace()
+	{
+		if (optimisationSpace != null && optimisationSpace.eIsProxy())
+		{
 			InternalEObject oldOptimisationSpace = (InternalEObject)optimisationSpace;
 			optimisationSpace = (EClass)eResolveProxy(oldOptimisationSpace);
-			if (optimisationSpace != oldOptimisationSpace) {
+			if (optimisationSpace != oldOptimisationSpace)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ModelPackage.PROBLEM__OPTIMISATION_SPACE, oldOptimisationSpace, optimisationSpace));
 			}
@@ -224,7 +237,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public EClass basicGetOptimisationSpace() {
+	public EClass basicGetOptimisationSpace()
+	{
 		return optimisationSpace;
 	}
 
@@ -234,7 +248,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public void setOptimisationSpace(EClass newOptimisationSpace) {
+	public void setOptimisationSpace(EClass newOptimisationSpace)
+	{
 		EClass oldOptimisationSpace = optimisationSpace;
 		optimisationSpace = newOptimisationSpace;
 		if (eNotificationRequired())
@@ -247,8 +262,10 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public EList<OptimisationGoal> getGoals() {
-		if (goals == null) {
+	public EList<OptimisationGoal> getGoals()
+	{
+		if (goals == null)
+		{
 			goals = new EObjectContainmentEList<OptimisationGoal>(OptimisationGoal.class, this, ModelPackage.PROBLEM__GOALS);
 		}
 		return goals;
@@ -260,11 +277,14 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public EClass getSearchSpace() {
-		if (searchSpace != null && searchSpace.eIsProxy()) {
+	public EClass getSearchSpace()
+	{
+		if (searchSpace != null && searchSpace.eIsProxy())
+		{
 			InternalEObject oldSearchSpace = (InternalEObject)searchSpace;
 			searchSpace = (EClass)eResolveProxy(oldSearchSpace);
-			if (searchSpace != oldSearchSpace) {
+			if (searchSpace != oldSearchSpace)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ModelPackage.PROBLEM__SEARCH_SPACE, oldSearchSpace, searchSpace));
 			}
@@ -277,7 +297,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public EClass basicGetSearchSpace() {
+	public EClass basicGetSearchSpace()
+	{
 		return searchSpace;
 	}
 
@@ -287,7 +308,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public void setSearchSpace(EClass newSearchSpace) {
+	public void setSearchSpace(EClass newSearchSpace)
+	{
 		EClass oldSearchSpace = searchSpace;
 		searchSpace = newSearchSpace;
 		if (eNotificationRequired())
@@ -300,8 +322,10 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public EList<Configuration> getDocumentation() {
-		if (documentation == null) {
+	public EList<Configuration> getDocumentation()
+	{
+		if (documentation == null)
+		{
 			documentation = new EObjectContainmentEList<Configuration>(Configuration.class, this, ModelPackage.PROBLEM__DOCUMENTATION);
 		}
 		return documentation;
@@ -313,8 +337,10 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.PROBLEM__OPTIMISATION_FUNCTION:
 				return basicSetOptimisationFunction(null, msgs);
 			case ModelPackage.PROBLEM__GOALS:
@@ -331,8 +357,10 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.PROBLEM__NAME:
 				return getName();
 			case ModelPackage.PROBLEM__OPTIMISATION_FUNCTION:
@@ -358,8 +386,10 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.PROBLEM__NAME:
 				setName((String)newValue);
 				return;
@@ -390,8 +420,10 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.PROBLEM__NAME:
 				setName(NAME_EDEFAULT);
 				return;
@@ -420,8 +452,10 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ModelPackage.PROBLEM__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
 			case ModelPackage.PROBLEM__OPTIMISATION_FUNCTION:
@@ -444,7 +478,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

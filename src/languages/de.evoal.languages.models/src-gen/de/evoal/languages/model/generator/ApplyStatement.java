@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator;
 
@@ -29,7 +29,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface ApplyStatement extends Statement {
+public interface ApplyStatement extends Statement
+{
 	/**
 	 * Returns the value of the '<em><b>File</b></em>' attribute.
 	 * <!-- begin-user-doc -->

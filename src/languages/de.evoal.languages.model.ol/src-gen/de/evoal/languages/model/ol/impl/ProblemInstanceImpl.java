@@ -45,7 +45,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance {
+public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
+{
 	/**
 	 * The cached value of the '{@link #getDocumentation() <em>Documentation</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -111,7 +112,8 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ProblemInstanceImpl() {
+	protected ProblemInstanceImpl()
+	{
 		super();
 	}
 
@@ -121,7 +123,8 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return OLPackage.Literals.PROBLEM_INSTANCE;
 	}
 
@@ -131,7 +134,8 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public Array getDocumentation() {
+	public Array getDocumentation()
+	{
 		return documentation;
 	}
 
@@ -140,10 +144,12 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetDocumentation(Array newDocumentation, NotificationChain msgs) {
+	public NotificationChain basicSetDocumentation(Array newDocumentation, NotificationChain msgs)
+	{
 		Array oldDocumentation = documentation;
 		documentation = newDocumentation;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, OLPackage.PROBLEM_INSTANCE__DOCUMENTATION, oldDocumentation, newDocumentation);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -156,8 +162,10 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public void setDocumentation(Array newDocumentation) {
-		if (newDocumentation != documentation) {
+	public void setDocumentation(Array newDocumentation)
+	{
+		if (newDocumentation != documentation)
+		{
 			NotificationChain msgs = null;
 			if (documentation != null)
 				msgs = ((InternalEObject)documentation).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - OLPackage.PROBLEM_INSTANCE__DOCUMENTATION, null, msgs);
@@ -176,7 +184,8 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 		return name;
 	}
 
@@ -186,7 +195,8 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public void setName(String newName) {
+	public void setName(String newName)
+	{
 		String oldName = name;
 		name = newName;
 		if (eNotificationRequired())
@@ -199,7 +209,8 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public Instance getOptimisationFunction() {
+	public Instance getOptimisationFunction()
+	{
 		return optimisationFunction;
 	}
 
@@ -208,10 +219,12 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetOptimisationFunction(Instance newOptimisationFunction, NotificationChain msgs) {
+	public NotificationChain basicSetOptimisationFunction(Instance newOptimisationFunction, NotificationChain msgs)
+	{
 		Instance oldOptimisationFunction = optimisationFunction;
 		optimisationFunction = newOptimisationFunction;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, OLPackage.PROBLEM_INSTANCE__OPTIMISATION_FUNCTION, oldOptimisationFunction, newOptimisationFunction);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -224,8 +237,10 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public void setOptimisationFunction(Instance newOptimisationFunction) {
-		if (newOptimisationFunction != optimisationFunction) {
+	public void setOptimisationFunction(Instance newOptimisationFunction)
+	{
+		if (newOptimisationFunction != optimisationFunction)
+		{
 			NotificationChain msgs = null;
 			if (optimisationFunction != null)
 				msgs = ((InternalEObject)optimisationFunction).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - OLPackage.PROBLEM_INSTANCE__OPTIMISATION_FUNCTION, null, msgs);
@@ -244,8 +259,10 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public EList<OptimisationGoal> getOptimisationSpace() {
-		if (optimisationSpace == null) {
+	public EList<OptimisationGoal> getOptimisationSpace()
+	{
+		if (optimisationSpace == null)
+		{
 			optimisationSpace = new EObjectContainmentEList<OptimisationGoal>(OptimisationGoal.class, this, OLPackage.PROBLEM_INSTANCE__OPTIMISATION_SPACE);
 		}
 		return optimisationSpace;
@@ -257,8 +274,10 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public EList<TypeDefinitionReference> getSearchSpace() {
-		if (searchSpace == null) {
+	public EList<TypeDefinitionReference> getSearchSpace()
+	{
+		if (searchSpace == null)
+		{
 			searchSpace = new EObjectContainmentEList<TypeDefinitionReference>(TypeDefinitionReference.class, this, OLPackage.PROBLEM_INSTANCE__SEARCH_SPACE);
 		}
 		return searchSpace;
@@ -270,8 +289,10 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case OLPackage.PROBLEM_INSTANCE__DOCUMENTATION:
 				return basicSetDocumentation(null, msgs);
 			case OLPackage.PROBLEM_INSTANCE__OPTIMISATION_FUNCTION:
@@ -290,8 +311,10 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case OLPackage.PROBLEM_INSTANCE__DOCUMENTATION:
 				return getDocumentation();
 			case OLPackage.PROBLEM_INSTANCE__NAME:
@@ -313,8 +336,10 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case OLPackage.PROBLEM_INSTANCE__DOCUMENTATION:
 				setDocumentation((Array)newValue);
 				return;
@@ -342,8 +367,10 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case OLPackage.PROBLEM_INSTANCE__DOCUMENTATION:
 				setDocumentation((Array)null);
 				return;
@@ -369,8 +396,10 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case OLPackage.PROBLEM_INSTANCE__DOCUMENTATION:
 				return documentation != null;
 			case OLPackage.PROBLEM_INSTANCE__NAME:
@@ -391,7 +420,8 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

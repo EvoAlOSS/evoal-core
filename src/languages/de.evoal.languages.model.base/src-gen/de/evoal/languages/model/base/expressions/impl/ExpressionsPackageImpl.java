@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -67,7 +68,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsPackage {
+public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -356,7 +358,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @see #init()
 	 * @generated
 	 */
-	private ExpressionsPackageImpl() {
+	private ExpressionsPackageImpl()
+	{
 		super(eNS_URI, ExpressionsFactory.eINSTANCE);
 	}
 	/**
@@ -378,7 +381,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static ExpressionsPackage init() {
+	public static ExpressionsPackage init()
+	{
 		if (isInited) return (ExpressionsPackage)EPackage.Registry.INSTANCE.getEPackage(ExpressionsPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -417,7 +421,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getExpression() {
+	public EClass getExpression()
+	{
 		return expressionEClass;
 	}
 
@@ -427,7 +432,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getReadExpression() {
+	public EClass getReadExpression()
+	{
 		return readExpressionEClass;
 	}
 
@@ -437,7 +443,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getConstantExpression() {
+	public EClass getConstantExpression()
+	{
 		return constantExpressionEClass;
 	}
 
@@ -447,7 +454,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getWriteExpression() {
+	public EClass getWriteExpression()
+	{
 		return writeExpressionEClass;
 	}
 
@@ -457,7 +465,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getOrExpression() {
+	public EClass getOrExpression()
+	{
 		return orExpressionEClass;
 	}
 
@@ -467,7 +476,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getOrExpression_SubExpressions() {
+	public EReference getOrExpression_SubExpressions()
+	{
 		return (EReference)orExpressionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -477,7 +487,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getXorExpression() {
+	public EClass getXorExpression()
+	{
 		return xorExpressionEClass;
 	}
 
@@ -487,7 +498,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getXorExpression_SubExpressions() {
+	public EReference getXorExpression_SubExpressions()
+	{
 		return (EReference)xorExpressionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -497,7 +509,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getAndExpression() {
+	public EClass getAndExpression()
+	{
 		return andExpressionEClass;
 	}
 
@@ -507,7 +520,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getAndExpression_SubExpressions() {
+	public EReference getAndExpression_SubExpressions()
+	{
 		return (EReference)andExpressionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -517,7 +531,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getNotExpression() {
+	public EClass getNotExpression()
+	{
 		return notExpressionEClass;
 	}
 
@@ -527,7 +542,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getNotExpression_Negated() {
+	public EAttribute getNotExpression_Negated()
+	{
 		return (EAttribute)notExpressionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -537,7 +553,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getNotExpression_Operand() {
+	public EReference getNotExpression_Operand()
+	{
 		return (EReference)notExpressionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -547,7 +564,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getComparisonExpression() {
+	public EClass getComparisonExpression()
+	{
 		return comparisonExpressionEClass;
 	}
 
@@ -557,7 +575,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getComparisonExpression_LeftOperand() {
+	public EReference getComparisonExpression_LeftOperand()
+	{
 		return (EReference)comparisonExpressionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -567,7 +586,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getComparisonExpression_Comparison() {
+	public EReference getComparisonExpression_Comparison()
+	{
 		return (EReference)comparisonExpressionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -577,7 +597,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getPartialComparisonExpression() {
+	public EClass getPartialComparisonExpression()
+	{
 		return partialComparisonExpressionEClass;
 	}
 
@@ -587,7 +608,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getPartialComparisonExpression_Operator() {
+	public EAttribute getPartialComparisonExpression_Operator()
+	{
 		return (EAttribute)partialComparisonExpressionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -597,7 +619,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getPartialComparisonExpression_SubExpression() {
+	public EReference getPartialComparisonExpression_SubExpression()
+	{
 		return (EReference)partialComparisonExpressionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -607,7 +630,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getAddOrSubtractExpression() {
+	public EClass getAddOrSubtractExpression()
+	{
 		return addOrSubtractExpressionEClass;
 	}
 
@@ -617,7 +641,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getAddOrSubtractExpression_LeftOperand() {
+	public EReference getAddOrSubtractExpression_LeftOperand()
+	{
 		return (EReference)addOrSubtractExpressionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -627,7 +652,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getAddOrSubtractExpression_Operators() {
+	public EAttribute getAddOrSubtractExpression_Operators()
+	{
 		return (EAttribute)addOrSubtractExpressionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -637,7 +663,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getAddOrSubtractExpression_Operands() {
+	public EReference getAddOrSubtractExpression_Operands()
+	{
 		return (EReference)addOrSubtractExpressionEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -647,7 +674,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getMultiplyDivideModuloExpression() {
+	public EClass getMultiplyDivideModuloExpression()
+	{
 		return multiplyDivideModuloExpressionEClass;
 	}
 
@@ -657,7 +685,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getMultiplyDivideModuloExpression_LeftOperand() {
+	public EReference getMultiplyDivideModuloExpression_LeftOperand()
+	{
 		return (EReference)multiplyDivideModuloExpressionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -667,7 +696,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getMultiplyDivideModuloExpression_Operators() {
+	public EAttribute getMultiplyDivideModuloExpression_Operators()
+	{
 		return (EAttribute)multiplyDivideModuloExpressionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -677,7 +707,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getMultiplyDivideModuloExpression_Operands() {
+	public EReference getMultiplyDivideModuloExpression_Operands()
+	{
 		return (EReference)multiplyDivideModuloExpressionEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -687,7 +718,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getPowerOfExpression() {
+	public EClass getPowerOfExpression()
+	{
 		return powerOfExpressionEClass;
 	}
 
@@ -697,7 +729,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getPowerOfExpression_LeftOperand() {
+	public EReference getPowerOfExpression_LeftOperand()
+	{
 		return (EReference)powerOfExpressionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -707,7 +740,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getPowerOfExpression_RightOperand() {
+	public EReference getPowerOfExpression_RightOperand()
+	{
 		return (EReference)powerOfExpressionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -717,7 +751,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getUnaryAddOrSubtractExpression() {
+	public EClass getUnaryAddOrSubtractExpression()
+	{
 		return unaryAddOrSubtractExpressionEClass;
 	}
 
@@ -727,7 +762,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getUnaryAddOrSubtractExpression_Operators() {
+	public EAttribute getUnaryAddOrSubtractExpression_Operators()
+	{
 		return (EAttribute)unaryAddOrSubtractExpressionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -737,7 +773,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getUnaryAddOrSubtractExpression_SubExpression() {
+	public EReference getUnaryAddOrSubtractExpression_SubExpression()
+	{
 		return (EReference)unaryAddOrSubtractExpressionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -747,7 +784,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getLiteral() {
+	public EClass getLiteral()
+	{
 		return literalEClass;
 	}
 
@@ -757,7 +795,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getLiteral__GetValue() {
+	public EOperation getLiteral__GetValue()
+	{
 		return literalEClass.getEOperations().get(0);
 	}
 
@@ -767,7 +806,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getNumberLiteral() {
+	public EClass getNumberLiteral()
+	{
 		return numberLiteralEClass;
 	}
 
@@ -777,7 +817,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getNumberLiteral_Factor() {
+	public EAttribute getNumberLiteral_Factor()
+	{
 		return (EAttribute)numberLiteralEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -787,7 +828,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getNumberLiteral__GetValue() {
+	public EOperation getNumberLiteral__GetValue()
+	{
 		return numberLiteralEClass.getEOperations().get(0);
 	}
 
@@ -797,7 +839,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getIntegerLiteral() {
+	public EClass getIntegerLiteral()
+	{
 		return integerLiteralEClass;
 	}
 
@@ -807,7 +850,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getIntegerLiteral_Literal() {
+	public EAttribute getIntegerLiteral_Literal()
+	{
 		return (EAttribute)integerLiteralEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -817,7 +861,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getIntegerLiteral__GetValue() {
+	public EOperation getIntegerLiteral__GetValue()
+	{
 		return integerLiteralEClass.getEOperations().get(0);
 	}
 
@@ -827,7 +872,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getRealLiteral() {
+	public EClass getRealLiteral()
+	{
 		return realLiteralEClass;
 	}
 
@@ -837,7 +883,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getRealLiteral_Literal() {
+	public EAttribute getRealLiteral_Literal()
+	{
 		return (EAttribute)realLiteralEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -847,7 +894,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getRealLiteral__GetValue() {
+	public EOperation getRealLiteral__GetValue()
+	{
 		return realLiteralEClass.getEOperations().get(0);
 	}
 
@@ -857,7 +905,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getStringLiteral() {
+	public EClass getStringLiteral()
+	{
 		return stringLiteralEClass;
 	}
 
@@ -867,7 +916,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getStringLiteral_Literal() {
+	public EAttribute getStringLiteral_Literal()
+	{
 		return (EAttribute)stringLiteralEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -877,7 +927,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getStringLiteral__GetValue() {
+	public EOperation getStringLiteral__GetValue()
+	{
 		return stringLiteralEClass.getEOperations().get(0);
 	}
 
@@ -887,7 +938,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getInstance() {
+	public EClass getInstance()
+	{
 		return instanceEClass;
 	}
 
@@ -897,7 +949,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getInstance_Definition() {
+	public EReference getInstance_Definition()
+	{
 		return (EReference)instanceEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -907,7 +960,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getInstance_Attributes() {
+	public EReference getInstance_Attributes()
+	{
 		return (EReference)instanceEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -917,7 +971,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getInstance__FindAttribute__String() {
+	public EOperation getInstance__FindAttribute__String()
+	{
 		return instanceEClass.getEOperations().get(0);
 	}
 
@@ -927,7 +982,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getInstance__FindAttribute__AttributeDefinition() {
+	public EOperation getInstance__FindAttribute__AttributeDefinition()
+	{
 		return instanceEClass.getEOperations().get(1);
 	}
 
@@ -937,7 +993,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getAttribute() {
+	public EClass getAttribute()
+	{
 		return attributeEClass;
 	}
 
@@ -947,7 +1004,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getAttribute_Definition() {
+	public EReference getAttribute_Definition()
+	{
 		return (EReference)attributeEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -957,7 +1015,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getAttribute_Value() {
+	public EReference getAttribute_Value()
+	{
 		return (EReference)attributeEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -967,7 +1026,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getValueReference() {
+	public EClass getValueReference()
+	{
 		return valueReferenceEClass;
 	}
 
@@ -977,7 +1037,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getAttributeReference() {
+	public EClass getAttributeReference()
+	{
 		return attributeReferenceEClass;
 	}
 
@@ -987,7 +1048,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getAttributeReference_Self() {
+	public EReference getAttributeReference_Self()
+	{
 		return (EReference)attributeReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -997,7 +1059,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getAttributeReference_Chain() {
+	public EReference getAttributeReference_Chain()
+	{
 		return (EReference)attributeReferenceEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -1007,7 +1070,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getSelfReference() {
+	public EClass getSelfReference()
+	{
 		return selfReferenceEClass;
 	}
 
@@ -1017,7 +1081,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getConfigurationReference() {
+	public EClass getConfigurationReference()
+	{
 		return configurationReferenceEClass;
 	}
 
@@ -1027,7 +1092,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getConfigurationReference_Reference() {
+	public EAttribute getConfigurationReference_Reference()
+	{
 		return (EAttribute)configurationReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -1037,7 +1103,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getValueDefinitionReference() {
+	public EClass getValueDefinitionReference()
+	{
 		return valueDefinitionReferenceEClass;
 	}
 
@@ -1047,7 +1114,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getValueDefinitionReference_Definition() {
+	public EReference getValueDefinitionReference_Definition()
+	{
 		return (EReference)valueDefinitionReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -1057,7 +1125,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getValueDefinitionReference__IsEnumLiteralReference() {
+	public EOperation getValueDefinitionReference__IsEnumLiteralReference()
+	{
 		return valueDefinitionReferenceEClass.getEOperations().get(0);
 	}
 
@@ -1067,7 +1136,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getValueDefinitionReference__IsAttributeReference() {
+	public EOperation getValueDefinitionReference__IsAttributeReference()
+	{
 		return valueDefinitionReferenceEClass.getEOperations().get(1);
 	}
 
@@ -1077,7 +1147,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getAttributeDefinitionReference() {
+	public EClass getAttributeDefinitionReference()
+	{
 		return attributeDefinitionReferenceEClass;
 	}
 
@@ -1087,7 +1158,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getLiteralDefinitionReference() {
+	public EClass getLiteralDefinitionReference()
+	{
 		return literalDefinitionReferenceEClass;
 	}
 
@@ -1097,7 +1169,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getTypeDefinitionReference() {
+	public EClass getTypeDefinitionReference()
+	{
 		return typeDefinitionReferenceEClass;
 	}
 
@@ -1107,7 +1180,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getTypeDefinitionReference_Definition() {
+	public EReference getTypeDefinitionReference_Definition()
+	{
 		return (EReference)typeDefinitionReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -1117,7 +1191,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getBooleanLiteral() {
+	public EClass getBooleanLiteral()
+	{
 		return booleanLiteralEClass;
 	}
 
@@ -1127,7 +1202,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getBooleanLiteral_Literal() {
+	public EAttribute getBooleanLiteral_Literal()
+	{
 		return (EAttribute)booleanLiteralEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -1137,7 +1213,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EOperation getBooleanLiteral__GetValue() {
+	public EOperation getBooleanLiteral__GetValue()
+	{
 		return booleanLiteralEClass.getEOperations().get(0);
 	}
 
@@ -1147,7 +1224,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getCall() {
+	public EClass getCall()
+	{
 		return callEClass;
 	}
 
@@ -1157,7 +1235,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getCall_Function() {
+	public EReference getCall_Function()
+	{
 		return (EReference)callEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -1167,7 +1246,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getCall_Parameters() {
+	public EReference getCall_Parameters()
+	{
 		return (EReference)callEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -1177,7 +1257,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getPathExpression() {
+	public EClass getPathExpression()
+	{
 		return pathExpressionEClass;
 	}
 
@@ -1187,7 +1268,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EAttribute getPathExpression_Path() {
+	public EAttribute getPathExpression_Path()
+	{
 		return (EAttribute)pathExpressionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -1197,7 +1279,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getParantheses() {
+	public EClass getParantheses()
+	{
 		return paranthesesEClass;
 	}
 
@@ -1207,7 +1290,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getParantheses_SubExpression() {
+	public EReference getParantheses_SubExpression()
+	{
 		return (EReference)paranthesesEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -1217,7 +1301,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getArray() {
+	public EClass getArray()
+	{
 		return arrayEClass;
 	}
 
@@ -1227,7 +1312,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getArray_Values() {
+	public EReference getArray_Values()
+	{
 		return (EReference)arrayEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -1237,7 +1323,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EEnum getComparisonOperator() {
+	public EEnum getComparisonOperator()
+	{
 		return comparisonOperatorEEnum;
 	}
 
@@ -1247,7 +1334,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EEnum getAddOrSubtractOperator() {
+	public EEnum getAddOrSubtractOperator()
+	{
 		return addOrSubtractOperatorEEnum;
 	}
 
@@ -1257,7 +1345,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EEnum getMultiplyDivideModuloOperator() {
+	public EEnum getMultiplyDivideModuloOperator()
+	{
 		return multiplyDivideModuloOperatorEEnum;
 	}
 
@@ -1267,7 +1356,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EEnum getFactor() {
+	public EEnum getFactor()
+	{
 		return factorEEnum;
 	}
 
@@ -1277,7 +1367,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EDataType getNumber() {
+	public EDataType getNumber()
+	{
 		return numberEDataType;
 	}
 
@@ -1287,7 +1378,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public ExpressionsFactory getExpressionsFactory() {
+	public ExpressionsFactory getExpressionsFactory()
+	{
 		return (ExpressionsFactory)getEFactoryInstance();
 	}
 
@@ -1305,7 +1397,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -1450,7 +1543,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -1689,12 +1783,14 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "defs", "definitions.ecore#/",
 			   "ecore", "http://www.eclipse.org/emf/2002/Ecore",
 			   "types", "types.ecore#/"
@@ -1707,72 +1803,84 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createCollectionAnnotations() {
+	protected void createCollectionAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Collection";
 		addAnnotation
 		  (getOrExpression_SubExpressions(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getXorExpression_SubExpressions(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getAndExpression_SubExpressions(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getComparisonExpression_Comparison(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getAddOrSubtractExpression_Operators(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getAddOrSubtractExpression_Operands(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getMultiplyDivideModuloExpression_Operators(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getMultiplyDivideModuloExpression_Operands(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getUnaryAddOrSubtractExpression_Operators(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getAttributeReference_Chain(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getCall_Parameters(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 	}

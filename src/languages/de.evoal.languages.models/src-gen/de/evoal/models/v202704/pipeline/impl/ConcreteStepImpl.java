@@ -38,7 +38,8 @@ import org.eclipse.emf.ecore.util.EObjectResolvingEList;
  *
  * @generated
  */
-public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
+public class ConcreteStepImpl extends StepImpl implements ConcreteStep
+{
 	/**
 	 * The cached value of the '{@link #getConfiguration() <em>Configuration</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -74,7 +75,8 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ConcreteStepImpl() {
+	protected ConcreteStepImpl()
+	{
 		super();
 	}
 
@@ -84,7 +86,8 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return PipelinePackage.Literals.CONCRETE_STEP;
 	}
 
@@ -94,7 +97,8 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public Configuration getConfiguration() {
+	public Configuration getConfiguration()
+	{
 		return configuration;
 	}
 
@@ -103,10 +107,12 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetConfiguration(Configuration newConfiguration, NotificationChain msgs) {
+	public NotificationChain basicSetConfiguration(Configuration newConfiguration, NotificationChain msgs)
+	{
 		Configuration oldConfiguration = configuration;
 		configuration = newConfiguration;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, PipelinePackage.CONCRETE_STEP__CONFIGURATION, oldConfiguration, newConfiguration);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -119,8 +125,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public void setConfiguration(Configuration newConfiguration) {
-		if (newConfiguration != configuration) {
+	public void setConfiguration(Configuration newConfiguration)
+	{
+		if (newConfiguration != configuration)
+		{
 			NotificationChain msgs = null;
 			if (configuration != null)
 				msgs = ((InternalEObject)configuration).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - PipelinePackage.CONCRETE_STEP__CONFIGURATION, null, msgs);
@@ -139,8 +147,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public EList<EStructuralFeature> getReads() {
-		if (reads == null) {
+	public EList<EStructuralFeature> getReads()
+	{
+		if (reads == null)
+		{
 			reads = new EObjectResolvingEList<EStructuralFeature>(EStructuralFeature.class, this, PipelinePackage.CONCRETE_STEP__READS);
 		}
 		return reads;
@@ -152,8 +162,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public EList<EStructuralFeature> getWrites() {
-		if (writes == null) {
+	public EList<EStructuralFeature> getWrites()
+	{
+		if (writes == null)
+		{
 			writes = new EObjectResolvingEList<EStructuralFeature>(EStructuralFeature.class, this, PipelinePackage.CONCRETE_STEP__WRITES);
 		}
 		return writes;
@@ -165,8 +177,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.CONCRETE_STEP__CONFIGURATION:
 				return basicSetConfiguration(null, msgs);
 		}
@@ -179,8 +193,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.CONCRETE_STEP__CONFIGURATION:
 				return getConfiguration();
 			case PipelinePackage.CONCRETE_STEP__READS:
@@ -198,8 +214,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.CONCRETE_STEP__CONFIGURATION:
 				setConfiguration((Configuration)newValue);
 				return;
@@ -221,8 +239,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.CONCRETE_STEP__CONFIGURATION:
 				setConfiguration((Configuration)null);
 				return;
@@ -242,8 +262,10 @@ public class ConcreteStepImpl extends StepImpl implements ConcreteStep {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.CONCRETE_STEP__CONFIGURATION:
 				return configuration != null;
 			case PipelinePackage.CONCRETE_STEP__READS:

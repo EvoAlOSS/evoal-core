@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types;
 
@@ -17,5 +18,6 @@ package de.evoal.languages.model.base.types;
  * @model
  * @generated
  */
-public interface VoidType extends BaseType {
+public interface VoidType extends BaseType
+{
 } // VoidType

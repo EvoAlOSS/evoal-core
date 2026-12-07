@@ -18,13 +18,15 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public abstract class ComparableImpl<T> extends MinimalEObjectImpl.Container implements Comparable<T> {
+public abstract class ComparableImpl<T> extends MinimalEObjectImpl.Container implements Comparable<T>
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ComparableImpl() {
+	protected ComparableImpl()
+	{
 		super();
 	}
 
@@ -34,7 +36,8 @@ public abstract class ComparableImpl<T> extends MinimalEObjectImpl.Container imp
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return OptimisationPackage.Literals.COMPARABLE;
 	}
 

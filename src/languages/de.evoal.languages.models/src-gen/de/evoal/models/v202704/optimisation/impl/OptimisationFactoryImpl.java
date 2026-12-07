@@ -23,21 +23,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class OptimisationFactoryImpl extends EFactoryImpl implements OptimisationFactory {
+public class OptimisationFactoryImpl extends EFactoryImpl implements OptimisationFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static OptimisationFactory init() {
-		try {
+	public static OptimisationFactory init()
+	{
+		try
+		{
 			OptimisationFactory theOptimisationFactory = (OptimisationFactory)EPackage.Registry.INSTANCE.getEFactory(OptimisationPackage.eNS_URI);
-			if (theOptimisationFactory != null) {
+			if (theOptimisationFactory != null)
+			{
 				return theOptimisationFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new OptimisationFactoryImpl();
@@ -49,7 +54,8 @@ public class OptimisationFactoryImpl extends EFactoryImpl implements Optimisatio
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public OptimisationFactoryImpl() {
+	public OptimisationFactoryImpl()
+	{
 		super();
 	}
 
@@ -59,8 +65,10 @@ public class OptimisationFactoryImpl extends EFactoryImpl implements Optimisatio
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
@@ -72,8 +80,10 @@ public class OptimisationFactoryImpl extends EFactoryImpl implements Optimisatio
 	 * @generated
 	 */
 	@Override
-	public Object createFromString(EDataType eDataType, String initialValue) {
-		switch (eDataType.getClassifierID()) {
+	public Object createFromString(EDataType eDataType, String initialValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			case OptimisationPackage.TYPED_EOBJECT:
 				return createTypedEObjectFromString(eDataType, initialValue);
 			case OptimisationPackage.NUMBER:
@@ -89,8 +99,10 @@ public class OptimisationFactoryImpl extends EFactoryImpl implements Optimisatio
 	 * @generated
 	 */
 	@Override
-	public String convertToString(EDataType eDataType, Object instanceValue) {
-		switch (eDataType.getClassifierID()) {
+	public String convertToString(EDataType eDataType, Object instanceValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			case OptimisationPackage.TYPED_EOBJECT:
 				return convertTypedEObjectToString(eDataType, instanceValue);
 			case OptimisationPackage.NUMBER:
@@ -105,7 +117,8 @@ public class OptimisationFactoryImpl extends EFactoryImpl implements Optimisatio
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public TypedEObject createTypedEObjectFromString(EDataType eDataType, String initialValue) {
+	public TypedEObject createTypedEObjectFromString(EDataType eDataType, String initialValue)
+	{
 		return (TypedEObject)super.createFromString(eDataType, initialValue);
 	}
 
@@ -114,7 +127,8 @@ public class OptimisationFactoryImpl extends EFactoryImpl implements Optimisatio
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertTypedEObjectToString(EDataType eDataType, Object instanceValue) {
+	public String convertTypedEObjectToString(EDataType eDataType, Object instanceValue)
+	{
 		return super.convertToString(eDataType, instanceValue);
 	}
 
@@ -123,7 +137,8 @@ public class OptimisationFactoryImpl extends EFactoryImpl implements Optimisatio
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Number createNumber(final String it) {
+	public Number createNumber(final String it)
+	{
 		if(it == null) {
 		    return null;
 		}
@@ -141,7 +156,8 @@ public class OptimisationFactoryImpl extends EFactoryImpl implements Optimisatio
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Number createNumberFromString(EDataType eDataType, String initialValue) {
+	public Number createNumberFromString(EDataType eDataType, String initialValue)
+	{
 		return createNumber(initialValue);
 	}
 
@@ -150,7 +166,8 @@ public class OptimisationFactoryImpl extends EFactoryImpl implements Optimisatio
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertNumber(final Number it) {
+	public String convertNumber(final Number it)
+	{
 		if(it == null) {
 		    return null;
 		}
@@ -164,7 +181,8 @@ public class OptimisationFactoryImpl extends EFactoryImpl implements Optimisatio
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertNumberToString(EDataType eDataType, Object instanceValue) {
+	public String convertNumberToString(EDataType eDataType, Object instanceValue)
+	{
 		return convertNumber((Number)instanceValue);
 	}
 
@@ -174,7 +192,8 @@ public class OptimisationFactoryImpl extends EFactoryImpl implements Optimisatio
 	 * @generated
 	 */
 	@Override
-	public OptimisationPackage getOptimisationPackage() {
+	public OptimisationPackage getOptimisationPackage()
+	{
 		return (OptimisationPackage)getEPackage();
 	}
 
@@ -185,7 +204,8 @@ public class OptimisationFactoryImpl extends EFactoryImpl implements Optimisatio
 	 * @generated
 	 */
 	@Deprecated
-	public static OptimisationPackage getPackage() {
+	public static OptimisationPackage getPackage()
+	{
 		return OptimisationPackage.eINSTANCE;
 	}
 

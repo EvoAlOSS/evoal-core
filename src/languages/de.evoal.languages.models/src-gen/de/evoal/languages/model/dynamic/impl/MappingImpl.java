@@ -17,13 +17,15 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public abstract class MappingImpl extends MinimalEObjectImpl.Container implements Mapping {
+public abstract class MappingImpl extends MinimalEObjectImpl.Container implements Mapping
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected MappingImpl() {
+	protected MappingImpl()
+	{
 		super();
 	}
 
@@ -33,7 +35,8 @@ public abstract class MappingImpl extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DynamicPackage.Literals.MAPPING;
 	}
 

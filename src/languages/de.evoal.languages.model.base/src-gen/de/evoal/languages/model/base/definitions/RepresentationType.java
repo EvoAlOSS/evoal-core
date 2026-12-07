@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
@@ -17,7 +18,8 @@ import org.eclipse.emf.common.util.Enumerator;
  * @model
  * @generated
  */
-public enum RepresentationType implements Enumerator {
+public enum RepresentationType implements Enumerator
+{
 	/**
 	 * The '<em><b>Real</b></em>' literal object.
 	 * <!-- begin-user-doc -->
@@ -109,7 +111,8 @@ public enum RepresentationType implements Enumerator {
 	 * @generated
 	 */
 	private static final RepresentationType[] VALUES_ARRAY =
-		new RepresentationType[] {
+		new RepresentationType[]
+		{
 			REAL,
 			INTEGER,
 			BOOLEAN,
@@ -132,10 +135,13 @@ public enum RepresentationType implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static RepresentationType get(String literal) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static RepresentationType get(String literal)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			RepresentationType result = VALUES_ARRAY[i];
-			if (result.toString().equals(literal)) {
+			if (result.toString().equals(literal))
+			{
 				return result;
 			}
 		}
@@ -150,10 +156,13 @@ public enum RepresentationType implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static RepresentationType getByName(String name) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static RepresentationType getByName(String name)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			RepresentationType result = VALUES_ARRAY[i];
-			if (result.getName().equals(name)) {
+			if (result.getName().equals(name))
+			{
 				return result;
 			}
 		}
@@ -168,8 +177,10 @@ public enum RepresentationType implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static RepresentationType get(int value) {
-		switch (value) {
+	public static RepresentationType get(int value)
+	{
+		switch (value)
+		{
 			case REAL_VALUE: return REAL;
 			case INTEGER_VALUE: return INTEGER;
 			case BOOLEAN_VALUE: return BOOLEAN;
@@ -205,7 +216,8 @@ public enum RepresentationType implements Enumerator {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private RepresentationType(int value, String name, String literal) {
+	private RepresentationType(int value, String name, String literal)
+	{
 		this.value = value;
 		this.name = name;
 		this.literal = literal;
@@ -217,7 +229,8 @@ public enum RepresentationType implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public int getValue() {
+	public int getValue()
+	{
 	  return value;
 	}
 
@@ -227,7 +240,8 @@ public enum RepresentationType implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 	  return name;
 	}
 
@@ -237,7 +251,8 @@ public enum RepresentationType implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getLiteral() {
+	public String getLiteral()
+	{
 	  return literal;
 	}
 
@@ -248,7 +263,8 @@ public enum RepresentationType implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		return literal;
 	}
 	

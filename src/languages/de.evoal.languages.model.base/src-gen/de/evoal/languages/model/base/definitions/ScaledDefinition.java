@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
@@ -25,7 +26,8 @@ import org.eclipse.emf.ecore.EObject;
  * @model abstract="true"
  * @generated
  */
-public interface ScaledDefinition extends EObject {
+public interface ScaledDefinition extends EObject
+{
 	/**
 	 * Returns the value of the '<em><b>Scale</b></em>' attribute.
 	 * The literals are from the enumeration {@link de.evoal.languages.model.base.definitions.ScaleType}.

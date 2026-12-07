@@ -20,7 +20,8 @@ package de.evoal.models.v202704.optimisation.model;
  * @model
  * @generated
  */
-public interface MinimiseGoal extends OptimisationGoal {
+public interface MinimiseGoal extends OptimisationGoal
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

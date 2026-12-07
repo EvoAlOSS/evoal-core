@@ -28,7 +28,8 @@ import org.eclipse.emf.ecore.EStructuralFeature;
  * @model abstract="true"
  * @generated
  */
-public interface OptimisationGoal extends EObject {
+public interface OptimisationGoal extends EObject
+{
 	/**
 	 * Returns the value of the '<em><b>Data</b></em>' reference.
 	 * <!-- begin-user-doc -->

@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -37,7 +38,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class CallImpl extends ReadExpressionImpl implements Call {
+public class CallImpl extends ReadExpressionImpl implements Call
+{
 	/**
 	 * The cached value of the '{@link #getFunction() <em>Function</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -63,7 +65,8 @@ public class CallImpl extends ReadExpressionImpl implements Call {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected CallImpl() {
+	protected CallImpl()
+	{
 		super();
 	}
 
@@ -73,7 +76,8 @@ public class CallImpl extends ReadExpressionImpl implements Call {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.CALL;
 	}
 
@@ -83,11 +87,14 @@ public class CallImpl extends ReadExpressionImpl implements Call {
 	 * @generated
 	 */
 	@Override
-	public FunctionDefinition getFunction() {
-		if (function != null && function.eIsProxy()) {
+	public FunctionDefinition getFunction()
+	{
+		if (function != null && function.eIsProxy())
+		{
 			InternalEObject oldFunction = (InternalEObject)function;
 			function = (FunctionDefinition)eResolveProxy(oldFunction);
-			if (function != oldFunction) {
+			if (function != oldFunction)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ExpressionsPackage.CALL__FUNCTION, oldFunction, function));
 			}
@@ -100,7 +107,8 @@ public class CallImpl extends ReadExpressionImpl implements Call {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public FunctionDefinition basicGetFunction() {
+	public FunctionDefinition basicGetFunction()
+	{
 		return function;
 	}
 
@@ -110,7 +118,8 @@ public class CallImpl extends ReadExpressionImpl implements Call {
 	 * @generated
 	 */
 	@Override
-	public void setFunction(FunctionDefinition newFunction) {
+	public void setFunction(FunctionDefinition newFunction)
+	{
 		FunctionDefinition oldFunction = function;
 		function = newFunction;
 		if (eNotificationRequired())
@@ -123,8 +132,10 @@ public class CallImpl extends ReadExpressionImpl implements Call {
 	 * @generated
 	 */
 	@Override
-	public EList<Expression> getParameters() {
-		if (parameters == null) {
+	public EList<Expression> getParameters()
+	{
+		if (parameters == null)
+		{
 			parameters = new EObjectContainmentEList<Expression>(Expression.class, this, ExpressionsPackage.CALL__PARAMETERS);
 		}
 		return parameters;
@@ -136,8 +147,10 @@ public class CallImpl extends ReadExpressionImpl implements Call {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.CALL__PARAMETERS:
 				return ((InternalEList<?>)getParameters()).basicRemove(otherEnd, msgs);
 		}
@@ -150,8 +163,10 @@ public class CallImpl extends ReadExpressionImpl implements Call {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.CALL__FUNCTION:
 				if (resolve) return getFunction();
 				return basicGetFunction();
@@ -168,8 +183,10 @@ public class CallImpl extends ReadExpressionImpl implements Call {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.CALL__FUNCTION:
 				setFunction((FunctionDefinition)newValue);
 				return;
@@ -187,8 +204,10 @@ public class CallImpl extends ReadExpressionImpl implements Call {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.CALL__FUNCTION:
 				setFunction((FunctionDefinition)null);
 				return;
@@ -205,8 +224,10 @@ public class CallImpl extends ReadExpressionImpl implements Call {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.CALL__FUNCTION:
 				return function != null;
 			case ExpressionsPackage.CALL__PARAMETERS:

@@ -1,10 +1,12 @@
 /**
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.mll;
 
 import de.evoal.languages.model.base.definitions.DataDescription;
 
 import de.evoal.languages.model.base.expressions.Instance;
+
 import de.evoal.languages.model.execution.NamedVariable;
 
 import org.eclipse.emf.common.util.EList;
@@ -37,7 +39,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface TaskDescription extends NamedVariable {
+public interface TaskDescription extends NamedVariable
+{
 	/**
 	 * Returns the value of the '<em><b>Inputs</b></em>' reference list.
 	 * The list contents are of type {@link de.evoal.languages.model.base.definitions.DataDescription}.

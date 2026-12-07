@@ -28,7 +28,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class EnumDefinitionReferenceImpl extends DefinitionReferenceImpl implements EnumDefinitionReference {
+public class EnumDefinitionReferenceImpl extends DefinitionReferenceImpl implements EnumDefinitionReference
+{
 	/**
 	 * The cached value of the '{@link #getDefinition() <em>Definition</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -44,7 +45,8 @@ public class EnumDefinitionReferenceImpl extends DefinitionReferenceImpl impleme
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected EnumDefinitionReferenceImpl() {
+	protected EnumDefinitionReferenceImpl()
+	{
 		super();
 	}
 
@@ -54,7 +56,8 @@ public class EnumDefinitionReferenceImpl extends DefinitionReferenceImpl impleme
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return TypesPackage.Literals.ENUM_DEFINITION_REFERENCE;
 	}
 
@@ -64,11 +67,14 @@ public class EnumDefinitionReferenceImpl extends DefinitionReferenceImpl impleme
 	 * @generated
 	 */
 	@Override
-	public EnumDefinition getDefinition() {
-		if (definition != null && definition.eIsProxy()) {
+	public EnumDefinition getDefinition()
+	{
+		if (definition != null && definition.eIsProxy())
+		{
 			InternalEObject oldDefinition = (InternalEObject)definition;
 			definition = (EnumDefinition)eResolveProxy(oldDefinition);
-			if (definition != oldDefinition) {
+			if (definition != oldDefinition)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, TypesPackage.ENUM_DEFINITION_REFERENCE__DEFINITION, oldDefinition, definition));
 			}
@@ -81,7 +87,8 @@ public class EnumDefinitionReferenceImpl extends DefinitionReferenceImpl impleme
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public EnumDefinition basicGetDefinition() {
+	public EnumDefinition basicGetDefinition()
+	{
 		return definition;
 	}
 
@@ -91,7 +98,8 @@ public class EnumDefinitionReferenceImpl extends DefinitionReferenceImpl impleme
 	 * @generated
 	 */
 	@Override
-	public void setDefinition(EnumDefinition newDefinition) {
+	public void setDefinition(EnumDefinition newDefinition)
+	{
 		EnumDefinition oldDefinition = definition;
 		definition = newDefinition;
 		if (eNotificationRequired())
@@ -104,8 +112,10 @@ public class EnumDefinitionReferenceImpl extends DefinitionReferenceImpl impleme
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case TypesPackage.ENUM_DEFINITION_REFERENCE__DEFINITION:
 				if (resolve) return getDefinition();
 				return basicGetDefinition();
@@ -119,8 +129,10 @@ public class EnumDefinitionReferenceImpl extends DefinitionReferenceImpl impleme
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case TypesPackage.ENUM_DEFINITION_REFERENCE__DEFINITION:
 				setDefinition((EnumDefinition)newValue);
 				return;
@@ -134,8 +146,10 @@ public class EnumDefinitionReferenceImpl extends DefinitionReferenceImpl impleme
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case TypesPackage.ENUM_DEFINITION_REFERENCE__DEFINITION:
 				setDefinition((EnumDefinition)null);
 				return;
@@ -149,8 +163,10 @@ public class EnumDefinitionReferenceImpl extends DefinitionReferenceImpl impleme
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case TypesPackage.ENUM_DEFINITION_REFERENCE__DEFINITION:
 				return definition != null;
 		}

@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -19,5 +20,6 @@ package de.evoal.languages.model.base.expressions;
  * @model
  * @generated
  */
-public interface SelfReference extends ValueReference {
+public interface SelfReference extends ValueReference
+{
 } // SelfReference

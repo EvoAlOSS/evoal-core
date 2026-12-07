@@ -23,7 +23,8 @@ import org.eclipse.emf.ecore.EPackage;
  *        annotation="http://www.eclipse.org/OCL/Import core='core.ecore#/' ecore='http://www.eclipse.org/emf/2002/Ecore'"
  * @generated
  */
-public interface OptimisationPackage extends EPackage {
+public interface OptimisationPackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -236,7 +237,8 @@ public interface OptimisationPackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.models.v202704.optimisation.impl.ComparableImpl <em>Comparable</em>}' class.
 		 * <!-- begin-user-doc -->

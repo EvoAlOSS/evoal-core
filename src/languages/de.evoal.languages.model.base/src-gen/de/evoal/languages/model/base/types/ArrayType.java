@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types;
 
@@ -23,7 +24,8 @@ package de.evoal.languages.model.base.types;
  * @model
  * @generated
  */
-public interface ArrayType extends BaseType {
+public interface ArrayType extends BaseType
+{
 	/**
 	 * Returns the value of the '<em><b>Elements</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

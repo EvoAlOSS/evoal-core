@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -26,7 +27,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class StructuredDataDescriptionImpl extends DataDescriptionImpl implements StructuredDataDescription {
+public class StructuredDataDescriptionImpl extends DataDescriptionImpl implements StructuredDataDescription
+{
 	/**
 	 * The cached value of the '{@link #getType() <em>Type</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -42,7 +44,8 @@ public class StructuredDataDescriptionImpl extends DataDescriptionImpl implement
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected StructuredDataDescriptionImpl() {
+	protected StructuredDataDescriptionImpl()
+	{
 		super();
 	}
 
@@ -52,7 +55,8 @@ public class StructuredDataDescriptionImpl extends DataDescriptionImpl implement
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.STRUCTURED_DATA_DESCRIPTION;
 	}
 
@@ -62,11 +66,14 @@ public class StructuredDataDescriptionImpl extends DataDescriptionImpl implement
 	 * @generated
 	 */
 	@Override
-	public ClassDefinition getType() {
-		if (type != null && type.eIsProxy()) {
+	public ClassDefinition getType()
+	{
+		if (type != null && type.eIsProxy())
+		{
 			InternalEObject oldType = (InternalEObject)type;
 			type = (ClassDefinition)eResolveProxy(oldType);
-			if (type != oldType) {
+			if (type != oldType)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, DefinitionsPackage.STRUCTURED_DATA_DESCRIPTION__TYPE, oldType, type));
 			}
@@ -79,7 +86,8 @@ public class StructuredDataDescriptionImpl extends DataDescriptionImpl implement
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public ClassDefinition basicGetType() {
+	public ClassDefinition basicGetType()
+	{
 		return type;
 	}
 
@@ -89,7 +97,8 @@ public class StructuredDataDescriptionImpl extends DataDescriptionImpl implement
 	 * @generated
 	 */
 	@Override
-	public void setType(ClassDefinition newType) {
+	public void setType(ClassDefinition newType)
+	{
 		ClassDefinition oldType = type;
 		type = newType;
 		if (eNotificationRequired())
@@ -102,8 +111,10 @@ public class StructuredDataDescriptionImpl extends DataDescriptionImpl implement
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.STRUCTURED_DATA_DESCRIPTION__TYPE:
 				if (resolve) return getType();
 				return basicGetType();
@@ -117,8 +128,10 @@ public class StructuredDataDescriptionImpl extends DataDescriptionImpl implement
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.STRUCTURED_DATA_DESCRIPTION__TYPE:
 				setType((ClassDefinition)newValue);
 				return;
@@ -132,8 +145,10 @@ public class StructuredDataDescriptionImpl extends DataDescriptionImpl implement
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.STRUCTURED_DATA_DESCRIPTION__TYPE:
 				setType((ClassDefinition)null);
 				return;
@@ -147,8 +162,10 @@ public class StructuredDataDescriptionImpl extends DataDescriptionImpl implement
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case DefinitionsPackage.STRUCTURED_DATA_DESCRIPTION__TYPE:
 				return type != null;
 		}

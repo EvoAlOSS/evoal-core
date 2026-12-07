@@ -1,5 +1,5 @@
 /**
- * EvoAl Project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.generator;
 
@@ -15,7 +15,8 @@ import de.evoal.languages.model.base.expressions.Literal;
  * @model abstract="true"
  * @generated
  */
-public interface Step extends Literal {
+public interface Step extends Literal
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

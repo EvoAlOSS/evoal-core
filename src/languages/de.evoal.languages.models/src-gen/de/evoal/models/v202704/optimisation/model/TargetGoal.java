@@ -5,7 +5,6 @@ package de.evoal.models.v202704.optimisation.model;
 
 import de.evoal.models.v202704.core.Configuration;
 
-
 /**
  * <!-- begin-user-doc -->
  * A representation of the model object '<em><b>Target Goal</b></em>'.
@@ -30,7 +29,8 @@ import de.evoal.models.v202704.core.Configuration;
  * @model
  * @generated
  */
-public interface TargetGoal extends OptimisationGoal {
+public interface TargetGoal extends OptimisationGoal
+{
 	/**
 	 * Returns the value of the '<em><b>Value</b></em>' attribute.
 	 * <!-- begin-user-doc -->

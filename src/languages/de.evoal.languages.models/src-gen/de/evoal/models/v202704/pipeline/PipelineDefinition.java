@@ -29,7 +29,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface PipelineDefinition extends NamedVariable {
+public interface PipelineDefinition extends NamedVariable
+{
 	/**
 	 * Returns the value of the '<em><b>Steps</b></em>' containment reference list.
 	 * The list contents are of type {@link de.evoal.models.v202704.pipeline.Step}.

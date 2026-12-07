@@ -34,7 +34,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class PipelineDefinitionImpl extends NamedVariableImpl implements PipelineDefinition {
+public class PipelineDefinitionImpl extends NamedVariableImpl implements PipelineDefinition
+{
 	/**
 	 * The cached value of the '{@link #getSteps() <em>Steps</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
@@ -50,7 +51,8 @@ public class PipelineDefinitionImpl extends NamedVariableImpl implements Pipelin
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected PipelineDefinitionImpl() {
+	protected PipelineDefinitionImpl()
+	{
 		super();
 	}
 
@@ -60,7 +62,8 @@ public class PipelineDefinitionImpl extends NamedVariableImpl implements Pipelin
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return PipelinePackage.Literals.PIPELINE_DEFINITION;
 	}
 
@@ -70,8 +73,10 @@ public class PipelineDefinitionImpl extends NamedVariableImpl implements Pipelin
 	 * @generated
 	 */
 	@Override
-	public EList<Step> getSteps() {
-		if (steps == null) {
+	public EList<Step> getSteps()
+	{
+		if (steps == null)
+		{
 			steps = new EObjectContainmentEList<Step>(Step.class, this, PipelinePackage.PIPELINE_DEFINITION__STEPS);
 		}
 		return steps;
@@ -83,8 +88,10 @@ public class PipelineDefinitionImpl extends NamedVariableImpl implements Pipelin
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_DEFINITION__STEPS:
 				return ((InternalEList<?>)getSteps()).basicRemove(otherEnd, msgs);
 		}
@@ -97,8 +104,10 @@ public class PipelineDefinitionImpl extends NamedVariableImpl implements Pipelin
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_DEFINITION__STEPS:
 				return getSteps();
 		}
@@ -112,8 +121,10 @@ public class PipelineDefinitionImpl extends NamedVariableImpl implements Pipelin
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_DEFINITION__STEPS:
 				getSteps().clear();
 				getSteps().addAll((Collection<? extends Step>)newValue);
@@ -128,8 +139,10 @@ public class PipelineDefinitionImpl extends NamedVariableImpl implements Pipelin
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_DEFINITION__STEPS:
 				getSteps().clear();
 				return;
@@ -143,8 +156,10 @@ public class PipelineDefinitionImpl extends NamedVariableImpl implements Pipelin
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case PipelinePackage.PIPELINE_DEFINITION__STEPS:
 				return steps != null && !steps.isEmpty();
 		}

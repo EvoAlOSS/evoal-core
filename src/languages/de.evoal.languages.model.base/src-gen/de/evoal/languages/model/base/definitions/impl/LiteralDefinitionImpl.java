@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public abstract class LiteralDefinitionImpl extends ValueDefinitionImpl implements LiteralDefinition {
+public abstract class LiteralDefinitionImpl extends ValueDefinitionImpl implements LiteralDefinition
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected LiteralDefinitionImpl() {
+	protected LiteralDefinitionImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public abstract class LiteralDefinitionImpl extends ValueDefinitionImpl implemen
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return DefinitionsPackage.Literals.LITERAL_DEFINITION;
 	}
 

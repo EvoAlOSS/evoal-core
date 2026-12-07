@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions.util;
 
@@ -22,7 +23,8 @@ import org.eclipse.emf.ecore.util.Switch;
  * @see de.evoal.languages.model.base.definitions.DefinitionsPackage
  * @generated
  */
-public class DefinitionsSwitch<T> extends Switch<T> {
+public class DefinitionsSwitch<T> extends Switch<T>
+{
 	/**
 	 * The cached model package
 	 * <!-- begin-user-doc -->
@@ -37,8 +39,10 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public DefinitionsSwitch() {
-		if (modelPackage == null) {
+	public DefinitionsSwitch()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = DefinitionsPackage.eINSTANCE;
 		}
 	}
@@ -52,7 +56,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected boolean isSwitchFor(EPackage ePackage) {
+	protected boolean isSwitchFor(EPackage ePackage)
+	{
 		return ePackage == modelPackage;
 	}
 
@@ -64,22 +69,27 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	protected T doSwitch(int classifierID, EObject theEObject) {
-		switch (classifierID) {
-			case DefinitionsPackage.CONSTRAINED: {
+	protected T doSwitch(int classifierID, EObject theEObject)
+	{
+		switch (classifierID)
+		{
+			case DefinitionsPackage.CONSTRAINED:
+			{
 				Constrained constrained = (Constrained)theEObject;
 				T result = caseConstrained(constrained);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.DEFINITION: {
+			case DefinitionsPackage.DEFINITION:
+			{
 				Definition definition = (Definition)theEObject;
 				T result = caseDefinition(definition);
 				if (result == null) result = caseConstrained(definition);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.VALUE_DEFINITION: {
+			case DefinitionsPackage.VALUE_DEFINITION:
+			{
 				ValueDefinition valueDefinition = (ValueDefinition)theEObject;
 				T result = caseValueDefinition(valueDefinition);
 				if (result == null) result = caseDefinition(valueDefinition);
@@ -87,7 +97,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.TYPE_DEFINITION: {
+			case DefinitionsPackage.TYPE_DEFINITION:
+			{
 				TypeDefinition typeDefinition = (TypeDefinition)theEObject;
 				T result = caseTypeDefinition(typeDefinition);
 				if (result == null) result = caseDefinition(typeDefinition);
@@ -95,7 +106,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.LITERAL_DEFINITION: {
+			case DefinitionsPackage.LITERAL_DEFINITION:
+			{
 				LiteralDefinition literalDefinition = (LiteralDefinition)theEObject;
 				T result = caseLiteralDefinition(literalDefinition);
 				if (result == null) result = caseValueDefinition(literalDefinition);
@@ -104,13 +116,15 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.SCALED_DEFINITION: {
+			case DefinitionsPackage.SCALED_DEFINITION:
+			{
 				ScaledDefinition scaledDefinition = (ScaledDefinition)theEObject;
 				T result = caseScaledDefinition(scaledDefinition);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.CLASS_DEFINITION: {
+			case DefinitionsPackage.CLASS_DEFINITION:
+			{
 				ClassDefinition classDefinition = (ClassDefinition)theEObject;
 				T result = caseClassDefinition(classDefinition);
 				if (result == null) result = caseTypeDefinition(classDefinition);
@@ -119,7 +133,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.ATTRIBUTE_DEFINITION: {
+			case DefinitionsPackage.ATTRIBUTE_DEFINITION:
+			{
 				AttributeDefinition attributeDefinition = (AttributeDefinition)theEObject;
 				T result = caseAttributeDefinition(attributeDefinition);
 				if (result == null) result = caseValueDefinition(attributeDefinition);
@@ -128,7 +143,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.ENUM_LITERAL_DEFINITION: {
+			case DefinitionsPackage.ENUM_LITERAL_DEFINITION:
+			{
 				EnumLiteralDefinition enumLiteralDefinition = (EnumLiteralDefinition)theEObject;
 				T result = caseEnumLiteralDefinition(enumLiteralDefinition);
 				if (result == null) result = caseLiteralDefinition(enumLiteralDefinition);
@@ -138,7 +154,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.ENUM_DEFINITION: {
+			case DefinitionsPackage.ENUM_DEFINITION:
+			{
 				EnumDefinition enumDefinition = (EnumDefinition)theEObject;
 				T result = caseEnumDefinition(enumDefinition);
 				if (result == null) result = caseTypeDefinition(enumDefinition);
@@ -148,7 +165,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.DATA_TYPE_DEFINITION: {
+			case DefinitionsPackage.DATA_TYPE_DEFINITION:
+			{
 				DataTypeDefinition dataTypeDefinition = (DataTypeDefinition)theEObject;
 				T result = caseDataTypeDefinition(dataTypeDefinition);
 				if (result == null) result = caseTypeDefinition(dataTypeDefinition);
@@ -157,7 +175,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.DATA_TYPE_TYPE_DEFINITION: {
+			case DefinitionsPackage.DATA_TYPE_TYPE_DEFINITION:
+			{
 				DataTypeTypeDefinition dataTypeTypeDefinition = (DataTypeTypeDefinition)theEObject;
 				T result = caseDataTypeTypeDefinition(dataTypeTypeDefinition);
 				if (result == null) result = caseDataTypeDefinition(dataTypeTypeDefinition);
@@ -168,7 +187,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.DATA_DESCRIPTION: {
+			case DefinitionsPackage.DATA_DESCRIPTION:
+			{
 				DataDescription dataDescription = (DataDescription)theEObject;
 				T result = caseDataDescription(dataDescription);
 				if (result == null) result = caseDataTypeDefinition(dataDescription);
@@ -178,7 +198,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.BASE_DATA_DESCRIPTION: {
+			case DefinitionsPackage.BASE_DATA_DESCRIPTION:
+			{
 				BaseDataDescription baseDataDescription = (BaseDataDescription)theEObject;
 				T result = caseBaseDataDescription(baseDataDescription);
 				if (result == null) result = caseDataDescription(baseDataDescription);
@@ -189,7 +210,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.TYPED_BASE_DATA_DESCRIPTION: {
+			case DefinitionsPackage.TYPED_BASE_DATA_DESCRIPTION:
+			{
 				TypedBaseDataDescription typedBaseDataDescription = (TypedBaseDataDescription)theEObject;
 				T result = caseTypedBaseDataDescription(typedBaseDataDescription);
 				if (result == null) result = caseBaseDataDescription(typedBaseDataDescription);
@@ -201,7 +223,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.UNTYPED_BASE_DATA_DESCRIPTION: {
+			case DefinitionsPackage.UNTYPED_BASE_DATA_DESCRIPTION:
+			{
 				UntypedBaseDataDescription untypedBaseDataDescription = (UntypedBaseDataDescription)theEObject;
 				T result = caseUntypedBaseDataDescription(untypedBaseDataDescription);
 				if (result == null) result = caseBaseDataDescription(untypedBaseDataDescription);
@@ -214,7 +237,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.STRUCTURED_DATA_DESCRIPTION: {
+			case DefinitionsPackage.STRUCTURED_DATA_DESCRIPTION:
+			{
 				StructuredDataDescription structuredDataDescription = (StructuredDataDescription)theEObject;
 				T result = caseStructuredDataDescription(structuredDataDescription);
 				if (result == null) result = caseDataDescription(structuredDataDescription);
@@ -225,7 +249,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.FUNCTION_DEFINITION: {
+			case DefinitionsPackage.FUNCTION_DEFINITION:
+			{
 				FunctionDefinition functionDefinition = (FunctionDefinition)theEObject;
 				T result = caseFunctionDefinition(functionDefinition);
 				if (result == null) result = caseDefinition(functionDefinition);
@@ -233,7 +258,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.PARAMETER: {
+			case DefinitionsPackage.PARAMETER:
+			{
 				Parameter parameter = (Parameter)theEObject;
 				T result = caseParameter(parameter);
 				if (result == null) result = caseDefinition(parameter);
@@ -241,7 +267,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.CONSTANT_DEFINITION: {
+			case DefinitionsPackage.CONSTANT_DEFINITION:
+			{
 				ConstantDefinition constantDefinition = (ConstantDefinition)theEObject;
 				T result = caseConstantDefinition(constantDefinition);
 				if (result == null) result = caseLiteralDefinition(constantDefinition);
@@ -251,13 +278,15 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.FUNCTION_NAME: {
+			case DefinitionsPackage.FUNCTION_NAME:
+			{
 				FunctionName functionName = (FunctionName)theEObject;
 				T result = caseFunctionName(functionName);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case DefinitionsPackage.DEFINED_FUNCTION_NAME: {
+			case DefinitionsPackage.DEFINED_FUNCTION_NAME:
+			{
 				DefinedFunctionName definedFunctionName = (DefinedFunctionName)theEObject;
 				T result = caseDefinedFunctionName(definedFunctionName);
 				if (result == null) result = caseFunctionName(definedFunctionName);
@@ -279,7 +308,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseConstrained(Constrained object) {
+	public T caseConstrained(Constrained object)
+	{
 		return null;
 	}
 
@@ -294,7 +324,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseDefinition(Definition object) {
+	public T caseDefinition(Definition object)
+	{
 		return null;
 	}
 
@@ -309,7 +340,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseValueDefinition(ValueDefinition object) {
+	public T caseValueDefinition(ValueDefinition object)
+	{
 		return null;
 	}
 
@@ -324,7 +356,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseTypeDefinition(TypeDefinition object) {
+	public T caseTypeDefinition(TypeDefinition object)
+	{
 		return null;
 	}
 
@@ -339,7 +372,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseLiteralDefinition(LiteralDefinition object) {
+	public T caseLiteralDefinition(LiteralDefinition object)
+	{
 		return null;
 	}
 
@@ -354,7 +388,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseScaledDefinition(ScaledDefinition object) {
+	public T caseScaledDefinition(ScaledDefinition object)
+	{
 		return null;
 	}
 
@@ -369,7 +404,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseClassDefinition(ClassDefinition object) {
+	public T caseClassDefinition(ClassDefinition object)
+	{
 		return null;
 	}
 
@@ -384,7 +420,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseAttributeDefinition(AttributeDefinition object) {
+	public T caseAttributeDefinition(AttributeDefinition object)
+	{
 		return null;
 	}
 
@@ -399,7 +436,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseEnumLiteralDefinition(EnumLiteralDefinition object) {
+	public T caseEnumLiteralDefinition(EnumLiteralDefinition object)
+	{
 		return null;
 	}
 
@@ -414,7 +452,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseEnumDefinition(EnumDefinition object) {
+	public T caseEnumDefinition(EnumDefinition object)
+	{
 		return null;
 	}
 
@@ -429,7 +468,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseDataTypeDefinition(DataTypeDefinition object) {
+	public T caseDataTypeDefinition(DataTypeDefinition object)
+	{
 		return null;
 	}
 
@@ -444,7 +484,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseDataTypeTypeDefinition(DataTypeTypeDefinition object) {
+	public T caseDataTypeTypeDefinition(DataTypeTypeDefinition object)
+	{
 		return null;
 	}
 
@@ -459,7 +500,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseDataDescription(DataDescription object) {
+	public T caseDataDescription(DataDescription object)
+	{
 		return null;
 	}
 
@@ -474,7 +516,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseBaseDataDescription(BaseDataDescription object) {
+	public T caseBaseDataDescription(BaseDataDescription object)
+	{
 		return null;
 	}
 
@@ -489,7 +532,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseTypedBaseDataDescription(TypedBaseDataDescription object) {
+	public T caseTypedBaseDataDescription(TypedBaseDataDescription object)
+	{
 		return null;
 	}
 
@@ -504,7 +548,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseUntypedBaseDataDescription(UntypedBaseDataDescription object) {
+	public T caseUntypedBaseDataDescription(UntypedBaseDataDescription object)
+	{
 		return null;
 	}
 
@@ -519,7 +564,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseStructuredDataDescription(StructuredDataDescription object) {
+	public T caseStructuredDataDescription(StructuredDataDescription object)
+	{
 		return null;
 	}
 
@@ -534,7 +580,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseFunctionDefinition(FunctionDefinition object) {
+	public T caseFunctionDefinition(FunctionDefinition object)
+	{
 		return null;
 	}
 
@@ -549,7 +596,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseParameter(Parameter object) {
+	public T caseParameter(Parameter object)
+	{
 		return null;
 	}
 
@@ -564,7 +612,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseConstantDefinition(ConstantDefinition object) {
+	public T caseConstantDefinition(ConstantDefinition object)
+	{
 		return null;
 	}
 
@@ -579,7 +628,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseFunctionName(FunctionName object) {
+	public T caseFunctionName(FunctionName object)
+	{
 		return null;
 	}
 
@@ -594,7 +644,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseDefinedFunctionName(DefinedFunctionName object) {
+	public T caseDefinedFunctionName(DefinedFunctionName object)
+	{
 		return null;
 	}
 
@@ -610,7 +661,8 @@ public class DefinitionsSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	@Override
-	public T defaultCase(EObject object) {
+	public T defaultCase(EObject object)
+	{
 		return null;
 	}
 

@@ -6,6 +6,7 @@ package de.evoal.models.v202704.optimisation.memory;
 import de.evoal.models.core.ecore.TypedEObject;
 
 import org.eclipse.emf.common.util.EList;
+
 import org.eclipse.emf.ecore.EObject;
 
 /**
@@ -35,7 +36,8 @@ import org.eclipse.emf.ecore.EObject;
  * @model abstract="true"
  * @generated
  */
-public interface Individual extends EObject {
+public interface Individual extends EObject
+{
 	/**
 	 * Returns the value of the '<em><b>Id</b></em>' attribute.
 	 * <!-- begin-user-doc -->

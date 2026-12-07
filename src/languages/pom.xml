@@ -284,13 +284,18 @@
 
 	<profiles>
 		<!--
-		  Regenerates the Xtext languages from their grammars. In this folder:
+		  Regenerates the model code from the Ecore models and the Xtext languages from their
+		  grammars. In this folder:
 
 		    mvn -P regenerate -Dtycho.localArtifacts=ignore clean flatten:flatten install
 
 		  Always the whole reactor and never with -T: a language reads the grammars it inherits
 		  from the reactor, and the workflows run in Maven's JVM. Each *.dsl module names its
-		  workflow in mwe2.workflow and sets mwe2.skip to false.
+		  workflow in mwe2.workflow and sets mwe2.skip to false. So does de.evoal.languages.model.base:
+		  its workflow generates the code of all models, before the first of them is compiled.
+
+		  Generate the model code only this way: "Generate Model Code" in Eclipse formats it
+		  differently.
 		-->
 		<profile>
 			<id>regenerate</id>
@@ -334,12 +339,33 @@
 							</dependency>
 							<!--
 							  The EMF of the target platform: Xtext 2.41.0 brings EMF codegen 2.37.0,
-							  which rejects the runtimeVersion 2.44 of the genmodels.
+							  which rejects the runtimeVersion 2.44 of the genmodels. The versions belong
+							  together, the generator of the model code fails with older ones.
 							-->
 							<dependency>
 								<groupId>org.eclipse.emf</groupId>
 								<artifactId>org.eclipse.emf.codegen.ecore</artifactId>
 								<version>2.44.0</version>
+							</dependency>
+							<dependency>
+								<groupId>org.eclipse.emf</groupId>
+								<artifactId>org.eclipse.emf.codegen</artifactId>
+								<version>2.27.0</version>
+							</dependency>
+							<dependency>
+								<groupId>org.eclipse.emf</groupId>
+								<artifactId>org.eclipse.emf.common</artifactId>
+								<version>2.44.0</version>
+							</dependency>
+							<dependency>
+								<groupId>org.eclipse.emf</groupId>
+								<artifactId>org.eclipse.emf.ecore</artifactId>
+								<version>2.41.0</version>
+							</dependency>
+							<dependency>
+								<groupId>org.eclipse.emf</groupId>
+								<artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+								<version>2.39.0</version>
 							</dependency>
 						</dependencies>
 					</plugin>

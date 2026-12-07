@@ -20,21 +20,26 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
  * <!-- end-user-doc -->
  * @generated
  */
-public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
+public class OLFactoryImpl extends EFactoryImpl implements OLFactory
+{
 	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public static OLFactory init() {
-		try {
+	public static OLFactory init()
+	{
+		try
+		{
 			OLFactory theOLFactory = (OLFactory)EPackage.Registry.INSTANCE.getEFactory(OLPackage.eNS_URI);
-			if (theOLFactory != null) {
+			if (theOLFactory != null)
+			{
 				return theOLFactory;
 			}
 		}
-		catch (Exception exception) {
+		catch (Exception exception)
+		{
 			EcorePlugin.INSTANCE.log(exception);
 		}
 		return new OLFactoryImpl();
@@ -46,7 +51,8 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public OLFactoryImpl() {
+	public OLFactoryImpl()
+	{
 		super();
 	}
 
@@ -56,8 +62,10 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * @generated
 	 */
 	@Override
-	public EObject create(EClass eClass) {
-		switch (eClass.getClassifierID()) {
+	public EObject create(EClass eClass)
+	{
+		switch (eClass.getClassifierID())
+		{
 			case OLPackage.OPTIMISATION_MODULE: return createOptimisationModule();
 			case OLPackage.PROBLEM_INSTANCE: return createProblemInstance();
 			case OLPackage.MAXIMISE_GOAL: return createMaximiseGoal();
@@ -75,8 +83,10 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * @generated
 	 */
 	@Override
-	public Object createFromString(EDataType eDataType, String initialValue) {
-		switch (eDataType.getClassifierID()) {
+	public Object createFromString(EDataType eDataType, String initialValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			case OLPackage.DIRECTION:
 				return createDirectionFromString(eDataType, initialValue);
 			default:
@@ -90,8 +100,10 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * @generated
 	 */
 	@Override
-	public String convertToString(EDataType eDataType, Object instanceValue) {
-		switch (eDataType.getClassifierID()) {
+	public String convertToString(EDataType eDataType, Object instanceValue)
+	{
+		switch (eDataType.getClassifierID())
+		{
 			case OLPackage.DIRECTION:
 				return convertDirectionToString(eDataType, instanceValue);
 			default:
@@ -105,7 +117,8 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * @generated
 	 */
 	@Override
-	public OptimisationModule createOptimisationModule() {
+	public OptimisationModule createOptimisationModule()
+	{
 		OptimisationModuleImpl optimisationModule = new OptimisationModuleImpl();
 		return optimisationModule;
 	}
@@ -116,7 +129,8 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * @generated
 	 */
 	@Override
-	public ProblemInstance createProblemInstance() {
+	public ProblemInstance createProblemInstance()
+	{
 		ProblemInstanceImpl problemInstance = new ProblemInstanceImpl();
 		return problemInstance;
 	}
@@ -127,7 +141,8 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * @generated
 	 */
 	@Override
-	public MaximiseGoal createMaximiseGoal() {
+	public MaximiseGoal createMaximiseGoal()
+	{
 		MaximiseGoalImpl maximiseGoal = new MaximiseGoalImpl();
 		return maximiseGoal;
 	}
@@ -138,7 +153,8 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * @generated
 	 */
 	@Override
-	public MinimiseGoal createMinimiseGoal() {
+	public MinimiseGoal createMinimiseGoal()
+	{
 		MinimiseGoalImpl minimiseGoal = new MinimiseGoalImpl();
 		return minimiseGoal;
 	}
@@ -149,7 +165,8 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * @generated
 	 */
 	@Override
-	public TargetGoal createTargetGoal() {
+	public TargetGoal createTargetGoal()
+	{
 		TargetGoalImpl targetGoal = new TargetGoalImpl();
 		return targetGoal;
 	}
@@ -160,7 +177,8 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * @generated
 	 */
 	@Override
-	public AlgorithmInstance createAlgorithmInstance() {
+	public AlgorithmInstance createAlgorithmInstance()
+	{
 		AlgorithmInstanceImpl algorithmInstance = new AlgorithmInstanceImpl();
 		return algorithmInstance;
 	}
@@ -170,7 +188,8 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Direction createDirectionFromString(EDataType eDataType, String initialValue) {
+	public Direction createDirectionFromString(EDataType eDataType, String initialValue)
+	{
 		Direction result = Direction.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
 		return result;
@@ -181,7 +200,8 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public String convertDirectionToString(EDataType eDataType, Object instanceValue) {
+	public String convertDirectionToString(EDataType eDataType, Object instanceValue)
+	{
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
@@ -191,7 +211,8 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * @generated
 	 */
 	@Override
-	public OLPackage getOLPackage() {
+	public OLPackage getOLPackage()
+	{
 		return (OLPackage)getEPackage();
 	}
 
@@ -202,7 +223,8 @@ public class OLFactoryImpl extends EFactoryImpl implements OLFactory {
 	 * @generated
 	 */
 	@Deprecated
-	public static OLPackage getPackage() {
+	public static OLPackage getPackage()
+	{
 		return OLPackage.eINSTANCE;
 	}
 

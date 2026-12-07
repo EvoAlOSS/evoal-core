@@ -13,7 +13,8 @@ import org.eclipse.emf.ecore.EFactory;
  * @see de.evoal.models.v202704.optimisation.model.ModelPackage
  * @generated
  */
-public interface ModelFactory extends EFactory {
+public interface ModelFactory extends EFactory
+{
 	/**
 	 * The singleton instance of the factory.
 	 * <!-- begin-user-doc -->

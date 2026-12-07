@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -28,7 +29,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class NotExpressionImpl extends ReadExpressionImpl implements NotExpression {
+public class NotExpressionImpl extends ReadExpressionImpl implements NotExpression
+{
 	/**
 	 * The default value of the '{@link #isNegated() <em>Negated</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -64,7 +66,8 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected NotExpressionImpl() {
+	protected NotExpressionImpl()
+	{
 		super();
 	}
 
@@ -74,7 +77,8 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.NOT_EXPRESSION;
 	}
 
@@ -84,7 +88,8 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * @generated
 	 */
 	@Override
-	public boolean isNegated() {
+	public boolean isNegated()
+	{
 		return negated;
 	}
 
@@ -94,7 +99,8 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * @generated
 	 */
 	@Override
-	public void setNegated(boolean newNegated) {
+	public void setNegated(boolean newNegated)
+	{
 		boolean oldNegated = negated;
 		negated = newNegated;
 		if (eNotificationRequired())
@@ -107,7 +113,8 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * @generated
 	 */
 	@Override
-	public ComparisonExpression getOperand() {
+	public ComparisonExpression getOperand()
+	{
 		return operand;
 	}
 
@@ -116,10 +123,12 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetOperand(ComparisonExpression newOperand, NotificationChain msgs) {
+	public NotificationChain basicSetOperand(ComparisonExpression newOperand, NotificationChain msgs)
+	{
 		ComparisonExpression oldOperand = operand;
 		operand = newOperand;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExpressionsPackage.NOT_EXPRESSION__OPERAND, oldOperand, newOperand);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -132,8 +141,10 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * @generated
 	 */
 	@Override
-	public void setOperand(ComparisonExpression newOperand) {
-		if (newOperand != operand) {
+	public void setOperand(ComparisonExpression newOperand)
+	{
+		if (newOperand != operand)
+		{
 			NotificationChain msgs = null;
 			if (operand != null)
 				msgs = ((InternalEObject)operand).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExpressionsPackage.NOT_EXPRESSION__OPERAND, null, msgs);
@@ -152,8 +163,10 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.NOT_EXPRESSION__OPERAND:
 				return basicSetOperand(null, msgs);
 		}
@@ -166,8 +179,10 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.NOT_EXPRESSION__NEGATED:
 				return isNegated();
 			case ExpressionsPackage.NOT_EXPRESSION__OPERAND:
@@ -182,8 +197,10 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.NOT_EXPRESSION__NEGATED:
 				setNegated((Boolean)newValue);
 				return;
@@ -200,8 +217,10 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.NOT_EXPRESSION__NEGATED:
 				setNegated(NEGATED_EDEFAULT);
 				return;
@@ -218,8 +237,10 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExpressionsPackage.NOT_EXPRESSION__NEGATED:
 				return negated != NEGATED_EDEFAULT;
 			case ExpressionsPackage.NOT_EXPRESSION__OPERAND:
@@ -234,7 +255,8 @@ public class NotExpressionImpl extends ReadExpressionImpl implements NotExpressi
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

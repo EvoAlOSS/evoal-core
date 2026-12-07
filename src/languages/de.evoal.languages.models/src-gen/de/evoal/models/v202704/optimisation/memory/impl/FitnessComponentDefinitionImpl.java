@@ -29,7 +29,8 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container implements FitnessComponentDefinition {
+public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container implements FitnessComponentDefinition
+{
 	/**
 	 * The default value of the '{@link #getName() <em>Name</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -65,7 +66,8 @@ public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected FitnessComponentDefinitionImpl() {
+	protected FitnessComponentDefinitionImpl()
+	{
 		super();
 	}
 
@@ -75,7 +77,8 @@ public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.FITNESS_COMPONENT_DEFINITION;
 	}
 
@@ -85,7 +88,8 @@ public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 		return name;
 	}
 
@@ -95,7 +99,8 @@ public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container
 	 * @generated
 	 */
 	@Override
-	public void setName(String newName) {
+	public void setName(String newName)
+	{
 		String oldName = name;
 		name = newName;
 		if (eNotificationRequired())
@@ -108,11 +113,14 @@ public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container
 	 * @generated
 	 */
 	@Override
-	public EStructuralFeature getObjective() {
-		if (objective != null && objective.eIsProxy()) {
+	public EStructuralFeature getObjective()
+	{
+		if (objective != null && objective.eIsProxy())
+		{
 			InternalEObject oldObjective = (InternalEObject)objective;
 			objective = (EStructuralFeature)eResolveProxy(oldObjective);
-			if (objective != oldObjective) {
+			if (objective != oldObjective)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, MemoryPackage.FITNESS_COMPONENT_DEFINITION__OBJECTIVE, oldObjective, objective));
 			}
@@ -125,7 +133,8 @@ public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public EStructuralFeature basicGetObjective() {
+	public EStructuralFeature basicGetObjective()
+	{
 		return objective;
 	}
 
@@ -135,7 +144,8 @@ public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container
 	 * @generated
 	 */
 	@Override
-	public void setObjective(EStructuralFeature newObjective) {
+	public void setObjective(EStructuralFeature newObjective)
+	{
 		EStructuralFeature oldObjective = objective;
 		objective = newObjective;
 		if (eNotificationRequired())
@@ -148,8 +158,10 @@ public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.FITNESS_COMPONENT_DEFINITION__NAME:
 				return getName();
 			case MemoryPackage.FITNESS_COMPONENT_DEFINITION__OBJECTIVE:
@@ -165,8 +177,10 @@ public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.FITNESS_COMPONENT_DEFINITION__NAME:
 				setName((String)newValue);
 				return;
@@ -183,8 +197,10 @@ public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.FITNESS_COMPONENT_DEFINITION__NAME:
 				setName(NAME_EDEFAULT);
 				return;
@@ -201,8 +217,10 @@ public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.FITNESS_COMPONENT_DEFINITION__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
 			case MemoryPackage.FITNESS_COMPONENT_DEFINITION__OBJECTIVE:
@@ -217,7 +235,8 @@ public class FitnessComponentDefinitionImpl extends MinimalEObjectImpl.Container
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

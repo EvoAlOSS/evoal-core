@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution;
 
@@ -28,7 +28,8 @@ package de.evoal.languages.model.execution;
  * @model
  * @generated
  */
-public interface ForStatement extends Statement {
+public interface ForStatement extends Statement
+{
 	/**
 	 * Returns the value of the '<em><b>Var</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

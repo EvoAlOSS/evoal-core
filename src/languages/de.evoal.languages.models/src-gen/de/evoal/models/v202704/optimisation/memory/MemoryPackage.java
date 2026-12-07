@@ -29,7 +29,8 @@ import org.eclipse.emf.ecore.EReference;
  * @model kind="package"
  * @generated
  */
-public interface MemoryPackage extends EPackage {
+public interface MemoryPackage extends EPackage
+{
 	/**
 	 * The package name.
 	 * <!-- begin-user-doc -->
@@ -1926,7 +1927,8 @@ public interface MemoryPackage extends EPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	interface Literals {
+	interface Literals
+	{
 		/**
 		 * The meta object literal for the '{@link de.evoal.models.v202704.optimisation.memory.impl.ExecutionImpl <em>Execution</em>}' class.
 		 * <!-- begin-user-doc -->

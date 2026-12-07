@@ -21,7 +21,8 @@ import de.evoal.languages.model.base.definitions.EnumDefinition;
  * @model
  * @generated
  */
-public interface EnumDefinitionReference extends DefinitionReference {
+public interface EnumDefinitionReference extends DefinitionReference
+{
 	/**
 	 * Returns the value of the '<em><b>Definition</b></em>' reference.
 	 * <!-- begin-user-doc -->

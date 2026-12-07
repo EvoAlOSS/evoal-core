@@ -1,10 +1,13 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.ddl;
 
 import de.evoal.languages.model.base.definitions.DataDescription;
 import de.evoal.languages.model.base.definitions.Definition;
+
 import de.evoal.languages.model.base.expressions.Expression;
+
 import org.eclipse.emf.common.util.EList;
 
 /**
@@ -31,7 +34,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface DataDescriptionModule extends de.evoal.languages.model.base.Module {
+public interface DataDescriptionModule extends de.evoal.languages.model.base.Module
+{
 	/**
 	 * Returns the value of the '<em><b>Types</b></em>' containment reference list.
 	 * The list contents are of type {@link de.evoal.languages.model.base.definitions.Definition}.

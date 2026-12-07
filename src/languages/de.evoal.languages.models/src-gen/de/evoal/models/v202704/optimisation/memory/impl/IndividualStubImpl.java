@@ -25,7 +25,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class IndividualStubImpl extends IndividualImpl implements IndividualStub {
+public class IndividualStubImpl extends IndividualImpl implements IndividualStub
+{
 	/**
 	 * The default value of the '{@link #getIteration() <em>Iteration</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -51,7 +52,8 @@ public class IndividualStubImpl extends IndividualImpl implements IndividualStub
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected IndividualStubImpl() {
+	protected IndividualStubImpl()
+	{
 		super();
 	}
 
@@ -61,7 +63,8 @@ public class IndividualStubImpl extends IndividualImpl implements IndividualStub
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.INDIVIDUAL_STUB;
 	}
 
@@ -71,7 +74,8 @@ public class IndividualStubImpl extends IndividualImpl implements IndividualStub
 	 * @generated
 	 */
 	@Override
-	public int getIteration() {
+	public int getIteration()
+	{
 		return iteration;
 	}
 
@@ -81,7 +85,8 @@ public class IndividualStubImpl extends IndividualImpl implements IndividualStub
 	 * @generated
 	 */
 	@Override
-	public void setIteration(int newIteration) {
+	public void setIteration(int newIteration)
+	{
 		int oldIteration = iteration;
 		iteration = newIteration;
 		if (eNotificationRequired())
@@ -94,8 +99,10 @@ public class IndividualStubImpl extends IndividualImpl implements IndividualStub
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL_STUB__ITERATION:
 				return getIteration();
 		}
@@ -108,8 +115,10 @@ public class IndividualStubImpl extends IndividualImpl implements IndividualStub
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL_STUB__ITERATION:
 				setIteration((Integer)newValue);
 				return;
@@ -123,8 +132,10 @@ public class IndividualStubImpl extends IndividualImpl implements IndividualStub
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL_STUB__ITERATION:
 				setIteration(ITERATION_EDEFAULT);
 				return;
@@ -138,8 +149,10 @@ public class IndividualStubImpl extends IndividualImpl implements IndividualStub
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.INDIVIDUAL_STUB__ITERATION:
 				return iteration != ITERATION_EDEFAULT;
 		}
@@ -152,7 +165,8 @@ public class IndividualStubImpl extends IndividualImpl implements IndividualStub
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

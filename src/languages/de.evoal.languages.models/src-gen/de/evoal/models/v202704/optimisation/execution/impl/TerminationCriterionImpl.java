@@ -19,13 +19,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class TerminationCriterionImpl extends EvoalComponentImpl<TerminationCriterion> implements TerminationCriterion {
+public class TerminationCriterionImpl extends EvoalComponentImpl<TerminationCriterion> implements TerminationCriterion
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected TerminationCriterionImpl() {
+	protected TerminationCriterionImpl()
+	{
 		super();
 	}
 
@@ -35,7 +37,8 @@ public class TerminationCriterionImpl extends EvoalComponentImpl<TerminationCrit
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.TERMINATION_CRITERION;
 	}
 
@@ -45,7 +48,8 @@ public class TerminationCriterionImpl extends EvoalComponentImpl<TerminationCrit
 	 * @generated
 	 */
 	@Override
-	public boolean shouldTerminate(Iteration iteration) {
+	public boolean shouldTerminate(Iteration iteration)
+	{
 		// TODO: implement this method
 		// Ensure that you remove @generated or mark it @generated NOT
 		throw new UnsupportedOperationException();
@@ -57,7 +61,8 @@ public class TerminationCriterionImpl extends EvoalComponentImpl<TerminationCrit
 	 * @generated
 	 */
 	@Override
-	public boolean shouldContinue(final Iteration iteration) {
+	public boolean shouldContinue(final Iteration iteration)
+	{
 		return !shouldTerminate(iteration);
 		
 	}

@@ -18,13 +18,15 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  *
  * @generated
  */
-public abstract class ListImpl<T> extends MinimalEObjectImpl.Container implements List<T> {
+public abstract class ListImpl<T> extends MinimalEObjectImpl.Container implements List<T>
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ListImpl() {
+	protected ListImpl()
+	{
 		super();
 	}
 
@@ -34,7 +36,8 @@ public abstract class ListImpl<T> extends MinimalEObjectImpl.Container implement
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return OptimisationPackage.Literals.LIST;
 	}
 

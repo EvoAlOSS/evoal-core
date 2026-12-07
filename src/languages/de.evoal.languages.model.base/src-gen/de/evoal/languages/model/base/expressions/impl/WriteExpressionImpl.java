@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public abstract class WriteExpressionImpl extends ExpressionImpl implements WriteExpression {
+public abstract class WriteExpressionImpl extends ExpressionImpl implements WriteExpression
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected WriteExpressionImpl() {
+	protected WriteExpressionImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public abstract class WriteExpressionImpl extends ExpressionImpl implements Writ
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.WRITE_EXPRESSION;
 	}
 

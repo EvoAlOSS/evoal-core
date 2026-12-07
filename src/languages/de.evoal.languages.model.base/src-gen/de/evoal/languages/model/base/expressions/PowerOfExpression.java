@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -20,7 +21,8 @@ package de.evoal.languages.model.base.expressions;
  * @model
  * @generated
  */
-public interface PowerOfExpression extends ReadExpression {
+public interface PowerOfExpression extends ReadExpression
+{
 	/**
 	 * Returns the value of the '<em><b>Left Operand</b></em>' containment reference.
 	 * <!-- begin-user-doc -->

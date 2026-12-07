@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types.impl;
 
@@ -41,7 +42,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
+public class TypesPackageImpl extends EPackageImpl implements TypesPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -162,7 +164,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @see #init()
 	 * @generated
 	 */
-	private TypesPackageImpl() {
+	private TypesPackageImpl()
+	{
 		super(eNS_URI, TypesFactory.eINSTANCE);
 	}
 	/**
@@ -184,7 +187,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static TypesPackage init() {
+	public static TypesPackage init()
+	{
 		if (isInited) return (TypesPackage)EPackage.Registry.INSTANCE.getEPackage(TypesPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -223,7 +227,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getType() {
+	public EClass getType()
+	{
 		return typeEClass;
 	}
 
@@ -233,7 +238,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getBaseType() {
+	public EClass getBaseType()
+	{
 		return baseTypeEClass;
 	}
 
@@ -243,7 +249,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getStringType() {
+	public EClass getStringType()
+	{
 		return stringTypeEClass;
 	}
 
@@ -253,7 +260,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getIntType() {
+	public EClass getIntType()
+	{
 		return intTypeEClass;
 	}
 
@@ -263,7 +271,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getRealType() {
+	public EClass getRealType()
+	{
 		return realTypeEClass;
 	}
 
@@ -273,7 +282,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getBooleanType() {
+	public EClass getBooleanType()
+	{
 		return booleanTypeEClass;
 	}
 
@@ -283,7 +293,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getVoidType() {
+	public EClass getVoidType()
+	{
 		return voidTypeEClass;
 	}
 
@@ -293,7 +304,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getArrayType() {
+	public EClass getArrayType()
+	{
 		return arrayTypeEClass;
 	}
 
@@ -303,7 +315,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getArrayType_Elements() {
+	public EReference getArrayType_Elements()
+	{
 		return (EReference)arrayTypeEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -313,7 +326,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getExpressionType() {
+	public EClass getExpressionType()
+	{
 		return expressionTypeEClass;
 	}
 
@@ -323,7 +337,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getLiteralType() {
+	public EClass getLiteralType()
+	{
 		return literalTypeEClass;
 	}
 
@@ -333,7 +348,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getDataType() {
+	public EClass getDataType()
+	{
 		return dataTypeEClass;
 	}
 
@@ -343,7 +359,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getPathType() {
+	public EClass getPathType()
+	{
 		return pathTypeEClass;
 	}
 
@@ -353,7 +370,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getDefinitionReference() {
+	public EClass getDefinitionReference()
+	{
 		return definitionReferenceEClass;
 	}
 
@@ -363,7 +381,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EOperation getDefinitionReference__GetDefinition() {
+	public EOperation getDefinitionReference__GetDefinition()
+	{
 		return definitionReferenceEClass.getEOperations().get(0);
 	}
 
@@ -373,7 +392,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getClassDefinitionReference() {
+	public EClass getClassDefinitionReference()
+	{
 		return classDefinitionReferenceEClass;
 	}
 
@@ -383,7 +403,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getClassDefinitionReference_Definition() {
+	public EReference getClassDefinitionReference_Definition()
+	{
 		return (EReference)classDefinitionReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -393,7 +414,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getEnumDefinitionReference() {
+	public EClass getEnumDefinitionReference()
+	{
 		return enumDefinitionReferenceEClass;
 	}
 
@@ -403,7 +425,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getEnumDefinitionReference_Definition() {
+	public EReference getEnumDefinitionReference_Definition()
+	{
 		return (EReference)enumDefinitionReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -413,7 +436,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * @generated
 	 */
 	@Override
-	public TypesFactory getTypesFactory() {
+	public TypesFactory getTypesFactory()
+	{
 		return (TypesFactory)getEFactoryInstance();
 	}
 
@@ -431,7 +455,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -485,7 +510,8 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -567,12 +593,14 @@ public class TypesPackageImpl extends EPackageImpl implements TypesPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "defs", "definitions.ecore#/"
 		   });
 	}

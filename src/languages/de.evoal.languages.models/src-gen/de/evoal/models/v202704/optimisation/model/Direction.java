@@ -23,7 +23,8 @@ import org.eclipse.emf.common.util.Enumerator;
  * @model
  * @generated
  */
-public enum Direction implements Enumerator {
+public enum Direction implements Enumerator
+{
 	/**
 	 * The '<em><b>Maximise</b></em>' literal object.
 	 * <!-- begin-user-doc -->
@@ -124,7 +125,8 @@ public enum Direction implements Enumerator {
 	 * @generated
 	 */
 	private static final Direction[] VALUES_ARRAY =
-		new Direction[] {
+		new Direction[]
+		{
 			MAXIMISE,
 			MINIMISE,
 			TARGET,
@@ -146,10 +148,13 @@ public enum Direction implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static Direction get(String literal) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static Direction get(String literal)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			Direction result = VALUES_ARRAY[i];
-			if (result.toString().equals(literal)) {
+			if (result.toString().equals(literal))
+			{
 				return result;
 			}
 		}
@@ -164,10 +169,13 @@ public enum Direction implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static Direction getByName(String name) {
-		for (int i = 0; i < VALUES_ARRAY.length; ++i) {
+	public static Direction getByName(String name)
+	{
+		for (int i = 0; i < VALUES_ARRAY.length; ++i)
+		{
 			Direction result = VALUES_ARRAY[i];
-			if (result.getName().equals(name)) {
+			if (result.getName().equals(name))
+			{
 				return result;
 			}
 		}
@@ -182,8 +190,10 @@ public enum Direction implements Enumerator {
 	 * @return the matching enumerator or <code>null</code>.
 	 * @generated
 	 */
-	public static Direction get(int value) {
-		switch (value) {
+	public static Direction get(int value)
+	{
+		switch (value)
+		{
 			case MAXIMISE_VALUE: return MAXIMISE;
 		}
 		return null;
@@ -216,7 +226,8 @@ public enum Direction implements Enumerator {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private Direction(int value, String name, String literal) {
+	private Direction(int value, String name, String literal)
+	{
 		this.value = value;
 		this.name = name;
 		this.literal = literal;
@@ -228,7 +239,8 @@ public enum Direction implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public int getValue() {
+	public int getValue()
+	{
 	  return value;
 	}
 
@@ -238,7 +250,8 @@ public enum Direction implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getName() {
+	public String getName()
+	{
 	  return name;
 	}
 
@@ -248,7 +261,8 @@ public enum Direction implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String getLiteral() {
+	public String getLiteral()
+	{
 	  return literal;
 	}
 
@@ -259,7 +273,8 @@ public enum Direction implements Enumerator {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		return literal;
 	}
 	

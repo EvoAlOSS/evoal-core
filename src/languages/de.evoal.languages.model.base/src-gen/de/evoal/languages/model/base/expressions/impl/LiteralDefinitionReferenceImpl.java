@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions.impl;
 
@@ -14,13 +15,15 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class LiteralDefinitionReferenceImpl extends ValueDefinitionReferenceImpl implements LiteralDefinitionReference {
+public class LiteralDefinitionReferenceImpl extends ValueDefinitionReferenceImpl implements LiteralDefinitionReference
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected LiteralDefinitionReferenceImpl() {
+	protected LiteralDefinitionReferenceImpl()
+	{
 		super();
 	}
 
@@ -30,7 +33,8 @@ public class LiteralDefinitionReferenceImpl extends ValueDefinitionReferenceImpl
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExpressionsPackage.Literals.LITERAL_DEFINITION_REFERENCE;
 	}
 

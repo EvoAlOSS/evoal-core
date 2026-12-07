@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.expressions;
 
@@ -20,7 +21,8 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface OrExpression extends ReadExpression {
+public interface OrExpression extends ReadExpression
+{
 	/**
 	 * Returns the value of the '<em><b>Sub Expressions</b></em>' containment reference list.
 	 * The list contents are of type {@link de.evoal.languages.model.base.expressions.XorExpression}.

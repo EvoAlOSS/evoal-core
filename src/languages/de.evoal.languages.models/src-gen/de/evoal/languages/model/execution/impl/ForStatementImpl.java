@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -32,7 +32,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class ForStatementImpl extends StatementImpl implements ForStatement {
+public class ForStatementImpl extends StatementImpl implements ForStatement
+{
 	/**
 	 * The cached value of the '{@link #getVar() <em>Var</em>}' containment reference.
 	 * <!-- begin-user-doc -->
@@ -68,7 +69,8 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ForStatementImpl() {
+	protected ForStatementImpl()
+	{
 		super();
 	}
 
@@ -78,7 +80,8 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.FOR_STATEMENT;
 	}
 
@@ -88,7 +91,8 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * @generated
 	 */
 	@Override
-	public NamedVariable getVar() {
+	public NamedVariable getVar()
+	{
 		return var;
 	}
 
@@ -97,10 +101,12 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetVar(NamedVariable newVar, NotificationChain msgs) {
+	public NotificationChain basicSetVar(NamedVariable newVar, NotificationChain msgs)
+	{
 		NamedVariable oldVar = var;
 		var = newVar;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExecutionPackage.FOR_STATEMENT__VAR, oldVar, newVar);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -113,8 +119,10 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * @generated
 	 */
 	@Override
-	public void setVar(NamedVariable newVar) {
-		if (newVar != var) {
+	public void setVar(NamedVariable newVar)
+	{
+		if (newVar != var)
+		{
 			NotificationChain msgs = null;
 			if (var != null)
 				msgs = ((InternalEObject)var).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExecutionPackage.FOR_STATEMENT__VAR, null, msgs);
@@ -133,7 +141,8 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * @generated
 	 */
 	@Override
-	public Range getRange() {
+	public Range getRange()
+	{
 		return range;
 	}
 
@@ -142,10 +151,12 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetRange(Range newRange, NotificationChain msgs) {
+	public NotificationChain basicSetRange(Range newRange, NotificationChain msgs)
+	{
 		Range oldRange = range;
 		range = newRange;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExecutionPackage.FOR_STATEMENT__RANGE, oldRange, newRange);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -158,8 +169,10 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * @generated
 	 */
 	@Override
-	public void setRange(Range newRange) {
-		if (newRange != range) {
+	public void setRange(Range newRange)
+	{
+		if (newRange != range)
+		{
 			NotificationChain msgs = null;
 			if (range != null)
 				msgs = ((InternalEObject)range).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExecutionPackage.FOR_STATEMENT__RANGE, null, msgs);
@@ -178,7 +191,8 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * @generated
 	 */
 	@Override
-	public Block getBody() {
+	public Block getBody()
+	{
 		return body;
 	}
 
@@ -187,10 +201,12 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetBody(Block newBody, NotificationChain msgs) {
+	public NotificationChain basicSetBody(Block newBody, NotificationChain msgs)
+	{
 		Block oldBody = body;
 		body = newBody;
-		if (eNotificationRequired()) {
+		if (eNotificationRequired())
+		{
 			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ExecutionPackage.FOR_STATEMENT__BODY, oldBody, newBody);
 			if (msgs == null) msgs = notification; else msgs.add(notification);
 		}
@@ -203,8 +219,10 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * @generated
 	 */
 	@Override
-	public void setBody(Block newBody) {
-		if (newBody != body) {
+	public void setBody(Block newBody)
+	{
+		if (newBody != body)
+		{
 			NotificationChain msgs = null;
 			if (body != null)
 				msgs = ((InternalEObject)body).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ExecutionPackage.FOR_STATEMENT__BODY, null, msgs);
@@ -223,8 +241,10 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.FOR_STATEMENT__VAR:
 				return basicSetVar(null, msgs);
 			case ExecutionPackage.FOR_STATEMENT__RANGE:
@@ -241,8 +261,10 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.FOR_STATEMENT__VAR:
 				return getVar();
 			case ExecutionPackage.FOR_STATEMENT__RANGE:
@@ -259,8 +281,10 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.FOR_STATEMENT__VAR:
 				setVar((NamedVariable)newValue);
 				return;
@@ -280,8 +304,10 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.FOR_STATEMENT__VAR:
 				setVar((NamedVariable)null);
 				return;
@@ -301,8 +327,10 @@ public class ForStatementImpl extends StatementImpl implements ForStatement {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.FOR_STATEMENT__VAR:
 				return var != null;
 			case ExecutionPackage.FOR_STATEMENT__RANGE:

@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types;
 
@@ -20,7 +21,8 @@ import de.evoal.languages.model.base.definitions.TypeDefinition;
  * @model abstract="true"
  * @generated
  */
-public interface DefinitionReference extends Type {
+public interface DefinitionReference extends Type
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

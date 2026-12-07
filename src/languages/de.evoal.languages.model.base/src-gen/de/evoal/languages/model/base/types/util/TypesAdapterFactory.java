@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.types.util;
 
@@ -19,7 +20,8 @@ import org.eclipse.emf.ecore.EObject;
  * @see de.evoal.languages.model.base.types.TypesPackage
  * @generated
  */
-public class TypesAdapterFactory extends AdapterFactoryImpl {
+public class TypesAdapterFactory extends AdapterFactoryImpl
+{
 	/**
 	 * The cached model package.
 	 * <!-- begin-user-doc -->
@@ -34,8 +36,10 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public TypesAdapterFactory() {
-		if (modelPackage == null) {
+	public TypesAdapterFactory()
+	{
+		if (modelPackage == null)
+		{
 			modelPackage = TypesPackage.eINSTANCE;
 		}
 	}
@@ -49,11 +53,14 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public boolean isFactoryForType(Object object) {
-		if (object == modelPackage) {
+	public boolean isFactoryForType(Object object)
+	{
+		if (object == modelPackage)
+		{
 			return true;
 		}
-		if (object instanceof EObject) {
+		if (object instanceof EObject)
+		{
 			return ((EObject)object).eClass().getEPackage() == modelPackage;
 		}
 		return false;
@@ -66,69 +73,86 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	protected TypesSwitch<Adapter> modelSwitch =
-		new TypesSwitch<Adapter>() {
+		new TypesSwitch<Adapter>()
+		{
 			@Override
-			public Adapter caseType(Type object) {
+			public Adapter caseType(Type object)
+			{
 				return createTypeAdapter();
 			}
 			@Override
-			public Adapter caseBaseType(BaseType object) {
+			public Adapter caseBaseType(BaseType object)
+			{
 				return createBaseTypeAdapter();
 			}
 			@Override
-			public Adapter caseStringType(StringType object) {
+			public Adapter caseStringType(StringType object)
+			{
 				return createStringTypeAdapter();
 			}
 			@Override
-			public Adapter caseIntType(IntType object) {
+			public Adapter caseIntType(IntType object)
+			{
 				return createIntTypeAdapter();
 			}
 			@Override
-			public Adapter caseRealType(RealType object) {
+			public Adapter caseRealType(RealType object)
+			{
 				return createRealTypeAdapter();
 			}
 			@Override
-			public Adapter caseBooleanType(BooleanType object) {
+			public Adapter caseBooleanType(BooleanType object)
+			{
 				return createBooleanTypeAdapter();
 			}
 			@Override
-			public Adapter caseVoidType(VoidType object) {
+			public Adapter caseVoidType(VoidType object)
+			{
 				return createVoidTypeAdapter();
 			}
 			@Override
-			public Adapter caseArrayType(ArrayType object) {
+			public Adapter caseArrayType(ArrayType object)
+			{
 				return createArrayTypeAdapter();
 			}
 			@Override
-			public Adapter caseExpressionType(ExpressionType object) {
+			public Adapter caseExpressionType(ExpressionType object)
+			{
 				return createExpressionTypeAdapter();
 			}
 			@Override
-			public Adapter caseLiteralType(LiteralType object) {
+			public Adapter caseLiteralType(LiteralType object)
+			{
 				return createLiteralTypeAdapter();
 			}
 			@Override
-			public Adapter caseDataType(DataType object) {
+			public Adapter caseDataType(DataType object)
+			{
 				return createDataTypeAdapter();
 			}
 			@Override
-			public Adapter casePathType(PathType object) {
+			public Adapter casePathType(PathType object)
+			{
 				return createPathTypeAdapter();
 			}
 			@Override
-			public Adapter caseDefinitionReference(DefinitionReference object) {
+			public Adapter caseDefinitionReference(DefinitionReference object)
+			{
 				return createDefinitionReferenceAdapter();
 			}
 			@Override
-			public Adapter caseClassDefinitionReference(ClassDefinitionReference object) {
+			public Adapter caseClassDefinitionReference(ClassDefinitionReference object)
+			{
 				return createClassDefinitionReferenceAdapter();
 			}
 			@Override
-			public Adapter caseEnumDefinitionReference(EnumDefinitionReference object) {
+			public Adapter caseEnumDefinitionReference(EnumDefinitionReference object)
+			{
 				return createEnumDefinitionReferenceAdapter();
 			}
 			@Override
-			public Adapter defaultCase(EObject object) {
+			public Adapter defaultCase(EObject object)
+			{
 				return createEObjectAdapter();
 			}
 		};
@@ -142,7 +166,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	@Override
-	public Adapter createAdapter(Notifier target) {
+	public Adapter createAdapter(Notifier target)
+	{
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
@@ -157,7 +182,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.Type
 	 * @generated
 	 */
-	public Adapter createTypeAdapter() {
+	public Adapter createTypeAdapter()
+	{
 		return null;
 	}
 
@@ -171,7 +197,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.BaseType
 	 * @generated
 	 */
-	public Adapter createBaseTypeAdapter() {
+	public Adapter createBaseTypeAdapter()
+	{
 		return null;
 	}
 
@@ -185,7 +212,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.StringType
 	 * @generated
 	 */
-	public Adapter createStringTypeAdapter() {
+	public Adapter createStringTypeAdapter()
+	{
 		return null;
 	}
 
@@ -199,7 +227,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.IntType
 	 * @generated
 	 */
-	public Adapter createIntTypeAdapter() {
+	public Adapter createIntTypeAdapter()
+	{
 		return null;
 	}
 
@@ -213,7 +242,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.RealType
 	 * @generated
 	 */
-	public Adapter createRealTypeAdapter() {
+	public Adapter createRealTypeAdapter()
+	{
 		return null;
 	}
 
@@ -227,7 +257,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.BooleanType
 	 * @generated
 	 */
-	public Adapter createBooleanTypeAdapter() {
+	public Adapter createBooleanTypeAdapter()
+	{
 		return null;
 	}
 
@@ -241,7 +272,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.VoidType
 	 * @generated
 	 */
-	public Adapter createVoidTypeAdapter() {
+	public Adapter createVoidTypeAdapter()
+	{
 		return null;
 	}
 
@@ -255,7 +287,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.ArrayType
 	 * @generated
 	 */
-	public Adapter createArrayTypeAdapter() {
+	public Adapter createArrayTypeAdapter()
+	{
 		return null;
 	}
 
@@ -269,7 +302,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.ExpressionType
 	 * @generated
 	 */
-	public Adapter createExpressionTypeAdapter() {
+	public Adapter createExpressionTypeAdapter()
+	{
 		return null;
 	}
 
@@ -283,7 +317,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.LiteralType
 	 * @generated
 	 */
-	public Adapter createLiteralTypeAdapter() {
+	public Adapter createLiteralTypeAdapter()
+	{
 		return null;
 	}
 
@@ -297,7 +332,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.DataType
 	 * @generated
 	 */
-	public Adapter createDataTypeAdapter() {
+	public Adapter createDataTypeAdapter()
+	{
 		return null;
 	}
 
@@ -311,7 +347,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.PathType
 	 * @generated
 	 */
-	public Adapter createPathTypeAdapter() {
+	public Adapter createPathTypeAdapter()
+	{
 		return null;
 	}
 
@@ -325,7 +362,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.DefinitionReference
 	 * @generated
 	 */
-	public Adapter createDefinitionReferenceAdapter() {
+	public Adapter createDefinitionReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -339,7 +377,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.ClassDefinitionReference
 	 * @generated
 	 */
-	public Adapter createClassDefinitionReferenceAdapter() {
+	public Adapter createClassDefinitionReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -353,7 +392,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @see de.evoal.languages.model.base.types.EnumDefinitionReference
 	 * @generated
 	 */
-	public Adapter createEnumDefinitionReferenceAdapter() {
+	public Adapter createEnumDefinitionReferenceAdapter()
+	{
 		return null;
 	}
 
@@ -365,7 +405,8 @@ public class TypesAdapterFactory extends AdapterFactoryImpl {
 	 * @return the new adapter.
 	 * @generated
 	 */
-	public Adapter createEObjectAdapter() {
+	public Adapter createEObjectAdapter()
+	{
 		return null;
 	}
 

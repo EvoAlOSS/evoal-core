@@ -38,7 +38,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPackage {
+public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -89,7 +90,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @see #init()
 	 * @generated
 	 */
-	private ExecutionPackageImpl() {
+	private ExecutionPackageImpl()
+	{
 		super(eNS_URI, ExecutionFactory.eINSTANCE);
 	}
 	/**
@@ -111,7 +113,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static ExecutionPackage init() {
+	public static ExecutionPackage init()
+	{
 		if (isInited) return (ExecutionPackage)EPackage.Registry.INSTANCE.getEPackage(ExecutionPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -157,7 +160,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getOptimisationFunction() {
+	public EClass getOptimisationFunction()
+	{
 		return optimisationFunctionEClass;
 	}
 
@@ -167,7 +171,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getTerminationCriterion() {
+	public EClass getTerminationCriterion()
+	{
 		return terminationCriterionEClass;
 	}
 
@@ -177,7 +182,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getSelection() {
+	public EClass getSelection()
+	{
 		return selectionEClass;
 	}
 
@@ -187,7 +193,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getOptimisationValue() {
+	public EClass getOptimisationValue()
+	{
 		return optimisationValueEClass;
 	}
 
@@ -197,7 +204,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getOptimisationValueWithDistance() {
+	public EClass getOptimisationValueWithDistance()
+	{
 		return optimisationValueWithDistanceEClass;
 	}
 
@@ -207,7 +215,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public ExecutionFactory getExecutionFactory() {
+	public ExecutionFactory getExecutionFactory()
+	{
 		return (ExecutionFactory)getEFactoryInstance();
 	}
 
@@ -225,7 +234,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -255,7 +265,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -344,18 +355,21 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createConfiguredbyAnnotations() {
+	protected void createConfiguredbyAnnotations()
+	{
 		String source = "https://evoal.de/v202610/models/core/configured-by";
 		addAnnotation
 		  (optimisationFunctionEClass,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "type", "de.evoal.optimisation.core.optimisation-function"
 		   });
 		addAnnotation
 		  (terminationCriterionEClass,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "type", "de.evoal.optimisation.core.stopping-criterion"
 		   });
 	}

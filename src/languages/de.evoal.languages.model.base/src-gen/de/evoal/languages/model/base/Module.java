@@ -30,7 +30,8 @@ import org.eclipse.emf.ecore.EObject;
  * @model abstract="true"
  * @generated
  */
-public interface Module extends EObject {
+public interface Module extends EObject
+{
 	/**
 	 * Returns the value of the '<em><b>Imports</b></em>' containment reference list.
 	 * The list contents are of type {@link de.evoal.languages.model.base.Import}.

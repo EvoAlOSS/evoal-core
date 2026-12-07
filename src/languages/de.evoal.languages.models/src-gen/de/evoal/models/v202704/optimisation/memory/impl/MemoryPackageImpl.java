@@ -63,7 +63,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
+public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -268,7 +269,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @see #init()
 	 * @generated
 	 */
-	private MemoryPackageImpl() {
+	private MemoryPackageImpl()
+	{
 		super(eNS_URI, MemoryFactory.eINSTANCE);
 	}
 	/**
@@ -290,7 +292,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static MemoryPackage init() {
+	public static MemoryPackage init()
+	{
 		if (isInited) return (MemoryPackage)EPackage.Registry.INSTANCE.getEPackage(MemoryPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -336,7 +339,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getExecution() {
+	public EClass getExecution()
+	{
 		return executionEClass;
 	}
 
@@ -346,7 +350,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getExecution_InputSpace() {
+	public EReference getExecution_InputSpace()
+	{
 		return (EReference)executionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -356,7 +361,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getExecution_OutputSpace() {
+	public EReference getExecution_OutputSpace()
+	{
 		return (EReference)executionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -366,7 +372,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getExecution_States() {
+	public EReference getExecution_States()
+	{
 		return (EReference)executionEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -376,7 +383,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getExecution_MetricDefinitions() {
+	public EReference getExecution_MetricDefinitions()
+	{
 		return (EReference)executionEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -386,7 +394,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getExecution_Metrics() {
+	public EReference getExecution_Metrics()
+	{
 		return (EReference)executionEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -396,7 +405,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getExecution_PropertyDefinitions() {
+	public EReference getExecution_PropertyDefinitions()
+	{
 		return (EReference)executionEClass.getEStructuralFeatures().get(5);
 	}
 
@@ -406,7 +416,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getExecution_FitnessComponents() {
+	public EReference getExecution_FitnessComponents()
+	{
 		return (EReference)executionEClass.getEStructuralFeatures().get(6);
 	}
 
@@ -416,7 +427,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getExecution_ReproducibilityNotes() {
+	public EReference getExecution_ReproducibilityNotes()
+	{
 		return (EReference)executionEClass.getEStructuralFeatures().get(7);
 	}
 
@@ -426,7 +438,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getFitnessComponentDefinition() {
+	public EClass getFitnessComponentDefinition()
+	{
 		return fitnessComponentDefinitionEClass;
 	}
 
@@ -436,7 +449,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getFitnessComponentDefinition_Name() {
+	public EAttribute getFitnessComponentDefinition_Name()
+	{
 		return (EAttribute)fitnessComponentDefinitionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -446,7 +460,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getFitnessComponentDefinition_Objective() {
+	public EReference getFitnessComponentDefinition_Objective()
+	{
 		return (EReference)fitnessComponentDefinitionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -456,7 +471,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getReproducibilityNote() {
+	public EClass getReproducibilityNote()
+	{
 		return reproducibilityNoteEClass;
 	}
 
@@ -466,7 +482,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getReproducibilityNote_Component() {
+	public EAttribute getReproducibilityNote_Component()
+	{
 		return (EAttribute)reproducibilityNoteEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -476,7 +493,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getReproducibilityNote_Reason() {
+	public EAttribute getReproducibilityNote_Reason()
+	{
 		return (EAttribute)reproducibilityNoteEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -486,7 +504,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getState() {
+	public EClass getState()
+	{
 		return stateEClass;
 	}
 
@@ -496,7 +515,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getIteration() {
+	public EClass getIteration()
+	{
 		return iterationEClass;
 	}
 
@@ -506,7 +526,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getIteration_Number() {
+	public EAttribute getIteration_Number()
+	{
 		return (EAttribute)iterationEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -516,7 +537,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getIteration_Steps() {
+	public EReference getIteration_Steps()
+	{
 		return (EReference)iterationEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -526,7 +548,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getIteration_Ranks() {
+	public EReference getIteration_Ranks()
+	{
 		return (EReference)iterationEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -536,7 +559,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getIteration_Metrics() {
+	public EReference getIteration_Metrics()
+	{
 		return (EReference)iterationEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -546,7 +570,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getIteration_BestSoFar() {
+	public EReference getIteration_BestSoFar()
+	{
 		return (EReference)iterationEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -556,7 +581,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getIterationStep() {
+	public EClass getIterationStep()
+	{
 		return iterationStepEClass;
 	}
 
@@ -566,7 +592,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getIterationStep_Description() {
+	public EAttribute getIterationStep_Description()
+	{
 		return (EAttribute)iterationStepEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -576,7 +603,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getOrderedIterationStep() {
+	public EClass getOrderedIterationStep()
+	{
 		return orderedIterationStepEClass;
 	}
 
@@ -586,7 +614,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getOrderedIterationStep_Ranks() {
+	public EReference getOrderedIterationStep_Ranks()
+	{
 		return (EReference)orderedIterationStepEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -596,7 +625,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getUnorderedIterationStep() {
+	public EClass getUnorderedIterationStep()
+	{
 		return unorderedIterationStepEClass;
 	}
 
@@ -606,7 +636,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getUnorderedIterationStep_Individuals() {
+	public EReference getUnorderedIterationStep_Individuals()
+	{
 		return (EReference)unorderedIterationStepEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -616,7 +647,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getRank() {
+	public EClass getRank()
+	{
 		return rankEClass;
 	}
 
@@ -626,7 +658,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getRank_Number() {
+	public EAttribute getRank_Number()
+	{
 		return (EAttribute)rankEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -636,7 +669,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getRank_Members() {
+	public EReference getRank_Members()
+	{
 		return (EReference)rankEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -646,7 +680,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getIndividual() {
+	public EClass getIndividual()
+	{
 		return individualEClass;
 	}
 
@@ -656,7 +691,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getIndividual_Id() {
+	public EAttribute getIndividual_Id()
+	{
 		return (EAttribute)individualEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -666,7 +702,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getIndividual_Input() {
+	public EAttribute getIndividual_Input()
+	{
 		return (EAttribute)individualEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -676,7 +713,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getIndividual_Output() {
+	public EAttribute getIndividual_Output()
+	{
 		return (EAttribute)individualEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -686,7 +724,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getIndividual_Fitness() {
+	public EAttribute getIndividual_Fitness()
+	{
 		return (EAttribute)individualEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -696,7 +735,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getIndividualRecord() {
+	public EClass getIndividualRecord()
+	{
 		return individualRecordEClass;
 	}
 
@@ -706,7 +746,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getIndividualRecord_Relationships() {
+	public EReference getIndividualRecord_Relationships()
+	{
 		return (EReference)individualRecordEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -716,7 +757,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getIndividualRecord_Properties() {
+	public EReference getIndividualRecord_Properties()
+	{
 		return (EReference)individualRecordEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -726,7 +768,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getIndividualStub() {
+	public EClass getIndividualStub()
+	{
 		return individualStubEClass;
 	}
 
@@ -736,7 +779,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getIndividualStub_Iteration() {
+	public EAttribute getIndividualStub_Iteration()
+	{
 		return (EAttribute)individualStubEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -746,7 +790,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getRelationship() {
+	public EClass getRelationship()
+	{
 		return relationshipEClass;
 	}
 
@@ -756,7 +801,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getRelationship_Target() {
+	public EReference getRelationship_Target()
+	{
 		return (EReference)relationshipEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -766,7 +812,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getRelationship_Properties() {
+	public EReference getRelationship_Properties()
+	{
 		return (EReference)relationshipEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -776,7 +823,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getIdentity() {
+	public EClass getIdentity()
+	{
 		return identityEClass;
 	}
 
@@ -786,7 +834,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getMutation() {
+	public EClass getMutation()
+	{
 		return mutationEClass;
 	}
 
@@ -796,7 +845,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getRecombination() {
+	public EClass getRecombination()
+	{
 		return recombinationEClass;
 	}
 
@@ -806,7 +856,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getRecombination_Other() {
+	public EReference getRecombination_Other()
+	{
 		return (EReference)recombinationEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -816,7 +867,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getReplacement() {
+	public EClass getReplacement()
+	{
 		return replacementEClass;
 	}
 
@@ -826,7 +878,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getInfluence() {
+	public EClass getInfluence()
+	{
 		return influenceEClass;
 	}
 
@@ -836,7 +889,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getPropertyEntry() {
+	public EClass getPropertyEntry()
+	{
 		return propertyEntryEClass;
 	}
 
@@ -846,7 +900,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getPropertyEntry_Key() {
+	public EAttribute getPropertyEntry_Key()
+	{
 		return (EAttribute)propertyEntryEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -856,7 +911,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getPropertyEntry_Value() {
+	public EAttribute getPropertyEntry_Value()
+	{
 		return (EAttribute)propertyEntryEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -866,7 +922,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getPropertyDefinition() {
+	public EClass getPropertyDefinition()
+	{
 		return propertyDefinitionEClass;
 	}
 
@@ -876,7 +933,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getPropertyDefinition_Name() {
+	public EAttribute getPropertyDefinition_Name()
+	{
 		return (EAttribute)propertyDefinitionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -886,7 +944,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getPropertyDefinition_Scope() {
+	public EAttribute getPropertyDefinition_Scope()
+	{
 		return (EAttribute)propertyDefinitionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -896,7 +955,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getPropertyDefinition_ValueType() {
+	public EAttribute getPropertyDefinition_ValueType()
+	{
 		return (EAttribute)propertyDefinitionEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -906,7 +966,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getPropertyDefinition_List() {
+	public EAttribute getPropertyDefinition_List()
+	{
 		return (EAttribute)propertyDefinitionEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -916,7 +977,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getPropertyDefinition_Description() {
+	public EAttribute getPropertyDefinition_Description()
+	{
 		return (EAttribute)propertyDefinitionEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -926,7 +988,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getMetricEntry() {
+	public EClass getMetricEntry()
+	{
 		return metricEntryEClass;
 	}
 
@@ -936,7 +999,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getMetricEntry_Key() {
+	public EAttribute getMetricEntry_Key()
+	{
 		return (EAttribute)metricEntryEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -946,7 +1010,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getMetricEntry_Value() {
+	public EAttribute getMetricEntry_Value()
+	{
 		return (EAttribute)metricEntryEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -956,7 +1021,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getMetricDefinition() {
+	public EClass getMetricDefinition()
+	{
 		return metricDefinitionEClass;
 	}
 
@@ -966,7 +1032,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getMetricDefinition_Name() {
+	public EAttribute getMetricDefinition_Name()
+	{
 		return (EAttribute)metricDefinitionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -976,7 +1043,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getMetricDefinition_Kind() {
+	public EAttribute getMetricDefinition_Kind()
+	{
 		return (EAttribute)metricDefinitionEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -986,7 +1054,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getMetricDefinition_ValueType() {
+	public EAttribute getMetricDefinition_ValueType()
+	{
 		return (EAttribute)metricDefinitionEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -996,7 +1065,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getMetricDefinition_Scope() {
+	public EAttribute getMetricDefinition_Scope()
+	{
 		return (EAttribute)metricDefinitionEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -1006,7 +1076,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getMetricDefinition_Description() {
+	public EAttribute getMetricDefinition_Description()
+	{
 		return (EAttribute)metricDefinitionEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -1016,7 +1087,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EEnum getPropertyScope() {
+	public EEnum getPropertyScope()
+	{
 		return propertyScopeEEnum;
 	}
 
@@ -1026,7 +1098,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EEnum getPropertyValueType() {
+	public EEnum getPropertyValueType()
+	{
 		return propertyValueTypeEEnum;
 	}
 
@@ -1036,7 +1109,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EEnum getMetricKind() {
+	public EEnum getMetricKind()
+	{
 		return metricKindEEnum;
 	}
 
@@ -1046,7 +1120,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EEnum getMetricValueType() {
+	public EEnum getMetricValueType()
+	{
 		return metricValueTypeEEnum;
 	}
 
@@ -1056,7 +1131,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public EEnum getMetricScope() {
+	public EEnum getMetricScope()
+	{
 		return metricScopeEEnum;
 	}
 
@@ -1066,7 +1142,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * @generated
 	 */
 	@Override
-	public MemoryFactory getMemoryFactory() {
+	public MemoryFactory getMemoryFactory()
+	{
 		return (MemoryFactory)getEFactoryInstance();
 	}
 
@@ -1084,7 +1161,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -1201,7 +1279,8 @@ public class MemoryPackageImpl extends EPackageImpl implements MemoryPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 

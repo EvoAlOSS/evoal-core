@@ -46,7 +46,8 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class IterationImpl extends StateImpl implements Iteration {
+public class IterationImpl extends StateImpl implements Iteration
+{
 	/**
 	 * The default value of the '{@link #getNumber() <em>Number</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -112,7 +113,8 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected IterationImpl() {
+	protected IterationImpl()
+	{
 		super();
 	}
 
@@ -122,7 +124,8 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return MemoryPackage.Literals.ITERATION;
 	}
 
@@ -132,7 +135,8 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public int getNumber() {
+	public int getNumber()
+	{
 		return number;
 	}
 
@@ -142,7 +146,8 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public void setNumber(int newNumber) {
+	public void setNumber(int newNumber)
+	{
 		int oldNumber = number;
 		number = newNumber;
 		if (eNotificationRequired())
@@ -155,8 +160,10 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public EList<IterationStep> getSteps() {
-		if (steps == null) {
+	public EList<IterationStep> getSteps()
+	{
+		if (steps == null)
+		{
 			steps = new EObjectContainmentEList<IterationStep>(IterationStep.class, this, MemoryPackage.ITERATION__STEPS);
 		}
 		return steps;
@@ -168,8 +175,10 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public EList<Rank> getRanks() {
-		if (ranks == null) {
+	public EList<Rank> getRanks()
+	{
+		if (ranks == null)
+		{
 			ranks = new EObjectContainmentEList<Rank>(Rank.class, this, MemoryPackage.ITERATION__RANKS);
 		}
 		return ranks;
@@ -181,8 +190,10 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public EMap<String, Number> getMetrics() {
-		if (metrics == null) {
+	public EMap<String, Number> getMetrics()
+	{
+		if (metrics == null)
+		{
 			metrics = new EcoreEMap<String,Number>(MemoryPackage.Literals.METRIC_ENTRY, MetricEntryImpl.class, this, MemoryPackage.ITERATION__METRICS);
 		}
 		return metrics;
@@ -194,11 +205,14 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public IndividualRecord getBestSoFar() {
-		if (bestSoFar != null && bestSoFar.eIsProxy()) {
+	public IndividualRecord getBestSoFar()
+	{
+		if (bestSoFar != null && bestSoFar.eIsProxy())
+		{
 			InternalEObject oldBestSoFar = (InternalEObject)bestSoFar;
 			bestSoFar = (IndividualRecord)eResolveProxy(oldBestSoFar);
-			if (bestSoFar != oldBestSoFar) {
+			if (bestSoFar != oldBestSoFar)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, MemoryPackage.ITERATION__BEST_SO_FAR, oldBestSoFar, bestSoFar));
 			}
@@ -211,7 +225,8 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public IndividualRecord basicGetBestSoFar() {
+	public IndividualRecord basicGetBestSoFar()
+	{
 		return bestSoFar;
 	}
 
@@ -221,7 +236,8 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public void setBestSoFar(IndividualRecord newBestSoFar) {
+	public void setBestSoFar(IndividualRecord newBestSoFar)
+	{
 		IndividualRecord oldBestSoFar = bestSoFar;
 		bestSoFar = newBestSoFar;
 		if (eNotificationRequired())
@@ -234,7 +250,8 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public Stream<IndividualRecord> bestIndividuals() {
+	public Stream<IndividualRecord> bestIndividuals()
+	{
 		return getRanks()
 		.stream()
 		.limit(1)
@@ -248,7 +265,8 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public Stream<IndividualRecord> survivedIndividuals() {
+	public Stream<IndividualRecord> survivedIndividuals()
+	{
 		return getRanks()
 		.stream()
 		.flatMap(r -> r.getMembers().stream());
@@ -261,7 +279,8 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public int numberOfSurvivedIndividuals() {
+	public int numberOfSurvivedIndividuals()
+	{
 		return (int) survivedIndividuals().count();
 		
 	}
@@ -272,8 +291,10 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
-		switch (featureID) {
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ITERATION__STEPS:
 				return ((InternalEList<?>)getSteps()).basicRemove(otherEnd, msgs);
 			case MemoryPackage.ITERATION__RANKS:
@@ -290,8 +311,10 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ITERATION__NUMBER:
 				return getNumber();
 			case MemoryPackage.ITERATION__STEPS:
@@ -315,8 +338,10 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ITERATION__NUMBER:
 				setNumber((Integer)newValue);
 				return;
@@ -344,8 +369,10 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ITERATION__NUMBER:
 				setNumber(NUMBER_EDEFAULT);
 				return;
@@ -371,8 +398,10 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case MemoryPackage.ITERATION__NUMBER:
 				return number != NUMBER_EDEFAULT;
 			case MemoryPackage.ITERATION__STEPS:
@@ -393,7 +422,8 @@ public class IterationImpl extends StateImpl implements Iteration {
 	 * @generated
 	 */
 	@Override
-	public String toString() {
+	public String toString()
+	{
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());

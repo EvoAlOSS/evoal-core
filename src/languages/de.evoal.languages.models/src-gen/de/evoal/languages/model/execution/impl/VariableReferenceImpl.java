@@ -1,5 +1,5 @@
 /**
- * EvoAl project
+ * (c) EvoAl project
  */
 package de.evoal.languages.model.execution.impl;
 
@@ -29,7 +29,8 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class VariableReferenceImpl extends ValueReferenceImpl implements VariableReference {
+public class VariableReferenceImpl extends ValueReferenceImpl implements VariableReference
+{
 	/**
 	 * The cached value of the '{@link #getVariable() <em>Variable</em>}' reference.
 	 * <!-- begin-user-doc -->
@@ -45,7 +46,8 @@ public class VariableReferenceImpl extends ValueReferenceImpl implements Variabl
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected VariableReferenceImpl() {
+	protected VariableReferenceImpl()
+	{
 		super();
 	}
 
@@ -55,7 +57,8 @@ public class VariableReferenceImpl extends ValueReferenceImpl implements Variabl
 	 * @generated
 	 */
 	@Override
-	protected EClass eStaticClass() {
+	protected EClass eStaticClass()
+	{
 		return ExecutionPackage.Literals.VARIABLE_REFERENCE;
 	}
 
@@ -65,11 +68,14 @@ public class VariableReferenceImpl extends ValueReferenceImpl implements Variabl
 	 * @generated
 	 */
 	@Override
-	public Variable getVariable() {
-		if (variable != null && variable.eIsProxy()) {
+	public Variable getVariable()
+	{
+		if (variable != null && variable.eIsProxy())
+		{
 			InternalEObject oldVariable = (InternalEObject)variable;
 			variable = (Variable)eResolveProxy(oldVariable);
-			if (variable != oldVariable) {
+			if (variable != oldVariable)
+			{
 				if (eNotificationRequired())
 					eNotify(new ENotificationImpl(this, Notification.RESOLVE, ExecutionPackage.VARIABLE_REFERENCE__VARIABLE, oldVariable, variable));
 			}
@@ -82,7 +88,8 @@ public class VariableReferenceImpl extends ValueReferenceImpl implements Variabl
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Variable basicGetVariable() {
+	public Variable basicGetVariable()
+	{
 		return variable;
 	}
 
@@ -92,7 +99,8 @@ public class VariableReferenceImpl extends ValueReferenceImpl implements Variabl
 	 * @generated
 	 */
 	@Override
-	public void setVariable(Variable newVariable) {
+	public void setVariable(Variable newVariable)
+	{
 		Variable oldVariable = variable;
 		variable = newVariable;
 		if (eNotificationRequired())
@@ -105,8 +113,10 @@ public class VariableReferenceImpl extends ValueReferenceImpl implements Variabl
 	 * @generated
 	 */
 	@Override
-	public Object eGet(int featureID, boolean resolve, boolean coreType) {
-		switch (featureID) {
+	public Object eGet(int featureID, boolean resolve, boolean coreType)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.VARIABLE_REFERENCE__VARIABLE:
 				if (resolve) return getVariable();
 				return basicGetVariable();
@@ -120,8 +130,10 @@ public class VariableReferenceImpl extends ValueReferenceImpl implements Variabl
 	 * @generated
 	 */
 	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
+	public void eSet(int featureID, Object newValue)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.VARIABLE_REFERENCE__VARIABLE:
 				setVariable((Variable)newValue);
 				return;
@@ -135,8 +147,10 @@ public class VariableReferenceImpl extends ValueReferenceImpl implements Variabl
 	 * @generated
 	 */
 	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
+	public void eUnset(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.VARIABLE_REFERENCE__VARIABLE:
 				setVariable((Variable)null);
 				return;
@@ -150,8 +164,10 @@ public class VariableReferenceImpl extends ValueReferenceImpl implements Variabl
 	 * @generated
 	 */
 	@Override
-	public boolean eIsSet(int featureID) {
-		switch (featureID) {
+	public boolean eIsSet(int featureID)
+	{
+		switch (featureID)
+		{
 			case ExecutionPackage.VARIABLE_REFERENCE__VARIABLE:
 				return variable != null;
 		}

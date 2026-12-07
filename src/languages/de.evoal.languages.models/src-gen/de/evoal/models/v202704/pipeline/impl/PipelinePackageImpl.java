@@ -35,7 +35,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage {
+public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -86,7 +87,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @see #init()
 	 * @generated
 	 */
-	private PipelinePackageImpl() {
+	private PipelinePackageImpl()
+	{
 		super(eNS_URI, PipelineFactory.eINSTANCE);
 	}
 	/**
@@ -108,7 +110,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static PipelinePackage init() {
+	public static PipelinePackage init()
+	{
 		if (isInited) return (PipelinePackage)EPackage.Registry.INSTANCE.getEPackage(PipelinePackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -145,7 +148,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @generated
 	 */
 	@Override
-	public EClass getPipelineModule() {
+	public EClass getPipelineModule()
+	{
 		return pipelineModuleEClass;
 	}
 
@@ -155,7 +159,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @generated
 	 */
 	@Override
-	public EReference getPipelineModule_Program() {
+	public EReference getPipelineModule_Program()
+	{
 		return (EReference)pipelineModuleEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -165,7 +170,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @generated
 	 */
 	@Override
-	public EClass getPipelineDefinition() {
+	public EClass getPipelineDefinition()
+	{
 		return pipelineDefinitionEClass;
 	}
 
@@ -175,7 +181,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @generated
 	 */
 	@Override
-	public EReference getPipelineDefinition_Steps() {
+	public EReference getPipelineDefinition_Steps()
+	{
 		return (EReference)pipelineDefinitionEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -185,7 +192,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @generated
 	 */
 	@Override
-	public EClass getStep() {
+	public EClass getStep()
+	{
 		return stepEClass;
 	}
 
@@ -195,7 +203,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @generated
 	 */
 	@Override
-	public EClass getConcreteStep() {
+	public EClass getConcreteStep()
+	{
 		return concreteStepEClass;
 	}
 
@@ -205,7 +214,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @generated
 	 */
 	@Override
-	public EReference getConcreteStep_Configuration() {
+	public EReference getConcreteStep_Configuration()
+	{
 		return (EReference)concreteStepEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -215,7 +225,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @generated
 	 */
 	@Override
-	public EReference getConcreteStep_Reads() {
+	public EReference getConcreteStep_Reads()
+	{
 		return (EReference)concreteStepEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -225,7 +236,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @generated
 	 */
 	@Override
-	public EReference getConcreteStep_Writes() {
+	public EReference getConcreteStep_Writes()
+	{
 		return (EReference)concreteStepEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -235,7 +247,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @generated
 	 */
 	@Override
-	public EClass getPipelineStep() {
+	public EClass getPipelineStep()
+	{
 		return pipelineStepEClass;
 	}
 
@@ -245,7 +258,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @generated
 	 */
 	@Override
-	public EReference getPipelineStep_Definition() {
+	public EReference getPipelineStep_Definition()
+	{
 		return (EReference)pipelineStepEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -255,7 +269,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * @generated
 	 */
 	@Override
-	public PipelineFactory getPipelineFactory() {
+	public PipelineFactory getPipelineFactory()
+	{
 		return (PipelineFactory)getEFactoryInstance();
 	}
 
@@ -273,7 +288,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -309,7 +325,8 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -370,12 +387,14 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "base", "platform:/resource/de.evoal.languages.model.base/model/model.ecore#/",
 			   "core", "core.ecore#/",
 			   "ecore", "http://www.eclipse.org/emf/2002/Ecore",
@@ -390,24 +409,28 @@ public class PipelinePackageImpl extends EPackageImpl implements PipelinePackage
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createCollectionAnnotations() {
+	protected void createCollectionAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Collection";
 		addAnnotation
 		  (getPipelineDefinition_Steps(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getConcreteStep_Reads(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 		addAnnotation
 		  (getConcreteStep_Writes(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 	}

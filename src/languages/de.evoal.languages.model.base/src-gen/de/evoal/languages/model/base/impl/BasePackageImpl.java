@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.impl;
 
@@ -10,8 +11,8 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EPackage;
-
 import org.eclipse.emf.ecore.EReference;
+
 import org.eclipse.emf.ecore.impl.EPackageImpl;
 
 /**
@@ -20,7 +21,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * <!-- end-user-doc -->
  * @generated
  */
-public class BasePackageImpl extends EPackageImpl implements BasePackage {
+public class BasePackageImpl extends EPackageImpl implements BasePackage
+{
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -50,7 +52,8 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * @see #init()
 	 * @generated
 	 */
-	private BasePackageImpl() {
+	private BasePackageImpl()
+	{
 		super(eNS_URI, BaseFactory.eINSTANCE);
 	}
 	/**
@@ -72,7 +75,8 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-	public static BasePackage init() {
+	public static BasePackage init()
+	{
 		if (isInited) return (BasePackage)EPackage.Registry.INSTANCE.getEPackage(BasePackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -101,7 +105,8 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getImport() {
+	public EClass getImport()
+	{
 		return importEClass;
 	}
 
@@ -111,7 +116,8 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getImport_Language() {
+	public EAttribute getImport_Language()
+	{
 		return (EAttribute)importEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -121,7 +127,8 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getImport_ImportedNamespace() {
+	public EAttribute getImport_ImportedNamespace()
+	{
 		return (EAttribute)importEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -131,7 +138,8 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * @generated
 	 */
 	@Override
-	public EOperation getImport__GetFilename() {
+	public EOperation getImport__GetFilename()
+	{
 		return importEClass.getEOperations().get(0);
 	}
 
@@ -141,7 +149,8 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * @generated
 	 */
 	@Override
-	public EClass getModule() {
+	public EClass getModule()
+	{
 		return moduleEClass;
 	}
 
@@ -151,7 +160,8 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getModule_Imports() {
+	public EReference getModule_Imports()
+	{
 		return (EReference)moduleEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -161,7 +171,8 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getModule_Name() {
+	public EAttribute getModule_Name()
+	{
 		return (EAttribute)moduleEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -171,7 +182,8 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * @generated
 	 */
 	@Override
-	public BaseFactory getBaseFactory() {
+	public BaseFactory getBaseFactory()
+	{
 		return (BaseFactory)getEFactoryInstance();
 	}
 
@@ -189,7 +201,8 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void createPackageContents() {
+	public void createPackageContents()
+	{
 		if (isCreated) return;
 		isCreated = true;
 
@@ -218,7 +231,8 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public void initializePackageContents() {
+	public void initializePackageContents()
+	{
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -260,12 +274,14 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createImportAnnotations() {
+	protected void createImportAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Import";
 		addAnnotation
 		  (this,
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "ecore", "http://www.eclipse.org/emf/2002/Ecore"
 		   });
 	}
@@ -276,12 +292,14 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected void createCollectionAnnotations() {
+	protected void createCollectionAnnotations()
+	{
 		String source = "http://www.eclipse.org/OCL/Collection";
 		addAnnotation
 		  (getModule_Imports(),
 		   source,
-		   new String[] {
+		   new String[]
+		   {
 			   "nullFree", "false"
 		   });
 	}

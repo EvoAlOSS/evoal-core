@@ -1,4 +1,5 @@
 /**
+ * (c) EvoAl Project
  */
 package de.evoal.languages.model.base.definitions;
 
@@ -28,7 +29,8 @@ import de.evoal.languages.model.base.types.Type;
  * @model
  * @generated
  */
-public interface ConstantDefinition extends LiteralDefinition {
+public interface ConstantDefinition extends LiteralDefinition
+{
 	/**
 	 * Returns the value of the '<em><b>Type</b></em>' containment reference.
 	 * <!-- begin-user-doc -->
