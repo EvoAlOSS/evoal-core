@@ -420,8 +420,9 @@ module de.evoal.optimisation.core {
      * Fails a candidate of the population that is older than the given number of
      *   iterations. The age of a candidate is the number of iterations it was carried over
      *   into unchanged. A new candidate, e.g. a mutated one, has age 0. In a local search,
-     *   the age counts the iterations without an accepted neighbour, so 'replace' gives a
-     *   random restart after {@code iterations + 1} such iterations.
+     *   the age counts the iterations without an accepted neighbour, so 'replace' gives
+     *   simulated annealing a random restart after {@code iterations + 1} such iterations.
+     *   Hill climbing and threshold accepting end at the first one.
      *
      * Check point: the population. Reactions: 'warn', 'replace'.
      */

@@ -19,8 +19,12 @@ public interface AcceptingStrategy extends EvoalComponent<AcceptingStrategy> {
 
     /**
      * Iff rejecting all neighbours of the current candidate is final, i.e., the strategy would
-     *   reject them in every later iteration, too. The local search then ends. Otherwise,
-     *   it keeps the candidate and tries again in the next iteration.
+     *   reject their values in every later iteration, too. The local search then ends.
+     *   Otherwise, it keeps the candidate and tries again in the next iteration.
+     * <p>
+     * The strategy does not consider that a later evaluation of a neighbour or of the candidate
+     *   can give another value, e.g., with noise and the evaluation strategy
+     *   {@code 'resampling'} or {@code 're-evaluation'}. The search ends nevertheless.
      *
      * @return {@code true} (default) for deterministic strategies whose acceptance does not
      *   become less strict over time, {@code false} for randomised strategies.

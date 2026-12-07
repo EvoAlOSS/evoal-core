@@ -28,7 +28,10 @@ module de.evoal.optimisation.local_search.optimisation {
 	}
 
 	/**
-	 * The hill climber only accepts better results.
+	 * The hill climber only accepts better neighbours and moves to the first one. If no
+	 *   neighbour is better, the search ends. With noise, a later evaluation could find a
+	 *   neighbour better after all, but the search also ends with the evaluation strategies
+	 *   'resampling' and 're-evaluation'.
 	 */
     type 'hill-climber' extends 'accepting-strategy' {
     }
@@ -36,9 +39,10 @@ module de.evoal.optimisation.local_search.optimisation {
     /**
      * Accepts a neighbour that is better, equal, or worse by less than a threshold
      *   (|difference| < threshold). The threshold decreases over time. The neighbours are
-     *   offered in the order of the neighbour choosing strategy; if all of them are
+     *   offered in the order of the neighbour choosing strategy. If all of them are
      *   rejected, the search ends, because the threshold only falls (Dueck and Scheuer
-     *   1990).
+     *   1990). With noise, a later evaluation could be accepted after all, but the search
+     *   also ends with the evaluation strategies 'resampling' and 're-evaluation'.
      */
     @Literature { keys := ["dueck1990threshold"]; }
     type 'threshold-accepting' extends 'accepting-strategy' {

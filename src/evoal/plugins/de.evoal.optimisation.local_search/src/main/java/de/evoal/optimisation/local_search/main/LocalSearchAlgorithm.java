@@ -46,7 +46,8 @@ import de.evoal.optimisation.local_search.api.neighbour.NeighbourChoosingStrateg
  *   <li>ParameterAdjustment: pass the iteration to the accepting strategy
  *     ({@link AdjustAcceptingStrategy}),</li>
  *   <li>Check: apply the population checks of {@code 'candidate-checks'} to the current
- *     candidate, if any are configured, e.g., a random restart by {@code 'maximum-age'}.</li>
+ *     candidate, if any are configured, e.g., a random restart of simulated annealing by
+ *     {@code 'maximum-age'}.</li>
  * </ol>
  */
 @Dependent

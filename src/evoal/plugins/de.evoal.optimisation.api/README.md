@@ -416,8 +416,9 @@ Checks in this module:
 
 - `'maximum-age' { iterations; reaction; 'replacement-source'; }` (`POPULATION`: `warn`,
   `replace`): fails a member whose age (`Candidate.age()`, the number of iterations it was
-  carried over unchanged) exceeds `iterations`. In a local search, this is a random restart
-  after `iterations + 1` iterations without an accepted neighbour.
+  carried over unchanged) exceeds `iterations`. In simulated annealing, `replace` is a random
+  restart after `iterations + 1` iterations without an accepted neighbour. Hill climbing and
+  threshold accepting end at the first one.
 - `'constraint-check' { group; reaction; 'replacement-source'; repair; 'repair-fallback'; }`
   (`NEW_CANDIDATES`: all reactions): fails a candidate that violates a constraint of the group,
   see [Constraints](#constraints).

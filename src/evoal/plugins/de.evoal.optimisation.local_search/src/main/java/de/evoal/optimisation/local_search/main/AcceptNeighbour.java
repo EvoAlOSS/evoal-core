@@ -13,8 +13,9 @@ import de.evoal.optimisation.local_search.api.accepting.AcceptingStrategy;
 
 /**
  * Moves to the accepted neighbour: it replaces the current candidate. If no neighbour was
- *   accepted, the search ends when the rejection is final or there were no neighbours;
- *   otherwise, the candidate stays and the next iteration tries again.
+ *   accepted, the search ends when the rejection is final or there were no neighbours, with
+ *   every evaluation strategy. Otherwise, the candidate stays and the next iteration tries
+ *   again.
  * <p>
  * The test whether a neighbour is acceptable ({@link #isAcceptable}) is used by the fitness
  *   calculation, which evaluates the neighbours until one is acceptable.
