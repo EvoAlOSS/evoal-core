@@ -50,14 +50,16 @@ module de.evoal.optimisation.local_search.optimisation {
      *   also ends with the evaluation strategies 'resampling' and 're-evaluation'.
      */
     @Literature { keys := ["dueck1990threshold", "nissen1995modification"]; }
+    @RequiresFitnessComponents { minimum := 1; maximum := 1; }
     type 'threshold-accepting' extends 'accepting-strategy' {
     	/**
-    	 * The threshold value to start with.
+    	 * The threshold value to start with. With 0, only better neighbours are accepted.
     	 */
+        @LowerBoundary { boundary := 0.0; }
         'initial-threshold' : real;
         
         /**
-         * The function for decreasing the threshold after every iteration.
+         * The function for decreasing the threshold after every accepted neighbour.
          */
         'decreasing-function' : instance 'decreasing-strategy';
     }
@@ -78,6 +80,7 @@ module de.evoal.optimisation.local_search.optimisation {
     	/**
     	 * The temperature value to start with.
     	 */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
         'initial-temperature' : real;
 
         /**
@@ -92,7 +95,7 @@ module de.evoal.optimisation.local_search.optimisation {
     }
 
     /**
-    * Neighbour choosing strategy for hill-climbing algorithm
+    * Base type of the strategies that choose the neighbours of a candidate.
     */
 	abstract type 'choosing-strategy' extends configuration {
 	}
@@ -151,7 +154,9 @@ module de.evoal.optimisation.local_search.optimisation {
 	nominal enum 'neighbour-order' ( random, fixed );
 
     /**
-    * Cooling strategies determine how temperature is decreased in each iteration
+    * Base type of the functions that decrease the temperature of simulated annealing or the
+    * threshold of threshold accepting. T(k) is its value after k iterations, T(0) = T_0 the
+    * initial one.
     */
     abstract type 'decreasing-strategy' extends configuration {}
 
@@ -185,6 +190,11 @@ module de.evoal.optimisation.local_search.optimisation {
     */
     @Literature { keys := ["kirkpatrick1983optimization"]; }
     type 'geometric-decrease' extends 'decreasing-strategy' {
+        /**
+         * The factor per iteration, usually just below 1.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        @UpperBoundary { boundary := 1.0; }
         'decrease-rate' : real;
     }
 
@@ -204,6 +214,10 @@ module de.evoal.optimisation.local_search.optimisation {
     */
     @Literature { keys := ["franzin2019revisiting"]; }
     type 'arithmetic-decrease' extends 'decreasing-strategy' {
+        /**
+         * The amount that is subtracted in every iteration.
+         */
+        @LowerBoundary { boundary := 0.0; }
         'rate' : real;
     }
 

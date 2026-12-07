@@ -2,7 +2,6 @@ package de.evoal.optimisation.local_search.main.accepting;
 
 import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
-import de.evoal.models.v202704.optimisation.execution.OptimisationValueWithDistance;
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 import de.evoal.optimisation.local_search.api.accepting.AcceptingStrategy;
 import de.evoal.optimisation.local_search.api.cooling.DecreasingFunction;
@@ -43,16 +42,22 @@ public class ThresholdAcceptingStrategy implements AcceptingStrategy {
             return true;
         }
 
-        if(!(candidateValue instanceof OptimisationValueWithDistance distAlt)) {
-            log.warn("Neighbour value is not a distance value.");
-            return false;
-        }
+        final double deterioration = deteriorationOf(candidateValue, currentValue);
+        log.debug("The neighbour is worse by {}, the threshold is {}.", deterioration, threshold);
 
-        double dist = distAlt.distanceFrom(currentValue);
-        log.debug("distance: {} threshold: {}", dist, threshold);
+        // the deterioration is not negative, so equal neighbours are accepted until the threshold is 0
+        return deterioration < threshold;
+    }
 
-        // the distance is not negative; equal neighbours (distance 0) are accepted as well
-        return dist < threshold;
+    /**
+     * @return By how much the neighbour is worse, 0 for an equal one. Two infinite values are equal,
+     *   but have no distance.
+     */
+    private static double deteriorationOf(final OptimisationValue candidateValue,
+                                          final OptimisationValue currentValue) {
+        final boolean isWorse = currentValue.isBetter(candidateValue);
+
+        return isWorse ? ValueDistance.between(candidateValue, currentValue) : 0.0;
     }
 
     @Override

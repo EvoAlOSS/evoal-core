@@ -28,6 +28,7 @@ public class ThresholdAcceptingStrategyTest {
         final OptimisationValueWithDistance candidate = Mockito.mock(OptimisationValueWithDistance.class);
         Mockito.when(candidate.isBetter(current)).thenReturn(false);
         Mockito.when(candidate.distanceFrom(current)).thenReturn(distance);
+        Mockito.when(current.isBetter(candidate)).thenReturn(distance > 0.0);
 
         return candidate;
     }
@@ -35,6 +36,12 @@ public class ThresholdAcceptingStrategyTest {
     @Test
     public void anEqualCandidateIsAccepted() throws Exception {
         Assertions.assertTrue(withThreshold(1.0).acceptCandidate(candidateWithDistance(0.0), current));
+    }
+
+    @Test
+    public void anEqualCandidateWithInfiniteFitnessIsAccepted() throws Exception {
+        // the distance of two infinite values is not a number
+        Assertions.assertTrue(withThreshold(1.0).acceptCandidate(candidateWithDistance(Double.NaN), current));
     }
 
     @Test

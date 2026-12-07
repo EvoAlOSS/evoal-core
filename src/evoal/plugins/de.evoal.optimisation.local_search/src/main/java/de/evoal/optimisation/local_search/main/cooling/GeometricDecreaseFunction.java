@@ -11,7 +11,7 @@ import org.eclipse.emf.ecore.EObject;
 
 /**
  * Geometric cooling schedule determines new temperature according to formula:
- * T(k) = T(k-1) * cooling_rate
+ * T(k) = T(k-1) * 'decrease-rate'
  */
 @Slf4j
 @Dependent
@@ -22,7 +22,9 @@ public class GeometricDecreaseFunction implements DecreasingFunction {
     @Inject
     private AttributeEvaluator evaluator;
 
-    /*should be quite high, between 0.8-0.99*/
+    /**
+     * The factor per iteration, from 0 to 1 (checked by the DL bounds).
+     */
     private double rate;
 
     @Override
@@ -35,10 +37,6 @@ public class GeometricDecreaseFunction implements DecreasingFunction {
     @Override
     public GeometricDecreaseFunction init(final EObject config) {
         this.rate = evaluator.attributeToDouble(config, "decrease-rate");
-        if(this.rate < 0.0 || this.rate > 1.0) {
-            log.error("Decrease rate must be between 0 and 1.");
-            throw new IllegalArgumentException("Error initialising geometric decrease strategy");
-        }
         log.info("Setting decrease rate to {}", this.rate);
         return this;
     }
