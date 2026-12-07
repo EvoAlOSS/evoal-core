@@ -281,7 +281,7 @@ dsl:deploy:
       if [ "$CI_COMMIT_TAG" ]; then
         ci/change-version-number.sh
       fi
-    - mvn $TYCHO_CLI_OPTS -f $LANGUAGES_POM -Dbranch=$CI_COMMIT_REF_NAME -pl "!de.evoal.languages:de.evoal.languages.model.dl.dsl.tests,!de.evoal.languages:de.evoal.languages.model.generator.dsl.tests" -DskipTests flatten:flatten deploy
+    - mvn $TYCHO_CLI_OPTS -f $LANGUAGES_POM -Dbranch=$CI_COMMIT_REF_NAME -pl "!de.evoal.languages:de.evoal.languages.dl.dsl.tests,!de.evoal.languages:de.evoal.languages.generator.dsl.tests" -DskipTests flatten:flatten deploy
   artifacts:
     when: on_success
     expire_in: "1 day"

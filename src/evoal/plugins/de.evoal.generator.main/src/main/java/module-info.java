@@ -19,12 +19,12 @@ module de.evoal.generator.main {
 
     requires de.evoal.languages.models;
 
-    requires de.evoal.languages.model.ddl.dsl;
-    requires de.evoal.languages.model.dl.dsl;
-    requires de.evoal.languages.model.base.dsl;
-    requires de.evoal.languages.model.generator.dsl;
+    requires de.evoal.languages.ddl.dsl;
+    requires de.evoal.languages.dl.dsl;
+    requires de.evoal.languages.base.dsl;
+    requires de.evoal.languages.generator.dsl;
 
-    requires de.evoal.languages.model.utils;
+    requires de.evoal.languages.utils;
 
     requires de.evoal.core.main;
     requires de.evoal.optimisation.api;

@@ -24,7 +24,7 @@ import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 import org.eclipse.xtext.resource.XtextResourceSet;
 
 import de.evoal.core.api.languages.LiteratureReader;
-import de.evoal.languages.model.dl.dsl.DefinitionLanguageStandaloneSetup;
+import de.evoal.languages.dl.dsl.DefinitionLanguageStandaloneSetup;
 import de.evoal.languages.v202704.base.definitions.Definition;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.Instance;

@@ -1,7 +1,7 @@
 module de.evoal.optimisation.local_search {
     // declare dependencies to EvoAl
     requires de.evoal.core.main;
-    requires de.evoal.languages.model.utils;
+    requires de.evoal.languages.utils;
     requires de.evoal.optimisation.api;
 
     // CDI related dependencies

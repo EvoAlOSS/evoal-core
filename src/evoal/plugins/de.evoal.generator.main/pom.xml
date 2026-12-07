@@ -22,7 +22,7 @@
 
 		<dependency>
 			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.model.generator.dsl</artifactId>
+			<artifactId>de.evoal.languages.generator.dsl</artifactId>
 			<version>${evoal.languages.version}</version>
 			<scope>provided</scope>
 		</dependency>

@@ -1,0 +1,19 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: de.evoal.languages.generator.dsl.tests
+Bundle-ManifestVersion: 2
+Bundle-Name: de.evoal.languages.generator.dsl.tests
+Bundle-Vendor: EvoAl project
+Bundle-Version: 2027.4.0.qualifier
+Bundle-SymbolicName: de.evoal.languages.generator.dsl.tests; singleton:=true
+Bundle-ActivationPolicy: lazy
+Require-Bundle: org.eclipse.xtext.testing,
+ org.eclipse.xtext.xbase.testing,
+ org.eclipse.xtext.xbase.lib;bundle-version="2.14.0",
+ de.evoal.languages.models;bundle-version="2027.4.0",
+ de.evoal.languages.ddl.dsl;bundle-version="1.0.0",
+ de.evoal.languages.dl.dsl;bundle-version="1.0.0",
+ de.evoal.languages.generator.dsl;bundle-version="2027.4.0"
+Import-Package: org.junit.jupiter.api;version="[5.1.0,6.0.0)",
+ org.junit.jupiter.api.extension;version="[5.1.0,6.0.0)"
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Export-Package: de.evoal.languages.generator.dsl.tests;x-internal=true

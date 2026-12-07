@@ -2,9 +2,9 @@ package de.evoal.surrogate.main.cdi;
 
 import com.google.inject.Injector;
 import de.evoal.core.api.languages.ModuleLoaderBase;
-import de.evoal.languages.model.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
-import de.evoal.languages.model.dl.dsl.DefinitionLanguageStandaloneSetup;
-import de.evoal.languages.model.mll.dsl.MachineLearningLanguageStandaloneSetup;
+import de.evoal.languages.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
+import de.evoal.languages.dl.dsl.DefinitionLanguageStandaloneSetup;
+import de.evoal.languages.mll.dsl.MachineLearningLanguageStandaloneSetup;
 import de.evoal.languages.v202704.ddl.impl.DdlPackageImpl;
 import de.evoal.languages.v202704.mll.MachineLearningModule;
 import de.evoal.languages.v202704.mll.impl.MllPackageImpl;

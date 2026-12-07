@@ -32,11 +32,11 @@ module de.evoal.core.main {
     requires org.eclipse.xtext;
 
     // the EvoAl languages
-    requires de.evoal.languages.model.base.dsl;
-    requires de.evoal.languages.model.ddl.dsl;
-    requires de.evoal.languages.model.dl.dsl;
-    requires de.evoal.languages.model.ol.dsl;
-    requires de.evoal.languages.model.utils;
+    requires de.evoal.languages.base.dsl;
+    requires de.evoal.languages.ddl.dsl;
+    requires de.evoal.languages.dl.dsl;
+    requires de.evoal.languages.ol.dsl;
+    requires de.evoal.languages.utils;
     requires de.evoal.languages.models;
 
     // the DL and DDL files of the core (base.dl, constraints.dl, ecore.dl, math.dl, si.ddl)

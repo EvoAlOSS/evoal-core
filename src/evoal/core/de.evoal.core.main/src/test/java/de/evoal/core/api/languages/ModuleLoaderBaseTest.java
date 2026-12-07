@@ -23,7 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import org.mockito.Mockito;
 
-import de.evoal.languages.model.utils.scoping.ClasspathGlobalScopeProvider;
+import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
 import de.evoal.core.api.utils.EvoalIOException;

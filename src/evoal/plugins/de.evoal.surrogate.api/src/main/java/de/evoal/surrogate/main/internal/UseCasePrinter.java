@@ -1,7 +1,7 @@
 package de.evoal.surrogate.main.internal;
 
 import de.evoal.core.api.languages.base.ElementSwitch;
-import de.evoal.languages.model.utils.converter.SiPrefixConverter;
+import de.evoal.languages.utils.converter.SiPrefixConverter;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.*;
 import de.evoal.languages.v202704.execution.Block;

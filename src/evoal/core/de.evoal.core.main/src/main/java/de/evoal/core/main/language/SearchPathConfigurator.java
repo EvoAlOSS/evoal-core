@@ -3,7 +3,7 @@ package de.evoal.core.main.language;
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.board.BlackboardEntry;
 import de.evoal.core.api.board.CoreBlackboardEntries;
-import de.evoal.languages.model.utils.scoping.ClasspathGlobalScopeProvider;
+import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 

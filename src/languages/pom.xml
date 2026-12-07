@@ -241,34 +241,34 @@
 		<module>de.evoal.languages.releng.target</module>
 
 		<module>de.evoal.languages.models</module>
-		<module>de.evoal.languages.model.utils</module>
+		<module>de.evoal.languages.utils</module>
 		<module>de.evoal.ui.core</module>
 
-		<module>de.evoal.languages.model.base.dsl</module>
-		<module>de.evoal.languages.model.base.dsl.ide</module>
-		<module>de.evoal.languages.model.base.dsl.ui</module>
+		<module>de.evoal.languages.base.dsl</module>
+		<module>de.evoal.languages.base.dsl.ide</module>
+		<module>de.evoal.languages.base.dsl.ui</module>
 
-		<module>de.evoal.languages.model.dl.dsl</module>
-		<module>de.evoal.languages.model.dl.dsl.tests</module>
-		<module>de.evoal.languages.model.dl.dsl.ide</module>
-		<module>de.evoal.languages.model.dl.dsl.ui</module>
+		<module>de.evoal.languages.dl.dsl</module>
+		<module>de.evoal.languages.dl.dsl.tests</module>
+		<module>de.evoal.languages.dl.dsl.ide</module>
+		<module>de.evoal.languages.dl.dsl.ui</module>
 
-		<module>de.evoal.languages.model.ddl.dsl</module>
-		<module>de.evoal.languages.model.ddl.dsl.ide</module>
-		<module>de.evoal.languages.model.ddl.dsl.ui</module>
+		<module>de.evoal.languages.ddl.dsl</module>
+		<module>de.evoal.languages.ddl.dsl.ide</module>
+		<module>de.evoal.languages.ddl.dsl.ui</module>
 
-		<module>de.evoal.languages.model.mll.dsl</module>
-		<module>de.evoal.languages.model.mll.dsl.ide</module>
-		<module>de.evoal.languages.model.mll.dsl.ui</module>
+		<module>de.evoal.languages.mll.dsl</module>
+		<module>de.evoal.languages.mll.dsl.ide</module>
+		<module>de.evoal.languages.mll.dsl.ui</module>
 
-		<module>de.evoal.languages.model.ol.dsl</module>
-		<module>de.evoal.languages.model.ol.dsl.ide</module>
-		<module>de.evoal.languages.model.ol.dsl.ui</module>
+		<module>de.evoal.languages.ol.dsl</module>
+		<module>de.evoal.languages.ol.dsl.ide</module>
+		<module>de.evoal.languages.ol.dsl.ui</module>
 
-		<module>de.evoal.languages.model.generator.dsl</module>
-		<module>de.evoal.languages.model.generator.dsl.tests</module>
-		<module>de.evoal.languages.model.generator.dsl.ide</module>
-		<module>de.evoal.languages.model.generator.dsl.ui</module>
+		<module>de.evoal.languages.generator.dsl</module>
+		<module>de.evoal.languages.generator.dsl.tests</module>
+		<module>de.evoal.languages.generator.dsl.ide</module>
+		<module>de.evoal.languages.generator.dsl.ui</module>
 
 		<module>de.evoal.languages.releng.feature</module>
 		<module>de.evoal.languages.releng.site</module>

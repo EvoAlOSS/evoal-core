@@ -18,11 +18,11 @@ module de.evoal.core.junit {
     requires de.evoal.languages.models;
 
     // the Xtext set-ups of the languages
-    requires de.evoal.languages.model.ddl.dsl;
-    requires de.evoal.languages.model.dl.dsl;
-    requires de.evoal.languages.model.generator.dsl;
-    requires de.evoal.languages.model.mll.dsl;
-    requires de.evoal.languages.model.ol.dsl;
+    requires de.evoal.languages.ddl.dsl;
+    requires de.evoal.languages.dl.dsl;
+    requires de.evoal.languages.generator.dsl;
+    requires de.evoal.languages.mll.dsl;
+    requires de.evoal.languages.ol.dsl;
 
     exports de.evoal.core.junit.dsl;
     exports de.evoal.core.junit.resources;

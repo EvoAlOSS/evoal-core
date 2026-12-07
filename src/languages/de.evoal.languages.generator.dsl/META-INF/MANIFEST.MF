@@ -1,0 +1,31 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: de.evoal.languages.generator.dsl
+Bundle-ManifestVersion: 2
+Bundle-Name: de.evoal.languages.generator.dsl
+Bundle-Vendor: EvoAl Project
+Bundle-Version: 2027.4.0.qualifier
+Bundle-SymbolicName: de.evoal.languages.generator.dsl; singleton:=true
+Bundle-ActivationPolicy: lazy
+Require-Bundle: org.eclipse.xtext,
+ org.eclipse.xtext.xbase,
+ org.eclipse.equinox.common;bundle-version="3.5.0",
+ org.eclipse.emf.ecore,
+ org.eclipse.xtext.xbase.lib;bundle-version="2.14.0",
+ org.eclipse.xtext.util,
+ org.eclipse.emf.common,
+ org.antlr.runtime;bundle-version="[3.2.0,3.2.1)",
+ de.evoal.languages.models;bundle-version="2027.4.0";visibility:=reexport,
+ de.evoal.languages.utils;bundle-version="1.0.0",
+ org.eclipse.core.runtime;bundle-version="3.26.100",
+ de.evoal.languages.ddl.dsl;bundle-version="1.0.0",
+ de.evoal.languages.base.dsl;bundle-version="2027.4.0";visibility:=reexport
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Export-Package: de.evoal.languages.generator.dsl,
+ de.evoal.languages.generator.dsl.services,
+ de.evoal.languages.generator.dsl.validation,
+ de.evoal.languages.generator.dsl.parser.antlr.internal,
+ de.evoal.languages.generator.dsl.serializer,
+ de.evoal.languages.generator.dsl.scoping,
+ de.evoal.languages.generator.dsl.generator,
+ de.evoal.languages.generator.dsl.parser.antlr
+Import-Package: org.apache.log4j

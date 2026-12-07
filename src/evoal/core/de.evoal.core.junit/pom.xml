@@ -41,42 +41,42 @@
 
         <dependency>
             <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.model.ddl.dsl</artifactId>
+            <artifactId>de.evoal.languages.ddl.dsl</artifactId>
             <version>${evoal.languages.version}</version>
             <scope>compile</scope>
         </dependency>
 
         <dependency>
             <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.model.dl.dsl</artifactId>
+            <artifactId>de.evoal.languages.dl.dsl</artifactId>
             <version>${evoal.languages.version}</version>
             <scope>compile</scope>
         </dependency>
 
         <dependency>
             <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.model.base.dsl</artifactId>
+            <artifactId>de.evoal.languages.base.dsl</artifactId>
             <version>${evoal.languages.version}</version>
             <scope>compile</scope>
         </dependency>
 
         <dependency>
             <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.model.mll.dsl</artifactId>
+            <artifactId>de.evoal.languages.mll.dsl</artifactId>
             <version>${evoal.languages.version}</version>
             <scope>compile</scope>
         </dependency>
 
         <dependency>
             <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.model.ol.dsl</artifactId>
+            <artifactId>de.evoal.languages.ol.dsl</artifactId>
             <version>${evoal.languages.version}</version>
             <scope>compile</scope>
         </dependency>
 
         <dependency>
             <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.model.generator.dsl</artifactId>
+            <artifactId>de.evoal.languages.generator.dsl</artifactId>
             <version>${evoal.languages.version}</version>
             <scope>compile</scope>
         </dependency>
@@ -84,7 +84,7 @@
         <!-- the Xtext set-ups of the languages need it at run time, their poms do not declare it -->
         <dependency>
             <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.model.utils</artifactId>
+            <artifactId>de.evoal.languages.utils</artifactId>
             <version>${evoal.languages.version}</version>
             <scope>runtime</scope>
         </dependency>

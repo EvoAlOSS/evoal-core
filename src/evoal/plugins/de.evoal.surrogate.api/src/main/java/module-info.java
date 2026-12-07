@@ -14,11 +14,11 @@ module de.evoal.surrogate.api {
     requires tools.jackson.databind;
 
 
-    requires de.evoal.languages.model.ddl.dsl;
-    requires de.evoal.languages.model.dl.dsl;
-    requires de.evoal.languages.model.base.dsl;
-    requires de.evoal.languages.model.mll.dsl;
-    requires de.evoal.languages.model.utils;
+    requires de.evoal.languages.ddl.dsl;
+    requires de.evoal.languages.dl.dsl;
+    requires de.evoal.languages.base.dsl;
+    requires de.evoal.languages.mll.dsl;
+    requires de.evoal.languages.utils;
 
     requires de.evoal.core.main;
     requires de.evoal.optimisation.api;

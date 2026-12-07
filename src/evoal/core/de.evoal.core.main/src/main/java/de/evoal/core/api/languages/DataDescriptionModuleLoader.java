@@ -6,9 +6,9 @@ import com.google.inject.Injector;
 
 import org.eclipse.emf.ecore.resource.Resource;
 
-import de.evoal.languages.model.base.dsl.BaseLanguageStandaloneSetup;
-import de.evoal.languages.model.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
-import de.evoal.languages.model.dl.dsl.DefinitionLanguageStandaloneSetup;
+import de.evoal.languages.base.dsl.BaseLanguageStandaloneSetup;
+import de.evoal.languages.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
+import de.evoal.languages.dl.dsl.DefinitionLanguageStandaloneSetup;
 import de.evoal.languages.v202704.base.impl.BasePackageImpl;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.v202704.ddl.impl.DdlPackageImpl;

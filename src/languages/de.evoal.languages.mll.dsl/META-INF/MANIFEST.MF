@@ -1,0 +1,28 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: de.evoal.languages.mll.dsl
+Bundle-ManifestVersion: 2
+Bundle-Name: Machine Learning DSL
+Bundle-Vendor: EvoAl Project
+Bundle-Version: 2027.4.0.qualifier
+Bundle-SymbolicName: de.evoal.languages.mll.dsl; singleton:=true
+Bundle-ActivationPolicy: lazy
+Require-Bundle: org.eclipse.xtext,
+ org.eclipse.xtext.xbase,
+ org.eclipse.equinox.common;bundle-version="3.5.0",
+ de.evoal.languages.models;bundle-version="2027.4.0",
+ org.eclipse.xtext.xbase.lib;bundle-version="2.14.0",
+ org.eclipse.xtext.util,
+ org.antlr.runtime;bundle-version="[3.2.0,3.2.1)",
+ de.evoal.languages.utils;bundle-version="1.0.0",
+ de.evoal.languages.generator.dsl;bundle-version="2027.4.0"
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Export-Package: de.evoal.languages.mll.dsl,
+ de.evoal.languages.mll.dsl.generator,
+ de.evoal.languages.mll.dsl.parser.antlr,
+ de.evoal.languages.mll.dsl.serializer,
+ de.evoal.languages.mll.dsl.formatting2,
+ de.evoal.languages.mll.dsl.services,
+ de.evoal.languages.mll.dsl.parser.antlr.internal,
+ de.evoal.languages.mll.dsl.scoping,
+ de.evoal.languages.mll.dsl.validation
+Import-Package: org.apache.log4j

@@ -7,9 +7,9 @@ import com.google.inject.Injector;
 import org.eclipse.emf.ecore.resource.Resource;
 
 import de.evoal.core.api.languages.ModuleLoaderBase;
-import de.evoal.languages.model.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
-import de.evoal.languages.model.dl.dsl.DefinitionLanguageStandaloneSetup;
-import de.evoal.languages.model.ol.dsl.OptimisationLanguageStandaloneSetup;
+import de.evoal.languages.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
+import de.evoal.languages.dl.dsl.DefinitionLanguageStandaloneSetup;
+import de.evoal.languages.ol.dsl.OptimisationLanguageStandaloneSetup;
 import de.evoal.languages.v202704.ddl.impl.DdlPackageImpl;
 import de.evoal.languages.v202704.dl.impl.DlPackageImpl;
 import de.evoal.languages.v202704.ol.OptimisationModule;
