@@ -13,6 +13,7 @@ import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 import de.evoal.models.v202704.optimisation.execution.impl.OptimisationValueWithDistanceImpl;
 
 import de.evoal.optimisation.api.fitness.Fitness;
+import de.evoal.optimisation.api.fitness.FitnessComponent;
 
 /**
  * An optimisation value that compares the canonical fitness: the components in the given
@@ -80,6 +81,26 @@ public final class FitnessValue extends OptimisationValueWithDistanceImpl {
     }
 
     /**
+     * @return The name of the fitness component at the index.
+     */
+    private String componentNameAt(final int index) {
+        final FitnessComponent component = fitness.layout()
+                                                  .component(index);
+
+        return component.name();
+    }
+
+    /**
+     * @return The absolute difference of the fitness component at the index.
+     */
+    private double differenceAt(final FitnessValue other, final int index) {
+        final double thisFitness = fitness.value(index);
+        final double otherFitness = other.fitness.value(index);
+
+        return Math.abs(thisFitness - otherFitness);
+    }
+
+    /**
      * @return The sum of the absolute differences of the compared fitness components.
      * @throws IllegalArgumentException if the other value is no fitness value.
      */
@@ -88,7 +109,7 @@ public final class FitnessValue extends OptimisationValueWithDistanceImpl {
         final FitnessValue otherValue = toFitnessValue(other);
 
         return Arrays.stream(order)
-                     .mapToDouble(index -> Math.abs(fitness.value(index) - otherValue.fitness.value(index)))
+                     .mapToDouble(index -> differenceAt(otherValue, index))
                      .sum();
     }
 
@@ -139,7 +160,7 @@ public final class FitnessValue extends OptimisationValueWithDistanceImpl {
     @Override
     public String toString() {
         final String compared = Arrays.stream(order)
-                                      .mapToObj(index -> fitness.layout().component(index).name())
+                                      .mapToObj(this::componentNameAt)
                                       .collect(Collectors.joining(", "));
 
         return "FitnessValue [" + fitness + ", compared=" + compared + "]";

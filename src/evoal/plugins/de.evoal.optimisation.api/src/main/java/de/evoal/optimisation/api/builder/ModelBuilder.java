@@ -19,20 +19,20 @@ import de.evoal.optimisation.api.builder.TreeMethod.Shape;
 /**
  * Builds random model candidates: trees of objects whose classes are given by the
  *   {@link ModelTypes}. The tree of a candidate follows the shape and the depth limit of its
- *   {@link Plan} (full or grow; Koza 1992; Poli, Langdon and McPhee 2008, sec. 2.2) and the size
- *   limit of the {@link BuildSettings}. The root has depth 0, a contained object one more than its
- *   container; the size is the number of objects.
+ *   {@link Plan} (full or grow, Koza 1992, and Poli, Langdon and McPhee 2008, sec. 2.2) and the
+ *   size limit of the {@link BuildSettings}. The root has depth 0, a contained object one more
+ *   than its container. The size is the number of objects.
  * <p>
  * The features of an object ({@link ModelFeatures}) are filled in the order of
  *   {@code getEAllStructuralFeatures}:
  * <ul>
  *   <li>an attribute gets a value of the {@link ValueDrawer}, a multi-valued one a number of
- *     values drawn uniformly within its multiplicity;</li>
+ *     values drawn uniformly within its multiplicity,</li>
  *   <li>an optional feature gets a value with the optional probability (grow), an optional
- *     containment always (full);</li>
+ *     containment always (full),</li>
  *   <li>a containment first gets its required elements, then a number of further ones drawn
  *     uniformly within its multiplicity (full: at least one if the depth limit can be
- *     reached); each element is an object of a concrete subtype drawn among the subtypes that
+ *     reached). Each element is an object of a concrete subtype drawn among the subtypes that
  *     fit the depth limit and the size limit (full: among those that can reach the depth limit,
  *     if there are any), with probabilities proportional to the {@link SubtypeWeights} of the
  *     settings, uniformly without weights.</li>
@@ -41,15 +41,10 @@ import de.evoal.optimisation.api.builder.TreeMethod.Shape;
  *   ({@link ModelTypes#withWeights}).
  * The size limit is kept by reserving the minimal size of every required object before the
  *   optional ones are drawn. If no subtype fits both limits, the depth limit wins and the
- *   smallest fitting subtype is taken, so the tree may exceed the size limit; the checks of the
+ *   smallest fitting subtype is taken, so the tree may exceed the size limit. The checks of the
  *   run ({@code 'maximum-size'}) catch it.
  */
 public final class ModelBuilder {
-    /**
-     * Draws the values of the attributes.
-     */
-    private final ValueDrawer values;
-
     /**
      * The source of the random numbers.
      */
@@ -66,6 +61,11 @@ public final class ModelBuilder {
     private final ModelTypes types;
 
     /**
+     * Draws the values of the attributes.
+     */
+    private final ValueDrawer values;
+
+    /**
      * @param types The classes of the models and their tables, without weights.
      * @param values Draws the values of the attributes.
      * @param settings The method, the size limit, the optional probability and the weights.
@@ -75,23 +75,36 @@ public final class ModelBuilder {
                         final @NonNull ValueDrawer values,
                         final @NonNull BuildSettings settings,
                         final @NonNull RandomGenerator randomness) {
-        this.types = types.withWeights(settings.weights());
+        final SubtypeWeights weights = settings.weights();
+        this.types = types.withWeights(weights);
         this.values = values;
         this.settings = settings;
         this.randomness = randomness;
+    }
+
+    private static void addChild(final EObject object, final EReference containment, final EObject child) {
+        if(containment.isMany()) {
+            @SuppressWarnings("unchecked")
+            final List<EObject> children = (List<EObject>) object.eGet(containment);
+            children.add(child);
+        } else {
+            object.eSet(containment, child);
+        }
     }
 
     /**
      * Builds the model of a candidate.
      *
      * @param rootType The type of the root, e.g. the type of the structured data.
-     * @param index The number of the candidate in its stream; it selects the plan of the method.
+     * @param index The number of the candidate in its stream, which selects the plan of the
+     *   method.
      * @return The root of the model.
      */
     public EObject build(final @NonNull EClass rootType, final int index) {
         final Plan plan = settings.method().planFor(index);
+        final long maximumSize = settings.maximumSize();
 
-        return build(rootType, 0, plan, settings.maximumSize());
+        return build(rootType, 0, plan, maximumSize);
     }
 
     /**
@@ -99,55 +112,22 @@ public final class ModelBuilder {
      *
      * @param type The type of the root of the tree.
      * @param depth The depth of the root of the tree in its model.
-     * @param plan The shape and the depth limit; the depth limit counts from the root of the model.
+     * @param plan The shape and the depth limit. The depth limit counts from the root of the
+     *   model.
      * @param sizeLimit The largest number of objects of the tree.
      * @return The root of the tree.
      */
-    public EObject build(final @NonNull EClass type, final int depth, final @NonNull Plan plan, final long sizeLimit) {
+    public EObject build(final @NonNull EClass type, final int depth, final @NonNull Plan plan,
+                         final long sizeLimit) {
         final Budget budget = new Budget(sizeLimit);
-        final List<EClass> candidates = fittingSubtypes(type, depth, plan, budget.free());
+        final long freeSize = budget.free();
+        final List<EClass> candidates = fittingSubtypes(type, depth, plan, freeSize);
         final EClass chosen = choose(candidates, type, depth, plan);
 
-        budget.reserve(types.minimumSize(chosen));
+        final long minimumSize = types.minimumSize(chosen);
+        budget.reserve(minimumSize);
 
         return buildObject(chosen, depth, plan, budget);
-    }
-
-    /**
-     * Creates a builder of minimal trees ({@link #buildMinimal}): no optional feature gets a
-     *   value and arrays get only their required elements.
-     *
-     * @param types The classes of the models and their tables.
-     * @param values Draws the values of the attributes.
-     * @param randomness The source of the random numbers.
-     */
-    public static ModelBuilder minimal(final @NonNull ModelTypes types,
-                                       final @NonNull ValueDrawer values,
-                                       final @NonNull RandomGenerator randomness) {
-        final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(0), BuildSettings.NO_SIZE_LIMIT, 0.0);
-
-        return new ModelBuilder(types, values, settings, randomness);
-    }
-
-    /**
-     * Builds a tree of the smallest size that fits the depth limit, e.g. to repair a model that
-     *   exceeds a limit. The subtype is drawn uniformly among the smallest ones that fit the
-     *   depth limit; only required features get values (with the optional probability 0 of
-     *   {@link #minimal}).
-     *
-     * @param type The type of the root of the tree.
-     * @param depth The depth of the root of the tree in its model.
-     * @param depthLimit The largest depth of an object, counted from the root of the model.
-     * @return The root of the tree.
-     */
-    public EObject buildMinimal(final @NonNull EClass type, final int depth, final int depthLimit) {
-        final Plan plan = new Plan(Shape.GROW, depthLimit);
-
-        return build(type, depth, plan, types.minimumSizeOfType(type));
-    }
-
-    private static <T> boolean hasSingleChoice(final List<T> choices) {
-        return choices.size() == 1;
     }
 
     /**
@@ -155,7 +135,9 @@ public final class ModelBuilder {
      */
     private void buildAttribute(final EObject object, final EAttribute attribute) {
         if(attribute.isMany()) {
-            final int count = drawCount(types.minimumCount(attribute), types.maximumCount(attribute));
+            final int minimumCount = types.minimumCount(attribute);
+            final int maximumCount = types.maximumCount(attribute);
+            final int count = drawCount(minimumCount, maximumCount);
             @SuppressWarnings("unchecked")
             final List<Object> elements = (List<Object>) object.eGet(attribute);
             for(int i = 0; i < count; i++) {
@@ -177,7 +159,8 @@ public final class ModelBuilder {
     /**
      * Fills the containment with its required elements and a number of further ones.
      */
-    private void buildContainment(final EObject object, final EReference containment, final int depth, final Plan plan, final Budget budget) {
+    private void buildContainment(final EObject object, final EReference containment, final int depth,
+                                  final Plan plan, final Budget budget) {
         final EClass type = containment.getEReferenceType();
         final int childDepth = depth + 1;
         final int required = types.minimumCount(containment);
@@ -187,30 +170,42 @@ public final class ModelBuilder {
             final boolean isRequired = i < required;
             if(isRequired) {
                 // the minimal size of a required element was reserved with its container
-                budget.release(types.minimumSizeOfType(type));
+                final long reservedSize = types.minimumSizeOfType(type);
+                budget.release(reservedSize);
             }
 
-            final List<EClass> candidates = fittingSubtypes(type, childDepth, plan, budget.free());
+            final long freeSize = budget.free();
+            final List<EClass> candidates = fittingSubtypes(type, childDepth, plan, freeSize);
             if(candidates.isEmpty() && !isRequired) {
                 break;
             }
 
             final EClass chosen = choose(candidates, type, childDepth, plan);
-            budget.reserve(types.minimumSize(chosen));
+            final long minimumSize = types.minimumSize(chosen);
+            budget.reserve(minimumSize);
 
             final EObject child = buildObject(chosen, childDepth, plan, budget);
             addChild(object, containment, child);
         }
     }
 
-    private static void addChild(final EObject object, final EReference containment, final EObject child) {
-        if(containment.isMany()) {
-            @SuppressWarnings("unchecked")
-            final List<EObject> children = (List<EObject>) object.eGet(containment);
-            children.add(child);
-        } else {
-            object.eSet(containment, child);
-        }
+    /**
+     * Builds a tree of the smallest size that fits the depth limit, e.g. to repair a model that
+     *   exceeds a limit. The subtype is drawn uniformly among the smallest ones that fit the
+     *   depth limit. Only required features get values (with the optional probability 0 of
+     *   {@link #minimal}).
+     *
+     * @param type The type of the root of the tree.
+     * @param depth The depth of the root of the tree in its model.
+     * @param depthLimit The largest depth of an object, counted from the root of the model.
+     * @return The root of the tree.
+     */
+    public EObject buildMinimal(final @NonNull EClass type, final int depth, final int depthLimit) {
+        final Plan plan = new Plan(Shape.GROW, depthLimit);
+
+        final long minimumSize = types.minimumSizeOfType(type);
+
+        return build(type, depth, plan, minimumSize);
     }
 
     /**
@@ -244,7 +239,7 @@ public final class ModelBuilder {
     }
 
     /**
-     * Chooses a class among the candidates, by their weights or uniformly without weights; full
+     * Chooses a class among the candidates, by their weights or uniformly without weights. Full
      *   prefers the candidates that can reach the depth limit, else the deepest ones. Without
      *   candidate that fits the size limit, the smallest class that fits the depth limit is taken.
      */
@@ -253,13 +248,14 @@ public final class ModelBuilder {
             return smallestFittingDepth(type, depth, plan);
         }
 
-        final List<EClass> preferred = plan.shape() == Shape.FULL ? deepest(candidates, plan.depthLimit() - depth) : candidates;
+        final List<EClass> preferred = preferredOf(candidates, depth, plan);
         if(hasSingleChoice(preferred)) {
             return preferred.getFirst();
         }
 
         if(settings.weights().isEmpty()) {
-            final int index = randomness.nextInt(preferred.size());
+            final int numberOfPreferred = preferred.size();
+            final int index = randomness.nextInt(numberOfPreferred);
 
             return preferred.get(index);
         }
@@ -268,14 +264,16 @@ public final class ModelBuilder {
     }
 
     /**
-     * @return A candidate drawn with a probability proportional to its weight; the candidates
+     * @return A candidate drawn with a probability proportional to its weight. The candidates
      *   have positive weights, since the tables leave out the classes of weight 0.
      */
     private EClass chooseByWeight(final List<EClass> candidates) {
+        final SubtypeWeights weights = settings.weights();
         final double[] cumulative = new double[candidates.size()];
         double total = 0.0;
         for(int i = 0; i < candidates.size(); i++) {
-            total += settings.weights().weightOf(candidates.get(i));
+            final EClass candidate = candidates.get(i);
+            total += weights.weightOf(candidate);
             cumulative[i] = total;
         }
 
@@ -290,7 +288,7 @@ public final class ModelBuilder {
     }
 
     /**
-     * @return The candidates that can reach the remaining depth; if there are none, those with
+     * @return The candidates that can reach the remaining depth. If there are none, those with
      *   the largest maximal depth.
      */
     private List<EClass> deepest(final List<EClass> candidates, final int remaining) {
@@ -324,10 +322,11 @@ public final class ModelBuilder {
 
     /**
      * @return The number of elements of the containment: the required ones plus further ones as
-     *   long as the depth limit allows objects below; an optional single containment is set with
+     *   long as the depth limit allows objects below. An optional single containment is set with
      *   the optional probability (grow) or always (full).
      */
-    private int drawElementCount(final EReference containment, final int childDepth, final Plan plan, final Budget budget) {
+    private int drawElementCount(final EReference containment, final int childDepth, final Plan plan,
+                                 final Budget budget) {
         final int required = types.minimumCount(containment);
         final EClass type = containment.getEReferenceType();
         final boolean fitsDepth = childDepth + types.minimumDepthOfType(type) <= plan.depthLimit();
@@ -344,7 +343,8 @@ public final class ModelBuilder {
 
         final boolean fillsUp = plan.shape() == Shape.FULL && canReachLimit(type, childDepth, plan);
         final int minimum = fillsUp ? Math.max(required, 1) : required;
-        final int maximum = Math.max(minimum, types.maximumCount(containment));
+        final int maximumCount = types.maximumCount(containment);
+        final int maximum = Math.max(minimum, maximumCount);
 
         return drawCount(minimum, maximum);
     }
@@ -357,15 +357,58 @@ public final class ModelBuilder {
     }
 
     /**
+     * @return {@code true} if a tree with an object of the class as root fits the depth limit
+     *   below the depth.
+     */
+    private boolean fitsDepth(final EClass candidate, final int depth, final Plan plan) {
+        return depth + types.minimumDepth(candidate) <= plan.depthLimit();
+    }
+
+    /**
      * @return The concrete subtypes of the type whose minimal trees fit the depth limit and the
      *   free size, in the order of the type tables.
      */
-    private List<EClass> fittingSubtypes(final EClass type, final int depth, final Plan plan, final long freeSize) {
+    private List<EClass> fittingSubtypes(final EClass type, final int depth, final Plan plan,
+                                         final long freeSize) {
         return types.concreteSubtypesOf(type)
                     .stream()
-                    .filter(candidate -> depth + types.minimumDepth(candidate) <= plan.depthLimit())
+                    .filter(candidate -> fitsDepth(candidate, depth, plan))
                     .filter(candidate -> types.minimumSize(candidate) <= freeSize)
                     .toList();
+    }
+
+    private static <T> boolean hasSingleChoice(final List<T> choices) {
+        return choices.size() == 1;
+    }
+
+    /**
+     * Creates a builder of minimal trees ({@link #buildMinimal}): no optional feature gets a
+     *   value and arrays get only their required elements.
+     *
+     * @param types The classes of the models and their tables.
+     * @param values Draws the values of the attributes.
+     * @param randomness The source of the random numbers.
+     */
+    public static ModelBuilder minimal(final @NonNull ModelTypes types,
+                                       final @NonNull ValueDrawer values,
+                                       final @NonNull RandomGenerator randomness) {
+        final TreeMethod method = new TreeMethod.Grow(0);
+        final BuildSettings settings = new BuildSettings(method, BuildSettings.NO_SIZE_LIMIT, 0.0);
+
+        return new ModelBuilder(types, values, settings, randomness);
+    }
+
+    /**
+     * @return The candidates that full prefers, the deepest ones, or all candidates for grow.
+     */
+    private List<EClass> preferredOf(final List<EClass> candidates, final int depth, final Plan plan) {
+        if(plan.shape() != Shape.FULL) {
+            return candidates;
+        }
+
+        final int remaining = plan.depthLimit() - depth;
+
+        return deepest(candidates, remaining);
     }
 
     /**
@@ -378,21 +421,27 @@ public final class ModelBuilder {
 
     /**
      * @return The concrete subtype of the type with the smallest minimal size among those that
-     *   fit the depth limit; with none, the one with the smallest minimal depth.
+     *   fit the depth limit, with none the one with the smallest minimal depth.
      */
     private EClass smallestFittingDepth(final EClass type, final int depth, final Plan plan) {
         final List<EClass> subtypes = types.concreteSubtypesOf(type);
         final List<EClass> fittingDepth = subtypes.stream()
-                                                  .filter(candidate -> depth + types.minimumDepth(candidate) <= plan.depthLimit())
+                                                  .filter(candidate -> fitsDepth(candidate, depth, plan))
                                                   .toList();
         if(fittingDepth.isEmpty()) {
+            final Comparator<EClass> byMinimumDepth = Comparator.comparingInt(types::minimumDepth);
+            final String typeName = type.getName();
+
             return subtypes.stream()
-                           .min(Comparator.comparingInt(types::minimumDepth))
-                           .orElseThrow(() -> new IllegalStateException("The type " + type.getName() + " has no concrete subtype."));
+                           .min(byMinimumDepth)
+                           .orElseThrow(() -> new IllegalStateException("The type " + typeName
+                                                                        + " has no concrete subtype."));
         }
 
+        final Comparator<EClass> byMinimumSize = Comparator.comparingLong(types::minimumSize);
+
         return fittingDepth.stream()
-                           .min(Comparator.comparingLong(types::minimumSize))
+                           .min(byMinimumSize)
                            .orElseThrow();
     }
 
@@ -402,7 +451,9 @@ public final class ModelBuilder {
      */
     private static final class Budget {
         private final long limit;
+
         private long reserved;
+
         private long used;
 
         private Budget(final long limit) {
@@ -432,7 +483,7 @@ public final class ModelBuilder {
         }
 
         /**
-         * Turns the reservation of the object being created into a used object; its required
+         * Turns the reservation of the object being created into a used object. Its required
          *   containments stay reserved until they are built.
          */
         private void use() {

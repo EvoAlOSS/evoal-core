@@ -11,12 +11,17 @@ import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 
 import de.evoal.core.api.cdi.Component;
+import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 import de.evoal.models.v202704.optimisation.execution.TerminationCriterion;
+import de.evoal.models.v202704.optimisation.memory.Execution;
 import de.evoal.models.v202704.optimisation.memory.Individual;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 import de.evoal.models.v202704.optimisation.memory.IndividualStub;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
+import de.evoal.models.v202704.optimisation.memory.IterationStep;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
+import de.evoal.models.v202704.optimisation.memory.Rank;
 
 import de.evoal.optimisation.api.evaluation.BestSoFarRule;
 import de.evoal.optimisation.api.evaluation.ConfiguredEvaluationStrategy;
@@ -51,7 +56,7 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriterListener;
  *   occurrence. A predecessor that is not a member of the previous iteration, but an unchanged
  *   copy of one ({@link Lineage.Kind#IDENTITY}), stands for its original.
  *   The properties of a candidate and of its lineage become the properties of the individual
- *   and of its relationship; they have to be defined in the {@link ExecutionRecorder}.
+ *   and of its relationship. They have to be defined in the {@link ExecutionRecorder}.
  *   The rule of the evaluation strategy chooses the best individual so far
  *   ({@link BestSoFarRule}, {@link BestSoFarTracker}): by default the first member whose
  *   optimisation value is better than the values of all earlier ones.
@@ -70,14 +75,39 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriterListener;
 @Slf4j
 public class OptimisationRun {
     /**
+     * Chooses the best individual so far of the current run.
+     */
+    private BestSoFarTracker bestSoFar;
+
+    /**
+     * Provides the rule that chooses the best individual so far.
+     */
+    private final Supplier<BestSoFarRule> bestSoFarRule;
+
+    /**
      * Publishes the events of the run.
      */
     private final RunEventDispatcher events;
 
     /**
+     * Identifies the current execution of the run: the stubs that candidates hold from an
+     *   earlier execution are no targets of influences.
+     */
+    private Object execution = new Object();
+
+    /**
      * Creates the ids of the individuals.
      */
     private final IndividualIDGenerator idGenerator;
+
+    /**
+     * The stubs of the members of the previous iteration. The relationships of the next
+     *   iteration refer to them instead of the records, so a record never refers to an
+     *   earlier record and the run keeps only the iterations it needs in memory. Influences
+     *   may refer to stubs of any earlier iteration, which their candidates hold
+     *   ({@link Candidate#recordAs}).
+     */
+    private Map<Candidate, Individual> previousIndividuals = new IdentityHashMap<>();
 
     /**
      * Provides the execution of the run.
@@ -90,33 +120,8 @@ public class OptimisationRun {
     private final StatisticsWriter statistics;
 
     /**
-     * Chooses the best individual so far of the current run.
-     */
-    private BestSoFarTracker bestSoFar;
-
-    /**
-     * Provides the rule that chooses the best individual so far.
-     */
-    private final Supplier<BestSoFarRule> bestSoFarRule;
-
-    /**
-     * The stubs of the members of the previous iteration. The relationships of the next
-     *   iteration refer to them instead of the records, so a record never refers to an
-     *   earlier record and the run keeps only the iterations it needs in memory. Influences
-     *   may refer to stubs of any earlier iteration, which their candidates hold
-     *   ({@link Candidate#recordAs}).
-     */
-    private Map<Candidate, Individual> previousIndividuals = new IdentityHashMap<>();
-
-    /**
-     * Identifies the current execution of the run: the stubs that candidates hold from an
-     *   earlier execution are no targets of influences.
-     */
-    private Object execution = new Object();
-
-    /**
      * Whether a listener of the run reads the steps of the iterations
-     *   ({@link RunListener#readsSteps()}); otherwise the iterations have no steps.
+     *   ({@link RunListener#readsSteps()}). Otherwise the iterations have no steps.
      */
     private boolean withSteps;
 
@@ -126,7 +131,7 @@ public class OptimisationRun {
      * @param recorder Provides the execution of the run.
      * @param statistics The configured statistics writers.
      * @param evaluationStrategy The evaluation strategy of the run, whose rule chooses the
-     *   best individual so far; it is read when the run starts.
+     *   best individual so far, which is read when the run starts.
      */
     @Inject
     public OptimisationRun(final RunEventDispatcher events,
@@ -167,22 +172,34 @@ public class OptimisationRun {
     }
 
     /**
+     * @return {@code true} if the run continues after the iteration: the budget is not
+     *   exhausted, the search can continue and the termination criterion agrees.
+     */
+    private static boolean continues(final boolean withinBudget, final Progress progress,
+                                     final TerminationCriterion criterion, final Iteration iteration) {
+        return withinBudget && progress == Progress.CONTINUE && criterion.shouldContinue(iteration);
+    }
+
+    /**
      * Executes a run.
      *
      * @param criterion Decides after every iteration whether the run continues.
      * @param procedure The algorithm-specific part of the run.
      */
     public void execute(final TerminationCriterion criterion, final SearchProcedure procedure) {
-        bestSoFar = new BestSoFarTracker(bestSoFarRule.get());
+        final BestSoFarRule rule = bestSoFarRule.get();
+        bestSoFar = new BestSoFarTracker(rule);
         previousIndividuals = new IdentityHashMap<>();
         execution = new Object();
 
         final List<RunListener> listeners = List.of(new StatisticsWriterListener(statistics));
-        withSteps = listeners.stream().anyMatch(RunListener::readsSteps);
+        withSteps = listeners.stream()
+                             .anyMatch(RunListener::readsSteps);
 
         events.dispatchTo(listeners);
         try {
-            events.publish(new RunStarted(recorder.getExecution()));
+            final Execution recordedExecution = recorder.getExecution();
+            events.publish(new RunStarted(recordedExecution));
 
             int number = 0;
             boolean withinBudget = true;
@@ -198,7 +215,7 @@ public class OptimisationRun {
             final Population initialPopulation = procedure.population();
             Iteration iteration = finishIteration(number, initialPopulation, !withinBudget);
 
-            while(withinBudget && progress == Progress.CONTINUE && criterion.shouldContinue(iteration)) {
+            while(continues(withinBudget, progress, criterion, iteration)) {
                 number += 1;
 
                 events.publish(new IterationStarted(number));
@@ -214,11 +231,12 @@ public class OptimisationRun {
 
             final IndividualRecord bestIndividual = bestSoFar.best();
             if(bestIndividual != null) {
-                log.info("Finished after iteration {}, best individual: {} -> {}.",
-                         number, bestIndividual.getInput(), bestSoFar.bestValue());
+                final TypedEObject bestInput = bestIndividual.getInput();
+                final OptimisationValue bestValue = bestSoFar.bestValue();
+                log.info("Finished after iteration {}, best individual: {} -> {}.", number, bestInput, bestValue);
             }
 
-            events.publish(new RunFinished(recorder.getExecution()));
+            events.publish(new RunFinished(recordedExecution));
         } finally {
             events.stopDispatching();
         }
@@ -236,36 +254,43 @@ public class OptimisationRun {
      *   the iteration gets the metric {@value EvaluationService#INTERRUPTED_METRIC}.
      * @return The memory state.
      */
-    private Iteration finishIteration(final int number, final Population population, final boolean interrupted) {
+    private Iteration finishIteration(final int number, final Population population,
+                                      final boolean interrupted) {
         final IterationRecording recording = new IterationRecording(idGenerator, recorder, previousIndividuals,
                                                                     execution);
 
         final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
         iteration.setNumber(number);
+        final List<ExecutedStep> steps = population.steps();
         if(withSteps) {
-            iteration.getSteps().addAll(recording.toSteps(population.steps()));
+            final List<IterationStep> recordedSteps = recording.toSteps(steps);
+            iteration.getSteps().addAll(recordedSteps);
         } else {
-            recording.numberSteps(population.steps());
+            recording.numberSteps(steps);
         }
 
-        final List<IterationRecording.Occurrence> members = recording.occurrencesOf(population.members());
-        iteration.getRanks().addAll(recording.toRanks(members, population.ranks()));
+        final List<Candidate> memberCandidates = population.members();
+        final List<IterationRecording.Occurrence> members = recording.occurrencesOf(memberCandidates);
+        final List<List<Integer>> ranks = population.ranks();
+        final List<Rank> recordedRanks = recording.toRanks(members, ranks);
+        iteration.getRanks().addAll(recordedRanks);
 
-        final List<ExecutedStep> steps = population.steps();
         if(interrupted) {
             bestSoFar.updateInterrupted(recording, steps, members);
             iteration.getMetrics().put(EvaluationService.INTERRUPTED_METRIC, 1L);
         } else {
             bestSoFar.update(recording, steps, members);
         }
-        iteration.setBestSoFar(bestSoFar.best());
+        final IndividualRecord best = bestSoFar.best();
+        iteration.setBestSoFar(best);
 
         final Map<Candidate, Individual> individualsOfMembers = new IdentityHashMap<>();
         for(final IterationRecording.Occurrence occurrence : members) {
             final IndividualRecord individual = recording.inRanks(occurrence);
             final IndividualStub stub = stubOf(individual, number);
-            individualsOfMembers.put(occurrence.candidate(), stub);
-            occurrence.candidate().recordAs(stub, execution);
+            final Candidate candidate = occurrence.candidate();
+            individualsOfMembers.put(candidate, stub);
+            candidate.recordAs(stub, execution);
         }
 
         previousIndividuals = individualsOfMembers;
@@ -279,22 +304,28 @@ public class OptimisationRun {
         return iteration;
     }
 
+    private static void logExhaustedBudget(final EvaluationBudgetExhaustedException exception,
+                                           final int iteration) {
+        final String message = exception.getMessage();
+        log.info("{} Terminating optimisation in iteration {}.", message, iteration);
+    }
+
     /**
      * @return The stub of a record of the given iteration: the same id and values, shared
      *   input and output, a copy of the fitness, no relationships and no properties.
      */
     static IndividualStub stubOf(final IndividualRecord record, final int iteration) {
         final IndividualStub stub = MemoryFactory.eINSTANCE.createIndividualStub();
-        stub.setId(record.getId());
-        stub.setInput(record.getInput());
-        stub.setOutput(record.getOutput());
-        stub.getFitness().addAll(record.getFitness());
+        final int id = record.getId();
+        final TypedEObject input = record.getInput();
+        final TypedEObject output = record.getOutput();
+        final List<Double> fitness = record.getFitness();
+        stub.setId(id);
+        stub.setInput(input);
+        stub.setOutput(output);
+        stub.getFitness().addAll(fitness);
         stub.setIteration(iteration);
 
         return stub;
-    }
-
-    private static void logExhaustedBudget(final EvaluationBudgetExhaustedException exception, final int iteration) {
-        log.info("{} Terminating optimisation in iteration {}.", exception.getMessage(), iteration);
     }
 }

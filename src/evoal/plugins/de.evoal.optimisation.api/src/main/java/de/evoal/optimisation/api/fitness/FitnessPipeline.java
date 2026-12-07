@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import org.eclipse.emf.ecore.EStructuralFeature;
+
 import de.evoal.models.core.ecore.TypedEObject;
 
 import de.evoal.optimisation.api.constraints.ViolationRecord;
@@ -42,7 +44,7 @@ public final class FitnessPipeline {
     /**
      * @param goals The goals of the problem.
      * @param configuredSteps The steps configured in {@code 'fitness-pipeline'}, in their
-     *   order; they run after the direction step.
+     *   order. They run after the direction step.
      * @throws IllegalArgumentException if a {@link Scalarisation} is not the last step, or a
      *   step that {@link RequiresObjectiveUnits requires the units of the objectives} runs
      *   after one that {@link ChangesUnits changes them}.
@@ -53,7 +55,9 @@ public final class FitnessPipeline {
 
         this.goals = goals;
         this.initialLayout = FitnessLayout.of(goals);
-        this.steps = Stream.concat(Stream.of(new DirectionStep()), configuredSteps.stream())
+        final Stream<FitnessStep> directionStep = Stream.of(new DirectionStep());
+        final Stream<FitnessStep> laterSteps = configuredSteps.stream();
+        this.steps = Stream.concat(directionStep, laterSteps)
                            .toList();
         this.layout = foldLayouts();
     }
@@ -89,8 +93,9 @@ public final class FitnessPipeline {
             fitness = step.apply(context, fitness);
         }
 
-        if(!layout.equals(fitness.layout())) {
-            throw new IllegalStateException("The fitness pipeline returned the components " + fitness.layout()
+        final FitnessLayout returnedLayout = fitness.layout();
+        if(!layout.equals(returnedLayout)) {
+            throw new IllegalStateException("The fitness pipeline returned the components " + returnedLayout
                                             + " instead of " + layout + ".");
         }
 
@@ -122,10 +127,26 @@ public final class FitnessPipeline {
     }
 
     /**
-     * @return The steps, in the order in which they run.
+     * Checks that no step that requires the units of the objectives runs after a step that
+     *   changes them. There is no check in the language yet.
      */
-    public List<FitnessStep> steps() {
-        return steps;
+    private static void requireObjectiveUnits(final List<FitnessStep> configuredSteps) {
+        final int numberOfSteps = configuredSteps.size();
+        final int firstUnitChange = IntStream.range(0, numberOfSteps)
+                                             .filter(index -> configuredSteps.get(index) instanceof ChangesUnits)
+                                             .findFirst()
+                                             .orElse(numberOfSteps);
+        final List<FitnessStep> misplaced = configuredSteps.subList(firstUnitChange, numberOfSteps)
+                                                           .stream()
+                                                           .filter(RequiresObjectiveUnits.class::isInstance)
+                                                           .toList();
+
+        if(!misplaced.isEmpty()) {
+            final FitnessStep unitChange = configuredSteps.get(firstUnitChange);
+
+            throw new IllegalArgumentException("The steps " + misplaced + " work in the units of the objectives and"
+                                               + " must run before '" + unitChange + "', which changes the units.");
+        }
     }
 
     /**
@@ -145,34 +166,21 @@ public final class FitnessPipeline {
     }
 
     /**
-     * Checks that no step that requires the units of the objectives runs after a step that
-     *   changes them. There is no check in the language yet.
+     * @return The steps, in the order in which they run.
      */
-    private static void requireObjectiveUnits(final List<FitnessStep> configuredSteps) {
-        final int firstUnitChange = IntStream.range(0, configuredSteps.size())
-                                             .filter(index -> configuredSteps.get(index) instanceof ChangesUnits)
-                                             .findFirst()
-                                             .orElse(configuredSteps.size());
-        final List<FitnessStep> misplaced = configuredSteps.subList(firstUnitChange, configuredSteps.size())
-                                                           .stream()
-                                                           .filter(RequiresObjectiveUnits.class::isInstance)
-                                                           .toList();
-
-        if(!misplaced.isEmpty()) {
-            final FitnessStep unitChange = configuredSteps.get(firstUnitChange);
-
-            throw new IllegalArgumentException("The steps " + misplaced + " work in the units of the objectives and must"
-                                               + " run before '" + unitChange + "', which changes the units.");
-        }
+    public List<FitnessStep> steps() {
+        return steps;
     }
 
     private Fitness toInitialFitness(final TypedEObject objectives) {
-        final double[] values = new double[goals.size()];
+        final int numberOfGoals = goals.size();
+        final double[] values = new double[numberOfGoals];
 
         for(int index = 0; index < values.length; ++index) {
             final Goal goal = goals.get(index);
+            final EStructuralFeature objective = goal.objective();
 
-            values[index] = objectives.eGetAsDouble(goal.objective());
+            values[index] = objectives.eGetAsDouble(objective);
         }
 
         return new Fitness(initialLayout, values);

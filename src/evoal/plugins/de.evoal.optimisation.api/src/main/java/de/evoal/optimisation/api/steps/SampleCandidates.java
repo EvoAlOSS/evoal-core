@@ -67,15 +67,6 @@ public final class SampleCandidates implements Initialization, Resampler {
         state.setCandidates(sampled);
     }
 
-    /**
-     * @return The next candidate of the provider, without predecessor.
-     * @throws IllegalStateException if the provider has no further candidates.
-     */
-    @Override
-    public Candidate resample(final SearchState state, final int index) {
-        return new Candidate(next(), Lineage.NONE);
-    }
-
     private TypedEObject next() {
         if(source == null) {
             source = provider.create().iterator();
@@ -86,5 +77,14 @@ public final class SampleCandidates implements Initialization, Resampler {
         }
 
         return source.next();
+    }
+
+    /**
+     * @return The next candidate of the provider, without predecessor.
+     * @throws IllegalStateException if the provider has no further candidates.
+     */
+    @Override
+    public Candidate resample(final SearchState state, final int index) {
+        return new Candidate(next(), Lineage.NONE);
     }
 }

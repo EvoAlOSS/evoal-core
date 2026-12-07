@@ -2,9 +2,11 @@ package de.evoal.optimisation.main.initial;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.random.RandomGenerator;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import jakarta.enterprise.context.Dependent;
@@ -34,8 +36,8 @@ import de.evoal.optimisation.api.models.ModelCandidates;
  * The random population ({@code 'random-population'}): every feature of the search space gets a
  *   random value (see {@link ValueDrawer}), structured data a random model of its DL type
  *   (see {@link ModelBuilder}) built with the {@code method}. The models are checked when the
- *   stream of candidates is created; a model that cannot be built is reported with all its
- *   problems.
+ *   stream of candidates is created, and a model that cannot be built is reported with all
+ *   its problems.
  */
 @Slf4j
 @Dependent
@@ -47,27 +49,27 @@ public class RandomInitialCandidates implements InitialCandidatesProvider {
     private static final String STREAM = "de.evoal.optimisation.core.random-population";
 
     /**
-     * The name of the random stream of this instance ({@link RandomService#streamName}).
-     */
-    private String streamName;
-
-    /**
      * The model features of the search space, their DL types and the builder settings.
      */
     @Inject
     private ModelCandidates models;
-
-    /**
-     * The settings of the builder of models; {@code null} if the configuration has no
-     *   {@code method}.
-     */
-    private BuildSettings settings;
 
     @Inject
     private RandomService randomService;
 
     @Inject @Named("search-space")
     private Space searchSpace;
+
+    /**
+     * The settings of the builder of models, {@code null} if the configuration has no
+     *   {@code method}.
+     */
+    private BuildSettings settings;
+
+    /**
+     * The name of the random stream of this instance ({@link RandomService#streamName}).
+     */
+    private String streamName;
 
     @Override
     public Stream<TypedEObject> create() {
@@ -78,7 +80,7 @@ public class RandomInitialCandidates implements InitialCandidatesProvider {
 
         return Stream.generate(() -> {
             final int index = counter.getAndIncrement();
-            log.info("Creating random initial candidate #{}.", index);
+            log.debug("Creating random initial candidate #{}.", index);
 
             final TypedEObject object = searchSpace.newEObject();
             for(final EStructuralFeature feature : searchSpace) {
@@ -112,7 +114,8 @@ public class RandomInitialCandidates implements InitialCandidatesProvider {
 
         for(final EStructuralFeature feature : searchSpace) {
             if(feature instanceof EReference model) {
-                roots.add(model.getEReferenceType());
+                final EClass rootType = model.getEReferenceType();
+                roots.add(rootType);
             } else {
                 values.problemOf((EAttribute) feature)
                       .ifPresent(problems::add);
@@ -131,14 +134,18 @@ public class RandomInitialCandidates implements InitialCandidatesProvider {
         }
 
         final ModelTypes types = models.types();
-        problems.addAll(types.problems());
-        problems.addAll(ModelCandidates.problemsOfSettings(settings, types, roots));
+        final List<String> typeProblems = types.problems();
+        problems.addAll(typeProblems);
+
+        final List<String> settingsProblems = ModelCandidates.problemsOfSettings(settings, types, roots);
+        problems.addAll(settingsProblems);
         requireNoProblems(problems);
 
         final List<String> excludedLeaves = ModelCandidates.excludedLeavesOf(settings, types);
         if(!excludedLeaves.isEmpty()) {
-            log.warn("The 'subtype-weights' of 'random-population' exclude {}, which end a branch: the repairs of 'maximum-depth' and 'maximum-size' can still insert them.",
-                     String.join(", ", excludedLeaves));
+            final String excluded = String.join(", ", excludedLeaves);
+            log.warn("The 'subtype-weights' of 'random-population' exclude {}, which end a branch: the repairs of "
+                     + "'maximum-depth' and 'maximum-size' can still insert them.", excluded);
         }
 
         return Optional.of(new ModelBuilder(types, values, settings, randomness));
@@ -149,17 +156,30 @@ public class RandomInitialCandidates implements InitialCandidatesProvider {
             return;
         }
 
-        final String message = "'random-population' cannot create candidates: " + String.join("; ", problems) + ".";
+        final String sentences = problems.stream()
+                                         .map(RandomInitialCandidates::toSentence)
+                                         .collect(Collectors.joining(" "));
+        final String message = "'random-population' cannot create candidates. " + sentences;
         log.error(message);
 
         throw new IllegalArgumentException(message);
     }
 
     /**
+     * @return The problem as a sentence: with an upper-case first letter and a full stop.
+     */
+    private static String toSentence(final String problem) {
+        final String first = problem.substring(0, 1);
+        final String rest = problem.substring(1);
+
+        return first.toUpperCase(Locale.ROOT) + rest + ".";
+    }
+
+    /**
      * @return The random value of the feature: a model for structured data, else a value of the
      *   attribute.
      *
-     * @param models The builder of the models; {@code null} if the search space has no
+     * @param models The builder of the models, {@code null} if the search space has no
      *   structured data.
      */
     private static Object valueOf(final EStructuralFeature feature,

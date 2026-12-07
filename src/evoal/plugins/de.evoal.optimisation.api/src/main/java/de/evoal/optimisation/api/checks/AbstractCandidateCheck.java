@@ -61,6 +61,14 @@ public abstract class AbstractCandidateCheck implements CandidateCheck {
         this.maximumAttempts = maximumAttempts;
     }
 
+    /**
+     * Reads the attributes of the check type.
+     *
+     * @param configuration The configuration of the check.
+     * @throws InitializationException if the configuration cannot be used.
+     */
+    protected abstract void configure(EObject configuration) throws InitializationException;
+
     @Override
     public final CandidateCheck init(final EObject configuration) throws InitializationException {
         final EEnumLiteral literal = helper.lookup(configuration, "reaction");
@@ -74,14 +82,6 @@ public abstract class AbstractCandidateCheck implements CandidateCheck {
 
         return this;
     }
-
-    /**
-     * Reads the attributes of the check type.
-     *
-     * @param configuration The configuration of the check.
-     * @throws InitializationException if the configuration cannot be used.
-     */
-    protected abstract void configure(EObject configuration) throws InitializationException;
 
     @Override
     public int maximumAttempts() {

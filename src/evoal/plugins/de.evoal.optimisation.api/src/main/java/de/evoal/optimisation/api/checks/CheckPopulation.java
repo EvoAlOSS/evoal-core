@@ -32,10 +32,10 @@ public final class CheckPopulation extends CheckStep {
     private final Evaluator evaluator;
 
     /**
-     * @param checks The population checks, in the configured order.
+     * @param checks The population checks with the replacement sources of the current run.
      * @param evaluator Evaluates the replacements.
      */
-    public CheckPopulation(final List<ConfiguredCheck> checks, final Evaluator evaluator) {
+    private CheckPopulation(final List<RunCheck> checks, final Evaluator evaluator) {
         super(checks, null);
         this.evaluator = evaluator;
     }
@@ -59,18 +59,32 @@ public final class CheckPopulation extends CheckStep {
         final BatchEvaluation batch = evaluator.evaluateAll(inputs);
         final List<Evaluation> evaluations = batch.evaluations();
         for(int i = 0; i < evaluations.size(); ++i) {
-            replacements.get(i).evaluate(evaluations.get(i));
+            final Candidate replacement = replacements.get(i);
+            final Evaluation evaluation = evaluations.get(i);
+            replacement.evaluate(evaluation);
         }
 
         // members whose replacement could not be evaluated stay
         final List<Candidate> population = new ArrayList<>(checked.size());
         for(int i = 0; i < checked.size(); ++i) {
             final Candidate candidate = checked.get(i);
-            population.add(candidate.isEvaluated() ? candidate : members.get(i));
+            final Candidate kept = candidate.isEvaluated() ? candidate : members.get(i);
+            population.add(kept);
         }
         state.setPopulation(population);
 
         batch.rethrowExhaustion();
+    }
+
+    /**
+     * @param checks The population checks, in the configured order.
+     * @param evaluator Evaluates the replacements.
+     * @return A step with new replacement sources for the current run.
+     */
+    public static CheckPopulation of(final List<ConfiguredCheck> checks, final Evaluator evaluator) {
+        final List<RunCheck> runChecks = runChecksOf(checks);
+
+        return new CheckPopulation(runChecks, evaluator);
     }
 
     /**
@@ -87,7 +101,9 @@ public final class CheckPopulation extends CheckStep {
      *   over. If the failed candidate is a replacement of this step itself, the new one
      *   replaces the member that one replaced.
      */
-    private static Candidate replacementOf(final Candidate failed, final String reason, final ReplacementSource source) {
+    private static Candidate replacementOf(final Candidate failed,
+                                           final String reason,
+                                           final ReplacementSource source) {
         final boolean replacedInThisStep = !failed.isEvaluated();
         final Lineage failedLineage = failed.lineage();
 
@@ -103,7 +119,9 @@ public final class CheckPopulation extends CheckStep {
         final Lineage lineage = Lineage.replacement(replaced)
                                        .withProperty(REASON, reason);
 
-        return new Candidate(source.next(), lineage);
+        final TypedEObject input = source.next();
+
+        return new Candidate(input, lineage);
     }
 
     /**
@@ -111,7 +129,8 @@ public final class CheckPopulation extends CheckStep {
      *   with the reason as its own property.
      */
     private static Candidate unrelated(final String reason, final ReplacementSource source) {
-        final Candidate replacement = new Candidate(source.next(), Lineage.NONE);
+        final TypedEObject input = source.next();
+        final Candidate replacement = new Candidate(input, Lineage.NONE);
         replacement.setProperty(REASON, reason);
 
         return replacement;

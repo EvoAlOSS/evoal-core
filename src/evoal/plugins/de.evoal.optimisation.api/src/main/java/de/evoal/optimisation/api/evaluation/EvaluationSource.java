@@ -45,7 +45,9 @@ public enum EvaluationSource {
      */
     public static Set<EvaluationSource> of(final OptimisationFunction function) {
         if(function instanceof EvaluationSourceProvider provider) {
-            return Set.copyOf(provider.getEvaluationSources());
+            final Set<EvaluationSource> sources = provider.getEvaluationSources();
+
+            return Set.copyOf(sources);
         }
 
         return Set.of(REAL);

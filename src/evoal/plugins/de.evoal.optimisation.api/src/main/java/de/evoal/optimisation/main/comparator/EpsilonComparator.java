@@ -10,12 +10,12 @@ import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.exceptions.InitializationException;
 
 /**
- * The epsilon-level comparison (DL type {@code 'epsilon-comparator'}; T. Takahama, S. Sakai:
+ * The epsilon-level comparison (DL type {@code 'epsilon-comparator'}, T. Takahama, S. Sakai:
  *   Constrained optimization by the epsilon constrained differential evolution with
  *   gradient-based mutation and feasible elites. IEEE Congress on Evolutionary Computation
  *   2006, pp. 1-8): a candidate whose violation of the group is at most {@code epsilon} counts
  *   as feasible. Two feasible candidates, and two candidates with the same violation, are
- *   compared by their fitness; a feasible candidate is better than an infeasible one; two
+ *   compared by their fitness. A feasible candidate is better than an infeasible one, and two
  *   other infeasible candidates are compared by their violation.
  */
 @Dependent
@@ -74,7 +74,9 @@ public class EpsilonComparator extends AbstractFeasibilityComparator {
         try {
             epsilon = requireEpsilon(configuredEpsilon);
         } catch(final IllegalArgumentException e) {
-            throw new InitializationException(e.getMessage());
+            final String message = e.getMessage();
+
+            throw new InitializationException(message);
         }
 
         return this;

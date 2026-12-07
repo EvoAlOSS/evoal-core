@@ -120,18 +120,18 @@ public class LearnedLinkageWriter implements StatisticsWriter {
         }
 
         final List<Column> columns = new ArrayList<>();
-        columns.add(new Column("iteration", ColumnType.Integer));
+        columns.add(new Column("iteration", ColumnType.INTEGER));
         for(final LinkageGroup group : groups) {
             final String name = DistributionMetrics.nameOf(group);
             switch(group) {
                 case Correlation correlation -> {
-                    columns.add(new Column("declared-" + name, ColumnType.Double));
-                    columns.add(new Column("learned-" + name, ColumnType.Double));
-                    columns.add(new Column("difference-" + name, ColumnType.Double));
+                    columns.add(new Column("declared-" + name, ColumnType.DOUBLE));
+                    columns.add(new Column("learned-" + name, ColumnType.DOUBLE));
+                    columns.add(new Column("difference-" + name, ColumnType.DOUBLE));
                 }
                 case BuildingBlock block -> {
-                    columns.add(new Column("within-" + name, ColumnType.Double));
-                    columns.add(new Column("between-" + name, ColumnType.Double));
+                    columns.add(new Column("within-" + name, ColumnType.DOUBLE));
+                    columns.add(new Column("between-" + name, ColumnType.DOUBLE));
                 }
             }
         }

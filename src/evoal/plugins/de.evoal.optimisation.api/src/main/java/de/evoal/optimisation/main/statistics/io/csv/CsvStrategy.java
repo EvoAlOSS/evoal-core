@@ -28,15 +28,15 @@ import de.evoal.optimisation.api.statistics.writer.Column;
 @Named("csv")
 public class CsvStrategy extends WriterStrategy {
     /**
-     * The header each output was created with.
-     */
-    private final Map<String, List<Column>> headers = new HashMap<>();
-
-    /**
      * Provides the folder the CSV files are written to.
      */
     @Inject
     private CurrentEvaluation evaluation;
+
+    /**
+     * The header each output was created with.
+     */
+    private final Map<String, List<Column>> headers = new HashMap<>();
 
     /**
      * The open writers by output name.
@@ -62,13 +62,15 @@ public class CsvStrategy extends WriterStrategy {
             return existingWriter;
         }
 
-        final File csvFile = new File(evaluation.outputFolder(), name + ".csv");
+        final File outputFolder = evaluation.outputFolder();
+        final File csvFile = new File(outputFolder, name + ".csv");
         final File parentFolder = csvFile.getParentFile();
         parentFolder.mkdirs();
 
         final CsvWriter writer = new CsvWriter(name, csvFile, context, header);
         writers.put(name, writer);
-        headers.put(name, List.copyOf(header));
+        final List<Column> headerCopy = List.copyOf(header);
+        headers.put(name, headerCopy);
 
         return writer;
     }

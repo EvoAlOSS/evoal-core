@@ -17,6 +17,7 @@ import org.mockito.Mockito;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
@@ -70,8 +71,14 @@ public class SearchSpaceDistanceFitnessTest {
                .thenReturn(targets);
     }
 
+    private void inject(final String name, final Object value) throws ReflectiveOperationException {
+        final Field field = SearchSpaceDistanceFitness.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(function, value);
+    }
+
     @BeforeEach
-    public void configureTheMapping() throws Exception {
+    public void setUp() throws Exception {
         inject("annotations", annotations);
         inject("attributes", attributes);
         inject("optimisationSpace", optimisationSpace);
@@ -101,12 +108,6 @@ public class SearchSpaceDistanceFitnessTest {
                .thenReturn(mappings);
     }
 
-    private void inject(final String name, final Object value) throws ReflectiveOperationException {
-        final Field field = SearchSpaceDistanceFitness.class.getDeclaredField(name);
-        field.setAccessible(true);
-        field.set(function, value);
-    }
-
     /**
      * @return A space of real data with the names.
      */
@@ -121,7 +122,8 @@ public class SearchSpaceDistanceFitnessTest {
             eClass.getEStructuralFeatures().add(attribute);
         }
 
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(eClass);
 
         return new Space(eClass);
     }
@@ -130,7 +132,7 @@ public class SearchSpaceDistanceFitnessTest {
     @DisplayName("given a mapped input without a target value")
     class MissingTarget {
         @BeforeEach
-        public void configureNoTarget() {
+        public void setUp() {
             configureTargets();
         }
 
@@ -151,7 +153,7 @@ public class SearchSpaceDistanceFitnessTest {
     @DisplayName("given a target that names a data twice")
     class TwoTargetsOfOneData {
         @BeforeEach
-        public void configureTwoTargets() {
+        public void setUp() {
             configureTargets(1.0, 2.0);
         }
 
@@ -174,7 +176,7 @@ public class SearchSpaceDistanceFitnessTest {
     @DisplayName("given a target value for every mapped input")
     class ValidConfiguration {
         @BeforeEach
-        public void configureTheTarget() throws Exception {
+        public void setUp() throws Exception {
             configureTargets(2.0);
             function.init(configuration);
         }

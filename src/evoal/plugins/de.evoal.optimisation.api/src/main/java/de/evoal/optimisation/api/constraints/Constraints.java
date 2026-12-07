@@ -24,7 +24,7 @@ public final class Constraints {
     private final Set<String> groups;
 
     /**
-     * @param all The constraints in the order of the DDL; their numbers are their positions,
+     * @param all The constraints in the order of the DDL. Their numbers are their positions,
      *   from 1.
      * @throws IllegalArgumentException if a number does not match the position.
      */
@@ -102,7 +102,7 @@ public final class Constraints {
      */
     public void requireGroup(final String group) {
         if(!hasGroup(group)) {
-            throw new IllegalArgumentException("The constraint group '" + group + "' is not declared in the DDL; the "
+            throw new IllegalArgumentException("The constraint group '" + group + "' is not declared in the DDL. The "
                                                + "groups are " + groups + ".");
         }
     }

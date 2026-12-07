@@ -99,6 +99,22 @@ public final class ViolationRecord {
     }
 
     /**
+     * @param group The name of a group.
+     * @return The sum of the squared degrees of the constraints of the group, the quadratic
+     *   loss of the penalty methods (e.g. T. P. Runarsson, X. Yao: Stochastic ranking for
+     *   constrained evolutionary optimization. IEEE Transactions on Evolutionary Computation
+     *   4(3), 2000, pp. 284-294, eq. 5).
+     * @throws IllegalArgumentException if the problem has no constraint in the group.
+     */
+    public double squaredViolation(final String group) {
+        return constraints.inGroup(group)
+                          .stream()
+                          .mapToDouble(this::degree)
+                          .map(degree -> degree * degree)
+                          .sum();
+    }
+
+    /**
      * @return The degree of every constraint as memory model property, by the property name
      *   {@value #PROPERTY_PREFIX}{@code <number>}, in the order of the constraints.
      */
@@ -106,7 +122,9 @@ public final class ViolationRecord {
         final Map<String, Double> properties = new LinkedHashMap<>();
 
         for(final Constraint constraint : constraints.all()) {
-            properties.put(propertyName(constraint), degree(constraint));
+            final String name = propertyName(constraint);
+            final double degree = degree(constraint);
+            properties.put(name, degree);
         }
 
         return properties;
@@ -126,22 +144,6 @@ public final class ViolationRecord {
         return constraints.inGroup(group)
                           .stream()
                           .mapToDouble(this::degree)
-                          .sum();
-    }
-
-    /**
-     * @param group The name of a group.
-     * @return The sum of the squared degrees of the constraints of the group, the quadratic
-     *   loss of the penalty methods (e.g. T. P. Runarsson, X. Yao: Stochastic ranking for
-     *   constrained evolutionary optimization. IEEE Transactions on Evolutionary Computation
-     *   4(3), 2000, pp. 284-294, eq. 5).
-     * @throws IllegalArgumentException if the problem has no constraint in the group.
-     */
-    public double squaredViolation(final String group) {
-        return constraints.inGroup(group)
-                          .stream()
-                          .mapToDouble(this::degree)
-                          .map(degree -> degree * degree)
                           .sum();
     }
 }

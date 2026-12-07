@@ -25,7 +25,7 @@ import de.evoal.core.api.cdi.ScopeControl;
  *   for other independent work per candidate, e.g., the moves of the particles of a swarm.
  * <p>
  * The number of threads is read from {@link CoreBlackboardEntries#EVALUATION_THREADS}
- *   ({@code -Bcore:evaluation-threads=...}; the start scripts pass the environment variable
+ *   ({@code -Bcore:evaluation-threads=...}, the start scripts pass the environment variable
  *   {@code EVOAL_THREADS}). The default is the number of available processors. The results
  *   of a run do not depend on the number of threads.
  * <p>
@@ -41,6 +41,11 @@ public class EvaluationExecutor {
     private Blackboard board;
 
     /**
+     * The threads, created on the first submission.
+     */
+    private ExecutorService executor;
+
+    /**
      * Takes the scopes of the run to the threads, {@code null} for an executor with a fixed
      *   number of threads.
      */
@@ -53,53 +58,32 @@ public class EvaluationExecutor {
     private int threads;
 
     /**
-     * The threads, created on the first submission.
-     */
-    private ExecutorService executor;
-
-    /**
      * Creates an executor whose number of threads is read from the blackboard.
      */
     public EvaluationExecutor() {
     }
 
     /**
-     * Creates an executor with a fixed number of threads, e.g., for testing.
-     *
-     * @param threads The number of threads.
-     * @return The executor.
+     * Waits for a task. The tasks catch their failures, so the future only fails if the
+     *   thread is interrupted.
      */
-    public static EvaluationExecutor withThreads(final int threads) {
-        final EvaluationExecutor executor = new EvaluationExecutor();
-        executor.threads = requireValidThreadCount(threads, Integer.toString(threads));
-
-        return executor;
+    private static <T> Result<T> await(final Future<Result<T>> future) {
+        try {
+            return future.get();
+        } catch(final InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while waiting for a task.", e);
+        } catch(final ExecutionException e) {
+            final Throwable cause = e.getCause();
+            throw new IllegalStateException("A task ended unexpectedly.", cause);
+        }
     }
 
     /**
-     * @return The number of threads (at least 1).
+     * @return {@code true} iff threads have been created and not yet stopped.
      */
-    public int threads() {
-        if(threads == 0) {
-            threads = readThreadCount();
-            log.info("Evaluating with up to {} thread(s).", threads);
-        }
-
-        return threads;
-    }
-
-    /**
-     * Submits a task to the threads, which are created on the first submission.
-     *
-     * @param task The task.
-     * @return The future of the task.
-     */
-    private <T> Future<T> submit(final Callable<T> task) {
-        if(executor == null) {
-            executor = Executors.newFixedThreadPool(threads(), new EvaluationThreadFactory());
-        }
-
-        return executor.submit(task);
+    boolean hasThreads() {
+        return executor != null;
     }
 
     /**
@@ -114,26 +98,20 @@ public class EvaluationExecutor {
      *   checked exception is wrapped in an {@link IllegalStateException}.
      */
     public <T> List<T> invokeAll(final List<? extends Callable<T>> tasks) {
-        final List<Result<T>> results = new ArrayList<>(tasks.size());
-
-        if(tasks.size() <= 1 || threads() <= 1) {
-            tasks.forEach(task -> results.add(Result.of(task)));
-        } else {
-            final ScopeControl.Bindings bindings = scopes == null ? null : scopes.capture();
-            final List<Future<Result<T>>> futures = new ArrayList<>(tasks.size());
-            tasks.forEach(task -> futures.add(submit(() -> bindings == null ? Result.of(task) : bindings.call(() -> Result.of(task)))));
-            futures.forEach(future -> results.add(await(future)));
-        }
+        final boolean sequential = tasks.size() <= 1 || threads() <= 1;
+        final List<Result<T>> results = sequential ? runSequentially(tasks) : runInParallel(tasks);
 
         Throwable failure = null;
         final List<T> values = new ArrayList<>(results.size());
         for(final Result<T> result : results) {
-            if(result.failure() == null) {
-                values.add(result.value());
+            final Throwable resultFailure = result.failure();
+            if(resultFailure == null) {
+                final T value = result.value();
+                values.add(value);
             } else if(failure == null) {
-                failure = result.failure();
+                failure = resultFailure;
             } else {
-                failure.addSuppressed(result.failure());
+                failure.addSuppressed(resultFailure);
             }
         }
 
@@ -150,19 +128,83 @@ public class EvaluationExecutor {
         return values;
     }
 
-    /**
-     * Waits for a task. The tasks catch their failures, so the future only fails if the
-     *   thread is interrupted.
-     */
-    private static <T> Result<T> await(final Future<Result<T>> future) {
-        try {
-            return future.get();
-        } catch(final InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted while waiting for a task.", e);
-        } catch(final ExecutionException e) {
-            throw new IllegalStateException("A task ended unexpectedly.", e.getCause());
+    private int readThreadCount() {
+        final Object configured = board.getOrNull(CoreBlackboardEntries.EVALUATION_THREADS);
+
+        if(configured == null || configured.toString().isBlank()) {
+            return Runtime.getRuntime()
+                          .availableProcessors();
         }
+
+        final String text = configured.toString();
+        final String trimmed = text.trim();
+        try {
+            final int value = configured instanceof Number number ? number.intValue() : Integer.parseInt(trimmed);
+
+            return requireValidThreadCount(value, text);
+        } catch(final NumberFormatException e) {
+            throw new IllegalArgumentException("The value of " + CoreBlackboardEntries.EVALUATION_THREADS
+                                               + " is not a number: " + configured, e);
+        }
+    }
+
+    private static int requireValidThreadCount(final int value, final String configured) {
+        if(value < 1) {
+            throw new IllegalArgumentException("The value of " + CoreBlackboardEntries.EVALUATION_THREADS
+                                               + " has to be at least 1: " + configured);
+        }
+
+        return value;
+    }
+
+    /**
+     * Runs a task in the scopes of the code that submitted it.
+     *
+     * @param bindings The captured scopes, {@code null} for an executor without scopes.
+     */
+    private static <T> Result<T> resultInScopes(final Callable<T> task, final ScopeControl.Bindings bindings) {
+        if(bindings == null) {
+            return Result.of(task);
+        }
+
+        return bindings.call(() -> Result.of(task));
+    }
+
+    /**
+     * Runs the tasks on the threads of the run, in the scopes of the calling code.
+     *
+     * @return The results of the tasks, in the order of the tasks.
+     */
+    private <T> List<Result<T>> runInParallel(final List<? extends Callable<T>> tasks) {
+        final ScopeControl.Bindings bindings = scopes == null ? null : scopes.capture();
+        final List<Future<Result<T>>> futures = new ArrayList<>(tasks.size());
+        for(final Callable<T> task : tasks) {
+            final Future<Result<T>> future = submit(() -> resultInScopes(task, bindings));
+            futures.add(future);
+        }
+
+        final List<Result<T>> results = new ArrayList<>(tasks.size());
+        for(final Future<Result<T>> future : futures) {
+            final Result<T> result = await(future);
+            results.add(result);
+        }
+
+        return results;
+    }
+
+    /**
+     * Runs the tasks one after another on the calling thread.
+     *
+     * @return The results of the tasks, in the order of the tasks.
+     */
+    private static <T> List<Result<T>> runSequentially(final List<? extends Callable<T>> tasks) {
+        final List<Result<T>> results = new ArrayList<>(tasks.size());
+        for(final Callable<T> task : tasks) {
+            final Result<T> result = Result.of(task);
+            results.add(result);
+        }
+
+        return results;
     }
 
     /**
@@ -177,33 +219,45 @@ public class EvaluationExecutor {
     }
 
     /**
-     * @return {@code true} iff threads have been created and not yet stopped.
+     * Submits a task to the threads, which are created on the first submission.
+     *
+     * @param task The task.
+     * @return The future of the task.
      */
-    boolean hasThreads() {
-        return executor != null;
+    private <T> Future<T> submit(final Callable<T> task) {
+        if(executor == null) {
+            final int numberOfThreads = threads();
+            final ThreadFactory factory = new EvaluationThreadFactory();
+            executor = Executors.newFixedThreadPool(numberOfThreads, factory);
+        }
+
+        return executor.submit(task);
     }
 
-    private int readThreadCount() {
-        final Object configured = board.getOrNull(CoreBlackboardEntries.EVALUATION_THREADS);
-
-        if(configured == null || configured.toString().isBlank()) {
-            return Runtime.getRuntime().availableProcessors();
+    /**
+     * @return The number of threads (at least 1).
+     */
+    public int threads() {
+        if(threads == 0) {
+            threads = readThreadCount();
+            log.info("Evaluating with up to {} thread(s).", threads);
         }
 
-        try {
-            final int value = configured instanceof Number number ? number.intValue() : Integer.parseInt(configured.toString().trim());
-            return requireValidThreadCount(value, configured.toString());
-        } catch(final NumberFormatException e) {
-            throw new IllegalArgumentException("The value of " + CoreBlackboardEntries.EVALUATION_THREADS + " is not a number: " + configured, e);
-        }
+        return threads;
     }
 
-    private static int requireValidThreadCount(final int value, final String configured) {
-        if(value < 1) {
-            throw new IllegalArgumentException("The value of " + CoreBlackboardEntries.EVALUATION_THREADS + " has to be at least 1: " + configured);
-        }
+    /**
+     * Creates an executor with a fixed number of threads, e.g., for testing.
+     *
+     * @param threads The number of threads.
+     * @return The executor.
+     */
+    public static EvaluationExecutor withThreads(final int threads) {
+        final EvaluationExecutor executor = new EvaluationExecutor();
+        final String configured = Integer.toString(threads);
+        executor.threads = requireValidThreadCount(threads, configured);
 
-        return value;
+        return executor;
     }
 
     /**
@@ -212,7 +266,9 @@ public class EvaluationExecutor {
     private record Result<T>(T value, Throwable failure) {
         static <T> Result<T> of(final Callable<T> task) {
             try {
-                return new Result<>(task.call(), null);
+                final T value = task.call();
+
+                return new Result<>(value, null);
             } catch(final Exception | Error e) {
                 return new Result<>(null, e);
             }
@@ -227,8 +283,10 @@ public class EvaluationExecutor {
 
         @Override
         public Thread newThread(final Runnable runnable) {
+            final int number = counter.getAndIncrement();
+
             return Thread.ofPlatform()
-                         .name("evoal-evaluation-" + counter.getAndIncrement())
+                         .name("evoal-evaluation-" + number)
                          .daemon(true)
                          .unstarted(runnable);
         }

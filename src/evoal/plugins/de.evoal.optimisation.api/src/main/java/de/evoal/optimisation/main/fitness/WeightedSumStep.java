@@ -12,6 +12,7 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.utils.AttributeHelper;
+
 import de.evoal.optimisation.api.fitness.Fitness;
 import de.evoal.optimisation.api.fitness.FitnessComponent;
 import de.evoal.optimisation.api.fitness.FitnessContext;
@@ -22,10 +23,10 @@ import de.evoal.optimisation.api.fitness.Scalarisation;
  * Reduces the fitness to one component {@code weighted-sum}: the sum of the fitness
  *   components multiplied by their weights (DL type {@code 'weighted-sum'}).
  * <p>
- * Every component has exactly one weight; weights are not negative and at least one is
- *   greater than 0, so the sum keeps the canonical direction. With {@code normalise}, the weights are divided by
- *   their sum (the usual definition of the weighted sum); this only changes the scale of
- *   the fitness, not the order of the candidates.
+ * Every component has exactly one weight. The weights are not negative and at least one is
+ *   greater than 0, so the sum keeps the canonical direction. With {@code normalise}, the
+ *   weights are divided by their sum (the usual definition of the weighted sum). This only
+ *   changes the scale of the fitness, not the order of the candidates.
  */
 @Dependent
 @Named("de.evoal.optimisation.core.weighted-sum")
@@ -38,7 +39,7 @@ public class WeightedSumStep implements Scalarisation {
     /**
      * The layout the step returns.
      */
-    private static final FitnessLayout OUTPUT_LAYOUT = new FitnessLayout(List.of(FitnessComponent.named(COMPONENT_NAME)));
+    private static final FitnessLayout OUTPUT_LAYOUT = outputLayout();
 
     @Inject
     private AttributeHelper attributes;
@@ -81,7 +82,8 @@ public class WeightedSumStep implements Scalarisation {
 
     @Override
     public Fitness apply(final FitnessContext context, final Fitness current) {
-        final double[] componentWeights = weightsOf(current.layout());
+        final FitnessLayout layout = current.layout();
+        final double[] componentWeights = weightsOf(layout);
         double sum = 0.0;
 
         for(int index = 0; index < componentWeights.length; ++index) {
@@ -93,7 +95,8 @@ public class WeightedSumStep implements Scalarisation {
 
     @Override
     public WeightedSumStep init(final EObject configuration) {
-        final Map<String, Double> configuredWeights = ComponentValues.read(attributes, evaluator, configuration, "weights");
+        final Map<String, Double> configuredWeights = ComponentValues.read(attributes, evaluator, configuration,
+                                                                           "weights");
         this.weights = ComponentValues.requireValidWeights(configuredWeights, COMPONENT_NAME);
         this.normalise = evaluator.attributeToBoolean(configuration, "normalise");
 
@@ -109,6 +112,30 @@ public class WeightedSumStep implements Scalarisation {
         weightsOf(input);
 
         return OUTPUT_LAYOUT;
+    }
+
+    private static double[] normalised(final double[] componentWeights) {
+        final double total = Arrays.stream(componentWeights)
+                                   .sum();
+
+        return Arrays.stream(componentWeights)
+                     .map(weight -> weight / total)
+                     .toArray();
+    }
+
+    /**
+     * @return The layout with the single component {@code weighted-sum}.
+     */
+    private static FitnessLayout outputLayout() {
+        final FitnessComponent component = FitnessComponent.named(COMPONENT_NAME);
+        final List<FitnessComponent> components = List.of(component);
+
+        return new FitnessLayout(components);
+    }
+
+    @Override
+    public String toString() {
+        return "weighted-sum " + weights + (normalise ? " (normalised)" : "");
     }
 
     /**
@@ -128,19 +155,6 @@ public class WeightedSumStep implements Scalarisation {
         resolution = new Resolution(layout, resolvedWeights);
 
         return resolvedWeights;
-    }
-
-    private static double[] normalised(final double[] componentWeights) {
-        final double total = Arrays.stream(componentWeights).sum();
-
-        return Arrays.stream(componentWeights)
-                     .map(weight -> weight / total)
-                     .toArray();
-    }
-
-    @Override
-    public String toString() {
-        return "weighted-sum " + weights + (normalise ? " (normalised)" : "");
     }
 
     /**

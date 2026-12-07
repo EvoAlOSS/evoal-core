@@ -30,7 +30,54 @@ import de.evoal.optimisation.api.fitness.Evaluator;
 import de.evoal.optimisation.main.evaluation.ReEvaluation;
 import de.evoal.optimisation.main.evaluation.Resampling;
 
+/**
+ * The set-up of a template algorithm ({@link TemplateAlgorithm}): the reactions of its checks and the evaluation
+ *   strategy it supports.
+ */
 public class TemplateAlgorithmTest {
+    private static SamplingAlgorithm algorithmWith(final CandidateCheck check) throws Exception {
+        final ConfiguredCheck configured = new ConfiguredCheck(check, () -> null);
+        final List<ConfiguredCheck> configuredChecks = List.of(configured);
+        final CandidateCheckProducer checks = Mockito.mock(CandidateCheckProducer.class);
+        Mockito.when(checks.create(Mockito.any(), Mockito.any(), Mockito.anyBoolean())).thenReturn(configuredChecks);
+        final TerminationCriterionProducer producer = Mockito.mock(TerminationCriterionProducer.class);
+
+        final SamplingAlgorithm algorithm = new SamplingAlgorithm();
+        inject(algorithm, "checkProducer", checks);
+        inject(algorithm, "producer", producer);
+
+        return algorithm;
+    }
+
+    private static CandidateCheck check(final CheckReaction reaction) {
+        final CandidateCheck check = Mockito.mock(CandidateCheck.class, Mockito.CALLS_REAL_METHODS);
+        final Optional<Object> noRepair = Optional.empty();
+        Mockito.doReturn(reaction).when(check).reaction();
+        Mockito.doReturn(noRepair).when(check).repair();
+        Mockito.doReturn("constraint-check").when(check).name();
+
+        return check;
+    }
+
+    private static void inject(final Object target, final String name, final Object value)
+            throws ReflectiveOperationException {
+        final Field field = TemplateAlgorithm.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(target, value);
+    }
+
+    /**
+     * @return A strategy of the run whose objectives {@code invalid} cannot be aggregated.
+     */
+    private static ConfiguredEvaluationStrategy strategyOfRun(final EvaluationStrategy strategy,
+                                                              final List<String> invalid) {
+        final ConfiguredEvaluationStrategy configured = Mockito.mock(ConfiguredEvaluationStrategy.class);
+        Mockito.when(configured.strategy()).thenReturn(strategy);
+        Mockito.when(configured.objectivesThatCannotBeAggregated()).thenReturn(invalid);
+
+        return configured;
+    }
+
     /**
      * An algorithm that supports the reactions warn and resample only.
      */
@@ -54,36 +101,10 @@ public class TemplateAlgorithmTest {
 
         @Override
         protected Template template() {
-            return new Template(List.of(), List.of());
+            final List<Step> noSteps = List.of();
+
+            return new Template(noSteps, noSteps);
         }
-    }
-
-    private static SamplingAlgorithm algorithmWith(final CandidateCheck check) throws Exception {
-        final ConfiguredCheck configured = new ConfiguredCheck(check, () -> null);
-        final CandidateCheckProducer checks = Mockito.mock(CandidateCheckProducer.class);
-        Mockito.when(checks.create(Mockito.any(), Mockito.any(), Mockito.anyBoolean())).thenReturn(List.of(configured));
-
-        final SamplingAlgorithm algorithm = new SamplingAlgorithm();
-        inject(algorithm, "checkProducer", checks);
-        inject(algorithm, "producer", Mockito.mock(TerminationCriterionProducer.class));
-
-        return algorithm;
-    }
-
-    private static CandidateCheck check(final CheckReaction reaction) {
-        final CandidateCheck check = Mockito.mock(CandidateCheck.class, Mockito.CALLS_REAL_METHODS);
-        Mockito.doReturn(reaction).when(check).reaction();
-        Mockito.doReturn(Optional.empty()).when(check).repair();
-        Mockito.doReturn("constraint-check").when(check).name();
-
-        return check;
-    }
-
-    private static void inject(final Object target, final String name, final Object value)
-            throws ReflectiveOperationException {
-        final Field field = TemplateAlgorithm.class.getDeclaredField(name);
-        field.setAccessible(true);
-        field.set(target, value);
     }
 
     @Nested
@@ -92,10 +113,12 @@ public class TemplateAlgorithmTest {
         @Test
         public void supportedReactionIsAccepted() throws Exception {
             // given
-            final SamplingAlgorithm algorithm = algorithmWith(check(CheckReaction.RESAMPLE));
+            final CandidateCheck check = check(CheckReaction.RESAMPLE);
+            final SamplingAlgorithm algorithm = algorithmWith(check);
+            final EObject configuration = Mockito.mock(EObject.class);
 
             // when
-            algorithm.init(Mockito.mock(EObject.class));
+            algorithm.init(configuration);
 
             // then
             Assertions.assertTrue(algorithm.configured);
@@ -104,90 +127,119 @@ public class TemplateAlgorithmTest {
         @Test
         public void unsupportedReactionIsRejected() throws Exception {
             // given
-            final SamplingAlgorithm algorithm = algorithmWith(check(CheckReaction.REPLACE));
+            final CandidateCheck check = check(CheckReaction.REPLACE);
+            final SamplingAlgorithm algorithm = algorithmWith(check);
+            final EObject configuration = Mockito.mock(EObject.class);
 
             // when
-            final InitializationException exception = Assertions.assertThrows(InitializationException.class,
-                                                                              () -> algorithm.init(Mockito.mock(EObject.class)));
+            final InitializationException exception =
+                    Assertions.assertThrows(InitializationException.class, () -> algorithm.init(configuration));
 
             // then
-            Assertions.assertTrue(exception.getMessage().contains("replace"), exception.getMessage());
+            final String message = exception.getMessage();
+            final boolean namesTheReaction = message.contains("replace");
+
+            Assertions.assertTrue(namesTheReaction, message);
             Assertions.assertFalse(algorithm.configured);
         }
-    }
-
-    /**
-     * @return A strategy of the run whose objectives {@code invalid} cannot be aggregated.
-     */
-    private static ConfiguredEvaluationStrategy strategyOfRun(final EvaluationStrategy strategy, final List<String> invalid) {
-        final ConfiguredEvaluationStrategy configured = Mockito.mock(ConfiguredEvaluationStrategy.class);
-        Mockito.when(configured.strategy()).thenReturn(strategy);
-        Mockito.when(configured.objectivesThatCannotBeAggregated()).thenReturn(invalid);
-
-        return configured;
     }
 
     @Nested
     @DisplayName("given an evaluation strategy")
     class EvaluationStrategies {
         @Test
-        public void resamplingIsSupportedByEveryAlgorithm() throws Exception {
-            // given
-            final SamplingAlgorithm algorithm = algorithmWith(check(CheckReaction.WARN));
-            inject(algorithm, "evaluationStrategy", strategyOfRun(new Resampling(2, SampleAggregation.MEAN), List.of()));
-
-            // when
-            algorithm.init(Mockito.mock(EObject.class));
-
-            // then
-            Assertions.assertTrue(algorithm.configured);
-            Assertions.assertEquals(List.of(), algorithm.reEvaluation(Mockito.mock(Evaluator.class)));
-        }
-
-        @Test
-        public void reEvaluationIsRejectedByAnAlgorithmWithoutCarriedOverMembers() throws Exception {
-            // given
-            final SamplingAlgorithm algorithm = algorithmWith(check(CheckReaction.WARN));
-            inject(algorithm, "evaluationStrategy", strategyOfRun(new ReEvaluation(1, SampleAggregation.MEAN), List.of()));
-
-            // when
-            final InitializationException exception = Assertions.assertThrows(InitializationException.class,
-                                                                              () -> algorithm.init(Mockito.mock(EObject.class)));
-
-            // then
-            Assertions.assertTrue(exception.getMessage().contains("re-evaluation"), exception.getMessage());
-        }
-
-        @Test
         public void anAlgorithmThatSupportsReEvaluationGetsTheStep() throws Exception {
             // given
             final ReEvaluatingAlgorithm algorithm = new ReEvaluatingAlgorithm();
-            inject(algorithm, "checkProducer", Mockito.mock(CandidateCheckProducer.class));
-            inject(algorithm, "producer", Mockito.mock(TerminationCriterionProducer.class));
-            inject(algorithm, "evaluationStrategy", strategyOfRun(new ReEvaluation(1, SampleAggregation.MEAN), List.of()));
+            final CandidateCheckProducer checks = Mockito.mock(CandidateCheckProducer.class);
+            final TerminationCriterionProducer producer = Mockito.mock(TerminationCriterionProducer.class);
+            final List<String> invalid = List.of();
+            final ConfiguredEvaluationStrategy strategy =
+                    strategyOfRun(new ReEvaluation(1, SampleAggregation.MEAN), invalid);
+            final EObject configuration = Mockito.mock(EObject.class);
+            inject(algorithm, "checkProducer", checks);
+            inject(algorithm, "producer", producer);
+            inject(algorithm, "evaluationStrategy", strategy);
 
             // when
-            algorithm.init(Mockito.mock(EObject.class));
+            algorithm.init(configuration);
 
             // then
-            final List<Step> steps = algorithm.reEvaluation(Mockito.mock(Evaluator.class));
-            Assertions.assertEquals(1, steps.size());
-            Assertions.assertInstanceOf(ReEvaluatePopulation.class, steps.getFirst());
+            final Evaluator evaluator = Mockito.mock(Evaluator.class);
+            final List<Step> steps = algorithm.reEvaluation(evaluator);
+            final int numberOfSteps = steps.size();
+            final Step step = steps.getFirst();
+
+            Assertions.assertEquals(1, numberOfSteps);
+            Assertions.assertInstanceOf(ReEvaluatePopulation.class, step);
         }
 
         @Test
         public void objectivesThatAreNotRealValuedCannotBeAggregated() throws Exception {
             // given
-            final SamplingAlgorithm algorithm = algorithmWith(check(CheckReaction.WARN));
-            inject(algorithm, "evaluationStrategy", strategyOfRun(new Resampling(2, SampleAggregation.MEAN), List.of("score")));
+            final CandidateCheck check = check(CheckReaction.WARN);
+            final SamplingAlgorithm algorithm = algorithmWith(check);
+            final List<String> invalid = List.of("score");
+            final ConfiguredEvaluationStrategy strategy =
+                    strategyOfRun(new Resampling(2, SampleAggregation.MEAN), invalid);
+            final EObject configuration = Mockito.mock(EObject.class);
+            inject(algorithm, "evaluationStrategy", strategy);
 
             // when
-            final InitializationException exception = Assertions.assertThrows(InitializationException.class,
-                                                                              () -> algorithm.init(Mockito.mock(EObject.class)));
+            final InitializationException exception =
+                    Assertions.assertThrows(InitializationException.class, () -> algorithm.init(configuration));
 
             // then
-            Assertions.assertTrue(exception.getMessage().contains("score"), exception.getMessage());
+            final String message = exception.getMessage();
+            final boolean namesTheObjective = message.contains("score");
+
+            Assertions.assertTrue(namesTheObjective, message);
             Assertions.assertFalse(algorithm.configured);
+        }
+
+        @Test
+        public void reEvaluationIsRejectedByAnAlgorithmWithoutCarriedOverMembers() throws Exception {
+            // given
+            final CandidateCheck check = check(CheckReaction.WARN);
+            final SamplingAlgorithm algorithm = algorithmWith(check);
+            final List<String> invalid = List.of();
+            final ConfiguredEvaluationStrategy strategy =
+                    strategyOfRun(new ReEvaluation(1, SampleAggregation.MEAN), invalid);
+            final EObject configuration = Mockito.mock(EObject.class);
+            inject(algorithm, "evaluationStrategy", strategy);
+
+            // when
+            final InitializationException exception =
+                    Assertions.assertThrows(InitializationException.class, () -> algorithm.init(configuration));
+
+            // then
+            final String message = exception.getMessage();
+            final boolean namesReEvaluation = message.contains("re-evaluation");
+
+            Assertions.assertTrue(namesReEvaluation, message);
+        }
+
+        @Test
+        public void resamplingIsSupportedByEveryAlgorithm() throws Exception {
+            // given
+            final CandidateCheck check = check(CheckReaction.WARN);
+            final SamplingAlgorithm algorithm = algorithmWith(check);
+            final List<String> invalid = List.of();
+            final ConfiguredEvaluationStrategy strategy =
+                    strategyOfRun(new Resampling(2, SampleAggregation.MEAN), invalid);
+            final EObject configuration = Mockito.mock(EObject.class);
+            inject(algorithm, "evaluationStrategy", strategy);
+
+            // when
+            algorithm.init(configuration);
+
+            // then
+            final Evaluator evaluator = Mockito.mock(Evaluator.class);
+            final List<Step> expectedSteps = List.of();
+            final List<Step> steps = algorithm.reEvaluation(evaluator);
+
+            Assertions.assertTrue(algorithm.configured);
+            Assertions.assertEquals(expectedSteps, steps);
         }
     }
 
@@ -196,17 +248,19 @@ public class TemplateAlgorithmTest {
      */
     private static final class ReEvaluatingAlgorithm extends TemplateAlgorithm {
         @Override
+        protected void configure(final EObject configuration) {
+        }
+
+        @Override
         protected boolean supportsReEvaluation() {
             return true;
         }
 
         @Override
-        protected void configure(final EObject configuration) {
-        }
-
-        @Override
         protected Template template() {
-            return new Template(List.of(), List.of());
+            final List<Step> noSteps = List.of();
+
+            return new Template(noSteps, noSteps);
         }
     }
 }

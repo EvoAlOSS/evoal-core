@@ -9,10 +9,10 @@ import org.eclipse.emf.ecore.EObject;
 import de.evoal.core.api.utils.AttributeHelper;
 
 /**
- * The feasibility rules (DL type {@code 'feasibility-comparator'}; K. Deb: An efficient
+ * The feasibility rules (DL type {@code 'feasibility-comparator'}, K. Deb: An efficient
  *   constraint handling method for genetic algorithms. Computer Methods in Applied Mechanics
  *   and Engineering 186(2-4), 2000, pp. 311-338): a feasible candidate is better than an
- *   infeasible one; two feasible candidates are compared by their fitness, two infeasible
+ *   infeasible one. Two feasible candidates are compared by their fitness, two infeasible
  *   ones by the violation of the group. Feasible means that every constraint of the group is
  *   satisfied.
  */

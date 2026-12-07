@@ -1,9 +1,9 @@
 package de.evoal.optimisation.api.model;
 
-import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.models.core.cdi.EvoalComponent;
-
 import java.util.stream.Stream;
+
+import de.evoal.models.core.cdi.EvoalComponent;
+import de.evoal.models.core.ecore.TypedEObject;
 
 /**
  * Base for all initial candidates providers. Each provider can implement a

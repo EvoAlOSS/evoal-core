@@ -2,14 +2,17 @@ package de.evoal.optimisation.main.constraints;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import org.apache.commons.math3.util.Pair;
+
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -52,7 +55,7 @@ import de.evoal.optimisation.api.constraints.LinearForm;
 
 /**
  * The {@link ConstraintCompiler} on DDL constraints that are built as syntax trees: a problem
- *   searches for {@code x0} and {@code x1} and minimises {@code y}; {@code z} is declared, but
+ *   searches for {@code x0} and {@code x1} and minimises {@code y}. {@code z} is declared, but
  *   not used by the problem.
  */
 public class ConstraintCompilerTest {
@@ -62,6 +65,10 @@ public class ConstraintCompilerTest {
 
     private final DataDescriptionModule module = DdlFactory.eINSTANCE.createDataDescriptionModule();
 
+    private EClass objectiveClass;
+
+    private EClass searchClass;
+
     private final DataDescription x0 = description("x0");
 
     private final DataDescription x1 = description("x1");
@@ -70,19 +77,28 @@ public class ConstraintCompilerTest {
 
     private final DataDescription z = description("z");
 
-    private EClass objectiveClass;
-
-    private EClass searchClass;
-
     private static Call call(final String function, final Expression... parameters) {
         final FunctionDefinition definition = DefinitionsFactory.eINSTANCE.createFunctionDefinition();
         definition.setName(function);
 
+        final List<Expression> parameterList = List.of(parameters);
         final Call call = EXPRESSIONS.createCall();
         call.setFunction(definition);
-        call.getParameters().addAll(List.of(parameters));
+        call.getParameters().addAll(parameterList);
 
         return call;
+    }
+
+    /**
+     * @return The comparison {@code left op right} of two single operands.
+     */
+    private static ComparisonExpression compare(final ReadExpression left,
+                                                final ComparisonOperator operator,
+                                                final ReadExpression right) {
+        final AddOrSubtractExpression leftTerm = term(left);
+        final AddOrSubtractExpression rightTerm = term(right);
+
+        return comparison(leftTerm, operator, rightTerm);
     }
 
     private static ComparisonExpression comparison(final AddOrSubtractExpression left,
@@ -99,6 +115,13 @@ public class ConstraintCompilerTest {
         return comparison;
     }
 
+    private Constraints compile() {
+        final List<EStructuralFeature> searchFeatures = searchClass.getEAllStructuralFeatures();
+        final List<EStructuralFeature> objectiveFeatures = objectiveClass.getEAllStructuralFeatures();
+
+        return compiler.compile(searchFeatures, objectiveFeatures);
+    }
+
     private Call constraint(final Expression comparison, final String group) {
         final StringLiteral groupLiteral = EXPRESSIONS.createStringLiteral();
         groupLiteral.setLiteral(group);
@@ -107,6 +130,25 @@ public class ConstraintCompilerTest {
         module.getConstraints().add(call);
 
         return call;
+    }
+
+    @BeforeEach
+    public void createProblem() {
+        final TypeDefinitionReference x0Reference = data(x0);
+        final TypeDefinitionReference x1Reference = data(x1);
+        final TypeDefinitionReference yReference = data(y);
+
+        final ProblemInstance problem = OLFactory.eINSTANCE.createProblemInstance();
+        problem.getSearchSpace().add(x0Reference);
+        problem.getSearchSpace().add(x1Reference);
+
+        final MinimiseGoal goal = OLFactory.eINSTANCE.createMinimiseGoal();
+        goal.setData(yReference);
+        problem.getOptimisationSpace().add(goal);
+
+        final Pair<EClass, EClass> spaces = new EClassProvider().eClassFor(problem);
+        searchClass = spaces.getFirst();
+        objectiveClass = spaces.getSecond();
     }
 
     private static TypeDefinitionReference data(final DataDescription description) {
@@ -125,6 +167,18 @@ public class ConstraintCompilerTest {
         return description;
     }
 
+    private static MultiplyDivideModuloExpression factor(final ReadExpression operand) {
+        final PowerOfExpression power = power(operand);
+        final MultiplyDivideModuloExpression factor = EXPRESSIONS.createMultiplyDivideModuloExpression();
+        factor.setLeftOperand(power);
+
+        return factor;
+    }
+
+    private EStructuralFeature feature(final EClass eClass, final String name) {
+        return eClass.getEStructuralFeature(name);
+    }
+
     private static RealLiteral number(final double value) {
         final RealLiteral literal = EXPRESSIONS.createRealLiteral();
         literal.setLiteral(value);
@@ -132,33 +186,12 @@ public class ConstraintCompilerTest {
         return literal;
     }
 
-    /**
-     * @return The sum {@code first op second}.
-     */
-    private static AddOrSubtractExpression sum(final ReadExpression first,
-                                               final AddOrSubtractOperator operator,
-                                               final ReadExpression second) {
-        final AddOrSubtractExpression sum = term(first);
-        sum.getOperators().add(operator);
-        sum.getOperands().add(factor(second));
+    private TypedEObject objectives(final double valueOfY) {
+        final EStructuralFeature yFeature = feature(objectiveClass, "y");
+        final TypedEObject point = new Space(objectiveClass).newEObject();
+        point.eSet(yFeature, valueOfY);
 
-        return sum;
-    }
-
-    /**
-     * @return The product {@code first op second}.
-     */
-    private static AddOrSubtractExpression product(final ReadExpression first,
-                                                   final MultiplyDivideModuloOperator operator,
-                                                   final ReadExpression second) {
-        final MultiplyDivideModuloExpression product = factor(first);
-        product.getOperators().add(operator);
-        product.getOperands().add(power(second));
-
-        final AddOrSubtractExpression sum = EXPRESSIONS.createAddOrSubtractExpression();
-        sum.setLeftOperand(product);
-
-        return sum;
+        return point;
     }
 
     /**
@@ -169,13 +202,6 @@ public class ConstraintCompilerTest {
         parentheses.setSubExpression(expression);
 
         return parentheses;
-    }
-
-    private static MultiplyDivideModuloExpression factor(final ReadExpression operand) {
-        final MultiplyDivideModuloExpression factor = EXPRESSIONS.createMultiplyDivideModuloExpression();
-        factor.setLeftOperand(power(operand));
-
-        return factor;
     }
 
     private static PowerOfExpression power(final ReadExpression operand) {
@@ -189,51 +215,55 @@ public class ConstraintCompilerTest {
     }
 
     /**
-     * @return A single operand as the operand of a comparison.
+     * @return The product {@code first op second}.
      */
-    private static AddOrSubtractExpression term(final ReadExpression operand) {
+    private static AddOrSubtractExpression product(final ReadExpression first,
+                                                   final MultiplyDivideModuloOperator operator,
+                                                   final ReadExpression second) {
+        final PowerOfExpression secondPower = power(second);
+        final MultiplyDivideModuloExpression product = factor(first);
+        product.getOperators().add(operator);
+        product.getOperands().add(secondPower);
+
         final AddOrSubtractExpression sum = EXPRESSIONS.createAddOrSubtractExpression();
-        sum.setLeftOperand(factor(operand));
+        sum.setLeftOperand(product);
 
         return sum;
     }
 
-    private EStructuralFeature feature(final EClass eClass, final String name) {
-        return eClass.getEStructuralFeature(name);
-    }
-
     private TypedEObject searchPoint(final double valueOfX0, final double valueOfX1) {
+        final EStructuralFeature x0Feature = feature(searchClass, "x0");
+        final EStructuralFeature x1Feature = feature(searchClass, "x1");
         final TypedEObject point = new Space(searchClass).newEObject();
-        point.eSet(feature(searchClass, "x0"), valueOfX0);
-        point.eSet(feature(searchClass, "x1"), valueOfX1);
+        point.eSet(x0Feature, valueOfX0);
+        point.eSet(x1Feature, valueOfX1);
 
         return point;
     }
 
-    private TypedEObject objectives(final double valueOfY) {
-        final TypedEObject point = new Space(objectiveClass).newEObject();
-        point.eSet(feature(objectiveClass, "y"), valueOfY);
+    /**
+     * @return The sum {@code first op second}.
+     */
+    private static AddOrSubtractExpression sum(final ReadExpression first,
+                                               final AddOrSubtractOperator operator,
+                                               final ReadExpression second) {
+        final MultiplyDivideModuloExpression secondFactor = factor(second);
+        final AddOrSubtractExpression sum = term(first);
+        sum.getOperators().add(operator);
+        sum.getOperands().add(secondFactor);
 
-        return point;
+        return sum;
     }
 
-    private Constraints compile() {
-        return compiler.compile(searchClass.getEAllStructuralFeatures(), objectiveClass.getEAllStructuralFeatures());
-    }
+    /**
+     * @return A single operand as the operand of a comparison.
+     */
+    private static AddOrSubtractExpression term(final ReadExpression operand) {
+        final MultiplyDivideModuloExpression factor = factor(operand);
+        final AddOrSubtractExpression sum = EXPRESSIONS.createAddOrSubtractExpression();
+        sum.setLeftOperand(factor);
 
-    @BeforeEach
-    public void createProblem() {
-        final ProblemInstance problem = OLFactory.eINSTANCE.createProblemInstance();
-        problem.getSearchSpace().add(data(x0));
-        problem.getSearchSpace().add(data(x1));
-
-        final MinimiseGoal goal = OLFactory.eINSTANCE.createMinimiseGoal();
-        goal.setData(data(y));
-        problem.getOptimisationSpace().add(goal);
-
-        final Pair<EClass, EClass> spaces = new EClassProvider().eClassFor(problem);
-        searchClass = spaces.getFirst();
-        objectiveClass = spaces.getSecond();
+        return sum;
     }
 
     @Nested
@@ -241,18 +271,25 @@ public class ConstraintCompilerTest {
     class LessThan {
         @BeforeEach
         public void declare() {
-            constraint(comparison(term(data(x0)), ComparisonOperator.LESS_THAN, term(data(x1))), "strict");
+            final TypeDefinitionReference left = data(x0);
+            final TypeDefinitionReference right = data(x1);
+            final ComparisonExpression lessThan = compare(left, ComparisonOperator.LESS_THAN, right);
+            constraint(lessThan, "strict");
         }
 
         @Test
-        public void theNormalFormIsTheRightMinusTheLeftSide() {
+        public void theConstraintReadsOnlySearchFeatures() {
             // when
             final Constraint constraint = compile().get(1);
 
             // then
-            Assertions.assertEquals(ConstraintKind.INEQUALITY, constraint.kind());
-            Assertions.assertEquals("strict", constraint.group());
-            Assertions.assertEquals(1.5, constraint.valueOf(searchPoint(1.0, 2.5), null));
+            final boolean usesObjectives = constraint.usesObjectives();
+            final EStructuralFeature x0Feature = feature(searchClass, "x0");
+            final EStructuralFeature x1Feature = feature(searchClass, "x1");
+            final List<EStructuralFeature> expectedFeatures = List.of(x0Feature, x1Feature);
+            final List<EStructuralFeature> searchFeatures = constraint.searchFeatures();
+            Assertions.assertFalse(usesObjectives);
+            Assertions.assertEquals(expectedFeatures, searchFeatures);
         }
 
         @Test
@@ -262,20 +299,30 @@ public class ConstraintCompilerTest {
 
             // then
             final LinearForm linear = constraint.linearForm().orElseThrow();
-            Assertions.assertEquals(Map.of(feature(searchClass, "x0"), -1.0, feature(searchClass, "x1"), 1.0),
-                                    linear.coefficients());
-            Assertions.assertEquals(0.0, linear.constant());
+            final EStructuralFeature x0Feature = feature(searchClass, "x0");
+            final EStructuralFeature x1Feature = feature(searchClass, "x1");
+            final Map<EStructuralFeature, Double> expectedCoefficients = Map.of(x0Feature, -1.0, x1Feature, 1.0);
+            final Map<EStructuralFeature, Double> coefficients = linear.coefficients();
+            final double constant = linear.constant();
+            Assertions.assertEquals(expectedCoefficients, coefficients);
+            Assertions.assertEquals(0.0, constant);
         }
 
         @Test
-        public void theConstraintReadsOnlySearchFeatures() {
+        public void theNormalFormIsTheRightMinusTheLeftSide() {
+            // given
+            final TypedEObject point = searchPoint(1.0, 2.5);
+
             // when
             final Constraint constraint = compile().get(1);
 
             // then
-            Assertions.assertFalse(constraint.usesObjectives());
-            Assertions.assertEquals(List.of(feature(searchClass, "x0"), feature(searchClass, "x1")),
-                                    constraint.searchFeatures());
+            final ConstraintKind kind = constraint.kind();
+            final String group = constraint.group();
+            final double value = constraint.valueOf(point, null);
+            Assertions.assertEquals(ConstraintKind.INEQUALITY, kind);
+            Assertions.assertEquals("strict", group);
+            Assertions.assertEquals(1.5, value);
         }
     }
 
@@ -284,11 +331,16 @@ public class ConstraintCompilerTest {
     class WeightedSum {
         @BeforeEach
         public void declare() {
-            final AddOrSubtractExpression twoTimesX1 = product(number(2.0),
-                                                               MultiplyDivideModuloOperator.MULTIPLY,
-                                                               data(x1));
-            final AddOrSubtractExpression left = sum(data(x0), AddOrSubtractOperator.ADD, parentheses(twoTimesX1));
-            constraint(comparison(left, ComparisonOperator.GREATER_EQUAL, term(number(3.0))), "linear");
+            final RealLiteral two = number(2.0);
+            final TypeDefinitionReference x1Reference = data(x1);
+            final AddOrSubtractExpression twoTimesX1 = product(two, MultiplyDivideModuloOperator.MULTIPLY, x1Reference);
+            final TypeDefinitionReference x0Reference = data(x0);
+            final Parantheses parenthesisedProduct = parentheses(twoTimesX1);
+            final AddOrSubtractExpression left = sum(x0Reference, AddOrSubtractOperator.ADD, parenthesisedProduct);
+            final RealLiteral three = number(3.0);
+            final AddOrSubtractExpression right = term(three);
+            final ComparisonExpression greaterEqual = comparison(left, ComparisonOperator.GREATER_EQUAL, right);
+            constraint(greaterEqual, "linear");
         }
 
         @Test
@@ -297,15 +349,22 @@ public class ConstraintCompilerTest {
             final LinearForm linear = compile().get(1).linearForm().orElseThrow();
 
             // then
-            Assertions.assertEquals(Map.of(feature(searchClass, "x0"), 1.0, feature(searchClass, "x1"), 2.0),
-                                    linear.coefficients());
-            Assertions.assertEquals(-3.0, linear.constant());
+            final EStructuralFeature x0Feature = feature(searchClass, "x0");
+            final EStructuralFeature x1Feature = feature(searchClass, "x1");
+            final Map<EStructuralFeature, Double> expectedCoefficients = Map.of(x0Feature, 1.0, x1Feature, 2.0);
+            final Map<EStructuralFeature, Double> coefficients = linear.coefficients();
+            final double constant = linear.constant();
+            Assertions.assertEquals(expectedCoefficients, coefficients);
+            Assertions.assertEquals(-3.0, constant);
         }
 
         @Test
         public void theValueIsTheLeftMinusTheRightSide() {
+            // given
+            final TypedEObject point = searchPoint(1.0, 0.5);
+
             // when
-            final double value = compile().get(1).valueOf(searchPoint(1.0, 0.5), null);
+            final double value = compile().get(1).valueOf(point, null);
 
             // then
             Assertions.assertEquals(-1.0, value);
@@ -317,18 +376,29 @@ public class ConstraintCompilerTest {
     class Product {
         @BeforeEach
         public void declare() {
-            final AddOrSubtractExpression product = product(data(x0), MultiplyDivideModuloOperator.MULTIPLY, data(x1));
-            constraint(comparison(product, ComparisonOperator.LESS_EQUAL, term(number(1.0))), "nonlinear");
+            final TypeDefinitionReference x0Reference = data(x0);
+            final TypeDefinitionReference x1Reference = data(x1);
+            final AddOrSubtractExpression product = product(x0Reference, MultiplyDivideModuloOperator.MULTIPLY,
+                                                            x1Reference);
+            final RealLiteral one = number(1.0);
+            final AddOrSubtractExpression right = term(one);
+            final ComparisonExpression lessEqual = comparison(product, ComparisonOperator.LESS_EQUAL, right);
+            constraint(lessEqual, "nonlinear");
         }
 
         @Test
         public void theConstraintHasNoLinearForm() {
+            // given
+            final TypedEObject point = searchPoint(2.0, 3.0);
+
             // when
             final Constraint constraint = compile().get(1);
 
             // then
-            Assertions.assertTrue(constraint.linearForm().isEmpty());
-            Assertions.assertEquals(-5.0, constraint.valueOf(searchPoint(2.0, 3.0), null));
+            final boolean withoutLinearForm = constraint.linearForm().isEmpty();
+            final double value = constraint.valueOf(point, null);
+            Assertions.assertTrue(withoutLinearForm);
+            Assertions.assertEquals(-5.0, value);
         }
     }
 
@@ -337,8 +407,15 @@ public class ConstraintCompilerTest {
     class EqualityAndObjective {
         @BeforeEach
         public void declare() {
-            constraint(comparison(term(data(x0)), ComparisonOperator.EQUAL, term(number(1.0))), "first");
-            constraint(comparison(term(data(y)), ComparisonOperator.LESS_THAN, term(number(10.0))), "second");
+            final TypeDefinitionReference x0Reference = data(x0);
+            final RealLiteral one = number(1.0);
+            final ComparisonExpression equality = compare(x0Reference, ComparisonOperator.EQUAL, one);
+            constraint(equality, "first");
+
+            final TypeDefinitionReference yReference = data(y);
+            final RealLiteral ten = number(10.0);
+            final ComparisonExpression objectiveConstraint = compare(yReference, ComparisonOperator.LESS_THAN, ten);
+            constraint(objectiveConstraint, "second");
         }
 
         @Test
@@ -347,30 +424,45 @@ public class ConstraintCompilerTest {
             final Constraints constraints = compile();
 
             // then
-            Assertions.assertEquals(2, constraints.size());
-            Assertions.assertEquals(List.of("first", "second"), List.copyOf(constraints.groups()));
-            Assertions.assertEquals(ConstraintKind.EQUALITY, constraints.get(1).kind());
-        }
-
-        @Test
-        public void theObjectiveConstraintReadsTheObjectives() {
-            // when
-            final Constraint constraint = compile().get(2);
-
-            // then
-            Assertions.assertTrue(constraint.usesObjectives());
-            Assertions.assertTrue(constraint.linearForm().isEmpty());
-            Assertions.assertEquals(6.0, constraint.valueOf(searchPoint(0.0, 0.0), objectives(4.0)));
+            final int size = constraints.size();
+            final Set<String> groups = constraints.groups();
+            final List<String> groupList = List.copyOf(groups);
+            final List<String> expectedGroups = List.of("first", "second");
+            final ConstraintKind firstKind = constraints.get(1).kind();
+            Assertions.assertEquals(2, size);
+            Assertions.assertEquals(expectedGroups, groupList);
+            Assertions.assertEquals(ConstraintKind.EQUALITY, firstKind);
         }
 
         @Test
         public void theObjectiveConstraintCannotBeMeasuredWithoutObjectives() {
             // given
             final Constraint constraint = compile().get(2);
+            final TypedEObject input = searchPoint(0.0, 0.0);
+
+            // when
+            final Executable measurement = () -> constraint.valueOf(input, null);
 
             // then
-            final TypedEObject input = searchPoint(0.0, 0.0);
-            Assertions.assertThrows(IllegalArgumentException.class, () -> constraint.valueOf(input, null));
+            Assertions.assertThrows(IllegalArgumentException.class, measurement);
+        }
+
+        @Test
+        public void theObjectiveConstraintReadsTheObjectives() {
+            // given
+            final TypedEObject point = searchPoint(0.0, 0.0);
+            final TypedEObject objectives = objectives(4.0);
+
+            // when
+            final Constraint constraint = compile().get(2);
+
+            // then
+            final boolean usesObjectives = constraint.usesObjectives();
+            final boolean withoutLinearForm = constraint.linearForm().isEmpty();
+            final double value = constraint.valueOf(point, objectives);
+            Assertions.assertTrue(usesObjectives);
+            Assertions.assertTrue(withoutLinearForm);
+            Assertions.assertEquals(6.0, value);
         }
     }
 
@@ -380,14 +472,24 @@ public class ConstraintCompilerTest {
         @Test
         public void theConstraintsOfTheFeatureKnowTheDeviation() {
             // given
-            module.getConstraints().add(call("standard-deviation", data(x0), number(0.25)));
-            constraint(comparison(term(data(x0)), ComparisonOperator.LESS_THAN, term(data(x1))), "strict");
+            final TypeDefinitionReference deviationFeature = data(x0);
+            final RealLiteral deviation = number(0.25);
+            final Call standardDeviation = call("standard-deviation", deviationFeature, deviation);
+            module.getConstraints().add(standardDeviation);
+
+            final TypeDefinitionReference left = data(x0);
+            final TypeDefinitionReference right = data(x1);
+            final ComparisonExpression lessThan = compare(left, ComparisonOperator.LESS_THAN, right);
+            constraint(lessThan, "strict");
 
             // when
             final Constraint constraint = compile().get(1);
 
             // then
-            Assertions.assertEquals(Map.of(feature(searchClass, "x0"), 0.25), constraint.deviations());
+            final EStructuralFeature x0Feature = feature(searchClass, "x0");
+            final Map<EStructuralFeature, Double> expectedDeviations = Map.of(x0Feature, 0.25);
+            final Map<EStructuralFeature, Double> deviations = constraint.deviations();
+            Assertions.assertEquals(expectedDeviations, deviations);
         }
 
         // a negative deviation is rejected when the DDL file is loaded, by the annotation of
@@ -398,40 +500,63 @@ public class ConstraintCompilerTest {
     @DisplayName("given an unsupported constraint")
     class Unsupported {
         @Test
-        public void anUnequalComparisonIsRejected() {
+        public void aCallInAConstraintIsRejected() {
             // given
-            constraint(comparison(term(data(x0)), ComparisonOperator.UNEQUAL, term(data(x1))), "strict");
+            final TypeDefinitionReference x0Reference = data(x0);
+            final Call call = call("sin", x0Reference);
+            final RealLiteral one = number(1.0);
+            final ComparisonExpression lessThan = compare(call, ComparisonOperator.LESS_THAN, one);
+            constraint(lessThan, "strict");
+
+            // when
+            final Executable compilation = ConstraintCompilerTest.this::compile;
 
             // then
-            Assertions.assertThrows(IllegalArgumentException.class, ConstraintCompilerTest.this::compile);
-        }
-
-        @Test
-        public void dataOutsideTheProblemIsRejected() {
-            // given
-            constraint(comparison(term(data(z)), ComparisonOperator.LESS_THAN, term(number(1.0))), "strict");
-
-            // then
-            Assertions.assertThrows(IllegalArgumentException.class, ConstraintCompilerTest.this::compile);
+            Assertions.assertThrows(IllegalArgumentException.class, compilation);
         }
 
         @Test
         public void aConstraintWithoutComparisonIsRejected() {
             // given
-            constraint(term(data(x0)), "strict");
+            final TypeDefinitionReference x0Reference = data(x0);
+            final AddOrSubtractExpression withoutComparison = term(x0Reference);
+            constraint(withoutComparison, "strict");
+
+            // when
+            final Executable compilation = ConstraintCompilerTest.this::compile;
 
             // then
-            Assertions.assertThrows(IllegalArgumentException.class, ConstraintCompilerTest.this::compile);
+            Assertions.assertThrows(IllegalArgumentException.class, compilation);
         }
 
         @Test
-        public void aCallInAConstraintIsRejected() {
+        public void anUnequalComparisonIsRejected() {
             // given
-            final Call call = call("sin", data(x0));
-            constraint(comparison(term(call), ComparisonOperator.LESS_THAN, term(number(1.0))), "strict");
+            final TypeDefinitionReference left = data(x0);
+            final TypeDefinitionReference right = data(x1);
+            final ComparisonExpression unequal = compare(left, ComparisonOperator.UNEQUAL, right);
+            constraint(unequal, "strict");
+
+            // when
+            final Executable compilation = ConstraintCompilerTest.this::compile;
 
             // then
-            Assertions.assertThrows(IllegalArgumentException.class, ConstraintCompilerTest.this::compile);
+            Assertions.assertThrows(IllegalArgumentException.class, compilation);
+        }
+
+        @Test
+        public void dataOutsideTheProblemIsRejected() {
+            // given
+            final TypeDefinitionReference left = data(z);
+            final RealLiteral one = number(1.0);
+            final ComparisonExpression lessThan = compare(left, ComparisonOperator.LESS_THAN, one);
+            constraint(lessThan, "strict");
+
+            // when
+            final Executable compilation = ConstraintCompilerTest.this::compile;
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, compilation);
         }
     }
 
@@ -440,7 +565,12 @@ public class ConstraintCompilerTest {
     class NoConstraints {
         @Test
         public void theProblemHasNoConstraints() {
-            Assertions.assertTrue(compile().isEmpty());
+            // when
+            final Constraints constraints = compile();
+
+            // then
+            final boolean isEmpty = constraints.isEmpty();
+            Assertions.assertTrue(isEmpty);
         }
     }
 }

@@ -17,8 +17,8 @@ import de.evoal.optimisation.api.models.ModelCandidates;
 
 /**
  * Fails a new candidate with a model whose size exceeds the limit (DL type
- *   {@code 'maximum-size'}); the size of a model is the number of its objects. The reaction {@code repair}
- *   uses {@link LimitRepairs#repairSize}.
+ *   {@code 'maximum-size'}). The size of a model is the number of its objects. The reaction
+ *   {@code repair} uses {@link LimitRepairs#repairSize}.
  */
 @Dependent
 @Named("de.evoal.optimisation.core.maximum-size")
@@ -40,8 +40,12 @@ public class MaximumSizeCheck extends ModelLimitCheck {
      * @param randomService The source of the random numbers of the repair.
      * @throws InitializationException if the configuration cannot be used.
      */
-    public MaximumSizeCheck(final CheckReaction reaction, final int maximumAttempts, final long limit, final CheckReaction fallback,
-                            final ModelCandidates models, final RandomService randomService) throws InitializationException {
+    public MaximumSizeCheck(final CheckReaction reaction,
+                            final int maximumAttempts,
+                            final long limit,
+                            final CheckReaction fallback,
+                            final ModelCandidates models,
+                            final RandomService randomService) throws InitializationException {
         super(reaction, maximumAttempts, limit, fallback, models, randomService);
     }
 

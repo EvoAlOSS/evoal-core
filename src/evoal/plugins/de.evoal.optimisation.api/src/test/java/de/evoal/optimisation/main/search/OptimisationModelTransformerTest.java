@@ -1,0 +1,292 @@
+package de.evoal.optimisation.main.search;
+
+import java.lang.reflect.Field;
+import java.util.Collection;
+import java.util.List;
+
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import org.apache.commons.math3.util.Pair;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import de.evoal.core.api.dynamic.DynamicEClassProvider;
+import de.evoal.core.api.dynamic.EAnnotationHelper;
+import de.evoal.core.api.dynamic.EClassProvider;
+import de.evoal.core.api.dynamic.ModelTransformer;
+import de.evoal.core.api.dynamic.ValueConverter;
+import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.model.ol.ProblemInstance;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.v202704.core.Configuration;
+import de.evoal.models.v202704.optimisation.model.MaximiseGoal;
+import de.evoal.models.v202704.optimisation.model.MinimiseGoal;
+import de.evoal.models.v202704.optimisation.model.OptimisationGoal;
+import de.evoal.models.v202704.optimisation.model.OptimisationModule;
+import de.evoal.models.v202704.optimisation.model.Problem;
+import de.evoal.models.v202704.optimisation.model.TargetGoal;
+
+/**
+ * The runtime model of an OL file ({@link OptimisationModelTransformer}) for the problem
+ *   {@code 'sphere'}, which searches for {@code x} and has one goal on {@code y} (the data of
+ *   {@code de/evoal/optimisation/test/imported/data.ddl}), and the algorithm
+ *   {@code 'test-algorithm'}.
+ */
+public class OptimisationModelTransformerTest {
+    /**
+     * The OL file. The placeholders are the goal, the documentation of the problem and the one
+     *   of the algorithm.
+     */
+    private static final String OL = """
+            import "definitions" from 'de.evoal.optimisation.core';
+            import "definitions" from 'de.evoal.optimisation.test.imported.algorithm';
+
+            import "data" from 'de.evoal.optimisation.test.imported.data';
+
+            module 'search' {
+                specify problem 'sphere' {
+                    search for data 'x'
+
+                    map with 'unknown-function' {}
+
+                    and %s
+                    %s
+                }
+
+                configure 'test-algorithm' for 'sphere' {
+                    %s
+                }
+            }
+            """;
+
+    private final EAnnotationHelper annotations = new EAnnotationHelper();
+
+    private final DynamicEClassProvider dynamicClasses = new DynamicEClassProvider();
+
+    private final EClassProvider eClassProvider = new EClassProvider(dynamicClasses);
+
+    private final OptimisationModelTransformer transformer = new OptimisationModelTransformer();
+
+    private static void inject(final Class<?> owner, final Object target, final String name, final Object value)
+            throws ReflectiveOperationException {
+        final Field field = owner.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(target, value);
+    }
+
+    @BeforeEach
+    public void setUp() throws ReflectiveOperationException {
+        final ValueConverter converter = new ValueConverter();
+        inject(ValueConverter.class, converter, "helper", annotations);
+        inject(ValueConverter.class, converter, "provider", dynamicClasses);
+
+        inject(ModelTransformer.class, transformer, "converter", converter);
+        inject(ModelTransformer.class, transformer, "provider", dynamicClasses);
+        inject(OptimisationModelTransformer.class, transformer, "eAnnotationHelper", annotations);
+        inject(OptimisationModelTransformer.class, transformer, "eClassProvider", eClassProvider);
+
+        final Collection<EPackage> packages = transformer.mappedPackages();
+        packages.forEach(dynamicClasses::registerPackage);
+    }
+
+    /**
+     * Parses the OL file with the goal and the documentation and transforms it.
+     */
+    private OptimisationModule transform(final String goal,
+                                         final String problemDocumentation,
+                                         final String algorithmDocumentation) {
+        final String text = OL.formatted(goal, problemDocumentation, algorithmDocumentation);
+        final de.evoal.languages.model.ol.OptimisationModule model = LanguageHelper.parse("search.ol", text);
+        final ProblemInstance problem = OptimisationConfigurationSetup.problemOf(model);
+        final Pair<EClass, EClass> spaceClasses = eClassProvider.eClassFor(problem);
+        final EClass searchClass = spaceClasses.getFirst();
+        final EClass optimisationClass = spaceClasses.getSecond();
+        final Space searchSpace = new Space(searchClass);
+        final Space optimisationSpace = new Space(optimisationClass);
+        final Space space = optimisationSpace.merge(searchSpace);
+
+        return transformer.transform(model, space);
+    }
+
+    /**
+     * @return The DL type of the configuration.
+     */
+    private static String typeOf(final Configuration configuration) {
+        return DynamicEClassProvider.dlTypeOf(configuration);
+    }
+
+    @Nested
+    @DisplayName("given a problem that minimises y and statistics writers for the problem and the algorithm")
+    class MinimisingProblem {
+        private OptimisationModule result;
+
+        @BeforeEach
+        public void setUp() {
+            result = transform("minimise data 'y'",
+                               "document ['candidates-per-iteration' {}].",
+                               "document := ['metrics-per-iteration' {}];");
+        }
+
+        @Test
+        public void theAlgorithmBecomesAConfigurationOfItsType() {
+            // when
+            final Configuration algorithm = result.getAlgorithm();
+
+            // then
+            final String type = typeOf(algorithm);
+            Assertions.assertEquals("de.evoal.optimisation.test.imported.algorithm.test-algorithm", type);
+        }
+
+        @Test
+        public void theDocumentationOfTheAlgorithmIsKeptApart() {
+            // when
+            final List<Configuration> documentation = result.getDocumentation();
+
+            // then
+            final List<String> types = documentation.stream()
+                                                    .map(OptimisationModelTransformerTest::typeOf)
+                                                    .toList();
+            final List<String> expected = List.of("de.evoal.optimisation.core.metrics-per-iteration");
+            Assertions.assertEquals(expected, types);
+        }
+
+        @Test
+        public void theGoalRefersToTheFeatureOfItsDataInTheOptimisationSpace() {
+            // when
+            final Problem problem = result.getProblem();
+
+            // then
+            final List<OptimisationGoal> goals = problem.getGoals();
+            final EClass optimisationSpace = problem.getOptimisationSpace();
+            final EStructuralFeature y = optimisationSpace.getEStructuralFeature("y");
+            final OptimisationGoal goal = goals.getFirst();
+            final EStructuralFeature data = goal.getData();
+            final int numberOfGoals = goals.size();
+            Assertions.assertEquals(1, numberOfGoals);
+            Assertions.assertInstanceOf(MinimiseGoal.class, goal);
+            Assertions.assertSame(y, data);
+        }
+
+        @Test
+        public void theProblemHasItsNameSpacesFunctionAndDocumentation() {
+            // when
+            final Problem problem = result.getProblem();
+
+            // then
+            final String name = problem.getName();
+            final EClass searchSpace = problem.getSearchSpace();
+            final EStructuralFeature x = searchSpace.getEStructuralFeature("x");
+            final Configuration function = problem.getOptimisationFunction();
+            final String functionType = typeOf(function);
+            final List<String> documentation = problem.getDocumentation()
+                                                      .stream()
+                                                      .map(OptimisationModelTransformerTest::typeOf)
+                                                      .toList();
+            final List<String> expectedDocumentation = List.of("de.evoal.optimisation.core.candidates-per-iteration");
+            Assertions.assertEquals("sphere", name);
+            Assertions.assertNotNull(x);
+            Assertions.assertEquals("de.evoal.optimisation.core.unknown-function", functionType);
+            Assertions.assertEquals(expectedDocumentation, documentation);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a problem that maximises y without statistics writers")
+    class MaximisingProblem {
+        @Test
+        public void theGoalIsAMaximisationAndTheDocumentationIsEmpty() {
+            // when
+            final OptimisationModule result = transform("maximise data 'y'", "", "");
+
+            // then
+            final Problem problem = result.getProblem();
+            final List<OptimisationGoal> goals = problem.getGoals();
+            final OptimisationGoal goal = goals.getFirst();
+            final List<Configuration> problemDocumentation = problem.getDocumentation();
+            final List<Configuration> algorithmDocumentation = result.getDocumentation();
+            final boolean withoutProblemDocumentation = problemDocumentation.isEmpty();
+            final boolean withoutAlgorithmDocumentation = algorithmDocumentation.isEmpty();
+            Assertions.assertInstanceOf(MaximiseGoal.class, goal);
+            Assertions.assertTrue(withoutProblemDocumentation);
+            Assertions.assertTrue(withoutAlgorithmDocumentation);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a problem with a target goal on y")
+    class TargetProblem {
+        @Test
+        public void aConstantTargetIsKeptWithItsDistance() {
+            // when
+            final OptimisationModule result = transform("optimise data 'y' towards 3.0 with distance {}", "", "");
+
+            // then
+            final Problem problem = result.getProblem();
+            final List<OptimisationGoal> goals = problem.getGoals();
+            final TargetGoal goal = (TargetGoal) goals.getFirst();
+            final boolean fromEvaluation = goal.isFromEvaluation();
+            final Object target = goal.getValue();
+            final Configuration distance = goal.getDistance();
+            final String distanceType = typeOf(distance);
+            Assertions.assertFalse(fromEvaluation);
+            Assertions.assertEquals(3.0, target);
+            Assertions.assertEquals("de.evoal.optimisation.core.distance", distanceType);
+        }
+
+        @Test
+        public void aTargetFromTheEvaluationHasNoValue() {
+            // when
+            final OptimisationModule result = transform("optimise data 'y' towards target with 'squared-distance' {}",
+                                                        "", "");
+
+            // then
+            final Problem problem = result.getProblem();
+            final List<OptimisationGoal> goals = problem.getGoals();
+            final TargetGoal goal = (TargetGoal) goals.getFirst();
+            final boolean fromEvaluation = goal.isFromEvaluation();
+            final Object target = goal.getValue();
+            final Configuration distance = goal.getDistance();
+            final String distanceType = typeOf(distance);
+            Assertions.assertTrue(fromEvaluation);
+            Assertions.assertNull(target);
+            Assertions.assertEquals("de.evoal.optimisation.core.squared-distance", distanceType);
+        }
+    }
+
+    @Nested
+    @DisplayName("given documentation that is not a list of statistics writers")
+    class InvalidDocumentation {
+        @Test
+        public void aConfigurationOfAnotherTypeIsRejected() {
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> transform("minimise data 'y'", "document ['unknown-function' {}].", ""));
+
+            // then
+            final String message = e.getMessage();
+            final boolean namesTheExpectedType = message.contains("'de.evoal.optimisation.core.statistics-writer'");
+            final boolean namesTheGivenType = message.contains("'de.evoal.optimisation.core.unknown-function'");
+            Assertions.assertTrue(namesTheExpectedType, message);
+            Assertions.assertTrue(namesTheGivenType, message);
+        }
+
+        @Test
+        public void aValueThatIsNotAnInstanceIsRejectedWithItsOwner() {
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> transform("minimise data 'y'", "document [1.0].", ""));
+
+            // then
+            final String message = e.getMessage();
+            final boolean namesTheOwner = message.startsWith("The documentation of problem 'sphere' may only "
+                                                             + "contain instances");
+            Assertions.assertTrue(namesTheOwner, message);
+        }
+    }
+}

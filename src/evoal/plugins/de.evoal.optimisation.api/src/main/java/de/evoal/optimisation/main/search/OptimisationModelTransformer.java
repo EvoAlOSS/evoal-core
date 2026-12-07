@@ -16,12 +16,12 @@ import org.apache.commons.math3.util.Pair;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ModelTransformer;
+import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.languages.model.base.definitions.DataDescription;
 import de.evoal.languages.model.base.expressions.Array;
 import de.evoal.languages.model.base.expressions.Expression;
 import de.evoal.languages.model.base.expressions.Instance;
 import de.evoal.languages.model.base.expressions.ReadExpression;
-import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.languages.model.ol.AlgorithmInstance;
 import de.evoal.languages.model.ol.Direction;
 import de.evoal.languages.model.ol.OptimisationGoal;
@@ -40,7 +40,7 @@ import de.evoal.models.v202704.optimisation.model.TargetGoal;
  *   ({@link OptimisationModule}): the problem with its spaces, goals,
  *   optimisation function and statistics writers, the algorithm configuration
  *   and the statistics writers of the algorithm. Configurations become dynamic
- *   objects of their DL types; the {@code configured-by} constraints
+ *   objects of their DL types, and the {@code configured-by} constraints
  *   are checked on the result.
  */
 @ApplicationScoped
@@ -73,21 +73,27 @@ public class OptimisationModelTransformer extends ModelTransformer {
      * @param model The parsed OL file.
      * @param space The merged search and optimisation space, used to resolve data references.
      * @return The runtime model.
-     * @throws IllegalArgumentException if a {@code document} list contains something other than instances.
+     * @throws IllegalArgumentException if a {@code document} list contains something other than
+     *   instances.
      */
-    public OptimisationModule transform(de.evoal.languages.model.ol.OptimisationModule model, final Space space) {
+    public OptimisationModule transform(final de.evoal.languages.model.ol.OptimisationModule model,
+                                        final Space space) {
         this.space = space;
 
-        OptimisationModule result = factory.createOptimisationModule();
-        
+        final OptimisationModule result = factory.createOptimisationModule();
+
         final AlgorithmInstance algorithm = model.getAlgorithm();
         final ProblemInstance problem = algorithm.getProblem();
 
-        result.setProblem(transform(problem));
-        result.setAlgorithm(transform(algorithm));
+        final Problem runtimeProblem = transform(problem);
+        result.setProblem(runtimeProblem);
+
+        final Configuration runtimeAlgorithm = transform(algorithm);
+        result.setAlgorithm(runtimeAlgorithm);
 
         final Array algorithmDocumentation = algorithm.getDocumentation();
-        transformDocumentation(algorithmDocumentation, "the algorithm", result.getDocumentation());
+        final List<Configuration> documentation = result.getDocumentation();
+        transformDocumentation(algorithmDocumentation, "the algorithm", documentation);
 
         return checkConfiguredBy(result);
     }
@@ -105,22 +111,31 @@ public class OptimisationModelTransformer extends ModelTransformer {
      */
     private Problem transform(final ProblemInstance problem) {
         final Problem result = factory.createProblem();
-        result.setName(problem.getName());
+        final String name = problem.getName();
+        result.setName(name);
 
         final Pair<EClass, EClass> spaceClasses = eClassProvider.eClassFor(problem);
+        final EClass searchClass = spaceClasses.getFirst();
+        final EClass optimisationClass = spaceClasses.getSecond();
 
-        result.setSearchSpace(spaceClasses.getFirst());
-        result.setOptimisationSpace(spaceClasses.getSecond());
+        result.setSearchSpace(searchClass);
+        result.setOptimisationSpace(optimisationClass);
 
         for(final OptimisationGoal goal : problem.getOptimisationSpace()) {
-            result.getGoals().add(transform(goal, spaceClasses.getSecond()));
+            final de.evoal.models.v202704.optimisation.model.OptimisationGoal runtimeGoal
+                    = transform(goal, optimisationClass);
+            result.getGoals()
+                  .add(runtimeGoal);
         }
 
-        final Configuration configuration = createDynamic(problem.getOptimisationFunction());
+        final Instance function = problem.getOptimisationFunction();
+        final Configuration configuration = createDynamic(function);
         result.setOptimisationFunction(configuration);
 
         final Array problemDocumentation = problem.getDocumentation();
-        transformDocumentation(problemDocumentation, "problem '" + problem.getName() + "'", result.getDocumentation());
+        final String owner = "problem '" + name + "'";
+        final List<Configuration> documentation = result.getDocumentation();
+        transformDocumentation(problemDocumentation, owner, documentation);
 
         return result;
     }
@@ -152,14 +167,16 @@ public class OptimisationModelTransformer extends ModelTransformer {
      */
     private TargetGoal transform(final de.evoal.languages.model.ol.TargetGoal goal) {
         final TargetGoal result = factory.createTargetGoal();
-        result.setFromEvaluation(goal.isFromEvaluation());
+        final boolean fromEvaluation = goal.isFromEvaluation();
+        result.setFromEvaluation(fromEvaluation);
 
         if(!goal.isFromEvaluation()) {
             final Object target = goal.getValue().getValue();
             result.setValue(target);
         }
 
-        final Configuration distance = createDynamic(goal.getDistance());
+        final Instance distanceInstance = goal.getDistance();
+        final Configuration distance = createDynamic(distanceInstance);
         result.setDistance(distance);
 
         return result;
@@ -182,7 +199,7 @@ public class OptimisationModelTransformer extends ModelTransformer {
         }
 
         for(final Expression writer : documentation.getValues()) {
-            // each element is an expression; a writer is an expression that is just an instance
+            // each element is an expression, and a writer is an expression that is just an instance
             final Optional<ReadExpression> element = ElementSwitch.elementOf(writer);
             if(!(element.orElse(null) instanceof Instance instance)) {
                 final String message = "The documentation of " + owner + " may only contain instances, but contains '"

@@ -15,6 +15,9 @@ import de.evoal.optimisation.api.statistics.writer.AbstractCandidateStatisticsWr
 @Named("de.evoal.optimisation.core.candidates-per-iteration")
 @Dependent
 public class CandidatesPerGeneration extends AbstractCandidateStatisticsWriter {
+    /**
+     * Creates the writer of the members of every iteration.
+     */
     public CandidatesPerGeneration() {
         super(Iteration::survivedIndividuals, "candidates-per-iteration");
     }

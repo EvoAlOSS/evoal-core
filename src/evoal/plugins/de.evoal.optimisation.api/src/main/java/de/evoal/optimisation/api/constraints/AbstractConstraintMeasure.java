@@ -59,7 +59,11 @@ public abstract class AbstractConstraintMeasure implements ConstraintMeasure {
 
         return switch(constraint.kind()) {
             case INEQUALITY -> Math.max(0.0, -value);
-            case EQUALITY -> Math.max(0.0, Math.abs(value) - equalityTolerance);
+            case EQUALITY -> {
+                final double distance = Math.abs(value) - equalityTolerance;
+
+                yield Math.max(0.0, distance);
+            }
         };
     }
 

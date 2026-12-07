@@ -5,11 +5,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import lombok.extern.slf4j.Slf4j;
 
 import de.evoal.models.core.ecore.TypedEObject;
 
+import de.evoal.optimisation.api.fitness.Evaluation;
 import de.evoal.optimisation.api.run.Candidate;
 import de.evoal.optimisation.api.run.Lineage;
 import de.evoal.optimisation.api.steps.Check;
@@ -23,15 +25,15 @@ import de.evoal.optimisation.api.steps.SearchState;
 @Slf4j
 abstract class CheckStep implements Check {
     /**
-     * The name of the property that states why a candidate was replaced.
-     */
-    static final String REASON = CandidateCheckProducer.REASON;
-
-    /**
      * The name of the property with the number of variations of a resampled candidate, or the
      *   number of repair attempts of a repaired candidate.
      */
     static final String ATTEMPTS = CandidateCheckProducer.ATTEMPTS;
+
+    /**
+     * The name of the property that states why a candidate was replaced.
+     */
+    static final String REASON = CandidateCheckProducer.REASON;
 
     /**
      * The name of the property with the repair strategy of a repaired candidate.
@@ -59,49 +61,14 @@ abstract class CheckStep implements Check {
     private int tested;
 
     /**
-     * @param checks The checks of the check point, in the configured order.
+     * @param checks The checks with the replacement sources of the current run, in the
+     *   configured order.
      * @param resampler Redoes the variation for {@code resample}, {@code null} if the step
      *   cannot resample.
      */
-    CheckStep(final List<ConfiguredCheck> checks, final Resampler resampler) {
-        this(checks.stream()
-                   .map(RunCheck::new)
-                   .toList(),
-             resampler, true);
-    }
-
-    /**
-     * Creates a step that shares the checks and their replacement sources with another step.
-     *
-     * @param checks The checks with their replacement sources.
-     * @param resampler Redoes the variation for {@code resample}, {@code null} if the step
-     *   cannot resample.
-     * @param shared Distinguishes the constructor.
-     */
-    CheckStep(final List<RunCheck> checks, final Resampler resampler, final boolean shared) {
+    CheckStep(final List<RunCheck> checks, final Resampler resampler) {
         this.checks = List.copyOf(checks);
         this.resampler = resampler;
-    }
-
-    /**
-     * @return The checks with the replacement sources of the current run.
-     */
-    final List<RunCheck> runChecks() {
-        return checks;
-    }
-
-    @Override
-    public String description() {
-        final List<String> parts = new ArrayList<>();
-
-        for(int i = 0; i < checks.size(); ++i) {
-            final CandidateCheck check = checks.get(i).check();
-            final String part = check.name() + " (" + check.reaction() + ")";
-
-            parts.add(failures.isEmpty() ? part : part + ": " + failures.get(i) + " of " + tested + " candidates failed");
-        }
-
-        return String.join("; ", parts);
     }
 
     /**
@@ -112,7 +79,9 @@ abstract class CheckStep implements Check {
      * @param replace Creates the replacement of a failed candidate with the reason.
      * @return The candidates after the reactions, in the same order.
      */
-    final List<Candidate> apply(final SearchState state, final List<Candidate> candidates, final Replacer replace) {
+    final List<Candidate> apply(final SearchState state,
+                                final List<Candidate> candidates,
+                                final Replacer replace) {
         final List<Candidate> result = new ArrayList<>(candidates);
         final List<Integer> counts = new ArrayList<>();
 
@@ -129,14 +98,25 @@ abstract class CheckStep implements Check {
 
                 failed += 1;
                 final String reason = check.name() + ": " + failure.get();
+                final int iteration = state.getIteration();
+                final TypedEObject input = candidate.input();
                 switch(check.reaction()) {
-                    case WARN -> log.warn("Iteration {}: candidate {} failed the check {}.", state.getIteration(), candidate.input(), reason);
+                    case WARN -> log.warn("Iteration {}: candidate {} failed the check {}.", iteration, input, reason);
                     case REPLACE -> {
-                        log.info("Iteration {}: candidate {} failed the check {}, replacing it.", state.getIteration(), candidate.input(), reason);
-                        result.set(i, replace.replace(candidate, reason, runCheck.source()));
+                        log.debug("Iteration {}: candidate {} failed the check {}, replacing it.", iteration, input,
+                                  reason);
+                        final ReplacementSource source = runCheck.source();
+                        final Candidate replacement = replace.replace(candidate, reason, source);
+                        result.set(i, replacement);
                     }
-                    case RESAMPLE -> result.set(i, resample(state, i, check, reason));
-                    case REPAIR -> result.set(i, repair(state, i, runCheck, candidate, reason, replace));
+                    case RESAMPLE -> {
+                        final Candidate resampled = resample(state, i, check, reason);
+                        result.set(i, resampled);
+                    }
+                    case REPAIR -> {
+                        final Candidate repaired = repair(state, i, runCheck, candidate, reason, replace);
+                        result.set(i, repaired);
+                    }
                 }
             }
 
@@ -149,6 +129,31 @@ abstract class CheckStep implements Check {
         return result;
     }
 
+    @Override
+    public String description() {
+        final List<String> parts = new ArrayList<>();
+
+        for(int i = 0; i < checks.size(); ++i) {
+            final RunCheck runCheck = checks.get(i);
+            final CandidateCheck check = runCheck.check();
+            final String part = check.name() + " (" + check.reaction() + ")";
+            final String described = failures.isEmpty()
+                    ? part
+                    : part + ": " + failures.get(i) + " of " + tested + " candidates failed";
+
+            parts.add(described);
+        }
+
+        return String.join(", ", parts);
+    }
+
+    /**
+     * @return The exception for a repairing check without repair strategy.
+     */
+    private static IllegalStateException missingRepair(final CandidateCheck check) {
+        return new IllegalStateException("The check '" + check.name() + "' repairs, but has no repair strategy.");
+    }
+
     /**
      * Repairs a failed candidate until it passes the check, at most
      *   {@link CandidateCheck#maximumAttempts()} times. Every attempt changes the result of
@@ -159,29 +164,42 @@ abstract class CheckStep implements Check {
      *   {@code repair} and {@code attempts} (on itself if it has no predecessor), or the result
      *   of the fallback.
      */
-    private Candidate repair(final SearchState state, final int index, final RunCheck runCheck, final Candidate failed,
-                             final String reason, final Replacer replace) {
+    private Candidate repair(final SearchState state,
+                             final int index,
+                             final RunCheck runCheck,
+                             final Candidate failed,
+                             final String reason,
+                             final Replacer replace) {
         final CandidateCheck check = runCheck.check();
         final Repair repair = check.repair()
-                                   .orElseThrow(() -> new IllegalStateException("The check '" + check.name()
-                                                                                + "' repairs, but has no repair strategy."));
+                                   .orElseThrow(() -> missingRepair(check));
 
         TypedEObject input = failed.input();
         for(int attempt = 1; attempt <= check.maximumAttempts(); ++attempt) {
             input = repair.attempt().apply(input);
 
-            final Candidate repaired = repaired(failed, input, repair.name(), attempt);
+            final String strategy = repair.name();
+            final Candidate repaired = repaired(failed, input, strategy, attempt);
             if(check.test(repaired).isEmpty()) {
                 return repaired;
             }
         }
 
-        log.warn("Iteration {}: the candidate {} still fails the check {} after {} attempts of {}; reacting with '{}'.",
-                 state.getIteration(), failed.input(), reason, check.maximumAttempts(), repair.name(), repair.fallback());
+        final int iteration = state.getIteration();
+        final TypedEObject failedInput = failed.input();
+        final int maximumAttempts = check.maximumAttempts();
+        final String strategy = repair.name();
+        final CheckReaction fallback = repair.fallback();
+        log.warn("Iteration {}: the candidate {} still fails the check {} after {} attempts of {}, reacting with '{}'.",
+                 iteration, failedInput, reason, maximumAttempts, strategy, fallback);
 
-        return switch(repair.fallback()) {
+        return switch(fallback) {
             case WARN -> failed;
-            case REPLACE -> replace.replace(failed, reason, runCheck.source());
+            case REPLACE -> {
+                final ReplacementSource source = runCheck.source();
+
+                yield replace.replace(failed, reason, source);
+            }
             case RESAMPLE -> resample(state, index, check, reason);
             case REPAIR -> throw new IllegalStateException("The fallback of the repair '" + repair.name()
                                                            + "' cannot be 'repair'.");
@@ -193,12 +211,15 @@ abstract class CheckStep implements Check {
      *   with the properties {@code repair} and {@code attempts}: on its relationship, or on
      *   itself if it has no predecessor.
      */
-    private static Candidate repaired(final Candidate failed, final TypedEObject input, final String strategy,
+    private static Candidate repaired(final Candidate failed,
+                                      final TypedEObject input,
+                                      final String strategy,
                                       final int attempts) {
         final Lineage lineage = failed.lineage();
         if(lineage.kind() == Lineage.Kind.NONE) {
             final Candidate repaired = new Candidate(input, Lineage.NONE);
-            failed.properties().forEach(repaired::setProperty);
+            failed.properties()
+                  .forEach(repaired::setProperty);
             repaired.setProperty(REPAIR, strategy);
             repaired.setProperty(ATTEMPTS, (long) attempts);
 
@@ -215,13 +236,17 @@ abstract class CheckStep implements Check {
 
     /**
      * Redoes the variation of the candidate at the index until it passes the check, at most
-     *   {@link CandidateCheck#maximumAttempts()} times; the last candidate is kept.
+     *   {@link CandidateCheck#maximumAttempts()} times. The last candidate is kept.
      *
      * @return The candidate with the number of its variations as property {@code attempts}.
      */
-    private Candidate resample(final SearchState state, final int index, final CandidateCheck check, final String reason) {
+    private Candidate resample(final SearchState state,
+                               final int index,
+                               final CandidateCheck check,
+                               final String reason) {
         if(resampler == null) {
-            throw new IllegalStateException("The check '" + check.name() + "' resamples, but the step cannot redo the variation.");
+            throw new IllegalStateException("The check '" + check.name()
+                                            + "' resamples, but the step cannot redo the variation.");
         }
 
         for(int attempt = 1; attempt <= check.maximumAttempts(); ++attempt) {
@@ -230,14 +255,34 @@ abstract class CheckStep implements Check {
 
             if(passes || attempt == check.maximumAttempts()) {
                 if(!passes) {
-                    log.warn("Iteration {}: the candidate {} still fails the check {} after {} variations; keeping it.",
-                             state.getIteration(), resampled.input(), reason, attempt + 1);
+                    final int iteration = state.getIteration();
+                    final TypedEObject input = resampled.input();
+                    log.warn("Iteration {}: the candidate {} still fails the check {} after {} variations, keeping it.",
+                             iteration, input, reason, attempt + 1);
                 }
+
                 return withAttempts(resampled, attempt + 1);
             }
         }
 
         throw new IllegalStateException("The check '" + check.name() + "' allows no attempts.");
+    }
+
+    /**
+     * @return The checks with the replacement sources of the current run.
+     */
+    final List<RunCheck> runChecks() {
+        return checks;
+    }
+
+    /**
+     * @param checks The checks of a check point, in the configured order.
+     * @return The checks with new replacement sources for the current run.
+     */
+    static List<RunCheck> runChecksOf(final List<ConfiguredCheck> checks) {
+        return checks.stream()
+                     .map(RunCheck::of)
+                     .toList();
     }
 
     /**
@@ -248,13 +293,19 @@ abstract class CheckStep implements Check {
         final Lineage lineage = candidate.lineage();
         if(lineage.kind() == Lineage.Kind.NONE) {
             candidate.setProperty(ATTEMPTS, (long) attempts);
+
             return candidate;
         }
 
         final Lineage counted = lineage.withProperty(ATTEMPTS, (long) attempts);
-        return candidate.isEvaluated()
-                ? Candidate.evaluated(candidate.input(), candidate.evaluation(), counted)
-                : new Candidate(candidate.input(), counted);
+        final TypedEObject input = candidate.input();
+        if(candidate.isEvaluated()) {
+            final Evaluation evaluation = candidate.evaluation();
+
+            return Candidate.evaluated(input, evaluation, counted);
+        }
+
+        return new Candidate(input, counted);
     }
 
     /**
@@ -278,9 +329,17 @@ abstract class CheckStep implements Check {
      * @param source The replacement source, {@code null} if the check does not replace.
      */
     record RunCheck(CandidateCheck check, ReplacementSource source) {
-        RunCheck(final ConfiguredCheck configured) {
-            this(configured.check(), configured.sources() == null ? null : configured.sources().get());
+        /**
+         * @param configured A configured check.
+         * @return The check with a new replacement source for the current run, without source
+         *   if the check does not replace.
+         */
+        static RunCheck of(final ConfiguredCheck configured) {
+            final CandidateCheck check = configured.check();
+            final Supplier<ReplacementSource> sources = configured.sources();
+            final ReplacementSource source = sources == null ? null : sources.get();
+
+            return new RunCheck(check, source);
         }
     }
-
 }

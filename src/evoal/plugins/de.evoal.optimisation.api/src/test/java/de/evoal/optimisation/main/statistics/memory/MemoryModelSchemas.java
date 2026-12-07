@@ -37,7 +37,20 @@ final class MemoryModelSchemas {
     }
 
     /**
-     * @return The violations of the file against the schema that matches its name; empty if
+     * @return The schema of the file, e.g. {@code iteration.schema.json} for
+     *   {@code iteration-3.json}.
+     */
+    private static Schema schemaFor(final String fileName) {
+        final String schemaName = fileName.startsWith("iteration-")
+                ? "iteration"
+                : fileName.replace(".json", "");
+        final SchemaLocation location = SchemaLocation.of(ID_PREFIX + schemaName + ".schema.json");
+
+        return REGISTRY.getSchema(location);
+    }
+
+    /**
+     * @return The violations of the file against the schema that matches its name, empty if
      *   the file is valid.
      */
     static List<String> violationsOf(final Path file) throws IOException {
@@ -51,18 +64,5 @@ final class MemoryModelSchemas {
                      .map(Error::toString)
                      .map(violation -> fileName + ": " + violation)
                      .toList();
-    }
-
-    /**
-     * @return The schema of the file, e.g. {@code iteration.schema.json} for
-     *   {@code iteration-3.json}.
-     */
-    private static Schema schemaFor(final String fileName) {
-        final String schemaName = fileName.startsWith("iteration-")
-                ? "iteration"
-                : fileName.replace(".json", "");
-        final SchemaLocation location = SchemaLocation.of(ID_PREFIX + schemaName + ".schema.json");
-
-        return REGISTRY.getSchema(location);
     }
 }

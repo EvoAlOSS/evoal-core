@@ -39,15 +39,15 @@ public class SearchState {
     private List<Candidate> candidates = List.of();
 
     /**
-     * The candidates offered in the current iteration, created when they are consumed.
-     */
-    private Stream<Candidate> offered = Stream.empty();
-
-    /**
      * The number of the current iteration.
      */
     @Getter
     private int iteration;
+
+    /**
+     * The candidates offered in the current iteration, created when they are consumed.
+     */
+    private Stream<Candidate> offered = Stream.empty();
 
     /**
      * The population.
@@ -67,19 +67,6 @@ public class SearchState {
     private final Map<StateKey<?>, Object> strategy = new LinkedHashMap<>();
 
     /**
-     * Starts an iteration.
-     *
-     * @param iteration The number of the iteration.
-     */
-    void startIteration(final int iteration) {
-        this.iteration = iteration;
-        this.candidates = List.of();
-        this.offered = Stream.empty();
-        this.accepted = null;
-        this.stopped = false;
-    }
-
-    /**
      * @return The candidate a fitness calculation found acceptable in the current
      *   iteration, if there is one.
      */
@@ -88,7 +75,7 @@ public class SearchState {
     }
 
     /**
-     * @return The offered candidates; they can be consumed once.
+     * @return The offered candidates, which can be consumed once.
      */
     public Stream<Candidate> getOffered() {
         return offered;
@@ -102,13 +89,6 @@ public class SearchState {
     }
 
     /**
-     * @param offered The candidates offered in the current iteration.
-     */
-    public void setOffered(final Stream<Candidate> offered) {
-        this.offered = offered;
-    }
-
-    /**
      * @param candidates The new current candidates.
      */
     public void setCandidates(final List<Candidate> candidates) {
@@ -116,11 +96,38 @@ public class SearchState {
     }
 
     /**
-     * @param population The new population; all its candidates must be evaluated before the
+     * @param offered The candidates offered in the current iteration.
+     */
+    public void setOffered(final Stream<Candidate> offered) {
+        this.offered = offered;
+    }
+
+    /**
+     * @param population The new population. All its candidates must be evaluated before the
      *   iteration ends.
      */
     public void setPopulation(final List<Candidate> population) {
         this.population = List.copyOf(population);
+    }
+
+    /**
+     * Sets a value of the strategy state.
+     */
+    public <T> void setStrategy(final StateKey<T> key, final T value) {
+        strategy.put(key, value);
+    }
+
+    /**
+     * Starts an iteration.
+     *
+     * @param iteration The number of the iteration.
+     */
+    void startIteration(final int iteration) {
+        this.iteration = iteration;
+        this.candidates = List.of();
+        this.offered = Stream.empty();
+        this.accepted = null;
+        this.stopped = false;
     }
 
     /**
@@ -135,13 +142,10 @@ public class SearchState {
      * @return The value of the strategy state, if there is one.
      */
     public <T> Optional<T> strategy(final StateKey<T> key) {
-        return Optional.ofNullable(key.type().cast(strategy.get(key)));
-    }
+        final Object value = strategy.get(key);
+        final T typedValue = key.type()
+                                .cast(value);
 
-    /**
-     * Sets a value of the strategy state.
-     */
-    public <T> void setStrategy(final StateKey<T> key, final T value) {
-        strategy.put(key, value);
+        return Optional.ofNullable(typedValue);
     }
 }

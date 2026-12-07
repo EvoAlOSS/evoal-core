@@ -43,15 +43,6 @@ public class ProblemCorrelations {
     }
 
     /**
-     * Uses the given correlations, e.g., for tests.
-     *
-     * @param given The correlations.
-     */
-    public void setUp(final Correlations given) {
-        correlations = given;
-    }
-
-    /**
      * Reads the correlations of the problem from the optimisation configuration.
      */
     @PostConstruct
@@ -65,6 +56,16 @@ public class ProblemCorrelations {
 
         final Problem problem = helper.lookup(configuration, "problem");
         // a correlation with a nominal feature is rejected when the DDL file is loaded
-        setUp(compiler.compile(problem));
+        final Correlations compiled = compiler.compile(problem);
+        setUp(compiled);
+    }
+
+    /**
+     * Uses the given correlations, e.g., for tests.
+     *
+     * @param given The correlations.
+     */
+    public void setUp(final Correlations given) {
+        correlations = given;
     }
 }

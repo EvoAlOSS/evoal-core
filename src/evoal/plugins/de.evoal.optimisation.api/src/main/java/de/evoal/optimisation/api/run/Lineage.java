@@ -20,11 +20,11 @@ import de.evoal.optimisation.api.execution.ExecutionRecorder;
  * @param kind The kind of the relationship.
  * @param predecessors The predecessors.
  * @param properties Further details of the relationship, e.g., the reason of a replacement,
- *   by property name, in insertion order. The kernel records them on the relationship of the memory model; every
- *   name has to be defined with the scope {@code RELATIONSHIP}
+ *   by property name, in insertion order. The kernel records them on the relationship of the
+ *   memory model. Every name has to be defined with the scope {@code RELATIONSHIP}
  *   ({@link de.evoal.optimisation.api.execution.ExecutionRecorder#defineProperty}).
  * @param pair For a recombination: an object shared by the lineages of the children of the
- *   same recombination, so the kernel can link them as siblings; {@code null} otherwise.
+ *   same recombination, so the kernel can link them as siblings, {@code null} otherwise.
  * @param influences The candidates of earlier iterations that influenced how the candidate was
  *   created without being its predecessors, e.g., the positions that attract a particle. The
  *   kernel records each as an {@code Influence} relationship.
@@ -67,20 +67,23 @@ public record Lineage(Kind kind,
         };
 
         if(!fits) {
+            final int numberOfPredecessors = predecessors.size();
             throw new IllegalArgumentException("A lineage of kind " + kind + " cannot have "
-                                               + predecessors.size() + " predecessors.");
+                                               + numberOfPredecessors + " predecessors.");
         }
 
         if(pair != null && kind != Kind.RECOMBINATION) {
-            throw new IllegalArgumentException("Only a recombination has siblings, not a lineage of kind " + kind + ".");
+            throw new IllegalArgumentException("Only a recombination has siblings, not a lineage of kind " + kind
+                                               + ".");
         }
 
-        if((kind == Kind.NONE || kind == Kind.RECORDED) && !properties.isEmpty()) {
+        final boolean withoutPredecessors = kind == Kind.NONE || kind == Kind.RECORDED;
+        if(withoutPredecessors && !properties.isEmpty()) {
             throw new IllegalArgumentException("A lineage without predecessors has no relationship for the properties "
                                                + properties.keySet() + ".");
         }
 
-        if((kind == Kind.NONE || kind == Kind.RECORDED) && !influences.isEmpty()) {
+        if(withoutPredecessors && !influences.isEmpty()) {
             throw new IllegalArgumentException("A lineage without predecessors has no influences.");
         }
     }
@@ -118,7 +121,8 @@ public record Lineage(Kind kind,
      * @param predecessors The predecessors.
      * @param properties Further details of the relationship.
      */
-    public Lineage(final Kind kind, final List<Candidate> predecessors, final Map<String, Object> properties) {
+    public Lineage(final Kind kind, final List<Candidate> predecessors,
+                   final Map<String, Object> properties) {
         this(kind, predecessors, properties, null);
     }
 
@@ -152,7 +156,9 @@ public record Lineage(Kind kind,
      * @return The lineage of a candidate that is the same as its predecessor.
      */
     public static Lineage identity(final Candidate predecessor) {
-        return new Lineage(Kind.IDENTITY, List.of(predecessor));
+        final List<Candidate> predecessors = List.of(predecessor);
+
+        return new Lineage(Kind.IDENTITY, predecessors);
     }
 
     /**
@@ -160,76 +166,9 @@ public record Lineage(Kind kind,
      * @return The lineage of a candidate that is a changed version of its predecessor.
      */
     public static Lineage mutation(final Candidate predecessor) {
-        return new Lineage(Kind.MUTATION, List.of(predecessor));
-    }
+        final List<Candidate> predecessors = List.of(predecessor);
 
-    /**
-     * @param predecessors The parents.
-     * @return The lineage of a candidate that combines its predecessors.
-     */
-    public static Lineage recombination(final List<Candidate> predecessors) {
-        return new Lineage(Kind.RECOMBINATION, predecessors);
-    }
-
-    /**
-     * @param predecessors The parents.
-     * @param pair An object shared by the lineages of both children of the recombination.
-     * @return The lineage of a child that combines its predecessors and has a sibling.
-     */
-    public static Lineage recombination(final List<Candidate> predecessors, final Object pair) {
-        return new Lineage(Kind.RECOMBINATION, predecessors, Map.of(), pair);
-    }
-
-    /**
-     * @param replaced The candidate that failed a check.
-     * @return The lineage of a candidate that took the place of the replaced one; it is not
-     *   derived from it.
-     */
-    public static Lineage replacement(final Candidate replaced) {
-        return new Lineage(Kind.REPLACEMENT, List.of(replaced));
-    }
-
-    /**
-     * @param role The role of the targets, e.g., {@code personal-best}.
-     * @param targets The candidates of earlier iterations that influenced the candidate.
-     * @return The same lineage with one more influence.
-     */
-    public Lineage withInfluence(final String role, final List<Candidate> targets) {
-        return withInfluence(new Influence(role, targets, Map.of()));
-    }
-
-    /**
-     * @param influence The influence to add.
-     * @return The same lineage with one more influence, recorded after the existing ones.
-     */
-    public Lineage withInfluence(final Influence influence) {
-        final List<Influence> extended = new ArrayList<>(influences);
-        extended.add(influence);
-
-        return new Lineage(kind, predecessors, properties, pair, extended);
-    }
-
-    /**
-     * @param name The name of the property.
-     * @param value The value of the property.
-     * @return The same lineage with the property set.
-     */
-    public Lineage withProperty(final String name, final Object value) {
-        return withProperties(Collections.singletonMap(name, value));
-    }
-
-    /**
-     * Sets several properties with one copy of the properties; a lineage that gets several
-     *   properties should use it instead of {@link #withProperty} per property.
-     *
-     * @param added The properties to set, in the order in which they are recorded.
-     * @return The same lineage with the properties set.
-     */
-    public Lineage withProperties(final Map<String, Object> added) {
-        final Map<String, Object> extended = new LinkedHashMap<>(properties);
-        extended.putAll(added);
-
-        return new Lineage(kind, predecessors, extended, pair, influences);
+        return new Lineage(Kind.MUTATION, predecessors);
     }
 
     /**
@@ -238,8 +177,9 @@ public record Lineage(Kind kind,
      */
     public Candidate predecessor() {
         requireNotRecorded();
-        if(predecessors.size() != 1) {
-            throw new IllegalStateException("A lineage of kind " + kind + " has " + predecessors.size()
+        final int numberOfPredecessors = predecessors.size();
+        if(numberOfPredecessors != 1) {
+            throw new IllegalStateException("A lineage of kind " + kind + " has " + numberOfPredecessors
                                             + " predecessors.");
         }
 
@@ -257,11 +197,88 @@ public record Lineage(Kind kind,
         return predecessors;
     }
 
+    /**
+     * @param predecessors The parents.
+     * @return The lineage of a candidate that combines its predecessors.
+     */
+    public static Lineage recombination(final List<Candidate> predecessors) {
+        return new Lineage(Kind.RECOMBINATION, predecessors);
+    }
+
+    /**
+     * @param predecessors The parents.
+     * @param pair An object shared by the lineages of both children of the recombination.
+     * @return The lineage of a child that combines its predecessors and has a sibling.
+     */
+    public static Lineage recombination(final List<Candidate> predecessors, final Object pair) {
+        final Map<String, Object> noProperties = Map.of();
+
+        return new Lineage(Kind.RECOMBINATION, predecessors, noProperties, pair);
+    }
+
+    /**
+     * @param replaced The candidate that failed a check.
+     * @return The lineage of a candidate that took the place of the replaced one, but is not
+     *   derived from it.
+     */
+    public static Lineage replacement(final Candidate replaced) {
+        final List<Candidate> predecessors = List.of(replaced);
+
+        return new Lineage(Kind.REPLACEMENT, predecessors);
+    }
+
     private void requireNotRecorded() {
         if(kind == Kind.RECORDED) {
             throw new IllegalStateException("The candidate was recorded in an earlier iteration and forgot its "
                                             + "predecessors.");
         }
+    }
+
+    /**
+     * @param role The role of the targets, e.g., {@code personal-best}.
+     * @param targets The candidates of earlier iterations that influenced the candidate.
+     * @return The same lineage with one more influence.
+     */
+    public Lineage withInfluence(final String role, final List<Candidate> targets) {
+        final Map<String, Object> noProperties = Map.of();
+
+        return withInfluence(new Influence(role, targets, noProperties));
+    }
+
+    /**
+     * @param influence The influence to add.
+     * @return The same lineage with one more influence, recorded after the existing ones.
+     */
+    public Lineage withInfluence(final Influence influence) {
+        final List<Influence> extended = new ArrayList<>(influences);
+        extended.add(influence);
+
+        return new Lineage(kind, predecessors, properties, pair, extended);
+    }
+
+    /**
+     * Sets several properties with one copy of the properties. A lineage that gets several
+     *   properties should use it instead of {@link #withProperty} per property.
+     *
+     * @param added The properties to set, in the order in which they are recorded.
+     * @return The same lineage with the properties set.
+     */
+    public Lineage withProperties(final Map<String, Object> added) {
+        final Map<String, Object> extended = new LinkedHashMap<>(properties);
+        extended.putAll(added);
+
+        return new Lineage(kind, predecessors, extended, pair, influences);
+    }
+
+    /**
+     * @param name The name of the property.
+     * @param value The value of the property.
+     * @return The same lineage with the property set.
+     */
+    public Lineage withProperty(final String name, final Object value) {
+        final Map<String, Object> added = Collections.singletonMap(name, value);
+
+        return withProperties(added);
     }
 
     /**
@@ -332,7 +349,7 @@ public record Lineage(Kind kind,
         /**
          * The candidate belongs to an iteration that is recorded and forgot its predecessors
          *   ({@link Candidate#forgetPredecessors()}), so that it does not keep earlier
-         *   candidates in memory. It has no relationship; recording it again is an error.
+         *   candidates in memory. It has no relationship, and recording it again is an error.
          */
         RECORDED
     }

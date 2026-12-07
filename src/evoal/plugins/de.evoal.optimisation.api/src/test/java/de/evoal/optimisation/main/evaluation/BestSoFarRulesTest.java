@@ -3,9 +3,11 @@ package de.evoal.optimisation.main.evaluation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 
@@ -34,27 +36,17 @@ import de.evoal.optimisation.api.fitness.ObjectiveSamples;
  * The rules that choose the best candidate so far ({@code 'best-so-far'}).
  */
 public class BestSoFarRulesTest {
-    private static final FitnessLayout LAYOUT = new FitnessLayout(List.of(FitnessComponent.named("y")));
+    private static final FitnessComponent COMPONENT = FitnessComponent.named("y");
+
+    private static final FitnessLayout LAYOUT = new FitnessLayout(List.of(COMPONENT));
 
     private static final Space SPACE = space();
 
     private static final EAttribute Y = (EAttribute) SPACE.getEClass().getEStructuralFeature("y");
 
-    private final OptimisationValue value = Mockito.mock(OptimisationValue.class, "value");
-
     private final OptimisationValue boundValue = Mockito.mock(OptimisationValue.class, "bound");
 
-    private static Space space() {
-        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
-        eClass.setName("Objectives");
-        final EAttribute attribute = EcoreFactory.eINSTANCE.createEAttribute();
-        attribute.setName("y");
-        attribute.setEType(EcorePackage.Literals.EDOUBLE);
-        eClass.getEStructuralFeatures().add(attribute);
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
-
-        return new Space(eClass);
-    }
+    private final OptimisationValue value = Mockito.mock(OptimisationValue.class, "value");
 
     /**
      * @return An evaluation with the given number of samples (y = 0, 1, ...), with a bound if
@@ -69,11 +61,25 @@ public class BestSoFarRulesTest {
         }
 
         final ObjectiveSamples samples = ObjectiveSamples.of(outputs, SampleAggregation.MEAN);
+        final TypedEObject aggregate = samples.aggregate();
         final Fitness fitness = new Fitness(LAYOUT, new double[] {0.5});
         final Fitness boundedFitness = new Fitness(LAYOUT, new double[] {1.5});
         final FitnessBound bound = withBound ? new FitnessBound(boundedFitness, boundValue) : null;
 
-        return new Evaluation(samples.aggregate(), fitness, value, ViolationRecord.NONE, samples, bound);
+        return new Evaluation(aggregate, fitness, value, ViolationRecord.NONE, samples, bound);
+    }
+
+    private static Space space() {
+        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+        eClass.setName("Objectives");
+        final EAttribute attribute = EcoreFactory.eINSTANCE.createEAttribute();
+        attribute.setName("y");
+        attribute.setEType(EcorePackage.Literals.EDOUBLE);
+        eClass.getEStructuralFeatures().add(attribute);
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(eClass);
+
+        return new Space(eClass);
     }
 
     @Nested
@@ -83,13 +89,27 @@ public class BestSoFarRulesTest {
 
         @Test
         public void everyCandidateCompetesByItsValue() {
-            Assertions.assertEquals(Optional.of(value), rule.rankingValue(evaluation(1, false)));
+            // given
+            final Evaluation evaluation = evaluation(1, false);
+
+            // when
+            final Optional<OptimisationValue> rankingValue = rule.rankingValue(evaluation);
+
+            // then
+            final Optional<OptimisationValue> expected = Optional.of(value);
+            Assertions.assertEquals(expected, rankingValue);
         }
 
         @Test
         public void theBestRecordIsKept() {
-            Assertions.assertFalse(rule.followsEstimates());
-            Assertions.assertTrue(rule.boundWeight().isEmpty());
+            // when
+            final boolean followsEstimates = rule.followsEstimates();
+            final OptionalDouble boundWeight = rule.boundWeight();
+
+            // then
+            final boolean withoutBoundWeight = boundWeight.isEmpty();
+            Assertions.assertFalse(followsEstimates);
+            Assertions.assertTrue(withoutBoundWeight);
         }
     }
 
@@ -100,18 +120,40 @@ public class BestSoFarRulesTest {
 
         @Test
         public void aCandidateWithEnoughSamplesCompetesByItsValue() {
-            Assertions.assertEquals(Optional.of(value), rule.rankingValue(evaluation(3, false)));
+            // given
+            final Evaluation evaluation = evaluation(3, false);
+
+            // when
+            final Optional<OptimisationValue> rankingValue = rule.rankingValue(evaluation);
+
+            // then
+            final Optional<OptimisationValue> expected = Optional.of(value);
+            Assertions.assertEquals(expected, rankingValue);
         }
 
         @Test
         public void aCandidateWithTooFewSamplesDoesNotCompete() {
-            Assertions.assertEquals(Optional.empty(), rule.rankingValue(evaluation(2, false)));
+            // given
+            final Evaluation evaluation = evaluation(2, false);
+
+            // when
+            final Optional<OptimisationValue> rankingValue = rule.rankingValue(evaluation);
+
+            // then
+            final Optional<OptimisationValue> expected = Optional.empty();
+            Assertions.assertEquals(expected, rankingValue);
         }
 
         @Test
         public void theEstimatesAreFollowedWithoutABound() {
-            Assertions.assertTrue(rule.followsEstimates());
-            Assertions.assertTrue(rule.boundWeight().isEmpty());
+            // when
+            final boolean followsEstimates = rule.followsEstimates();
+            final OptionalDouble boundWeight = rule.boundWeight();
+
+            // then
+            final boolean withoutBoundWeight = boundWeight.isEmpty();
+            Assertions.assertTrue(followsEstimates);
+            Assertions.assertTrue(withoutBoundWeight);
         }
     }
 
@@ -122,23 +164,53 @@ public class BestSoFarRulesTest {
 
         @Test
         public void aCandidateWithEnoughSamplesCompetesByItsBound() {
-            Assertions.assertEquals(Optional.of(boundValue), rule.rankingValue(evaluation(3, true)));
-        }
+            // given
+            final Evaluation evaluation = evaluation(3, true);
 
-        @Test
-        public void aCandidateWithTooFewSamplesDoesNotCompete() {
-            Assertions.assertEquals(Optional.empty(), rule.rankingValue(evaluation(2, true)));
+            // when
+            final Optional<OptimisationValue> rankingValue = rule.rankingValue(evaluation);
+
+            // then
+            final Optional<OptimisationValue> expected = Optional.of(boundValue);
+            Assertions.assertEquals(expected, rankingValue);
         }
 
         @Test
         public void aCandidateWithoutBoundDoesNotCompete() {
-            Assertions.assertEquals(Optional.empty(), rule.rankingValue(evaluation(3, false)));
+            // given
+            final Evaluation evaluation = evaluation(3, false);
+
+            // when
+            final Optional<OptimisationValue> rankingValue = rule.rankingValue(evaluation);
+
+            // then
+            final Optional<OptimisationValue> expected = Optional.empty();
+            Assertions.assertEquals(expected, rankingValue);
+        }
+
+        @Test
+        public void aCandidateWithTooFewSamplesDoesNotCompete() {
+            // given
+            final Evaluation evaluation = evaluation(2, true);
+
+            // when
+            final Optional<OptimisationValue> rankingValue = rule.rankingValue(evaluation);
+
+            // then
+            final Optional<OptimisationValue> expected = Optional.empty();
+            Assertions.assertEquals(expected, rankingValue);
         }
 
         @Test
         public void theEvaluatorBoundsByTheWeight() {
-            Assertions.assertTrue(rule.followsEstimates());
-            Assertions.assertEquals(2.0, rule.boundWeight().getAsDouble());
+            // when
+            final boolean followsEstimates = rule.followsEstimates();
+            final OptionalDouble boundWeight = rule.boundWeight();
+
+            // then
+            final double weight = boundWeight.getAsDouble();
+            Assertions.assertTrue(followsEstimates);
+            Assertions.assertEquals(2.0, weight);
         }
     }
 }

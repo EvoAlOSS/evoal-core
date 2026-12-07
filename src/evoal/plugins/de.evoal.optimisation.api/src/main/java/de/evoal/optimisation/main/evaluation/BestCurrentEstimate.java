@@ -60,7 +60,12 @@ public class BestCurrentEstimate implements BestSoFarRule {
     @Override
     public Optional<OptimisationValue> rankingValue(final Evaluation evaluation) {
         final boolean hasEnoughSamples = evaluation.samples().size() >= minimumSamples;
+        if(!hasEnoughSamples) {
+            return Optional.empty();
+        }
 
-        return hasEnoughSamples ? Optional.of(evaluation.value()) : Optional.empty();
+        final OptimisationValue value = evaluation.value();
+
+        return Optional.of(value);
     }
 }

@@ -9,8 +9,8 @@ import java.util.Arrays;
 public enum RankStandardError {
     /**
      * (1 + r²/2)/(n−3), D. G. Bonett, T. A. Wright: Sample size requirements for estimating
-     *   Pearson, Kendall and Spearman correlations. Psychometrika 65(1), 2000, pp. 23-28;
-     *   more accurate than {@link #FIELLER_HARTLEY_PEARSON} for large coefficients.
+     *   Pearson, Kendall and Spearman correlations. Psychometrika 65(1), 2000, pp. 23-28.
+     *   More accurate than {@link #FIELLER_HARTLEY_PEARSON} for large coefficients.
      */
     BONETT_WRIGHT("bonett-wright") {
         @Override
@@ -21,7 +21,7 @@ public enum RankStandardError {
 
     /**
      * 1.06/(n−3), E. C. Fieller, H. O. Hartley, E. S. Pearson: Tests for rank correlation
-     *   coefficients. I. Biometrika 44(3/4), 1957, pp. 470-481; meant for absolute
+     *   coefficients. I. Biometrika 44(3/4), 1957, pp. 470-481. Meant for absolute
      *   coefficients up to 0.8.
      */
     FIELLER_HARTLEY_PEARSON("fieller-hartley-pearson") {
@@ -46,7 +46,9 @@ public enum RankStandardError {
      * @throws IllegalArgumentException if no method has this name.
      */
     public static RankStandardError ofTypeName(final String typeName) {
-        return Arrays.stream(values())
+        final RankStandardError[] methods = values();
+
+        return Arrays.stream(methods)
                      .filter(method -> method.typeName.equals(typeName))
                      .findFirst()
                      .orElseThrow(() -> new IllegalArgumentException("'" + typeName + "' is no method for the "

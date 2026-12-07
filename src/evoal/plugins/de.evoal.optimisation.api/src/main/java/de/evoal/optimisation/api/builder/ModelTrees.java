@@ -12,8 +12,8 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 
 /**
  * Measures and navigates the tree of a model candidate with the reflective EMF API. The root has
- *   depth 0, a contained object one more than its container; the depth of a model is the depth of
- *   its deepest object and its size the number of its objects (Poli, Langdon and McPhee 2008,
+ *   depth 0, a contained object one more than its container. The depth of a model is the depth
+ *   of its deepest object and its size the number of its objects (Poli, Langdon and McPhee 2008,
  *   sec. 2.2, for programs).
  */
 public final class ModelTrees {
@@ -42,7 +42,8 @@ public final class ModelTrees {
     public static int height(final @NonNull EObject object) {
         int height = 0;
         for(final EObject child : object.eContents()) {
-            height = Math.max(height, 1 + height(child));
+            final int heightThroughChild = 1 + height(child);
+            height = Math.max(height, heightThroughChild);
         }
 
         return height;

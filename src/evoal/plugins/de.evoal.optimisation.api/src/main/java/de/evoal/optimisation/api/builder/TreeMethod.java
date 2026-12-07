@@ -4,11 +4,22 @@ import de.evoal.core.api.utils.Requirements;
 
 /**
  * The method that builds a random model candidate: one of the initialisation methods of
- *   tree-based genetic programming (Koza 1992; Poli, Langdon and McPhee 2008, sec. 2.2) applied
+ *   tree-based genetic programming (Koza 1992, and Poli, Langdon and McPhee 2008, sec. 2.2) applied
  *   to models. A method gives every candidate a {@link Plan}: the shape (full or grow) and the
  *   depth limit of its tree.
  */
 public sealed interface TreeMethod {
+    /**
+     * @param index The number of the candidate in the stream of the population, starting at 0.
+     * @return The shape and the depth limit of the candidate's tree.
+     */
+    Plan planFor(int index);
+
+    /**
+     * @return The smallest depth limit the method uses.
+     */
+    int smallestDepthLimit();
+
     /**
      * How a tree is built.
      */
@@ -29,9 +40,12 @@ public sealed interface TreeMethod {
      * The shape and the depth limit of one tree.
      *
      * @param shape How the tree is built.
-     * @param depthLimit The largest depth of an object of the tree; the root has depth 0.
+     * @param depthLimit The largest depth of an object of the tree. The root has depth 0.
      */
     record Plan(Shape shape, int depthLimit) {
+        /**
+         * @throws IllegalArgumentException if the depth limit is negative.
+         */
         public Plan {
             Requirements.requireTrue(depthLimit >= 0, "The depth limit must not be negative.");
         }
@@ -75,14 +89,18 @@ public sealed interface TreeMethod {
      * Ramped half-and-half (Koza 1992): the depth limits from {@code minimumDepth} to
      *   {@code maximumDepth} are used in turn, each for one full and one grow tree. Candidate
      *   {@code i} has the depth limit {@code minimumDepth + (i / 2) mod (maximumDepth -
-     *   minimumDepth + 1)}; even candidates are full, odd ones grow.
+     *   minimumDepth + 1)}. Even candidates are full, odd ones grow.
      *
      * @param minimumDepth The smallest depth limit.
      * @param maximumDepth The largest depth limit.
      */
     record RampedHalfAndHalf(int minimumDepth, int maximumDepth) implements TreeMethod {
+        /**
+         * @throws IllegalArgumentException if the minimum depth exceeds the maximum depth.
+         */
         public RampedHalfAndHalf {
-            Requirements.requireTrue(minimumDepth <= maximumDepth, "The minimum depth must not exceed the maximum depth.");
+            Requirements.requireTrue(minimumDepth <= maximumDepth,
+                                     "The minimum depth must not exceed the maximum depth.");
         }
 
         @Override
@@ -99,15 +117,4 @@ public sealed interface TreeMethod {
             return minimumDepth;
         }
     }
-
-    /**
-     * @param index The number of the candidate in the stream of the population, starting at 0.
-     * @return The shape and the depth limit of the candidate's tree.
-     */
-    Plan planFor(int index);
-
-    /**
-     * @return The smallest depth limit the method uses.
-     */
-    int smallestDepthLimit();
 }

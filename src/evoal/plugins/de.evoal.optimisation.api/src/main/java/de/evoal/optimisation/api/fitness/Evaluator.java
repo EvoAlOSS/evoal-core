@@ -21,6 +21,7 @@ import de.evoal.optimisation.api.evaluation.ConfiguredEvaluationStrategy;
 import de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException;
 import de.evoal.optimisation.api.evaluation.EvaluationService;
 import de.evoal.optimisation.api.evaluation.EvaluationStrategy;
+import de.evoal.optimisation.api.evaluation.SampleAggregation;
 import de.evoal.optimisation.api.model.OptimisationValueComparator;
 import de.evoal.optimisation.main.evaluation.SingleEvaluation;
 
@@ -37,7 +38,7 @@ import de.evoal.optimisation.main.evaluation.SingleEvaluation;
  *   its own task stream, and every sample counts against the budget.
  * <p>
  * {@link #evaluateAll(List)} computes the objectives of a batch in parallel
- *   ({@link EvaluationService#evaluateAll(List)}); the aggregates, violation records, the
+ *   ({@link EvaluationService#evaluateAll(List)}). The aggregates, violation records, the
  *   fitness and the optimisation values are computed afterwards on the calling thread, in
  *   input order.
  * <p>
@@ -54,7 +55,14 @@ public class Evaluator {
     private OptimisationValueComparator comparator;
 
     /**
-     * Measures the constraints; {@code null} for an evaluator of a problem without
+     * Provides the evaluation strategy of the run, {@code null} for an evaluator that is
+     *   created from its parts.
+     */
+    @Inject
+    private ConfiguredEvaluationStrategy configuredStrategy;
+
+    /**
+     * Measures the constraints, {@code null} for an evaluator of a problem without
      *   constraints that is created from its parts.
      */
     @Inject
@@ -67,22 +75,15 @@ public class Evaluator {
     private EvaluationService evaluationService;
 
     /**
+     * The evaluation strategy of an evaluator that is created from its parts.
+     */
+    private EvaluationStrategy givenStrategy = SingleEvaluation.INSTANCE;
+
+    /**
      * Computes the fitness from the objectives.
      */
     @Inject
     private FitnessPipeline pipeline;
-
-    /**
-     * Provides the evaluation strategy of the run; {@code null} for an evaluator that is
-     *   created from its parts.
-     */
-    @Inject
-    private ConfiguredEvaluationStrategy configuredStrategy;
-
-    /**
-     * The evaluation strategy of an evaluator that is created from its parts.
-     */
-    private EvaluationStrategy givenStrategy = SingleEvaluation.INSTANCE;
 
     /**
      * Creates an evaluator whose parts are injected.
@@ -151,131 +152,6 @@ public class Evaluator {
     }
 
     /**
-     * @return The evaluation strategy: the one of the run, or the given one.
-     */
-    public EvaluationStrategy strategy() {
-        return configuredStrategy == null ? givenStrategy : configuredStrategy.strategy();
-    }
-
-    /**
-     * Evaluates a candidate.
-     *
-     * @param input The candidate (a point of the search space).
-     * @return The objectives, the violation record, the fitness and the optimisation value.
-     * @throws de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException if the
-     *   evaluation budget is exhausted.
-     */
-    public Evaluation evaluate(final TypedEObject input) {
-        return evaluate(input, PartialViolationRecord.EMPTY);
-    }
-
-    /**
-     * Evaluates a candidate whose constraints are partly measured.
-     *
-     * @param input The candidate (a point of the search space).
-     * @param known The degrees of the constraints measured before the evaluation; they are
-     *   not measured again.
-     * @return The objectives, the violation record, the fitness and the optimisation value.
-     * @throws de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException if the
-     *   evaluation budget does not cover all samples of the candidate.
-     */
-    public Evaluation evaluate(final TypedEObject input, final PartialViolationRecord known) {
-        final int samples = strategy().samplesOfNewCandidates();
-        final List<TypedEObject> outputs = samples == 1
-                ? List.of(evaluationService.evaluate(input))
-                : evaluationService.evaluateAll(Collections.nCopies(samples, input));
-
-        return toEvaluation(input, samplesOf(outputs), known);
-    }
-
-    /**
-     * Evaluates a batch of candidates. If a budget with the policy {@code cut-off} does not
-     *   cover all candidates, the first candidates whose samples it covers completely are
-     *   evaluated and the result contains the exhaustion, so the evaluations equal the ones
-     *   of a sequential run.
-     *
-     * @param inputs The candidates (points of the search space).
-     * @return The evaluations of the first candidates and the exhaustion of the budget, if any.
-     * @throws RuntimeException the failure of the evaluation with the lowest index, after all
-     *   evaluations of the batch have ended.
-     */
-    public BatchEvaluation evaluateAll(final List<TypedEObject> inputs) {
-        return evaluateAll(inputs, Collections.nCopies(inputs.size(), PartialViolationRecord.EMPTY));
-    }
-
-    /**
-     * Evaluates a batch of candidates whose constraints are partly measured, like
-     *   {@link #evaluateAll(List)}.
-     *
-     * @param inputs The candidates (points of the search space).
-     * @param known The degrees of the constraints of every candidate measured before the
-     *   evaluation, in the order of the candidates; they are not measured again.
-     * @return The evaluations of the first candidates and the exhaustion of the budget, if any.
-     * @throws IllegalArgumentException if the lists differ in size.
-     * @throws RuntimeException the failure of the evaluation with the lowest index, after all
-     *   evaluations of the batch have ended.
-     */
-    public BatchEvaluation evaluateAll(final List<TypedEObject> inputs, final List<PartialViolationRecord> known) {
-        if(inputs.size() != known.size()) {
-            throw new IllegalArgumentException("The batch has " + inputs.size() + " candidates, but " + known.size()
-                                               + " partial violation records.");
-        }
-
-        final int samples = strategy().samplesOfNewCandidates();
-        final int covered = coveredCandidates(inputs.size(), samples);
-
-        final List<TypedEObject> evaluated = inputs.subList(0, covered);
-        final List<TypedEObject> outputs = evaluationService.evaluateAll(repeated(evaluated, samples));
-
-        final List<Evaluation> evaluations = new ArrayList<>(covered);
-        for(int i = 0; i < covered; ++i) {
-            final List<TypedEObject> samplesOfCandidate = outputs.subList(i * samples, (i + 1) * samples);
-            evaluations.add(toEvaluation(evaluated.get(i), samplesOf(samplesOfCandidate), known.get(i)));
-        }
-
-        final List<TypedEObject> beyondBudget = inputs.subList(covered, inputs.size());
-        final EvaluationBudgetExhaustedException exhaustion = beyondBudget.isEmpty() ? null : exhaustionFor(repeated(beyondBudget, samples));
-
-        return new BatchEvaluation(evaluations, exhaustion);
-    }
-
-    /**
-     * Evaluates every candidate once more and aggregates all its samples, e.g., the members
-     *   of the population with the strategy {@code 're-evaluation'}. If a budget with the
-     *   policy {@code cut-off} does not cover all candidates, the first candidates that it
-     *   covers are evaluated and the result contains the exhaustion.
-     *
-     * @param inputs The candidates (points of the search space).
-     * @param previous The evaluations of the candidates so far, in the order of the
-     *   candidates; their samples have an aggregation.
-     * @return The new evaluations of the first candidates and the exhaustion of the budget,
-     *   if any.
-     * @throws IllegalArgumentException if the lists differ in size.
-     */
-    public BatchEvaluation reEvaluateAll(final List<TypedEObject> inputs, final List<Evaluation> previous) {
-        if(inputs.size() != previous.size()) {
-            throw new IllegalArgumentException("The batch has " + inputs.size() + " candidates, but " + previous.size()
-                                               + " previous evaluations.");
-        }
-
-        final int covered = coveredCandidates(inputs.size(), 1);
-
-        final List<TypedEObject> evaluated = inputs.subList(0, covered);
-        final List<TypedEObject> outputs = evaluationService.evaluateAll(evaluated);
-
-        final List<Evaluation> evaluations = new ArrayList<>(covered);
-        for(int i = 0; i < covered; ++i) {
-            final ObjectiveSamples samples = previous.get(i).samples().with(List.of(outputs.get(i)));
-            evaluations.add(toEvaluation(evaluated.get(i), samples, PartialViolationRecord.EMPTY));
-        }
-
-        final List<TypedEObject> beyondBudget = inputs.subList(covered, inputs.size());
-        final EvaluationBudgetExhaustedException exhaustion = beyondBudget.isEmpty() ? null : exhaustionFor(beyondBudget);
-
-        return new BatchEvaluation(evaluations, exhaustion);
-    }
-
-    /**
      * @return The pessimistic confidence bound of the fitness for the rule of the best
      *   candidate so far: per component, the fitness plus the weight of the rule times the
      *   standard error s / sqrt(n), where s is the sample standard deviation of the component
@@ -305,7 +181,8 @@ public class Evaluator {
             bounds[component] = fitness.value(component) + weight.getAsDouble() * standardError;
         }
 
-        final Fitness boundedFitness = new Fitness(fitness.layout(), bounds);
+        final FitnessLayout layout = fitness.layout();
+        final Fitness boundedFitness = new Fitness(layout, bounds);
         final TypedEObject output = samples.aggregate();
         final OptimisationValue boundedValue = comparator.toValue(output, boundedFitness, violations);
 
@@ -318,32 +195,116 @@ public class Evaluator {
     private int coveredCandidates(final int numberOfCandidates, final int samples) {
         final OptionalLong remaining = evaluationService.remainingEvaluations();
 
-        return (int) Math.min(numberOfCandidates, remaining.orElse(Long.MAX_VALUE) / samples);
+        final long remainingEvaluations = remaining.orElse(Long.MAX_VALUE);
+        final long candidatesOfBudget = remainingEvaluations / samples;
+
+        return (int) Math.min(numberOfCandidates, candidatesOfBudget);
     }
 
     /**
-     * @return Every input {@code samples} times in a row.
+     * Evaluates a candidate.
+     *
+     * @param input The candidate (a point of the search space).
+     * @return The objectives, the violation record, the fitness and the optimisation value.
+     * @throws de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException if the
+     *   evaluation budget is exhausted.
      */
-    private static List<TypedEObject> repeated(final List<TypedEObject> inputs, final int samples) {
-        if(samples == 1) {
-            return inputs;
-        }
-
-        final List<TypedEObject> repeated = new ArrayList<>(inputs.size() * samples);
-        for(final TypedEObject input : inputs) {
-            repeated.addAll(Collections.nCopies(samples, input));
-        }
-
-        return repeated;
+    public Evaluation evaluate(final TypedEObject input) {
+        return evaluate(input, PartialViolationRecord.EMPTY);
     }
 
     /**
-     * @return The samples of a candidate with the outputs of its evaluations.
+     * Evaluates a candidate whose constraints are partly measured.
+     *
+     * @param input The candidate (a point of the search space).
+     * @param known The degrees of the constraints measured before the evaluation. They are
+     *   not measured again.
+     * @return The objectives, the violation record, the fitness and the optimisation value.
+     * @throws de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException if the
+     *   evaluation budget does not cover all samples of the candidate.
      */
-    private ObjectiveSamples samplesOf(final List<TypedEObject> outputs) {
-        final EvaluationStrategy strategy = strategy();
+    public Evaluation evaluate(final TypedEObject input, final PartialViolationRecord known) {
+        final int samples = strategy().samplesOfNewCandidates();
+        final List<TypedEObject> outputs = outputsOf(input, samples);
+        final ObjectiveSamples objectiveSamples = samplesOf(outputs);
 
-        return strategy.samples() ? ObjectiveSamples.of(outputs, strategy.aggregation()) : ObjectiveSamples.single(outputs.getFirst());
+        return toEvaluation(input, objectiveSamples, known);
+    }
+
+    /**
+     * Evaluates a batch of candidates. If a budget with the policy {@code cut-off} does not
+     *   cover all candidates, the first candidates whose samples it covers completely are
+     *   evaluated and the result contains the exhaustion, so the evaluations equal the ones
+     *   of a sequential run.
+     *
+     * @param inputs The candidates (points of the search space).
+     * @return The evaluations of the first candidates and the exhaustion of the budget, if any.
+     * @throws RuntimeException the failure of the evaluation with the lowest index, after all
+     *   evaluations of the batch have ended.
+     */
+    public BatchEvaluation evaluateAll(final List<TypedEObject> inputs) {
+        final int numberOfInputs = inputs.size();
+        final List<PartialViolationRecord> known = Collections.nCopies(numberOfInputs, PartialViolationRecord.EMPTY);
+
+        return evaluateAll(inputs, known);
+    }
+
+    /**
+     * Evaluates a batch of candidates whose constraints are partly measured, like
+     *   {@link #evaluateAll(List)}.
+     *
+     * @param inputs The candidates (points of the search space).
+     * @param known The degrees of the constraints of every candidate measured before the
+     *   evaluation, in the order of the candidates. They are not measured again.
+     * @return The evaluations of the first candidates and the exhaustion of the budget, if any.
+     * @throws IllegalArgumentException if the lists differ in size.
+     * @throws RuntimeException the failure of the evaluation with the lowest index, after all
+     *   evaluations of the batch have ended.
+     */
+    public BatchEvaluation evaluateAll(final List<TypedEObject> inputs, final List<PartialViolationRecord> known) {
+        final int numberOfInputs = inputs.size();
+        final int numberOfKnown = known.size();
+        if(numberOfInputs != numberOfKnown) {
+            throw new IllegalArgumentException("The batch has " + numberOfInputs + " candidates, but " + numberOfKnown
+                                               + " partial violation records.");
+        }
+
+        final int samples = strategy().samplesOfNewCandidates();
+        final int covered = coveredCandidates(numberOfInputs, samples);
+
+        final List<TypedEObject> evaluated = inputs.subList(0, covered);
+        final List<TypedEObject> repeatedInputs = repeated(evaluated, samples);
+        final List<TypedEObject> outputs = evaluationService.evaluateAll(repeatedInputs);
+
+        final List<Evaluation> evaluations = new ArrayList<>(covered);
+        for(int i = 0; i < covered; ++i) {
+            final List<TypedEObject> samplesOfCandidate = outputs.subList(i * samples, (i + 1) * samples);
+            final TypedEObject input = evaluated.get(i);
+            final ObjectiveSamples objectiveSamples = samplesOf(samplesOfCandidate);
+            final PartialViolationRecord knownOfInput = known.get(i);
+            final Evaluation evaluation = toEvaluation(input, objectiveSamples, knownOfInput);
+            evaluations.add(evaluation);
+        }
+
+        final List<TypedEObject> beyondBudget = inputs.subList(covered, numberOfInputs);
+        final EvaluationBudgetExhaustedException exhaustion = exhaustionBeyond(beyondBudget, samples);
+
+        return new BatchEvaluation(evaluations, exhaustion);
+    }
+
+    /**
+     * @return The exhaustion that the service reports for the candidates beyond the budget,
+     *   each with all its samples, {@code null} if there are none.
+     */
+    private EvaluationBudgetExhaustedException exhaustionBeyond(final List<TypedEObject> beyondBudget,
+                                                                final int samples) {
+        if(beyondBudget.isEmpty()) {
+            return null;
+        }
+
+        final List<TypedEObject> repeatedInputs = repeated(beyondBudget, samples);
+
+        return exhaustionFor(repeatedInputs);
     }
 
     /**
@@ -358,6 +319,106 @@ public class Evaluator {
         }
 
         throw new IllegalStateException("The budget allowed more evaluations than reported.");
+    }
+
+    /**
+     * @return The outputs of the evaluations of a new candidate, one per sample.
+     */
+    private List<TypedEObject> outputsOf(final TypedEObject input, final int samples) {
+        if(samples == 1) {
+            final TypedEObject output = evaluationService.evaluate(input);
+
+            return List.of(output);
+        }
+
+        final List<TypedEObject> copies = Collections.nCopies(samples, input);
+
+        return evaluationService.evaluateAll(copies);
+    }
+
+    /**
+     * Evaluates every candidate once more and aggregates all its samples, e.g., the members
+     *   of the population with the strategy {@code 're-evaluation'}. If a budget with the
+     *   policy {@code cut-off} does not cover all candidates, the first candidates that it
+     *   covers are evaluated and the result contains the exhaustion.
+     *
+     * @param inputs The candidates (points of the search space).
+     * @param previous The evaluations of the candidates so far, in the order of the
+     *   candidates. Their samples have an aggregation.
+     * @return The new evaluations of the first candidates and the exhaustion of the budget,
+     *   if any.
+     * @throws IllegalArgumentException if the lists differ in size.
+     */
+    public BatchEvaluation reEvaluateAll(final List<TypedEObject> inputs, final List<Evaluation> previous) {
+        final int numberOfInputs = inputs.size();
+        final int numberOfPrevious = previous.size();
+        if(numberOfInputs != numberOfPrevious) {
+            throw new IllegalArgumentException("The batch has " + numberOfInputs + " candidates, but "
+                                               + numberOfPrevious + " previous evaluations.");
+        }
+
+        final int covered = coveredCandidates(numberOfInputs, 1);
+
+        final List<TypedEObject> evaluated = inputs.subList(0, covered);
+        final List<TypedEObject> outputs = evaluationService.evaluateAll(evaluated);
+
+        final List<Evaluation> evaluations = new ArrayList<>(covered);
+        for(int i = 0; i < covered; ++i) {
+            final TypedEObject output = outputs.get(i);
+            final List<TypedEObject> newSamples = List.of(output);
+            final ObjectiveSamples samples = previous.get(i)
+                                                     .samples()
+                                                     .with(newSamples);
+            final TypedEObject input = evaluated.get(i);
+            final Evaluation evaluation = toEvaluation(input, samples, PartialViolationRecord.EMPTY);
+            evaluations.add(evaluation);
+        }
+
+        final List<TypedEObject> beyondBudget = inputs.subList(covered, numberOfInputs);
+        final EvaluationBudgetExhaustedException exhaustion = exhaustionBeyond(beyondBudget, 1);
+
+        return new BatchEvaluation(evaluations, exhaustion);
+    }
+
+    /**
+     * @return Every input {@code samples} times in a row.
+     */
+    private static List<TypedEObject> repeated(final List<TypedEObject> inputs, final int samples) {
+        if(samples == 1) {
+            return inputs;
+        }
+
+        final int size = inputs.size() * samples;
+        final List<TypedEObject> repeated = new ArrayList<>(size);
+        for(final TypedEObject input : inputs) {
+            final List<TypedEObject> copies = Collections.nCopies(samples, input);
+            repeated.addAll(copies);
+        }
+
+        return repeated;
+    }
+
+    /**
+     * @return The samples of a candidate with the outputs of its evaluations.
+     */
+    private ObjectiveSamples samplesOf(final List<TypedEObject> outputs) {
+        final EvaluationStrategy strategy = strategy();
+        if(!strategy.samples()) {
+            final TypedEObject output = outputs.getFirst();
+
+            return ObjectiveSamples.single(output);
+        }
+
+        final SampleAggregation aggregation = strategy.aggregation();
+
+        return ObjectiveSamples.of(outputs, aggregation);
+    }
+
+    /**
+     * @return The evaluation strategy: the one of the run, or the given one.
+     */
+    public EvaluationStrategy strategy() {
+        return configuredStrategy == null ? givenStrategy : configuredStrategy.strategy();
     }
 
     /**

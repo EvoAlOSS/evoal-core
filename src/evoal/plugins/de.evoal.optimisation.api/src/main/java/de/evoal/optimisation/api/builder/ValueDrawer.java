@@ -35,36 +35,6 @@ public final class ValueDrawer {
     }
 
     /**
-     * @return Why no value can be drawn for the attribute, or empty if one can: its type is no
-     *   boolean, int, real or enum, or an integer attribute has no integer within its boundaries.
-     */
-    public Optional<String> problemOf(final @NonNull EAttribute attribute) {
-        final EClassifier type = attribute.getEType();
-        final boolean isDrawable = EClassifierHelper.isBoolean(type)
-                                   || EClassifierHelper.isDouble(type)
-                                   || EClassifierHelper.isInteger(type)
-                                   || type instanceof EEnum;
-        if(!isDrawable) {
-            return Optional.of("'" + attribute.getName() + "' has the type " + type.getName() + ", for which no random value can be drawn");
-        }
-
-        if(type instanceof EEnum eEnum && eEnum.getELiterals().isEmpty()) {
-            return Optional.of("'" + attribute.getName() + "' has an enum without literals");
-        }
-
-        if(EClassifierHelper.isInteger(type)) {
-            final FeatureBoundaries.Boundaries bounds = boundaries.get(attribute);
-            final long lower = lowestInteger(bounds);
-            final long upper = highestInteger(bounds);
-            if(lower > upper) {
-                return Optional.of("'" + attribute.getName() + "' has no valid value");
-            }
-        }
-
-        return Optional.empty();
-    }
-
-    /**
      * Draws a value for the attribute. The attribute has to pass {@link #problemOf}.
      *
      * @param attribute The attribute.
@@ -103,9 +73,11 @@ public final class ValueDrawer {
 
     private static Object drawLiteral(final EEnum eEnum, final RandomGenerator randomness) {
         final List<EEnumLiteral> literals = eEnum.getELiterals();
-        final int index = randomness.nextInt(literals.size());
+        final int numberOfLiterals = literals.size();
+        final int index = randomness.nextInt(numberOfLiterals);
 
-        return literals.get(index).getInstance();
+        return literals.get(index)
+                       .getInstance();
     }
 
     private static long highestInteger(final FeatureBoundaries.Boundaries bounds) {
@@ -118,5 +90,38 @@ public final class ValueDrawer {
         final long lower = bounds.lower().longValue();
 
         return bounds.lowerIncluded() ? lower : lower + 1;
+    }
+
+    /**
+     * @return Why no value can be drawn for the attribute, or empty if one can: its type is no
+     *   boolean, int, real or enum, or an integer attribute has no integer within its boundaries.
+     */
+    public Optional<String> problemOf(final @NonNull EAttribute attribute) {
+        final EClassifier type = attribute.getEType();
+        final String name = attribute.getName();
+        final boolean isDrawable = EClassifierHelper.isBoolean(type)
+                                   || EClassifierHelper.isDouble(type)
+                                   || EClassifierHelper.isInteger(type)
+                                   || type instanceof EEnum;
+        if(!isDrawable) {
+            final String typeName = type.getName();
+
+            return Optional.of("'" + name + "' has the type " + typeName + ", for which no random value can be drawn");
+        }
+
+        if(type instanceof EEnum eEnum && eEnum.getELiterals().isEmpty()) {
+            return Optional.of("'" + name + "' has an enum without literals");
+        }
+
+        if(EClassifierHelper.isInteger(type)) {
+            final FeatureBoundaries.Boundaries bounds = boundaries.get(attribute);
+            final long lower = lowestInteger(bounds);
+            final long upper = highestInteger(bounds);
+            if(lower > upper) {
+                return Optional.of("'" + name + "' has no valid value");
+            }
+        }
+
+        return Optional.empty();
     }
 }

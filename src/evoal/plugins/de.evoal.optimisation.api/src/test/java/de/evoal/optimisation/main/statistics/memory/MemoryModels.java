@@ -50,14 +50,14 @@ import de.evoal.optimisation.api.fitness.TargetDistance;
  */
 final class MemoryModels {
     /**
-     * The search space.
-     */
-    static final Space SEARCH_SPACE = space(feature("x:0", true), feature("x:1", false));
-
-    /**
      * The optimisation space.
      */
-    static final Space OPTIMISATION_SPACE = space(feature("y:0", false));
+    static final Space OPTIMISATION_SPACE = optimisationSpace();
+
+    /**
+     * The search space.
+     */
+    static final Space SEARCH_SPACE = searchSpace();
 
     private MemoryModels() {
     }
@@ -75,7 +75,8 @@ final class MemoryModels {
 
     private static void addDataDescription(final EAttribute feature) {
         final UntypedBaseDataDescription description = DefinitionsFactory.eINSTANCE.createUntypedBaseDataDescription();
-        description.setName(feature.getName());
+        final String name = feature.getName();
+        description.setName(name);
         description.setScale(ScaleType.QUOTIENT);
 
         final DefinitionMapping mapping = DynamicFactory.eINSTANCE.createDefinitionMapping();
@@ -141,23 +142,26 @@ final class MemoryModels {
      *   {@code y:0}.
      */
     static Execution execution() {
+        final MetricDefinition evaluations = metricDefinition("evaluations.real", MetricKind.COUNTER,
+                                                              MetricScope.ITERATION);
+        final MetricDefinition budget = metricDefinition("evaluations.real.budget", MetricKind.MEASURE,
+                                                         MetricScope.EXECUTION);
         final Execution execution = MemoryFactory.eINSTANCE.createExecution();
-        execution.getMetricDefinitions()
-                 .add(metricDefinition("evaluations.real", MetricKind.COUNTER, MetricScope.ITERATION));
-        execution.getMetricDefinitions()
-                 .add(metricDefinition("evaluations.real.budget", MetricKind.MEASURE, MetricScope.EXECUTION));
+        execution.getMetricDefinitions().add(evaluations);
+        execution.getMetricDefinitions().add(budget);
         execution.getMetrics().put("evaluations.real.budget", 20);
 
+        final EAttribute objective = objectiveFeature();
         final FitnessComponentDefinition component = MemoryFactory.eINSTANCE.createFitnessComponentDefinition();
         component.setName("y:0");
-        component.setObjective(OPTIMISATION_SPACE.getEClass().getEAllAttributes().getFirst());
+        component.setObjective(objective);
         execution.getFitnessComponents().add(component);
 
         return execution;
     }
 
     /**
-     * @return A real attribute; with {@code declared}, it gets the bounds [-5, 5) and the
+     * @return A real attribute. With {@code declared}, it gets the bounds [-5, 5) and the
      *   scale quotient of its data description.
      */
     private static EAttribute feature(final String name, final boolean declared) {
@@ -174,7 +178,7 @@ final class MemoryModels {
     }
 
     /**
-     * @return The goals of the problem; the problem must not contain target goals from the
+     * @return The goals of the problem. The problem must not contain target goals from the
      *   evaluation.
      */
     static Goals goals(final Problem problem) {
@@ -220,7 +224,8 @@ final class MemoryModels {
     static Iteration iteration(final int number, final IndividualRecord... best) {
         final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
         iteration.setNumber(number);
-        iteration.getRanks().add(rank(0, best));
+        final Rank rank = rank(0, best);
+        iteration.getRanks().add(rank);
         iteration.getMetrics().put("evaluations.real", number + 1);
 
         return iteration;
@@ -247,13 +252,29 @@ final class MemoryModels {
     }
 
     /**
+     * @return The feature {@code y:0} of the optimisation space.
+     */
+    private static EAttribute objectiveFeature() {
+        return OPTIMISATION_SPACE.getEClass()
+                                 .getEAllAttributes()
+                                 .getFirst();
+    }
+
+    /**
+     * @return The optimisation space with the undeclared feature {@code y:0}.
+     */
+    private static Space optimisationSpace() {
+        final EAttribute objective = feature("y:0", false);
+
+        return space(objective);
+    }
+
+    /**
      * @return A point of the optimisation space with the value {@code y}.
      */
     static TypedEObject output(final double y) {
         final TypedEObject output = OPTIMISATION_SPACE.newEObject();
-        final EAttribute outputFeature = OPTIMISATION_SPACE.getEClass()
-                                                           .getEAllAttributes()
-                                                           .getFirst();
+        final EAttribute outputFeature = objectiveFeature();
         output.eSet(outputFeature, y);
 
         return output;
@@ -264,40 +285,31 @@ final class MemoryModels {
      *   function {@code de.evoal.test.sphere-function}.
      */
     static Problem problem() {
+        final EAttribute objective = objectiveFeature();
         final MinimiseGoal goal = ModelFactory.eINSTANCE.createMinimiseGoal();
-        goal.setData(OPTIMISATION_SPACE.getEClass().getEAllAttributes().getFirst());
+        goal.setData(objective);
 
+        final EClass searchSpace = SEARCH_SPACE.getEClass();
+        final EClass optimisationSpace = OPTIMISATION_SPACE.getEClass();
+        final Configuration function = configuration("sphere-function");
         final Problem problem = ModelFactory.eINSTANCE.createProblem();
         problem.setName("sphere");
-        problem.setSearchSpace(SEARCH_SPACE.getEClass());
-        problem.setOptimisationSpace(OPTIMISATION_SPACE.getEClass());
+        problem.setSearchSpace(searchSpace);
+        problem.setOptimisationSpace(optimisationSpace);
         problem.getGoals().add(goal);
-        problem.setOptimisationFunction(configuration("sphere-function"));
+        problem.setOptimisationFunction(function);
 
         return problem;
     }
 
     /**
-     * @return The problem {@code sphere} whose goal optimises {@code y:0} towards the target
-     *   with the distance.
+     * @return The rank with the number and the members.
      */
-    static Problem targetProblem(final double target, final Configuration distance) {
-        final TargetGoal goal = ModelFactory.eINSTANCE.createTargetGoal();
-        goal.setData(OPTIMISATION_SPACE.getEClass().getEAllAttributes().getFirst());
-        goal.setValue(target);
-        goal.setDistance(distance);
-
-        final Problem problem = problem();
-        problem.getGoals().clear();
-        problem.getGoals().add(goal);
-
-        return problem;
-    }
-
     static Rank rank(final int number, final IndividualRecord... members) {
         final Rank rank = MemoryFactory.eINSTANCE.createRank();
         rank.setNumber(number);
-        rank.getMembers().addAll(List.of(members));
+        final List<IndividualRecord> memberList = List.of(members);
+        rank.getMembers().addAll(memberList);
 
         return rank;
     }
@@ -308,18 +320,51 @@ final class MemoryModels {
     static <T extends Relationship> T relate(final IndividualRecord individual,
                                              final T relationship,
                                              final Individual... targets) {
-        relationship.getTarget().addAll(List.of(targets));
+        final List<Individual> targetList = List.of(targets);
+        relationship.getTarget().addAll(targetList);
         individual.getRelationships().add(relationship);
 
         return relationship;
     }
 
+    /**
+     * @return The search space with the declared feature {@code x:0} and the undeclared feature
+     *   {@code x:1}.
+     */
+    private static Space searchSpace() {
+        final EAttribute declared = feature("x:0", true);
+        final EAttribute undeclared = feature("x:1", false);
+
+        return space(declared, undeclared);
+    }
+
     private static Space space(final EAttribute... features) {
         final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
         eClass.setName("Space");
-        eClass.getEStructuralFeatures().addAll(List.of(features));
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+        final List<EAttribute> featureList = List.of(features);
+        eClass.getEStructuralFeatures().addAll(featureList);
+
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(eClass);
 
         return new Space(eClass);
+    }
+
+    /**
+     * @return The problem {@code sphere} whose goal optimises {@code y:0} towards the target
+     *   with the distance.
+     */
+    static Problem targetProblem(final double target, final Configuration distance) {
+        final EAttribute objective = objectiveFeature();
+        final TargetGoal goal = ModelFactory.eINSTANCE.createTargetGoal();
+        goal.setData(objective);
+        goal.setValue(target);
+        goal.setDistance(distance);
+
+        final Problem problem = problem();
+        problem.getGoals().clear();
+        problem.getGoals().add(goal);
+
+        return problem;
     }
 }

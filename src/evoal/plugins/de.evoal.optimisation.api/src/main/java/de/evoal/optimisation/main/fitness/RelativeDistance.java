@@ -7,6 +7,7 @@ import jakarta.inject.Named;
 import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
+
 import de.evoal.optimisation.api.fitness.TargetDistance;
 
 /**
@@ -43,7 +44,8 @@ public class RelativeDistance implements TargetDistance {
     @Override
     public double distance(final double value, final double target) {
         final double deviation = Math.abs(value - target);
-        final double denominator = Math.max(Math.abs(target), scale);
+        final double magnitude = Math.abs(target);
+        final double denominator = Math.max(magnitude, scale);
 
         return deviation / denominator;
     }

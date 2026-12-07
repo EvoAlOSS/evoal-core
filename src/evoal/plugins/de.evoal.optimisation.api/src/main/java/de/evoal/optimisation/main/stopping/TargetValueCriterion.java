@@ -154,13 +154,13 @@ public class TargetValueCriterion extends TerminationCriterionImpl implements In
 
         final int bestId = best.getId();
         if(!isFeasible(best)) {
-            log.info("Check termination: the best individual {} is infeasible.", bestId);
+            log.debug("Check termination: the best individual {} is infeasible.", bestId);
         } else {
             final double value = valueOf(best);
             final String objectiveName = goal.name();
 
-            log.info("Check termination: {} of the best individual {} is {}, target {}.",
-                     objectiveName, bestId, value, target);
+            log.debug("Check termination: {} of the best individual {} is {}, target {}.",
+                      objectiveName, bestId, value, target);
         }
 
         return reachesTarget(best);

@@ -28,7 +28,7 @@ public final class Correlations {
     private final List<LinkageGroup> groups;
 
     /**
-     * @param groups The correlations and the building blocks in the order of the DDL; the
+     * @param groups The correlations and the building blocks in the order of the DDL. The
      *   numbers of the correlations are their positions among the correlations, from 1, and
      *   the same holds for the building blocks.
      * @throws IllegalArgumentException if a number does not match the position.
@@ -41,11 +41,15 @@ public final class Correlations {
             switch(group) {
                 case Correlation correlation -> {
                     correlations.add(correlation);
-                    requireNumber(correlation, correlation.number(), correlations.size());
+                    final int number = correlation.number();
+                    final int position = correlations.size();
+                    requireNumber(correlation, number, position);
                 }
                 case BuildingBlock block -> {
                     blocks.add(block);
-                    requireNumber(block, block.number(), blocks.size());
+                    final int number = block.number();
+                    final int position = blocks.size();
+                    requireNumber(block, number, position);
                 }
             }
         }

@@ -20,15 +20,17 @@ import de.evoal.core.api.ecore.stream.FileBasedEObjectStreamSupplier;
 @Dependent
 public class FileInitialCandidates extends GivenInitialCandidates {
     @Override
+    protected String stream() {
+        return "de.evoal.optimisation.core.candidates-from-file";
+    }
+
+    @Override
     protected EObjectStreamSupplier supplier(final EObject configuration) {
         final String filename = helper.lookup(configuration, "candidate-file");
         log.info("Taking the candidates of the file {}.", filename);
 
-        return new FileBasedEObjectStreamSupplier(new File(filename), searchSpace);
-    }
+        final File file = new File(filename);
 
-    @Override
-    protected String stream() {
-        return "de.evoal.optimisation.core.candidates-from-file";
+        return new FileBasedEObjectStreamSupplier(file, searchSpace);
     }
 }

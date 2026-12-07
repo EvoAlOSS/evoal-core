@@ -9,6 +9,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.utils.AttributeHelper;
+
 import de.evoal.optimisation.api.fitness.FitnessComponent;
 import de.evoal.optimisation.api.fitness.FitnessLayout;
 
@@ -20,6 +21,43 @@ import de.evoal.optimisation.api.fitness.FitnessLayout;
  */
 final class ComponentValues {
     private ComponentValues() {
+    }
+
+    /**
+     * Arranges values that are given for every component in the order of a layout.
+     *
+     * @param layout The components of the fitness.
+     * @param values The value of each component, by the name of the component.
+     * @param step The DL name of the step, for the error message.
+     * @param kind What a value is, for the error message, e.g. {@code "a weight"}.
+     * @return The value of every component, in the order of the layout.
+     * @throws IllegalArgumentException if a component has no value, or a value belongs to a
+     *   component that is not part of the layout.
+     */
+    static double[] forEveryComponent(final FitnessLayout layout,
+                                      final Map<String, Double> values,
+                                      final String step,
+                                      final String kind) {
+        final List<String> withoutValue = layout.components()
+                                                .stream()
+                                                .map(FitnessComponent::name)
+                                                .filter(name -> !values.containsKey(name))
+                                                .toList();
+
+        if(!withoutValue.isEmpty()) {
+            throw new IllegalArgumentException("'" + step + "' needs " + kind + " for every component, but has none "
+                                               + "for " + withoutValue + ".");
+        }
+
+        final double[] result = new double[layout.size()];
+
+        for(final Map.Entry<String, Double> value : values.entrySet()) {
+            final String name = value.getKey();
+            final int index = layout.indexOf(name);
+            result[index] = value.getValue();
+        }
+
+        return result;
     }
 
     /**
@@ -50,41 +88,6 @@ final class ComponentValues {
         }
 
         return values;
-    }
-
-    /**
-     * Arranges values that are given for every component in the order of a layout.
-     *
-     * @param layout The components of the fitness.
-     * @param values The value of each component, by the name of the component.
-     * @param step The DL name of the step, for the error message.
-     * @param kind What a value is, for the error message, e.g. {@code "a weight"}.
-     * @return The value of every component, in the order of the layout.
-     * @throws IllegalArgumentException if a component has no value, or a value belongs to a
-     *   component that is not part of the layout.
-     */
-    static double[] forEveryComponent(final FitnessLayout layout,
-                                      final Map<String, Double> values,
-                                      final String step,
-                                      final String kind) {
-        final List<String> withoutValue = layout.components()
-                                                .stream()
-                                                .map(FitnessComponent::name)
-                                                .filter(name -> !values.containsKey(name))
-                                                .toList();
-
-        if(!withoutValue.isEmpty()) {
-            throw new IllegalArgumentException("'" + step + "' needs " + kind + " for every component, but has none for "
-                                               + withoutValue + ".");
-        }
-
-        final double[] result = new double[layout.size()];
-
-        for(final Map.Entry<String, Double> value : values.entrySet()) {
-            result[layout.indexOf(value.getKey())] = value.getValue();
-        }
-
-        return result;
     }
 
     /**

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
 import de.evoal.optimisation.api.run.CurrentEvaluation;
@@ -23,11 +24,15 @@ import de.evoal.optimisation.api.statistics.writer.ColumnType;
 import de.evoal.optimisation.api.statistics.writer.WriterContext;
 import de.evoal.optimisation.main.search.HeuristicSearchUtils;
 
+/**
+ * The CSV strategy ({@link CsvStrategy}): one file per writer name, the header check, the context columns and an
+ *   output that failed.
+ */
 public class CsvStrategyTest {
-    private static final List<Column> HEADER = List.of(new Column("generation", ColumnType.Integer),
-                                                       new Column("x", ColumnType.Double));
+    private static final List<Column> HEADER = List.of(new Column("generation", ColumnType.INTEGER),
+                                                       new Column("x", ColumnType.DOUBLE));
 
-    private static final List<Column> OTHER_HEADER = List.of(new Column("generation", ColumnType.Integer));
+    private static final List<Column> OTHER_HEADER = List.of(new Column("generation", ColumnType.INTEGER));
 
     private final WriterContext context = new WriterContext();
 
@@ -45,7 +50,8 @@ public class CsvStrategyTest {
     @BeforeEach
     public void injectDependencies() throws Exception {
         final File folder = outputFolder.toFile();
-        inject(CsvStrategy.class, "evaluation", CurrentEvaluation.of(folder));
+        final CurrentEvaluation evaluation = CurrentEvaluation.of(folder);
+        inject(CsvStrategy.class, "evaluation", evaluation);
         inject(WriterStrategy.class, "context", context);
     }
 
@@ -70,7 +76,8 @@ public class CsvStrategyTest {
 
             // then
             final List<String> lines = linesOf("candidates-per-iteration.csv");
-            Assertions.assertEquals(List.of("generation,x", "0,1.5", "0,2.5"), lines);
+            final List<String> expected = List.of("generation,x", "0,1.5", "0,2.5");
+            Assertions.assertEquals(expected, lines);
         }
     }
 
@@ -82,9 +89,11 @@ public class CsvStrategyTest {
             // given
             strategy.create("candidates-per-iteration", HEADER);
 
-            // when / then
-            Assertions.assertThrows(IllegalStateException.class,
-                                    () -> strategy.create("candidates-per-iteration", OTHER_HEADER));
+            // when
+            final Executable creation = () -> strategy.create("candidates-per-iteration", OTHER_HEADER);
+
+            // then
+            Assertions.assertThrows(IllegalStateException.class, creation);
         }
     }
 
@@ -103,8 +112,12 @@ public class CsvStrategyTest {
             strategy.closeAll();
 
             // then
-            Assertions.assertEquals(List.of("generation,x", "0,1.5"), linesOf("best-candidate-per-iteration.csv"));
-            Assertions.assertEquals(List.of("generation", "0"), linesOf("candidates-per-iteration.csv"));
+            final List<String> bestLines = linesOf("best-candidate-per-iteration.csv");
+            final List<String> allLines = linesOf("candidates-per-iteration.csv");
+            final List<String> expectedBest = List.of("generation,x", "0,1.5");
+            final List<String> expectedAll = List.of("generation", "0");
+            Assertions.assertEquals(expectedBest, bestLines);
+            Assertions.assertEquals(expectedAll, allLines);
         }
     }
 
@@ -122,7 +135,8 @@ public class CsvStrategyTest {
 
             // then
             final List<String> lines = linesOf("candidates-per-iteration.csv");
-            Assertions.assertEquals("generation,x", lines.get(0));
+            final String header = lines.get(0);
+            Assertions.assertEquals("generation,x", header);
         }
     }
 
@@ -131,7 +145,7 @@ public class CsvStrategyTest {
     class EvaluationRepetition {
         @BeforeEach
         public void addRepetitionColumn() {
-            HeuristicSearchUtils.addColumn(context, "repetition", ColumnType.Integer, 3);
+            HeuristicSearchUtils.addColumn(context, "repetition", ColumnType.INTEGER, 3);
         }
 
         @Test
@@ -145,7 +159,8 @@ public class CsvStrategyTest {
 
             // then
             final List<String> lines = linesOf("candidates-per-iteration.csv");
-            Assertions.assertEquals(List.of("repetition,generation,x", "3,0,1.5"), lines);
+            final List<String> expected = List.of("repetition,generation,x", "3,0,1.5");
+            Assertions.assertEquals(expected, lines);
         }
     }
 
@@ -153,20 +168,6 @@ public class CsvStrategyTest {
     @DisplayName("given an output whose file failed after the first record")
     class FailedOutput {
         private Writer writer;
-
-        @BeforeEach
-        public void failTheOutput() throws Exception {
-            writer = strategy.create("candidates-per-iteration", HEADER);
-
-            final Object[] firstRecord = {0, 1.5};
-            WriterHelper.addRecord(writer, firstRecord);
-
-            // a closed file cannot be written to, like a full disk
-            writer.close();
-
-            final Object[] failingRecord = {1, 2.5};
-            WriterHelper.addRecord(writer, failingRecord);
-        }
 
         @Test
         public void aLaterRunDoesNotWriteToItsFile() throws Exception {
@@ -185,10 +186,27 @@ public class CsvStrategyTest {
             Assertions.assertEquals(expected, lines);
         }
 
+        @BeforeEach
+        public void failTheOutput() throws Exception {
+            writer = strategy.create("candidates-per-iteration", HEADER);
+
+            final Object[] firstRecord = {0, 1.5};
+            WriterHelper.addRecord(writer, firstRecord);
+
+            // a closed file cannot be written to, like a full disk
+            writer.close();
+
+            final Object[] failingRecord = {1, 2.5};
+            WriterHelper.addRecord(writer, failingRecord);
+        }
+
         @Test
         public void flushingAtTheEndOfTheRunDoesNotFail() {
-            // when, then
-            Assertions.assertDoesNotThrow(() -> WriterHelper.flush(strategy, writer));
+            // when
+            final Executable flush = () -> WriterHelper.flush(strategy, writer);
+
+            // then
+            Assertions.assertDoesNotThrow(flush);
         }
 
         @Test

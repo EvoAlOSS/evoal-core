@@ -80,10 +80,13 @@ public class StagnationCriterion extends TerminationCriterionImpl {
 
         final double value = measure.measure(iteration);
         final boolean improvement = stagnation.update(value);
-        log.info("Check termination: measure {} in iteration {} ({}), reference {}, {} of {} iterations without improvement.",
-                 value, iteration.getNumber(), improvement ? "improvement" : "no improvement", stagnation.reference(),
-                 stagnation.iterationsWithoutImprovement(), iterations);
+        final int number = iteration.getNumber();
+        final String change = improvement ? "improvement" : "no improvement";
+        final double reference = stagnation.reference();
+        final int withoutImprovement = stagnation.iterationsWithoutImprovement();
+        log.debug("Check termination: measure {} in iteration {} ({}), reference {}, {} of {} iterations without "
+                  + "improvement.", value, number, change, reference, withoutImprovement, iterations);
 
-        return stagnation.iterationsWithoutImprovement() >= iterations;
+        return withoutImprovement >= iterations;
     }
 }

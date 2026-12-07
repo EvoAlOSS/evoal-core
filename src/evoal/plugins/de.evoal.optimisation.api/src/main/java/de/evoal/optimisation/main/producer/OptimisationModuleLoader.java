@@ -2,9 +2,9 @@ package de.evoal.optimisation.main.producer;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
-import java.util.*;
-
 import com.google.inject.Injector;
+
+import org.eclipse.emf.ecore.resource.Resource;
 
 import de.evoal.core.api.languages.ModuleLoaderBase;
 import de.evoal.languages.model.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
@@ -14,7 +14,6 @@ import de.evoal.languages.model.dl.impl.DlPackageImpl;
 import de.evoal.languages.model.ol.OptimisationModule;
 import de.evoal.languages.model.ol.dsl.OptimisationLanguageStandaloneSetup;
 import de.evoal.languages.model.ol.impl.OLPackageImpl;
-import org.eclipse.emf.ecore.resource.Resource;
 
 /**
  * Loads OL modules, with the DL and DDL modules they import.

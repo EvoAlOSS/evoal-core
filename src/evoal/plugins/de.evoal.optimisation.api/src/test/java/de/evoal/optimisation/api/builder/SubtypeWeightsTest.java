@@ -24,26 +24,35 @@ import de.evoal.core.api.random.RandomService;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.dl.DefinitionModule;
+
 import de.evoal.optimisation.api.models.ModelCandidates;
 
+/**
+ * The subtype weights of the tree methods ({@link SubtypeWeights}): how they change the drawn classes and the
+ *   tables of the model types, the problems reported for weights that do not fit the models and how they are
+ *   read from the configuration.
+ */
 public class SubtypeWeightsTest {
+    private static final String EXPRESSIONS = "de.evoal.optimisation.test.models.expressions.";
+
+    private static final String CONSTANT = EXPRESSIONS + "constant";
+
+    private static final String LABELLED = EXPRESSIONS + "labelled";
+
     /**
      * The number of models of the statistical tests.
      */
     private static final int MODELS = 400;
 
-    private static final String EXPRESSIONS = "de.evoal.optimisation.test.models.expressions.";
-
-    private static final String TERM = EXPRESSIONS + "term";
-    private static final String CONSTANT = EXPRESSIONS + "constant";
-    private static final String LABELLED = EXPRESSIONS + "labelled";
-    private static final String PLUS = EXPRESSIONS + "plus";
-    private static final String VARIABLE = EXPRESSIONS + "variable";
     private static final String NEGATION = "de.evoal.optimisation.test.models.negation.negation";
 
-    private final DynamicEClassProvider provider = new DynamicEClassProvider();
+    private static final String PLUS = EXPRESSIONS + "plus";
 
-    private final ValueDrawer values = new ValueDrawer(new FeatureBoundaries());
+    private static final String TERM = EXPRESSIONS + "term";
+
+    private static final String VARIABLE = EXPRESSIONS + "variable";
+
+    private final DynamicEClassProvider provider = new DynamicEClassProvider();
 
     private final ModelTypeSource source = new ModelTypeSource() {
         @Override
@@ -61,15 +70,55 @@ public class SubtypeWeightsTest {
 
     private ModelTypes types;
 
+    private final ValueDrawer values = new ValueDrawer(new FeatureBoundaries());
+
     /**
      * Within +-4 standard deviations of the binomial expectation, as in {@link ModelBuilderTest}.
      */
     private static void assertBinomial(final long observed, final long trials, final double p, final String what) {
         final double expected = trials * p;
         final double sigma = Math.sqrt(trials * p * (1.0 - p));
+        final double deviation = Math.abs(observed - expected);
+        final boolean withinFourSigma = deviation <= 4.0 * sigma;
 
-        Assertions.assertTrue(Math.abs(observed - expected) <= 4.0 * sigma,
-                              what + ": observed " + observed + " of " + trials + ", expected " + expected + " +- " + 4.0 * sigma);
+        Assertions.assertTrue(withinFourSigma,
+                              what + ": observed " + observed + " of " + trials + ", expected " + expected + " +- "
+                              + 4.0 * sigma);
+    }
+
+    private static long countOf(final List<EObject> models, final String name) {
+        return models.stream()
+                     .map(SubtypeWeightsTest::objectsOf)
+                     .flatMap(List::stream)
+                     .map(EObject::eClass)
+                     .map(DynamicEClassProvider::dlTypeOf)
+                     .filter(name::equals)
+                     .count();
+    }
+
+    @BeforeEach
+    public void loadTypes() {
+        final DefinitionModule negation =
+                LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/negation.dl");
+        final ClassDefinition termDefinition = negation.getTypes()
+                                                       .getFirst()
+                                                       .getSuperType();
+        term = provider.toEClass(termDefinition);
+        final List<EClass> roots = List.of(term);
+        types = new ModelTypes(source, values, roots);
+    }
+
+    private List<EObject> models(final TreeMethod method, final SubtypeWeights weights, final long seed) {
+        final BuildSettings settings = settings(method, weights);
+        final RandomGenerator random = randomness(seed);
+        final ModelBuilder builder = new ModelBuilder(types, values, settings, random);
+        final List<EObject> models = new ArrayList<>();
+        for(int i = 0; i < MODELS; i++) {
+            final EObject model = builder.build(term, i);
+            models.add(model);
+        }
+
+        return models;
     }
 
     private static List<EObject> objectsOf(final EObject root) {
@@ -80,65 +129,31 @@ public class SubtypeWeightsTest {
         return objects;
     }
 
-    private static long countOf(final List<EObject> models, final String name) {
-        return models.stream()
-                     .flatMap(model -> objectsOf(model).stream())
-                     .filter(object -> name.equals(DynamicEClassProvider.dlTypeOf(object.eClass())))
-                     .count();
-    }
-
-    private static SubtypeWeights weights(final Object... namesAndWeights) {
-        final List<String> names = new ArrayList<>();
-        final List<Double> weights = new ArrayList<>();
-        for(int i = 0; i < namesAndWeights.length; i += 2) {
-            names.add((String) namesAndWeights[i]);
-            weights.add(((Number) namesAndWeights[i + 1]).doubleValue());
-        }
-
-        return SubtypeWeights.of(names, weights);
-    }
-
     private static RandomGenerator randomness(final long seed) {
-        return RandomService.withSeed(seed).random("de.evoal.optimisation.test.weights");
-    }
+        final RandomService service = RandomService.withSeed(seed);
 
-    @BeforeEach
-    public void loadTypes() {
-        final DefinitionModule negation = LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/negation.dl");
-        term = provider.toEClass(negation.getTypes().getFirst().getSuperType());
-        types = new ModelTypes(source, values, List.of(term));
+        return service.random("de.evoal.optimisation.test.weights");
     }
 
     private BuildSettings settings(final TreeMethod method, final SubtypeWeights weights) {
         return new BuildSettings(method, BuildSettings.NO_SIZE_LIMIT, 0.5, weights);
     }
 
-    private List<EObject> models(final TreeMethod method, final SubtypeWeights weights, final long seed) {
-        final ModelBuilder builder = new ModelBuilder(types, values, settings(method, weights), randomness(seed));
-        final List<EObject> models = new ArrayList<>();
-        for(int i = 0; i < MODELS; i++) {
-            models.add(builder.build(term, i));
+    private static SubtypeWeights weights(final Object... namesAndWeights) {
+        final List<String> names = new ArrayList<>();
+        final List<Double> weights = new ArrayList<>();
+        for(int i = 0; i < namesAndWeights.length; i += 2) {
+            final double weight = ((Number) namesAndWeights[i + 1]).doubleValue();
+            names.add((String) namesAndWeights[i]);
+            weights.add(weight);
         }
 
-        return models;
+        return SubtypeWeights.of(names, weights);
     }
 
     @Nested
     @DisplayName("given weights for the subtypes of the expressions")
     class Building {
-        @Test
-        public void theClassesAreDrawnInProportionToTheirWeights() {
-            // given: only the leaves, constants three times as likely as variables
-            final SubtypeWeights weights = weights(CONSTANT, 3, VARIABLE, 1, LABELLED, 0, PLUS, 0, NEGATION, 0);
-
-            // when
-            final List<EObject> models = models(new TreeMethod.Grow(4), weights, 21);
-
-            // then
-            assertBinomial(countOf(models, CONSTANT), MODELS, 0.75, "constants");
-            Assertions.assertEquals(MODELS, countOf(models, CONSTANT) + countOf(models, VARIABLE));
-        }
-
         @Test
         public void anExcludedClassIsNeverCreated() {
             // given
@@ -149,9 +164,50 @@ public class SubtypeWeightsTest {
             final List<EObject> full = models(new TreeMethod.Full(4), weights, 23);
 
             // then
-            Assertions.assertEquals(0, countOf(grown, PLUS));
-            Assertions.assertEquals(0, countOf(full, PLUS));
-            Assertions.assertTrue(countOf(full, NEGATION) > 0, "full reaches its depth through the other classes");
+            final long grownPlus = countOf(grown, PLUS);
+            final long fullPlus = countOf(full, PLUS);
+            final long fullNegations = countOf(full, NEGATION);
+            Assertions.assertEquals(0, grownPlus);
+            Assertions.assertEquals(0, fullPlus);
+            Assertions.assertTrue(fullNegations > 0, "full reaches its depth through the other classes");
+        }
+
+        @Test
+        public void theClassesAreDrawnInProportionToTheirWeights() {
+            // given: only the leaves, constants three times as likely as variables
+            final SubtypeWeights weights = weights(CONSTANT, 3, VARIABLE, 1, LABELLED, 0, PLUS, 0, NEGATION, 0);
+
+            // when
+            final List<EObject> models = models(new TreeMethod.Grow(4), weights, 21);
+
+            // then
+            final long constants = countOf(models, CONSTANT);
+            final long variables = countOf(models, VARIABLE);
+            assertBinomial(constants, MODELS, 0.75, "constants");
+            Assertions.assertEquals(MODELS, constants + variables);
+        }
+
+        @Test
+        public void theExcludedClassesLeaveTheTables() {
+            // given
+            final SubtypeWeights weights = weights(CONSTANT, 0, VARIABLE, 0);
+            final SubtypeWeights equalWeights = weights(CONSTANT, 0, VARIABLE, 0);
+            final SubtypeWeights withoutExclusion = weights(CONSTANT, 2);
+
+            // when
+            final ModelTypes weighted = types.withWeights(weights);
+            final ModelTypes weightedAgain = types.withWeights(equalWeights);
+            final ModelTypes unchanged = types.withWeights(withoutExclusion);
+
+            // then: the smallest tree is now a labelled term without inner term
+            final List<String> subtypes = weighted.concreteSubtypesOf(term)
+                                                  .stream()
+                                                  .map(DynamicEClassProvider::dlTypeOf)
+                                                  .toList();
+            final List<String> expected = List.of(LABELLED, PLUS, NEGATION);
+            Assertions.assertEquals(expected, subtypes);
+            Assertions.assertSame(weighted, weightedAgain);
+            Assertions.assertSame(types, unchanged);
         }
 
         @Test
@@ -163,23 +219,11 @@ public class SubtypeWeightsTest {
             final List<EObject> models = models(new TreeMethod.Grow(4), weights, 24);
 
             // then
-            Assertions.assertEquals(MODELS, countOf(models, CONSTANT));
-            Assertions.assertEquals(1.0, weights.weightOf(models.getFirst().eClass()));
-        }
-
-        @Test
-        public void theExcludedClassesLeaveTheTables() {
-            // given
-            final SubtypeWeights weights = weights(CONSTANT, 0, VARIABLE, 0);
-
-            // when
-            final ModelTypes weighted = types.withWeights(weights);
-
-            // then: the smallest tree is now a labelled term without inner term
-            Assertions.assertEquals(List.of(LABELLED, PLUS, NEGATION),
-                                    weighted.concreteSubtypesOf(term).stream().map(DynamicEClassProvider::dlTypeOf).toList());
-            Assertions.assertSame(weighted, types.withWeights(weights(CONSTANT, 0, VARIABLE, 0)));
-            Assertions.assertSame(types, types.withWeights(weights(CONSTANT, 2)));
+            final long constants = countOf(models, CONSTANT);
+            final EClass firstClass = models.getFirst().eClass();
+            final double weightOfFirstClass = weights.weightOf(firstClass);
+            Assertions.assertEquals(MODELS, constants);
+            Assertions.assertEquals(1.0, weightOfFirstClass);
         }
 
         @Test
@@ -193,19 +237,29 @@ public class SubtypeWeightsTest {
 
             // then
             for(int i = 0; i < MODELS; i++) {
-                Assertions.assertTrue(EcoreUtil.equals(first.get(i), second.get(i)), "model " + i);
+                final EObject firstModel = first.get(i);
+                final EObject secondModel = second.get(i);
+                final boolean equal = EcoreUtil.equals(firstModel, secondModel);
+                Assertions.assertTrue(equal, "model " + i);
             }
         }
 
         @Test
         public void withoutWeightsTheBuilderDrawsAsBefore() {
+            // given
+            final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(4), BuildSettings.NO_SIZE_LIMIT, 0.5);
+            final RandomGenerator random = randomness(26);
+
             // when
-            final ModelBuilder before = new ModelBuilder(types, values, new BuildSettings(new TreeMethod.Grow(4), BuildSettings.NO_SIZE_LIMIT, 0.5), randomness(26));
+            final ModelBuilder before = new ModelBuilder(types, values, settings, random);
             final List<EObject> withoutWeights = models(new TreeMethod.Grow(4), SubtypeWeights.NONE, 26);
 
             // then
             for(int i = 0; i < MODELS; i++) {
-                Assertions.assertTrue(EcoreUtil.equals(before.build(term, i), withoutWeights.get(i)), "model " + i);
+                final EObject model = before.build(term, i);
+                final EObject modelWithoutWeights = withoutWeights.get(i);
+                final boolean equal = EcoreUtil.equals(model, modelWithoutWeights);
+                Assertions.assertTrue(equal, "model " + i);
             }
         }
     }
@@ -213,99 +267,135 @@ public class SubtypeWeightsTest {
     @Nested
     @DisplayName("given weights that do not fit the models")
     class Problems {
-        private List<String> problemsOf(final SubtypeWeights weights) {
-            return ModelCandidates.problemsOfSettings(settings(new TreeMethod.Grow(4), weights), types, List.of(term));
-        }
-
-        @Test
-        public void unknownAndRepeatedNamesAreReported() {
-            // when
-            final List<String> problems = problemsOf(weights(CONSTANT, 1, "plus", 0, CONSTANT, 2));
-
-            // then
-            Assertions.assertEquals(List.of("'subtype-weights' names 'plus', which is no class of the models and no supertype of one",
-                                            "'subtype-weights' names '" + CONSTANT + "' more than once"),
-                                    problems);
-        }
-
-        @Test
-        public void excludingEveryClassIsReported() {
-            // when
-            final List<String> problems = problemsOf(weights(TERM, 0));
-
-            // then
-            Assertions.assertEquals(List.of("with its 'subtype-weights', the type term has no concrete subtype"), problems);
-        }
-
         @Test
         public void classesThatCannotEndAnyMoreAreReported() {
-            // when: without leaves and without the optional labelled term, plus and negation never end
-            final List<String> problems = problemsOf(weights(CONSTANT, 0, VARIABLE, 0, LABELLED, 0));
+            // given: without leaves and without the optional labelled term, plus and negation never end
+            final SubtypeWeights weights = weights(CONSTANT, 0, VARIABLE, 0, LABELLED, 0);
+
+            // when
+            final List<String> problems = problemsOf(weights);
 
             // then
-            Assertions.assertTrue(problems.contains("with its 'subtype-weights', a model with an object of plus cannot end: its required attributes always need further objects"),
-                                  problems.toString());
-        }
-
-        @Test
-        public void fittingWeightsHaveNoProblems() {
-            // then
-            Assertions.assertEquals(List.of(), problemsOf(weights(TERM, 2, PLUS, 0)));
-            Assertions.assertEquals(List.of(), problemsOf(SubtypeWeights.NONE));
+            final boolean reported = problems.contains("with its 'subtype-weights', a model with an object of plus "
+                                                       + "cannot end: its required attributes always need further "
+                                                       + "objects");
+            final String allProblems = problems.toString();
+            Assertions.assertTrue(reported, allProblems);
         }
 
         @Test
         public void excludedLeavesAreNamedForTheWarning() {
+            // given
+            final SubtypeWeights weights = weights(CONSTANT, 0, PLUS, 0);
+            final BuildSettings settings = settings(new TreeMethod.Grow(4), weights);
+
             // when
-            final BuildSettings settings = settings(new TreeMethod.Grow(4), weights(CONSTANT, 0, PLUS, 0));
+            final List<String> excludedLeaves = ModelCandidates.excludedLeavesOf(settings, types);
 
             // then: plus is no leaf, the repairs never insert it
-            Assertions.assertEquals(List.of(CONSTANT), ModelCandidates.excludedLeavesOf(settings, types));
+            final List<String> expected = List.of(CONSTANT);
+            Assertions.assertEquals(expected, excludedLeaves);
+        }
+
+        @Test
+        public void excludingEveryClassIsReported() {
+            // given
+            final SubtypeWeights weights = weights(TERM, 0);
+
+            // when
+            final List<String> problems = problemsOf(weights);
+
+            // then
+            final List<String> expected = List.of("with its 'subtype-weights', the type term has no concrete subtype");
+            Assertions.assertEquals(expected, problems);
+        }
+
+        @Test
+        public void fittingWeightsHaveNoProblems() {
+            // given
+            final SubtypeWeights weights = weights(TERM, 2, PLUS, 0);
+
+            // when
+            final List<String> problems = problemsOf(weights);
+            final List<String> problemsWithoutWeights = problemsOf(SubtypeWeights.NONE);
+
+            // then
+            final List<String> none = List.of();
+            Assertions.assertEquals(none, problems);
+            Assertions.assertEquals(none, problemsWithoutWeights);
+        }
+
+        private List<String> problemsOf(final SubtypeWeights weights) {
+            final BuildSettings settings = settings(new TreeMethod.Grow(4), weights);
+            final List<EClass> roots = List.of(term);
+
+            return ModelCandidates.problemsOfSettings(settings, types, roots);
+        }
+
+        @Test
+        public void unknownAndRepeatedNamesAreReported() {
+            // given
+            final SubtypeWeights weights = weights(CONSTANT, 1, "plus", 0, CONSTANT, 2);
+
+            // when
+            final List<String> problems = problemsOf(weights);
+
+            // then
+            final List<String> expected =
+                    List.of("'subtype-weights' names 'plus', which is no class of the models and no supertype of one",
+                            "'subtype-weights' names '" + CONSTANT + "' more than once");
+            Assertions.assertEquals(expected, problems);
         }
     }
 
     @Nested
     @DisplayName("given a configured 'tree-method'")
     class Reading {
+        private final DynamicEClassProvider classes = new DynamicEClassProvider();
+
+        private DefinitionModule core;
+
+        private EObject instanceOf(final String typeName) {
+            final ClassDefinition definition = typeOf(core, typeName);
+            final EClass eClass = classes.toEClass(definition);
+
+            return EcoreUtil.create(eClass);
+        }
+
+        private void set(final EObject object, final String featureName, final Object value) {
+            final EStructuralFeature feature = object.eClass().getEStructuralFeature(featureName);
+            object.eSet(feature, value);
+        }
+
+        @BeforeEach
+        public void setUp() {
+            core = LanguageHelper.loadFromClasspath("de/evoal/optimisation/core.dl");
+        }
+
         @Test
         public void theWeightsAreReadIncludingAWeightOfZero() {
-            // given: grow { 'maximum-depth' := 3; 'subtype-weights' := [ plus 0.0, constant 2.5 ]; }
-            final DynamicEClassProvider classes = new DynamicEClassProvider();
-            final DefinitionModule core = LanguageHelper.loadFromClasspath("de/evoal/optimisation/core.dl");
-            final EObject grow = EcoreUtil.create(classes.toEClass(typeOf(core, "grow")));
-            grow.eSet(grow.eClass().getEStructuralFeature("maximum-depth"), 3);
+            // given: grow with 'maximum-depth' := 3 and 'subtype-weights' := [ plus 0.0, constant 2.5 ]
+            final EObject grow = instanceOf("grow");
+            set(grow, "maximum-depth", 3);
 
+            final EStructuralFeature subtypeWeights = grow.eClass().getEStructuralFeature("subtype-weights");
             @SuppressWarnings("unchecked")
-            final List<EObject> entries = (List<EObject>) grow.eGet(grow.eClass().getEStructuralFeature("subtype-weights"));
-            entries.add(weight(classes, core, PLUS, 0.0));
-            entries.add(weight(classes, core, CONSTANT, 2.5));
+            final List<EObject> entries = (List<EObject>) grow.eGet(subtypeWeights);
+            final EObject plusWeight = weight(PLUS, 0.0);
+            final EObject constantWeight = weight(CONSTANT, 2.5);
+            entries.add(plusWeight);
+            entries.add(constantWeight);
 
             // when
             final BuildSettings settings = ModelCandidates.settingsOf(grow);
 
             // then
-            Assertions.assertEquals(new TreeMethod.Grow(3), settings.method());
-            Assertions.assertEquals(Map.of(PLUS, 0.0, CONSTANT, 2.5), settings.weights().weights());
-        }
-
-        @Test
-        public void withoutWeightsTheSettingsHaveNone() {
-            // given
-            final DynamicEClassProvider classes = new DynamicEClassProvider();
-            final DefinitionModule core = LanguageHelper.loadFromClasspath("de/evoal/optimisation/core.dl");
-            final EObject full = EcoreUtil.create(classes.toEClass(typeOf(core, "full")));
-            full.eSet(full.eClass().getEStructuralFeature("maximum-depth"), 2);
-
-            // then
-            Assertions.assertSame(SubtypeWeights.NONE, ModelCandidates.settingsOf(full).weights());
-        }
-
-        private static EObject weight(final DynamicEClassProvider classes, final DefinitionModule core, final String subtype, final double value) {
-            final EObject weight = EcoreUtil.create(classes.toEClass(typeOf(core, "subtype-weight")));
-            weight.eSet(weight.eClass().getEStructuralFeature("subtype"), subtype);
-            weight.eSet(weight.eClass().getEStructuralFeature("weight"), value);
-
-            return weight;
+            final TreeMethod expectedMethod = new TreeMethod.Grow(3);
+            final Map<String, Double> expectedWeights = Map.of(PLUS, 0.0, CONSTANT, 2.5);
+            final TreeMethod method = settings.method();
+            final Map<String, Double> weights = settings.weights().weights();
+            Assertions.assertEquals(expectedMethod, method);
+            Assertions.assertEquals(expectedWeights, weights);
         }
 
         private static ClassDefinition typeOf(final DefinitionModule module, final String name) {
@@ -315,18 +405,42 @@ public class SubtypeWeightsTest {
                          .findFirst()
                          .orElseThrow(() -> new AssertionError("The module has no type '" + name + "'."));
         }
+
+        private EObject weight(final String subtype, final double value) {
+            final EObject weight = instanceOf("subtype-weight");
+            set(weight, "subtype", subtype);
+            set(weight, "weight", value);
+
+            return weight;
+        }
+
+        @Test
+        public void withoutWeightsTheSettingsHaveNone() {
+            // given
+            final EObject full = instanceOf("full");
+            set(full, "maximum-depth", 2);
+
+            // when
+            final BuildSettings settings = ModelCandidates.settingsOf(full);
+
+            // then
+            final SubtypeWeights weights = settings.weights();
+            Assertions.assertSame(SubtypeWeights.NONE, weights);
+        }
     }
 
     @Nested
     @DisplayName("given an .ecore class with two named supertypes")
     class MultipleSupertypes {
+        private static final String URI = "http://evoal.de/test/weights";
+
         @Test
         public void differentWeightsAtTheSameDistanceAreReported() {
             // given: C extends A and B
             final EcoreFactory factory = EcoreFactory.eINSTANCE;
             final EPackage ePackage = factory.createEPackage();
             ePackage.setName("weights");
-            ePackage.setNsURI("http://evoal.de/test/weights");
+            ePackage.setNsURI(URI);
             final EClass a = factory.createEClass();
             a.setName("A");
             a.setAbstract(true);
@@ -335,8 +449,10 @@ public class SubtypeWeightsTest {
             b.setAbstract(true);
             final EClass c = factory.createEClass();
             c.setName("C");
-            c.getESuperTypes().addAll(List.of(a, b));
-            ePackage.getEClassifiers().addAll(List.of(a, b, c));
+            final List<EClass> superTypes = List.of(a, b);
+            final List<EClass> classifiers = List.of(a, b, c);
+            c.getESuperTypes().addAll(superTypes);
+            ePackage.getEClassifiers().addAll(classifiers);
 
             final ModelTypeSource onlyC = new ModelTypeSource() {
                 @Override
@@ -349,15 +465,21 @@ public class SubtypeWeightsTest {
                     return false;
                 }
             };
-            final ModelTypes ecoreTypes = new ModelTypes(onlyC, values, List.of(c));
+            final List<EClass> roots = List.of(c);
+            final ModelTypes ecoreTypes = new ModelTypes(onlyC, values, roots);
+            final SubtypeWeights differentWeights = weights(URI + "#//A", 1, URI + "#//B", 2);
+            final SubtypeWeights equalWeights = weights(URI + "#//A", 2, URI + "#//B", 2);
 
             // when
-            final List<String> different = weights("http://evoal.de/test/weights#//A", 1, "http://evoal.de/test/weights#//B", 2).problems(ecoreTypes);
-            final List<String> equal = weights("http://evoal.de/test/weights#//A", 2, "http://evoal.de/test/weights#//B", 2).problems(ecoreTypes);
+            final List<String> different = differentWeights.problems(ecoreTypes);
+            final List<String> equal = equalWeights.problems(ecoreTypes);
 
             // then
-            Assertions.assertEquals(List.of("the nearest supertypes of http://evoal.de/test/weights#//C named in 'subtype-weights' have different weights"), different);
-            Assertions.assertEquals(List.of(), equal);
+            final List<String> expected = List.of("the nearest supertypes of " + URI + "#//C named in "
+                                                  + "'subtype-weights' have different weights");
+            final List<String> none = List.of();
+            Assertions.assertEquals(expected, different);
+            Assertions.assertEquals(none, equal);
         }
     }
 }

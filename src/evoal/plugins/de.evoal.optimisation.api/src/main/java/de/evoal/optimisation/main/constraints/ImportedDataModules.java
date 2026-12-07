@@ -3,6 +3,7 @@ package de.evoal.optimisation.main.constraints;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
@@ -29,24 +30,13 @@ public final class ImportedDataModules {
     }
 
     /**
-     * @param problem The problem of a run.
-     * @return The imported DDL modules, in the order of the imports.
-     * @throws IllegalArgumentException if an imported module cannot be loaded.
+     * @return Whether the URI of the resource ends with the file name.
      */
-    public static List<DataDescriptionModule> of(final ProblemInstance problem) {
-        final OptimisationModule module = moduleOf(problem);
-        if(module == null || module.eResource() == null) {
-            return List.of();
-        }
+    private static boolean hasFilename(final Resource resource, final String filename) {
+        final String uri = resource.getURI()
+                                   .toString();
 
-        final List<DataDescriptionModule> result = new ArrayList<>();
-        for(final Import imp : module.getImports()) {
-            if(DATA.equals(imp.getLanguage())) {
-                result.add(load(module.eResource(), imp));
-            }
-        }
-
-        return result;
+        return uri.endsWith(filename);
     }
 
     private static DataDescriptionModule load(final Resource importing, final Import imp) {
@@ -55,22 +45,29 @@ public final class ImportedDataModules {
 
         Resource resource = resources.getResources()
                                      .stream()
-                                     .filter(r -> r.getURI().toString().endsWith(filename))
+                                     .filter(loaded -> hasFilename(loaded, filename))
                                      .findFirst()
                                      .orElse(null);
         if(resource == null) {
+            final URI importedUri = ModuleLoaderBase.importedUri(importing, imp);
             try {
-                resource = resources.getResource(ModuleLoaderBase.importedUri(importing, imp), true);
+                resource = resources.getResource(importedUri, true);
             } catch(final RuntimeException e) {
-                throw new IllegalArgumentException("The DDL module '" + imp.getImportedNamespace() + "' imported by '"
-                                                   + importing.getURI() + "' cannot be loaded.", e);
+                final String namespace = imp.getImportedNamespace();
+                final URI importingUri = importing.getURI();
+
+                throw new IllegalArgumentException("The DDL module '" + namespace + "' imported by '" + importingUri
+                                                   + "' cannot be loaded.", e);
             }
         }
 
-        if(resource == null || resource.getContents().isEmpty()
-           || !(resource.getContents().getFirst() instanceof DataDescriptionModule ddl)) {
-            throw new IllegalArgumentException("The DDL module '" + imp.getImportedNamespace() + "' imported by '"
-                                               + importing.getURI() + "' cannot be found.");
+        final boolean isEmpty = resource == null || resource.getContents().isEmpty();
+        if(isEmpty || !(resource.getContents().getFirst() instanceof DataDescriptionModule ddl)) {
+            final String namespace = imp.getImportedNamespace();
+            final URI importingUri = importing.getURI();
+
+            throw new IllegalArgumentException("The DDL module '" + namespace + "' imported by '" + importingUri
+                                               + "' cannot be found.");
         }
 
         return ddl;
@@ -83,5 +80,29 @@ public final class ImportedDataModules {
         }
 
         return (OptimisationModule) current;
+    }
+
+    /**
+     * @param problem The problem of a run.
+     * @return The imported DDL modules, in the order of the imports.
+     * @throws IllegalArgumentException if an imported module cannot be loaded.
+     */
+    public static List<DataDescriptionModule> of(final ProblemInstance problem) {
+        final OptimisationModule module = moduleOf(problem);
+        if(module == null || module.eResource() == null) {
+            return List.of();
+        }
+
+        final Resource importing = module.eResource();
+        final List<DataDescriptionModule> result = new ArrayList<>();
+        for(final Import imp : module.getImports()) {
+            final String language = imp.getLanguage();
+            if(DATA.equals(language)) {
+                final DataDescriptionModule loaded = load(importing, imp);
+                result.add(loaded);
+            }
+        }
+
+        return result;
     }
 }

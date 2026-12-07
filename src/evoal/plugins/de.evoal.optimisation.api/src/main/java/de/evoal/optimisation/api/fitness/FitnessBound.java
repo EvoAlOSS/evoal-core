@@ -35,7 +35,8 @@ public record FitnessBound(Fitness fitness, OptimisationValue value) {
      *   in the order of the components.
      */
     public Map<String, Object> toProperties() {
-        final List<Double> bounds = Arrays.stream(fitness.values())
+        final double[] values = fitness.values();
+        final List<Double> bounds = Arrays.stream(values)
                                           .boxed()
                                           .toList();
 

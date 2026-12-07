@@ -159,7 +159,7 @@
     "kind" : "counter",
     "valueType" : "integer",
     "scope" : "iteration",
-    "description" : "Number of constraint measurements, including the repeated measurements of candidate checks that repair candidates; they do not use the evaluation budget."
+    "description" : "Number of constraint measurements, including the repeated measurements of candidate checks that repair candidates, which do not use the evaluation budget."
   }, {
     "name" : "evaluations.real",
     "kind" : "counter",

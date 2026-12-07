@@ -31,7 +31,10 @@ public final class PartialViolationRecord {
      * @return The degree of violation of the constraint, empty if it is not measured.
      */
     public Optional<Double> degree(final Constraint constraint) {
-        return Optional.ofNullable(degrees.get(constraint.number()));
+        final int number = constraint.number();
+        final Double degree = degrees.get(number);
+
+        return Optional.ofNullable(degree);
     }
 
     /**
@@ -43,7 +46,7 @@ public final class PartialViolationRecord {
 
     /**
      * @param other Degrees of further constraints.
-     * @return A record with the degrees of both; the degrees of {@code other} win.
+     * @return A record with the degrees of both, where the degrees of {@code other} win.
      */
     public PartialViolationRecord merge(final PartialViolationRecord other) {
         if(other.isEmpty()) {
@@ -73,6 +76,11 @@ public final class PartialViolationRecord {
         return new PartialViolationRecord(degrees);
     }
 
+    @Override
+    public String toString() {
+        return "PartialViolationRecord" + degrees;
+    }
+
     /**
      * @param constraints Constraints of the problem.
      * @return The sum of the degrees of the given constraints.
@@ -82,7 +90,8 @@ public final class PartialViolationRecord {
         double sum = 0.0;
 
         for(final Constraint constraint : constraints) {
-            final Double degree = degrees.get(constraint.number());
+            final int number = constraint.number();
+            final Double degree = degrees.get(number);
             if(degree == null) {
                 throw new IllegalArgumentException("The " + constraint + " is not measured.");
             }
@@ -91,10 +100,5 @@ public final class PartialViolationRecord {
         }
 
         return sum;
-    }
-
-    @Override
-    public String toString() {
-        return "PartialViolationRecord" + degrees;
     }
 }

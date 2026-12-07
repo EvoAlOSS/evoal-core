@@ -19,10 +19,22 @@ public final class HeuristicSearchUtils {
      */
     private static final String OL_EXTENSION = ".ol";
 
-    private HeuristicSearchUtils(){
+    private HeuristicSearchUtils() {
     }
 
-    public static Column addColumn(final WriterContext context, final String name, final ColumnType type, final Object value) {
+    /**
+     * Adds a column to the writer context and binds it to a value.
+     *
+     * @param context The writer context of the evaluation.
+     * @param name The name of the column.
+     * @param type The type of the values of the column.
+     * @param value The value of the column.
+     * @return The new column.
+     */
+    public static Column addColumn(final WriterContext context,
+                                   final String name,
+                                   final ColumnType type,
+                                   final Object value) {
         final Column col = new Column(name, type);
         context.addColumn(col);
         context.bindColumn(col, value);

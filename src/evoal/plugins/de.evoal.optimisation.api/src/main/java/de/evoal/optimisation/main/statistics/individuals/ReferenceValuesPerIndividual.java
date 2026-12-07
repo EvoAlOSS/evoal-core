@@ -113,12 +113,13 @@ public class ReferenceValuesPerIndividual implements StatisticsWriter {
      */
     private List<Column> columns() {
         final List<Column> columns = new ArrayList<>();
-        columns.add(new Column("individual-id", ColumnType.Integer));
-        columns.add(new Column("generation", ColumnType.Integer));
+        columns.add(new Column("individual-id", ColumnType.INTEGER));
+        columns.add(new Column("generation", ColumnType.INTEGER));
 
         for(final EStructuralFeature feature : optimisationSpace) {
             final ColumnType type = ColumnType.of(feature);
-            columns.add(new Column(feature.getName(), type));
+            final String name = feature.getName();
+            columns.add(new Column(name, type));
         }
 
         return columns;
@@ -133,7 +134,9 @@ public class ReferenceValuesPerIndividual implements StatisticsWriter {
         evaluations.count();
 
         try {
-            return reference.evaluate(individual.getInput());
+            final TypedEObject input = individual.getInput();
+
+            return reference.evaluate(input);
         } catch(final RuntimeException e) {
             throw new IllegalStateException("The reference function of '" + OUTPUT_NAME
                                             + "' cannot evaluate the individual " + individual.getId() + ".", e);

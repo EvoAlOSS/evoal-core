@@ -54,17 +54,17 @@ individual stays the best.
 The run keeps only what the next iteration needs. A relationship to the previous iteration
 refers to an `IndividualStub` (id, values and the number of the iteration that holds the
 record, but no relationships or properties), not to the record, so a record never keeps
-an earlier iteration alive; `bestSoFar` is the record and keeps at most the one iteration
+an earlier iteration alive. `bestSoFar` is the record and keeps at most the one iteration
 that contains it. Once an iteration is published, its members forget their predecessors
 (`Candidate.forgetPredecessors()`, lineage `Lineage.RECORDED`). A recorded member keeps the
 stub of its individual, so an influence can still refer to it as long as an algorithm holds
 the candidate, e.g. as a personal best, and the stub goes away with it. The components of the
-fitness are recorded once per run in
-`Execution.fitnessComponents`; the applications define them from the fitness pipeline
-before the run (`ExecutionRecorder.defineFitness`). The `'memory-model'` writer writes
-both. CSV writers and reports show the objectives only. The best individual so far can be no
-member of any iteration, e.g., a candidate that was re-evaluated and then left the population,
-or a candidate that an iteration evaluated before an exhausted budget interrupted it (see
+fitness are recorded once per run in `Execution.fitnessComponents`. The applications define
+them from the fitness pipeline before the run (`ExecutionRecorder.defineFitness`). The
+`'memory-model'` writer writes both. CSV writers and reports show the objectives only. The
+best individual so far can be no member of any iteration, e.g., a candidate that was
+re-evaluated and then left the population, or a candidate that an iteration evaluated before
+an exhausted budget interrupted it (see
 [An exhausted evaluation budget](#6-an-exhausted-evaluation-budget)). Its record
 (`IterationRecording.outsideRanks`) is the one of the steps in the steps version and a record
 related to the individuals of the previous iteration like a member in the final version, with
@@ -76,10 +76,10 @@ build the memory model or call the statistics writers.
 
 Before a run, `SearchRunner` writes the literature of the configuration (`RunLiterature`,
 `citations.bib` in the output folder of the run) and names `<output folder>/provenance` as the
-folder of the run's provenance (`RunRecord` of core, written by core's main class when the application
-finished). `RunLiterature` walks the configuration with `ConfigurationLiterature` of core; a
-`LiteratureContributor` (e.g. `SurrogateLiterature` for the model file of a surrogate) adds what
-a configuration loads.
+folder of the run's provenance (`RunRecord` of core, written by core's main class when the
+application finished). `RunLiterature` walks the configuration with `ConfigurationLiterature`
+of core. A `LiteratureContributor` (e.g. `SurrogateLiterature` for the model file of a
+surrogate) adds what a configuration loads.
 
 ## Evaluations and runs
 
@@ -100,10 +100,10 @@ runner.evaluate(outputFolder, () -> {
   (`CsvStrategy`) and the columns of the `WriterContext`. The folder is the
   `CurrentEvaluation`. When the body ends, the evaluation-scoped beans are destroyed, so
   the CSV files are closed. `heuristic-search` is an evaluation with one run.
-- `run(configuration, parameters)` opens a **run** (`@RunScoped`, core) of the evaluation;
-  without an open evaluation it fails. The `RunParameters` state the number of the run (it
+- `run(configuration, parameters)` opens a **run** (`@RunScoped`, core) of the evaluation.
+  Without an open evaluation it fails. The `RunParameters` state the number of the run (it
   determines the random numbers), its output folder, its position in the evaluation setup
-  and its target point; the components of the run read them from `CurrentRun`.
+  and its target point. The components of the run read them from `CurrentRun`.
 - Every run has its own run-scoped beans, so their state starts anew without a reset:
   `ExecutionRecorder`, `EvaluationService`, `EvaluationExecutor`, `IndividualIDGenerator`,
   `RunEventDispatcher`, `ConstraintEvaluation`, `ProblemCorrelations`, the metric
@@ -111,7 +111,7 @@ runner.evaluate(outputFolder, () -> {
   state per run is `@RunScoped` as well.
 - The scopes belong to the run, not to a thread. The `EvaluationExecutor` takes the scopes
   of the run to its threads (`ScopeControl.capture()`), so an evaluation or a particle move
-  on another thread sees the beans of its run; a run-scoped bean that these threads use has
+  on another thread sees the beans of its run. A run-scoped bean that these threads use has
   to be thread-safe.
 
 `heuristic-search` and `heuristic-search-evaluation` write into
@@ -184,9 +184,10 @@ public class RandomSearchAlgorithm extends TemplateAlgorithm {
 
 `TemplateAlgorithm` creates the termination criterion from `'stopping-criteria'` (see
 [Stopping criteria](#stopping-criteria)) and the candidate checks from `'candidate-checks'`
-(see [Candidate checks](#candidate-checks)), then calls `configure`. Throw an `InitializationException` there if the configuration cannot
-be used, e.g. because the search space has variables the algorithm cannot handle.
-`template()` is called once per run and must return a new template.
+(see [Candidate checks](#candidate-checks)), then calls `configure`. Throw an
+`InitializationException` there if the configuration cannot be used, e.g. because the search
+space has variables the algorithm cannot handle. `template()` is called once per run and must
+return a new template.
 
 The provider of the initial candidates is injected with `@Named("initial")`:
 `InitialCandidatesFactory` creates it from the `initialisation` of the algorithm's
@@ -221,14 +222,14 @@ Reusable steps in this module:
   the current candidates. All executions share one stream of the provider.
 - `EvaluateCandidates(evaluator)`: evaluates the current candidates that are not evaluated
   yet, in their order.
-- `EvaluateCandidates.untilAccepted(evaluator, acceptable)`: evaluates
-  the offered candidates one after the other until `acceptable` accepts one. Candidates
-  after it are neither created nor evaluated.
+- `EvaluateCandidates.untilAccepted(evaluator, acceptable)`: evaluates the offered candidates
+  one after the other until `acceptable` accepts one. Candidates after it are neither created
+  nor evaluated.
 - `ReplacePopulation`: the current candidates become the population.
 
 Always evaluate through an `Evaluator` (package `api.fitness`). It calls the
 `EvaluationService`, which counts the evaluations, enforces the evaluation budget and
-publishes `IndividualEvaluated`; then the fitness pipeline computes the fitness and the
+publishes `IndividualEvaluated`. Then the fitness pipeline computes the fitness and the
 comparator the optimisation value. The result is an `Evaluation` (output, fitness,
 optimisation value).
 
@@ -243,8 +244,8 @@ The steps of a template work on one `SearchState`:
   them (e.g. the neighbours of a local search) and the one that was accepted,
 - `strategy(key)` / `setStrategy(key, value)`: further values of the algorithm, e.g. a
   temperature, under a typed `StateKey`,
-- `stop()`: the search cannot continue (e.g. no acceptable neighbour); the kernel records
-  the iteration and ends the run.
+- `stop()`: the search cannot continue (e.g. no acceptable neighbour), and the kernel
+  records the iteration and ends the run.
 
 If the state of an algorithm lives in its own objects, as the particles of a swarm do, the
 steps work on these objects and the template overrides `members()` to describe them as
@@ -258,7 +259,7 @@ kernel maps it to its individual.
 
 - `new Candidate(input, lineage)` creates an unevaluated candidate,
   `Candidate.evaluated(input, evaluation, lineage)` an evaluated one. The evaluation is
-  set once; `output()`, `fitness()` and `value()` read its parts.
+  set once, and `output()`, `fitness()` and `value()` read its parts.
 - `Lineage.NONE` for initial or sampled candidates, `Lineage.identity(c)` for an
   unchanged candidate, `Lineage.mutation(c)` for a changed one,
   `Lineage.recombination(parents)` for a combination, and `Lineage.replacement(c)` for a
@@ -275,15 +276,15 @@ kernel maps it to its individual.
 - After every iteration the template replaces each member by a `survivor()`: a copy with
   an identity lineage whose age is one higher. A member that no step replaces is therefore
   recorded as the same candidate in the next iteration. Steps create new candidates with a
-  lineage to the members they come from; a new candidate has age 0. A member of a
+  lineage to the members they come from. A new candidate has age 0. A member of a
   recorded iteration has forgotten its predecessors: it can be the predecessor of a new
-  candidate, but it cannot be a member again (the kernel rejects it); carry it over with
+  candidate, but it cannot be a member again (the kernel rejects it). Carry it over with
   `survivor()`.
 - Further details go into properties: `candidate.setProperty(name, value)` for the
   individual, `lineage.withProperty(name, value)` for the relationship. A value is a
   `Long`, `Double`, `String` or `Boolean`, or a `List` of one of these. Every name is
   defined once per run with `ExecutionRecorder.defineProperty` (name, scope, value type,
-  list, description), while the algorithm is created; the kernel rejects undefined names and
+  list, description), while the algorithm is created. The kernel rejects undefined names and
   values of another type.
 
 The population of an iteration is ranked by optimisation value (`Ranking.byValue`).
@@ -291,12 +292,11 @@ The population of an iteration is ranked by optimisation value (`Ranking.byValue
 ### 6. An exhausted evaluation budget
 
 With an `'evaluation-budget'` criterion and `'exhaustion' := 'budget-exhaustion.cut-off'`,
-the `EvaluationService`
-throws an `EvaluationBudgetExhaustedException` when the budget runs out. Let it pass
-through the steps. The kernel catches it, records the iteration with the population as it
-is at that point, and ends the run. A step that changes the population or the strategy
-state before the evaluation has to leave both consistent, e.g. particles that were not
-evaluated undo their move.
+the `EvaluationService` throws an `EvaluationBudgetExhaustedException` when the budget runs
+out. Let it pass through the steps. The kernel catches it, records the iteration with the
+population as it is at that point, and ends the run. A step that changes the population or
+the strategy state before the evaluation has to leave both consistent, e.g. particles that
+were not evaluated undo their move.
 
 The candidates that the steps of the interrupted iteration evaluated within the budget are
 not lost (`BestSoFarTracker.updateInterrupted`):
@@ -323,8 +323,8 @@ See [Candidate checks](#candidate-checks): state the check points the algorithm 
 ### 8. The plugin
 
 - `module-info.java`: `requires de.evoal.core.main`, `de.evoal.languages.models`,
-  `de.evoal.optimisation.api`, `jakarta.inject`, `jakarta.cdi`, `org.eclipse.emf.ecore`;
-  `opens` the module's root package and opens the bean packages `to weld.core.impl`.
+  `de.evoal.optimisation.api`, `jakarta.inject`, `jakarta.cdi`, `org.eclipse.emf.ecore`,
+  and it `opens` the module's root package and opens the bean packages `to weld.core.impl`.
 - `src/main/resources/META-INF/beans.xml` with `bean-discovery-mode="annotated"`.
 - `pom.xml`: dependency on `optimisation.api` with scope `provided`.
 - Register the module in `plugins/pom.xml`, in `core/de.evoal.releng.regressions/pom.xml`
@@ -374,8 +374,8 @@ Every check type defines its check point:
 
 | Check point | Step | When | Replacement |
 |---|---|---|---|
-| `NEW_CANDIDATES` | `CheckNewCandidates` | after the variation, before the evaluation; a failed candidate costs no evaluation. Algorithms with an initial population also check the initial candidates | not evaluated; no predecessor, the property `reason` on the individual |
-| `POPULATION` | `CheckPopulation(evaluator)` | as the last step of an iteration | evaluated by the step; `Lineage.replacement(member)` with the property `reason`, or, for a member that is new in the iteration, no predecessor and `reason` on the individual |
+| `NEW_CANDIDATES` | `CheckNewCandidates` | after the variation, before the evaluation, so a failed candidate costs no evaluation. Algorithms with an initial population also check the initial candidates | not evaluated. No predecessor, the property `reason` on the individual |
+| `POPULATION` | `CheckPopulation(evaluator)` | as the last step of an iteration | evaluated by the step. `Lineage.replacement(member)` with the property `reason`, or, for a member that is new in the iteration, no predecessor and `reason` on the individual |
 
 A replaced candidate that is not recorded in the memory model has no individual, so the
 replacement cannot refer to it.
@@ -385,9 +385,9 @@ configuration with an `InitializationException` if a check does not support its 
 if the algorithm does not offer its check point (`checkPoints()`, none by default), or if
 the algorithm does not support a reaction of the check, also as the fallback of a repair
 (`reactions()`, all by default). An algorithm places the steps of
-`populationChecks(evaluator)` and `newCandidateChecks()` at its check points; both are empty
+`populationChecks(evaluator)` and `newCandidateChecks()` at its check points. Both are empty
 if no check is configured, so the recorded steps do not change. Local search offers
-`POPULATION`; random search and particle swarm optimisation offer none; the evolutionary
+`POPULATION`. Random search and particle swarm optimisation offer none. The evolutionary
 algorithm offers both and checks its initial candidates with
 `sharingSources(childChecks, sample)`: the same checks with the same replacement sources,
 and the `SampleCandidates` step of the initialisation as `Resampler` (`resample` of an
@@ -397,7 +397,7 @@ initial candidate takes the next candidate of the `'initialisation'`). CMA-ES
 not a sample of the distribution and would bias its update.
 
 `resample` and `repair` try at most `'maximum-attempts'` times. A resampled candidate has
-the property `attempts` (number of variations); a repaired candidate keeps the lineage of
+the property `attempts` (number of variations). A repaired candidate keeps the lineage of
 the failed one with the properties `repair` (strategy) and `attempts` (number of repair
 attempts), or has them itself without a predecessor. If the repair fails, the fallback of
 the repair (`Repair.fallback()`: `warn`, `replace` or `resample`) reacts to the original
@@ -409,8 +409,8 @@ also one whose reaction never replaces (#311: no default and no fallback to the
 it. Each check takes the replacements from one stream of its source per run, so
 `'random-population'` continues to draw new candidates. The sources of given candidates
 (`'specify-candidates'`, `'candidates-from-file'`) repeat their candidates, which is logged as a
-warning. A search space with structured data needs a
-`method` in every `'random-population'`, also in a replacement source, see [Model candidates](#model-candidates).
+warning. A search space with structured data needs a `method` in every `'random-population'`,
+also in a replacement source, see [Model candidates](#model-candidates).
 
 Checks in this module:
 
@@ -431,22 +431,22 @@ candidate failed.
 
 Structured data in the search space (`data 'policy' of instance policy`) is a model: a tree of
 objects of the DL type, its subtypes and the types of its attributes. `EClassProvider` maps it to
-a containment reference of the space class; `DynamicEClassProvider` maps `instance T` and
+a containment reference of the space class. `DynamicEClassProvider` maps `instance T` and
 `array instance T` to containment references, the element counts (`@MinimumNumberOfElements`,
 `@MaximumNumberOfElements`) to the multiplicities, the boundaries to `FeatureBoundaries` and the
 scale (`@Scale`, the scale of an enum, else nominal) to `FeatureScales`.
 
-The package `de.evoal.optimisation.api.builder` builds random models; it uses only the reflective
-EMF API and `ModelTypeSource` (concrete subtypes, optional features), so other sources of
-classes than the DL can use it:
+The package `de.evoal.optimisation.api.builder` builds random models. It uses only the
+reflective EMF API and `ModelTypeSource` (concrete subtypes, optional features), so other
+sources of classes than the DL can use it:
 
 - `ModelTypes` computes per concrete class the minimal depth and size of a tree (fixpoints over
   the required containments) and the maximal depth (unbounded for recursive classes), and
   collects the problems that keep a model from being built.
-- `ModelBuilder` builds a tree with a `TreeMethod` (`Grow`, `Full`, `RampedHalfAndHalf`; Koza
-  1992; Poli, Langdon and McPhee 2008, section 2.2) within the depth limit of its plan and the
-  size limit of the `BuildSettings`. `build(type, depth, plan, sizeLimit)` builds a subtree at a
-  depth of an existing model.
+- `ModelBuilder` builds a tree with a `TreeMethod` (`Grow`, `Full`, `RampedHalfAndHalf`, after
+  Koza 1992 and Poli, Langdon and McPhee 2008, section 2.2) within the depth limit of its plan
+  and the size limit of the `BuildSettings`. `build(type, depth, plan, sizeLimit)` builds a
+  subtree at a depth of an existing model.
 - `SubtypeWeights` are the `'subtype-weights'` of a `'tree-method'` (#369): the builder draws the
   concrete class of a place with probabilities proportional to the weights (one `nextDouble`),
   uniformly without weights (one `nextInt` as before, so runs without weights are unchanged). The
@@ -455,20 +455,19 @@ classes than the DL can use it:
   0 is excluded: `ModelTypes.withWeights` gives the tables without it (cached per weights), so the
   minimal depths and sizes, full's preference and the fallback only see allowed classes.
   `ModelCandidates.problemsOfSettings` reports unknown and repeated names, different weights of
-  supertypes at the same distance and the problems of the reduced tables; `excludedLeavesOf`
+  supertypes at the same distance and the problems of the reduced tables. `excludedLeavesOf`
   names the excluded classes that end a branch, which the repairs (no weights) can still insert
   (a warning when the configuration is loaded).
-- `ValueDrawer` draws the values of attributes; the tabular search spaces get exactly the draws
-  of the population before models, so their references did not change.
-
+- `ValueDrawer` draws the values of attributes. The tabular search spaces get exactly the
+  draws of the population before models, so their references did not change.
 - `ModelTrees` measures a tree (size, depth of an object, height) and replaces a subtree in its
-  place; `AttributeSlots` lists the attribute values of a model in a fixed order (objects in
+  place. `AttributeSlots` lists the attribute values of a model in a fixed order (objects in
   pre-order, attributes in their order, one slot per array element, no slot for an unset optional
   attribute), the genes of the value mutations of the EA.
 - `ModelBuilder.minimal` and `buildMinimal(type, depth, depthLimit)` build the smallest tree of a
-  place; `LimitRepairs` repairs a model that exceeds a depth or size limit with them
-  (minimal-subtree repair, EvoAl's own; the literature returns a parent or retries the operation,
-  Poli, Langdon and McPhee 2008, sec. 11.3.2).
+  place. `LimitRepairs` repairs a model that exceeds a depth or size limit with them
+  (minimal-subtree repair, EvoAl's own). The literature returns a parent or retries the
+  operation (Poli, Langdon and McPhee 2008, sec. 11.3.2).
 
 `ModelCandidates` (package `api.models`) is the front-end that the components share: the model
 features of the search space, their `ModelTypes`, the `ValueDrawer` and the `BuildSettings` of a
@@ -501,12 +500,12 @@ module policy {
   set (dynamic EMF, packages registered by `nsURI` in the resource set only). A relative file is
   looked up beside the DDL file, then in the working directory. Every reference between the files
   must resolve, and the files must not refer to files that are not listed.
-- A plugin brings generated code for a metamodel as a CDI bean `EcorePackages`; a listed file
+- A plugin brings generated code for a metamodel as a CDI bean `EcorePackages`. A listed file
   with the `nsURI` of a generated package is then only compared with it (classes, features,
   types and multiplicities by name), and the models consist of the generated classes.
 - Multiplicities and enums are the ones of the metamodel. The concrete subtypes of a class come
   from all loaded files, ordered by their type names. A single-valued containment with lower
-  bound 0 is optional; an attribute only with lower bound 0 and `unsettable` (Ecore's default
+  bound 0 is optional, an attribute only with lower bound 0 and `unsettable` (Ecore's default
   lower bound is 0, so the bound alone would make almost every attribute optional).
 - Number boundaries come from the `ExtendedMetaData` facets `minInclusive`, `maxInclusive`,
   `minExclusive` and `maxExclusive` of the attribute's data type, along its base types for a side
@@ -523,7 +522,7 @@ module policy {
   only when it changes, so the last file is the result). A file holds only the model (a copy of
   it, so the candidate keeps its model): no fitness, iteration or id, which the memory model and
   the file name give. The files are UTF-8 with `\n` line ends and without `schemaLocation`, so
-  they are the same on every machine; a reader registers the metamodel's packages by `nsURI`.
+  they are the same on every machine. A reader registers the metamodel's packages by `nsURI`.
   Models of DL types have no metamodel file and are rejected when the configuration is loaded.
   The regression `optimisation.ea ea-ecore-model` runs the EA on the 2048 policy types as
   `policy.ecore` and `conditions.ecore`.
@@ -556,28 +555,28 @@ The `ConstraintEvaluation` measures every constraint of an evaluated candidate w
 `'constraint-measure'` of the algorithm and stores the degrees in the
 `ViolationRecord` of its `Evaluation`:
 
-- the degree of an inequality is max(0, -g), of an equality max(0, |g| - tolerance)
-  (`'equality-tolerance'`, default 1e-4); 0 means satisfied. Strict and non-strict
-  inequalities are measured alike;
-- `'exact-measure'` measures at the values of the candidate, `'tolerance-measure' {
-  factor }` takes the smallest degree when every feature with a standard deviation sigma
-  is moved by -factor * sigma, 0 or +factor * sigma;
-- the violation of a group is the sum of the degrees of its constraints; a candidate is
+- The degree of an inequality is max(0, -g), of an equality max(0, |g| - tolerance)
+  (`'equality-tolerance'`, default 1e-4). A degree of 0 means satisfied. Strict and
+  non-strict inequalities are measured alike.
+- `'exact-measure'` measures at the values of the candidate. `'tolerance-measure' { factor }`
+  takes the smallest degree when every feature with a standard deviation sigma is moved by
+  -factor * sigma, 0 or +factor * sigma.
+- The violation of a group is the sum of the degrees of its constraints. A candidate is
   feasible in the group if the violation is 0.
 
 The optimisation function is never called for a constraint, so the evaluation budget does
 not change. The metric `constraint-evaluations` counts every measurement. A
 `'constraint-check'` measures its group before the evaluation and keeps the degrees on the
-candidate (`Candidate.measuredViolations()`); the evaluation does not measure them again
+candidate (`Candidate.measuredViolations()`). The evaluation does not measure them again
 (`Evaluator.evaluateAll(inputs, known)`). The memory model records the degree of every
-constraint as the individual property `violation-<n>`; `'constraint-statistics'` writes per
+constraint as the individual property `violation-<n>`. `'constraint-statistics'` writes per
 iteration and group the number of infeasible members and the sum of their violations.
 
 ### Handling
 
-Every group is handled by the algorithm configuration; a configuration that names a group
-the DDL does not declare is rejected, a group that nothing handles is reported as a warning
-(`ConstraintGroupCheck`).
+Every group is handled by the algorithm configuration. A configuration that names a group
+the DDL does not declare is rejected, and a group that nothing handles is reported as a
+warning (`ConstraintGroupCheck`).
 
 | Handling | When | What happens |
 |---|---|---|
@@ -587,12 +586,12 @@ the DDL does not declare is rejected, a group that nothing handles is reported a
 | `'epsilon-comparator' { group; epsilon }` | comparison | like the feasibility rules, but a violation up to epsilon counts as feasible (Takahama and Sakai 2006) |
 | `'nsga2-selection' { group }` | non-dominated sorting | constrained domination (Deb et al. 2002, section VI-A) |
 
-The repairs of `'constraint-check'` (`api.constraints.ConstraintRepair`) are deterministic;
-every attempt starts from the previous result, rounds integer features and moves the values
+The repairs of `'constraint-check'` (`api.constraints.ConstraintRepair`) are deterministic.
+Every attempt starts from the previous result, rounds integer features and moves the values
 into the bounds of the DDL:
 
 - `'saturation-repair'` (`main.constraints.SaturationRepair`): constraints linear in one
-  search feature are bounds; a violated bound sets the feature to it, for integer features
+  search feature are bounds. A violated bound sets the feature to it, for integer features
   the nearest integer on the feasible side, one step inside a strict bound. The name
   follows Kononova et al. (2024).
 - `'projection-repair'` (`main.constraints.ProjectionRepair`): every violated linear
@@ -632,7 +631,7 @@ input ──optimisation function──▶ objectives ──FitnessPipeline─�
 - The **objectives** are the output of the optimisation function, with their declared
   types. The statistics writers show them.
 - The **fitness** (`Fitness`) is a vector of `double`s in the **canonical direction:
-  smaller is better**. Its `FitnessLayout` names the components; a component that belongs
+  smaller is better**. Its `FitnessLayout` names the components. A component that belongs
   to an objective refers to its `Goal`.
 - The **optimisation value** is what the steps of an algorithm compare (`FitnessValue`).
 
@@ -650,8 +649,8 @@ converted, so the configuration refers to a feature with the name and type of th
    2^53 are exact),
 2. the `DirectionStep`, derived from the goals: `minimise` keeps `v`, `maximise` gives
    `-v`, and `optimise ... towards t with d` gives the distance `d(v, t)` (DL type
-   `'target-distance'`: `distance`, `'squared-distance'`, `'relative-distance'`; with
-   `towards target`, `t` is the current target point of an evaluation),
+   `'target-distance'`: `distance`, `'squared-distance'`, `'relative-distance'`). With
+   `towards target`, `t` is the current target point of an evaluation,
 3. the steps of `'fitness-pipeline'` of the algorithm, in their order, each on the result
    of the previous one.
 
@@ -669,8 +668,8 @@ rejects, when it is built:
 |---|---|---|---|
 | `scaling` | `ScalingStep` | `ChangesUnits` | divides listed components by a reference value |
 | `'objective-selection'` | `ObjectiveSelectionStep` | | keeps one component |
-| `'weighted-sum'` | `WeightedSumStep` | `Scalarisation` | one component `weighted-sum`; `weights` lists every component once |
-| `tchebycheff` | `TchebycheffStep` | `Scalarisation` | one component `tchebycheff`, `max_i w_i (f_i - z_i)`; `weights` and `'reference-point'` list every component once |
+| `'weighted-sum'` | `WeightedSumStep` | `Scalarisation` | one component `weighted-sum`. `weights` lists every component once |
+| `tchebycheff` | `TchebycheffStep` | `Scalarisation` | one component `tchebycheff`, `max_i w_i (f_i - z_i)`. `weights` and `'reference-point'` list every component once |
 | `'augmented-tchebycheff'` | `AugmentedTchebycheffStep` | `Scalarisation` | one component `augmented-tchebycheff`, adds `augmentation` times the unweighted sum of the differences |
 | `'constraint-penalty'` | `ConstraintPenaltyStep` | `ChangesUnits` | adds weight times the violation of a constraint group to every component |
 | `'prediction-interval'` | `PredictionIntervalStep` (surrogate.adaption) | `RequiresObjectiveUnits` | adapts predicted objectives by the width of their prediction interval |
@@ -684,7 +683,7 @@ from the stored fitness with `TchebycheffStep.value(fitness, weights, referenceP
 augmentation)`. `ComponentValues` holds the checks the scalarisations share (every component
 exactly once, valid weights).
 
-The surrogate adaptions apply formulas on objective values; they convert a component back
+The surrogate adaptions apply formulas on objective values. They convert a component back
 with `DirectionStep.toObjective` and the result with `DirectionStep.toCanonical`, so they
 only accept `minimise` and `maximise` goals.
 
@@ -701,11 +700,11 @@ literature) with the layout of the pipeline. The components themselves do not ch
    DL file.
 2. Implement `FitnessStep` (or one of the marker interfaces `Scalarisation`,
    `ChangesUnits`, `RequiresObjectiveUnits`), `@Dependent` and named
-   `<DL module>.<type name>`; read the configuration in `init`.
+   `<DL module>.<type name>`. Read the configuration in `init`.
 3. `apply(context, current)` returns the new fitness. `context` holds the input, the
    objectives and the goals of the candidate. Do not change `current`, create a new
    `Fitness`.
-4. If the step adds, removes or renames components, override `layout(input)`; the
+4. If the step adds, removes or renames components, override `layout(input)`. The
    fitness that `apply` returns must have exactly this layout, otherwise the pipeline
    throws. New components are created with `FitnessComponent.named(name)`.
 
@@ -725,13 +724,13 @@ sum, Tchebycheff, achievement scalarising functions). It is a step, a `Scalarisa
 | DL type | Class | Compares |
 |---|---|---|
 | `'numeric-comparator'` | `NumericOptimisationComparator` | the only component (one goal, or after a scalarisation or `'objective-selection'`) |
-| `'hierarchical-comparator'` | `HierarchicalComparator` | the components of the objectives in `order`; the next one only if the previous ones are equal. Data in `order` that is not optimisation data is rejected when the run starts, an objective without a fitness component when the algorithm is created |
+| `'hierarchical-comparator'` | `HierarchicalComparator` | the components of the objectives in `order`, the next one only if the previous ones are equal. Data in `order` that is not optimisation data is rejected when the run starts, an objective without a fitness component when the algorithm is created |
 
 A comparator creates a `FitnessValue` from the objectives and the fitness. Its
-`compareTo` is reversed, because `OptimisationValue` treats a greater value as better;
+`compareTo` is reversed, because `OptimisationValue` treats a greater value as better.
 `distanceFrom` (used by simulated annealing and threshold accepting) is the sum of the
-absolute differences of the compared components. The evolutionary algorithm does not use
-the pipeline yet; it is rebuilt on it.
+absolute differences of the compared components. Every algorithm of EvoAl, the evolutionary
+algorithm included, evaluates through the `Evaluator` and so through the pipeline.
 
 The `Evaluator` binds its comparator to the layout of its pipeline when it is created
 (`OptimisationValueComparator.bind(layout)`, a no-op by default). A comparator that finds
@@ -749,18 +748,18 @@ A non-deterministic optimisation function (a game, a simulation, `'random-fitnes
 |---|---|---|
 | `'single-evaluation'` (default) | every candidate once | all |
 | `'resampling' { samples; aggregation; }` | every new candidate `samples` times (at least 2) | all |
-| `'re-evaluation' { samples; aggregation; }` | every new candidate `samples` times (default 1); every member of the population once more at the start of every iteration | those that carry members over: EA, local search |
+| `'re-evaluation' { samples; aggregation; }` | every new candidate `samples` times (default 1), and every member of the population once more at the start of every iteration | those that carry members over: EA, local search |
 
-- **One implementation.** The `Evaluator` makes the calls; an algorithm does not implement
+- **One implementation.** The `Evaluator` makes the calls. An algorithm does not implement
   a strategy itself. For re-evaluation, an algorithm states `supportsReEvaluation()` and
   places the step of `TemplateAlgorithm.reEvaluation(evaluator)`
-  (`ReEvaluatePopulation`) at the start of its iteration; the EA and the local search do.
+  (`ReEvaluatePopulation`) at the start of its iteration, as the EA and the local search do.
   `TemplateAlgorithm.init` rejects a strategy the algorithm does not support.
 - **Samples and their aggregate.** The `Evaluation` holds the results of all evaluations of
   the candidate (`ObjectiveSamples`). Its `output` is the aggregate, per objective the
-  `mean` or the `median` (`'sample-aggregation'`) of the samples; a re-evaluated member
+  `mean` or the `median` (`'sample-aggregation'`) of the samples. A re-evaluated member
   aggregates all its samples so far. The constraints, the fitness pipeline, the comparator
-  and the stopping criteria see the aggregate. Aggregating needs real-valued objectives;
+  and the stopping criteria see the aggregate. Aggregating needs real-valued objectives.
   `TemplateAlgorithm.init` rejects other objectives.
 - **Budget and random numbers.** Every sample is one evaluation of the budget and has its
   own evaluation index, so its task stream (`RandomService.taskRandom`) is independent and
@@ -772,14 +771,14 @@ A non-deterministic optimisation function (a game, a simulation, `'random-fitnes
   objective, in their order). A re-evaluated member is a new individual in every iteration,
   related to its previous individual by an identity relationship with the property
   `re-evaluated`. Every sample is published as an `IndividualEvaluated`.
-- **Best individual so far.** The kernel chooses it by the aggregate of the iteration; a
+- **Best individual so far.** The kernel chooses it by the aggregate of the iteration. A
   member whose aggregate gets worse later stays the best of the iteration in which it was the
   best.
 
 `'noisy-function' { function; noise; 'standard-deviation'; }` wraps an optimisation function
 and adds Gaussian noise from the task stream to every objective, `additive` (v + e) or
 `multiplicative` (v (1 + e)), e.g. to test the strategies on a benchmark. Regressions:
-`random-search-resampling`, `ea-re-evaluation`, `simulated-annealing-re-evaluation`; example:
+`random-search-resampling`, `ea-re-evaluation`, `simulated-annealing-re-evaluation`. Example:
 `ea-noisy-evaluation` (EA plugin).
 
 Reference: Y. Jin, J. Branke: Evolutionary Optimization in Uncertain Environments — A Survey.
@@ -871,7 +870,7 @@ evaluated one candidate after the other.
 
 A function that returns `true` has to follow these rules:
 
-- **No shared mutable state in `evaluate`.** Read only what `init` set up; create new
+- **No shared mutable state in `evaluate`.** Read only what `init` set up, and create new
   objects (e.g. the output) per call.
 - **No new EClasses during a run.** Create merged spaces and other classes in `init`. The
   service prepares the classes of the candidates (`ConcurrentEClassAccess`) and evaluates
@@ -898,7 +897,7 @@ RunFinished
 
 | Event | Published by | Content |
 |---|---|---|
-| `RunStarted` | kernel | the `Execution`; all metric definitions are complete |
+| `RunStarted` | kernel | the `Execution`. All metric definitions are complete |
 | `IterationStarted` | kernel | the number of the iteration |
 | `StepExecuted` | `Template`, after every step | the iteration number and the step (`kind: description`) |
 | `IndividualEvaluated` | `EvaluationService`, after every evaluation | the candidate, the output and the set of evaluation sources of the call (`IndividualEvaluated(candidate, output, sources)`) |
@@ -909,7 +908,7 @@ An interrupted iteration (exhausted budget) also ends with `IterationFinished`.
 
 ### Listeners
 
-A `RunListener` has one method, `on(RunEvent)`; `RunEvent` is a sealed interface, so a
+A `RunListener` has one method, `on(RunEvent)`. `RunEvent` is a sealed interface, so a
 listener selects the events it needs with a `switch` over the event types.
 
 - The `RunEventDispatcher` calls the listeners of the current run synchronously on the
@@ -925,13 +924,13 @@ The kernel registers the listeners of a run when it starts. Today that is the
 `StatisticsWriterListener`, which adapts the configured statistics writers
 (`document [...]` of the problem in OL): `start()` on `RunStarted`, `add(iteration)` on
 `IterationFinished`, `write()` on `RunFinished`. To add output to EvoAl, write a
-`StatisticsWriter`; a new kind of listener has to be registered in
+`StatisticsWriter`. A new kind of listener has to be registered in
 `OptimisationRun.execute`.
 
 The kernel builds the steps of an iteration (`Iteration.getSteps()`, the steps version of the
 memory model) only if a listener reads them: `RunListener.readsSteps()` and
 `StatisticsWriter.readsSteps()` return `false` by default, the `'memory-model'` writer returns
-its `'steps'`. Without such a listener, the iterations have no steps; the outputs of the steps
+its `'steps'`. Without such a listener, the iterations have no steps, but the outputs of the steps
 still get their ids, so the members have the same ids either way.
 
 ### Statistics writers

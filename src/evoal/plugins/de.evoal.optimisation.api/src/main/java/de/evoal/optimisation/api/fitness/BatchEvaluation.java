@@ -14,6 +14,9 @@ import de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException;
  *   inputs are evaluated.
  */
 public record BatchEvaluation(List<Evaluation> evaluations, EvaluationBudgetExhaustedException exhaustion) {
+    /**
+     * Copies the evaluations.
+     */
     public BatchEvaluation {
         evaluations = List.copyOf(evaluations);
     }

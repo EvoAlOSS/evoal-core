@@ -14,7 +14,7 @@ import de.evoal.models.core.ecore.TypedEObject;
  *   {@code projection-repair}.
  * @param attempt One attempt of the strategy: returns a changed copy of the candidate and
  *   leaves the candidate itself unchanged.
- * @param fallback The reaction if the repair fails; not {@link CheckReaction#REPAIR}.
+ * @param fallback The reaction if the repair fails, not {@link CheckReaction#REPAIR}.
  */
 public record Repair(String name, UnaryOperator<TypedEObject> attempt, CheckReaction fallback) {
     /**

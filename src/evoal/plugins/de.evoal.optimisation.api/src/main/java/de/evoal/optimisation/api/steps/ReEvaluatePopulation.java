@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.optimisation.api.evaluation.ConfiguredEvaluationStrategy;
 import de.evoal.optimisation.api.fitness.BatchEvaluation;
 import de.evoal.optimisation.api.fitness.Evaluation;
@@ -62,11 +63,15 @@ public final class ReEvaluatePopulation implements FitnessCalculation {
         final List<Candidate> done = new ArrayList<>(evaluations.size());
         for(int i = 0; i < members.size(); ++i) {
             if(i < evaluations.size()) {
-                final Candidate member = members.get(i).reEvaluated(evaluations.get(i), ConfiguredEvaluationStrategy.RE_EVALUATED);
+                final Candidate previousMember = members.get(i);
+                final Evaluation evaluation = evaluations.get(i);
+                final Candidate member = previousMember.reEvaluated(evaluation,
+                                                                    ConfiguredEvaluationStrategy.RE_EVALUATED);
                 population.add(member);
                 done.add(member);
             } else {
-                population.add(members.get(i));
+                final Candidate member = members.get(i);
+                population.add(member);
             }
         }
 

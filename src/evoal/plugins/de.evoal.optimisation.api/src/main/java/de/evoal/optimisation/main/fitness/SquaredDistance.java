@@ -3,8 +3,9 @@ package de.evoal.optimisation.main.fitness;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
-import de.evoal.optimisation.api.fitness.TargetDistance;
 import de.evoal.core.api.math.EvoalMath;
+
+import de.evoal.optimisation.api.fitness.TargetDistance;
 
 /**
  * The squared distance {@code (v - t)^2}.

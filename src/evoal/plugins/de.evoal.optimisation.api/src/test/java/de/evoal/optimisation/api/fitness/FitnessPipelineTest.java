@@ -8,10 +8,12 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EDataType;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
@@ -26,6 +28,10 @@ import de.evoal.optimisation.main.fitness.SquaredDistance;
 import de.evoal.optimisation.main.fitness.TchebycheffStep;
 import de.evoal.optimisation.main.fitness.WeightedSumStep;
 
+/**
+ * The fitness pipeline ({@link FitnessPipeline}): the direction step and the configured steps, their order, the
+ *   layout and the rules for scalarisations and steps that require the units of the objectives.
+ */
 public class FitnessPipelineTest {
     private static Space space(final EDataType type, final String... names) {
         final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
@@ -37,7 +43,8 @@ public class FitnessPipelineTest {
             eClass.getEStructuralFeatures().add(feature);
         }
 
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(eClass);
 
         return new Space(eClass);
     }
@@ -78,10 +85,13 @@ public class FitnessPipelineTest {
             contexts.add(context);
             inputs.add(current);
 
-            final FitnessLayout layout = layout(current.layout());
-            final double[] values = new double[current.size() + 1];
-            System.arraycopy(current.values(), 0, values, 0, current.size());
-            values[current.size()] = current.size();
+            final FitnessLayout currentLayout = current.layout();
+            final FitnessLayout layout = layout(currentLayout);
+            final int size = current.size();
+            final double[] currentValues = current.values();
+            final double[] values = new double[size + 1];
+            System.arraycopy(currentValues, 0, values, 0, size);
+            values[size] = size;
 
             return new Fitness(layout, values);
         }
@@ -89,7 +99,8 @@ public class FitnessPipelineTest {
         @Override
         public FitnessLayout layout(final FitnessLayout input) {
             final List<FitnessComponent> components = new ArrayList<>(input.components());
-            components.add(FitnessComponent.named(name));
+            final FitnessComponent component = FitnessComponent.named(name);
+            components.add(component);
 
             return new FitnessLayout(components);
         }
@@ -98,49 +109,37 @@ public class FitnessPipelineTest {
     @Nested
     @DisplayName("given a pipeline with configured steps")
     class ConfiguredSteps {
-        private final Space space = space(EcorePackage.Literals.EDOUBLE, "a", "b");
-
-        private final EStructuralFeature a = space.getEClass().getEStructuralFeature("a");
-
-        private final EStructuralFeature b = space.getEClass().getEStructuralFeature("b");
-
         private final List<String> calls = new ArrayList<>();
 
         private final AppendingStep first = new AppendingStep("first", calls);
 
         private final AppendingStep second = new AppendingStep("second", calls);
 
+        private final Space space = space(EcorePackage.Literals.EDOUBLE, "a", "b");
+
+        private final TypedEObject input = space.newEObject();
+
+        private final EStructuralFeature b = space.getEClass().getEStructuralFeature("b");
+
+        private final EStructuralFeature a = space.getEClass().getEStructuralFeature("a");
+
         private final Goals goals = new Goals(List.of(new Goal.Minimise(a), new Goal.Maximise(b)));
 
         private final FitnessPipeline pipeline = new FitnessPipeline(goals, List.of(first, second));
 
-        private final TypedEObject input = space.newEObject();
-
-        private TypedEObject objectives(final double valueOfA, final double valueOfB) {
-            final TypedEObject objectives = space.newEObject();
-            objectives.eSet(a, valueOfA);
-            objectives.eSet(b, valueOfB);
-
-            return objectives;
-        }
-
         @Test
-        public void theDirectionStepRunsFirst() {
+        public void aStepThatReturnsOtherComponentsThanDeclaredIsRejected() {
+            // given
+            final FitnessStep inconsistent = (context, current) -> new Fitness(FitnessLayout.EMPTY, new double[0]);
+            final List<FitnessStep> steps = List.of(inconsistent);
+            final FitnessPipeline broken = new FitnessPipeline(goals, steps);
+            final TypedEObject objectives = objectives(1.0, 2.0);
+
             // when
-            final List<FitnessStep> steps = pipeline.steps();
+            final Executable application = () -> broken.apply(input, objectives);
 
             // then
-            Assertions.assertInstanceOf(DirectionStep.class, steps.getFirst());
-            Assertions.assertEquals(List.of(first, second), steps.subList(1, steps.size()));
-        }
-
-        @Test
-        public void theConfiguredStepsRunInTheirOrder() {
-            // when
-            pipeline.apply(input, objectives(1.0, 2.0));
-
-            // then
-            Assertions.assertEquals(List.of("first", "second"), calls);
+            Assertions.assertThrows(IllegalStateException.class, application);
         }
 
         @Test
@@ -153,35 +152,43 @@ public class FitnessPipelineTest {
 
             // then
             final FitnessContext context = first.contexts.getFirst();
-            Assertions.assertSame(input, context.input());
-            Assertions.assertSame(objectives, context.objectives());
-            Assertions.assertSame(goals, context.goals());
-            Assertions.assertSame(context, second.contexts.getFirst());
+            final TypedEObject contextInput = context.input();
+            final TypedEObject contextObjectives = context.objectives();
+            final Goals contextGoals = context.goals();
+            final FitnessContext contextOfSecond = second.contexts.getFirst();
+
+            Assertions.assertSame(input, contextInput);
+            Assertions.assertSame(objectives, contextObjectives);
+            Assertions.assertSame(goals, contextGoals);
+            Assertions.assertSame(context, contextOfSecond);
         }
 
         @Test
         public void eachStepGetsTheResultOfThePreviousStep() {
+            // given
+            final TypedEObject objectives = objectives(1.0, 2.0);
+
             // when
-            final Fitness fitness = pipeline.apply(input, objectives(1.0, 2.0));
+            final Fitness fitness = pipeline.apply(input, objectives);
 
             // then
-            Assertions.assertArrayEquals(new double[] {1.0, -2.0}, first.inputs.getFirst().values());
-            Assertions.assertArrayEquals(new double[] {1.0, -2.0, 2.0}, second.inputs.getFirst().values());
-            Assertions.assertArrayEquals(new double[] {1.0, -2.0, 2.0, 3.0}, fitness.values());
+            final double[] inputOfFirst = first.inputs.getFirst()
+                                                      .values();
+            final double[] inputOfSecond = second.inputs.getFirst()
+                                                        .values();
+            final double[] values = fitness.values();
+
+            Assertions.assertArrayEquals(new double[] {1.0, -2.0}, inputOfFirst);
+            Assertions.assertArrayEquals(new double[] {1.0, -2.0, 2.0}, inputOfSecond);
+            Assertions.assertArrayEquals(new double[] {1.0, -2.0, 2.0, 3.0}, values);
         }
 
-        @Test
-        public void theLayoutIsKnownBeforeTheFirstEvaluation() {
-            // when
-            final FitnessLayout layout = pipeline.layout();
+        private TypedEObject objectives(final double valueOfA, final double valueOfB) {
+            final TypedEObject objectives = space.newEObject();
+            objectives.eSet(a, valueOfA);
+            objectives.eSet(b, valueOfB);
 
-            // then
-            final List<String> names = layout.components()
-                                             .stream()
-                                             .map(FitnessComponent::name)
-                                             .toList();
-            Assertions.assertEquals(List.of("a", "b", "first", "second"), names);
-            Assertions.assertTrue(calls.isEmpty());
+            return objectives;
         }
 
         @Test
@@ -190,21 +197,69 @@ public class FitnessPipelineTest {
             final FitnessLayout layout = pipeline.layout();
 
             // then
-            Assertions.assertEquals(goals.get(0), layout.component(0).goal().orElseThrow());
-            Assertions.assertEquals(goals.get(1), layout.component(1).goal().orElseThrow());
-            Assertions.assertTrue(layout.component(2).goal().isEmpty());
-            Assertions.assertEquals(2, layout.indexOf("first"));
+            final Goal goalOfA = goals.get(0);
+            final Goal goalOfB = goals.get(1);
+            final Goal goalOfTheFirstComponent = layout.component(0)
+                                                       .goal()
+                                                       .orElseThrow();
+            final Goal goalOfTheSecondComponent = layout.component(1)
+                                                        .goal()
+                                                        .orElseThrow();
+            final boolean theThirdComponentHasNoGoal = layout.component(2)
+                                                             .goal()
+                                                             .isEmpty();
+            final int indexOfFirst = layout.indexOf("first");
+
+            Assertions.assertEquals(goalOfA, goalOfTheFirstComponent);
+            Assertions.assertEquals(goalOfB, goalOfTheSecondComponent);
+            Assertions.assertTrue(theThirdComponentHasNoGoal);
+            Assertions.assertEquals(2, indexOfFirst);
         }
 
         @Test
-        public void aStepThatReturnsOtherComponentsThanDeclaredIsRejected() {
+        public void theConfiguredStepsRunInTheirOrder() {
             // given
-            final FitnessStep inconsistent = (context, current) -> new Fitness(FitnessLayout.EMPTY, new double[0]);
-            final FitnessPipeline broken = new FitnessPipeline(goals, List.of(inconsistent));
             final TypedEObject objectives = objectives(1.0, 2.0);
 
-            // when, then
-            Assertions.assertThrows(IllegalStateException.class, () -> broken.apply(input, objectives));
+            // when
+            pipeline.apply(input, objectives);
+
+            // then
+            final List<String> expected = List.of("first", "second");
+
+            Assertions.assertEquals(expected, calls);
+        }
+
+        @Test
+        public void theDirectionStepRunsFirst() {
+            // when
+            final List<FitnessStep> steps = pipeline.steps();
+
+            // then
+            final FitnessStep firstStep = steps.getFirst();
+            final List<FitnessStep> expectedRest = List.of(first, second);
+            final int numberOfSteps = steps.size();
+            final List<FitnessStep> rest = steps.subList(1, numberOfSteps);
+
+            Assertions.assertInstanceOf(DirectionStep.class, firstStep);
+            Assertions.assertEquals(expectedRest, rest);
+        }
+
+        @Test
+        public void theLayoutIsKnownBeforeTheFirstEvaluation() {
+            // when
+            final FitnessLayout layout = pipeline.layout();
+
+            // then
+            final List<String> expected = List.of("a", "b", "first", "second");
+            final List<String> names = layout.components()
+                                             .stream()
+                                             .map(FitnessComponent::name)
+                                             .toList();
+            final boolean noStepCalled = calls.isEmpty();
+
+            Assertions.assertEquals(expected, names);
+            Assertions.assertTrue(noStepCalled);
         }
     }
 
@@ -213,72 +268,83 @@ public class FitnessPipelineTest {
     class WithScalarisation {
         private final Space space = space(EcorePackage.Literals.EDOUBLE, "a", "b");
 
-        private final EStructuralFeature a = space.getEClass().getEStructuralFeature("a");
-
         private final EStructuralFeature b = space.getEClass().getEStructuralFeature("b");
+
+        private final EStructuralFeature a = space.getEClass().getEStructuralFeature("a");
 
         private final Goals goals = new Goals(List.of(new Goal.Minimise(a), new Goal.Maximise(b)));
 
-        private Fitness fitnessOf(final List<FitnessStep> steps, final double valueOfA, final double valueOfB) {
-            final FitnessPipeline pipeline = new FitnessPipeline(goals, steps);
-            final TypedEObject objectives = space.newEObject();
-            objectives.eSet(a, valueOfA);
-            objectives.eSet(b, valueOfB);
-
-            return pipeline.apply(space.newEObject(), objectives);
-        }
+        /**
+         * The weights 1 of both objectives.
+         */
+        private final Map<String, Double> unitWeights = Map.of("a", 1.0, "b", 1.0);
 
         @Test
-        public void theWeightedSumUsesTheCanonicalDirection() {
-            // given: a is minimised, b is maximised, so the fitness is 0.5 * a + 0.5 * (-b)
-            final List<FitnessStep> steps = List.of(new WeightedSumStep(Map.of("a", 1.0, "b", 1.0), true));
-
-            // when
-            final double better = fitnessOf(steps, 1.0, 5.0).value(0);
-            final double worse = fitnessOf(steps, 2.0, 3.0).value(0);
-
-            // then
-            Assertions.assertEquals(-2.0, better);
-            Assertions.assertEquals(-0.5, worse);
-            Assertions.assertTrue(better < worse);
-        }
-
-        @Test
-        public void scalingBeforeTheWeightedSumScalesTheComponent() {
+        public void aScalarisationBeforeTheLastStepIsRejected() {
             // given
-            final List<FitnessStep> steps = List.of(new ScalingStep(Map.of("b", 10.0)),
-                                                    new WeightedSumStep(Map.of("a", 1.0, "b", 1.0), false));
+            final Map<String, Double> scales = Map.of("weighted-sum", 2.0);
+            final List<FitnessStep> steps = List.of(new WeightedSumStep(unitWeights, true), new ScalingStep(scales));
 
             // when
-            final Fitness fitness = fitnessOf(steps, 1.0, 20.0);
+            final Executable creation = () -> new FitnessPipeline(goals, steps);
 
             // then
-            Assertions.assertEquals(1.0 - 2.0, fitness.value(0));
+            Assertions.assertThrows(IllegalArgumentException.class, creation);
         }
 
         @Test
-        public void theReferencePointOfTheTchebycheffScalarisationIsInTheCanonicalDirection() {
-            // given: a is minimised, b is maximised, so the best b of 5 is the reference value -5
-            final List<FitnessStep> steps = List.of(new TchebycheffStep(Map.of("a", 1.0, "b", 1.0),
-                                                                        Map.of("a", 1.0, "b", -5.0)));
+        public void aSecondScalarisationIsRejected() {
+            // given
+            final Map<String, Double> weightsOfTheSum = Map.of("weighted-sum", 1.0);
+            final List<FitnessStep> steps = List.of(new WeightedSumStep(unitWeights, true),
+                                                    new WeightedSumStep(weightsOfTheSum, false));
 
             // when
-            final double atTheReferencePoint = fitnessOf(steps, 1.0, 5.0).value(0);
-            final double worse = fitnessOf(steps, 2.0, 3.0).value(0);
+            final Executable creation = () -> new FitnessPipeline(goals, steps);
 
-            // then: max(2 - 1, -3 + 5)
-            Assertions.assertEquals(0.0, atTheReferencePoint);
-            Assertions.assertEquals(2.0, worse);
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, creation);
         }
 
         @Test
         public void aTchebycheffScalarisationBeforeTheLastStepIsRejected() {
             // given
-            final List<FitnessStep> steps = List.of(new TchebycheffStep(Map.of("a", 1.0, "b", 1.0), Map.of("a", 0.0, "b", 0.0)),
-                                                    new ScalingStep(Map.of("tchebycheff", 2.0)));
+            final Map<String, Double> referencePoint = Map.of("a", 0.0, "b", 0.0);
+            final Map<String, Double> scales = Map.of("tchebycheff", 2.0);
+            final List<FitnessStep> steps = List.of(new TchebycheffStep(unitWeights, referencePoint),
+                                                    new ScalingStep(scales));
 
-            // when, then
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new FitnessPipeline(goals, steps));
+            // when
+            final Executable creation = () -> new FitnessPipeline(goals, steps);
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, creation);
+        }
+
+        private Fitness fitnessOf(final List<FitnessStep> steps, final double valueOfA, final double valueOfB) {
+            final FitnessPipeline pipeline = new FitnessPipeline(goals, steps);
+            final TypedEObject input = space.newEObject();
+            final TypedEObject objectives = space.newEObject();
+            objectives.eSet(a, valueOfA);
+            objectives.eSet(b, valueOfB);
+
+            return pipeline.apply(input, objectives);
+        }
+
+        @Test
+        public void scalingBeforeTheWeightedSumScalesTheComponent() {
+            // given
+            final Map<String, Double> scales = Map.of("b", 10.0);
+            final List<FitnessStep> steps = List.of(new ScalingStep(scales),
+                                                    new WeightedSumStep(unitWeights, false));
+
+            // when
+            final Fitness fitness = fitnessOf(steps, 1.0, 20.0);
+
+            // then
+            final double value = fitness.value(0);
+
+            Assertions.assertEquals(1.0 - 2.0, value);
         }
 
         @Test
@@ -290,28 +356,45 @@ public class FitnessPipelineTest {
             final Fitness fitness = fitnessOf(steps, 1.0, 5.0);
 
             // then
-            Assertions.assertArrayEquals(new double[] {-5.0}, fitness.values());
-            Assertions.assertEquals(goals.get(1), fitness.layout().component(0).goal().orElseThrow());
+            final double[] values = fitness.values();
+            final Goal goalOfB = goals.get(1);
+            final Goal goal = fitness.layout()
+                                     .component(0)
+                                     .goal()
+                                     .orElseThrow();
+
+            Assertions.assertArrayEquals(new double[] {-5.0}, values);
+            Assertions.assertEquals(goalOfB, goal);
         }
 
         @Test
-        public void aScalarisationBeforeTheLastStepIsRejected() {
-            // given
-            final List<FitnessStep> steps = List.of(new WeightedSumStep(Map.of("a", 1.0, "b", 1.0), true),
-                                                    new ScalingStep(Map.of("weighted-sum", 2.0)));
+        public void theReferencePointOfTheTchebycheffScalarisationIsInTheCanonicalDirection() {
+            // given: a is minimised, b is maximised, so the best b of 5 is the reference value -5
+            final Map<String, Double> referencePoint = Map.of("a", 1.0, "b", -5.0);
+            final List<FitnessStep> steps = List.of(new TchebycheffStep(unitWeights, referencePoint));
 
-            // when, then
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new FitnessPipeline(goals, steps));
+            // when
+            final double atTheReferencePoint = fitnessOf(steps, 1.0, 5.0).value(0);
+            final double worse = fitnessOf(steps, 2.0, 3.0).value(0);
+
+            // then: max(2 - 1, -3 + 5)
+            Assertions.assertEquals(0.0, atTheReferencePoint);
+            Assertions.assertEquals(2.0, worse);
         }
 
         @Test
-        public void aSecondScalarisationIsRejected() {
-            // given
-            final List<FitnessStep> steps = List.of(new WeightedSumStep(Map.of("a", 1.0, "b", 1.0), true),
-                                                    new WeightedSumStep(Map.of("weighted-sum", 1.0), false));
+        public void theWeightedSumUsesTheCanonicalDirection() {
+            // given: a is minimised, b is maximised, so the fitness is 0.5 * a + 0.5 * (-b)
+            final List<FitnessStep> steps = List.of(new WeightedSumStep(unitWeights, true));
 
-            // when, then
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new FitnessPipeline(goals, steps));
+            // when
+            final double better = fitnessOf(steps, 1.0, 5.0).value(0);
+            final double worse = fitnessOf(steps, 2.0, 3.0).value(0);
+
+            // then
+            Assertions.assertEquals(-2.0, better);
+            Assertions.assertEquals(-0.5, worse);
+            Assertions.assertTrue(better < worse);
         }
     }
 
@@ -335,45 +418,72 @@ public class FitnessPipelineTest {
         private final Goals goals = new Goals(List.of(new Goal.Minimise(a)));
 
         @Test
-        public void itMayRunBeforeTheScaling() {
+        public void aCanonicalValueIsConvertedBackIntoTheObjective() {
             // given
-            final List<FitnessStep> steps = List.of(new ObjectiveUnitsStep(),
-                                                    new ScalingStep(Map.of("a", 2.0)),
-                                                    new WeightedSumStep(Map.of("a", 1.0), true));
+            final Goal minimise = new Goal.Minimise(a);
+            final Goal maximise = new Goal.Maximise(a);
 
-            // when, then
-            Assertions.assertDoesNotThrow(() -> new FitnessPipeline(goals, steps));
-        }
+            // when
+            final double minimised = DirectionStep.toObjective(minimise, 2.5);
+            final double maximised = DirectionStep.toObjective(maximise, -2.5);
 
-        @Test
-        public void itIsRejectedAfterTheScaling() {
-            // given
-            final List<FitnessStep> steps = List.of(new ScalingStep(Map.of("a", 2.0)), new ObjectiveUnitsStep());
-
-            // when, then
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new FitnessPipeline(goals, steps));
+            // then
+            Assertions.assertEquals(2.5, minimised);
+            Assertions.assertEquals(2.5, maximised);
         }
 
         @Test
         public void itIsRejectedAfterAScalarisation() {
             // given
-            final List<FitnessStep> steps = List.of(new WeightedSumStep(Map.of("a", 1.0), true), new ObjectiveUnitsStep());
+            final Map<String, Double> weights = Map.of("a", 1.0);
+            final List<FitnessStep> steps = List.of(new WeightedSumStep(weights, true), new ObjectiveUnitsStep());
 
-            // when, then
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new FitnessPipeline(goals, steps));
+            // when
+            final Executable creation = () -> new FitnessPipeline(goals, steps);
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, creation);
         }
 
         @Test
-        public void aCanonicalValueIsConvertedBackIntoTheObjective() {
-            Assertions.assertEquals(2.5, DirectionStep.toObjective(new Goal.Minimise(a), 2.5));
-            Assertions.assertEquals(2.5, DirectionStep.toObjective(new Goal.Maximise(a), -2.5));
+        public void itIsRejectedAfterTheScaling() {
+            // given
+            final Map<String, Double> scales = Map.of("a", 2.0);
+            final List<FitnessStep> steps = List.of(new ScalingStep(scales), new ObjectiveUnitsStep());
+
+            // when
+            final Executable creation = () -> new FitnessPipeline(goals, steps);
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, creation);
+        }
+
+        @Test
+        public void itMayRunBeforeTheScaling() {
+            // given
+            final Map<String, Double> scales = Map.of("a", 2.0);
+            final Map<String, Double> weights = Map.of("a", 1.0);
+            final List<FitnessStep> steps = List.of(new ObjectiveUnitsStep(),
+                                                    new ScalingStep(scales),
+                                                    new WeightedSumStep(weights, true));
+
+            // when
+            final Executable creation = () -> new FitnessPipeline(goals, steps);
+
+            // then
+            Assertions.assertDoesNotThrow(creation);
         }
 
         @Test
         public void theCanonicalValueOfATargetCannotBeConvertedBack() {
+            // given
             final Goal.Target target = new Goal.Target(a, 1.0, new AbsoluteDistance());
 
-            Assertions.assertThrows(IllegalArgumentException.class, () -> DirectionStep.toObjective(target, 0.5));
+            // when
+            final Executable conversion = () -> DirectionStep.toObjective(target, 0.5);
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, conversion);
         }
     }
 
@@ -384,44 +494,42 @@ public class FitnessPipelineTest {
 
         private final EStructuralFeature y = space.getEClass().getEStructuralFeature("y");
 
-        private Fitness fitnessOf(final Goal goal, final double value) {
-            final FitnessPipeline pipeline = new FitnessPipeline(new Goals(List.of(goal)), List.of());
-            final TypedEObject objectives = space.newEObject();
-            objectives.eSet(y, value);
-
-            return pipeline.apply(space.newEObject(), objectives);
-        }
-
-        @Test
-        public void onlyTheDirectionStepRuns() {
-            // given
-            final FitnessPipeline pipeline = new FitnessPipeline(new Goals(List.of(new Goal.Minimise(y))), List.of());
-
-            // when
-            final List<FitnessStep> steps = pipeline.steps();
-
-            // then
-            Assertions.assertEquals(1, steps.size());
-            Assertions.assertInstanceOf(DirectionStep.class, steps.getFirst());
-        }
-
-        @Test
-        public void aMinimisedObjectiveIsKept() {
-            Assertions.assertEquals(2.5, fitnessOf(new Goal.Minimise(y), 2.5).value(0));
-        }
-
         @Test
         public void aMaximisedObjectiveIsNegated() {
-            Assertions.assertEquals(-2.5, fitnessOf(new Goal.Maximise(y), 2.5).value(0));
+            // given
+            final Goal goal = new Goal.Maximise(y);
+
+            // when
+            final double value = fitnessOf(goal, 2.5).value(0);
+
+            // then
+            Assertions.assertEquals(-2.5, value);
         }
 
         @Test
         public void aMaximisedZeroIsPositiveZero() {
+            // given
+            final Goal goal = new Goal.Maximise(y);
+
             // when
-            final double value = fitnessOf(new Goal.Maximise(y), 0.0).value(0);
+            final double value = fitnessOf(goal, 0.0).value(0);
 
             // then
-            Assertions.assertEquals(0, Double.compare(0.0, value));
+            final int comparison = Double.compare(0.0, value);
+
+            Assertions.assertEquals(0, comparison);
+        }
+
+        @Test
+        public void aMinimisedObjectiveIsKept() {
+            // given
+            final Goal goal = new Goal.Minimise(y);
+
+            // when
+            final double value = fitnessOf(goal, 2.5).value(0);
+
+            // then
+            Assertions.assertEquals(2.5, value);
         }
 
         @Test
@@ -430,12 +538,48 @@ public class FitnessPipelineTest {
             final Goal.Target absolute = new Goal.Target(y, 4.0, new AbsoluteDistance());
             final Goal.Target squared = new Goal.Target(y, 4.0, new SquaredDistance());
 
+            // when
+            final double absoluteBelow = fitnessOf(absolute, 2.5).value(0);
+            final double absoluteAbove = fitnessOf(absolute, 5.5).value(0);
+            final double absoluteAtTheTarget = fitnessOf(absolute, 4.0).value(0);
+            final double squaredBelow = fitnessOf(squared, 2.5).value(0);
+            final double squaredAtTheTarget = fitnessOf(squared, 4.0).value(0);
+
             // then
-            Assertions.assertEquals(1.5, fitnessOf(absolute, 2.5).value(0));
-            Assertions.assertEquals(1.5, fitnessOf(absolute, 5.5).value(0));
-            Assertions.assertEquals(0.0, fitnessOf(absolute, 4.0).value(0));
-            Assertions.assertEquals(2.25, fitnessOf(squared, 2.5).value(0));
-            Assertions.assertEquals(0.0, fitnessOf(squared, 4.0).value(0));
+            Assertions.assertEquals(1.5, absoluteBelow);
+            Assertions.assertEquals(1.5, absoluteAbove);
+            Assertions.assertEquals(0.0, absoluteAtTheTarget);
+            Assertions.assertEquals(2.25, squaredBelow);
+            Assertions.assertEquals(0.0, squaredAtTheTarget);
+        }
+
+        private Fitness fitnessOf(final Goal goal, final double value) {
+            final List<Goal> goals = List.of(goal);
+            final List<FitnessStep> noSteps = List.of();
+            final FitnessPipeline pipeline = new FitnessPipeline(new Goals(goals), noSteps);
+            final TypedEObject input = space.newEObject();
+            final TypedEObject objectives = space.newEObject();
+            objectives.eSet(y, value);
+
+            return pipeline.apply(input, objectives);
+        }
+
+        @Test
+        public void onlyTheDirectionStepRuns() {
+            // given
+            final List<Goal> goals = List.of(new Goal.Minimise(y));
+            final List<FitnessStep> noSteps = List.of();
+            final FitnessPipeline pipeline = new FitnessPipeline(new Goals(goals), noSteps);
+
+            // when
+            final List<FitnessStep> steps = pipeline.steps();
+
+            // then
+            final int numberOfSteps = steps.size();
+            final FitnessStep firstStep = steps.getFirst();
+
+            Assertions.assertEquals(1, numberOfSteps);
+            Assertions.assertInstanceOf(DirectionStep.class, firstStep);
         }
     }
 
@@ -449,15 +593,20 @@ public class FitnessPipelineTest {
         @Test
         public void theValueIsConvertedExactly() {
             // given
-            final FitnessPipeline pipeline = new FitnessPipeline(new Goals(List.of(new Goal.Minimise(n))), List.of());
+            final List<Goal> goals = List.of(new Goal.Minimise(n));
+            final List<FitnessStep> noSteps = List.of();
+            final FitnessPipeline pipeline = new FitnessPipeline(new Goals(goals), noSteps);
+            final TypedEObject input = space.newEObject();
             final TypedEObject objectives = space.newEObject();
             objectives.eSet(n, Integer.MAX_VALUE);
 
             // when
-            final Fitness fitness = pipeline.apply(space.newEObject(), objectives);
+            final Fitness fitness = pipeline.apply(input, objectives);
 
             // then
-            Assertions.assertEquals((double) Integer.MAX_VALUE, fitness.value(0));
+            final double value = fitness.value(0);
+
+            Assertions.assertEquals((double) Integer.MAX_VALUE, value);
         }
     }
 }

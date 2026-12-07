@@ -12,23 +12,6 @@ package de.evoal.optimisation.api.execution;
  */
 public record EvaluationPosition(int repetition, int numberOfRepetitions, int target, int numberOfTargets) {
     /**
-     * @return The position of a run without target points.
-     */
-    public static EvaluationPosition withoutTarget(final int repetition, final int numberOfRepetitions) {
-        return new EvaluationPosition(repetition, numberOfRepetitions, 0, 0);
-    }
-
-    /**
-     * @return The position of a run for a target point.
-     */
-    public static EvaluationPosition withTarget(final int repetition,
-                                                final int numberOfRepetitions,
-                                                final int target,
-                                                final int numberOfTargets) {
-        return new EvaluationPosition(repetition, numberOfRepetitions, target, numberOfTargets);
-    }
-
-    /**
      * @return {@code true} if the run belongs to a point of a target file.
      */
     public boolean hasTarget() {
@@ -58,5 +41,22 @@ public record EvaluationPosition(int repetition, int numberOfRepetitions, int ta
         }
 
         return "target-" + padded(target, numberOfTargets) + "/" + repetitionFolder;
+    }
+
+    /**
+     * @return The position of a run without target points.
+     */
+    public static EvaluationPosition withoutTarget(final int repetition, final int numberOfRepetitions) {
+        return new EvaluationPosition(repetition, numberOfRepetitions, 0, 0);
+    }
+
+    /**
+     * @return The position of a run for a target point.
+     */
+    public static EvaluationPosition withTarget(final int repetition,
+                                                final int numberOfRepetitions,
+                                                final int target,
+                                                final int numberOfTargets) {
+        return new EvaluationPosition(repetition, numberOfRepetitions, target, numberOfTargets);
     }
 }

@@ -1,10 +1,13 @@
 package de.evoal.optimisation.main.stopping;
 
+import java.util.stream.Stream;
+
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
 import org.eclipse.emf.ecore.EObject;
 
+import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 
 import de.evoal.optimisation.api.model.StagnationMeasure;
@@ -26,7 +29,9 @@ public class MeanFitnessMeasure implements StagnationMeasure {
      */
     @Override
     public double measure(final Iteration iteration) {
-        return FitnessValues.of(iteration.survivedIndividuals())
+        final Stream<IndividualRecord> members = iteration.survivedIndividuals();
+
+        return FitnessValues.of(members)
                             .average()
                             .orElse(Double.NaN);
     }

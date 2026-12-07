@@ -14,6 +14,7 @@ import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.optimisation.api.fitness.ChangesUnits;
 import de.evoal.optimisation.api.fitness.Fitness;
 import de.evoal.optimisation.api.fitness.FitnessContext;
+import de.evoal.optimisation.api.fitness.FitnessLayout;
 
 /**
  * Static penalty (DL type {@code 'constraint-penalty'}): adds {@code weight} times the
@@ -65,11 +66,13 @@ public class ConstraintPenaltyStep implements ChangesUnits {
         }
 
         final double penalty = weight * violation;
-        final double[] penalised = Arrays.stream(current.values())
+        final double[] values = current.values();
+        final double[] penalised = Arrays.stream(values)
                                          .map(value -> value + penalty)
                                          .toArray();
+        final FitnessLayout layout = current.layout();
 
-        return new Fitness(current.layout(), penalised);
+        return new Fitness(layout, penalised);
     }
 
     @Override

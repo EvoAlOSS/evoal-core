@@ -25,14 +25,14 @@ import de.evoal.optimisation.api.constraints.Constraints;
 /**
  * Checks the constraint groups of an optimisation configuration when it is loaded:
  * <ul>
- *   <li>every constraint of the DDL can be compiled;</li>
- *   <li>every group that the algorithm configuration names is declared in the DDL; otherwise
- *     the configuration is rejected;</li>
- *   <li>every group of the DDL is handled by the algorithm configuration; otherwise a warning
+ *   <li>every constraint of the DDL can be compiled,</li>
+ *   <li>every group that the algorithm configuration names is declared in the DDL, otherwise
+ *     the configuration is rejected,</li>
+ *   <li>every group of the DDL is handled by the algorithm configuration, otherwise a warning
  *     is reported, because the constraints of the group are measured, but have no effect.</li>
  * </ul>
  * By convention, every DL type that handles a constraint group names it in a string attribute
- *   {@value #GROUP}; the check collects these attributes from all instances of the
+ *   {@value #GROUP}. The check collects these attributes from all instances of the
  *   algorithm configuration.
  */
 @ApplicationScoped
@@ -72,8 +72,10 @@ public class ConstraintGroupCheck {
                                                .filter(group -> !constraints.hasGroup(group))
                                                .toList();
         if(!undeclared.isEmpty()) {
+            final Set<String> declared = constraints.groups();
+
             throw new IllegalArgumentException("The configuration names the constraint groups " + undeclared
-                                               + ", but the DDL declares only " + constraints.groups() + ".");
+                                               + ", but the DDL declares only " + declared + ".");
         }
 
         final List<String> unhandled = constraints.groups()
@@ -84,6 +86,19 @@ public class ConstraintGroupCheck {
             log.warn("The constraint groups {} are measured, but nothing handles them: they have no effect on the "
                      + "search. Use 'constraint-check', 'constraint-penalty', 'feasibility-comparator', "
                      + "'epsilon-comparator', 'nsga2-selection' or 'stochastic-ranking-selection'.", unhandled);
+        }
+    }
+
+    /**
+     * Adds the configuration instances of an attribute value to the pending instances. Model
+     *   elements of Ecore (e.g., the features of {@code data} attributes) are no configuration
+     *   instances and are skipped.
+     */
+    private static void collectInstances(final Object value, final Deque<EObject> pending) {
+        if(value instanceof List<?> elements) {
+            elements.forEach(element -> collectInstances(element, pending));
+        } else if(value instanceof EObject instance && !(instance instanceof EModelElement)) {
+            pending.addLast(instance);
         }
     }
 
@@ -104,13 +119,16 @@ public class ConstraintGroupCheck {
                 continue;
             }
 
-            for(final EStructuralFeature feature : current.eClass().getEAllStructuralFeatures()) {
+            final List<EStructuralFeature> features = current.eClass()
+                                                             .getEAllStructuralFeatures();
+            for(final EStructuralFeature feature : features) {
                 if(!current.eIsSet(feature)) {
                     continue;
                 }
 
                 final Object value = current.eGet(feature);
-                final boolean isGroup = GROUP.equals(feature.getName()) && value instanceof String;
+                final String featureName = feature.getName();
+                final boolean isGroup = GROUP.equals(featureName) && value instanceof String;
                 if(isGroup) {
                     groups.add((String) value);
                 }
@@ -120,18 +138,5 @@ public class ConstraintGroupCheck {
         }
 
         return groups;
-    }
-
-    /**
-     * Adds the configuration instances of an attribute value to the pending instances. Model
-     *   elements of Ecore (e.g., the features of {@code data} attributes) are no configuration
-     *   instances and are skipped.
-     */
-    private static void collectInstances(final Object value, final Deque<EObject> pending) {
-        if(value instanceof List<?> elements) {
-            elements.forEach(element -> collectInstances(element, pending));
-        } else if(value instanceof EObject instance && !(instance instanceof EModelElement)) {
-            pending.addLast(instance);
-        }
     }
 }

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.mockito.ArgumentMatchers;
@@ -34,6 +35,10 @@ import de.evoal.optimisation.api.statistics.io.WriterStrategy;
 import de.evoal.optimisation.api.statistics.writer.WriterContext;
 import de.evoal.optimisation.main.statistics.io.csv.CsvStrategy;
 
+/**
+ * The stopping criteria per iteration ({@link StoppingCriteriaPerIteration}): one row per iteration with the result of
+ *   each criterion, no budget declaration and the required criteria.
+ */
 public class StoppingCriteriaPerIterationTest {
     private final EObject budgetConfiguration = Mockito.mock(EObject.class);
 
@@ -100,6 +105,31 @@ public class StoppingCriteriaPerIterationTest {
 
         private final TerminationCriterion target = Mockito.mock(TerminationCriterion.class);
 
+        @Test
+        public void everyIterationGetsARowWithTheResultOfEachCriterion() throws Exception {
+            // given
+            final Iteration first = iteration(0);
+            final Iteration second = iteration(1);
+            Mockito.when(budget.shouldTerminate(first))
+                   .thenReturn(false);
+            Mockito.when(budget.shouldTerminate(second))
+                   .thenReturn(true);
+            Mockito.when(target.shouldTerminate(first))
+                   .thenReturn(true);
+            Mockito.when(target.shouldTerminate(second))
+                   .thenReturn(true);
+
+            // when
+            writer.add(first);
+            writer.add(second);
+            strategy.closeAll();
+
+            // then
+            final List<String> lines = linesOf("stopping-criteria-per-iteration.csv");
+            final List<String> expected = List.of("iteration,criterion-0,criterion-1", "0,0,1", "1,1,1");
+            Assertions.assertEquals(expected, lines);
+        }
+
         @BeforeEach
         public void initWriter() throws Exception {
             final EObject[] configurations = {budgetConfiguration, targetConfiguration};
@@ -114,27 +144,6 @@ public class StoppingCriteriaPerIterationTest {
 
                 writer.init(configuration);
             }
-        }
-
-        @Test
-        public void everyIterationGetsARowWithTheResultOfEachCriterion() throws Exception {
-            // given
-            final Iteration first = iteration(0);
-            final Iteration second = iteration(1);
-            Mockito.when(budget.shouldTerminate(first)).thenReturn(false);
-            Mockito.when(budget.shouldTerminate(second)).thenReturn(true);
-            Mockito.when(target.shouldTerminate(first)).thenReturn(true);
-            Mockito.when(target.shouldTerminate(second)).thenReturn(true);
-
-            // when
-            writer.add(first);
-            writer.add(second);
-            strategy.closeAll();
-
-            // then
-            final List<String> lines = linesOf("stopping-criteria-per-iteration.csv");
-            final List<String> expected = List.of("iteration,criterion-0,criterion-1", "0,0,1", "1,1,1");
-            Assertions.assertEquals(expected, lines);
         }
 
         @Test
@@ -162,8 +171,11 @@ public class StoppingCriteriaPerIterationTest {
             Mockito.when(evaluator.attributeToEObjectArray(configuration, "criteria"))
                    .thenReturn(configurations);
 
-            // when, then
-            Assertions.assertThrows(InitializationException.class, () -> writer.init(configuration));
+            // when
+            final Executable initialisation = () -> writer.init(configuration);
+
+            // then
+            Assertions.assertThrows(InitializationException.class, initialisation);
         }
     }
 }

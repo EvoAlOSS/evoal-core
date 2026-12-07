@@ -27,12 +27,13 @@ public class NumericOptimisationComparator implements OptimisationValueComparato
     private static final int[] ORDER = {0};
 
     /**
-     * Compares the only fitness component; that the fitness has one component is checked when
-     * the run builds its fitness pipeline ({@code @RequiresFitnessComponents}).
+     * Compares the only fitness component. That the fitness has one component is checked when
+     *   the run builds its fitness pipeline ({@code @RequiresFitnessComponents}).
      */
     @Override
     public FitnessValue toValue(final TypedEObject objectives, final Fitness fitness) {
-        final FitnessComponent component = fitness.layout().component(0);
+        final FitnessComponent component = fitness.layout()
+                                                  .component(0);
         final List<EStructuralFeature> statisticsFeatures = component.goal()
                                                                      .map(Goal::objective)
                                                                      .stream()

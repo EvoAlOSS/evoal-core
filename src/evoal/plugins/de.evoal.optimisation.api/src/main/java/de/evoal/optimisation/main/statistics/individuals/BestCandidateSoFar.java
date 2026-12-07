@@ -5,6 +5,9 @@ import java.util.stream.Stream;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
+import de.evoal.models.v202704.optimisation.memory.Individual;
+import de.evoal.models.v202704.optimisation.memory.Iteration;
+
 import de.evoal.optimisation.api.statistics.writer.AbstractCandidateStatisticsWriter;
 
 /**
@@ -16,7 +19,19 @@ import de.evoal.optimisation.api.statistics.writer.AbstractCandidateStatisticsWr
 @Named("de.evoal.optimisation.core.best-candidate-so-far")
 @Dependent
 public class BestCandidateSoFar extends AbstractCandidateStatisticsWriter {
+    /**
+     * Creates the writer of the best individual so far.
+     */
     public BestCandidateSoFar() {
-        super(iteration -> Stream.ofNullable(iteration.getBestSoFar()), "best-candidate-so-far");
+        super(BestCandidateSoFar::bestSoFarOf, "best-candidate-so-far");
+    }
+
+    /**
+     * @return The best individual so far of the iteration, empty if it has none.
+     */
+    private static Stream<Individual> bestSoFarOf(final Iteration iteration) {
+        final Individual bestSoFar = iteration.getBestSoFar();
+
+        return Stream.ofNullable(bestSoFar);
     }
 }

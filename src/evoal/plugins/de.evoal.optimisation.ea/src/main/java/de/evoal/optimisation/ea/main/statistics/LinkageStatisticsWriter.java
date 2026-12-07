@@ -116,14 +116,14 @@ public class LinkageStatisticsWriter implements StatisticsWriter {
         }
 
         final List<Column> columns = new ArrayList<>();
-        columns.add(new Column("iteration", ColumnType.Integer));
+        columns.add(new Column("iteration", ColumnType.INTEGER));
         for(final LinkageGroup group : groups) {
             final String name = LinkageStatistics.nameOf(group);
-            columns.add(new Column("children-" + name, ColumnType.Integer));
-            columns.add(new Column("preserved-" + name, ColumnType.Integer));
-            columns.add(new Column("rate-" + name, ColumnType.Double));
-            columns.add(new Column("preserved-before-" + name, ColumnType.Integer));
-            columns.add(new Column("rate-before-" + name, ColumnType.Double));
+            columns.add(new Column("children-" + name, ColumnType.INTEGER));
+            columns.add(new Column("preserved-" + name, ColumnType.INTEGER));
+            columns.add(new Column("rate-" + name, ColumnType.DOUBLE));
+            columns.add(new Column("preserved-before-" + name, ColumnType.INTEGER));
+            columns.add(new Column("rate-before-" + name, ColumnType.DOUBLE));
         }
 
         try {

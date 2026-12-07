@@ -1,12 +1,15 @@
 package de.evoal.optimisation.api.run;
 
 import java.util.List;
+import java.util.Optional;
+
+import de.evoal.models.core.ecore.TypedEObject;
 
 /**
  * The candidates an algorithm holds after an iteration and their ranking. All members are
  *   evaluated.
  * <p>
- * The ranks refer to the members by their index; the lineage of the members of the next
+ * The ranks refer to the members by their index, and the lineage of the members of the next
  *   population refers to the members themselves. The kernel creates the individuals in the
  *   order in which the candidates first occur in the outputs of the steps and then in the
  *   members, so this order determines the individual ids.
@@ -24,12 +27,13 @@ public record Population(List<Candidate> members, List<List<Integer>> ranks, Lis
     public Population {
         members = List.copyOf(members);
 
-        members.stream()
-               .filter(member -> !member.isEvaluated())
-               .findFirst()
-               .ifPresent(member -> {
-                   throw new IllegalArgumentException("The member " + member.input() + " is not evaluated.");
-               });
+        final Optional<Candidate> unevaluated = members.stream()
+                                                       .filter(member -> !member.isEvaluated())
+                                                       .findFirst();
+        if(unevaluated.isPresent()) {
+            final TypedEObject input = unevaluated.get().input();
+            throw new IllegalArgumentException("The member " + input + " is not evaluated.");
+        }
 
         steps = List.copyOf(steps);
         ranks = ranks.stream()
@@ -61,6 +65,10 @@ public record Population(List<Candidate> members, List<List<Integer>> ranks, Lis
      * @return A population with a single member in rank 0.
      */
     public static Population of(final Candidate member) {
-        return new Population(List.of(member), List.of(List.of(0)));
+        final List<Candidate> members = List.of(member);
+        final List<Integer> firstRank = List.of(0);
+        final List<List<Integer>> ranks = List.of(firstRank);
+
+        return new Population(members, ranks);
     }
 }

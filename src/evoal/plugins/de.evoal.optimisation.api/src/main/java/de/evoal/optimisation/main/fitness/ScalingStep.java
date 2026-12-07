@@ -11,6 +11,7 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.utils.AttributeHelper;
+
 import de.evoal.optimisation.api.fitness.ChangesUnits;
 import de.evoal.optimisation.api.fitness.Fitness;
 import de.evoal.optimisation.api.fitness.FitnessContext;
@@ -69,24 +70,6 @@ public class ScalingStep implements ChangesUnits {
         return new Fitness(layout, values);
     }
 
-    @Override
-    public ScalingStep init(final EObject configuration) {
-        final Map<String, Double> configuredReferences = ComponentValues.read(attributes, evaluator, configuration, "references");
-        this.references = requirePositive(configuredReferences);
-
-        return this;
-    }
-
-    /**
-     * @throws IllegalArgumentException if a scaled component is not part of the layout.
-     */
-    @Override
-    public FitnessLayout layout(final FitnessLayout input) {
-        divisorsOf(input);
-
-        return input;
-    }
-
     /**
      * @return The divisor of every component of the layout, 1 for unlisted ones.
      * @throws IllegalArgumentException if a scaled component is not part of the layout.
@@ -109,6 +92,25 @@ public class ScalingStep implements ChangesUnits {
         resolution = new Resolution(layout, resolved);
 
         return resolved;
+    }
+
+    @Override
+    public ScalingStep init(final EObject configuration) {
+        final Map<String, Double> configuredReferences = ComponentValues.read(attributes, evaluator, configuration,
+                                                                              "references");
+        this.references = requirePositive(configuredReferences);
+
+        return this;
+    }
+
+    /**
+     * @throws IllegalArgumentException if a scaled component is not part of the layout.
+     */
+    @Override
+    public FitnessLayout layout(final FitnessLayout input) {
+        divisorsOf(input);
+
+        return input;
     }
 
     private static Map<String, Double> requirePositive(final Map<String, Double> references) {

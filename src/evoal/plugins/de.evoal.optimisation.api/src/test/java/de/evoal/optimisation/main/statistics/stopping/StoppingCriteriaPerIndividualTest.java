@@ -20,6 +20,7 @@ import org.mockito.Mockito;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
@@ -50,6 +51,10 @@ import de.evoal.optimisation.api.statistics.writer.WriterContext;
 import de.evoal.optimisation.main.statistics.io.csv.CsvStrategy;
 import de.evoal.optimisation.main.stopping.TargetValueCriterion;
 
+/**
+ * The stopping criteria per individual ({@link StoppingCriteriaPerIndividual}): the DL types it accepts, the rejection
+ *   of criteria that judge only iterations and the rows of the members that reach a target value.
+ */
 public class StoppingCriteriaPerIndividualTest {
     /**
      * The optimisation space with the objective {@code y}.
@@ -151,7 +156,8 @@ public class StoppingCriteriaPerIndividualTest {
 
         final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
         eClass.getEStructuralFeatures().add(feature);
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(eClass);
 
         return new Space(eClass);
     }
@@ -185,12 +191,17 @@ public class StoppingCriteriaPerIndividualTest {
     class CoreTypes {
         private final DefinitionModule module = LanguageHelper.loadFromClasspath("de/evoal/optimisation/core.dl");
 
-        private ClassDefinition type(final String name) {
-            return module.getTypes()
-                         .stream()
-                         .filter(type -> name.equals(type.getName()))
-                         .findFirst()
-                         .orElseThrow();
+        @Test
+        public void theTargetValueJudgesIndividuals() {
+            // given
+            final ClassDefinition targetValue = type("target-value");
+
+            // when
+            final ClassDefinition superType = targetValue.getSuperType();
+            final String superTypeName = superType.getName();
+
+            // then
+            Assertions.assertEquals("individual-stopping-criterion", superTypeName);
         }
 
         @Test
@@ -211,17 +222,12 @@ public class StoppingCriteriaPerIndividualTest {
             Assertions.assertTrue(isAbstract);
         }
 
-        @Test
-        public void theTargetValueJudgesIndividuals() {
-            // given
-            final ClassDefinition targetValue = type("target-value");
-
-            // when
-            final ClassDefinition superType = targetValue.getSuperType();
-            final String superTypeName = superType.getName();
-
-            // then
-            Assertions.assertEquals("individual-stopping-criterion", superTypeName);
+        private ClassDefinition type(final String name) {
+            return module.getTypes()
+                         .stream()
+                         .filter(type -> name.equals(type.getName()))
+                         .findFirst()
+                         .orElseThrow();
         }
     }
 
@@ -249,13 +255,6 @@ public class StoppingCriteriaPerIndividualTest {
     @Nested
     @DisplayName("given the target value 0.01 of an objective that is minimised")
     class TargetValue {
-        @BeforeEach
-        public void initWriter() throws Exception {
-            final TargetValueCriterion criterion = targetValue();
-
-            initWriterWith(criterion);
-        }
-
         @Test
         public void anIterationWithoutRanksWritesNoRow() throws Exception {
             // given
@@ -271,9 +270,17 @@ public class StoppingCriteriaPerIndividualTest {
             Assertions.assertEquals(expected, lines);
         }
 
+        @BeforeEach
+        public void initWriter() throws Exception {
+            final TargetValueCriterion criterion = targetValue();
+
+            initWriterWith(criterion);
+        }
+
         @Test
         public void theMembersThatReachTheTargetAreMarked() throws Exception {
-            // given: 7 reaches the target, 3 does not, 5 is below the target but infeasible
+            // given
+            // 7 reaches the target, 3 does not, 5 is below the target but infeasible
             final IndividualRecord reaching = individual(7, 0.005);
             final IndividualRecord above = individual(3, 0.5);
             final IndividualRecord infeasible = individual(5, 0.001, 0.2);

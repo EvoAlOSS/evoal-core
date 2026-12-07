@@ -36,6 +36,8 @@ public class BestRecord implements BestSoFarRule {
 
     @Override
     public Optional<OptimisationValue> rankingValue(final Evaluation evaluation) {
-        return Optional.of(evaluation.value());
+        final OptimisationValue value = evaluation.value();
+
+        return Optional.of(value);
     }
 }

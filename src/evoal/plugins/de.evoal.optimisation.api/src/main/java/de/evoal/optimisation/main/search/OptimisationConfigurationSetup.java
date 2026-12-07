@@ -1,16 +1,17 @@
 package de.evoal.optimisation.main.search;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+import lombok.extern.slf4j.Slf4j;
+
 import org.apache.commons.math3.util.Pair;
+
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
@@ -22,6 +23,7 @@ import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.languages.model.base.definitions.DataDescription;
 import de.evoal.languages.model.base.expressions.TypeDefinitionReference;
+import de.evoal.languages.model.ddl.DataDescriptionModule;
 import de.evoal.languages.model.ol.AlgorithmInstance;
 import de.evoal.languages.model.ol.OLPackage;
 import de.evoal.languages.model.ol.ProblemInstance;
@@ -44,7 +46,7 @@ import de.evoal.optimisation.main.producer.OptimisationModuleLoader;
  *   {@link OptimisationBlackboardEntries#OPTIMISATION_CONFIGURATION}.
  * <p>
  * The problem of a run is the problem of its algorithm configuration
- *   ({@code configure … for <problem>}, {@link #problemOf}); it may be specified in the same
+ *   ({@code configure … for <problem>}, {@link #problemOf}). It may be specified in the same
  *   module or in an imported one ({@code import "optimisation" from …;}).
  */
 @ApplicationScoped
@@ -72,90 +74,6 @@ public class OptimisationConfigurationSetup {
     private OptimisationModelTransformer transformer;
 
     /**
-     * Loads and prepares the configuration.
-     *
-     * @param configurationFile The OL file.
-     * @return The runtime model of the configuration.
-     */
-    public OptimisationModule setUp(final String configurationFile) {
-        final de.evoal.languages.model.ol.OptimisationModule configurationModel = loader.load(configurationFile);
-        final ProblemInstance problem = problemOf(configurationModel);
-        setupSpaces(problem);
-        setupConfigurationData(problem, configurationModel.getAlgorithm());
-        board.bind(OptimisationBlackboardEntries.IMPORTED_DATA_MODULES, ImportedDataModules.of(problem));
-
-        final Space merged = spaceProducer.optimisationSpace()
-                                          .merge(spaceProducer.searchSpace());
-
-        final OptimisationModule runtimeModel = transformer.transform(configurationModel, merged);
-        constraintGroups.check(runtimeModel);
-        board.bind(OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, runtimeModel);
-
-        return runtimeModel;
-    }
-
-    /**
-     * @param module The OL module of the configuration.
-     * @return The problem of the run: the problem of the algorithm configuration.
-     * @throws IllegalArgumentException if the module configures no algorithm, its problem
-     *   cannot be found, or the module specifies another problem than the one of its
-     *   algorithm.
-     */
-    public static ProblemInstance problemOf(final de.evoal.languages.model.ol.OptimisationModule module) {
-        final AlgorithmInstance algorithm = module.getAlgorithm();
-        if(algorithm == null) {
-            throw new IllegalArgumentException("The module '" + module.getName() + "' configures no algorithm "
-                                               + "(configure … for <problem>).");
-        }
-
-        final ProblemInstance problem = algorithm.getProblem();
-        if(problem == null || problem.eIsProxy()) {
-            throw new IllegalArgumentException("The algorithm of the module '" + module.getName() + "' is configured for "
-                                               + "the problem '" + referencedProblem(algorithm) + "', which cannot be "
-                                               + "found. Specify it in the module or import its module with "
-                                               + "import \"optimisation\" from …;.");
-        }
-
-        final ProblemInstance own = module.getProblem();
-        if(own != null && own != problem) {
-            throw new IllegalArgumentException("The module '" + module.getName() + "' specifies the problem '"
-                                               + own.getName() + "', but configures its algorithm for the problem '"
-                                               + problem.getName() + "'. A module may only specify the problem of its "
-                                               + "algorithm.");
-        }
-
-        return problem;
-    }
-
-    /**
-     * @return The problem reference of the algorithm as written in the OL file.
-     */
-    private static String referencedProblem(final AlgorithmInstance algorithm) {
-        final List<INode> nodes = NodeModelUtils.findNodesForFeature(algorithm, OLPackage.Literals.ALGORITHM_INSTANCE__PROBLEM);
-        if(nodes.isEmpty()) {
-            return "?";
-        }
-
-        return NodeModelUtils.getTokenText(nodes.getFirst());
-    }
-
-    /**
-     * Gives the data that the problem or the algorithm configuration names, but that is
-     *   neither searched nor optimised, a feature of its own class, e.g. the columns of a
-     *   reference table of a fitness function. Without a feature, the configuration could not
-     *   refer to the data.
-     */
-    private void setupConfigurationData(final ProblemInstance problem, final AlgorithmInstance algorithm) {
-        final Set<DataDescription> unmapped = new LinkedHashSet<>();
-        collectDataWithoutFeature(problem, unmapped);
-        collectDataWithoutFeature(algorithm, unmapped);
-
-        if(!unmapped.isEmpty()) {
-            eClassProvider.eClassForConfigurationData(unmapped);
-        }
-    }
-
-    /**
      * Adds the data descriptions that the contents of the root name and that have no feature,
      *   in the order of their occurrence.
      */
@@ -179,12 +97,107 @@ public class OptimisationConfigurationSetup {
         return hasFeature ? Optional.empty() : Optional.of(description);
     }
 
+    /**
+     * @param module The OL module of the configuration.
+     * @return The problem of the run: the problem of the algorithm configuration.
+     * @throws IllegalArgumentException if the module configures no algorithm, its problem
+     *   cannot be found, or the module specifies another problem than the one of its
+     *   algorithm.
+     */
+    public static ProblemInstance problemOf(final de.evoal.languages.model.ol.OptimisationModule module) {
+        final AlgorithmInstance algorithm = module.getAlgorithm();
+        if(algorithm == null) {
+            throw new IllegalArgumentException("The module '" + module.getName() + "' configures no algorithm "
+                                               + "(configure … for <problem>).");
+        }
+
+        final ProblemInstance problem = algorithm.getProblem();
+        if(problem == null || problem.eIsProxy()) {
+            final String referenced = referencedProblem(algorithm);
+            throw new IllegalArgumentException("The algorithm of the module '" + module.getName() + "' is configured "
+                                               + "for the problem '" + referenced + "', which cannot be "
+                                               + "found. Specify it in the module or import its module with "
+                                               + "import \"optimisation\" from …;.");
+        }
+
+        final ProblemInstance own = module.getProblem();
+        if(own != null && own != problem) {
+            throw new IllegalArgumentException("The module '" + module.getName() + "' specifies the problem '"
+                                               + own.getName() + "', but configures its algorithm for the problem '"
+                                               + problem.getName() + "'. A module may only specify the problem of its "
+                                               + "algorithm.");
+        }
+
+        return problem;
+    }
+
+    /**
+     * @return The problem reference of the algorithm as written in the OL file.
+     */
+    private static String referencedProblem(final AlgorithmInstance algorithm) {
+        final List<INode> nodes = NodeModelUtils.findNodesForFeature(algorithm,
+                                                                     OLPackage.Literals.ALGORITHM_INSTANCE__PROBLEM);
+        if(nodes.isEmpty()) {
+            return "?";
+        }
+
+        final INode first = nodes.getFirst();
+
+        return NodeModelUtils.getTokenText(first);
+    }
+
+    /**
+     * Loads and prepares the configuration.
+     *
+     * @param configurationFile The OL file.
+     * @return The runtime model of the configuration.
+     */
+    public OptimisationModule setUp(final String configurationFile) {
+        final de.evoal.languages.model.ol.OptimisationModule configurationModel = loader.load(configurationFile);
+        final ProblemInstance problem = problemOf(configurationModel);
+        setupSpaces(problem);
+        final AlgorithmInstance algorithm = configurationModel.getAlgorithm();
+        setupConfigurationData(problem, algorithm);
+
+        final List<DataDescriptionModule> importedModules = ImportedDataModules.of(problem);
+        board.bind(OptimisationBlackboardEntries.IMPORTED_DATA_MODULES, importedModules);
+
+        final Space optimisationSpace = spaceProducer.optimisationSpace();
+        final Space searchSpace = spaceProducer.searchSpace();
+        final Space merged = optimisationSpace.merge(searchSpace);
+
+        final OptimisationModule runtimeModel = transformer.transform(configurationModel, merged);
+        constraintGroups.check(runtimeModel);
+        board.bind(OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, runtimeModel);
+
+        return runtimeModel;
+    }
+
+    /**
+     * Gives the data that the problem or the algorithm configuration names, but that is
+     *   neither searched nor optimised, a feature of its own class, e.g. the columns of a
+     *   reference table of a fitness function. Without a feature, the configuration could not
+     *   refer to the data.
+     */
+    private void setupConfigurationData(final ProblemInstance problem, final AlgorithmInstance algorithm) {
+        final Set<DataDescription> unmapped = new LinkedHashSet<>();
+        collectDataWithoutFeature(problem, unmapped);
+        collectDataWithoutFeature(algorithm, unmapped);
+
+        if(!unmapped.isEmpty()) {
+            eClassProvider.eClassForConfigurationData(unmapped);
+        }
+    }
+
     private void setupSpaces(final ProblemInstance problem) {
-        log.info("Setting up search and optimisation space of the problem '{}'.", problem.getName());
+        final String problemName = problem.getName();
+        log.info("Setting up search and optimisation space of the problem '{}'.", problemName);
 
         final Pair<EClass, EClass> spaceClasses = eClassProvider.eClassFor(problem);
+        final EClass searchClass = spaceClasses.getFirst();
+        final EClass optimisationClass = spaceClasses.getSecond();
 
-        spaceProducer.setSearchSpace(new Space(spaceClasses.getFirst()));
-        spaceProducer.setOptimisationSpace(new Space(spaceClasses.getSecond()));
+        spaceProducer.setSearchSpace(new Space(searchClass));
+        spaceProducer.setOptimisationSpace(new Space(optimisationClass));
     }
 }

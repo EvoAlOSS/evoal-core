@@ -21,11 +21,13 @@ public final class Ranking {
      * @return The member indices of every rank, the best rank first.
      */
     public static List<List<Integer>> byValue(final List<OptimisationValue> values) {
-        // greater optimisation values are better; the sort is stable
+        // greater optimisation values are better, and the sort is stable
         final Comparator<Integer> byValue = Comparator.comparing(values::get);
-        final List<Integer> bestFirst = IntStream.range(0, values.size())
+        final Comparator<Integer> bestValueFirst = byValue.reversed();
+        final int numberOfMembers = values.size();
+        final List<Integer> bestFirst = IntStream.range(0, numberOfMembers)
                                                  .boxed()
-                                                 .sorted(byValue.reversed())
+                                                 .sorted(bestValueFirst)
                                                  .toList();
 
         final List<List<Integer>> ranks = new ArrayList<>();

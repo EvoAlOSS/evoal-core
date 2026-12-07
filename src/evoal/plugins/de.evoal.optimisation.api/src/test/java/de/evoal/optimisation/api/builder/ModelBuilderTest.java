@@ -24,6 +24,10 @@ import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.base.definitions.ScaleType;
 import de.evoal.languages.model.dl.DefinitionModule;
 
+/**
+ * The random model trees of the {@link ModelBuilder} and the tables of the {@link ModelTypes}: multiplicities,
+ *   boundaries, tree methods, optional attributes and the problems of models that cannot be built.
+ */
 public class ModelBuilderTest {
     /**
      * The number of models of the statistical tests.
@@ -31,8 +35,6 @@ public class ModelBuilderTest {
     private static final int MODELS = 400;
 
     private final DynamicEClassProvider provider = new DynamicEClassProvider();
-
-    private final ValueDrawer values = new ValueDrawer(new FeatureBoundaries());
 
     private final ModelTypeSource source = new ModelTypeSource() {
         @Override
@@ -46,6 +48,8 @@ public class ModelBuilderTest {
         }
     };
 
+    private final ValueDrawer values = new ValueDrawer(new FeatureBoundaries());
+
     /**
      * Within +-4 standard deviations of the binomial expectation, as the statistical tests of the
      *   operators (#302).
@@ -53,24 +57,24 @@ public class ModelBuilderTest {
     private static void assertBinomial(final long observed, final long trials, final double p, final String what) {
         final double expected = trials * p;
         final double sigma = Math.sqrt(trials * p * (1.0 - p));
+        final double deviation = Math.abs(observed - expected);
+        final boolean withinFourSigma = deviation <= 4.0 * sigma;
 
-        Assertions.assertTrue(Math.abs(observed - expected) <= 4.0 * sigma,
-                              what + ": observed " + observed + " of " + trials + ", expected " + expected + " +- " + 4.0 * sigma);
+        Assertions.assertTrue(withinFourSigma,
+                              what + ": observed " + observed + " of " + trials + ", expected " + expected + " +- "
+                              + 4.0 * sigma);
+    }
+
+    private ModelBuilder builder(final ModelTypes types, final TreeMethod method, final long maximumSize,
+                                 final Double optionalProbability, final long seed) {
+        final BuildSettings settings = new BuildSettings(method, maximumSize, optionalProbability);
+        final RandomGenerator random = randomness(seed);
+
+        return new ModelBuilder(types, values, settings, random);
     }
 
     /**
-     * @return The objects of the model, the root first.
-     */
-    private static List<EObject> objectsOf(final EObject root) {
-        final List<EObject> objects = new ArrayList<>();
-        objects.add(root);
-        root.eAllContents().forEachRemaining(objects::add);
-
-        return objects;
-    }
-
-    /**
-     * @return The depth of the object in its model; the root has depth 0.
+     * @return The depth of the object in its model, the root has depth 0.
      */
     private static int depthOf(final EObject object) {
         int depth = 0;
@@ -94,8 +98,32 @@ public class ModelBuilderTest {
                               .toList();
     }
 
+    /**
+     * @return The objects of the model, the root first.
+     */
+    private static List<EObject> objectsOf(final EObject root) {
+        final List<EObject> objects = new ArrayList<>();
+        objects.add(root);
+        root.eAllContents().forEachRemaining(objects::add);
+
+        return objects;
+    }
+
+    /**
+     * @return The objects of all models whose class has the name.
+     */
+    private static List<EObject> objectsOfType(final List<EObject> models, final String name) {
+        return models.stream()
+                     .map(ModelBuilderTest::objectsOf)
+                     .flatMap(List::stream)
+                     .filter(object -> name.equals(object.eClass().getName()))
+                     .toList();
+    }
+
     private static RandomGenerator randomness(final long seed) {
-        return RandomService.withSeed(seed).random("de.evoal.optimisation.test.builder");
+        final RandomService service = RandomService.withSeed(seed);
+
+        return service.random("de.evoal.optimisation.test.builder");
     }
 
     private static ClassDefinition typeOf(final DefinitionModule module, final String name) {
@@ -106,11 +134,13 @@ public class ModelBuilderTest {
                      .orElseThrow(() -> new AssertionError("The module has no type '" + name + "'."));
     }
 
-    private ModelBuilder builder(final ModelTypes types, final TreeMethod method, final long maximumSize,
-                                 final Double optionalProbability, final long seed) {
-        final BuildSettings settings = new BuildSettings(method, maximumSize, optionalProbability);
+    /**
+     * @return The value of the feature with the name.
+     */
+    private static Object valueOf(final EObject object, final String featureName) {
+        final EStructuralFeature feature = object.eClass().getEStructuralFeature(featureName);
 
-        return new ModelBuilder(types, values, settings, randomness(seed));
+        return object.eGet(feature);
     }
 
     @Nested
@@ -119,97 +149,6 @@ public class ModelBuilderTest {
         private EClass policy;
 
         private ModelTypes types;
-
-        @BeforeEach
-        public void loadTypes() {
-            final DefinitionModule module = LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/policy.dl");
-            policy = provider.toEClass(typeOf(module, "policy"));
-            types = new ModelTypes(source, values, List.of(policy));
-        }
-
-        private List<EObject> models(final TreeMethod method, final long maximumSize, final long seed) {
-            final ModelBuilder builder = builder(types, method, maximumSize, null, seed);
-            final List<EObject> models = new ArrayList<>();
-            for(int i = 0; i < MODELS; i++) {
-                models.add(builder.build(policy, i));
-            }
-
-            return models;
-        }
-
-        private List<EObject> objectsOfType(final List<EObject> models, final String name) {
-            return models.stream()
-                         .flatMap(model -> objectsOf(model).stream())
-                         .filter(object -> name.equals(object.eClass().getName()))
-                         .toList();
-        }
-
-        @Test
-        public void theTypesCanBeBuilt() {
-            // then
-            Assertions.assertEquals(List.of(), types.problems());
-            Assertions.assertFalse(types.hasOptionalFeatures());
-        }
-
-        @Test
-        public void theMinimalDepthAndSizeFollowFromTheRequiredAttributes() {
-            // then: policy > Entry > OrExpression > AndExpression > Comparison > operand
-            Assertions.assertEquals(5, types.minimumDepth(policy));
-            Assertions.assertEquals(7, types.minimumSize(policy));
-            Assertions.assertEquals(5, types.maximumDepth(policy));
-        }
-
-        @Test
-        public void modelsKeepTheMultiplicitiesAndTheBoundaries() {
-            // when
-            final List<EObject> models = models(new TreeMethod.Grow(5), BuildSettings.NO_SIZE_LIMIT, 42);
-
-            // then
-            for(final EObject model : models) {
-                final List<?> entries = (List<?>) model.eGet(policy.getEStructuralFeature("entries"));
-                Assertions.assertTrue(1 <= entries.size() && entries.size() <= 4, "entries " + entries.size());
-
-                final int action = (int) model.eGet(policy.getEStructuralFeature("action"));
-                Assertions.assertTrue(0 <= action && action <= 3, "action " + action);
-            }
-
-            for(final EObject and : objectsOfType(models, "AndExpression")) {
-                final List<?> comparisons = (List<?>) and.eGet(and.eClass().getEStructuralFeature("comparisons"));
-                Assertions.assertTrue(1 <= comparisons.size() && comparisons.size() <= 2, "comparisons " + comparisons.size());
-            }
-
-            for(final EObject call : objectsOfType(models, "scoreGain")) {
-                final int direction = (int) call.eGet(call.eClass().getEStructuralFeature("direction"));
-                Assertions.assertTrue(0 <= direction && direction <= 3, "direction " + direction);
-            }
-        }
-
-        @Test
-        public void theObjectsAreContainedInTheirModel() {
-            // when
-            final EObject model = models(new TreeMethod.Grow(5), BuildSettings.NO_SIZE_LIMIT, 7).getFirst();
-
-            // then
-            final List<?> entries = (List<?>) model.eGet(policy.getEStructuralFeature("entries"));
-            final EObject entry = (EObject) entries.getFirst();
-            Assertions.assertSame(model, entry.eContainer());
-
-            final EObject copy = EcoreUtil.copy(model);
-            Assertions.assertTrue(EcoreUtil.equals(model, copy));
-            Assertions.assertEquals(objectsOf(model).size(), objectsOf(copy).size());
-        }
-
-        @Test
-        public void theSameSeedGivesTheSameModels() {
-            // when
-            final List<EObject> first = models(new TreeMethod.RampedHalfAndHalf(5, 7), BuildSettings.NO_SIZE_LIMIT, 3);
-            final List<EObject> second = models(new TreeMethod.RampedHalfAndHalf(5, 7), BuildSettings.NO_SIZE_LIMIT, 3);
-
-            // then
-            for(int i = 0; i < MODELS; i++) {
-                Assertions.assertTrue(EcoreUtil.equals(first.get(i), second.get(i)), "model " + i);
-            }
-        }
 
         @Test
         public void concreteSubtypesAreChosenUniformly() {
@@ -225,15 +164,119 @@ public class ModelBuilderTest {
         @Test
         public void enumLiteralsAreChosenUniformly() {
             // when
-            final List<EObject> comparisons = objectsOfType(models(new TreeMethod.Grow(5), BuildSettings.NO_SIZE_LIMIT, 13),
-                                                            "IntegerComparison");
+            final List<EObject> models = models(new TreeMethod.Grow(5), BuildSettings.NO_SIZE_LIMIT, 13);
+            final List<EObject> comparisons = objectsOfType(models, "IntegerComparison");
 
             // then
             final long less = comparisons.stream()
-                                         .map(comparison -> comparison.eGet(comparison.eClass().getEStructuralFeature("operator")))
-                                         .filter(literal -> "less".equals(literal.toString()))
+                                         .map(comparison -> valueOf(comparison, "operator"))
+                                         .map(Object::toString)
+                                         .filter("less"::equals)
                                          .count();
-            assertBinomial(less, comparisons.size(), 0.5, "operator less");
+            final int numberOfComparisons = comparisons.size();
+            assertBinomial(less, numberOfComparisons, 0.5, "operator less");
+        }
+
+        @BeforeEach
+        public void loadTypes() {
+            final DefinitionModule module =
+                    LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/policy.dl");
+            final ClassDefinition definition = typeOf(module, "policy");
+            policy = provider.toEClass(definition);
+            final List<EClass> roots = List.of(policy);
+            types = new ModelTypes(source, values, roots);
+        }
+
+        private List<EObject> models(final TreeMethod method, final long maximumSize, final long seed) {
+            final ModelBuilder builder = builder(types, method, maximumSize, null, seed);
+            final List<EObject> models = new ArrayList<>();
+            for(int i = 0; i < MODELS; i++) {
+                final EObject model = builder.build(policy, i);
+                models.add(model);
+            }
+
+            return models;
+        }
+
+        @Test
+        public void modelsKeepTheMultiplicitiesAndTheBoundaries() {
+            // when
+            final List<EObject> models = models(new TreeMethod.Grow(5), BuildSettings.NO_SIZE_LIMIT, 42);
+
+            // then
+            for(final EObject model : models) {
+                final List<?> entries = (List<?>) valueOf(model, "entries");
+                final int numberOfEntries = entries.size();
+                final boolean entriesWithinMultiplicity = 1 <= numberOfEntries && numberOfEntries <= 4;
+                Assertions.assertTrue(entriesWithinMultiplicity, "entries " + numberOfEntries);
+
+                final int action = (int) valueOf(model, "action");
+                final boolean actionWithinBoundaries = 0 <= action && action <= 3;
+                Assertions.assertTrue(actionWithinBoundaries, "action " + action);
+            }
+
+            final List<EObject> ands = objectsOfType(models, "AndExpression");
+            for(final EObject and : ands) {
+                final List<?> comparisons = (List<?>) valueOf(and, "comparisons");
+                final int numberOfComparisons = comparisons.size();
+                final boolean comparisonsWithinMultiplicity = 1 <= numberOfComparisons && numberOfComparisons <= 2;
+                Assertions.assertTrue(comparisonsWithinMultiplicity, "comparisons " + numberOfComparisons);
+            }
+
+            final List<EObject> calls = objectsOfType(models, "scoreGain");
+            for(final EObject call : calls) {
+                final int direction = (int) valueOf(call, "direction");
+                final boolean directionWithinBoundaries = 0 <= direction && direction <= 3;
+                Assertions.assertTrue(directionWithinBoundaries, "direction " + direction);
+            }
+        }
+
+        @Test
+        public void theMinimalDepthAndSizeFollowFromTheRequiredAttributes() {
+            // when
+            final int minimumDepth = types.minimumDepth(policy);
+            final long minimumSize = types.minimumSize(policy);
+            final int maximumDepth = types.maximumDepth(policy);
+
+            // then: policy > Entry > OrExpression > AndExpression > Comparison > operand
+            Assertions.assertEquals(5, minimumDepth);
+            Assertions.assertEquals(7, minimumSize);
+            Assertions.assertEquals(5, maximumDepth);
+        }
+
+        @Test
+        public void theObjectsAreContainedInTheirModel() {
+            // when
+            final List<EObject> models = models(new TreeMethod.Grow(5), BuildSettings.NO_SIZE_LIMIT, 7);
+            final EObject model = models.getFirst();
+
+            // then
+            final List<?> entries = (List<?>) valueOf(model, "entries");
+            final EObject entry = (EObject) entries.getFirst();
+            final EObject container = entry.eContainer();
+            Assertions.assertSame(model, container);
+
+            final EObject copy = EcoreUtil.copy(model);
+            final boolean equal = EcoreUtil.equals(model, copy);
+            final int numberOfObjects = objectsOf(model).size();
+            final int numberOfCopiedObjects = objectsOf(copy).size();
+            Assertions.assertTrue(equal);
+            Assertions.assertEquals(numberOfObjects, numberOfCopiedObjects);
+        }
+
+        @Test
+        public void theSameSeedGivesTheSameModels() {
+            // when
+            final List<EObject> first = models(new TreeMethod.RampedHalfAndHalf(5, 7), BuildSettings.NO_SIZE_LIMIT, 3);
+            final List<EObject> second = models(new TreeMethod.RampedHalfAndHalf(5, 7), BuildSettings.NO_SIZE_LIMIT, 3);
+
+            // then
+            for(int i = 0; i < MODELS; i++) {
+                final EObject firstModel = first.get(i);
+                final EObject secondModel = second.get(i);
+                final boolean equal = EcoreUtil.equals(firstModel, secondModel);
+                Assertions.assertTrue(equal, "model " + i);
+            }
         }
 
         @Test
@@ -244,11 +287,25 @@ public class ModelBuilderTest {
             // then
             for(final EObject model : models) {
                 final int size = objectsOf(model).size();
-                Assertions.assertTrue(7 <= size && size <= 12, "size " + size);
+                final boolean withinLimits = 7 <= size && size <= 12;
+                Assertions.assertTrue(withinLimits, "size " + size);
             }
 
-            final boolean hasLargerModels = models.stream().anyMatch(model -> objectsOf(model).size() > 7);
+            final boolean hasLargerModels = models.stream()
+                                                  .anyMatch(model -> objectsOf(model).size() > 7);
             Assertions.assertTrue(hasLargerModels);
+        }
+
+        @Test
+        public void theTypesCanBeBuilt() {
+            // when
+            final List<String> problems = types.problems();
+            final boolean hasOptionalFeatures = types.hasOptionalFeatures();
+
+            // then
+            final List<String> none = List.of();
+            Assertions.assertEquals(none, problems);
+            Assertions.assertFalse(hasOptionalFeatures);
         }
     }
 
@@ -259,36 +316,20 @@ public class ModelBuilderTest {
 
         private ModelTypes types;
 
-        @BeforeEach
-        public void loadTypes() {
-            final DefinitionModule negation = LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/negation.dl");
-            final ClassDefinition negationType = typeOf(negation, "negation");
-            expression = provider.toEClass(negationType.getSuperType());
-            types = new ModelTypes(source, values, List.of(expression));
-        }
-
-        private List<EObject> models(final TreeMethod method, final double optionalProbability, final long seed) {
-            final ModelBuilder builder = builder(types, method, BuildSettings.NO_SIZE_LIMIT, optionalProbability, seed);
-            final List<EObject> models = new ArrayList<>();
-            for(int i = 0; i < MODELS; i++) {
-                models.add(builder.build(expression, i));
-            }
-
-            return models;
-        }
-
         @Test
-        public void theSubtypesComeFromAllLoadedModulesOrderedByQualifiedName() {
+        public void fullPutsEveryLeafAtTheDepthLimit() {
             // when
-            final List<String> subtypes = types.concreteSubtypesOf(expression)
-                                               .stream()
-                                               .map(EClass::getName)
-                                               .toList();
+            final List<EObject> models = models(new TreeMethod.Full(3), 0.5, 23);
 
             // then
-            Assertions.assertEquals(List.of("constant", "labelled", "plus", "variable", "negation"), subtypes);
-            Assertions.assertTrue(types.hasOptionalFeatures());
-            Assertions.assertEquals(ModelTypes.UNBOUNDED, types.maximumDepth(types.concreteSubtypesOf(expression).get(2)));
+            for(final EObject model : models) {
+                final List<EObject> leaves = leavesOf(model);
+                for(final EObject leaf : leaves) {
+                    final int depth = depthOf(leaf);
+                    final String name = leaf.eClass().getName();
+                    Assertions.assertEquals(3, depth, "leaf " + name);
+                }
+            }
         }
 
         @Test
@@ -298,24 +339,93 @@ public class ModelBuilderTest {
 
             // then
             for(final EObject model : models) {
-                Assertions.assertTrue(depthOfModel(model) <= 4, "depth " + depthOfModel(model));
+                final int depth = depthOfModel(model);
+                Assertions.assertTrue(depth <= 4, "depth " + depth);
             }
 
-            final boolean hasShallowModels = models.stream().anyMatch(model -> depthOfModel(model) < 4);
+            final boolean hasShallowModels = models.stream()
+                                                   .anyMatch(model -> depthOfModel(model) < 4);
             Assertions.assertTrue(hasShallowModels);
         }
 
+        /**
+         * @return Whether the optional weight of the labelled term is set.
+         */
+        private boolean hasWeight(final EObject labelled) {
+            final EStructuralFeature weight = labelled.eClass().getEStructuralFeature("weight");
+
+            return labelled.eIsSet(weight);
+        }
+
+        private List<EObject> labelled(final List<EObject> models) {
+            return objectsOfType(models, "labelled");
+        }
+
+        @BeforeEach
+        public void loadTypes() {
+            final DefinitionModule negation =
+                    LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/negation.dl");
+            final ClassDefinition negationType = typeOf(negation, "negation");
+            final ClassDefinition superType = negationType.getSuperType();
+            expression = provider.toEClass(superType);
+            final List<EClass> roots = List.of(expression);
+            types = new ModelTypes(source, values, roots);
+        }
+
+        private List<EObject> models(final TreeMethod method, final double optionalProbability, final long seed) {
+            final ModelBuilder builder = builder(types, method, BuildSettings.NO_SIZE_LIMIT, optionalProbability,
+                                                 seed);
+            final List<EObject> models = new ArrayList<>();
+            for(int i = 0; i < MODELS; i++) {
+                final EObject model = builder.build(expression, i);
+                models.add(model);
+            }
+
+            return models;
+        }
+
         @Test
-        public void fullPutsEveryLeafAtTheDepthLimit() {
+        public void numbersStayWithinTheirBoundariesAndHaveTheirScale() {
             // when
-            final List<EObject> models = models(new TreeMethod.Full(3), 0.5, 23);
+            final List<EObject> models = models(new TreeMethod.Grow(4), 0.5, 37);
 
             // then
-            for(final EObject model : models) {
-                for(final EObject leaf : leavesOf(model)) {
-                    Assertions.assertEquals(3, depthOf(leaf), "leaf " + leaf.eClass().getName());
-                }
+            final List<EObject> constants = objectsOfType(models, "constant");
+            for(final EObject object : constants) {
+                final double value = (double) valueOf(object, "value");
+                final boolean withinBoundaries = -1.0 <= value && value <= 1.0;
+                Assertions.assertTrue(withinBoundaries, "value " + value);
             }
+
+            final List<EClass> concreteSubtypes = types.concreteSubtypesOf(expression);
+            final EClass constant = concreteSubtypes.getFirst();
+            final EClass variable = concreteSubtypes.get(3);
+            final EStructuralFeature constantValue = constant.getEStructuralFeature("value");
+            final EStructuralFeature variableIndex = variable.getEStructuralFeature("index");
+            final ScaleType scaleOfValue = FeatureScales.scaleOf(constantValue);
+            final ScaleType scaleOfIndex = FeatureScales.scaleOf(variableIndex);
+            Assertions.assertEquals(ScaleType.CARDINAL, scaleOfValue);
+            Assertions.assertEquals(ScaleType.NOMINAL, scaleOfIndex);
+        }
+
+        @Test
+        public void optionalAttributesAreSetWithTheirProbability() {
+            // when
+            final List<EObject> never = models(new TreeMethod.Grow(4), 0.0, 31);
+            final List<EObject> sometimes = models(new TreeMethod.Grow(4), 0.3, 31);
+
+            // then
+            final List<EObject> neverLabelled = labelled(never);
+            final boolean noneWeighted = neverLabelled.stream()
+                                                      .noneMatch(this::hasWeight);
+            Assertions.assertTrue(noneWeighted);
+
+            final List<EObject> sometimesLabelled = labelled(sometimes);
+            final long weighted = sometimesLabelled.stream()
+                                                   .filter(this::hasWeight)
+                                                   .count();
+            final int numberOfLabelled = sometimesLabelled.size();
+            assertBinomial(weighted, numberOfLabelled, 0.3, "weights");
         }
 
         @Test
@@ -329,62 +439,35 @@ public class ModelBuilderTest {
             // then
             for(int i = 0; i < MODELS; i++) {
                 final TreeMethod.Plan plan = method.planFor(i);
-                Assertions.assertEquals(1 + (i / 2) % 3, plan.depthLimit());
+                final int depthLimit = plan.depthLimit();
+                Assertions.assertEquals(1 + (i / 2) % 3, depthLimit);
 
                 final EObject model = models.get(i);
+                final int depth = depthOfModel(model);
                 if(plan.shape() == TreeMethod.Shape.FULL) {
-                    Assertions.assertEquals(plan.depthLimit(), depthOfModel(model), "full model " + i);
+                    Assertions.assertEquals(depthLimit, depth, "full model " + i);
                 } else {
-                    Assertions.assertTrue(depthOfModel(model) <= plan.depthLimit(), "grow model " + i);
+                    Assertions.assertTrue(depth <= depthLimit, "grow model " + i);
                 }
             }
         }
 
         @Test
-        public void optionalAttributesAreSetWithTheirProbability() {
+        public void theSubtypesComeFromAllLoadedModulesOrderedByQualifiedName() {
             // when
-            final List<EObject> never = models(new TreeMethod.Grow(4), 0.0, 31);
-            final List<EObject> sometimes = models(new TreeMethod.Grow(4), 0.3, 31);
+            final List<EClass> concreteSubtypes = types.concreteSubtypesOf(expression);
+            final List<String> subtypes = concreteSubtypes.stream()
+                                                          .map(EClass::getName)
+                                                          .toList();
+            final boolean hasOptionalFeatures = types.hasOptionalFeatures();
+            final EClass plus = concreteSubtypes.get(2);
+            final int maximumDepthOfPlus = types.maximumDepth(plus);
 
             // then
-            final List<EObject> neverLabelled = labelled(never);
-            Assertions.assertTrue(neverLabelled.stream().noneMatch(object -> object.eIsSet(weightOf(object))));
-
-            final List<EObject> sometimesLabelled = labelled(sometimes);
-            final long weighted = sometimesLabelled.stream()
-                                                   .filter(object -> object.eIsSet(weightOf(object)))
-                                                   .count();
-            assertBinomial(weighted, sometimesLabelled.size(), 0.3, "weights");
-        }
-
-        private List<EObject> labelled(final List<EObject> models) {
-            return models.stream()
-                         .flatMap(model -> objectsOf(model).stream())
-                         .filter(object -> "labelled".equals(object.eClass().getName()))
-                         .toList();
-        }
-
-        private EStructuralFeature weightOf(final EObject labelled) {
-            return labelled.eClass().getEStructuralFeature("weight");
-        }
-
-        @Test
-        public void numbersStayWithinTheirBoundariesAndHaveTheirScale() {
-            // when
-            final List<EObject> models = models(new TreeMethod.Grow(4), 0.5, 37);
-
-            // then
-            for(final EObject object : models.stream().flatMap(model -> objectsOf(model).stream()).toList()) {
-                if("constant".equals(object.eClass().getName())) {
-                    final double value = (double) object.eGet(object.eClass().getEStructuralFeature("value"));
-                    Assertions.assertTrue(-1.0 <= value && value <= 1.0, "value " + value);
-                }
-            }
-
-            final EClass constant = types.concreteSubtypesOf(expression).getFirst();
-            final EClass variable = types.concreteSubtypesOf(expression).get(3);
-            Assertions.assertEquals(ScaleType.CARDINAL, FeatureScales.scaleOf(constant.getEStructuralFeature("value")));
-            Assertions.assertEquals(ScaleType.NOMINAL, FeatureScales.scaleOf(variable.getEStructuralFeature("index")));
+            final List<String> expected = List.of("constant", "labelled", "plus", "variable", "negation");
+            Assertions.assertEquals(expected, subtypes);
+            Assertions.assertTrue(hasOptionalFeatures);
+            Assertions.assertEquals(ModelTypes.UNBOUNDED, maximumDepthOfPlus);
         }
     }
 
@@ -393,42 +476,70 @@ public class ModelBuilderTest {
     class BrokenModels {
         private DefinitionModule module;
 
+        @Test
+        public void abstractTypesWithoutConcreteSubtypeAreReported() {
+            // when
+            final String problems = problemsOf("holder");
+
+            // then
+            final boolean reported = problems.contains("the type nothing has no concrete subtype");
+            Assertions.assertTrue(reported, problems);
+        }
+
+        @Test
+        public void arraysWithoutMaximumAreReported() {
+            // when
+            final String problems = problemsOf("unbounded");
+
+            // then
+            final boolean reported = problems.contains("'unbounded.values' is an array without "
+                                                       + "@MaximumNumberOfElements");
+            Assertions.assertTrue(reported, problems);
+        }
+
+        @Test
+        public void attributesWithoutRandomValuesAreReported() {
+            // when
+            final String problems = problemsOf("named");
+
+            // then
+            final boolean reported = problems.contains("'named.name' has the type EString");
+            Assertions.assertTrue(reported, problems);
+        }
+
         @BeforeEach
         public void loadTypes() {
             module = LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/broken.dl");
         }
 
+        @Test
+        public void multiDimensionalArraysAreReported() {
+            // when
+            final String problems = problemsOf("matrix");
+
+            // then
+            final boolean reported = problems.contains("'matrix.rows' is a multi-dimensional array");
+            Assertions.assertTrue(reported, problems);
+        }
+
         private String problemsOf(final String name) {
-            final EClass root = provider.toEClass(typeOf(module, name));
-            final ModelTypes types = new ModelTypes(source, values, List.of(root));
+            final ClassDefinition definition = typeOf(module, name);
+            final EClass root = provider.toEClass(definition);
+            final List<EClass> roots = List.of(root);
+            final ModelTypes types = new ModelTypes(source, values, roots);
+            final List<String> problems = types.problems();
 
-            return String.join("; ", types.problems());
-        }
-
-        @Test
-        public void attributesWithoutRandomValuesAreReported() {
-            Assertions.assertTrue(problemsOf("named").contains("'named.name' has the type EString"), problemsOf("named"));
-        }
-
-        @Test
-        public void arraysWithoutMaximumAreReported() {
-            Assertions.assertTrue(problemsOf("unbounded").contains("'unbounded.values' is an array without @MaximumNumberOfElements"),
-                                  problemsOf("unbounded"));
+            return String.join("; ", problems);
         }
 
         @Test
         public void typesThatCannotEndAreReported() {
-            Assertions.assertTrue(problemsOf("endless").contains("an object of endless cannot end"), problemsOf("endless"));
-        }
+            // when
+            final String problems = problemsOf("endless");
 
-        @Test
-        public void abstractTypesWithoutConcreteSubtypeAreReported() {
-            Assertions.assertTrue(problemsOf("holder").contains("the type nothing has no concrete subtype"), problemsOf("holder"));
-        }
-
-        @Test
-        public void multiDimensionalArraysAreReported() {
-            Assertions.assertTrue(problemsOf("matrix").contains("'matrix.rows' is a multi-dimensional array"), problemsOf("matrix"));
+            // then
+            final boolean reported = problems.contains("an object of endless cannot end");
+            Assertions.assertTrue(reported, problems);
         }
     }
 }

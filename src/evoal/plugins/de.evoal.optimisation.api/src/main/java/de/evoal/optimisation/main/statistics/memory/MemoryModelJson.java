@@ -30,8 +30,8 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import de.evoal.core.api.dynamic.DynamicArrays;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
-import de.evoal.core.api.ecore.models.EcoreModels;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
+import de.evoal.core.api.ecore.models.EcoreModels;
 import de.evoal.core.api.utils.TypedEObjects;
 import de.evoal.languages.model.base.definitions.BaseDataDescription;
 import de.evoal.languages.model.base.definitions.DataDescription;
@@ -46,14 +46,19 @@ import de.evoal.models.v202704.optimisation.memory.Influence;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.IterationStep;
 import de.evoal.models.v202704.optimisation.memory.MetricDefinition;
+import de.evoal.models.v202704.optimisation.memory.MetricKind;
+import de.evoal.models.v202704.optimisation.memory.MetricScope;
+import de.evoal.models.v202704.optimisation.memory.MetricValueType;
 import de.evoal.models.v202704.optimisation.memory.Mutation;
 import de.evoal.models.v202704.optimisation.memory.OrderedIterationStep;
 import de.evoal.models.v202704.optimisation.memory.PropertyDefinition;
+import de.evoal.models.v202704.optimisation.memory.PropertyScope;
+import de.evoal.models.v202704.optimisation.memory.PropertyValueType;
 import de.evoal.models.v202704.optimisation.memory.Rank;
-import de.evoal.models.v202704.optimisation.memory.ReproducibilityNote;
 import de.evoal.models.v202704.optimisation.memory.Recombination;
 import de.evoal.models.v202704.optimisation.memory.Relationship;
 import de.evoal.models.v202704.optimisation.memory.Replacement;
+import de.evoal.models.v202704.optimisation.memory.ReproducibilityNote;
 import de.evoal.models.v202704.optimisation.memory.UnorderedIterationStep;
 import de.evoal.models.v202704.optimisation.model.Problem;
 import de.evoal.models.v202704.optimisation.model.TargetGoal;
@@ -123,10 +128,50 @@ public class MemoryModelJson {
      * Adds the repetition and, if target points are used, the target index.
      */
     private static void addEvaluationPosition(final ObjectNode setup, final EvaluationPosition position) {
-        setup.put("repetition", position.repetition());
+        final int repetition = position.repetition();
+        setup.put("repetition", repetition);
 
         if(position.hasTarget()) {
-            setup.put("target", position.target());
+            final int target = position.target();
+            setup.put("target", target);
+        }
+    }
+
+    /**
+     * Adds the properties, keyed by property name in the order they were recorded, as
+     *   {@code "properties"}. Nothing is added if there are none.
+     */
+    private static void addProperties(final ObjectNode node, final EMap<String, Object> properties) {
+        if(properties.isEmpty()) {
+            return;
+        }
+
+        final ObjectNode propertiesNode = node.putObject("properties");
+        for(final Map.Entry<String, Object> entry : properties) {
+            final String name = entry.getKey();
+            final Object value = entry.getValue();
+            final JsonNode valueNode = toPropertyValue(value);
+            propertiesNode.set(name, valueNode);
+        }
+    }
+
+    /**
+     * Adds the components whose results may not be reproducible on other platforms, if there
+     *   are any.
+     */
+    private static void addReproducibility(final ObjectNode setupNode, final List<ReproducibilityNote> notes) {
+        if(notes.isEmpty()) {
+            return;
+        }
+
+        final ArrayNode reproducibility = setupNode.putArray("reproducibility");
+        for(final ReproducibilityNote note : notes) {
+            final ObjectNode noteNode = reproducibility.addObject();
+            final String component = note.getComponent();
+            noteNode.put("component", component);
+
+            final String reason = note.getReason();
+            noteNode.put("reason", reason);
         }
     }
 
@@ -137,14 +182,23 @@ public class MemoryModelJson {
      * @throws IllegalStateException if the already collected individual has other values.
      */
     private static void collect(final Map<Integer, IndividualRecord> individuals, final IndividualRecord individual) {
-        final IndividualRecord collected = individuals.putIfAbsent(individual.getId(), individual);
+        final int id = individual.getId();
+        final IndividualRecord collected = individuals.putIfAbsent(id, individual);
         if(collected == null || collected == individual) {
             return;
         }
 
-        final boolean sameInput = haveSameValues(collected.getInput(), individual.getInput());
-        final boolean sameOutput = haveSameValues(collected.getOutput(), individual.getOutput());
-        final boolean sameFitness = collected.getFitness().equals(individual.getFitness());
+        final TypedEObject collectedInput = collected.getInput();
+        final TypedEObject input = individual.getInput();
+        final boolean sameInput = haveSameValues(collectedInput, input);
+
+        final TypedEObject collectedOutput = collected.getOutput();
+        final TypedEObject output = individual.getOutput();
+        final boolean sameOutput = haveSameValues(collectedOutput, output);
+
+        final List<Double> collectedFitness = collected.getFitness();
+        final List<Double> fitness = individual.getFitness();
+        final boolean sameFitness = collectedFitness.equals(fitness);
         if(!sameInput || !sameOutput || !sameFitness) {
             throw new IllegalStateException("The iteration contains two different individuals with the id "
                                             + individual.getId() + ".");
@@ -163,18 +217,38 @@ public class MemoryModelJson {
                                                                    final IndividualRecord additional) {
         final Map<Integer, IndividualRecord> individuals = new LinkedHashMap<>();
 
-        final Stream<IndividualRecord> fromSteps = withSteps ? iteration.getSteps()
-                                                                  .stream()
-                                                                  .flatMap(MemoryModelJson::individualsOf)
-                                                       : Stream.empty();
+        final Stream<IndividualRecord> fromSteps = withSteps
+                ? iteration.getSteps()
+                           .stream()
+                           .flatMap(MemoryModelJson::individualsOf)
+                : Stream.empty();
         final Stream<IndividualRecord> fromRanks = iteration.getRanks()
-                                                      .stream()
-                                                      .flatMap(rank -> rank.getMembers().stream());
+                                                            .stream()
+                                                            .map(Rank::getMembers)
+                                                            .flatMap(List::stream);
+        final Stream<IndividualRecord> fromStepsAndRanks = Stream.concat(fromSteps, fromRanks);
+        final Stream<IndividualRecord> fromAdditional = Stream.ofNullable(additional);
 
-        Stream.concat(Stream.concat(fromSteps, fromRanks), Stream.ofNullable(additional))
+        Stream.concat(fromStepsAndRanks, fromAdditional)
               .forEach(individual -> collect(individuals, individual));
 
         return individuals.values();
+    }
+
+    /**
+     * @return The configuration of the distance of the target goal.
+     * @throws IllegalStateException if the problem has no target goal for the objective.
+     */
+    private static EObject distanceOf(final Problem problem, final Goal.Target target) {
+        return problem.getGoals()
+                      .stream()
+                      .filter(goal -> goal.getData() == target.objective())
+                      .filter(TargetGoal.class::isInstance)
+                      .map(TargetGoal.class::cast)
+                      .map(TargetGoal::getDistance)
+                      .findFirst()
+                      .orElseThrow(() -> new IllegalStateException("The problem has no target goal for '"
+                                                                   + target.name() + "'."));
     }
 
     /**
@@ -201,8 +275,10 @@ public class MemoryModelJson {
         return switch(step) {
             case OrderedIterationStep ordered -> ordered.getRanks()
                                                         .stream()
-                                                        .flatMap(rank -> rank.getMembers().stream());
-            case UnorderedIterationStep unordered -> unordered.getIndividuals().stream();
+                                                        .map(Rank::getMembers)
+                                                        .flatMap(List::stream);
+            case UnorderedIterationStep unordered -> unordered.getIndividuals()
+                                                              .stream();
             default -> throw new IllegalStateException("Unsupported iteration step " + step.eClass().getName() + ".");
         };
     }
@@ -249,6 +325,15 @@ public class MemoryModelJson {
     }
 
     /**
+     * Adds the description of the step, empty if it has none.
+     */
+    private static void putDescription(final ObjectNode stepNode, final IterationStep step) {
+        final String declaredDescription = step.getDescription();
+        final String description = Objects.requireNonNullElse(declaredDescription, "");
+        stepNode.put("description", description);
+    }
+
+    /**
      * @return The scale of the feature's data description, if it declares one.
      */
     private Optional<String> scaleOf(final EStructuralFeature feature) {
@@ -259,6 +344,15 @@ public class MemoryModelJson {
                           .map(BaseDataDescription::getScale)
                           .filter(scale -> scale != ScaleType.UNKNOWN)
                           .map(ScaleType::getLiteral);
+    }
+
+    /**
+     * @return The elements of the array as a JSON array.
+     */
+    private static ArrayNode toArray(final Object[] array) {
+        final List<Object> elements = List.of(array);
+
+        return toArray(elements);
     }
 
     /**
@@ -284,18 +378,21 @@ public class MemoryModelJson {
                                                 final EAnnotation boundary,
                                                 final String valueKey,
                                                 final String inclusiveKey) {
-        final String literal = boundary.getDetails().get(valueKey);
+        final String literal = boundary.getDetails()
+                                       .get(valueKey);
         if(literal == null) {
             return Optional.empty();
         }
 
         final EDataType type = (EDataType) feature.getEType();
         final Object value = EcoreUtil.createFromString(type, literal);
-        final String inclusiveLiteral = boundary.getDetails().get(inclusiveKey);
+        final String inclusiveLiteral = boundary.getDetails()
+                                                .get(inclusiveKey);
         final boolean inclusive = Boolean.parseBoolean(inclusiveLiteral);
+        final JsonNode valueNode = toNumber((Number) value);
 
         final ObjectNode bound = NODES.objectNode();
-        bound.set("value", toNumber((Number) value));
+        bound.set("value", valueNode);
         bound.put("inclusive", inclusive);
 
         return Optional.of(bound);
@@ -317,7 +414,8 @@ public class MemoryModelJson {
         final ArrayNode bestIds = document.putArray("best");
         best.forEach(bestIds::add);
 
-        final ObjectNode metrics = toMetrics(execution.getMetrics());
+        final EMap<String, Number> metricValues = execution.getMetrics();
+        final ObjectNode metrics = toMetrics(metricValues);
         document.set("metrics", metrics);
 
         return document;
@@ -363,13 +461,16 @@ public class MemoryModelJson {
         final ArrayNode citationNodes = document.putArray("citations");
         citations.forEach(citationNodes::add);
 
-        final ArrayNode searchSpace = toFeatures(problem.getSearchSpace());
+        final EClass searchClass = problem.getSearchSpace();
+        final ArrayNode searchSpace = toFeatures(searchClass);
         document.set("searchSpace", searchSpace);
 
-        final ArrayNode optimisationSpace = toFeatures(problem.getOptimisationSpace());
+        final EClass optimisationClass = problem.getOptimisationSpace();
+        final ArrayNode optimisationSpace = toFeatures(optimisationClass);
         document.set("optimisationSpace", optimisationSpace);
 
-        final ObjectNode fitness = toFitness(execution.getFitnessComponents(), fitnessSteps);
+        final List<FitnessComponentDefinition> components = execution.getFitnessComponents();
+        final ObjectNode fitness = toFitness(components, fitnessSteps);
         document.set("fitness", fitness);
 
         final ArrayNode metricDefinitions = document.putArray("metricDefinitions");
@@ -387,27 +488,30 @@ public class MemoryModelJson {
         }
 
         final ObjectNode setupNode = toSetup(setup);
-        addReproducibility(setupNode, execution.getReproducibilityNotes());
+        final List<ReproducibilityNote> notes = execution.getReproducibilityNotes();
+        addReproducibility(setupNode, notes);
         document.set("setup", setupNode);
 
         return document;
     }
 
     /**
-     * @return The feature with its name, type, scale (if declared) and bounds (if declared); a
+     * @return The feature with its name, type, scale (if declared) and bounds (if declared). A
      *   model feature (structured data) also with the type name of its root
      *   ({@link EcoreModels#typeNameOf}).
      */
     private ObjectNode toFeature(final EStructuralFeature feature) {
         final ObjectNode featureNode = NODES.objectNode();
-        featureNode.put("name", feature.getName());
+        final String name = feature.getName();
+        featureNode.put("name", name);
 
         final String type = toFeatureType(feature);
         featureNode.put("type", type);
 
         if(feature instanceof EReference reference) {
             final EClass root = reference.getEReferenceType();
-            featureNode.put("modelType", EcoreModels.typeNameOf(root));
+            final String modelType = EcoreModels.typeNameOf(root);
+            featureNode.put("modelType", modelType);
         }
 
         scaleOf(feature).ifPresent(scale -> featureNode.put("scale", scale));
@@ -453,38 +557,6 @@ public class MemoryModelJson {
     }
 
     /**
-     * @return The configuration of the distance of the target goal.
-     * @throws IllegalStateException if the problem has no target goal for the objective.
-     */
-    private static EObject distanceOf(final Problem problem, final Goal.Target target) {
-        return problem.getGoals()
-                      .stream()
-                      .filter(goal -> goal.getData() == target.objective())
-                      .filter(TargetGoal.class::isInstance)
-                      .map(TargetGoal.class::cast)
-                      .map(TargetGoal::getDistance)
-                      .findFirst()
-                      .orElseThrow(() -> new IllegalStateException("The problem has no target goal for '"
-                                                                   + target.name() + "'."));
-    }
-
-    /**
-     * @return The component with its name and, if it was derived from a goal, the goal's
-     *   objective.
-     */
-    private static ObjectNode toFitnessComponent(final FitnessComponentDefinition component) {
-        final ObjectNode componentNode = NODES.objectNode();
-        componentNode.put("name", component.getName());
-
-        final EStructuralFeature objective = component.getObjective();
-        if(objective != null) {
-            componentNode.put("goal", objective.getName());
-        }
-
-        return componentNode;
-    }
-
-    /**
      * @return The fitness description: the components in the order of the fitness values
      *   and the configured steps. The direction step always runs first and follows from the
      *   goals, so it is not listed.
@@ -507,22 +579,44 @@ public class MemoryModelJson {
     }
 
     /**
+     * @return The component with its name and, if it was derived from a goal, the goal's
+     *   objective.
+     */
+    private static ObjectNode toFitnessComponent(final FitnessComponentDefinition component) {
+        final ObjectNode componentNode = NODES.objectNode();
+        final String name = component.getName();
+        componentNode.put("name", name);
+
+        final EStructuralFeature objective = component.getObjective();
+        if(objective != null) {
+            final String goal = objective.getName();
+            componentNode.put("goal", goal);
+        }
+
+        return componentNode;
+    }
+
+    /**
      * @return The goal: its feature, direction and, for a target goal, the target value of
      *   the run and the configuration of its distance.
      */
     private ObjectNode toGoal(final Goal goal, final Problem problem) {
         final ObjectNode goalNode = NODES.objectNode();
-        goalNode.put("feature", goal.name());
+        final String feature = goal.name();
+        goalNode.put("feature", feature);
 
         switch(goal) {
             case Goal.Maximise maximise -> goalNode.put("direction", "maximise");
             case Goal.Minimise minimise -> goalNode.put("direction", "minimise");
             case Goal.Target target -> {
                 goalNode.put("direction", "target");
-                goalNode.set("target", toValue(target.target()));
+                final double targetValue = target.target();
+                final JsonNode targetNode = toValue(targetValue);
+                goalNode.set("target", targetNode);
 
                 final EObject distance = distanceOf(problem, target);
-                goalNode.set("distance", configurations.toConfiguration(distance));
+                final ObjectNode distanceNode = configurations.toConfiguration(distance);
+                goalNode.set("distance", distanceNode);
             }
         }
 
@@ -542,17 +636,20 @@ public class MemoryModelJson {
     }
 
     /**
-     * @return The individual with its id, values, fitness and relationships; the output is
+     * @return The individual with its id, values, fitness and relationships. The output is
      *   empty if it was not evaluated, e.g., because the evaluation budget ran out.
      */
     private ObjectNode toIndividual(final IndividualRecord individual) {
         final ObjectNode individualNode = NODES.objectNode();
-        individualNode.put("id", individual.getId());
+        final int id = individual.getId();
+        individualNode.put("id", id);
 
-        final ObjectNode input = toValues(individual.getInput());
+        final TypedEObject inputValues = individual.getInput();
+        final ObjectNode input = toValues(inputValues);
         individualNode.set("input", input);
 
-        final ObjectNode output = toValues(individual.getOutput());
+        final TypedEObject outputValues = individual.getOutput();
+        final ObjectNode output = toValues(outputValues);
         individualNode.set("output", output);
 
         final ArrayNode fitness = individualNode.putArray("fitness");
@@ -567,7 +664,8 @@ public class MemoryModelJson {
                   .map(MemoryModelJson::toRelationship)
                   .forEach(relationships::add);
 
-        addProperties(individualNode, individual.getProperties());
+        final EMap<String, Object> properties = individual.getProperties();
+        addProperties(individualNode, properties);
 
         return individualNode;
     }
@@ -597,18 +695,22 @@ public class MemoryModelJson {
      *   {@link #toIteration(Iteration, boolean)}).
      * @param additional An individual that is written after the individuals of the iteration
      *   although it is neither a member nor an output of a step of the written version, e.g.,
-     *   in the final version the best individual so far that no earlier file contains;
+     *   in the final version the best individual so far that no earlier file contains,
      *   {@code null} for none.
      * @return The iteration file.
      */
-    public ObjectNode toIteration(final Iteration iteration, final boolean withSteps, final IndividualRecord additional) {
+    public ObjectNode toIteration(final Iteration iteration,
+                                  final boolean withSteps,
+                                  final IndividualRecord additional) {
         final ObjectNode document = newDocument();
-        document.put("number", iteration.getNumber());
+        final int number = iteration.getNumber();
+        document.put("number", number);
 
         final ArrayNode individuals = document.putArray("individuals");
-        collectIndividuals(iteration, withSteps, additional).stream()
-                                     .map(this::toIndividual)
-                                     .forEach(individuals::add);
+        final Collection<IndividualRecord> collected = collectIndividuals(iteration, withSteps, additional);
+        collected.stream()
+                 .map(this::toIndividual)
+                 .forEach(individuals::add);
 
         final ArrayNode steps = document.putArray("steps");
         if(withSteps) {
@@ -618,20 +720,32 @@ public class MemoryModelJson {
                      .forEach(steps::add);
         }
 
-        final ArrayNode ranks = toRanks(iteration.getRanks());
+        final List<Rank> rankList = iteration.getRanks();
+        final ArrayNode ranks = toRanks(rankList);
         document.set("ranks", ranks);
 
         // the best individual can belong to an earlier iteration, so it is written as id only
         // (the memory model writer adds it to the individuals if no file contains it yet)
         final Individual bestSoFar = iteration.getBestSoFar();
         if(bestSoFar != null) {
-            document.put("bestSoFar", bestSoFar.getId());
+            final int bestSoFarId = bestSoFar.getId();
+            document.put("bestSoFar", bestSoFarId);
         }
 
-        final ObjectNode metrics = toMetrics(iteration.getMetrics());
+        final EMap<String, Number> metricValues = iteration.getMetrics();
+        final ObjectNode metrics = toMetrics(metricValues);
         document.set("metrics", metrics);
 
         return document;
+    }
+
+    /**
+     * @return The name of the literal as a JSON string.
+     */
+    private static JsonNode toLiteralText(final Enumerator literal) {
+        final String name = literal.getName();
+
+        return NODES.stringNode(name);
     }
 
     /**
@@ -639,20 +753,126 @@ public class MemoryModelJson {
      */
     private static ObjectNode toMetricDefinition(final MetricDefinition definition) {
         final ObjectNode definitionNode = NODES.objectNode();
-        definitionNode.put("name", definition.getName());
-        final String kind = lowerCaseNameOf(definition.getKind());
+        final String name = definition.getName();
+        definitionNode.put("name", name);
+
+        final MetricKind kindLiteral = definition.getKind();
+        final String kind = lowerCaseNameOf(kindLiteral);
         definitionNode.put("kind", kind);
 
-        final String valueType = lowerCaseNameOf(definition.getValueType());
+        final MetricValueType valueTypeLiteral = definition.getValueType();
+        final String valueType = lowerCaseNameOf(valueTypeLiteral);
         definitionNode.put("valueType", valueType);
 
-        final String scope = lowerCaseNameOf(definition.getScope());
+        final MetricScope scopeLiteral = definition.getScope();
+        final String scope = lowerCaseNameOf(scopeLiteral);
         definitionNode.put("scope", scope);
 
-        final String description = Objects.requireNonNullElse(definition.getDescription(), "");
+        final String declaredDescription = definition.getDescription();
+        final String description = Objects.requireNonNullElse(declaredDescription, "");
         definitionNode.put("description", description);
 
         return definitionNode;
+    }
+
+    /**
+     * @return The values of the metrics, keyed by metric name, in the order they were recorded.
+     */
+    private static ObjectNode toMetrics(final EMap<String, Number> metrics) {
+        final ObjectNode metricsNode = NODES.objectNode();
+        for(final Map.Entry<String, Number> entry : metrics) {
+            final String name = entry.getKey();
+            final Number value = entry.getValue();
+            final JsonNode valueNode = toNumber(value);
+            metricsNode.set(name, valueNode);
+        }
+
+        return metricsNode;
+    }
+
+    /**
+     * @return The object of a model as JSON: the name of its type ({@link EcoreModels#typeNameOf},
+     *   the DL type or {@code <nsURI>#//<class>} for a class of a metamodel) and the values of its
+     *   features ({@link ModelFeatures}), keyed by feature name. A contained object is written the
+     *   same way (a tree). An array object of a multi-dimensional array is written as the array of
+     *   its elements.
+     */
+    private static JsonNode toModel(final EObject object) {
+        if(DynamicArrays.isArray(object)) {
+            final List<Object> elements = DynamicArrays.valuesOf(object);
+
+            return toArray(elements);
+        }
+
+        final EClass modelClass = object.eClass();
+        final ObjectNode valuesNode = NODES.objectNode();
+        for(final EStructuralFeature feature : ModelFeatures.of(modelClass)) {
+            final String name = feature.getName();
+            final Object value = object.eGet(feature);
+            final JsonNode valueNode = toValue(value);
+            valuesNode.set(name, valueNode);
+        }
+
+        final ObjectNode modelNode = NODES.objectNode();
+        final String type = EcoreModels.typeNameOf(modelClass);
+        modelNode.put("type", type);
+        modelNode.set("values", valuesNode);
+
+        return modelNode;
+    }
+
+    /**
+     * @return The non-finite value as a JSON string.
+     */
+    private static JsonNode toNonFiniteText(final double value) {
+        final String literal = nonFiniteLiteral(value);
+
+        return NODES.stringNode(literal);
+    }
+
+    /**
+     * @return The number as a JSON number, or as a string if it is not finite.
+     */
+    static JsonNode toNumber(final Number number) {
+        return switch(number) {
+            case Double value when !Double.isFinite(value) -> toNonFiniteText(value);
+            case Float value when !Float.isFinite(value) -> toNonFiniteText(value);
+            case Double value -> NODES.numberNode(value);
+            case Float value -> NODES.numberNode(value);
+            case Long value -> NODES.numberNode(value);
+            case Integer value -> NODES.numberNode(value);
+            case Short value -> NODES.numberNode(value);
+            case Byte value -> NODES.numberNode(value);
+            default -> throw new IllegalStateException("Unsupported number type " + number.getClass().getName()
+                                                       + ".");
+        };
+    }
+
+    /**
+     * @return The problem with its name, goals and the configuration of its optimisation
+     *   function.
+     * @throws IllegalStateException if the problem has no optimisation function.
+     */
+    private ObjectNode toProblem(final Problem problem, final Goals goals) {
+        final ObjectNode problemNode = NODES.objectNode();
+        final String name = problem.getName();
+        problemNode.put("name", name);
+
+        final ArrayNode goalNodes = problemNode.putArray("goals");
+        goals.goals()
+             .stream()
+             .map(goal -> toGoal(goal, problem))
+             .forEach(goalNodes::add);
+
+        final EObject function = problem.getOptimisationFunction();
+        if(function == null) {
+            throw new IllegalStateException("The problem '" + name + "' has no optimisation function.");
+        }
+
+        final ObjectNode functionNode = configurations.toConfiguration(function);
+        problemNode.set("function", functionNode);
+
+        return problemNode;
     }
 
     /**
@@ -660,36 +880,29 @@ public class MemoryModelJson {
      */
     private static ObjectNode toPropertyDefinition(final PropertyDefinition definition) {
         final ObjectNode definitionNode = NODES.objectNode();
-        definitionNode.put("name", definition.getName());
+        final String name = definition.getName();
+        definitionNode.put("name", name);
 
-        final String scope = lowerCaseNameOf(definition.getScope());
+        final PropertyScope scopeLiteral = definition.getScope();
+        final String scope = lowerCaseNameOf(scopeLiteral);
         definitionNode.put("scope", scope);
 
-        final String valueType = lowerCaseNameOf(definition.getValueType());
+        final PropertyValueType valueTypeLiteral = definition.getValueType();
+        final String valueType = lowerCaseNameOf(valueTypeLiteral);
         definitionNode.put("valueType", valueType);
-        definitionNode.put("list", definition.isList());
 
-        final String description = Objects.requireNonNullElse(definition.getDescription(), "");
+        final boolean list = definition.isList();
+        definitionNode.put("list", list);
+
+        final String declaredDescription = definition.getDescription();
+        final String description = Objects.requireNonNullElse(declaredDescription, "");
         definitionNode.put("description", description);
 
         return definitionNode;
     }
 
     /**
-     * Adds the properties, keyed by property name in the order they were recorded, as
-     *   {@code "properties"}. Nothing is added if there are none.
-     */
-    private static void addProperties(final ObjectNode node, final EMap<String, Object> properties) {
-        if(properties.isEmpty()) {
-            return;
-        }
-
-        final ObjectNode propertiesNode = node.putObject("properties");
-        properties.forEach(entry -> propertiesNode.set(entry.getKey(), toPropertyValue(entry.getValue())));
-    }
-
-    /**
-     * @return The property value as a JSON value; a list becomes an array.
+     * @return The property value as a JSON value, a list as an array.
      */
     private static JsonNode toPropertyValue(final Object value) {
         return switch(value) {
@@ -703,59 +916,9 @@ public class MemoryModelJson {
                       .forEach(array::add);
                 yield array;
             }
-            default -> throw new IllegalStateException("Unsupported property value type " + value.getClass().getName() + ".");
+            default -> throw new IllegalStateException("Unsupported property value type "
+                                                       + value.getClass().getName() + ".");
         };
-    }
-
-    /**
-     * @return The values of the metrics, keyed by metric name, in the order they were recorded.
-     */
-    private static ObjectNode toMetrics(final EMap<String, Number> metrics) {
-        final ObjectNode metricsNode = NODES.objectNode();
-        metrics.forEach(entry -> metricsNode.set(entry.getKey(), toNumber(entry.getValue())));
-
-        return metricsNode;
-    }
-
-    /**
-     * @return The number as a JSON number, or as a string if it is not finite.
-     */
-    static JsonNode toNumber(final Number number) {
-        return switch(number) {
-            case Double value when !Double.isFinite(value) -> NODES.stringNode(nonFiniteLiteral(value));
-            case Float value when !Float.isFinite(value) -> NODES.stringNode(nonFiniteLiteral(value));
-            case Double value -> NODES.numberNode(value);
-            case Float value -> NODES.numberNode(value);
-            case Long value -> NODES.numberNode(value);
-            case Integer value -> NODES.numberNode(value);
-            case Short value -> NODES.numberNode(value);
-            case Byte value -> NODES.numberNode(value);
-            default -> throw new IllegalStateException("Unsupported number type " + number.getClass().getName() + ".");
-        };
-    }
-
-    /**
-     * @return The problem with its name, goals and the configuration of its optimisation
-     *   function.
-     * @throws IllegalStateException if the problem has no optimisation function.
-     */
-    private ObjectNode toProblem(final Problem problem, final Goals goals) {
-        final ObjectNode problemNode = NODES.objectNode();
-        problemNode.put("name", problem.getName());
-
-        final ArrayNode goalNodes = problemNode.putArray("goals");
-        goals.goals()
-             .stream()
-             .map(goal -> toGoal(goal, problem))
-             .forEach(goalNodes::add);
-
-        final EObject function = problem.getOptimisationFunction();
-        if(function == null) {
-            throw new IllegalStateException("The problem '" + problem.getName() + "' has no optimisation function.");
-        }
-        problemNode.set("function", configurations.toConfiguration(function));
-
-        return problemNode;
     }
 
     /**
@@ -763,8 +926,12 @@ public class MemoryModelJson {
      */
     private static ObjectNode toRank(final Rank rank) {
         final ObjectNode rankNode = NODES.objectNode();
-        rankNode.put("number", rank.getNumber());
-        rankNode.set("members", toIds(rank.getMembers()));
+        final int number = rank.getNumber();
+        rankNode.put("number", number);
+
+        final List<IndividualRecord> members = rank.getMembers();
+        final ArrayNode memberIds = toIds(members);
+        rankNode.set("members", memberIds);
 
         return rankNode;
     }
@@ -798,14 +965,17 @@ public class MemoryModelJson {
                                                        + relationship.eClass().getName() + ".");
         }
 
-        relationshipNode.set("targets", toIds(relationship.getTarget()));
+        final List<Individual> targets = relationship.getTarget();
+        final ArrayNode targetIds = toIds(targets);
+        relationshipNode.set("targets", targetIds);
 
         if(relationship instanceof Recombination recombination && recombination.getOther() != null) {
             final int partner = partnerOf(recombination);
             relationshipNode.put("partner", partner);
         }
 
-        addProperties(relationshipNode, relationship.getProperties());
+        final EMap<String, Object> properties = relationship.getProperties();
+        addProperties(relationshipNode, properties);
 
         return relationshipNode;
     }
@@ -815,30 +985,17 @@ public class MemoryModelJson {
      *   integers that every JSON reader represents exactly), run and, in the evaluation setup,
      *   repetition and target.
      */
-    /**
-     * Adds the components whose results may not be reproducible on other platforms, if there
-     *   are any.
-     */
-    private static void addReproducibility(final ObjectNode setupNode, final List<ReproducibilityNote> notes) {
-        if(notes.isEmpty()) {
-            return;
-        }
-
-        final ArrayNode reproducibility = setupNode.putArray("reproducibility");
-        for(final ReproducibilityNote note : notes) {
-            final ObjectNode noteNode = reproducibility.addObject();
-            noteNode.put("component", note.getComponent());
-            noteNode.put("reason", note.getReason());
-        }
-    }
-
     private static ObjectNode toSetup(final RunSetup setup) {
         final ObjectNode setupNode = NODES.objectNode();
-        setupNode.put("evoalVersion", setup.evoalVersion());
+        final String evoalVersion = setup.evoalVersion();
+        setupNode.put("evoalVersion", evoalVersion);
 
-        final String seed = Long.toString(setup.seed());
+        final long seedValue = setup.seed();
+        final String seed = Long.toString(seedValue);
         setupNode.put("seed", seed);
-        setupNode.put("run", setup.run());
+
+        final long run = setup.run();
+        setupNode.put("run", run);
 
         final EvaluationPosition position = setup.evaluationPosition();
         if(position != null) {
@@ -857,43 +1014,25 @@ public class MemoryModelJson {
         switch(step) {
             case OrderedIterationStep ordered -> {
                 stepNode.put("kind", "ordered");
-                stepNode.put("description", Objects.requireNonNullElse(step.getDescription(), ""));
-                stepNode.set("ranks", toRanks(ordered.getRanks()));
+                putDescription(stepNode, step);
+
+                final List<Rank> rankList = ordered.getRanks();
+                final ArrayNode ranks = toRanks(rankList);
+                stepNode.set("ranks", ranks);
             }
             case UnorderedIterationStep unordered -> {
                 stepNode.put("kind", "unordered");
-                stepNode.put("description", Objects.requireNonNullElse(step.getDescription(), ""));
-                stepNode.set("individuals", toIds(unordered.getIndividuals()));
+                putDescription(stepNode, step);
+
+                final List<IndividualRecord> individualList = unordered.getIndividuals();
+                final ArrayNode individuals = toIds(individualList);
+                stepNode.set("individuals", individuals);
             }
-            default -> throw new IllegalStateException("Unsupported iteration step " + step.eClass().getName() + ".");
+            default -> throw new IllegalStateException("Unsupported iteration step " + step.eClass().getName()
+                                                       + ".");
         }
 
         return stepNode;
-    }
-
-    /**
-     * @return The object of a model as JSON: the name of its type ({@link EcoreModels#typeNameOf},
-     *   the DL type or {@code <nsURI>#//<class>} for a class of a metamodel) and the values of its
-     *   features ({@link ModelFeatures}), keyed by feature name; a contained object is written the
-     *   same way (a tree). An array object of a multi-dimensional array is written as the array of
-     *   its elements.
-     */
-    private static JsonNode toModel(final EObject object) {
-        if(DynamicArrays.isArray(object)) {
-            final List<Object> elements = DynamicArrays.valuesOf(object);
-
-            return toArray(elements);
-        }
-
-        final ObjectNode valuesNode = NODES.objectNode();
-        ModelFeatures.of(object.eClass())
-                     .forEach(feature -> valuesNode.set(feature.getName(), toValue(object.eGet(feature))));
-
-        final ObjectNode modelNode = NODES.objectNode();
-        modelNode.put("type", EcoreModels.typeNameOf(object.eClass()));
-        modelNode.set("values", valuesNode);
-
-        return modelNode;
     }
 
     /**
@@ -907,16 +1046,17 @@ public class MemoryModelJson {
             case Number number -> toNumber(number);
             case Boolean bool -> NODES.booleanNode(bool);
             case String string -> NODES.stringNode(string);
-            case Enumerator literal -> NODES.stringNode(literal.getName());
+            case Enumerator literal -> toLiteralText(literal);
             case Collection<?> collection -> toArray(collection);
-            case Object[] array -> toArray(List.of(array));
+            case Object[] array -> toArray(array);
             case EObject object -> toModel(object);
-            default -> throw new IllegalStateException("Unsupported value type " + value.getClass().getName() + ".");
+            default -> throw new IllegalStateException("Unsupported value type " + value.getClass().getName()
+                                                       + ".");
         };
     }
 
     /**
-     * @return The values of all features of the object's space, keyed by feature name; empty if
+     * @return The values of all features of the object's space, keyed by feature name, empty if
      *   there is no object (e.g., an individual that is not evaluated).
      */
     private static ObjectNode toValues(final TypedEObject values) {
@@ -925,9 +1065,11 @@ public class MemoryModelJson {
             return valuesNode;
         }
 
-        values.eClass()
-              .getEAllStructuralFeatures()
-              .forEach(feature -> valuesNode.set(feature.getName(), valueOf(values, feature)));
+        for(final EStructuralFeature feature : values.eClass().getEAllStructuralFeatures()) {
+            final String name = feature.getName();
+            final JsonNode valueNode = valueOf(values, feature);
+            valuesNode.set(name, valueNode);
+        }
 
         return valuesNode;
     }

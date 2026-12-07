@@ -2,97 +2,173 @@ package de.evoal.optimisation.api.run;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import org.mockito.Mockito;
 
 import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.optimisation.api.fitness.Evaluation;
 
+/**
+ * The age, the lineage and the copies of a candidate ({@link Candidate}) and the lineage on its own
+ *   ({@link Lineage}).
+ */
 public class CandidateTest {
-    private final Candidate candidate = new Candidate(Mockito.mock(TypedEObject.class), Lineage.NONE);
+    private Candidate candidate;
 
-    @Test
-    public void aNewCandidateHasAgeZero() {
-        Assertions.assertEquals(0, candidate.age());
-        Assertions.assertEquals(0, new Candidate(candidate.input(), Lineage.mutation(candidate.survivor())).age());
+    @BeforeEach
+    public void setUp() {
+        final TypedEObject input = Mockito.mock(TypedEObject.class);
+        candidate = new Candidate(input, Lineage.NONE);
     }
 
-    @Test
-    public void aSurvivorIsOneIterationOlderAndAnIdentity() {
-        // when
-        final Candidate survivor = candidate.survivor().survivor();
+    @Nested
+    @DisplayName("given a new candidate without predecessors")
+    class NewCandidate {
+        @Test
+        public void aCopyKeepsTheAgeButNotTheProperties() {
+            // given
+            final Candidate survivor = candidate.survivor();
+            survivor.setProperty("reason", "test");
 
-        // then
-        Assertions.assertEquals(2, survivor.age());
-        Assertions.assertEquals(Lineage.Kind.IDENTITY, survivor.lineage().kind());
-        Assertions.assertSame(candidate.input(), survivor.input());
+            // when
+            final Candidate copy = survivor.copy();
+
+            // then
+            final int age = copy.age();
+            final Map<String, Object> properties = copy.properties();
+            final Map<String, Object> noProperties = Map.of();
+
+            Assertions.assertEquals(1, age);
+            Assertions.assertEquals(noProperties, properties);
+        }
+
+        @Test
+        public void aNewCandidateHasAgeZero() {
+            // given
+            final TypedEObject input = candidate.input();
+            final Candidate survivor = candidate.survivor();
+            final Lineage mutation = Lineage.mutation(survivor);
+
+            // when
+            final int age = candidate.age();
+            final Candidate child = new Candidate(input, mutation);
+            final int ageOfChild = child.age();
+
+            // then
+            Assertions.assertEquals(0, age);
+            Assertions.assertEquals(0, ageOfChild);
+        }
+
+        @Test
+        public void aRecordedCandidateForgetsItsPredecessorsButItsSurvivorStillRefersToIt() {
+            // given
+            final TypedEObject input = candidate.input();
+            final Lineage mutation = Lineage.mutation(candidate);
+            final Lineage identity = Lineage.identity(candidate);
+            final Candidate child = new Candidate(input, mutation, identity);
+
+            // when
+            child.forgetPredecessors();
+            final Candidate survivor = child.survivor();
+
+            // then
+            final Lineage lineage = child.lineage();
+            final Lineage stepLineage = child.stepLineage();
+            final Lineage.Kind kind = lineage.kind();
+            final Executable predecessors = () -> lineage.predecessors();
+            final Executable predecessor = () -> lineage.predecessor();
+            final Lineage lineageOfSurvivor = survivor.lineage();
+            final Candidate predecessorOfSurvivor = lineageOfSurvivor.predecessor();
+
+            Assertions.assertEquals(Lineage.Kind.RECORDED, kind);
+            Assertions.assertSame(lineage, stepLineage);
+            Assertions.assertThrows(IllegalStateException.class, predecessors);
+            Assertions.assertThrows(IllegalStateException.class, predecessor);
+            Assertions.assertSame(child, predecessorOfSurvivor);
+        }
+
+        @Test
+        public void aReEvaluatedCandidateKeepsItsInfluences() {
+            // given
+            final List<Candidate> targets = List.of(candidate);
+            final Lineage mutation = Lineage.mutation(candidate);
+            final Lineage influenced = mutation.withInfluence("personal-best", targets);
+            final TypedEObject input = Mockito.mock(TypedEObject.class);
+            final Candidate member = new Candidate(input, influenced);
+            final Evaluation evaluation = Mockito.mock(Evaluation.class);
+
+            // when
+            final Candidate reEvaluated = member.reEvaluated(evaluation, "re-evaluated");
+
+            // then
+            final Lineage lineage = reEvaluated.lineage();
+            final List<Lineage.Influence> expected = influenced.influences();
+            final List<Lineage.Influence> actual = lineage.influences();
+
+            Assertions.assertEquals(expected, actual);
+        }
+
+        @Test
+        public void aSurvivorIsOneIterationOlderAndAnIdentity() {
+            // when
+            final Candidate firstSurvivor = candidate.survivor();
+            final Candidate survivor = firstSurvivor.survivor();
+
+            // then
+            final int age = survivor.age();
+            final Lineage lineage = survivor.lineage();
+            final Lineage.Kind kind = lineage.kind();
+            final TypedEObject expectedInput = candidate.input();
+            final TypedEObject input = survivor.input();
+
+            Assertions.assertEquals(2, age);
+            Assertions.assertEquals(Lineage.Kind.IDENTITY, kind);
+            Assertions.assertSame(expectedInput, input);
+        }
     }
 
-    @Test
-    public void aCopyKeepsTheAgeButNotTheProperties() {
-        // given
-        final Candidate survivor = candidate.survivor();
-        survivor.setProperty("reason", "test");
+    @Nested
+    @DisplayName("given the lineage of a candidate")
+    class LineageOfACandidate {
+        @Test
+        public void aRecordedLineageHasNoPredecessorsAndNoProperties() {
+            // given
+            final List<Candidate> predecessors = List.of(candidate);
 
-        // when
-        final Candidate copy = survivor.copy();
+            // when
+            final Executable creation = () -> new Lineage(Lineage.Kind.RECORDED, predecessors);
+            final Executable addition = () -> Lineage.RECORDED.withProperty("reason", "test");
 
-        // then
-        Assertions.assertEquals(1, copy.age());
-        Assertions.assertEquals(Map.of(), copy.properties());
-    }
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, creation);
+            Assertions.assertThrows(IllegalArgumentException.class, addition);
+        }
 
-    @Test
-    public void aRecordedCandidateForgetsItsPredecessorsButItsSurvivorStillRefersToIt() {
-        // given
-        final Candidate child = new Candidate(candidate.input(), Lineage.mutation(candidate),
-                                              Lineage.identity(candidate));
+        @Test
+        public void lineagePropertiesKeepTheirOrder() {
+            // when
+            final Lineage lineage = Lineage.replacement(candidate)
+                                           .withProperty("b", 1L)
+                                           .withProperty("a", "x");
 
-        // when
-        child.forgetPredecessors();
-        final Candidate survivor = child.survivor();
+            // then
+            final Map<String, Object> properties = lineage.properties();
+            final Set<String> keys = properties.keySet();
+            final List<String> names = List.copyOf(keys);
+            final List<String> expectedNames = List.of("b", "a");
+            final Candidate predecessor = lineage.predecessor();
 
-        // then
-        Assertions.assertEquals(Lineage.Kind.RECORDED, child.lineage().kind());
-        Assertions.assertSame(child.lineage(), child.stepLineage());
-        Assertions.assertThrows(IllegalStateException.class, () -> child.lineage().predecessors());
-        Assertions.assertThrows(IllegalStateException.class, () -> child.lineage().predecessor());
-        Assertions.assertSame(child, survivor.lineage().predecessor());
-    }
-
-    @Test
-    public void aRecordedLineageHasNoPredecessorsAndNoProperties() {
-        Assertions.assertThrows(IllegalArgumentException.class,
-                                () -> new Lineage(Lineage.Kind.RECORDED, List.of(candidate)));
-        Assertions.assertThrows(IllegalArgumentException.class,
-                                () -> Lineage.RECORDED.withProperty("reason", "test"));
-    }
-
-    @Test
-    public void lineagePropertiesKeepTheirOrder() {
-        // when
-        final Lineage lineage = Lineage.replacement(candidate)
-                                       .withProperty("b", 1L)
-                                       .withProperty("a", "x");
-
-        // then
-        Assertions.assertEquals(List.of("b", "a"), List.copyOf(lineage.properties().keySet()));
-        Assertions.assertEquals(candidate, lineage.predecessor());
-    }
-
-    @Test
-    public void aReEvaluatedCandidateKeepsItsInfluences() {
-        // given
-        final Lineage influenced = Lineage.mutation(candidate).withInfluence("personal-best", List.of(candidate));
-        final Candidate member = new Candidate(Mockito.mock(TypedEObject.class), influenced);
-
-        // when
-        final Candidate reEvaluated = member.reEvaluated(Mockito.mock(Evaluation.class), "re-evaluated");
-
-        // then
-        Assertions.assertEquals(influenced.influences(), reEvaluated.lineage().influences());
+            Assertions.assertEquals(expectedNames, names);
+            Assertions.assertEquals(candidate, predecessor);
+        }
     }
 }

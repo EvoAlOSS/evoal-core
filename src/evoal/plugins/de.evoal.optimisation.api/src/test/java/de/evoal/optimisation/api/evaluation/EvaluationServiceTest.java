@@ -18,11 +18,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import org.mockito.ArgumentMatchers;
+import org.mockito.MockSettings;
 import org.mockito.Mockito;
+import org.mockito.invocation.InvocationOnMock;
 
 import de.evoal.core.api.random.EvaluationTask;
 import de.evoal.core.api.random.RandomService;
@@ -45,6 +48,10 @@ import de.evoal.optimisation.api.events.RunListener;
 import de.evoal.optimisation.api.execution.ExecutionRecorder;
 import de.evoal.optimisation.api.execution.MetricContributor;
 
+/**
+ * The evaluation service ({@link EvaluationService}): counting the evaluations per source, the budgets with their
+ *   exhaustion policies, the metrics of the counters and budgets, and the evaluation of batches on several threads.
+ */
 public class EvaluationServiceTest {
     private final TypedEObject candidate = Mockito.mock(TypedEObject.class);
 
@@ -54,23 +61,59 @@ public class EvaluationServiceTest {
 
     private OptimisationFunction function;
 
+    private final RunListener listener = Mockito.mock(RunListener.class);
+
     private final TypedEObject output = Mockito.mock(TypedEObject.class);
+
+    private RandomService randomService;
 
     private final ExecutionRecorder recorder = new ExecutionRecorder();
 
-    private final EvaluationService service = new EvaluationService();
-
-    private final RandomService randomService = Mockito.spy(RandomService.withSeed(42));
-
     private final RunEventDispatcher events = new RunEventDispatcher(recorder);
 
-    private final RunListener listener = Mockito.mock(RunListener.class);
+    private final EvaluationService service = new EvaluationService();
+
+    /**
+     * Adds the candidate of the event {@link IndividualEvaluated} that the listener received.
+     */
+    private static boolean addCandidate(final List<TypedEObject> published, final InvocationOnMock invocation) {
+        final IndividualEvaluated event = invocation.getArgument(0);
+        final TypedEObject evaluated = event.candidate();
+
+        return published.add(evaluated);
+    }
+
+    /**
+     * @return {@code n} distinct candidates.
+     */
+    private static List<TypedEObject> candidates(final int n) {
+        final List<TypedEObject> candidates = new ArrayList<>();
+        for(int i = 0; i < n; ++i) {
+            final TypedEObject candidate = Mockito.mock(TypedEObject.class, "candidate-" + i);
+            candidates.add(candidate);
+        }
+
+        return candidates;
+    }
 
     /**
      * @return Whether the definition is the one of the metric {@value EvaluationService#INTERRUPTED_METRIC}.
      */
     private static boolean definesInterruption(final MetricDefinition definition) {
-        return EvaluationService.INTERRUPTED_METRIC.equals(definition.getName());
+        final String name = definition.getName();
+
+        return EvaluationService.INTERRUPTED_METRIC.equals(name);
+    }
+
+    /**
+     * @return The metric definition of the given name.
+     */
+    private MetricDefinition definitionNamed(final String name) {
+        return execution.getMetricDefinitions()
+                        .stream()
+                        .filter(definition -> definition.getName().equals(name))
+                        .findFirst()
+                        .orElseThrow();
     }
 
     private void evaluateTimes(final int numberOfEvaluations) {
@@ -79,8 +122,32 @@ public class EvaluationServiceTest {
         }
     }
 
+    /**
+     * @return The execution metric of the given name.
+     */
+    private Number executionMetric(final String name) {
+        return execution.getMetrics()
+                        .get(name);
+    }
+
+    /**
+     * @return A function that reports the given evaluation sources.
+     */
+    private static OptimisationFunction functionWithSources(final Set<EvaluationSource> sources) {
+        final MockSettings settings = Mockito.withSettings()
+                                             .extraInterfaces(EvaluationSourceProvider.class);
+        final OptimisationFunction function = Mockito.mock(OptimisationFunction.class, settings);
+        Mockito.when(((EvaluationSourceProvider) function).getEvaluationSources())
+               .thenReturn(sources);
+
+        return function;
+    }
+
     @BeforeEach
     public void injectDependencies() throws Exception {
+        final RandomService seeded = RandomService.withSeed(42);
+        randomService = Mockito.spy(seeded);
+
         final Field producerField = EvaluationService.class.getDeclaredField("componentProducer");
         producerField.setAccessible(true);
         producerField.set(service, componentProducer);
@@ -88,7 +155,8 @@ public class EvaluationServiceTest {
         final Field eventsField = EvaluationService.class.getDeclaredField("events");
         eventsField.setAccessible(true);
         eventsField.set(service, events);
-        events.dispatchTo(List.of(listener));
+        final List<RunListener> listeners = List.of(listener);
+        events.dispatchTo(listeners);
 
         final Field randomField = EvaluationService.class.getDeclaredField("randomService");
         randomField.setAccessible(true);
@@ -117,16 +185,18 @@ public class EvaluationServiceTest {
     }
 
     /**
-     * Gives the service an executor with the number of threads.
+     * Makes the producer return the function and starts a run.
      */
-    private EvaluationExecutor useThreads(final int threads) throws Exception {
-        final EvaluationExecutor executor = EvaluationExecutor.withThreads(threads);
+    private void startRunWith(final OptimisationFunction function) {
+        this.function = function;
+        Mockito.when(componentProducer.create(OptimisationFunction.class,
+                                              OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION,
+                                              "algorithm.optimisation-function"))
+               .thenReturn(function);
+        Mockito.when(function.evaluate(ArgumentMatchers.any())).thenReturn(output);
 
-        final Field executorField = EvaluationService.class.getDeclaredField("executor");
-        executorField.setAccessible(true);
-        executorField.set(service, executor);
-
-        return executor;
+        recorder.defineContributions();
+        execution = recorder.getExecution();
     }
 
     /**
@@ -144,15 +214,24 @@ public class EvaluationServiceTest {
     }
 
     /**
-     * @return {@code n} distinct candidates.
+     * Makes the producer return a mocked function and starts a run.
      */
-    private static List<TypedEObject> candidates(final int n) {
-        final List<TypedEObject> candidates = new ArrayList<>();
-        for(int i = 0; i < n; ++i) {
-            candidates.add(Mockito.mock(TypedEObject.class, "candidate-" + i));
-        }
+    private void startRunWithMockedFunction() {
+        final OptimisationFunction mocked = Mockito.mock(OptimisationFunction.class);
+        startRunWith(mocked);
+    }
 
-        return candidates;
+    /**
+     * Gives the service an executor with the number of threads.
+     */
+    private EvaluationExecutor useThreads(final int threads) throws Exception {
+        final EvaluationExecutor executor = EvaluationExecutor.withThreads(threads);
+
+        final Field executorField = EvaluationService.class.getDeclaredField("executor");
+        executorField.setAccessible(true);
+        executorField.set(service, executor);
+
+        return executor;
     }
 
     /**
@@ -160,7 +239,14 @@ public class EvaluationServiceTest {
      *   and records the task context and the concurrency of its calls.
      */
     private static class RecordingFunction extends OptimisationFunctionImpl {
-        private final boolean threadSafe;
+        /**
+         * The candidates whose evaluation fails.
+         */
+        private final List<TypedEObject> failing = new ArrayList<>();
+
+        private final AtomicInteger inFlight = new AtomicInteger();
+
+        private final AtomicInteger maximumInFlight = new AtomicInteger();
 
         private final Map<TypedEObject, TypedEObject> outputs = new IdentityHashMap<>();
 
@@ -168,36 +254,38 @@ public class EvaluationServiceTest {
 
         private final Map<TypedEObject, String> threads = new ConcurrentHashMap<>();
 
-        private final AtomicInteger inFlight = new AtomicInteger();
-
-        private final AtomicInteger maximumInFlight = new AtomicInteger();
-
-        /**
-         * The candidates whose evaluation fails.
-         */
-        private final List<TypedEObject> failing = new ArrayList<>();
+        private final boolean threadSafe;
 
         RecordingFunction(final boolean threadSafe, final List<TypedEObject> candidates) {
             this.threadSafe = threadSafe;
-            candidates.forEach(c -> outputs.put(c, Mockito.mock(TypedEObject.class)));
-        }
 
-        @Override
-        public boolean isThreadSafe() {
-            return threadSafe;
+            for(final TypedEObject candidate : candidates) {
+                final TypedEObject output = Mockito.mock(TypedEObject.class);
+                outputs.put(candidate, output);
+            }
         }
 
         @Override
         public TypedEObject evaluate(final TypedEObject candidate) {
-            maximumInFlight.accumulateAndGet(inFlight.incrementAndGet(), Math::max);
+            final int current = inFlight.incrementAndGet();
+            maximumInFlight.accumulateAndGet(current, Math::max);
+
             try {
-                tasks.put(candidate, EvaluationTask.current().orElseThrow());
-                threads.put(candidate, Thread.currentThread().getName());
-                Thread.sleep(ThreadLocalRandom.current().nextInt(3));
+                final EvaluationTask task = EvaluationTask.current()
+                                                          .orElseThrow();
+                final String threadName = Thread.currentThread()
+                                                .getName();
+                final int delay = ThreadLocalRandom.current()
+                                                   .nextInt(3);
+                tasks.put(candidate, task);
+                threads.put(candidate, threadName);
+                Thread.sleep(delay);
 
                 if(failing.contains(candidate)) {
-                    throw new IllegalArgumentException(((Object)candidate).toString());
+                    final String name = ((Object) candidate).toString();
+                    throw new IllegalArgumentException(name);
                 }
+
                 return outputs.get(candidate);
             } catch(final InterruptedException e) {
                 throw new IllegalStateException(e);
@@ -205,84 +293,32 @@ public class EvaluationServiceTest {
                 inFlight.decrementAndGet();
             }
         }
-    }
 
-    /**
-     * Makes the producer return the function and starts a run.
-     */
-    private void startRunWith(final OptimisationFunction function) {
-        this.function = function;
-        Mockito.when(componentProducer.create(OptimisationFunction.class,
-                                              OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION,
-                                              "algorithm.optimisation-function"))
-               .thenReturn(function);
-        Mockito.when(function.evaluate(ArgumentMatchers.any())).thenReturn(output);
-
-        recorder.defineContributions();
-        execution = recorder.getExecution();
+        @Override
+        public boolean isThreadSafe() {
+            return threadSafe;
+        }
     }
 
     @Nested
     @DisplayName("given a real optimisation function")
     class RealFunction {
-        @BeforeEach
-        public void startRun() {
-            startRunWith(Mockito.mock(OptimisationFunction.class));
-        }
-
         @Test
-        public void definesACounterMetricPerSource() {
-            // then
-            Assertions.assertEquals(2, execution.getMetricDefinitions().size());
-            for(final EvaluationSource source : EvaluationSource.values()) {
-                final MetricDefinition definition = execution.getMetricDefinitions()
-                                                             .stream()
-                                                             .filter(d -> d.getName().equals(source.getMetricName()))
-                                                             .findFirst()
-                                                             .orElseThrow();
-                Assertions.assertEquals(MetricKind.COUNTER, definition.getKind());
-                Assertions.assertEquals(MetricScope.ITERATION, definition.getScope());
-            }
-        }
-
-        @Test
-        public void returnsTheResultOfTheFunction() {
-            // when
-            final TypedEObject result = service.evaluate(candidate);
-
-            // then
-            Assertions.assertSame(output, result);
-        }
-
-        @Test
-        public void countsEveryEvaluationAsReal() {
-            // when
-            evaluateTimes(3);
-
-            // then
-            Assertions.assertEquals(3, service.numberOfEvaluations(EvaluationSource.REAL));
-            Assertions.assertEquals(0, service.numberOfEvaluations(EvaluationSource.SURROGATE));
-        }
-
-        @Test
-        public void publishesTheEvaluation() {
-            // when
-            service.evaluate(candidate);
-
-            // then
-            Mockito.verify(listener).on(new IndividualEvaluated(candidate, output, Set.of(EvaluationSource.REAL)));
-        }
-
-        @Test
-        public void doesNotPublishAFailedEvaluation() {
+        public void bindsTheTaskOfEachEvaluation() {
             // given
-            Mockito.when(function.evaluate(candidate)).thenThrow(new IllegalStateException("simulation failed"));
+            final List<EvaluationTask> tasks = new ArrayList<>();
+            Mockito.when(function.evaluate(ArgumentMatchers.any())).thenAnswer(invocation -> recordTask(tasks));
+            Mockito.doReturn(3L).when(randomService).getRun();
 
             // when
-            Assertions.assertThrows(IllegalStateException.class, () -> service.evaluate(candidate));
+            evaluateTimes(2);
 
             // then
-            Mockito.verifyNoInteractions(listener);
+            final List<EvaluationTask> expected = List.of(new EvaluationTask(3, 0), new EvaluationTask(3, 1));
+            final boolean noTaskAfterwards = EvaluationTask.current()
+                                                           .isEmpty();
+            Assertions.assertEquals(expected, tasks);
+            Assertions.assertTrue(noTaskAfterwards);
         }
 
         @Test
@@ -294,21 +330,20 @@ public class EvaluationServiceTest {
             Assertions.assertThrows(IllegalStateException.class, () -> service.evaluate(candidate));
 
             // then
-            Assertions.assertEquals(1, service.numberOfEvaluations(EvaluationSource.REAL));
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            Assertions.assertEquals(1, real);
         }
 
         @Test
-        public void writesTheCountersIntoTheIteration() {
-            // given
-            evaluateTimes(2);
-            final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
-
+        public void countsEveryEvaluationAsReal() {
             // when
-            service.contributeTo(iteration);
+            evaluateTimes(3);
 
             // then
-            Assertions.assertEquals(2L, iteration.getMetrics().get("evaluations.real"));
-            Assertions.assertEquals(0L, iteration.getMetrics().get("evaluations.surrogate"));
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            final long surrogate = service.numberOfEvaluations(EvaluationSource.SURROGATE);
+            Assertions.assertEquals(3, real);
+            Assertions.assertEquals(0, surrogate);
         }
 
         @Test
@@ -324,45 +359,105 @@ public class EvaluationServiceTest {
         }
 
         @Test
-        public void bindsTheTaskOfEachEvaluation() {
-            // given
-            final List<EvaluationTask> tasks = new java.util.ArrayList<>();
-            Mockito.when(function.evaluate(ArgumentMatchers.any())).thenAnswer(invocation -> {
-                tasks.add(EvaluationTask.current().orElseThrow());
-                return output;
-            });
-            Mockito.doReturn(3L).when(randomService).getRun();
-
+        public void definesACounterMetricPerSource() {
             // when
-            evaluateTimes(2);
+            final List<MetricDefinition> definitions = execution.getMetricDefinitions();
 
             // then
-            Assertions.assertEquals(List.of(new EvaluationTask(3, 0), new EvaluationTask(3, 1)), tasks);
-            Assertions.assertTrue(EvaluationTask.current().isEmpty());
+            final int numberOfDefinitions = definitions.size();
+            Assertions.assertEquals(2, numberOfDefinitions);
+
+            for(final EvaluationSource source : EvaluationSource.values()) {
+                final String metricName = source.getMetricName();
+                final MetricDefinition definition = definitionNamed(metricName);
+                final MetricKind kind = definition.getKind();
+                final MetricScope scope = definition.getScope();
+
+                Assertions.assertEquals(MetricKind.COUNTER, kind);
+                Assertions.assertEquals(MetricScope.ITERATION, scope);
+            }
+        }
+
+        @Test
+        public void doesNotPublishAFailedEvaluation() {
+            // given
+            Mockito.when(function.evaluate(candidate)).thenThrow(new IllegalStateException("simulation failed"));
+
+            // when
+            Assertions.assertThrows(IllegalStateException.class, () -> service.evaluate(candidate));
+
+            // then
+            Mockito.verifyNoInteractions(listener);
+        }
+
+        @Test
+        public void publishesTheEvaluation() {
+            // when
+            service.evaluate(candidate);
+
+            // then
+            final Set<EvaluationSource> sources = Set.of(EvaluationSource.REAL);
+            final IndividualEvaluated expected = new IndividualEvaluated(candidate, output, sources);
+            Mockito.verify(listener).on(expected);
+        }
+
+        /**
+         * Notes the task of the current evaluation and returns the output.
+         */
+        private TypedEObject recordTask(final List<EvaluationTask> tasks) {
+            final EvaluationTask task = EvaluationTask.current()
+                                                      .orElseThrow();
+            tasks.add(task);
+
+            return output;
+        }
+
+        @Test
+        public void returnsTheResultOfTheFunction() {
+            // when
+            final TypedEObject result = service.evaluate(candidate);
+
+            // then
+            Assertions.assertSame(output, result);
+        }
+
+        @BeforeEach
+        public void startRun() {
+            startRunWithMockedFunction();
+        }
+
+        @Test
+        public void writesTheCountersIntoTheIteration() {
+            // given
+            evaluateTimes(2);
+            final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
+
+            // when
+            service.contributeTo(iteration);
+
+            // then
+            final Number real = iteration.getMetrics()
+                                         .get("evaluations.real");
+            final Number surrogate = iteration.getMetrics()
+                                              .get("evaluations.surrogate");
+            Assertions.assertEquals(2L, real);
+            Assertions.assertEquals(0L, surrogate);
         }
     }
 
     @Nested
     @DisplayName("given a surrogate function")
     class SurrogateFunction {
-        @BeforeEach
-        public void startRun() {
-            final OptimisationFunction surrogate = Mockito.mock(OptimisationFunction.class,
-                    Mockito.withSettings().extraInterfaces(EvaluationSourceProvider.class));
-            Mockito.when(((EvaluationSourceProvider)surrogate).getEvaluationSources())
-                   .thenReturn(Set.of(EvaluationSource.SURROGATE));
-
-            startRunWith(surrogate);
-        }
-
         @Test
         public void countsEveryEvaluationAsSurrogate() {
             // when
             evaluateTimes(3);
 
             // then
-            Assertions.assertEquals(0, service.numberOfEvaluations(EvaluationSource.REAL));
-            Assertions.assertEquals(3, service.numberOfEvaluations(EvaluationSource.SURROGATE));
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            final long surrogate = service.numberOfEvaluations(EvaluationSource.SURROGATE);
+            Assertions.assertEquals(0, real);
+            Assertions.assertEquals(3, surrogate);
         }
 
         @Test
@@ -374,26 +469,19 @@ public class EvaluationServiceTest {
             evaluateTimes(3);
 
             // then
-            Assertions.assertEquals(3, service.numberOfEvaluations(EvaluationSource.SURROGATE));
-            Assertions.assertEquals(OptionalLong.empty(), service.remainingEvaluations());
+            final long surrogate = service.numberOfEvaluations(EvaluationSource.SURROGATE);
+            final OptionalLong remaining = service.remainingEvaluations();
+            final OptionalLong expectedRemaining = OptionalLong.empty();
+            Assertions.assertEquals(3, surrogate);
+            Assertions.assertEquals(expectedRemaining, remaining);
         }
 
-        @Test
-        public void usesABudgetOfSurrogateEvaluations() {
-            // given
-            service.limit(EvaluationCount.SURROGATE, 2, ExhaustionPolicy.CUT_OFF);
-            evaluateTimes(2);
+        @BeforeEach
+        public void startRun() {
+            final Set<EvaluationSource> sources = Set.of(EvaluationSource.SURROGATE);
+            final OptimisationFunction surrogate = functionWithSources(sources);
 
-            // when
-            final EvaluationBudgetExhaustedException exception =
-                    Assertions.assertThrows(EvaluationBudgetExhaustedException.class,
-                                            () -> service.evaluate(candidate));
-
-            // then
-            Assertions.assertEquals(EvaluationCount.SURROGATE, exception.getCounted());
-            Assertions.assertEquals(2, service.numberOfEvaluations(EvaluationSource.SURROGATE));
-            Assertions.assertEquals(OptionalLong.of(0), service.remainingEvaluations());
-            Assertions.assertEquals(2L, execution.getMetrics().get("evaluations.surrogate.budget"));
+            startRunWith(surrogate);
         }
 
         @Test
@@ -408,36 +496,61 @@ public class EvaluationServiceTest {
                                             () -> service.evaluate(candidate));
 
             // then
-            Assertions.assertEquals(EvaluationCount.ALL, exception.getCounted());
-            Assertions.assertEquals(2, service.numberOfEvaluations(EvaluationCount.ALL));
-            Assertions.assertEquals(2L, execution.getMetrics().get("evaluations.all.budget"));
+            final EvaluationCount counted = exception.getCounted();
+            final long all = service.numberOfEvaluations(EvaluationCount.ALL);
+            final Number budget = executionMetric("evaluations.all.budget");
+            Assertions.assertEquals(EvaluationCount.ALL, counted);
+            Assertions.assertEquals(2, all);
+            Assertions.assertEquals(2L, budget);
+        }
+
+        @Test
+        public void usesABudgetOfSurrogateEvaluations() {
+            // given
+            service.limit(EvaluationCount.SURROGATE, 2, ExhaustionPolicy.CUT_OFF);
+            evaluateTimes(2);
+
+            // when
+            final EvaluationBudgetExhaustedException exception =
+                    Assertions.assertThrows(EvaluationBudgetExhaustedException.class,
+                                            () -> service.evaluate(candidate));
+
+            // then
+            final EvaluationCount counted = exception.getCounted();
+            final long surrogate = service.numberOfEvaluations(EvaluationSource.SURROGATE);
+            final OptionalLong remaining = service.remainingEvaluations();
+            final OptionalLong expectedRemaining = OptionalLong.of(0);
+            final Number budget = executionMetric("evaluations.surrogate.budget");
+            Assertions.assertEquals(EvaluationCount.SURROGATE, counted);
+            Assertions.assertEquals(2, surrogate);
+            Assertions.assertEquals(expectedRemaining, remaining);
+            Assertions.assertEquals(2L, budget);
         }
     }
 
     @Nested
     @DisplayName("given cut-off budgets of the real and of all evaluations")
     class SeveralBudgets {
-        @BeforeEach
-        public void startRun() {
-            startRunWith(Mockito.mock(OptimisationFunction.class));
-        }
-
         @Test
-        public void theSmallerRealBudgetStopsTheEvaluations() {
+        public void aBudgetOfAllEvaluationsDoesNotChangeTheRealBudget() {
             // given
-            service.limit(EvaluationCount.REAL, 2, ExhaustionPolicy.CUT_OFF);
-            service.limit(EvaluationCount.ALL, 5, ExhaustionPolicy.CUT_OFF);
+            service.limit(EvaluationCount.ALL, 3, ExhaustionPolicy.CUT_OFF);
 
             // when
-            evaluateTimes(1);
+            final Executable limiting = () -> service.limit(EvaluationCount.REAL, 2, ExhaustionPolicy.CUT_OFF);
 
             // then
-            Assertions.assertEquals(OptionalLong.of(1), service.remainingEvaluations());
-            service.evaluate(candidate);
-            final EvaluationBudgetExhaustedException exception =
-                    Assertions.assertThrows(EvaluationBudgetExhaustedException.class,
-                                            () -> service.evaluate(candidate));
-            Assertions.assertEquals(EvaluationCount.REAL, exception.getCounted());
+            Assertions.assertDoesNotThrow(limiting);
+
+            final Number allBudget = executionMetric("evaluations.all.budget");
+            final Number realBudget = executionMetric("evaluations.real.budget");
+            Assertions.assertEquals(3L, allBudget);
+            Assertions.assertEquals(2L, realBudget);
+        }
+
+        @BeforeEach
+        public void startRun() {
+            startRunWithMockedFunction();
         }
 
         @Test
@@ -450,70 +563,45 @@ public class EvaluationServiceTest {
             evaluateTimes(3);
 
             // then
-            Assertions.assertEquals(OptionalLong.of(0), service.remainingEvaluations());
+            final OptionalLong remaining = service.remainingEvaluations();
+            final OptionalLong expectedRemaining = OptionalLong.of(0);
+            Assertions.assertEquals(expectedRemaining, remaining);
+
             final EvaluationBudgetExhaustedException exception =
                     Assertions.assertThrows(EvaluationBudgetExhaustedException.class,
                                             () -> service.evaluate(candidate));
-            Assertions.assertEquals(EvaluationCount.ALL, exception.getCounted());
-            Assertions.assertEquals(3, service.numberOfEvaluations(EvaluationSource.REAL));
+            final EvaluationCount counted = exception.getCounted();
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            Assertions.assertEquals(EvaluationCount.ALL, counted);
+            Assertions.assertEquals(3, real);
         }
 
         @Test
-        public void aBudgetOfAllEvaluationsDoesNotChangeTheRealBudget() {
+        public void theSmallerRealBudgetStopsTheEvaluations() {
             // given
-            service.limit(EvaluationCount.ALL, 3, ExhaustionPolicy.CUT_OFF);
+            service.limit(EvaluationCount.REAL, 2, ExhaustionPolicy.CUT_OFF);
+            service.limit(EvaluationCount.ALL, 5, ExhaustionPolicy.CUT_OFF);
 
-            // when, then
-            Assertions.assertDoesNotThrow(() -> service.limit(EvaluationCount.REAL, 2, ExhaustionPolicy.CUT_OFF));
-            Assertions.assertEquals(3L, execution.getMetrics().get("evaluations.all.budget"));
-            Assertions.assertEquals(2L, execution.getMetrics().get("evaluations.real.budget"));
+            // when
+            evaluateTimes(1);
+
+            // then
+            final OptionalLong remaining = service.remainingEvaluations();
+            final OptionalLong expectedRemaining = OptionalLong.of(1);
+            Assertions.assertEquals(expectedRemaining, remaining);
+
+            service.evaluate(candidate);
+            final EvaluationBudgetExhaustedException exception =
+                    Assertions.assertThrows(EvaluationBudgetExhaustedException.class,
+                                            () -> service.evaluate(candidate));
+            final EvaluationCount counted = exception.getCounted();
+            Assertions.assertEquals(EvaluationCount.REAL, counted);
         }
     }
 
     @Nested
     @DisplayName("given a cut-off budget of 2 real evaluations")
     class CutOffBudget {
-        @BeforeEach
-        public void startRun() {
-            startRunWith(Mockito.mock(OptimisationFunction.class));
-            service.limit(EvaluationSource.REAL, 2, ExhaustionPolicy.CUT_OFF);
-        }
-
-        @Test
-        public void recordsTheLimitAsExecutionMetric() {
-            // then
-            final MetricDefinition definition = execution.getMetricDefinitions()
-                                                         .stream()
-                                                         .filter(d -> d.getName().equals("evaluations.real.budget"))
-                                                         .findFirst()
-                                                         .orElseThrow();
-            Assertions.assertEquals(MetricScope.EXECUTION, definition.getScope());
-            Assertions.assertEquals(2L, execution.getMetrics().get("evaluations.real.budget"));
-        }
-
-        @Test
-        public void theSameLimitIsRejectedASecondTime() {
-            // when
-            final IllegalArgumentException exception =
-                    Assertions.assertThrows(IllegalArgumentException.class,
-                                            () -> service.limit(EvaluationSource.REAL, 2, ExhaustionPolicy.CUT_OFF));
-
-            // then
-            final String message = exception.getMessage();
-            final boolean namesTheRule = message.contains("at most one 'evaluation-budget' per 'counted-evaluations'");
-            Assertions.assertTrue(namesTheRule, message);
-        }
-
-        @Test
-        public void aLimitIsRejectedAfterTheDefinitionPhase() {
-            // given
-            recorder.beginExecution();
-
-            // when, then
-            Assertions.assertThrows(IllegalStateException.class,
-                                    () -> service.limit(EvaluationSource.SURROGATE, 3, ExhaustionPolicy.CUT_OFF));
-        }
-
         @Test
         public void aDifferentLimitIsRejected() {
             // when
@@ -528,12 +616,37 @@ public class EvaluationServiceTest {
         }
 
         @Test
+        public void aLimitIsRejectedAfterTheDefinitionPhase() {
+            // given
+            recorder.beginExecution();
+
+            // when
+            final Executable limiting = () -> service.limit(EvaluationSource.SURROGATE, 3, ExhaustionPolicy.CUT_OFF);
+
+            // then
+            Assertions.assertThrows(IllegalStateException.class, limiting);
+        }
+
+        @Test
         public void evaluatesUpToTheBudget() {
             // when
             evaluateTimes(2);
 
             // then
-            Assertions.assertEquals(2, service.numberOfEvaluations(EvaluationSource.REAL));
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            Assertions.assertEquals(2, real);
+        }
+
+        @Test
+        public void recordsTheLimitAsExecutionMetric() {
+            // when
+            final MetricDefinition definition = definitionNamed("evaluations.real.budget");
+
+            // then
+            final MetricScope scope = definition.getScope();
+            final Number budget = executionMetric("evaluations.real.budget");
+            Assertions.assertEquals(MetricScope.EXECUTION, scope);
+            Assertions.assertEquals(2L, budget);
         }
 
         @Test
@@ -547,29 +660,52 @@ public class EvaluationServiceTest {
                                             () -> service.evaluate(candidate));
 
             // then
-            Assertions.assertEquals(EvaluationCount.REAL, exception.getCounted());
-            Assertions.assertEquals(2, exception.getBudget());
-            Assertions.assertEquals(2, service.numberOfEvaluations(EvaluationSource.REAL));
+            final EvaluationCount counted = exception.getCounted();
+            final long budget = exception.getBudget();
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            Assertions.assertEquals(EvaluationCount.REAL, counted);
+            Assertions.assertEquals(2, budget);
+            Assertions.assertEquals(2, real);
             Mockito.verify(function, Mockito.times(2)).evaluate(candidate);
+        }
+
+        @BeforeEach
+        public void startRun() {
+            startRunWithMockedFunction();
+            service.limit(EvaluationSource.REAL, 2, ExhaustionPolicy.CUT_OFF);
+        }
+
+        @Test
+        public void theSameLimitIsRejectedASecondTime() {
+            // when
+            final IllegalArgumentException exception =
+                    Assertions.assertThrows(IllegalArgumentException.class,
+                                            () -> service.limit(EvaluationSource.REAL, 2, ExhaustionPolicy.CUT_OFF));
+
+            // then
+            final String message = exception.getMessage();
+            final boolean namesTheRule = message.contains("at most one 'evaluation-budget' per 'counted-evaluations'");
+            Assertions.assertTrue(namesTheRule, message);
         }
     }
 
     @Nested
     @DisplayName("given a finish-iteration budget of 2 real evaluations")
     class FinishIterationBudget {
-        @BeforeEach
-        public void startRun() {
-            startRunWith(Mockito.mock(OptimisationFunction.class));
-            service.limit(EvaluationSource.REAL, 2, ExhaustionPolicy.FINISH_ITERATION);
-        }
-
         @Test
         public void evaluatesBeyondTheBudget() {
             // when
             evaluateTimes(3);
 
             // then
-            Assertions.assertEquals(3, service.numberOfEvaluations(EvaluationSource.REAL));
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            Assertions.assertEquals(3, real);
+        }
+
+        @BeforeEach
+        public void startRun() {
+            startRunWithMockedFunction();
+            service.limit(EvaluationSource.REAL, 2, ExhaustionPolicy.FINISH_ITERATION);
         }
     }
 
@@ -604,8 +740,7 @@ public class EvaluationServiceTest {
 
         @BeforeEach
         public void startRun() {
-            final OptimisationFunction function = Mockito.mock(OptimisationFunction.class);
-            startRunWith(function);
+            startRunWithMockedFunction();
         }
 
         @Test
@@ -628,19 +763,24 @@ public class EvaluationServiceTest {
     class Batches {
         private final List<TypedEObject> batch = candidates(40);
 
-        @ParameterizedTest
-        @ValueSource(ints = { 1, 8 })
-        public void returnsTheOutputsInTheOrderOfTheCandidates(final int threads) throws Exception {
+        @Test
+        public void evaluatesTheWholeBatchBeyondAFinishIterationBudget() throws Exception {
             // given
-            useThreads(threads);
+            useThreads(8);
             final RecordingFunction recording = new RecordingFunction(true, batch);
             startRunWithFunction(recording);
+            service.limit(EvaluationSource.REAL, 1, ExhaustionPolicy.FINISH_ITERATION);
 
             // when
-            final List<TypedEObject> outputs = service.evaluateAll(batch);
+            service.evaluateAll(batch);
 
             // then
-            Assertions.assertEquals(batch.stream().map(recording.outputs::get).toList(), outputs);
+            final int batchSize = batch.size();
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            final OptionalLong remaining = service.remainingEvaluations();
+            final OptionalLong expectedRemaining = OptionalLong.empty();
+            Assertions.assertEquals(batchSize, real);
+            Assertions.assertEquals(expectedRemaining, remaining);
         }
 
         @ParameterizedTest
@@ -651,7 +791,7 @@ public class EvaluationServiceTest {
             final RecordingFunction recording = new RecordingFunction(true, batch);
             startRunWithFunction(recording);
             final List<TypedEObject> published = new ArrayList<>();
-            Mockito.doAnswer(invocation -> published.add(((IndividualEvaluated)invocation.getArgument(0)).candidate()))
+            Mockito.doAnswer(invocation -> addCandidate(published, invocation))
                    .when(listener)
                    .on(ArgumentMatchers.any(IndividualEvaluated.class));
 
@@ -660,25 +800,19 @@ public class EvaluationServiceTest {
             service.evaluateAll(batch);
 
             // then
-            for(int i = 0; i < batch.size(); ++i) {
-                Assertions.assertEquals(new EvaluationTask(0, i + 1), recording.tasks.get(batch.get(i)));
+            final int batchSize = batch.size();
+            for(int i = 0; i < batchSize; ++i) {
+                final TypedEObject member = batch.get(i);
+                final EvaluationTask task = recording.tasks.get(member);
+
+                Assertions.assertEquals(new EvaluationTask(0, i + 1), task);
             }
-            Assertions.assertEquals(batch.size() + 1, service.numberOfEvaluations(EvaluationSource.REAL));
-            Assertions.assertEquals(batch, published.subList(1, published.size()));
-        }
 
-        @Test
-        public void usesSeveralThreadsForAThreadSafeFunction() throws Exception {
-            // given
-            useThreads(8);
-            final RecordingFunction recording = new RecordingFunction(true, batch);
-            startRunWithFunction(recording);
-
-            // when
-            service.evaluateAll(batch);
-
-            // then
-            Assertions.assertTrue(recording.threads.values().stream().distinct().count() > 1);
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            final int numberPublished = published.size();
+            final List<TypedEObject> publishedOfBatch = published.subList(1, numberPublished);
+            Assertions.assertEquals(batchSize + 1, real);
+            Assertions.assertEquals(batch, publishedOfBatch);
         }
 
         @Test
@@ -692,30 +826,16 @@ public class EvaluationServiceTest {
             service.evaluateAll(batch);
 
             // then
-            Assertions.assertEquals(1, recording.maximumInFlight.get());
-            Assertions.assertEquals(List.of(Thread.currentThread().getName()),
-                                    recording.threads.values().stream().distinct().toList());
-        }
-
-        @ParameterizedTest
-        @ValueSource(ints = { 1, 8 })
-        public void throwsTheFailureWithTheLowestIndexAfterAllEvaluations(final int threads) throws Exception {
-            // given
-            useThreads(threads);
-            final RecordingFunction recording = new RecordingFunction(true, batch);
-            recording.failing.add(batch.get(30));
-            recording.failing.add(batch.get(7));
-            startRunWithFunction(recording);
-
-            // when
-            final IllegalArgumentException failure = Assertions.assertThrows(IllegalArgumentException.class, () -> service.evaluateAll(batch));
-
-            // then
-            Assertions.assertEquals("candidate-7", failure.getMessage());
-            Assertions.assertEquals("candidate-30", failure.getSuppressed()[0].getMessage());
-            Assertions.assertEquals(batch.size(), recording.tasks.size());
-            Assertions.assertEquals(batch.size(), service.numberOfEvaluations(EvaluationSource.REAL));
-            Mockito.verify(listener, Mockito.times(batch.size() - 2)).on(ArgumentMatchers.any(IndividualEvaluated.class));
+            final int maximumInFlight = recording.maximumInFlight.get();
+            final String callingThread = Thread.currentThread()
+                                               .getName();
+            final List<String> expectedThreads = List.of(callingThread);
+            final List<String> usedThreads = recording.threads.values()
+                                                              .stream()
+                                                              .distinct()
+                                                              .toList();
+            Assertions.assertEquals(1, maximumInFlight);
+            Assertions.assertEquals(expectedThreads, usedThreads);
         }
 
         @ParameterizedTest
@@ -725,31 +845,38 @@ public class EvaluationServiceTest {
             useThreads(threads);
             final RecordingFunction recording = new RecordingFunction(true, batch);
             startRunWithFunction(recording);
-            service.limit(EvaluationSource.REAL, batch.size() - 1, ExhaustionPolicy.CUT_OFF);
+            final long budget = batch.size() - 1;
+            service.limit(EvaluationSource.REAL, budget, ExhaustionPolicy.CUT_OFF);
 
             // when
             Assertions.assertThrows(EvaluationBudgetExhaustedException.class, () -> service.evaluateAll(batch));
 
             // then
-            Assertions.assertTrue(recording.tasks.isEmpty());
-            Assertions.assertEquals(0, service.numberOfEvaluations(EvaluationSource.REAL));
-            Assertions.assertEquals(OptionalLong.of(batch.size() - 1), service.remainingEvaluations());
+            final boolean noTasks = recording.tasks.isEmpty();
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            final OptionalLong remaining = service.remainingEvaluations();
+            final OptionalLong expectedRemaining = OptionalLong.of(budget);
+            Assertions.assertTrue(noTasks);
+            Assertions.assertEquals(0, real);
+            Assertions.assertEquals(expectedRemaining, remaining);
         }
 
-        @Test
-        public void evaluatesTheWholeBatchBeyondAFinishIterationBudget() throws Exception {
+        @ParameterizedTest
+        @ValueSource(ints = { 1, 8 })
+        public void returnsTheOutputsInTheOrderOfTheCandidates(final int threads) throws Exception {
             // given
-            useThreads(8);
+            useThreads(threads);
             final RecordingFunction recording = new RecordingFunction(true, batch);
             startRunWithFunction(recording);
-            service.limit(EvaluationSource.REAL, 1, ExhaustionPolicy.FINISH_ITERATION);
 
             // when
-            service.evaluateAll(batch);
+            final List<TypedEObject> outputs = service.evaluateAll(batch);
 
             // then
-            Assertions.assertEquals(batch.size(), service.numberOfEvaluations(EvaluationSource.REAL));
-            Assertions.assertEquals(OptionalLong.empty(), service.remainingEvaluations());
+            final List<TypedEObject> expected = batch.stream()
+                                                     .map(recording.outputs::get)
+                                                     .toList();
+            Assertions.assertEquals(expected, outputs);
         }
 
         @Test
@@ -764,33 +891,79 @@ public class EvaluationServiceTest {
             executor.shutdown();
 
             // then
+            final boolean hasThreads = executor.hasThreads();
             Assertions.assertTrue(hadThreads);
-            Assertions.assertFalse(executor.hasThreads());
+            Assertions.assertFalse(hasThreads);
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = { 1, 8 })
+        public void throwsTheFailureWithTheLowestIndexAfterAllEvaluations(final int threads) throws Exception {
+            // given
+            useThreads(threads);
+            final RecordingFunction recording = new RecordingFunction(true, batch);
+            final TypedEObject thirtiethMember = batch.get(30);
+            final TypedEObject seventhMember = batch.get(7);
+            recording.failing.add(thirtiethMember);
+            recording.failing.add(seventhMember);
+            startRunWithFunction(recording);
+
+            // when
+            final IllegalArgumentException failure = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                             () -> service.evaluateAll(batch));
+
+            // then
+            final String message = failure.getMessage();
+            final Throwable suppressed = failure.getSuppressed()[0];
+            final String suppressedMessage = suppressed.getMessage();
+            final int batchSize = batch.size();
+            final int numberOfTasks = recording.tasks.size();
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            final int successful = batchSize - 2;
+            Assertions.assertEquals("candidate-7", message);
+            Assertions.assertEquals("candidate-30", suppressedMessage);
+            Assertions.assertEquals(batchSize, numberOfTasks);
+            Assertions.assertEquals(batchSize, real);
+            Mockito.verify(listener, Mockito.times(successful)).on(ArgumentMatchers.any(IndividualEvaluated.class));
+        }
+
+        @Test
+        public void usesSeveralThreadsForAThreadSafeFunction() throws Exception {
+            // given
+            useThreads(8);
+            final RecordingFunction recording = new RecordingFunction(true, batch);
+            startRunWithFunction(recording);
+
+            // when
+            service.evaluateAll(batch);
+
+            // then
+            final long numberOfThreads = recording.threads.values()
+                                                          .stream()
+                                                          .distinct()
+                                                          .count();
+            final boolean severalThreads = numberOfThreads > 1;
+            Assertions.assertTrue(severalThreads);
         }
     }
 
     @Nested
     @DisplayName("given a function with a real and a surrogate source, e.g. a 'mixed-function'")
     class MixedSources {
-        @BeforeEach
-        public void startRun() {
-            final OptimisationFunction mixed = Mockito.mock(OptimisationFunction.class,
-                    Mockito.withSettings().extraInterfaces(EvaluationSourceProvider.class));
-            Mockito.when(((EvaluationSourceProvider)mixed).getEvaluationSources())
-                   .thenReturn(Set.of(EvaluationSource.REAL, EvaluationSource.SURROGATE));
-
-            startRunWith(mixed);
-        }
-
         @Test
-        public void everyCallCountsOnceForEverySource() {
+        public void aBudgetOfOneSourceCountsOncePerCall() {
+            // given
+            service.limit(EvaluationCount.SURROGATE, 2, ExhaustionPolicy.CUT_OFF);
+            evaluateTimes(2);
+
             // when
-            evaluateTimes(3);
+            final Executable evaluation = () -> service.evaluate(candidate);
 
             // then
-            Assertions.assertEquals(3, service.numberOfEvaluations(EvaluationSource.REAL));
-            Assertions.assertEquals(3, service.numberOfEvaluations(EvaluationSource.SURROGATE));
-            Assertions.assertEquals(6, service.numberOfEvaluations(EvaluationCount.ALL));
+            Assertions.assertThrows(EvaluationBudgetExhaustedException.class, evaluation);
+
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            Assertions.assertEquals(2, real);
         }
 
         @Test
@@ -805,9 +978,35 @@ public class EvaluationServiceTest {
                                             () -> service.evaluate(candidate));
 
             // then: 4 of 5 are used, a third call would need 2 more
-            Assertions.assertEquals(EvaluationCount.ALL, exception.getCounted());
-            Assertions.assertEquals(4, service.numberOfEvaluations(EvaluationCount.ALL));
-            Assertions.assertEquals(OptionalLong.of(0), service.remainingEvaluations());
+            final EvaluationCount counted = exception.getCounted();
+            final long all = service.numberOfEvaluations(EvaluationCount.ALL);
+            final OptionalLong remaining = service.remainingEvaluations();
+            final OptionalLong expectedRemaining = OptionalLong.of(0);
+            Assertions.assertEquals(EvaluationCount.ALL, counted);
+            Assertions.assertEquals(4, all);
+            Assertions.assertEquals(expectedRemaining, remaining);
+        }
+
+        @Test
+        public void everyCallCountsOnceForEverySource() {
+            // when
+            evaluateTimes(3);
+
+            // then
+            final long real = service.numberOfEvaluations(EvaluationSource.REAL);
+            final long surrogate = service.numberOfEvaluations(EvaluationSource.SURROGATE);
+            final long all = service.numberOfEvaluations(EvaluationCount.ALL);
+            Assertions.assertEquals(3, real);
+            Assertions.assertEquals(3, surrogate);
+            Assertions.assertEquals(6, all);
+        }
+
+        @BeforeEach
+        public void startRun() {
+            final Set<EvaluationSource> sources = Set.of(EvaluationSource.REAL, EvaluationSource.SURROGATE);
+            final OptimisationFunction mixed = functionWithSources(sources);
+
+            startRunWith(mixed);
         }
 
         @Test
@@ -815,36 +1014,20 @@ public class EvaluationServiceTest {
             // given
             service.limit(EvaluationCount.ALL, 9, ExhaustionPolicy.CUT_OFF);
             service.limit(EvaluationCount.REAL, 10, ExhaustionPolicy.CUT_OFF);
+
+            // when
             evaluateTimes(1);
 
             // then: the budget on all allows (9 - 2) / 2 = 3 more calls, the one on real 9
-            Assertions.assertEquals(OptionalLong.of(3), service.remainingEvaluations());
-        }
-
-        @Test
-        public void aBudgetOfOneSourceCountsOncePerCall() {
-            // given
-            service.limit(EvaluationCount.SURROGATE, 2, ExhaustionPolicy.CUT_OFF);
-            evaluateTimes(2);
-
-            // then
-            Assertions.assertThrows(EvaluationBudgetExhaustedException.class, () -> service.evaluate(candidate));
-            Assertions.assertEquals(2, service.numberOfEvaluations(EvaluationSource.REAL));
+            final OptionalLong remaining = service.remainingEvaluations();
+            final OptionalLong expectedRemaining = OptionalLong.of(3);
+            Assertions.assertEquals(expectedRemaining, remaining);
         }
     }
 
     @Nested
     @DisplayName("given a function whose calls are not counted")
     class UncountedFunction {
-        @BeforeEach
-        public void startRun() {
-            final OptimisationFunction uncounted = Mockito.mock(OptimisationFunction.class,
-                    Mockito.withSettings().extraInterfaces(EvaluationSourceProvider.class));
-            Mockito.when(((EvaluationSourceProvider)uncounted).getEvaluationSources()).thenReturn(Set.of());
-
-            startRunWith(uncounted);
-        }
-
         @Test
         public void noCallIsCountedAndNoBudgetIsUsed() {
             // given
@@ -854,8 +1037,19 @@ public class EvaluationServiceTest {
             evaluateTimes(3);
 
             // then
-            Assertions.assertEquals(0, service.numberOfEvaluations(EvaluationCount.ALL));
-            Assertions.assertEquals(OptionalLong.empty(), service.remainingEvaluations());
+            final long all = service.numberOfEvaluations(EvaluationCount.ALL);
+            final OptionalLong remaining = service.remainingEvaluations();
+            final OptionalLong expectedRemaining = OptionalLong.empty();
+            Assertions.assertEquals(0, all);
+            Assertions.assertEquals(expectedRemaining, remaining);
+        }
+
+        @BeforeEach
+        public void startRun() {
+            final Set<EvaluationSource> sources = Set.of();
+            final OptimisationFunction uncounted = functionWithSources(sources);
+
+            startRunWith(uncounted);
         }
     }
 }

@@ -11,6 +11,7 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
@@ -47,9 +48,9 @@ public class NoisyFunction extends OptimisationFunctionImpl implements Evaluatio
     private static final String STREAM = "de.evoal.optimisation.core.noisy-function";
 
     /**
-     * The name of the task stream of this instance ({@link RandomService#streamName}).
+     * The function whose objectives get the noise.
      */
-    private String streamName;
+    private OptimisationFunction delegate;
 
     @Inject
     private AttributeEvaluator evaluator;
@@ -57,31 +58,32 @@ public class NoisyFunction extends OptimisationFunctionImpl implements Evaluatio
     @Inject
     private AttributeHelper helper;
 
-    @Inject
-    private RandomService randomService;
+    /**
+     * Whether the noise scales the objectives instead of adding to them.
+     */
+    private boolean multiplicative;
 
     @Inject
     @Named("optimisation-space")
     private Space optimisationSpace;
 
-    /**
-     * The function whose objectives get the noise.
-     */
-    private OptimisationFunction delegate;
-
-    /**
-     * Whether the noise scales the objectives instead of adding to them.
-     */
-    private boolean multiplicative;
+    @Inject
+    private RandomService randomService;
 
     /**
      * The standard deviation of the noise.
      */
     private double standardDeviation;
 
+    /**
+     * The name of the task stream of this instance ({@link RandomService#streamName}).
+     */
+    private String streamName;
+
     @Override
     public TypedEObject evaluate(final TypedEObject candidate) {
-        final TypedEObject objectives = new TypedEObject(delegate.evaluate(candidate));
+        final TypedEObject exactObjectives = delegate.evaluate(candidate);
+        final TypedEObject objectives = new TypedEObject(exactObjectives);
         final RandomGenerator random = randomService.taskRandom(streamName);
 
         for(final EAttribute objective : objectives.eClass().getEAllAttributes()) {
@@ -97,17 +99,6 @@ public class NoisyFunction extends OptimisationFunctionImpl implements Evaluatio
         return objectives;
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * The noise of every evaluation comes from its own task stream, so the function is
-     *   thread-safe iff the wrapped function is.
-     */
-    @Override
-    public boolean isThreadSafe() {
-        return delegate.isThreadSafe();
-    }
-
     @Override
     public Set<EvaluationSource> getEvaluationSources() {
         return EvaluationSource.of(delegate);
@@ -117,15 +108,32 @@ public class NoisyFunction extends OptimisationFunctionImpl implements Evaluatio
     public NoisyFunction init(final EObject configuration) {
         streamName = RandomService.streamName(STREAM, configuration);
 
-        for(final var feature : optimisationSpace) {
-            Requirements.requireTrue(EClassifierHelper.isReal(feature.getEType()),
-                                     "The objective '" + feature.getName() + "' of a 'noisy-function' is not real-valued.");
+        for(final EStructuralFeature feature : optimisationSpace) {
+            final EClassifier type = feature.getEType();
+            final boolean isReal = EClassifierHelper.isReal(type);
+            final String name = feature.getName();
+            Requirements.requireTrue(isReal, "The objective '" + name + "' of a 'noisy-function' is not real-valued.");
         }
 
-        delegate = BeanFactory.createComponent(OptimisationFunction.class, helper.<EObject>lookup(configuration, "function"));
-        multiplicative = "multiplicative".equals(helper.<EEnumLiteral>lookup(configuration, "noise").getName());
+        final EObject functionConfiguration = helper.lookup(configuration, "function");
+        delegate = BeanFactory.createComponent(OptimisationFunction.class, functionConfiguration);
+
+        final EEnumLiteral noise = helper.lookup(configuration, "noise");
+        final String noiseName = noise.getName();
+        multiplicative = "multiplicative".equals(noiseName);
         standardDeviation = evaluator.attributeToDouble(configuration, "standard-deviation");
 
         return this;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The noise of every evaluation comes from its own task stream, so the function is
+     *   thread-safe iff the wrapped function is.
+     */
+    @Override
+    public boolean isThreadSafe() {
+        return delegate.isThreadSafe();
     }
 }

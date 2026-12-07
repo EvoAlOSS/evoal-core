@@ -45,8 +45,9 @@ abstract class AbstractFeasibilityComparator implements OptimisationValueCompara
      */
     @Override
     public FeasibilityValue toValue(final TypedEObject objectives, final Fitness fitness) {
-        throw new IllegalStateException("'" + getClass().getSimpleName()
-                                        + "' needs the violation record of the candidate.");
+        final String name = getClass().getSimpleName();
+
+        throw new IllegalStateException("'" + name + "' needs the violation record of the candidate.");
     }
 
     /**
@@ -58,14 +59,18 @@ abstract class AbstractFeasibilityComparator implements OptimisationValueCompara
     public FeasibilityValue toValue(final TypedEObject objectives,
                                     final Fitness fitness,
                                     final ViolationRecord violations) {
-        final FitnessComponent component = fitness.layout().component(0);
+        final FitnessComponent component = fitness.layout()
+                                                  .component(0);
         final List<EStructuralFeature> statisticsFeatures = component.goal()
                                                                      .map(Goal::objective)
                                                                      .stream()
                                                                      .toList();
         final FitnessValue fitnessValue = FitnessValue.of(objectives, fitness, ORDER, statisticsFeatures);
-        final double violation = violations.violation(group());
+        final String constraintGroup = group();
+        final double violation = violations.violation(constraintGroup);
+        final double feasibleViolation = epsilon();
+        final boolean comparesFitness = fitnessOnEqualViolation();
 
-        return new FeasibilityValue(fitnessValue, violation, epsilon(), fitnessOnEqualViolation());
+        return new FeasibilityValue(fitnessValue, violation, feasibleViolation, comparesFitness);
     }
 }

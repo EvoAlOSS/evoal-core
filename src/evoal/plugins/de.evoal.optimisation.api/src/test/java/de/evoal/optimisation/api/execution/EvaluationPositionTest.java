@@ -5,6 +5,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/**
+ * The position of a run in an evaluation ({@link EvaluationPosition}) and the folder it writes to.
+ */
 public class EvaluationPositionTest {
     @Nested
     @DisplayName("given an evaluation without target points")

@@ -13,6 +13,7 @@ import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.optimisation.execution.TerminationCriterion;
 
 import de.evoal.optimisation.api.cdi.TerminationCriterionProducer;
+import de.evoal.optimisation.api.checks.CandidateCheck;
 import de.evoal.optimisation.api.checks.CandidateCheckProducer;
 import de.evoal.optimisation.api.checks.CheckNewCandidates;
 import de.evoal.optimisation.api.checks.CheckPoint;
@@ -47,18 +48,25 @@ import de.evoal.optimisation.api.run.OptimisationRun;
  *   objectives.
  */
 public abstract class TemplateAlgorithm implements OptimisationAlgorithm {
-    /**
-     * The termination criterion of the configuration.
-     */
-    private TerminationCriterion criterion;
+    @Inject
+    private CandidateCheckProducer checkProducer;
 
     /**
      * The candidate checks of the configuration.
      */
     private List<ConfiguredCheck> checks = List.of();
 
+    /**
+     * The termination criterion of the configuration.
+     */
+    private TerminationCriterion criterion;
+
+    /**
+     * The evaluation strategy of the run, {@code null} for an algorithm that is created
+     *   without a container.
+     */
     @Inject
-    private CandidateCheckProducer checkProducer;
+    private ConfiguredEvaluationStrategy evaluationStrategy;
 
     /**
      * Executes the run.
@@ -70,11 +78,26 @@ public abstract class TemplateAlgorithm implements OptimisationAlgorithm {
     private TerminationCriterionProducer producer;
 
     /**
-     * The evaluation strategy of the run; {@code null} for an algorithm that is created
-     *   without a container.
+     * @return The check points at which the algorithm applies candidate checks, none by
+     *   default.
      */
-    @Inject
-    private ConfiguredEvaluationStrategy evaluationStrategy;
+    protected Set<CheckPoint> checkPoints() {
+        return Set.of();
+    }
+
+    private List<ConfiguredCheck> checksAt(final CheckPoint point) {
+        return checks.stream()
+                     .filter(configured -> configured.check().checkPoint() == point)
+                     .toList();
+    }
+
+    /**
+     * Reads the algorithm-specific part of the configuration.
+     *
+     * @param configuration The configuration of the algorithm.
+     * @throws InitializationException if the configuration cannot be used.
+     */
+    protected abstract void configure(EObject configuration) throws InitializationException;
 
     /**
      * Creates the termination criterion and the candidate checks, then lets the subclass read
@@ -86,19 +109,14 @@ public abstract class TemplateAlgorithm implements OptimisationAlgorithm {
     @Override
     public final OptimisationAlgorithm init(final EObject configuration) throws InitializationException {
         criterion = producer.create(configuration);
-        checks = checkProducer.create(configuration, checkPoints(), resamples());
+        final Set<CheckPoint> offered = checkPoints();
+        final boolean resampling = resamples();
+        checks = checkProducer.create(configuration, offered, resampling);
         rejectUnsupportedReactions();
         rejectUnsupportedEvaluationStrategy();
         configure(configuration);
-        return this;
-    }
 
-    /**
-     * @return The check points at which the algorithm applies candidate checks; none by
-     *   default.
-     */
-    protected Set<CheckPoint> checkPoints() {
-        return Set.of();
+        return this;
     }
 
     /**
@@ -111,7 +129,7 @@ public abstract class TemplateAlgorithm implements OptimisationAlgorithm {
     }
 
     /**
-     * @param resampler Redoes the variation for the reaction {@code resample}; {@code null}
+     * @param resampler Redoes the variation for the reaction {@code resample}, {@code null}
      *   if the algorithm cannot resample ({@link #resamples()}).
      * @return The step that applies the checks of new candidates, empty if none are
      *   configured. A new step for every template, so every run has its own replacement
@@ -120,67 +138,40 @@ public abstract class TemplateAlgorithm implements OptimisationAlgorithm {
     protected final List<Step> newCandidateChecks(final Resampler resampler) {
         final List<ConfiguredCheck> configured = checksAt(CheckPoint.NEW_CANDIDATES);
 
-        return configured.isEmpty() ? List.of() : List.of(new CheckNewCandidates(configured, resampler));
+        if(configured.isEmpty()) {
+            return List.of();
+        }
+
+        final Step step = CheckNewCandidates.of(configured, resampler);
+
+        return List.of(step);
     }
 
     /**
-     * @param checks The steps of {@link #newCandidateChecks(Resampler)}.
-     * @param resampler Creates a new candidate for {@code resample} at another place, e.g.,
-     *   the initialisation.
-     * @return Steps with the same checks and replacement sources and the other resampler, so
-     *   a replacing check takes its candidates from one stream at both places.
+     * @param evaluator Evaluates the replacements.
+     * @return The step that applies the population checks, empty if none are configured. A
+     *   new step for every template, so every run has its own replacement sources.
      */
-    protected static List<Step> sharingSources(final List<Step> checks, final Resampler resampler) {
-        return checks.stream()
-                     .map(step -> (Step) ((CheckNewCandidates) step).withResampler(resampler))
-                     .toList();
+    protected final List<Step> populationChecks(final Evaluator evaluator) {
+        final List<ConfiguredCheck> configured = checksAt(CheckPoint.POPULATION);
+
+        if(configured.isEmpty()) {
+            return List.of();
+        }
+
+        final Step step = CheckPopulation.of(configured, evaluator);
+
+        return List.of(step);
     }
 
     /**
-     * @return The reactions the algorithm supports in its candidate checks; all by default.
+     * @return The reactions the algorithm supports in its candidate checks, all by default.
      *   An algorithm whose update relies on the candidates it created itself, e.g., one that
      *   learns a distribution from its samples, can exclude {@code replace} and
      *   {@code repair}.
      */
     protected Set<CheckReaction> reactions() {
         return EnumSet.allOf(CheckReaction.class);
-    }
-
-    /**
-     * @throws InitializationException if a check reacts with a reaction the algorithm does
-     *   not support, as its reaction or as the fallback of its repair.
-     */
-    private void rejectUnsupportedReactions() throws InitializationException {
-        final Set<CheckReaction> supported = reactions();
-
-        for(final ConfiguredCheck configured : checks) {
-            final List<CheckReaction> unsupported = Arrays.stream(CheckReaction.values())
-                                                          .filter(reaction -> !supported.contains(reaction))
-                                                          .filter(configured.check()::reactsWith)
-                                                          .toList();
-            if(!unsupported.isEmpty()) {
-                throw new InitializationException("The algorithm does not support the reaction " + unsupported
-                                                  + " of the check '" + configured.check().name() + "'; it supports "
-                                                  + supported + ".");
-            }
-        }
-    }
-
-    /**
-     * @return Whether the algorithm can redo the variation of a new candidate and passes a
-     *   {@link Resampler} to {@link #newCandidateChecks(Resampler)}; {@code false} by default.
-     */
-    protected boolean resamples() {
-        return false;
-    }
-
-    /**
-     * @return Whether the algorithm carries members over into the next iteration and places
-     *   the step of {@link #reEvaluation(Evaluator)}, so it supports the evaluation strategy
-     *   {@code 're-evaluation'}; {@code false} by default.
-     */
-    protected boolean supportsReEvaluation() {
-        return false;
     }
 
     /**
@@ -191,7 +182,13 @@ public abstract class TemplateAlgorithm implements OptimisationAlgorithm {
     protected final List<Step> reEvaluation(final Evaluator evaluator) {
         final boolean reEvaluates = evaluationStrategy != null && evaluationStrategy.strategy().reEvaluates();
 
-        return reEvaluates ? List.of(new ReEvaluatePopulation(evaluator)) : List.of();
+        if(!reEvaluates) {
+            return List.of();
+        }
+
+        final Step step = new ReEvaluatePopulation(evaluator);
+
+        return List.of(step);
     }
 
     /**
@@ -217,33 +214,62 @@ public abstract class TemplateAlgorithm implements OptimisationAlgorithm {
     }
 
     /**
-     * @param evaluator Evaluates the replacements.
-     * @return The step that applies the population checks, empty if none are configured. A
-     *   new step for every template, so every run has its own replacement sources.
+     * @throws InitializationException if a check reacts with a reaction the algorithm does
+     *   not support, as its reaction or as the fallback of its repair.
      */
-    protected final List<Step> populationChecks(final Evaluator evaluator) {
-        final List<ConfiguredCheck> configured = checksAt(CheckPoint.POPULATION);
+    private void rejectUnsupportedReactions() throws InitializationException {
+        final Set<CheckReaction> supported = reactions();
 
-        return configured.isEmpty() ? List.of() : List.of(new CheckPopulation(configured, evaluator));
+        final CheckReaction[] reactions = CheckReaction.values();
+
+        for(final ConfiguredCheck configured : checks) {
+            final CandidateCheck check = configured.check();
+            final List<CheckReaction> unsupported = Arrays.stream(reactions)
+                                                          .filter(reaction -> !supported.contains(reaction))
+                                                          .filter(check::reactsWith)
+                                                          .toList();
+            if(!unsupported.isEmpty()) {
+                throw new InitializationException("The algorithm does not support the reaction " + unsupported
+                                                  + " of the check '" + check.name() + "'. It supports "
+                                                  + supported + ".");
+            }
+        }
     }
 
-    private List<ConfiguredCheck> checksAt(final CheckPoint point) {
+    /**
+     * @return Whether the algorithm can redo the variation of a new candidate and passes a
+     *   {@link Resampler} to {@link #newCandidateChecks(Resampler)}, {@code false} by default.
+     */
+    protected boolean resamples() {
+        return false;
+    }
+
+    @Override
+    public final void run() {
+        final Template template = template();
+        kernel.execute(criterion, template);
+    }
+
+    /**
+     * @param checks The steps of {@link #newCandidateChecks(Resampler)}.
+     * @param resampler Creates a new candidate for {@code resample} at another place, e.g.,
+     *   the initialisation.
+     * @return Steps with the same checks and replacement sources and the other resampler, so
+     *   a replacing check takes its candidates from one stream at both places.
+     */
+    protected static List<Step> sharingSources(final List<Step> checks, final Resampler resampler) {
         return checks.stream()
-                     .filter(configured -> configured.check().checkPoint() == point)
+                     .map(step -> (Step) ((CheckNewCandidates) step).withResampler(resampler))
                      .toList();
     }
 
     /**
-     * Reads the algorithm-specific part of the configuration.
-     *
-     * @param configuration The configuration of the algorithm.
-     * @throws InitializationException if the configuration cannot be used.
+     * @return Whether the algorithm carries members over into the next iteration and places
+     *   the step of {@link #reEvaluation(Evaluator)}, so it supports the evaluation strategy
+     *   {@code 're-evaluation'}, {@code false} by default.
      */
-    protected abstract void configure(EObject configuration) throws InitializationException;
-
-    @Override
-    public final void run() {
-        kernel.execute(criterion, template());
+    protected boolean supportsReEvaluation() {
+        return false;
     }
 
     /**

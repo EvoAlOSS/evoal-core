@@ -3,6 +3,7 @@ package de.evoal.optimisation.api.steps;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.OptionalLong;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import org.mockito.Mockito;
 
@@ -31,6 +33,10 @@ import de.evoal.optimisation.api.run.Candidate;
 import de.evoal.optimisation.api.run.Lineage;
 import de.evoal.optimisation.api.run.Ranking;
 
+/**
+ * The basic steps of a search: evaluating ({@link EvaluateCandidates}), sampling ({@link SampleCandidates}) and
+ *   replacing ({@link ReplacePopulation}), the ranking by value and the typed strategy state of the search state.
+ */
 public class StepsTest {
     /**
      * @return An evaluator whose fitness pipeline has no goals, so it accepts any output.
@@ -47,6 +53,15 @@ public class StepsTest {
         return Mockito.mock(TypedEObject.class);
     }
 
+    /**
+     * @return A new unevaluated candidate without predecessors.
+     */
+    private static Candidate unevaluated() {
+        final TypedEObject input = input();
+
+        return new Candidate(input, Lineage.NONE);
+    }
+
     @Nested
     @DisplayName("given a fitness calculation")
     class Batch {
@@ -54,16 +69,52 @@ public class StepsTest {
 
         private final EvaluationService evaluationService = Mockito.mock(EvaluationService.class);
 
-        private final EvaluateCandidates step = new EvaluateCandidates(evaluator(evaluationService, comparator));
-
         private final SearchState state = new SearchState();
 
+        private final EvaluateCandidates step = new EvaluateCandidates(evaluator(evaluationService, comparator));
+
+        @Test
+        public void anExhaustedBudgetKeepsTheEvaluationsBeforeIt() {
+            // given
+            final Candidate first = unevaluated();
+            final Candidate second = unevaluated();
+            final List<Candidate> candidates = List.of(first, second);
+            state.setCandidates(candidates);
+            final TestValue value = new TestValue(2.0);
+            final OptionalLong oneEvaluation = OptionalLong.of(1);
+            final TypedEObject secondInput = second.input();
+            final List<TypedEObject> uncoveredInputs = List.of(secondInput);
+            Mockito.when(comparator.toValue(Mockito.any(), Mockito.any(), Mockito.any()))
+                   .thenReturn(value);
+            Mockito.when(evaluationService.remainingEvaluations()).thenReturn(oneEvaluation);
+            Mockito.when(evaluationService.evaluateAll(uncoveredInputs))
+                   .thenThrow(new EvaluationBudgetExhaustedException(EvaluationSource.REAL, 1));
+
+            // when
+            final Executable execution = () -> step.execute(state);
+
+            // then
+            Assertions.assertThrows(EvaluationBudgetExhaustedException.class, execution);
+
+            final List<Candidate> stateCandidates = state.getCandidates();
+            final boolean firstIsEvaluated = first.isEvaluated();
+            final boolean secondIsEvaluated = second.isEvaluated();
+
+            Assertions.assertEquals(candidates, stateCandidates);
+            Assertions.assertTrue(firstIsEvaluated);
+            Assertions.assertFalse(secondIsEvaluated);
+        }
+
         @BeforeEach
-        public void evaluateToAnOutput() {
-            Mockito.when(evaluationService.remainingEvaluations()).thenReturn(java.util.OptionalLong.empty());
+        public void setUp() {
+            final OptionalLong unlimited = OptionalLong.empty();
+            Mockito.when(evaluationService.remainingEvaluations()).thenReturn(unlimited);
             Mockito.when(evaluationService.evaluateAll(Mockito.any())).thenAnswer(invocation -> {
                 final List<TypedEObject> inputs = invocation.getArgument(0);
-                return inputs.stream().map(i -> input()).toList();
+
+                return inputs.stream()
+                             .map(i -> input())
+                             .toList();
             });
         }
 
@@ -72,10 +123,14 @@ public class StepsTest {
             // given
             final TypedEObject first = input();
             final TypedEObject second = input();
+            final TypedEObject doneInput = input();
+            final TypedEObject doneOutput = input();
             final Fitness fitness = new Fitness(FitnessLayout.EMPTY, new double[0]);
-            final Evaluation evaluation = new Evaluation(input(), fitness, new TestValue(1.0));
-            final Candidate done = Candidate.evaluated(input(), evaluation, Lineage.NONE);
-            state.setCandidates(List.of(new Candidate(first, Lineage.NONE), done, new Candidate(second, Lineage.NONE)));
+            final Evaluation evaluation = new Evaluation(doneOutput, fitness, new TestValue(1.0));
+            final Candidate done = Candidate.evaluated(doneInput, evaluation, Lineage.NONE);
+            final List<Candidate> candidates = List.of(new Candidate(first, Lineage.NONE), done,
+                                                       new Candidate(second, Lineage.NONE));
+            state.setCandidates(candidates);
             final OptimisationValue value = new TestValue(2.0);
             Mockito.when(comparator.toValue(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(value);
 
@@ -83,33 +138,24 @@ public class StepsTest {
             step.execute(state);
 
             // then
-            Mockito.verify(evaluationService).evaluateAll(List.of(first, second));
+            final List<TypedEObject> evaluatedInputs = List.of(first, second);
+            Mockito.verify(evaluationService).evaluateAll(evaluatedInputs);
             Mockito.verify(evaluationService, Mockito.never()).evaluate(Mockito.any());
 
-            Assertions.assertTrue(state.getCandidates().stream().allMatch(Candidate::isEvaluated));
-            Assertions.assertTrue(state.getCandidates().stream().allMatch(candidate -> candidate.fitness() != null));
-            Assertions.assertSame(done, state.getCandidates().get(1));
-            Assertions.assertEquals(1.0, done.value().toStatistics().getFirst());
-        }
+            final List<Candidate> evaluated = state.getCandidates();
+            final boolean allEvaluated = evaluated.stream()
+                                                  .allMatch(Candidate::isEvaluated);
+            final boolean allWithFitness = evaluated.stream()
+                                                    .allMatch(candidate -> candidate.fitness() != null);
+            final Candidate secondCandidate = evaluated.get(1);
+            final Object doneValue = done.value()
+                                         .toStatistics()
+                                         .getFirst();
 
-        @Test
-        public void anExhaustedBudgetKeepsTheEvaluationsBeforeIt() {
-            // given
-            final List<Candidate> candidates = List.of(new Candidate(input(), Lineage.NONE), new Candidate(input(), Lineage.NONE));
-            state.setCandidates(candidates);
-            Mockito.when(comparator.toValue(Mockito.any(), Mockito.any(), Mockito.any()))
-                   .thenReturn(new TestValue(2.0));
-            Mockito.when(evaluationService.remainingEvaluations()).thenReturn(java.util.OptionalLong.of(1));
-            Mockito.when(evaluationService.evaluateAll(List.of(candidates.get(1).input())))
-                   .thenThrow(new EvaluationBudgetExhaustedException(EvaluationSource.REAL, 1));
-
-            // when
-            Assertions.assertThrows(EvaluationBudgetExhaustedException.class, () -> step.execute(state));
-
-            // then
-            Assertions.assertEquals(candidates, state.getCandidates());
-            Assertions.assertTrue(candidates.get(0).isEvaluated());
-            Assertions.assertFalse(candidates.get(1).isEvaluated());
+            Assertions.assertTrue(allEvaluated);
+            Assertions.assertTrue(allWithFitness);
+            Assertions.assertSame(done, secondCandidate);
+            Assertions.assertEquals(1.0, doneValue);
         }
     }
 
@@ -118,19 +164,14 @@ public class StepsTest {
     class UntilAccepted {
         private final OptimisationValueComparator comparator = Mockito.mock(OptimisationValueComparator.class);
 
-        private final EvaluationService evaluationService = Mockito.mock(EvaluationService.class);
-
-        private final SearchState state = new SearchState();
-
         /**
          * The number of offered candidates that were created.
          */
         private int created;
 
-        /**
-         * The values of the offered candidates, in their order.
-         */
-        private final List<Double> values = List.of(1.0, 5.0, 2.0, 7.0);
+        private final EvaluationService evaluationService = Mockito.mock(EvaluationService.class);
+
+        private final SearchState state = new SearchState();
 
         /**
          * The candidates the acceptance test was called for, by value.
@@ -142,61 +183,109 @@ public class StepsTest {
          */
         private final List<Boolean> testedWithFitness = new ArrayList<>();
 
+        /**
+         * The values of the offered candidates, in their order.
+         */
+        private final List<Double> values = List.of(1.0, 5.0, 2.0, 7.0);
+
+        private EvaluateCandidates acceptingAbove(final double threshold) {
+            final Evaluator evaluator = evaluator(evaluationService, comparator);
+
+            return EvaluateCandidates.untilAccepted(evaluator, (current, candidate) -> accepts(candidate, threshold));
+        }
+
+        /**
+         * Records the tested candidate and accepts it if its value is above the threshold.
+         */
+        private boolean accepts(final Candidate candidate, final double threshold) {
+            final double value = (Double) candidate.value()
+                                                   .toStatistics()
+                                                   .getFirst();
+            final boolean hasFitness = candidate.fitness() != null;
+            tested.add(value);
+            testedWithFitness.add(hasFitness);
+
+            return value > threshold;
+        }
+
+        /**
+         * @return A new offered candidate, counted in {@link #created}.
+         */
+        private Candidate newOffered() {
+            created += 1;
+
+            return unevaluated();
+        }
+
         @BeforeEach
-        public void offer() {
+        public void setUp() {
             Mockito.when(evaluationService.evaluate(Mockito.any())).thenAnswer(invocation -> input());
 
             final Iterator<Double> results = values.iterator();
             Mockito.when(comparator.toValue(Mockito.any(), Mockito.any(), Mockito.any()))
                    .thenAnswer(invocation -> new TestValue(results.next()));
 
-            state.setOffered(Stream.generate(() -> {
-                                       created += 1;
-                                       return new Candidate(input(), Lineage.NONE);
-                                   })
-                                   .limit(values.size()));
-        }
-
-        private EvaluateCandidates acceptingAbove(final double threshold) {
-            return EvaluateCandidates.untilAccepted(evaluator(evaluationService, comparator), (current, candidate) -> {
-                final double value = (Double) candidate.value().toStatistics().getFirst();
-                tested.add(value);
-                testedWithFitness.add(candidate.fitness() != null);
-                return value > threshold;
-            });
+            final int numberOfOffered = values.size();
+            final Stream<Candidate> offered = Stream.generate(this::newOffered)
+                                                    .limit(numberOfOffered);
+            state.setOffered(offered);
         }
 
         @Test
         public void theCandidatesAreEvaluatedUntilTheFirstAcceptableOne() {
+            // given
+            final EvaluateCandidates step = acceptingAbove(4.0);
+
             // when
-            acceptingAbove(4.0).execute(state);
+            step.execute(state);
 
             // then
+            final List<Double> expectedTested = List.of(1.0, 5.0);
+            final List<Candidate> candidates = state.getCandidates();
+            final int numberOfCandidates = candidates.size();
+            final Candidate secondCandidate = candidates.get(1);
+            final Candidate accepted = state.getAccepted()
+                                            .orElseThrow();
+
             Assertions.assertEquals(2, created);
-            Assertions.assertEquals(List.of(1.0, 5.0), tested);
-            Assertions.assertEquals(2, state.getCandidates().size());
-            Assertions.assertSame(state.getCandidates().get(1), state.getAccepted().orElseThrow());
+            Assertions.assertEquals(expectedTested, tested);
+            Assertions.assertEquals(2, numberOfCandidates);
+            Assertions.assertSame(secondCandidate, accepted);
             Mockito.verify(evaluationService, Mockito.times(2)).evaluate(Mockito.any());
         }
 
         @Test
         public void theFitnessIsKnownBeforeTheAcceptanceTest() {
+            // given
+            final EvaluateCandidates step = acceptingAbove(4.0);
+
             // when
-            acceptingAbove(4.0).execute(state);
+            step.execute(state);
 
             // then
-            Assertions.assertEquals(List.of(true, true), testedWithFitness);
+            final List<Boolean> expected = List.of(true, true);
+
+            Assertions.assertEquals(expected, testedWithFitness);
         }
 
         @Test
         public void withoutAnAcceptableCandidateAllAreEvaluatedAndNoneIsAccepted() {
+            // given
+            final EvaluateCandidates step = acceptingAbove(10.0);
+
             // when
-            acceptingAbove(10.0).execute(state);
+            step.execute(state);
 
             // then
-            Assertions.assertEquals(List.of(1.0, 5.0, 2.0, 7.0), tested);
-            Assertions.assertEquals(4, state.getCandidates().size());
-            Assertions.assertTrue(state.getAccepted().isEmpty());
+            final List<Double> expectedTested = List.of(1.0, 5.0, 2.0, 7.0);
+            final int numberOfCandidates = state.getCandidates()
+                                                .size();
+            final boolean noneAccepted = state.getAccepted()
+                                              .isEmpty();
+
+            Assertions.assertEquals(expectedTested, tested);
+            Assertions.assertEquals(4, numberOfCandidates);
+            Assertions.assertTrue(noneAccepted);
         }
     }
 
@@ -206,7 +295,9 @@ public class StepsTest {
         @Test
         public void allExecutionsTakeTheNextCandidatesOfTheSameStream() {
             // given
-            final List<TypedEObject> inputs = Stream.generate(StepsTest::input).limit(5).toList();
+            final List<TypedEObject> inputs = Stream.generate(StepsTest::input)
+                                                    .limit(5)
+                                                    .toList();
             final InitialCandidatesProvider provider = Mockito.mock(InitialCandidatesProvider.class);
             Mockito.when(provider.create()).thenAnswer(invocation -> inputs.stream());
             final SampleCandidates step = new SampleCandidates(provider, 2);
@@ -219,16 +310,57 @@ public class StepsTest {
             final List<Candidate> second = state.getCandidates();
 
             // then
-            Assertions.assertEquals(inputs.subList(0, 2), first.stream().map(Candidate::input).toList());
-            Assertions.assertEquals(inputs.subList(2, 4), second.stream().map(Candidate::input).toList());
-            Assertions.assertTrue(second.stream().allMatch(candidate -> candidate.lineage() == Lineage.NONE));
+            final List<TypedEObject> expectedFirst = inputs.subList(0, 2);
+            final List<TypedEObject> firstInputs = first.stream()
+                                                        .map(Candidate::input)
+                                                        .toList();
+            final List<TypedEObject> expectedSecond = inputs.subList(2, 4);
+            final List<TypedEObject> secondInputs = second.stream()
+                                                          .map(Candidate::input)
+                                                          .toList();
+            final boolean withoutPredecessors = second.stream()
+                                                      .allMatch(candidate -> candidate.lineage() == Lineage.NONE);
+
+            Assertions.assertEquals(expectedFirst, firstInputs);
+            Assertions.assertEquals(expectedSecond, secondInputs);
+            Assertions.assertTrue(withoutPredecessors);
             Mockito.verify(provider, Mockito.times(1)).create();
+        }
+
+        @Test
+        public void anExhaustedProviderIsReported() {
+            // given
+            final InitialCandidatesProvider provider = Mockito.mock(InitialCandidatesProvider.class);
+            final TypedEObject onlyInput = input();
+            Mockito.when(provider.create()).thenAnswer(invocation -> Stream.of(onlyInput));
+            final SampleCandidates step = new SampleCandidates(provider, 2);
+            final SearchState state = new SearchState();
+
+            // when
+            final Executable execution = () -> step.execute(state);
+
+            // then
+            Assertions.assertThrows(IllegalStateException.class, execution);
+        }
+
+        @Test
+        public void atLeastOneCandidateIsSampled() {
+            // given
+            final InitialCandidatesProvider provider = Mockito.mock(InitialCandidatesProvider.class);
+
+            // when
+            final Executable creation = () -> new SampleCandidates(provider, 0);
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, creation);
         }
 
         @Test
         public void resamplingContinuesTheStreamOfTheProvider() {
             // given
-            final List<TypedEObject> inputs = Stream.generate(StepsTest::input).limit(3).toList();
+            final List<TypedEObject> inputs = Stream.generate(StepsTest::input)
+                                                    .limit(3)
+                                                    .toList();
             final InitialCandidatesProvider provider = Mockito.mock(InitialCandidatesProvider.class);
             Mockito.when(provider.create()).thenAnswer(invocation -> inputs.stream());
             final SampleCandidates step = new SampleCandidates(provider, 2);
@@ -239,69 +371,93 @@ public class StepsTest {
             final Candidate resampled = step.resample(state, 1);
 
             // then
-            Assertions.assertSame(inputs.get(2), resampled.input());
-            Assertions.assertEquals(Lineage.NONE, resampled.lineage());
+            final TypedEObject expectedInput = inputs.get(2);
+            final TypedEObject input = resampled.input();
+            final Lineage lineage = resampled.lineage();
+
+            Assertions.assertSame(expectedInput, input);
+            Assertions.assertEquals(Lineage.NONE, lineage);
             Mockito.verify(provider, Mockito.times(1)).create();
         }
+    }
+
+    @Nested
+    @DisplayName("given a population and accepted candidates")
+    class AcceptedCandidates {
+        private List<Candidate> candidates;
+
+        private final SearchState state = new SearchState();
+
+        @BeforeEach
+        public void setUp() {
+            final Candidate candidate = unevaluated();
+            final Candidate member = unevaluated();
+            final List<Candidate> population = List.of(member);
+            candidates = List.of(candidate);
+            state.setPopulation(population);
+            state.setCandidates(candidates);
+        }
 
         @Test
-        public void anExhaustedProviderIsReported() {
+        public void theAcceptedCandidatesReplaceThePopulation() {
             // given
-            final InitialCandidatesProvider provider = Mockito.mock(InitialCandidatesProvider.class);
-            Mockito.when(provider.create()).thenAnswer(invocation -> Stream.of(input()));
-            final SampleCandidates step = new SampleCandidates(provider, 2);
+            final ReplacePopulation step = new ReplacePopulation();
 
-            // when / then
-            Assertions.assertThrows(IllegalStateException.class, () -> step.execute(new SearchState()));
+            // when
+            step.execute(state);
+
+            // then
+            final List<Candidate> population = state.getPopulation();
+            final List<Candidate> expectedCandidates = List.of();
+            final List<Candidate> remainingCandidates = state.getCandidates();
+
+            Assertions.assertEquals(candidates, population);
+            Assertions.assertEquals(expectedCandidates, remainingCandidates);
         }
+    }
 
+    @Nested
+    @DisplayName("given members with the values 1, 2, 1 and 2")
+    class EqualValues {
         @Test
-        public void atLeastOneCandidateIsSampled() {
-            Assertions.assertThrows(IllegalArgumentException.class,
-                                    () -> new SampleCandidates(Mockito.mock(InitialCandidatesProvider.class), 0));
+        public void membersOfEqualValueShareARankInTheirOrder() {
+            // given
+            final List<OptimisationValue> values = List.of(new TestValue(1.0), new TestValue(2.0),
+                                                           new TestValue(1.0), new TestValue(2.0));
+
+            // when
+            final List<List<Integer>> ranks = Ranking.byValue(values);
+
+            // then
+            final List<Integer> best = List.of(1, 3);
+            final List<Integer> worse = List.of(0, 2);
+            final List<List<Integer>> expected = List.of(best, worse);
+
+            Assertions.assertEquals(expected, ranks);
         }
     }
 
-    @Test
-    public void theAcceptedCandidatesReplaceThePopulation() {
-        // given
-        final SearchState state = new SearchState();
-        final List<Candidate> candidates = List.of(new Candidate(input(), Lineage.NONE));
-        state.setPopulation(List.of(new Candidate(input(), Lineage.NONE)));
-        state.setCandidates(candidates);
+    @Nested
+    @DisplayName("given a search state")
+    class StrategyState {
+        @Test
+        public void theStrategyStateIsTyped() {
+            // given
+            final StateKey<Double> temperature = new StateKey<>("temperature", Double.class);
+            final StateKey<Double> velocity = new StateKey<>("velocity", Double.class);
+            final SearchState state = new SearchState();
 
-        // when
-        new ReplacePopulation().execute(state);
+            // when
+            state.setStrategy(temperature, 10.0);
 
-        // then
-        Assertions.assertEquals(candidates, state.getPopulation());
-        Assertions.assertEquals(List.of(), state.getCandidates());
-    }
+            // then
+            final Double temperatureValue = state.strategy(temperature)
+                                                 .orElseThrow();
+            final boolean withoutVelocity = state.strategy(velocity)
+                                                 .isEmpty();
 
-    @Test
-    public void membersOfEqualValueShareARankInTheirOrder() {
-        // given
-        final List<OptimisationValue> values = List.of(new TestValue(1.0), new TestValue(2.0),
-                                                       new TestValue(1.0), new TestValue(2.0));
-
-        // when
-        final List<List<Integer>> ranks = Ranking.byValue(values);
-
-        // then
-        Assertions.assertEquals(List.of(List.of(1, 3), List.of(0, 2)), ranks);
-    }
-
-    @Test
-    public void theStrategyStateIsTyped() {
-        // given
-        final StateKey<Double> temperature = new StateKey<>("temperature", Double.class);
-        final SearchState state = new SearchState();
-
-        // when
-        state.setStrategy(temperature, 10.0);
-
-        // then
-        Assertions.assertEquals(10.0, state.strategy(temperature).orElseThrow());
-        Assertions.assertTrue(state.strategy(new StateKey<>("velocity", Double.class)).isEmpty());
+            Assertions.assertEquals(10.0, temperatureValue);
+            Assertions.assertTrue(withoutVelocity);
+        }
     }
 }

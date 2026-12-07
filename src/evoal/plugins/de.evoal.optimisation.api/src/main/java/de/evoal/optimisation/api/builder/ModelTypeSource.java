@@ -9,7 +9,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
  * What the random builder needs to know about the classes of a model beyond the reflective EMF
  *   API: which concrete classes an abstract-typed feature can hold and which features are
  *   optional. The DL front-end answers it from the DL types (subtypes of the loaded modules,
- *   {@code optional} attributes); other front-ends, e.g. {@code .ecore} files, can answer it
+ *   {@code optional} attributes). Other front-ends, e.g. {@code .ecore} files, can answer it
  *   from their own packages.
  */
 public interface ModelTypeSource {

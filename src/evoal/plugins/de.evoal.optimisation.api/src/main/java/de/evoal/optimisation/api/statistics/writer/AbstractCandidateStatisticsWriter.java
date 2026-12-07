@@ -15,6 +15,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.memory.Individual;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 
@@ -95,8 +96,9 @@ public abstract class AbstractCandidateStatisticsWriter implements StatisticsWri
      * @param candidatesProducer Selects the individuals of an iteration that are written.
      * @param outputName Name of the output, the writer's DL type.
      */
-    protected AbstractCandidateStatisticsWriter(final Function<Iteration, Stream<? extends Individual>> candidatesProducer,
-                                                final String outputName) {
+    protected AbstractCandidateStatisticsWriter(
+            final Function<Iteration, Stream<? extends Individual>> candidatesProducer,
+            final String outputName) {
         this.candidatesProducer = candidatesProducer;
         this.outputName = outputName;
     }
@@ -124,12 +126,9 @@ public abstract class AbstractCandidateStatisticsWriter implements StatisticsWri
                                   final boolean prefixColumns,
                                   final String prefix,
                                   final List<Column> columns) {
-        for (final EStructuralFeature feature : space) {
-            String columnName = feature.getName();
-
-            if (prefixColumns) {
-                columnName = prefix + columnName;
-            }
+        for(final EStructuralFeature feature : space) {
+            final String featureName = feature.getName();
+            final String columnName = prefixColumns ? prefix + featureName : featureName;
 
             final ColumnType columnType = ColumnType.of(feature);
             columns.add(new Column(columnName, columnType));
@@ -149,8 +148,8 @@ public abstract class AbstractCandidateStatisticsWriter implements StatisticsWri
         storeSearchSpace = evaluator.attributeToBoolean(configuration, "store-search-space");
         storeOptimisationSpace = evaluator.attributeToBoolean(configuration, "store-optimisation-space");
 
-        columns.add(new Column("individual-id", ColumnType.Integer));
-        columns.add(new Column("generation", ColumnType.Integer));
+        columns.add(new Column("individual-id", ColumnType.INTEGER));
+        columns.add(new Column("generation", ColumnType.INTEGER));
 
         if(storeSearchSpace) {
             addVariableSpace(searchSpace, prefixColumns, "search-space-value-", columns);
@@ -174,38 +173,44 @@ public abstract class AbstractCandidateStatisticsWriter implements StatisticsWri
     }
 
     /**
-     * Creates the row of one individual, in the order of the columns of {@link #createWriter(EObject)}.
+     * Creates the row of one individual, in the order of the columns of
+     *   {@link #createWriter(EObject)}.
      *
      * @param iteration Number of the iteration.
      * @param individual The individual.
      * @return The values of the row.
      */
-    protected Object [] toData(final int iteration, final Individual individual) {
-        final Space searchSpace = individual.getInput().eSpace();
-        final Space optimisationSpace = individual.getOutput().eSpace();
+    protected Object[] toData(final int iteration, final Individual individual) {
+        final TypedEObject input = individual.getInput();
+        final TypedEObject output = individual.getOutput();
+        final Space searchSpace = input.eSpace();
+        final Space optimisationSpace = output.eSpace();
 
         final int searchSpaceSize = searchSpace.size();
 
-        final Object [] data = new Object[rowSize];
+        final Object[] data = new Object[rowSize];
 
         data[0] = individual.getId();
         data[1] = iteration;
 
         if(storeSearchSpace) {
             int i = 0;
-            for (final EStructuralFeature feature : searchSpace) {
-                data[2 + i++] = individual.getInput().eGet(feature);
+            for(final EStructuralFeature feature : searchSpace) {
+                data[2 + i] = input.eGet(feature);
+                ++i;
             }
         }
 
         if(storeOptimisationSpace) {
-            int searchSpaceOffset = storeSearchSpace ? searchSpaceSize : 0;
+            final int searchSpaceOffset = storeSearchSpace ? searchSpaceSize : 0;
 
             int i = 0;
-            for (final EStructuralFeature feature : optimisationSpace) {
-                data[2 + searchSpaceOffset + i++] = individual.getOutput().eGet(feature);
+            for(final EStructuralFeature feature : optimisationSpace) {
+                data[2 + searchSpaceOffset + i] = output.eGet(feature);
+                ++i;
             }
         }
+
         return data;
     }
 

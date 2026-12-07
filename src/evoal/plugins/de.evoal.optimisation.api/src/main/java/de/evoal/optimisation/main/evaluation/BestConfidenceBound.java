@@ -80,6 +80,8 @@ public class BestConfidenceBound implements BestSoFarRule {
             return Optional.empty();
         }
 
-        return Optional.of(bound.value());
+        final OptimisationValue value = bound.value();
+
+        return Optional.of(value);
     }
 }

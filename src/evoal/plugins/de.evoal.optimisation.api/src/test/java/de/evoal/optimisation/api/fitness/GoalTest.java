@@ -3,6 +3,7 @@ package de.evoal.optimisation.api.fitness;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
@@ -21,6 +23,10 @@ import de.evoal.models.v202704.optimisation.model.TargetGoal;
 
 import de.evoal.optimisation.main.fitness.SquaredDistance;
 
+/**
+ * The goals of the fitness ({@link Goal}), here the target goal with a constant target or a target from the
+ *   evaluation.
+ */
 public class GoalTest {
     private static final Function<Configuration, TargetDistance> SQUARED = configuration -> new SquaredDistance();
 
@@ -31,7 +37,8 @@ public class GoalTest {
 
         final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
         eClass.getEStructuralFeatures().add(feature);
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(eClass);
 
         return eClass;
     }
@@ -60,8 +67,11 @@ public class GoalTest {
             final Goal.Target target = (Goal.Target) Goal.of(goal, null, SQUARED);
 
             // then
-            Assertions.assertEquals(3.0, target.target());
-            Assertions.assertEquals(4.0, target.distanceOf(1.0));
+            final double targetValue = target.target();
+            final double distance = target.distanceOf(1.0);
+
+            Assertions.assertEquals(3.0, targetValue);
+            Assertions.assertEquals(4.0, distance);
         }
     }
 
@@ -74,7 +84,21 @@ public class GoalTest {
 
         private final TargetGoal goal = targetGoal(y);
 
-        TargetFromEvaluation() {
+        @Test
+        public void aMissingTargetPointIsRejected() {
+            // when
+            final IllegalStateException exception =
+                    Assertions.assertThrows(IllegalStateException.class, () -> Goal.of(goal, null, SQUARED));
+
+            // then
+            final String message = exception.getMessage();
+            final boolean namesTheObjective = message.contains("'y'");
+
+            Assertions.assertTrue(namesTheObjective, message);
+        }
+
+        @BeforeEach
+        public void setUp() {
             goal.setFromEvaluation(true);
         }
 
@@ -88,7 +112,9 @@ public class GoalTest {
             final Goal.Target target = (Goal.Target) Goal.of(goal, targetPoint, SQUARED);
 
             // then
-            Assertions.assertEquals(-2.0, target.target());
+            final double targetValue = target.target();
+
+            Assertions.assertEquals(-2.0, targetValue);
         }
 
         @Test
@@ -96,23 +122,16 @@ public class GoalTest {
             // given
             final EClass otherSpace = optimisationSpace();
             final EObject targetPoint = EcoreUtil.create(otherSpace);
-            targetPoint.eSet(otherSpace.getEStructuralFeature("y"), 7.0);
+            final EStructuralFeature otherY = otherSpace.getEStructuralFeature("y");
+            targetPoint.eSet(otherY, 7.0);
 
             // when
             final Goal.Target target = (Goal.Target) Goal.of(goal, targetPoint, SQUARED);
 
             // then
-            Assertions.assertEquals(7.0, target.target());
-        }
+            final double targetValue = target.target();
 
-        @Test
-        public void aMissingTargetPointIsRejected() {
-            // when
-            final IllegalStateException exception =
-                    Assertions.assertThrows(IllegalStateException.class, () -> Goal.of(goal, null, SQUARED));
-
-            // then
-            Assertions.assertTrue(exception.getMessage().contains("'y'"), exception.getMessage());
+            Assertions.assertEquals(7.0, targetValue);
         }
     }
 }

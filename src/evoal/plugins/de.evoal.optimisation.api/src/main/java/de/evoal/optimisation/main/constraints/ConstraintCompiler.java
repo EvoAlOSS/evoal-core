@@ -41,7 +41,7 @@ import de.evoal.optimisation.api.constraints.Constraints;
  *   {@link OptimisationBlackboardEntries#IMPORTED_DATA_MODULES}):
  * <ul>
  *   <li>{@code constraint(comparison, "group")} declares a constraint. The comparison is
- *     compiled into its normal form g ({@link ConditionCompiler}); a constraint that cannot be
+ *     compiled into its normal form g ({@link ConditionCompiler}). A constraint that cannot be
  *     compiled is rejected.</li>
  *   <li>{@code 'standard-deviation'(data 'f', sigma)} declares the standard deviation of a
  *     feature for the {@code 'tolerance-measure'}.</li>
@@ -67,13 +67,13 @@ public class ConstraintCompiler {
     private EAnnotationHelper annotations;
 
     /**
-     * Holds the imported DDL modules of the problem; {@code null} if they are given.
+     * Holds the imported DDL modules of the problem, {@code null} if they are given.
      */
     @Inject
     private Blackboard board;
 
     /**
-     * The imported DDL modules of the problem; {@code null} if they come from the blackboard.
+     * The imported DDL modules of the problem, {@code null} if they come from the blackboard.
      */
     private List<DataDescriptionModule> importedModules;
 
@@ -123,6 +123,42 @@ public class ConstraintCompiler {
     }
 
     /**
+     * @param searchFeatures The search features of the problem.
+     * @param objectives The objectives of the problem.
+     * @return The constraints of the problem.
+     * @throws IllegalArgumentException if a constraint cannot be compiled.
+     */
+    public Constraints compile(final Collection<EStructuralFeature> searchFeatures,
+                               final Collection<EStructuralFeature> objectives) {
+        final DdlCalls ddl = readCalls(searchFeatures, objectives);
+        final List<Call> calls = ddl.calls();
+        final Map<DataDescription, EStructuralFeature> searchByData = ddl.searchByData();
+        final Map<DataDescription, EStructuralFeature> objectivesByData = ddl.objectivesByData();
+
+        final Map<EStructuralFeature, Double> deviations = readDeviations(calls, searchByData, objectivesByData);
+        final List<Constraint> constraints = new ArrayList<>();
+
+        for(final Call call : calls) {
+            final String function = call.getFunction()
+                                        .getName();
+            if(!CONSTRAINT.equals(function)) {
+                continue;
+            }
+
+            final int number = constraints.size() + 1;
+            final Constraint constraint = toConstraint(number, call, searchByData, objectivesByData, deviations);
+            constraints.add(constraint);
+        }
+
+        final Constraints result = new Constraints(constraints);
+        final int numberOfConstraints = result.size();
+        final Set<String> groups = result.groups();
+        log.info("Read {} constraints in the groups {}.", numberOfConstraints, groups);
+
+        return result;
+    }
+
+    /**
      * @param problem The optimisation problem.
      * @return The DDL declarations of the problem, e.g. {@code correlation} or
      *   {@code 'building-block'}: the calls of the {@code constraints} sections of the DDL
@@ -141,78 +177,10 @@ public class ConstraintCompiler {
      *   imported DDL modules, in their order.
      */
     public List<Call> declarations(final Collection<EStructuralFeature> features) {
-        return readCalls(features, List.of()).calls();
-    }
+        final List<EStructuralFeature> noObjectives = List.of();
+        final DdlCalls ddl = readCalls(features, noObjectives);
 
-    /**
-     * @param searchFeatures The search features of the problem.
-     * @param objectives The objectives of the problem.
-     * @return The constraints of the problem.
-     * @throws IllegalArgumentException if a constraint cannot be compiled.
-     */
-    public Constraints compile(final Collection<EStructuralFeature> searchFeatures,
-                               final Collection<EStructuralFeature> objectives) {
-        final DdlCalls ddl = readCalls(searchFeatures, objectives);
-        final List<Call> calls = ddl.calls();
-        final Map<DataDescription, EStructuralFeature> searchByData = ddl.searchByData();
-        final Map<DataDescription, EStructuralFeature> objectivesByData = ddl.objectivesByData();
-
-        final Map<EStructuralFeature, Double> deviations = readDeviations(calls, searchByData, objectivesByData);
-        final List<Constraint> constraints = new ArrayList<>();
-
-        for(final Call call : calls) {
-            if(!CONSTRAINT.equals(call.getFunction().getName())) {
-                continue;
-            }
-
-            final int number = constraints.size() + 1;
-            final Constraint constraint = toConstraint(number, call, searchByData, objectivesByData, deviations);
-            constraints.add(constraint);
-        }
-
-        final Constraints result = new Constraints(constraints);
-        log.info("Read {} constraints in the groups {}.", result.size(), result.groups());
-
-        return result;
-    }
-
-    /**
-     * The calls of the {@code constraints} sections of the DDL modules of a problem.
-     *
-     * @param calls The calls, in the order of the modules and of the DDL.
-     * @param searchByData The search features by their data description.
-     * @param objectivesByData The objectives by their data description.
-     */
-    record DdlCalls(List<Call> calls,
-                    Map<DataDescription, EStructuralFeature> searchByData,
-                    Map<DataDescription, EStructuralFeature> objectivesByData) {
-    }
-
-    /**
-     * Reads the calls of the {@code constraints} sections of the DDL modules that declare the
-     *   features and of the imported DDL modules, in the order of the modules (first use of a
-     *   feature, search features first, then the imports) and of the DDL.
-     *
-     * @param searchFeatures The search features of the problem.
-     * @param objectives The objectives of the problem.
-     * @return The calls with the features by their data description.
-     */
-    DdlCalls readCalls(final Collection<EStructuralFeature> searchFeatures,
-                       final Collection<EStructuralFeature> objectives) {
-        final Map<DataDescription, EStructuralFeature> searchByData = byData(searchFeatures);
-        final Map<DataDescription, EStructuralFeature> objectivesByData = byData(objectives);
-        final Set<DataDescriptionModule> modules = new LinkedHashSet<>();
-        searchByData.keySet().forEach(description -> moduleOf(description).ifPresent(modules::add));
-        objectivesByData.keySet().forEach(description -> moduleOf(description).ifPresent(modules::add));
-        modules.addAll(importedModules());
-
-        final List<Call> calls = modules.stream()
-                                        .flatMap(module -> module.getConstraints().stream())
-                                        .map(ConstraintCompiler::toCall)
-                                        .flatMap(Optional::stream)
-                                        .toList();
-
-        return new DdlCalls(calls, searchByData, objectivesByData);
+        return ddl.calls();
     }
 
     /**
@@ -241,7 +209,36 @@ public class ConstraintCompiler {
     }
 
     /**
-     * @return The standard deviations of the features of the problem; declarations for other
+     * Reads the calls of the {@code constraints} sections of the DDL modules that declare the
+     *   features and of the imported DDL modules, in the order of the modules (first use of a
+     *   feature, search features first, then the imports) and of the DDL.
+     *
+     * @param searchFeatures The search features of the problem.
+     * @param objectives The objectives of the problem.
+     * @return The calls with the features by their data description.
+     */
+    DdlCalls readCalls(final Collection<EStructuralFeature> searchFeatures,
+                       final Collection<EStructuralFeature> objectives) {
+        final Map<DataDescription, EStructuralFeature> searchByData = byData(searchFeatures);
+        final Map<DataDescription, EStructuralFeature> objectivesByData = byData(objectives);
+        final Set<DataDescriptionModule> modules = new LinkedHashSet<>();
+        searchByData.keySet().forEach(description -> moduleOf(description).ifPresent(modules::add));
+        objectivesByData.keySet().forEach(description -> moduleOf(description).ifPresent(modules::add));
+        final List<DataDescriptionModule> imported = importedModules();
+        modules.addAll(imported);
+
+        final List<Call> calls = modules.stream()
+                                        .map(DataDescriptionModule::getConstraints)
+                                        .flatMap(Collection::stream)
+                                        .map(ConstraintCompiler::toCall)
+                                        .flatMap(Optional::stream)
+                                        .toList();
+
+        return new DdlCalls(calls, searchByData, objectivesByData);
+    }
+
+    /**
+     * @return The standard deviations of the features of the problem. Declarations for other
      *   data are ignored.
      * @throws IllegalArgumentException if a declaration is malformed. A negative deviation is
      *   rejected when the DDL file is loaded (the annotation of the parameter).
@@ -253,7 +250,9 @@ public class ConstraintCompiler {
         final Map<EStructuralFeature, Double> deviations = new HashMap<>();
 
         for(final Call call : calls) {
-            if(!STANDARD_DEVIATION.equals(call.getFunction().getName())) {
+            final String function = call.getFunction()
+                                        .getName();
+            if(!STANDARD_DEVIATION.equals(function)) {
                 continue;
             }
 
@@ -291,7 +290,8 @@ public class ConstraintCompiler {
         final Call call = new CallSwitch().doSwitch(expression);
 
         if(call == null) {
-            log.warn("Ignoring the entry '{}' of a constraints section: it is no call.", ExpressionText.of(expression));
+            final String text = ExpressionText.of(expression);
+            log.warn("Ignoring the entry '{}' of a constraints section: it is no call.", text);
         }
 
         return Optional.ofNullable(call);
@@ -314,8 +314,22 @@ public class ConstraintCompiler {
 
             return compiler.compile(number, group, text, comparison, deviations);
         } catch(final IllegalArgumentException e) {
+            final String reason = e.getMessage();
+
             throw new IllegalArgumentException("The constraint '" + text + "' (group '" + group + "') cannot be used: "
-                                               + e.getMessage(), e);
+                                               + reason, e);
         }
+    }
+
+    /**
+     * The calls of the {@code constraints} sections of the DDL modules of a problem.
+     *
+     * @param calls The calls, in the order of the modules and of the DDL.
+     * @param searchByData The search features by their data description.
+     * @param objectivesByData The objectives by their data description.
+     */
+    record DdlCalls(List<Call> calls,
+                    Map<DataDescription, EStructuralFeature> searchByData,
+                    Map<DataDescription, EStructuralFeature> objectivesByData) {
     }
 }

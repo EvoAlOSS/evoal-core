@@ -66,8 +66,8 @@ All files are in `output/search/`.
     run (EvoAl version, seed).
   - `iteration-<n>.json`: the individuals of iteration `n` with their values
     (`input`, `output`), their fitness (`fitness`, one value per component of
-    `execution-information.json`; smaller is better, so a maximised objective
-    appears negated) and their origin (`relationships`), their ranks
+    `execution-information.json`, where smaller is better and a maximised
+    objective therefore appears negated) and their origin (`relationships`), their ranks
     (`ranks`) and the metrics. A particle that moved has the relationship
     `mutation` to its individual of the previous iteration. A particle whose
     position did not change has the relationship `identity`. Following the
@@ -88,8 +88,8 @@ All files are in `output/search/`.
   with the ids of its outputs, the `individuals` of an iteration also contain
   these outputs, and every individual is related to its direct predecessor, which
   may belong to the same iteration. Both versions use the same ids. The particles
-  of a swarm stay in the swarm, so the steps of this example have no outputs;
-  in the steps version of an evolutionary algorithm, the selection lists the
+  of a swarm stay in the swarm, so the steps of this example have no outputs.
+  In the steps version of an evolutionary algorithm, the selection lists the
   selected parents, the recombination the recombined children (`recombination`
   of the parents) and the mutation the mutated children (`mutation` of the
   recombined child).
@@ -102,7 +102,6 @@ The format of the JSON files is described by JSON schemas
 - Write the steps version (`'memory-model' { 'steps' := true; }`) and compare
   `iteration-1.json` with the final version. For the outputs of the steps, add the
   writer to the example `ea-basic`.
-
 - Add `'prefix-data' := true` to a CSV writer: the columns are then named
   `search-space-value-x:0`, …, `optimisation-space-value-y:0`.
 - Run the example `search-evaluation`: with several runs, every file gets the

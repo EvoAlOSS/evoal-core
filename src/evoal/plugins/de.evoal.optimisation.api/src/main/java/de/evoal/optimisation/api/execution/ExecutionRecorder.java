@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Optional;
 
 import jakarta.annotation.PostConstruct;
-
 import jakarta.enterprise.inject.Any;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
@@ -17,7 +16,6 @@ import lombok.Getter;
 
 import de.evoal.core.api.cdi.RunScoped;
 import de.evoal.core.api.reproducibility.ReproducibilityProtocol;
-
 import de.evoal.models.v202704.optimisation.memory.Execution;
 import de.evoal.models.v202704.optimisation.memory.FitnessComponentDefinition;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
@@ -68,23 +66,10 @@ public class ExecutionRecorder {
     private Instance<MetricContributor> contributors;
 
     /**
-     * The parts of the process whose results may not be reproducible on other platforms.
-     */
-    @Inject
-    private ReproducibilityProtocol reproducibility;
-
-    /**
      * The execution of the run.
      */
     @Getter
     private final Execution execution = MemoryFactory.eINSTANCE.createExecution();
-
-    /**
-     * The property definitions of the current run by scope and name, so that
-     *   {@link #requireProperty} finds a definition without searching the list of the
-     *   execution; every property of every recorded individual is checked.
-     */
-    private final Map<PropertyScope, Map<String, PropertyDefinition>> propertyDefinitions = new EnumMap<>(PropertyScope.class);
 
     /**
      * The phase of the run.
@@ -92,17 +77,18 @@ public class ExecutionRecorder {
     private Phase phase = Phase.DEFINITION;
 
     /**
-     * Lets all contributors define their metrics, ordered by the name of their class. The
-     *   container calls it when it creates the recorder of a run.
-     *
-     * @throws IllegalStateException if the run is not in the definition phase.
+     * The property definitions of the current run by scope and name, so that
+     *   {@link #requireProperty} finds a definition without searching the list of the
+     *   execution, since every property of every recorded individual is checked.
      */
-    @PostConstruct
-    public void defineContributions() {
-        requirePhase(Phase.DEFINITION, "define the metrics of the contributors");
+    private final Map<PropertyScope, Map<String, PropertyDefinition>> propertyDefinitions =
+            new EnumMap<>(PropertyScope.class);
 
-        orderedContributors().forEach(contributor -> contributor.contributeDefinitions(this));
-    }
+    /**
+     * The parts of the process whose results may not be reproducible on other platforms.
+     */
+    @Inject
+    private ReproducibilityProtocol reproducibility;
 
     /**
      * Closes the definitions of the current run and starts its execution.
@@ -117,23 +103,11 @@ public class ExecutionRecorder {
     }
 
     /**
-     * Copies the notes of the {@link ReproducibilityProtocol} into the execution. The
-     *   components report them while they are set up, i.e. before the execution begins.
+     * @return The name of the class of the contributor.
      */
-    private void recordReproducibilityNotes() {
-        execution.getReproducibilityNotes().clear();
-        reproducibility.notes()
-                       .stream()
-                       .map(ExecutionRecorder::toNote)
-                       .forEach(execution.getReproducibilityNotes()::add);
-    }
-
-    private static ReproducibilityNote toNote(final de.evoal.core.api.reproducibility.ReproducibilityNote note) {
-        final ReproducibilityNote recorded = MemoryFactory.eINSTANCE.createReproducibilityNote();
-        recorded.setComponent(note.component());
-        recorded.setReason(note.reason());
-
-        return recorded;
+    private static String classNameOf(final MetricContributor contributor) {
+        return contributor.getClass()
+                          .getName();
     }
 
     /**
@@ -156,6 +130,37 @@ public class ExecutionRecorder {
     }
 
     /**
+     * Lets all contributors define their metrics, ordered by the name of their class. The
+     *   container calls it when it creates the recorder of a run.
+     *
+     * @throws IllegalStateException if the run is not in the definition phase.
+     */
+    @PostConstruct
+    public void defineContributions() {
+        requirePhase(Phase.DEFINITION, "define the metrics of the contributors");
+
+        orderedContributors().forEach(contributor -> contributor.contributeDefinitions(this));
+    }
+
+    /**
+     * Defines the components of the fitness of the current run, in the order of the fitness
+     *   values of its individuals. Replaces earlier definitions of the run.
+     *
+     * @param layout The components of the fitness the algorithm computes.
+     * @throws IllegalStateException if the run is not in the definition phase.
+     */
+    public void defineFitness(final FitnessLayout layout) {
+        requirePhase(Phase.DEFINITION, "define the fitness components");
+
+        final List<FitnessComponentDefinition> definitions = execution.getFitnessComponents();
+        definitions.clear();
+        layout.components()
+              .stream()
+              .map(ExecutionRecorder::toDefinition)
+              .forEach(definitions::add);
+    }
+
+    /**
      * Defines a property of the individuals or relationships of the current run.
      *
      * @param definition The definition of the property.
@@ -167,14 +172,16 @@ public class ExecutionRecorder {
         final String name = definition.getName();
         requirePhase(Phase.DEFINITION, "define the property '" + name + "'");
 
-        final boolean alreadyDefined = findPropertyDefinition(name, definition.getScope()).isPresent();
+        final PropertyScope scope = definition.getScope();
+        final boolean alreadyDefined = findPropertyDefinition(name, scope).isPresent();
         if(alreadyDefined) {
             throw new IllegalArgumentException("The property '" + name + "' is already defined with the scope "
-                                               + definition.getScope() + ".");
+                                               + scope + ".");
         }
 
-        execution.getPropertyDefinitions().add(definition);
-        propertyDefinitions.computeIfAbsent(definition.getScope(), scope -> new HashMap<>())
+        execution.getPropertyDefinitions()
+                 .add(definition);
+        propertyDefinitions.computeIfAbsent(scope, ignored -> new HashMap<>())
                            .put(name, definition);
     }
 
@@ -203,35 +210,41 @@ public class ExecutionRecorder {
     }
 
     /**
+     * @param name The name of the metric.
+     * @return The definition of the metric in the current run, if there is one.
+     */
+    public Optional<MetricDefinition> findDefinition(final String name) {
+        return execution.getMetricDefinitions()
+                        .stream()
+                        .filter(definition -> definition.getName().equals(name))
+                        .findFirst();
+    }
+
+    /**
      * @param name The name of the property.
      * @param scope Where the property is recorded.
      * @return The definition of the property in the current run, if there is one.
      */
     public Optional<PropertyDefinition> findPropertyDefinition(final String name, final PropertyScope scope) {
-        return Optional.ofNullable(propertyDefinitions.getOrDefault(scope, Map.of()).get(name));
+        final Map<String, PropertyDefinition> definitionsOfScope = propertyDefinitions.get(scope);
+        if(definitionsOfScope == null) {
+            return Optional.empty();
+        }
+
+        final PropertyDefinition definition = definitionsOfScope.get(name);
+
+        return Optional.ofNullable(definition);
     }
 
     /**
-     * Checks a property value before it is recorded.
+     * Ends the current run. The execution metrics are final.
      *
-     * @param name The name of the property.
-     * @param scope Where the property is recorded.
-     * @param value The value of the property.
-     * @throws IllegalStateException if the property is not defined with the scope, or if the
-     *   value does not match its definition.
+     * @throws IllegalStateException if the run is not in the execution phase.
      */
-    public void requireProperty(final String name, final PropertyScope scope, final Object value) {
-        final PropertyDefinition definition = findPropertyDefinition(name, scope).orElseThrow(
-                () -> new IllegalStateException("The property '" + name + "' is not defined with the scope " + scope + "."));
+    public void finishRun() {
+        requirePhase(Phase.EXECUTION, "finish the run");
 
-        final boolean matches = definition.isList()
-                ? value instanceof List<?> values && values.stream().allMatch(element -> hasType(element, definition.getValueType()))
-                : hasType(value, definition.getValueType());
-
-        if(!matches) {
-            throw new IllegalStateException("The value " + value + " of the property '" + name + "' is not "
-                                            + (definition.isList() ? "a list of " : "a ") + definition.getValueType() + ".");
-        }
+        phase = Phase.FINISHED;
     }
 
     /**
@@ -247,42 +260,12 @@ public class ExecutionRecorder {
     }
 
     /**
-     * Defines the components of the fitness of the current run, in the order of the fitness
-     *   values of its individuals. Replaces earlier definitions of the run.
-     *
-     * @param layout The components of the fitness the algorithm computes.
-     * @throws IllegalStateException if the run is not in the definition phase.
+     * @return Whether the value is a list whose elements are stored as the value type
+     *   requires.
      */
-    public void defineFitness(final FitnessLayout layout) {
-        requirePhase(Phase.DEFINITION, "define the fitness components");
-
-        execution.getFitnessComponents().clear();
-        layout.components()
-              .stream()
-              .map(ExecutionRecorder::toDefinition)
-              .forEach(execution.getFitnessComponents()::add);
-    }
-
-    /**
-     * @param name The name of the metric.
-     * @return The definition of the metric in the current run, if there is one.
-     */
-    public Optional<MetricDefinition> findDefinition(final String name) {
-        return execution.getMetricDefinitions()
-                        .stream()
-                        .filter(definition -> definition.getName().equals(name))
-                        .findFirst();
-    }
-
-    /**
-     * Ends the current run. The execution metrics are final.
-     *
-     * @throws IllegalStateException if the run is not in the execution phase.
-     */
-    public void finishRun() {
-        requirePhase(Phase.EXECUTION, "finish the run");
-
-        phase = Phase.FINISHED;
+    private static boolean isListOf(final Object value, final PropertyValueType valueType) {
+        return value instanceof List<?> values && values.stream()
+                                                        .allMatch(element -> hasType(element, valueType));
     }
 
     /**
@@ -291,8 +274,10 @@ public class ExecutionRecorder {
      *   model would otherwise change from run to run.
      */
     private List<MetricContributor> orderedContributors() {
+        final Comparator<MetricContributor> byClassName = Comparator.comparing(ExecutionRecorder::classNameOf);
+
         return contributors.stream()
-                           .sorted(Comparator.comparing(contributor -> contributor.getClass().getName()))
+                           .sorted(byClassName)
                            .toList();
     }
 
@@ -312,7 +297,8 @@ public class ExecutionRecorder {
 
         requireDefinition(name, MetricScope.EXECUTION);
 
-        execution.getMetrics().put(name, value);
+        execution.getMetrics()
+                 .put(name, value);
     }
 
     /**
@@ -324,13 +310,27 @@ public class ExecutionRecorder {
      *   {@link MetricScope#ITERATION}.
      */
     public void recordMetrics(final Iteration iteration) {
-        requirePhase(Phase.EXECUTION, "record the metrics of iteration " + iteration.getNumber());
+        final int number = iteration.getNumber();
+        requirePhase(Phase.EXECUTION, "record the metrics of iteration " + number);
 
         orderedContributors().forEach(contributor -> contributor.contributeTo(iteration));
 
         iteration.getMetrics()
                  .keySet()
                  .forEach(name -> requireDefinition(name, MetricScope.ITERATION));
+    }
+
+    /**
+     * Copies the notes of the {@link ReproducibilityProtocol} into the execution. The
+     *   components report them while they are set up, i.e. before the execution begins.
+     */
+    private void recordReproducibilityNotes() {
+        final List<ReproducibilityNote> notes = execution.getReproducibilityNotes();
+        notes.clear();
+        reproducibility.notes()
+                       .stream()
+                       .map(ExecutionRecorder::toNote)
+                       .forEach(notes::add);
     }
 
     /**
@@ -357,16 +357,62 @@ public class ExecutionRecorder {
     }
 
     /**
+     * Checks a property value before it is recorded.
+     *
+     * @param name The name of the property.
+     * @param scope Where the property is recorded.
+     * @param value The value of the property.
+     * @throws IllegalStateException if the property is not defined with the scope, or if the
+     *   value does not match its definition.
+     */
+    public void requireProperty(final String name, final PropertyScope scope, final Object value) {
+        final Optional<PropertyDefinition> found = findPropertyDefinition(name, scope);
+        final PropertyDefinition definition = found.orElseThrow(() -> undefinedProperty(name, scope));
+        final PropertyValueType valueType = definition.getValueType();
+
+        final boolean matches = definition.isList()
+                ? isListOf(value, valueType)
+                : hasType(value, valueType);
+
+        if(!matches) {
+            final String expected = definition.isList() ? "a list of " : "a ";
+            throw new IllegalStateException("The value " + value + " of the property '" + name + "' is not "
+                                            + expected + valueType + ".");
+        }
+    }
+
+    /**
      * @return The definition of the fitness component for the memory model.
      */
     private static FitnessComponentDefinition toDefinition(final FitnessComponent component) {
         final FitnessComponentDefinition definition = MemoryFactory.eINSTANCE.createFitnessComponentDefinition();
-        definition.setName(component.name());
+        final String name = component.name();
+        definition.setName(name);
         component.goal()
                  .map(Goal::objective)
                  .ifPresent(definition::setObjective);
 
         return definition;
+    }
+
+    /**
+     * @return The reproducibility note for the memory model.
+     */
+    private static ReproducibilityNote toNote(final de.evoal.core.api.reproducibility.ReproducibilityNote note) {
+        final ReproducibilityNote recorded = MemoryFactory.eINSTANCE.createReproducibilityNote();
+        final String component = note.component();
+        final String reason = note.reason();
+        recorded.setComponent(component);
+        recorded.setReason(reason);
+
+        return recorded;
+    }
+
+    /**
+     * @return The exception for a property that is not defined with the scope.
+     */
+    private static IllegalStateException undefinedProperty(final String name, final PropertyScope scope) {
+        return new IllegalStateException("The property '" + name + "' is not defined with the scope " + scope + ".");
     }
 
     /**

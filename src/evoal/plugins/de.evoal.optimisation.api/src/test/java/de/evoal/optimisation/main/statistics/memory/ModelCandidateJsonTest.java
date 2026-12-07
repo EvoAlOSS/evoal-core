@@ -4,16 +4,22 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -24,10 +30,15 @@ import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.dl.DefinitionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.v202704.core.Configuration;
+import de.evoal.models.v202704.optimisation.memory.Execution;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
+import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.model.MinimiseGoal;
 import de.evoal.models.v202704.optimisation.model.ModelFactory;
 import de.evoal.models.v202704.optimisation.model.Problem;
+
+import de.evoal.optimisation.api.fitness.Goals;
 
 /**
  * A search space with structured data: the model of a candidate is written as a tree, and the
@@ -38,113 +49,168 @@ public class ModelCandidateJsonTest {
 
     private static final String TYPES = "de.evoal.optimisation.test.models.expressions.";
 
-    private final MemoryModelJson json = new MemoryModelJson(new EAnnotationHelper(), new ConfigurationJson(EObject::eGet));
-
-    private final DynamicEClassProvider provider = new DynamicEClassProvider();
-
     @TempDir
     private Path folder;
 
-    private Space searchSpace;
+    private final MemoryModelJson json = createJson();
 
-    private EReference term;
+    private final DynamicEClassProvider provider = new DynamicEClassProvider();
 
-    private DefinitionModule module;
+    private static MemoryModelJson createJson() {
+        final EAnnotationHelper annotations = new EAnnotationHelper();
+        final ConfigurationJson configurations = new ConfigurationJson(EObject::eGet);
 
-    @BeforeEach
-    public void createSearchSpace() {
-        module = LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/expressions.dl");
-
-        term = EcoreFactory.eINSTANCE.createEReference();
-        term.setName("term");
-        term.setContainment(true);
-        term.setEType(classOf("term"));
-
-        final EClass space = EcoreFactory.eINSTANCE.createEClass();
-        space.setName("Space");
-        space.getEStructuralFeatures().add(term);
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(space);
-        searchSpace = new Space(space);
+        return new MemoryModelJson(annotations, configurations);
     }
 
-    private EClass classOf(final String name) {
-        final ClassDefinition type = module.getTypes()
-                                           .stream()
-                                           .filter(definition -> name.equals(definition.getName()))
-                                           .findFirst()
-                                           .orElseThrow();
-
-        return provider.toEClass(type);
+    private static void set(final EObject object, final String name, final Object value) {
+        final EClass type = object.eClass();
+        final EStructuralFeature feature = type.getEStructuralFeature(name);
+        object.eSet(feature, value);
     }
 
-    /**
-     * @return The model {@code plus { left := constant { value := 0.5; }; right := variable { index := 1; }; }}.
-     */
-    private EObject sum() {
-        final EObject constant = EcoreUtil.create(classOf("constant"));
-        constant.eSet(constant.eClass().getEStructuralFeature("value"), 0.5);
+    @Nested
+    @DisplayName("given a search space with the model feature term of the expressions DL file")
+    class ModelSearchSpace {
+        private DefinitionModule module;
 
-        final EObject variable = EcoreUtil.create(classOf("variable"));
-        variable.eSet(variable.eClass().getEStructuralFeature("index"), 1);
+        private Space searchSpace;
 
-        final EObject plus = EcoreUtil.create(classOf("plus"));
-        plus.eSet(plus.eClass().getEStructuralFeature("left"), constant);
-        plus.eSet(plus.eClass().getEStructuralFeature("right"), variable);
+        private EReference term;
 
-        return plus;
-    }
+        private EClass classOf(final String name) {
+            final ClassDefinition type = module.getTypes()
+                                               .stream()
+                                               .filter(definition -> name.equals(definition.getName()))
+                                               .findFirst()
+                                               .orElseThrow();
 
-    private IndividualRecord individual() {
-        final TypedEObject input = searchSpace.newEObject();
-        input.eSet(term, sum());
+            return provider.toEClass(type);
+        }
 
-        final IndividualRecord individual = MemoryModels.individual(0, new double[0], 1.0);
-        individual.setInput(input);
+        private EObject create(final String name) {
+            final EClass type = classOf(name);
 
-        return individual;
-    }
+            return EcoreUtil.create(type);
+        }
 
-    @Test
-    public void theModelOfACandidateIsWrittenAsATree() throws Exception {
-        // when
-        final ObjectNode document = json.toIteration(MemoryModels.iteration(0, individual()));
+        private IndividualRecord individual() {
+            final EObject sum = sum();
+            final TypedEObject input = searchSpace.newEObject();
+            input.eSet(term, sum);
 
-        // then
-        final String expectedInput = "{\"term\":{\"type\":\"" + TYPES + "plus\",\"values\":{"
-                + "\"left\":{\"type\":\"" + TYPES + "constant\",\"values\":{\"value\":0.5}},"
-                + "\"right\":{\"type\":\"" + TYPES + "variable\",\"values\":{\"index\":1}}}}}";
-        Assertions.assertEquals(expectedInput, document.get("individuals").get(0).get("input").toString());
+            final IndividualRecord individual = MemoryModels.individual(0, new double[0], 1.0);
+            individual.setInput(input);
 
-        final Path file = folder.resolve("iteration-0.json");
-        Files.writeString(file, document.toString());
-        Assertions.assertEquals(List.of(), MemoryModelSchemas.violationsOf(file));
-    }
+            return individual;
+        }
 
-    @Test
-    public void theFeatureIsAModelFeatureWithTheTypeOfItsRoot() {
-        // given
-        final MinimiseGoal goal = ModelFactory.eINSTANCE.createMinimiseGoal();
-        goal.setData(MemoryModels.OPTIMISATION_SPACE.getEClass().getEAllAttributes().getFirst());
+        @BeforeEach
+        public void setUp() {
+            module = LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/expressions.dl");
 
-        final Problem problem = ModelFactory.eINSTANCE.createProblem();
-        problem.setName("regression");
-        problem.setSearchSpace(searchSpace.getEClass());
-        problem.setOptimisationSpace(MemoryModels.OPTIMISATION_SPACE.getEClass());
-        problem.getGoals().add(goal);
-        problem.setOptimisationFunction(MemoryModels.configuration("regression-function"));
+            final EClass termType = classOf("term");
+            term = EcoreFactory.eINSTANCE.createEReference();
+            term.setName("term");
+            term.setContainment(true);
+            term.setEType(termType);
 
-        // when
-        final ObjectNode document = json.toExecutionInformation(problem,
-                                                                MemoryModels.goals(problem),
-                                                                MemoryModels.algorithmConfiguration(),
-                                                                List.of(),
-                                                                List.of(),
-                                                                MemoryModels.execution(),
-                                                                SINGLE_RUN,
-                                                                List.of());
+            final EClass space = EcoreFactory.eINSTANCE.createEClass();
+            space.setName("Space");
+            space.getEStructuralFeatures().add(term);
 
-        // then
-        final String expectedSearchSpace = "[{\"name\":\"term\",\"type\":\"model\",\"modelType\":\"" + TYPES + "term\"}]";
-        Assertions.assertEquals(expectedSearchSpace, document.get("searchSpace").toString());
+            final EPackage spacePackage = EcoreFactory.eINSTANCE.createEPackage();
+            spacePackage.getEClassifiers().add(space);
+            searchSpace = new Space(space);
+        }
+
+        /**
+         * @return The model {@code plus} with the left operand {@code constant} with the value 0.5 and the
+         *   right operand {@code variable} with the index 1.
+         */
+        private EObject sum() {
+            final EObject constant = create("constant");
+            set(constant, "value", 0.5);
+
+            final EObject variable = create("variable");
+            set(variable, "index", 1);
+
+            final EObject plus = create("plus");
+            set(plus, "left", constant);
+            set(plus, "right", variable);
+
+            return plus;
+        }
+
+        @Test
+        public void theFeatureIsAModelFeatureWithTheTypeOfItsRoot() {
+            // given
+            final EAttribute objective = MemoryModels.OPTIMISATION_SPACE.getEClass()
+                                                                        .getEAllAttributes()
+                                                                        .getFirst();
+            final MinimiseGoal goal = ModelFactory.eINSTANCE.createMinimiseGoal();
+            goal.setData(objective);
+
+            final EClass searchSpaceClass = searchSpace.getEClass();
+            final EClass optimisationSpaceClass = MemoryModels.OPTIMISATION_SPACE.getEClass();
+            final Configuration function = MemoryModels.configuration("regression-function");
+            final Problem problem = ModelFactory.eINSTANCE.createProblem();
+            problem.setName("regression");
+            problem.setSearchSpace(searchSpaceClass);
+            problem.setOptimisationSpace(optimisationSpaceClass);
+            problem.getGoals().add(goal);
+            problem.setOptimisationFunction(function);
+
+            final Goals goals = MemoryModels.goals(problem);
+            final EObject algorithm = MemoryModels.algorithmConfiguration();
+            final Execution execution = MemoryModels.execution();
+            final List<EObject> noDocumentation = List.of();
+            final List<EObject> noFitnessSteps = List.of();
+            final List<String> noCitations = List.of();
+
+            // when
+            final ObjectNode document = json.toExecutionInformation(problem,
+                                                                    goals,
+                                                                    algorithm,
+                                                                    noDocumentation,
+                                                                    noFitnessSteps,
+                                                                    execution,
+                                                                    SINGLE_RUN,
+                                                                    noCitations);
+
+            // then
+            final String expectedSearchSpace = "[{\"name\":\"term\",\"type\":\"model\",\"modelType\":\"" + TYPES
+                    + "term\"}]";
+            final String actualSearchSpace = document.get("searchSpace")
+                                                     .toString();
+            Assertions.assertEquals(expectedSearchSpace, actualSearchSpace);
+        }
+
+        @Test
+        public void theModelOfACandidateIsWrittenAsATree() throws Exception {
+            // given
+            final IndividualRecord individual = individual();
+            final Iteration iteration = MemoryModels.iteration(0, individual);
+
+            // when
+            final ObjectNode document = json.toIteration(iteration);
+
+            // then
+            final String expectedInput = "{\"term\":{\"type\":\"" + TYPES + "plus\",\"values\":{"
+                    + "\"left\":{\"type\":\"" + TYPES + "constant\",\"values\":{\"value\":0.5}},"
+                    + "\"right\":{\"type\":\"" + TYPES + "variable\",\"values\":{\"index\":1}}}}}";
+            final JsonNode input = document.get("individuals")
+                                           .get(0)
+                                           .get("input");
+            final String actualInput = input.toString();
+            Assertions.assertEquals(expectedInput, actualInput);
+
+            final Path file = folder.resolve("iteration-0.json");
+            final String content = document.toString();
+            Files.writeString(file, content);
+            final List<String> violations = MemoryModelSchemas.violationsOf(file);
+            final List<String> none = List.of();
+            Assertions.assertEquals(none, violations);
+        }
     }
 }

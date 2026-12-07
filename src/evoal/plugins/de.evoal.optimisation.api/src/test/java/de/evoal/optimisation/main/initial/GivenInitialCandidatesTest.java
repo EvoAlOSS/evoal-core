@@ -2,30 +2,57 @@ package de.evoal.optimisation.main.initial;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.random.RandomGenerator;
 import java.util.random.RandomGeneratorFactory;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.models.core.ecore.TypedEObject;
 
 /**
- * The order of given candidates.
+ * The order of given candidates ({@link GivenInitialCandidates#order}).
  */
-class GivenInitialCandidatesTest {
-    @Test
-    void withoutRandomTheCandidatesComeOneAfterTheOther() {
-        final List<TypedEObject> candidates = Collections.nCopies(2, null);
+public class GivenInitialCandidatesTest {
+    @Nested
+    @DisplayName("given two candidates and no random generator")
+    class TwoCandidatesWithoutRandom {
+        private final List<TypedEObject> candidates = Collections.nCopies(2, null);
 
-        // the stream does not end after the last candidate
-        Assertions.assertEquals(5, GivenInitialCandidates.order(candidates, null, "test").limit(5).count());
+        @Test
+        public void theCandidatesComeOneAfterTheOther() {
+            // when
+            final Stream<TypedEObject> ordered = GivenInitialCandidates.order(candidates, null, "test");
+
+            // then
+            // the stream does not end after the last candidate
+            final long count = ordered.limit(5)
+                                      .count();
+            Assertions.assertEquals(5, count);
+        }
     }
 
-    @Test
-    void noCandidatesAreRejected() {
-        final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
-                () -> GivenInitialCandidates.order(List.of(), RandomGeneratorFactory.of("L64X128MixRandom").create(1), "test"));
+    @Nested
+    @DisplayName("given no candidates")
+    class NoCandidates {
+        @Test
+        public void theCandidatesAreRejected() {
+            // given
+            final List<TypedEObject> candidates = List.of();
+            final RandomGeneratorFactory<RandomGenerator> factory = RandomGeneratorFactory.of("L64X128MixRandom");
+            final RandomGenerator random = factory.create(1);
 
-        Assertions.assertTrue(e.getMessage().contains("has no candidates"), e.getMessage());
+            // when
+            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
+                    () -> GivenInitialCandidates.order(candidates, random, "test"));
+
+            // then
+            final String message = e.getMessage();
+            final boolean namesTheProblem = message.contains("has no candidates");
+            Assertions.assertTrue(namesTheProblem, message);
+        }
     }
 }

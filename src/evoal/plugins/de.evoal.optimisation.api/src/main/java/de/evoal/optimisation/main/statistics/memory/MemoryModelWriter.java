@@ -46,7 +46,7 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  *   into its subfolder of the run in the evaluation setup
  *   ({@link EvaluationPosition#relativeFolder()}).
  * <p>
- * The EvoAl version is the version of this module; all EvoAl modules share one version.
+ * The EvoAl version is the version of this module, since all EvoAl modules share one version.
  * <p>
  * By default, the final version of the memory model is written: an iteration holds its
  *   ranked members. With {@code 'steps' := true}, the steps version is written: every executed
@@ -63,7 +63,7 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  * The writer is created while the metrics are still being defined. Therefore, it prepares
  *   the folder and writes {@code execution-information.json} when the run starts
  *   ({@link #start()}), when the definitions are complete. It writes
- *   {@code execution-finished.json} when the run finishes ({@link #write()}); the
+ *   {@code execution-finished.json} when the run finishes ({@link #write()}). The
  *   execution metrics have to be final at that point.
  */
 @Dependent
@@ -108,15 +108,21 @@ public class MemoryModelWriter implements StatisticsWriter {
     private AttributeHelper attributes;
 
     /**
+     * The ids of the best individuals (rank 0) of the last written iteration.
+     */
+    private List<Integer> best = List.of();
+
+    /**
+     * Provides the number, the output folder and the position of the run.
+     */
+    @Inject
+    private CurrentRun currentRun;
+
+    /**
      * Reads the attribute values of the configurations, with their defaults.
      */
     @Inject
     private AttributeEvaluator evaluator;
-
-    /**
-     * The ids of the best individuals (rank 0) of the last written iteration.
-     */
-    private List<Integer> best = List.of();
 
     /**
      * Whether writing failed. Then no further files are written, so the memory model has
@@ -136,6 +142,11 @@ public class MemoryModelWriter implements StatisticsWriter {
     private Goals goals;
 
     /**
+     * Converts the memory model to JSON, created when the run starts.
+     */
+    private MemoryModelJson json;
+
+    /**
      * The literature of the configuration ({@code citations.bib}), whose keys the execution
      *   information lists.
      */
@@ -143,20 +154,9 @@ public class MemoryModelWriter implements StatisticsWriter {
     private RunLiterature literature;
 
     /**
-     * Converts the memory model to JSON, created when the run starts.
-     */
-    private MemoryModelJson json;
-
-    /**
      * The number of written iteration files.
      */
     private int numberOfIterations;
-
-    /**
-     * Provides the number, the output folder and the position of the run.
-     */
-    @Inject
-    private CurrentRun currentRun;
 
     /**
      * The optimisation problem.
@@ -169,7 +169,8 @@ public class MemoryModelWriter implements StatisticsWriter {
      * The statistics writers of the problem, {@code null} if there are none.
      */
     @Inject
-    @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "problem.documentation")
+    @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION,
+                        access = "problem.documentation")
     private List<EObject> problemWriters;
 
     /**
@@ -197,7 +198,7 @@ public class MemoryModelWriter implements StatisticsWriter {
     /**
      * Writes the iteration file.
      *
-     * A failure to write is logged and stops the writer; the run continues.
+     * A failure to write is logged and stops the writer, but the run continues.
      *
      * @throws IllegalStateException if the run is not started ({@link #start()}) or the
      *   iterations are not numbered 0, 1, 2, ...
@@ -216,48 +217,16 @@ public class MemoryModelWriter implements StatisticsWriter {
         try {
             requireNextNumber(iteration);
 
-            final ObjectNode document = json.toIteration(iteration, steps, unwrittenBestSoFar(iteration));
-            folder.write("iteration-" + iteration.getNumber() + ".json", document);
+            final IndividualRecord unwrittenBest = unwrittenBestSoFar(iteration);
+            final ObjectNode document = json.toIteration(iteration, steps, unwrittenBest);
+            final int number = iteration.getNumber();
+            folder.write("iteration-" + number + ".json", document);
 
             numberOfIterations += 1;
             best = bestOf(iteration);
         } catch(final EvoalIOException e) {
             stopWriting(e);
         }
-    }
-
-    /**
-     * Remembers the members of the iteration in the final version.
-     *
-     * @return The best individual so far if it is written with this iteration: in the final
-     *   version, if no written file and no member of the iteration holds it. {@code null}
-     *   otherwise. The steps version holds it in the steps of its iteration.
-     * @throws IllegalStateException if the best individual so far is unwritten but only a
-     *   reference to an individual of an earlier iteration.
-     */
-    private IndividualRecord unwrittenBestSoFar(final Iteration iteration) {
-        if(steps) {
-            return null;
-        }
-
-        iteration.getRanks()
-                 .stream()
-                 .map(Rank::getMembers)
-                 .flatMap(List::stream)
-                 .map(Individual::getId)
-                 .forEach(writtenIndividuals::add);
-
-        final Individual bestSoFar = iteration.getBestSoFar();
-        if(bestSoFar == null || !writtenIndividuals.add(bestSoFar.getId())) {
-            return null;
-        }
-
-        if(!(bestSoFar instanceof IndividualRecord record)) {
-            throw new IllegalStateException("The best individual so far " + bestSoFar.getId() + " of iteration "
-                                            + iteration.getNumber() + " is in no file of the memory model.");
-        }
-
-        return record;
     }
 
     /**
@@ -282,6 +251,45 @@ public class MemoryModelWriter implements StatisticsWriter {
         steps = Boolean.TRUE.equals(writeSteps);
 
         return this;
+    }
+
+    /**
+     * Prepares the folder of the run and writes the execution information.
+     *
+     * @throws IllegalStateException if the problem is not an optimisation problem.
+     * @throws EvoalIOException if the folder cannot be prepared or the file cannot be written.
+     */
+    private void prepareRun() throws EvoalIOException {
+        if(!(problem instanceof Problem optimisationProblem)) {
+            throw new IllegalStateException("The memory model writer needs the optimisation problem, but got "
+                                            + problem + ".");
+        }
+
+        final ConfigurationJson configurations = ConfigurationJson.of(evaluator);
+        json = new MemoryModelJson(annotationHelper, configurations);
+
+        final Path runFolder = runFolder();
+        folder = new MemoryModelFolder(runFolder);
+        folder.prepare();
+
+        final List<EObject> documentation = writersInUse();
+        final List<Configuration> fitnessSteps = attributes.lookup(algorithm, "fitness-pipeline");
+        final Execution execution = recorder.getExecution();
+        final RunSetup setup = toSetup();
+        final List<String> citations = literature.keys();
+
+        final ObjectNode document = json.toExecutionInformation(optimisationProblem,
+                                                                goals,
+                                                                algorithm,
+                                                                documentation,
+                                                                fitnessSteps,
+                                                                execution,
+                                                                setup,
+                                                                citations);
+        folder.write("execution-information.json", document);
+
+        final Path folderPath = folder.getFolder();
+        log.info("Writing the memory model to '{}'.", folderPath);
     }
 
     /**
@@ -321,7 +329,7 @@ public class MemoryModelWriter implements StatisticsWriter {
     /**
      * Prepares the folder of the run and writes the execution information.
      *
-     * A failure to write is logged and stops the writer; the run continues.
+     * A failure to write is logged and stops the writer, but the run continues.
      *
      * @throws IllegalStateException if the problem is not an optimisation problem.
      */
@@ -332,56 +340,6 @@ public class MemoryModelWriter implements StatisticsWriter {
         } catch(final EvoalIOException e) {
             stopWriting(e);
         }
-    }
-
-    /**
-     * Prepares the folder of the run and writes the execution information.
-     *
-     * @throws IllegalStateException if the problem is not an optimisation problem.
-     * @throws EvoalIOException if the folder cannot be prepared or the file cannot be written.
-     */
-    private void prepareRun() throws EvoalIOException {
-        if(!(problem instanceof Problem optimisationProblem)) {
-            throw new IllegalStateException("The memory model writer needs the optimisation problem, but got "
-                                            + problem + ".");
-        }
-
-        json = new MemoryModelJson(annotationHelper, ConfigurationJson.of(evaluator));
-        folder = new MemoryModelFolder(runFolder());
-        folder.prepare();
-
-        final List<EObject> documentation = writersInUse();
-        final List<Configuration> fitnessSteps = attributes.lookup(algorithm, "fitness-pipeline");
-        final Execution execution = recorder.getExecution();
-        final RunSetup setup = toSetup();
-
-        final ObjectNode document = json.toExecutionInformation(optimisationProblem,
-                                                                goals,
-                                                                algorithm,
-                                                                documentation,
-                                                                fitnessSteps,
-                                                                execution,
-                                                                setup,
-                                                                literature.keys());
-        folder.write("execution-information.json", document);
-
-        log.info("Writing the memory model to '{}'.", folder.getFolder());
-    }
-
-    /**
-     * @return The statistics writers in the order they are used: those of the problem, then
-     *   those of the algorithm block (see {@code StatisticsFactory}).
-     */
-    private List<EObject> writersInUse() {
-        final List<EObject> writers = new ArrayList<>();
-        if(problemWriters != null) {
-            writers.addAll(problemWriters);
-        }
-        if(algorithmWriters != null) {
-            writers.addAll(algorithmWriters);
-        }
-
-        return writers;
     }
 
     /**
@@ -404,6 +362,46 @@ public class MemoryModelWriter implements StatisticsWriter {
                                                       .orElse(null);
 
         return new RunSetup(version, seed, run, position);
+    }
+
+    /**
+     * Remembers the members of the iteration in the final version.
+     *
+     * @return The best individual so far if it is written with this iteration: in the final
+     *   version, if no written file and no member of the iteration holds it. {@code null}
+     *   otherwise. The steps version holds it in the steps of its iteration.
+     * @throws IllegalStateException if the best individual so far is unwritten but only a
+     *   reference to an individual of an earlier iteration.
+     */
+    private IndividualRecord unwrittenBestSoFar(final Iteration iteration) {
+        if(steps) {
+            return null;
+        }
+
+        iteration.getRanks()
+                 .stream()
+                 .map(Rank::getMembers)
+                 .flatMap(List::stream)
+                 .map(Individual::getId)
+                 .forEach(writtenIndividuals::add);
+
+        final Individual bestSoFar = iteration.getBestSoFar();
+        if(bestSoFar == null) {
+            return null;
+        }
+
+        final int bestId = bestSoFar.getId();
+        final boolean isUnwritten = writtenIndividuals.add(bestId);
+        if(!isUnwritten) {
+            return null;
+        }
+
+        if(!(bestSoFar instanceof IndividualRecord record)) {
+            throw new IllegalStateException("The best individual so far " + bestSoFar.getId() + " of iteration "
+                                            + iteration.getNumber() + " is in no file of the memory model.");
+        }
+
+        return record;
     }
 
     /**
@@ -441,5 +439,21 @@ public class MemoryModelWriter implements StatisticsWriter {
         } catch(final EvoalIOException e) {
             stopWriting(e);
         }
+    }
+
+    /**
+     * @return The statistics writers in the order they are used: those of the problem, then
+     *   those of the algorithm block (see {@code StatisticsFactory}).
+     */
+    private List<EObject> writersInUse() {
+        final List<EObject> writers = new ArrayList<>();
+        if(problemWriters != null) {
+            writers.addAll(problemWriters);
+        }
+        if(algorithmWriters != null) {
+            writers.addAll(algorithmWriters);
+        }
+
+        return writers;
     }
 }

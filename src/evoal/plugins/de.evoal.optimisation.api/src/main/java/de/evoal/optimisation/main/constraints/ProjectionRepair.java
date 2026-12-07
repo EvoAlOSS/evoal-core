@@ -9,11 +9,11 @@ import jakarta.inject.Named;
 
 import org.eclipse.emf.ecore.EStructuralFeature;
 
+import de.evoal.core.api.math.EvoalMath;
 import de.evoal.models.core.ecore.TypedEObject;
 
 import de.evoal.optimisation.api.constraints.Constraint;
 import de.evoal.optimisation.api.constraints.LinearForm;
-import de.evoal.core.api.math.EvoalMath;
 
 /**
  * Orthogonal projection (DL type {@code 'projection-repair'}) for linear constraints
@@ -45,7 +45,8 @@ public class ProjectionRepair extends AbstractConstraintRepair {
         final Map<EStructuralFeature, Double> values = valuesOf(input, constraints);
 
         for(final Constraint constraint : constraints) {
-            final LinearForm form = constraint.linearForm().orElseThrow();
+            final LinearForm form = constraint.linearForm()
+                                              .orElseThrow();
             if(!isViolated(constraint, values)) {
                 continue;
             }
@@ -57,7 +58,8 @@ public class ProjectionRepair extends AbstractConstraintRepair {
                                            .sum();
             final double t = -valueOf(constraint, values) / squaredNorm;
 
-            form.coefficients().forEach((feature, coefficient) -> values.merge(feature, t * coefficient, Double::sum));
+            form.coefficients()
+                .forEach((feature, coefficient) -> values.merge(feature, t * coefficient, Double::sum));
             ontoFeasibleSide(constraint, values);
         }
 

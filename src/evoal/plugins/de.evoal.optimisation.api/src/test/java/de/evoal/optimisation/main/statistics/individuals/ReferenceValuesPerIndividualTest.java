@@ -20,6 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 
@@ -47,6 +48,10 @@ import de.evoal.optimisation.api.statistics.io.WriterStrategy;
 import de.evoal.optimisation.api.statistics.writer.WriterContext;
 import de.evoal.optimisation.main.statistics.io.csv.CsvStrategy;
 
+/**
+ * The reference values per individual ({@link ReferenceValuesPerIndividual}): the rows of the survivors and the
+ *   execution metric of the reference evaluations.
+ */
 public class ReferenceValuesPerIndividualTest {
     private final AttributeHelper attributes = Mockito.mock(AttributeHelper.class);
 
@@ -97,7 +102,8 @@ public class ReferenceValuesPerIndividualTest {
     @SuppressWarnings("unchecked")
     public void injectDependencies() throws Exception {
         final File folder = outputFolder.toFile();
-        inject(CsvStrategy.class, strategy, "evaluation", CurrentEvaluation.of(folder));
+        final CurrentEvaluation evaluation = CurrentEvaluation.of(folder);
+        inject(CsvStrategy.class, strategy, "evaluation", evaluation);
         inject(WriterStrategy.class, strategy, "context", new WriterContext());
 
         final Instance<MetricContributor> contributors = Mockito.mock(Instance.class, Mockito.CALLS_REAL_METHODS);
@@ -113,7 +119,8 @@ public class ReferenceValuesPerIndividualTest {
     private Iteration iteration(final int number, final Rank... ranks) {
         final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
         iteration.setNumber(number);
-        iteration.getRanks().addAll(List.of(ranks));
+        final List<Rank> rankList = List.of(ranks);
+        iteration.getRanks().addAll(rankList);
 
         return iteration;
     }
@@ -126,7 +133,8 @@ public class ReferenceValuesPerIndividualTest {
     private Rank rank(final int number, final IndividualRecord... members) {
         final Rank rank = MemoryFactory.eINSTANCE.createRank();
         rank.setNumber(number);
-        rank.getMembers().addAll(List.of(members));
+        final List<IndividualRecord> memberList = List.of(members);
+        rank.getMembers().addAll(memberList);
 
         return rank;
     }
@@ -138,7 +146,8 @@ public class ReferenceValuesPerIndividualTest {
 
         final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
         eClass.getEStructuralFeatures().add(feature);
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(eClass);
 
         return new Space(eClass);
     }
@@ -172,8 +181,10 @@ public class ReferenceValuesPerIndividualTest {
     private ReferenceValuesPerIndividual writer(final OptimisationFunction reference) throws Exception {
         final EObject configuration = Mockito.mock(EObject.class);
         final EObject referenceConfiguration = Mockito.mock(EObject.class);
-        Mockito.when(attributes.lookup(configuration, "reference")).thenReturn(referenceConfiguration);
-        Mockito.when(producer.create(OptimisationFunction.class, referenceConfiguration)).thenReturn(reference);
+        Mockito.when(attributes.lookup(configuration, "reference"))
+               .thenReturn(referenceConfiguration);
+        Mockito.when(producer.create(OptimisationFunction.class, referenceConfiguration))
+               .thenReturn(reference);
 
         final ReferenceValuesPerIndividual writer = new ReferenceValuesPerIndividual();
         inject(ReferenceValuesPerIndividual.class, writer, "attributes", attributes);
@@ -195,7 +206,8 @@ public class ReferenceValuesPerIndividualTest {
             final Optional<MetricDefinition> definition = recorder.findDefinition(ReferenceEvaluations.METRIC_NAME);
 
             // then
-            Assertions.assertTrue(definition.isEmpty());
+            final boolean undefined = definition.isEmpty();
+            Assertions.assertTrue(undefined);
         }
     }
 
@@ -203,17 +215,6 @@ public class ReferenceValuesPerIndividualTest {
     @DisplayName("given two iterations and a reference that differs from the run's function")
     class TwoIterations {
         private ReferenceValuesPerIndividual writer;
-
-        @BeforeEach
-        public void runTwoIterations() throws Exception {
-            writer = writer(tenTimesX());
-            recorder.beginExecution();
-
-            writer.add(iteration(0, rank(0, individual(7, 0.5, 1.0)), rank(1, individual(3, 1.5, 2.0))));
-            writer.add(iteration(1, rank(0, individual(7, 0.5, 1.0), individual(9, 0.25, 0.0))));
-            writer.write();
-            strategy.closeAll();
-        }
 
         @Test
         public void everySurvivorGetsTheValueOfTheReference() throws Exception {
@@ -229,6 +230,28 @@ public class ReferenceValuesPerIndividualTest {
             Assertions.assertEquals(expected, lines);
         }
 
+        @BeforeEach
+        public void runTwoIterations() throws Exception {
+            final OptimisationFunction reference = tenTimesX();
+            writer = writer(reference);
+            recorder.beginExecution();
+
+            final IndividualRecord firstSurvivor = individual(7, 0.5, 1.0);
+            final IndividualRecord secondSurvivor = individual(3, 1.5, 2.0);
+            final Rank firstRank = rank(0, firstSurvivor);
+            final Rank secondRank = rank(1, secondSurvivor);
+            final Iteration first = iteration(0, firstRank, secondRank);
+            writer.add(first);
+
+            final IndividualRecord thirdSurvivor = individual(7, 0.5, 1.0);
+            final IndividualRecord fourthSurvivor = individual(9, 0.25, 0.0);
+            final Rank onlyRank = rank(0, thirdSurvivor, fourthSurvivor);
+            final Iteration second = iteration(1, onlyRank);
+            writer.add(second);
+            writer.write();
+            strategy.closeAll();
+        }
+
         @Test
         public void theEvaluationsAreAnExecutionMetric() {
             // when
@@ -239,8 +262,10 @@ public class ReferenceValuesPerIndividualTest {
                                          .get(ReferenceEvaluations.METRIC_NAME);
 
             // then
-            Assertions.assertEquals(MetricScope.EXECUTION, definition.getScope());
-            Assertions.assertEquals(MetricKind.COUNTER, definition.getKind());
+            final MetricScope scope = definition.getScope();
+            final MetricKind kind = definition.getKind();
+            Assertions.assertEquals(MetricScope.EXECUTION, scope);
+            Assertions.assertEquals(MetricKind.COUNTER, kind);
             Assertions.assertEquals(4L, value);
         }
     }
@@ -251,12 +276,18 @@ public class ReferenceValuesPerIndividualTest {
         @Test
         public void theyShareOneCounter() throws Exception {
             // given
-            final ReferenceValuesPerIndividual first = writer(tenTimesX());
-            final ReferenceValuesPerIndividual second = writer(tenTimesX());
+            final OptimisationFunction firstReference = tenTimesX();
+            final OptimisationFunction secondReference = tenTimesX();
+            final ReferenceValuesPerIndividual first = writer(firstReference);
+            final ReferenceValuesPerIndividual second = writer(secondReference);
             recorder.beginExecution();
 
+            final IndividualRecord firstMember = individual(1, 0.5, 1.0);
+            final IndividualRecord secondMember = individual(2, 1.0, 1.0);
+            final Rank rank = rank(0, firstMember, secondMember);
+            final Iteration iteration = iteration(0, rank);
+
             // when
-            final Iteration iteration = iteration(0, rank(0, individual(1, 0.5, 1.0), individual(2, 1.0, 1.0)));
             first.add(iteration);
             second.add(iteration);
 
@@ -275,19 +306,27 @@ public class ReferenceValuesPerIndividualTest {
         public void theFailureNamesTheIndividual() throws Exception {
             // given
             final OptimisationFunction reference = Mockito.mock(OptimisationFunction.class);
+            final IllegalStateException outsideAnEvaluation =
+                    new IllegalStateException("The task stream 'x' is only available during an evaluation.");
             Mockito.when(reference.evaluate(ArgumentMatchers.any()))
-                   .thenThrow(new IllegalStateException("The task stream 'x' is only available during an evaluation."));
+                   .thenThrow(outsideAnEvaluation);
             final ReferenceValuesPerIndividual writer = writer(reference);
             recorder.beginExecution();
 
+            final IndividualRecord individual = individual(5, 0.5, 1.0);
+            final Rank rank = rank(0, individual);
+            final Iteration iteration = iteration(0, rank);
+
             // when
-            final Iteration iteration = iteration(0, rank(0, individual(5, 0.5, 1.0)));
             final IllegalStateException failure = Assertions.assertThrows(IllegalStateException.class,
                                                                           () -> writer.add(iteration));
 
             // then
-            Assertions.assertTrue(failure.getMessage().contains("individual 5"), failure.getMessage());
-            Assertions.assertEquals(1L, evaluations.numberOfEvaluations());
+            final String message = failure.getMessage();
+            final boolean namesTheIndividual = message.contains("individual 5");
+            final long numberOfEvaluations = evaluations.numberOfEvaluations();
+            Assertions.assertTrue(namesTheIndividual, message);
+            Assertions.assertEquals(1L, numberOfEvaluations);
         }
     }
 }

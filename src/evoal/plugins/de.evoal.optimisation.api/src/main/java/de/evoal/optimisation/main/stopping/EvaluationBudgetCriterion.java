@@ -121,7 +121,7 @@ public class EvaluationBudgetCriterion extends TerminationCriterionImpl implemen
         final long numberOfEvaluations = counted.count(source -> numberOfEvaluations(iteration, source));
         final String countName = counted.getName();
 
-        log.info("Check termination '{}' {} >= {}.", countName, numberOfEvaluations, maximumEvaluations);
+        log.debug("Check termination '{}' {} >= {}.", countName, numberOfEvaluations, maximumEvaluations);
 
         return numberOfEvaluations >= maximumEvaluations;
     }

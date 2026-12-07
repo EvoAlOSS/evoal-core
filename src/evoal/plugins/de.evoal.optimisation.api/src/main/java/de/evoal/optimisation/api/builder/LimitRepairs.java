@@ -27,22 +27,102 @@ public final class LimitRepairs {
     }
 
     /**
+     * @return The change to apply, {@code null} if there is none.
+     */
+    private static Change chooseChange(final EObject root, final long excess, final ModelTypes types) {
+        Change smallestSufficient = null;
+        Change largest = null;
+
+        for(final EObject object : ModelTrees.objects(root)) {
+            if(object == root) {
+                continue;
+            }
+
+            final long subtreeSize = ModelTrees.size(object);
+            final EClass place = ModelTrees.typeOfPlace(object);
+            final boolean removable = isRemovable(object, types);
+            final long minimalSubtreeSize = types.minimumSizeOfType(place);
+            final Change[] changes = {
+                    removable ? new Change(object, true, subtreeSize) : null,
+                    new Change(object, false, subtreeSize - minimalSubtreeSize)
+            };
+
+            for(final Change change : changes) {
+                if(change == null || change.saving() <= 0) {
+                    continue;
+                }
+
+                final boolean sufficient = change.saving() >= excess;
+                final boolean smallerSaving = smallestSufficient == null
+                                              || change.saving() < smallestSufficient.saving();
+                if(sufficient && smallerSaving) {
+                    smallestSufficient = change;
+                }
+                if(largest == null || change.saving() > largest.saving()) {
+                    largest = change;
+                }
+            }
+        }
+
+        return smallestSufficient != null ? smallestSufficient : largest;
+    }
+
+    /**
+     * @return Whether the object is the value of an optional single-valued containment.
+     */
+    private static boolean isOptional(final EObject object, final ModelTypes types) {
+        final EReference containment = object.eContainmentFeature();
+
+        return !containment.isMany() && types.isOptional(containment);
+    }
+
+    /**
+     * @return Whether the object is an element of a multi-valued containment above its minimal
+     *   count.
+     */
+    private static boolean isRemovable(final EObject object, final ModelTypes types) {
+        final EReference containment = object.eContainmentFeature();
+        if(!containment.isMany()) {
+            return false;
+        }
+
+        final EObject container = object.eContainer();
+        final int count = ((List<?>) container.eGet(containment)).size();
+
+        return count > types.minimumCount(containment);
+    }
+
+    private static void remove(final EObject object) {
+        final EReference containment = object.eContainmentFeature();
+        final EObject container = object.eContainer();
+        if(!containment.isMany()) {
+            container.eUnset(containment);
+
+            return;
+        }
+
+        final List<?> elements = (List<?>) container.eGet(containment);
+        elements.remove(object);
+    }
+
+    /**
      * Repairs a model deeper than the limit, in place. In pre-order, an object whose subtree is
-     *   too deep stays if a tree of its class fits the limit, and its contents are repaired;
-     *   otherwise it is replaced by a minimal subtree that fits the limit. A replacement keeps
+     *   too deep stays if a tree of its class fits the limit, and its contents are repaired.
+     *   Otherwise it is replaced by a minimal subtree that fits the limit. A replacement keeps
      *   the place and so the element counts. A content of a kept object whose place cannot fit
      *   at all is removed: an optional object or an array element above the minimal count.
      *
-     * @param root The root of the model; its tree is changed.
+     * @param root The root of the model, whose tree is changed.
      * @param limit The largest depth of an object.
      * @param types The tables of the classes.
      * @param minimal Builds the minimal subtrees.
-     * @return Whether the model fits the limit afterwards; {@code false} if the class of the root
+     * @return Whether the model fits the limit afterwards, {@code false} if the class of the root
      *   or the type of a place cannot fit.
      */
     public static boolean repairDepth(final @NonNull EObject root, final int limit, final @NonNull ModelTypes types,
                                       final @NonNull ModelBuilder minimal) {
-        if(types.minimumDepth(root.eClass()) > limit) {
+        final EClass rootClass = root.eClass();
+        if(types.minimumDepth(rootClass) > limit) {
             return false;
         }
 
@@ -55,16 +135,21 @@ public final class LimitRepairs {
             return true;
         }
 
-        if(object.eContainer() != null && depth + types.minimumDepth(object.eClass()) > limit) {
-            final EObject replacement = minimal.buildMinimal(ModelTrees.typeOfPlace(object), depth, limit);
+        final EClass objectClass = object.eClass();
+        if(object.eContainer() != null && depth + types.minimumDepth(objectClass) > limit) {
+            final EClass place = ModelTrees.typeOfPlace(object);
+            final EObject replacement = minimal.buildMinimal(place, depth, limit);
             ModelTrees.replace(object, replacement);
 
             return depth + ModelTrees.height(replacement) <= limit;
         }
 
         boolean fits = true;
-        for(final EObject child : List.copyOf(object.eContents())) {
-            final boolean placeCanFit = depth + 1 + types.minimumDepthOfType(ModelTrees.typeOfPlace(child)) <= limit;
+        final List<EObject> contents = object.eContents();
+        final List<EObject> children = List.copyOf(contents);
+        for(final EObject child : children) {
+            final EClass place = ModelTrees.typeOfPlace(child);
+            final boolean placeCanFit = depth + 1 + types.minimumDepthOfType(place) <= limit;
             if(placeCanFit) {
                 fits &= repairDepth(child, depth + 1, limit, types, minimal);
             } else if(isRemovable(child, types) || isOptional(child, types)) {
@@ -82,14 +167,14 @@ public final class LimitRepairs {
      *   change is applied: the removal of an element of a multi-valued containment above its
      *   minimal count, or the replacement of a subtree by a minimal subtree of its place. If a
      *   change saves at least the excess, the one that saves the least is applied, otherwise the
-     *   one that saves the most; ties are decided by the pre-order of the objects, a removal
+     *   one that saves the most. Ties are decided by the pre-order of the objects, a removal
      *   before a replacement of the same object.
      *
-     * @param root The root of the model; its tree is changed.
+     * @param root The root of the model, whose tree is changed.
      * @param limit The largest number of objects.
      * @param types The tables of the classes.
      * @param minimal Builds the minimal subtrees.
-     * @return Whether the model fits the limit afterwards; {@code false} if no change is left.
+     * @return Whether the model fits the limit afterwards, {@code false} if no change is left.
      */
     public static boolean repairSize(final @NonNull EObject root, final long limit, final @NonNull ModelTypes types,
                                      final @NonNull ModelBuilder minimal) {
@@ -102,12 +187,14 @@ public final class LimitRepairs {
                 return false;
             }
 
+            final EObject changed = change.object();
             if(change.removal()) {
-                remove(change.object());
+                remove(changed);
             } else {
-                final int depth = ModelTrees.depthOf(change.object(), root);
-                final EObject replacement = minimal.buildMinimal(ModelTrees.typeOfPlace(change.object()), depth, NO_DEPTH_LIMIT);
-                ModelTrees.replace(change.object(), replacement);
+                final int depth = ModelTrees.depthOf(changed, root);
+                final EClass place = ModelTrees.typeOfPlace(changed);
+                final EObject replacement = minimal.buildMinimal(place, depth, NO_DEPTH_LIMIT);
+                ModelTrees.replace(changed, replacement);
             }
 
             size = ModelTrees.size(root);
@@ -117,81 +204,10 @@ public final class LimitRepairs {
     }
 
     /**
-     * @return The change to apply, {@code null} if there is none.
-     */
-    private static Change chooseChange(final EObject root, final long excess, final ModelTypes types) {
-        Change smallestSufficient = null;
-        Change largest = null;
-
-        for(final EObject object : ModelTrees.objects(root)) {
-            if(object == root) {
-                continue;
-            }
-
-            final long subtreeSize = ModelTrees.size(object);
-            final EClass place = ModelTrees.typeOfPlace(object);
-            final Change[] changes = {
-                    isRemovable(object, types) ? new Change(object, true, subtreeSize) : null,
-                    new Change(object, false, subtreeSize - types.minimumSizeOfType(place))
-            };
-
-            for(final Change change : changes) {
-                if(change == null || change.saving() <= 0) {
-                    continue;
-                }
-
-                if(change.saving() >= excess && (smallestSufficient == null || change.saving() < smallestSufficient.saving())) {
-                    smallestSufficient = change;
-                }
-                if(largest == null || change.saving() > largest.saving()) {
-                    largest = change;
-                }
-            }
-        }
-
-        return smallestSufficient != null ? smallestSufficient : largest;
-    }
-
-    /**
-     * @return Whether the object is an element of a multi-valued containment above its minimal
-     *   count.
-     */
-    private static boolean isRemovable(final EObject object, final ModelTypes types) {
-        final EReference containment = object.eContainmentFeature();
-        if(!containment.isMany()) {
-            return false;
-        }
-
-        final int count = ((List<?>) object.eContainer().eGet(containment)).size();
-
-        return count > types.minimumCount(containment);
-    }
-
-    /**
-     * @return Whether the object is the value of an optional single-valued containment.
-     */
-    private static boolean isOptional(final EObject object, final ModelTypes types) {
-        final EReference containment = object.eContainmentFeature();
-
-        return !containment.isMany() && types.isOptional(containment);
-    }
-
-    private static void remove(final EObject object) {
-        final EReference containment = object.eContainmentFeature();
-        if(!containment.isMany()) {
-            object.eContainer().eUnset(containment);
-            return;
-        }
-
-        final List<?> elements = (List<?>) object.eContainer().eGet(containment);
-        elements.remove(object);
-    }
-
-    /**
      * A change of the size repair.
      *
      * @param object The object that is removed or whose subtree is replaced.
-     * @param removal Whether the object is removed; otherwise its subtree is replaced.
+     * @param removal Whether the object is removed. Otherwise its subtree is replaced.
      * @param saving The number of objects the change saves.
      */
     private record Change(EObject object, boolean removal, long saving) {

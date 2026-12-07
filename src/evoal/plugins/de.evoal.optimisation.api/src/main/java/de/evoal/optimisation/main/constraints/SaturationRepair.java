@@ -20,7 +20,7 @@ import de.evoal.optimisation.api.constraints.LinearForm;
  *   is a bound a·x + c >= 0 (or = 0) of that feature, and a violated bound sets the feature to
  *   the bound. The constraints are handled in the order of the DDL. For an integer feature,
  *   the value becomes the nearest integer on the feasible side, one step inside the bound if
- *   the comparison is strict; an equality takes the nearest integer. The name follows the
+ *   the comparison is strict. An equality takes the nearest integer. The name follows the
  *   bound handling "saturation" (A. V. Kononova, D. Vermetten, F. Caraffini, M.-A. Mitran,
  *   D. Zaharie: The importance of being constrained: dealing with infeasible solutions in
  *   Differential Evolution and beyond. Evolutionary Computation, 2024,
@@ -35,7 +35,8 @@ public class SaturationRepair extends AbstractConstraintRepair {
 
         return features == 1
                 ? Optional.empty()
-                : Optional.of("it reads " + features + " search features; saturation repairs bounds of one feature");
+                : Optional.of("it reads " + features + " search features, but saturation repairs bounds of one"
+                              + " feature");
     }
 
     @Override
@@ -48,8 +49,12 @@ public class SaturationRepair extends AbstractConstraintRepair {
         final Map<EStructuralFeature, Double> values = valuesOf(input, constraints);
 
         for(final Constraint constraint : constraints) {
-            final LinearForm form = constraint.linearForm().orElseThrow();
-            final Map.Entry<EStructuralFeature, Double> term = form.coefficients().entrySet().iterator().next();
+            final LinearForm form = constraint.linearForm()
+                                              .orElseThrow();
+            final Map.Entry<EStructuralFeature, Double> term = form.coefficients()
+                                                                   .entrySet()
+                                                                   .iterator()
+                                                                   .next();
             final EStructuralFeature feature = term.getKey();
             final double coefficient = term.getValue();
             if(!isViolated(constraint, values)) {
@@ -57,7 +62,9 @@ public class SaturationRepair extends AbstractConstraintRepair {
             }
 
             final double bound = -form.constant() / coefficient;
-            values.put(feature, saturated(constraint, feature, bound, coefficient > 0.0));
+            final boolean lowerBound = coefficient > 0.0;
+            final double saturatedValue = saturated(constraint, feature, bound, lowerBound);
+            values.put(feature, saturatedValue);
             ontoFeasibleSide(constraint, values);
         }
 
@@ -65,11 +72,13 @@ public class SaturationRepair extends AbstractConstraintRepair {
     }
 
     /**
-     * @param lower Whether the bound is a lower bound (a > 0); ignored for equalities.
+     * @param lower Whether the bound is a lower bound (a > 0), ignored for equalities.
      * @return The value of the feature on the bound, for integer features the nearest integer
      *   on the feasible side.
      */
-    private static double saturated(final Constraint constraint, final EStructuralFeature feature, final double bound,
+    private static double saturated(final Constraint constraint,
+                                    final EStructuralFeature feature,
+                                    final double bound,
                                     final boolean lower) {
         if(!isInteger(feature)) {
             return bound;
@@ -82,10 +91,12 @@ public class SaturationRepair extends AbstractConstraintRepair {
         final double step = constraint.isStrict() ? 1.0 : 0.0;
         if(lower) {
             final double value = Math.ceil(bound);
+
             return value == bound ? value + step : value;
         }
 
         final double value = Math.floor(bound);
+
         return value == bound ? value - step : value;
     }
 }

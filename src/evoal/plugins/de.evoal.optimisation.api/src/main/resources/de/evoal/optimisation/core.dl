@@ -138,9 +138,9 @@ module de.evoal.optimisation.core {
 
         /**
          * Tests on candidates, each with a reaction to a failed test. A check type
-         *   defines its check point: checks on new candidates run after the variation
-         *   and before the evaluation, so a failed candidate costs no evaluation; they also
-         *   test the initial candidates of algorithms with an initial population; checks
+         *   defines its check point. Checks on new candidates run after the variation
+         *   and before the evaluation, so a failed candidate costs no evaluation. They also
+         *   test the initial candidates of algorithms with an initial population. Checks
          *   on the population run at the end of every iteration. An algorithm that does
          *   not offer the check point of a configured check rejects the configuration.
          */
@@ -151,14 +151,14 @@ module de.evoal.optimisation.core {
          *   ({@code constraint(expression, "group")} in the {@code constraints} section).
          *   Every evaluated candidate gets a violation record: the degree of violation of
          *   every constraint, which is 0 if the constraint is satisfied. Constraints on
-         *   objectives use the result of the evaluation; the optimisation function is not
+         *   objectives use the result of the evaluation. The optimisation function is not
          *   called again. The record is stored in the memory model (properties
          *   {@code violation-<n>}, n is the position of the constraint in the DDL, from 1),
          *   and the measured constraints are counted in the metric
          *   {@code constraint-evaluations}. A group is handled by 'constraint-check',
          *   'constraint-penalty', 'feasibility-comparator', 'epsilon-comparator',
-         *   'nsga2-selection' or 'stochastic-ranking-selection'; a group that nothing handles
-         *   is reported as a warning.
+         *   'nsga2-selection' or 'stochastic-ranking-selection'. A group that nothing
+         *   handles is reported as a warning.
          */
         'constraint-measure' : instance 'constraint-measure' := 'exact-measure' {};
 
@@ -185,7 +185,7 @@ module de.evoal.optimisation.core {
     abstract type 'evaluation-strategy' extends configuration {}
 
     /**
-     * Every candidate is evaluated once; the objectives are the result of this evaluation.
+     * Every candidate is evaluated once. Its objectives are the result of this evaluation.
      */
     type 'single-evaluation' extends 'evaluation-strategy' {}
 
@@ -224,13 +224,13 @@ module de.evoal.optimisation.core {
     }
 
     /**
-     * Every new candidate is evaluated 'samples' times; at the start of every iteration,
+     * Every new candidate is evaluated 'samples' times. At the start of every iteration,
      *   every member of the population is evaluated once more, and its objectives are the
      *   aggregate of all its samples so far (Jin and Branke 2005). A value
      *   that was lucky once therefore does not keep a candidate in the population. Only
      *   algorithms that carry candidates over into the next iteration (evolutionary
      *   algorithm, local search) support it. The memory model records the number of samples
-     *   and the sample standard deviations as for 'resampling'; the relationship of a
+     *   and the sample standard deviations as for 'resampling'. The relationship of a
      *   re-evaluated member to its previous individual has the property
      *   {@code re-evaluated}.
      */
@@ -324,7 +324,7 @@ module de.evoal.optimisation.core {
      *   a - b as an equality). The degree of violation of an inequality is max(0, -g), the
      *   one of an equality max(0, |g| - 'equality-tolerance'). Strict and non-strict
      *   inequalities are measured alike. The degree is 0 exactly if the constraint is
-     *   satisfied; the violation of a group is the sum of the degrees of its constraints.
+     *   satisfied. The violation of a group is the sum of the degrees of its constraints.
      *   This is the usual definition, see Huang et al. 2023, section 2.
      */
     @Literature { keys := ["huang2023quantitative", "liang2006problem"]; }
@@ -347,8 +347,8 @@ module de.evoal.optimisation.core {
      * Accepts a measurement uncertainty: the degree of violation is the smallest degree
      *   when every feature f of the constraint is moved by -factor * sigma(f), 0 or
      *   +factor * sigma(f). The standard deviation sigma(f) is declared in the DDL by
-     *   {@code 'standard-deviation'(data 'f', sigma)} in the {@code constraints} section;
-     *   features without one are not moved. A constraint with k moved features is
+     *   {@code 'standard-deviation'(data 'f', sigma)} in the {@code constraints} section.
+     *   Features without one are not moved. A constraint with k moved features is
      *   measured at 3^k points.
      */
     @Literature { keys := ["berger2024evoal"]; }
@@ -362,20 +362,20 @@ module de.evoal.optimisation.core {
 
     /**
      * The reaction to a candidate that fails a check.
-     *   'warn': the failure is reported; the candidate stays unchanged.
+     *   'warn': the failure is reported, and the candidate stays unchanged.
      *   'replace': a new candidate takes the place of the failed one. It comes from the
      *     'replacement-source' of the check.
      *   'resample': the variation of the failed candidate is redone until the candidate
-     *     passes the check, at most 'maximum-attempts' times; then the last candidate is
-     *     kept and a warning is reported. An initial candidate has no variation; it is
+     *     passes the check, at most 'maximum-attempts' times. Then the last candidate is
+     *     kept and a warning is reported. An initial candidate has no variation. It is
      *     resampled by the next candidate of the 'initialisation'. Only for checks of new
-     *     candidates in algorithms with a variation (the evolutionary algorithm; CMA-ES
-     *     samples the candidate again from its distribution).
-     *   'repair': the candidate is repaired, at most 'maximum-attempts' times; then the
+     *     candidates in algorithms with a variation (the evolutionary algorithm, and CMA-ES,
+     *     which samples the candidate again from its distribution).
+     *   'repair': the candidate is repaired, at most 'maximum-attempts' times. Then the
      *     fallback reaction of the check applies. Only checks that offer a repair
      *     strategy ('constraint-check').
      *
-     * Every check type states the reactions it supports; a configuration with an
+     * Every check type states the reactions it supports. A configuration with an
      *   unsupported reaction is rejected.
      */
     nominal enum 'check-reaction' ( warn, replace, resample, repair );
@@ -419,7 +419,7 @@ module de.evoal.optimisation.core {
     /**
      * Fails a candidate of the population that is older than the given number of
      *   iterations. The age of a candidate is the number of iterations it was carried over
-     *   into unchanged; a new candidate, e.g., a mutated one, has age 0. In a local search,
+     *   into unchanged. A new candidate, e.g. a mutated one, has age 0. In a local search,
      *   the age counts the iterations without an accepted neighbour, so 'replace' gives a
      *   random restart after {@code iterations + 1} such iterations.
      *
@@ -435,10 +435,11 @@ module de.evoal.optimisation.core {
 
     /**
      * Tests the constraints of a group on every new candidate (including the initial
-     *   candidates), before its evaluation, so a failed candidate costs no evaluation. The constraints are measured with the
-     *   'constraint-measure' of the algorithm; a candidate fails if the violation of the
-     *   group is greater than 0. The degrees are kept for the candidate's violation record,
-     *   so the evaluation does not measure these constraints again.
+     *   candidates), before its evaluation, so a failed candidate costs no evaluation. The
+     *   constraints are measured with the 'constraint-measure' of the algorithm. A candidate
+     *   fails if the violation of the group is greater than 0. The degrees are kept for the
+     *   candidate's violation record, so the evaluation does not measure these constraints
+     *   again.
      *
      * The group must not contain constraints on objectives, since they can only be measured
      *   after the evaluation. 'repair' is required for the reaction 'repair' and not allowed
@@ -468,8 +469,8 @@ module de.evoal.optimisation.core {
 
     /**
      * Abstract base type for the repair strategies of 'constraint-check'. A repair changes
-     *   the values of the search features of a candidate. It is deterministic; every attempt
-     *   starts from the result of the previous one. The values of integer features are
+     *   the values of the search features of a candidate. It is deterministic, and every
+     *   attempt starts from the result of the previous one. The values of integer features are
      *   rounded and all values are moved into the bounds of their features in the DDL.
      */
     abstract type 'constraint-repair' extends configuration {}
@@ -498,18 +499,18 @@ module de.evoal.optimisation.core {
 
     /**
      * Fails a new candidate (including the initial candidates) with a model of more objects
-     *   than 'size'; every structured data of the search space is tested. A random model may
+     *   than 'size'. Every structured data of the search space is tested. A random model may
      *   exceed the 'maximum-size' of its 'method' if no subtype fits both the depth and the
      *   size limit, and the operators of a 'model-chromosome' do not keep a size limit.
      *
      * The reaction 'repair' replaces parts of the model by minimal subtrees of their places
      *   ("minimal-subtree repair", EvoAl's own): as long as the model is too large, the
      *   removal of an array element above its @MinimumNumberOfElements or the replacement of a
-     *   subtree by a minimal one is applied; if a change saves at least the excess, the one that
-     *   saves the least, otherwise the one that saves the most. The literature on size limits
-     *   returns a parent instead, which fills the population with programs close to the limit,
-     *   or retries the operation, as 'resample' does (Poli, Langdon and McPhee 2008, sec.
-     *   11.3.2). 'replace' needs a 'replacement-source' with a 'method'.
+     *   subtree by a minimal one is applied. If a change saves at least the excess, the one
+     *   that saves the least is applied, otherwise the one that saves the most. The literature
+     *   on size limits returns a parent instead, which fills the population with programs
+     *   close to the limit, or retries the operation, as 'resample' does (Poli, Langdon and
+     *   McPhee 2008, sec. 11.3.2). 'replace' needs a 'replacement-source' with a 'method'.
      *
      * Check point: new candidates. Reactions: 'warn', 'replace', 'resample', 'repair'.
      */
@@ -522,7 +523,7 @@ module de.evoal.optimisation.core {
         size : int;
 
         /**
-         * The reaction if the model still exceeds the limit after 'maximum-attempts' repairs;
+         * The reaction if the model still exceeds the limit after 'maximum-attempts' repairs.
          *   'repair' is not allowed.
          */
         'repair-fallback' : enum 'check-reaction' := 'check-reaction.warn';
@@ -530,14 +531,14 @@ module de.evoal.optimisation.core {
 
     /**
      * Fails a new candidate (including the initial candidates) with a model deeper than
-     *   'depth'; the root of a model has depth 0, every contained object one more than its
-     *   container. Every structured data of the search space is tested; the operators of a
+     *   'depth'. The root of a model has depth 0, every contained object one more than its
+     *   container. Every structured data of the search space is tested. The operators of a
      *   'model-chromosome' do not keep a depth limit.
      *
      * The reaction 'repair' replaces the parts that are too deep by minimal subtrees
      *   ("minimal-subtree repair", EvoAl's own): in pre-order, an object whose subtree is too
-     *   deep stays if a tree of its type fits the limit, and its contents are repaired;
-     *   otherwise it is replaced by a minimal subtree that fits. Koza (1992) returns a parent
+     *   deep stays if a tree of its type fits the limit, and its contents are repaired.
+     *   Otherwise it is replaced by a minimal subtree that fits. Koza (1992) returns a parent
      *   instead (see 'maximum-size'). 'replace' needs a 'replacement-source' with a 'method'.
      *
      * Check point: new candidates. Reactions: 'warn', 'replace', 'resample', 'repair'.
@@ -551,7 +552,7 @@ module de.evoal.optimisation.core {
         depth : int;
 
         /**
-         * The reaction if the model still exceeds the limit after 'maximum-attempts' repairs;
+         * The reaction if the model still exceeds the limit after 'maximum-attempts' repairs.
          *   'repair' is not allowed.
          */
         'repair-fallback' : enum 'check-reaction' := 'check-reaction.warn';
@@ -724,8 +725,8 @@ module de.evoal.optimisation.core {
 
     /**
      * The feasibility rules (Deb 2000) for a single fitness component: a feasible candidate
-     *   is better than an infeasible one; two feasible candidates are compared by their
-     *   fitness; two infeasible candidates by the violation of the group (the smaller is
+     *   is better than an infeasible one, two feasible candidates are compared by their
+     *   fitness, and two infeasible candidates by the violation of the group (the smaller is
      *   better). Feasible means that every constraint of the group is satisfied.
      */
     @Literature { keys := ["deb2000efficient"]; }
@@ -786,7 +787,7 @@ module de.evoal.optimisation.core {
 
     /**
      * The kind of noise of a 'noisy-function': 'additive' adds e to every objective v
-     *   (v + e), 'multiplicative' scales it (v * (1 + e)); e is drawn from a normal
+     *   (v + e), 'multiplicative' scales it (v * (1 + e)). The noise e is drawn from a normal
      *   distribution with mean 0 and the 'standard-deviation' of the function.
      */
     nominal enum 'noise-model' ( 'additive', 'multiplicative' );
@@ -880,7 +881,7 @@ module de.evoal.optimisation.core {
         model : data;
 
         /**
-         * The numeric optimisation data that gets the size; at least one of 'size' and 'depth'
+         * The numeric optimisation data that gets the size. At least one of 'size' and 'depth'
          *   is required.
          */
         size : optional data;
@@ -899,21 +900,20 @@ module de.evoal.optimisation.core {
     /**
      * Chooses the initial population randomly from the search space. A numeric value is drawn
      *   uniformly within the boundaries of its data (or of its DL attribute), within the range
-     *   of its type if it has none; a boolean or an enum literal is drawn uniformly.
+     *   of its type if it has none. A boolean or an enum literal is drawn uniformly.
      *   Structured data ('data 'x' of instance T') is a model: the population builds a random
      *   tree of objects of T, its subtypes and the types of its attributes with the 'method'.
      *   The concrete subtype of an abstract-typed attribute is drawn among the subtypes of the
      *   loaded DL modules that fit the depth and size limits, by the 'subtype-weights' of the
-     *   'method' or uniformly without weights; the number of
-     *   elements of an array is drawn within its @MinimumNumberOfElements and
-     *   @MaximumNumberOfElements. A model must not contain attributes of the types string,
-     *   data, path, expression or literal, arrays without @MaximumNumberOfElements, or
-     *   multi-dimensional arrays.
+     *   'method' or uniformly without weights. The number of elements of an array is drawn
+     *   within its @MinimumNumberOfElements and @MaximumNumberOfElements. A model must not
+     *   contain attributes of the types string, data, path, expression or literal, arrays
+     *   without @MaximumNumberOfElements, or multi-dimensional arrays.
      */
     type 'random-population' extends 'initial-population' {
         /**
          * How model candidates are built. Required if the search space contains structured
-         *   data; tabular search spaces do not use it.
+         *   data. Tabular search spaces do not use it.
          */
         method : optional instance 'tree-method';
     }
@@ -921,15 +921,15 @@ module de.evoal.optimisation.core {
     /**
      * Abstract base type of the methods that build random model candidates, i.e. trees of
      *   objects. They are the initialisation methods of tree-based genetic programming (Koza
-     *   1992; Poli, Langdon and McPhee 2008, sec. 2.2), applied to models: the root object
-     *   has depth 0, every contained object one more than its container; the depth of a
+     *   1992, and Poli, Langdon and McPhee 2008, sec. 2.2), applied to models: the root object
+     *   has depth 0, every contained object one more than its container. The depth of a
      *   model is the depth of its deepest object and its size the number of its objects.
-     *   Koza used ramped half-and-half with depths 2 to 6; there are no default values.
+     *   Koza used ramped half-and-half with depths 2 to 6. There are no default values.
      */
     @Literature { keys := ["koza1992genetic", "poli2008field"]; }
     abstract type 'tree-method' {
         /**
-         * The largest number of objects of a model; no limit if it is not given.
+         * The largest number of objects of a model. Without it, the size is not limited.
          */
         @LowerBoundary { boundary := 1; }
         'maximum-size' : optional int;
@@ -964,13 +964,13 @@ module de.evoal.optimisation.core {
          * The name of the class or supertype as the memory model writes it: the qualified DL
          *   name (e.g. "de.evoal.optimisation.gp.genetic-programming.protected-square-root"), or
          *   "<nsURI>#//<class>" for a class of an .ecore file. The weight of a class is the
-         *   weight of the nearest named type among the class and its supertypes; two named
+         *   weight of the nearest named type among the class and its supertypes. Two named
          *   supertypes at the same distance must have the same weight.
          */
         subtype : string;
 
         /**
-         * The weight; 0 excludes the classes.
+         * The weight. A weight of 0 excludes the classes.
          */
         @LowerBoundary { boundary := 0.0; }
         weight : real;
@@ -1088,8 +1088,8 @@ module de.evoal.optimisation.core {
      *   File: <tt>best-candidate-per-iteration.csv</tt> in the output folder. Columns:
      *
      * <ul>
-     *   <li>individual-id (id of the individual in the memory model; the same
-     *     individual has the same id in all files)</li>
+     *   <li>individual-id (id of the individual in the memory model, the same
+     *     in all files)</li>
      *   <li>generation</li>
      *   <li>search-space-variable-1 ... search-space-variable-n</li>
      *   <li>optimisation-space-variable-1 ... optimisation-space-variable-n</li>
@@ -1099,10 +1099,11 @@ module de.evoal.optimisation.core {
      *   starts with the columns <tt>repetition</tt> and, if target points are used,
      *   <tt>target</tt>. All runs append to the same file.
      *
-     * The search space must not contain structured data: a model has no columns; the
+     * The search space must not contain structured data: a model has no columns. The
      *   memory model ('memory-model') writes it.
      */
-    @RequiresRepresentation { representations := ['representation.real', 'representation.integer', 'representation.boolean', 'representation.string'];
+    @RequiresRepresentation { representations := ['representation.real', 'representation.integer',
+                                                  'representation.boolean', 'representation.string'];
                               features := path "/algorithm/problem/searchSpace"; }
     type 'best-candidate-per-iteration' extends 'statistics-writer' {
         /**
@@ -1134,8 +1135,8 @@ module de.evoal.optimisation.core {
      *   File: <tt>best-candidate-so-far.csv</tt> in the output folder. Columns:
      *
      * <ul>
-     *   <li>individual-id (id of the individual in the memory model; the same
-     *     individual has the same id in all files)</li>
+     *   <li>individual-id (id of the individual in the memory model, the same
+     *     in all files)</li>
      *   <li>generation (the iteration, not the one in which the individual was found)</li>
      *   <li>search-space-variable-1 ... search-space-variable-n</li>
      *   <li>optimisation-space-variable-1 ... optimisation-space-variable-n</li>
@@ -1145,10 +1146,11 @@ module de.evoal.optimisation.core {
      *   starts with the columns <tt>repetition</tt> and, if target points are used,
      *   <tt>target</tt>. All runs append to the same file.
      *
-     * The search space must not contain structured data: a model has no columns; the
+     * The search space must not contain structured data: a model has no columns. The
      *   memory model ('memory-model') writes it.
      */
-    @RequiresRepresentation { representations := ['representation.real', 'representation.integer', 'representation.boolean', 'representation.string'];
+    @RequiresRepresentation { representations := ['representation.real', 'representation.integer',
+                                                  'representation.boolean', 'representation.string'];
                               features := path "/algorithm/problem/searchSpace"; }
     type 'best-candidate-so-far' extends 'statistics-writer' {
         /**
@@ -1175,8 +1177,8 @@ module de.evoal.optimisation.core {
      *   File: <tt>candidates-per-iteration.csv</tt> in the output folder. Columns:
      *
      * <ul>
-     *   <li>individual-id (id of the individual in the memory model; the same
-     *     individual has the same id in all files)</li>
+     *   <li>individual-id (id of the individual in the memory model, the same
+     *     in all files)</li>
      *   <li>generation</li>
      *   <li>search-space-variable-1 ... search-space-variable-n</li>
      *   <li>optimisation-space-variable-1 ... optimisation-space-variable-n</li>
@@ -1186,10 +1188,11 @@ module de.evoal.optimisation.core {
      *   starts with the columns <tt>repetition</tt> and, if target points are used,
      *   <tt>target</tt>. All runs append to the same file.
      *
-     * The search space must not contain structured data: a model has no columns; the
+     * The search space must not contain structured data: a model has no columns. The
      *   memory model ('memory-model') writes it.
      */
-    @RequiresRepresentation { representations := ['representation.real', 'representation.integer', 'representation.boolean', 'representation.string'];
+    @RequiresRepresentation { representations := ['representation.real', 'representation.integer',
+                                                  'representation.boolean', 'representation.string'];
                               features := path "/algorithm/problem/searchSpace"; }
     type 'candidates-per-iteration' extends 'statistics-writer' {
         /**
@@ -1220,8 +1223,8 @@ module de.evoal.optimisation.core {
      *   File: <tt>reference-values-per-individual.csv</tt> in the output folder. Columns:
      *
      * <ul>
-     *   <li>individual-id (id of the individual in the memory model; the same
-     *     individual has the same id in all files)</li>
+     *   <li>individual-id (id of the individual in the memory model, the same
+     *     in all files)</li>
      *   <li>generation</li>
      *   <li>optimisation-space-variable-1 ... optimisation-space-variable-n, as computed by
      *     the reference</li>
@@ -1284,8 +1287,8 @@ module de.evoal.optimisation.core {
      *   with 'empirical-correlation': <tt>n-&lt;n&gt;</tt> (their number),
      *   <tt>correlation-&lt;n&gt;</tt> (the Pearson correlation, the Spearman rank
      *   correlation if a feature is ordinal) and <tt>deviation-&lt;n&gt;</tt> (empirical
-     *   minus declared coefficient);
-     *   with 'covariance-difference': <tt>covariance-difference-&lt;n&gt;</tt> (the
+     *   minus declared coefficient),
+     *   and with 'covariance-difference': <tt>covariance-difference-&lt;n&gt;</tt> (the
      *   covariance in the population minus the one in the initial population).
      *   A value that cannot be computed is empty. Correlations with a nominal feature have
      *   no columns.
@@ -1337,7 +1340,7 @@ module de.evoal.optimisation.core {
      *   points are used.
      *
      * <tt>execution-information.json</tt> lists the BibTeX keys of the literature of the
-     *   configuration ({@code citations}); the entries are in <tt>citations.bib</tt> in the
+     *   configuration ({@code citations}). The entries are in <tt>citations.bib</tt> in the
      *   output folder, which every run writes, also without this writer.
      */
     @Literature { keys := ["berger2024evoal"]; }
@@ -1360,11 +1363,11 @@ module de.evoal.optimisation.core {
 
     /**
      * The candidates whose models 'model-xmi' writes:
-     *   - all: every surviving candidate of every iteration;
-     *   - best-per-iteration: the best candidates of every iteration (several for several
-     *     objectives);
-     *   - best-so-far: the best candidate so far, written only when it changes, so the last file
-     *     is the result of the run.
+     *   'all': every surviving candidate of every iteration.
+     *   'best-per-iteration': the best candidates of every iteration (several for several
+     *     objectives).
+     *   'best-so-far': the best candidate so far, written only when it changes, so the last
+     *     file is the result of the run.
      */
     nominal enum 'model-candidates' ( 'all', 'best-per-iteration', 'best-so-far' );
 
@@ -1383,7 +1386,7 @@ module de.evoal.optimisation.core {
      *   URIs. Attributes whose value is their default are left out, as EMF does.
      *
      * Models of DL types have no metamodel file and are rejected when the configuration is
-     *   loaded; the memory model writes them.
+     *   loaded. The memory model writes them.
      */
     type 'model-xmi' extends 'statistics-writer' {
         /**
@@ -1550,7 +1553,7 @@ module de.evoal.optimisation.core {
      *   the new reference, so small improvements add up until they exceed the tolerance. A
      *   value that is not finite never improves.
      *
-     * The measures need a fitness with one component; with several goals, add a
+     * The measures need a fitness with one component. With several goals, add a
      *   scalarisation such as 'weighted-sum' to the 'fitness-pipeline'.
      */
     @Literature { keys := ["zielinski2006examination"]; }

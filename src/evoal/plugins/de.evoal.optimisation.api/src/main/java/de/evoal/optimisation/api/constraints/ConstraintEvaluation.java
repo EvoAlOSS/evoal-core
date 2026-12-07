@@ -45,8 +45,8 @@ import de.evoal.optimisation.main.constraints.ConstraintCompiler;
  * <p>
  * Every run has its own constraint evaluation, which reads the constraints and the measure
  *   from the optimisation configuration when it is created. If the problem has constraints,
- *   the metric and the properties {@code violation-<n>} of the individuals are defined;
- *   without constraints, nothing is defined and every record is {@link ViolationRecord#NONE}.
+ *   the metric and the properties {@code violation-<n>} of the individuals are defined.
+ *   Without constraints, nothing is defined and every record is {@link ViolationRecord#NONE}.
  */
 @RunScoped
 @Slf4j
@@ -76,7 +76,7 @@ public class ConstraintEvaluation implements MetricContributor {
     private AttributeHelper helper;
 
     /**
-     * The measure of the run; {@code null} if the problem has no constraints.
+     * The measure of the run, {@code null} if the problem has no constraints.
      */
     private ConstraintMeasure measure;
 
@@ -87,13 +87,27 @@ public class ConstraintEvaluation implements MetricContributor {
         return constraints;
     }
 
+    /**
+     * Defines the metric and the properties of the constraints, if the problem has any.
+     */
+    @Override
+    public void contributeDefinitions(final ExecutionRecorder recorder) {
+        if(constraints.isEmpty()) {
+            return;
+        }
+
+        define(recorder);
+    }
+
     @Override
     public void contributeTo(final Iteration iteration) {
         if(constraints.isEmpty()) {
             return;
         }
 
-        iteration.getMetrics().put(METRIC, evaluations.get());
+        final long count = evaluations.get();
+        iteration.getMetrics()
+                 .put(METRIC, count);
     }
 
     /**
@@ -106,7 +120,7 @@ public class ConstraintEvaluation implements MetricContributor {
         metric.setValueType(MetricValueType.INTEGER);
         metric.setScope(MetricScope.ITERATION);
         metric.setDescription("Number of constraint measurements, including the repeated measurements of candidate "
-                              + "checks that repair candidates; they do not use the evaluation budget.");
+                              + "checks that repair candidates, which do not use the evaluation budget.");
         recorder.define(metric);
 
         for(final Constraint constraint : constraints.all()) {
@@ -117,6 +131,37 @@ public class ConstraintEvaluation implements MetricContributor {
 
             recorder.defineProperty(name, PropertyScope.INDIVIDUAL, PropertyValueType.REAL, false, description);
         }
+    }
+
+    /**
+     * Reads the constraints of the problem and the measure of the algorithm from the
+     *   optimisation configuration.
+     */
+    @PostConstruct
+    public void initialise() {
+        final EObject configuration = board.getOrNull(OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION);
+        if(configuration == null) {
+            setUp(Constraints.NONE, null);
+
+            return;
+        }
+
+        final Problem problem = helper.lookup(configuration, "problem");
+        final Constraints problemConstraints = compiler.compile(problem);
+        if(problemConstraints.isEmpty()) {
+            setUp(Constraints.NONE, null);
+
+            return;
+        }
+
+        final EObject algorithm = helper.lookup(configuration, "algorithm");
+        final EObject measureConfiguration = helper.lookup(algorithm, "constraint-measure");
+        final ConstraintMeasure problemMeasure = BeanFactory.createComponent(ConstraintMeasure.class,
+                                                                             measureConfiguration);
+        setUp(problemConstraints, problemMeasure);
+
+        final int numberOfConstraints = constraints.size();
+        log.info("Measuring {} constraints with {}.", numberOfConstraints, measure);
     }
 
     /**
@@ -136,7 +181,7 @@ public class ConstraintEvaluation implements MetricContributor {
      * @param input The candidate (a point of the search space).
      * @param objectives The result of the optimisation function for the candidate.
      * @param known The degrees measured before the evaluation, e.g., by a
-     *   {@code 'constraint-check'}; they are taken over and not counted again.
+     *   {@code 'constraint-check'}. They are taken over and not counted again.
      * @return The violation record.
      */
     public ViolationRecord measure(final TypedEObject input, final TypedEObject objectives,
@@ -177,10 +222,13 @@ public class ConstraintEvaluation implements MetricContributor {
         final Map<Integer, Double> degrees = new LinkedHashMap<>();
 
         for(final Constraint constraint : measured) {
-            degrees.put(constraint.number(), measure.degreeOf(constraint, input, null));
+            final int number = constraint.number();
+            final double degree = measure.degreeOf(constraint, input, null);
+            degrees.put(number, degree);
         }
 
-        evaluations.addAndGet(degrees.size());
+        final int count = degrees.size();
+        evaluations.addAndGet(count);
 
         return PartialViolationRecord.of(degrees);
     }
@@ -202,47 +250,5 @@ public class ConstraintEvaluation implements MetricContributor {
         this.constraints = constraints;
         this.measure = measure;
         evaluations.set(0);
-    }
-
-    /**
-     * Reads the constraints of the problem and the measure of the algorithm from the
-     *   optimisation configuration.
-     */
-    @PostConstruct
-    public void initialise() {
-        final EObject configuration = board.getOrNull(OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION);
-        if(configuration == null) {
-            setUp(Constraints.NONE, null);
-
-            return;
-        }
-
-        final Problem problem = helper.lookup(configuration, "problem");
-        final Constraints problemConstraints = compiler.compile(problem);
-        if(problemConstraints.isEmpty()) {
-            setUp(Constraints.NONE, null);
-
-            return;
-        }
-
-        final EObject algorithm = helper.lookup(configuration, "algorithm");
-        final EObject measureConfiguration = helper.lookup(algorithm, "constraint-measure");
-        final ConstraintMeasure problemMeasure = BeanFactory.createComponent(ConstraintMeasure.class,
-                                                                             measureConfiguration);
-        setUp(problemConstraints, problemMeasure);
-
-        log.info("Measuring {} constraints with {}.", constraints.size(), measure);
-    }
-
-    /**
-     * Defines the metric and the properties of the constraints, if the problem has any.
-     */
-    @Override
-    public void contributeDefinitions(final ExecutionRecorder recorder) {
-        if(constraints.isEmpty()) {
-            return;
-        }
-
-        define(recorder);
     }
 }

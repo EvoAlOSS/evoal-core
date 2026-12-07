@@ -102,10 +102,10 @@ public class StoppingCriteriaPerIndividual implements StatisticsWriter {
         }
 
         final List<Column> columns = new ArrayList<>();
-        columns.add(new Column("iteration", ColumnType.Integer));
-        columns.add(new Column("individual-id", ColumnType.Integer));
+        columns.add(new Column("iteration", ColumnType.INTEGER));
+        columns.add(new Column("individual-id", ColumnType.INTEGER));
         for(int index = 0; index < criteria.size(); ++index) {
-            columns.add(new Column("criterion-" + index, ColumnType.Integer));
+            columns.add(new Column("criterion-" + index, ColumnType.INTEGER));
         }
 
         try {

@@ -1,5 +1,7 @@
 package de.evoal.optimisation.api.statistics.writer;
 
+import de.evoal.models.v202704.optimisation.memory.Iteration;
+
 import de.evoal.optimisation.api.events.IndividualEvaluated;
 import de.evoal.optimisation.api.events.IterationFinished;
 import de.evoal.optimisation.api.events.IterationStarted;
@@ -21,7 +23,7 @@ public record StatisticsWriterListener(StatisticsWriter writer) implements RunLi
     public void on(final RunEvent event) {
         switch(event) {
             case RunStarted started -> writer.start();
-            case IterationFinished(var iteration) -> writer.add(iteration);
+            case IterationFinished(final Iteration iteration) -> writer.add(iteration);
             case RunFinished finished -> writer.write();
             case IterationStarted started -> { }
             case StepExecuted executed -> { }

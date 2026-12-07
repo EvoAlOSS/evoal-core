@@ -9,7 +9,7 @@ import de.evoal.optimisation.api.evaluation.EvaluationSource;
 
 /**
  * The {@link EvaluationService} evaluated a candidate. The candidate is not yet an
- *   individual of the memory model; the run kernel creates the individual when the
+ *   individual of the memory model. The run kernel creates the individual when the
  *   iteration is finished.
  *
  * @param candidate The evaluated candidate (a point of the search space).

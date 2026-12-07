@@ -17,6 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 
@@ -37,6 +38,10 @@ import de.evoal.optimisation.api.statistics.writer.AbstractCandidateStatisticsWr
 import de.evoal.optimisation.api.statistics.writer.WriterContext;
 import de.evoal.optimisation.main.statistics.io.csv.CsvStrategy;
 
+/**
+ * The candidate writers {@link CandidatesPerGeneration} and {@link BestCandidatePerGeneration}: the identifiers of the
+ *   memory model and an iteration without ranks.
+ */
 public class CandidateWritersTest {
     private final AttributeEvaluator evaluator = Mockito.mock(AttributeEvaluator.class);
 
@@ -76,7 +81,8 @@ public class CandidateWritersTest {
     @BeforeEach
     public void injectDependencies() throws Exception {
         final File folder = outputFolder.toFile();
-        inject(CsvStrategy.class, strategy, "evaluation", CurrentEvaluation.of(folder));
+        final CurrentEvaluation evaluation = CurrentEvaluation.of(folder);
+        inject(CsvStrategy.class, strategy, "evaluation", evaluation);
         inject(WriterStrategy.class, strategy, "context", new WriterContext());
 
         Mockito.when(evaluator.attributeToBoolean(ArgumentMatchers.any(), ArgumentMatchers.eq("prefix-data")))
@@ -96,7 +102,8 @@ public class CandidateWritersTest {
     private Rank rank(final int number, final IndividualRecord... members) {
         final Rank rank = MemoryFactory.eINSTANCE.createRank();
         rank.setNumber(number);
-        rank.getMembers().addAll(List.of(members));
+        final List<IndividualRecord> memberList = List.of(members);
+        rank.getMembers().addAll(memberList);
 
         return rank;
     }
@@ -108,7 +115,8 @@ public class CandidateWritersTest {
 
         final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
         eClass.getEStructuralFeatures().add(feature);
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(eClass);
 
         return new Space(eClass);
     }
@@ -130,14 +138,6 @@ public class CandidateWritersTest {
     class BestIndividualIsNotFirst {
         private Iteration iteration;
 
-        @BeforeEach
-        public void createIteration() {
-            iteration = MemoryFactory.eINSTANCE.createIteration();
-            iteration.setNumber(4);
-            iteration.getRanks().add(rank(0, individual(7, 0.5, 1.0)));
-            iteration.getRanks().add(rank(1, individual(3, 1.5, 2.0), individual(5, 2.5, 3.0)));
-        }
-
         @Test
         public void bothFilesWriteTheIdOfTheMemoryModel() throws Exception {
             // given
@@ -158,7 +158,21 @@ public class CandidateWritersTest {
                                                             "3,4,1.5,2.0",
                                                             "5,4,2.5,3.0");
             Assertions.assertEquals(expectedCandidates, candidateLines);
-            Assertions.assertEquals(List.of("individual-id,generation,x,y", "7,4,0.5,1.0"), bestLines);
+            final List<String> expectedBest = List.of("individual-id,generation,x,y", "7,4,0.5,1.0");
+            Assertions.assertEquals(expectedBest, bestLines);
+        }
+
+        @BeforeEach
+        public void createIteration() {
+            iteration = MemoryFactory.eINSTANCE.createIteration();
+            iteration.setNumber(4);
+            final IndividualRecord best = individual(7, 0.5, 1.0);
+            final IndividualRecord second = individual(3, 1.5, 2.0);
+            final IndividualRecord third = individual(5, 2.5, 3.0);
+            final Rank first = rank(0, best);
+            final Rank next = rank(1, second, third);
+            iteration.getRanks().add(first);
+            iteration.getRanks().add(next);
         }
     }
 

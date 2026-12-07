@@ -39,12 +39,14 @@ public record Correlation(int number,
         Objects.requireNonNull(kind, "kind");
 
         if(first == second) {
-            throw new IllegalArgumentException("The feature '" + first.getName() + "' cannot be correlated with itself.");
+            throw new IllegalArgumentException("The feature '" + first.getName()
+                                               + "' cannot be correlated with itself.");
         }
         // also rejects NaN
         if(!(-1.0 <= coefficient && coefficient <= 1.0)) {
             throw new IllegalArgumentException("The correlation coefficient of '" + first.getName() + "' and '"
-                                               + second.getName() + "' must lie in [-1, 1], but is " + coefficient + ".");
+                                               + second.getName() + "' must lie in [-1, 1], but is " + coefficient
+                                               + ".");
         }
         if((firstRange == null) != (secondRange == null)) {
             throw new IllegalArgumentException("A ranged correlation needs a range for both features.");
@@ -58,7 +60,13 @@ public record Correlation(int number,
      *   ranges, otherwise if both values lie in their ranges.
      */
     public boolean appliesTo(final double firstValue, final double secondValue) {
-        return !isRanged() || firstRange.contains(firstValue) && secondRange.contains(secondValue);
+        if(!isRanged()) {
+            return true;
+        }
+
+        final boolean firstInRange = firstRange.contains(firstValue);
+
+        return firstInRange && secondRange.contains(secondValue);
     }
 
     /**

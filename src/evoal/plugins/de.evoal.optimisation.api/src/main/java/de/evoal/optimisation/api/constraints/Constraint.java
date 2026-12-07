@@ -124,6 +124,15 @@ public final class Constraint {
     }
 
     /**
+     * @return Whether the comparison is strict ({@code <} or {@code >}). A strict inequality
+     *   is measured like a non-strict one. Only repairs of integer features keep a distance
+     *   of one to its bound.
+     */
+    public boolean isStrict() {
+        return strict;
+    }
+
+    /**
      * @return Whether the constraint is an equality or an inequality.
      */
     public ConstraintKind kind() {
@@ -159,15 +168,6 @@ public final class Constraint {
     }
 
     /**
-     * @return Whether the comparison is strict ({@code <} or {@code >}). A strict inequality
-     *   is measured like a non-strict one; only repairs of integer features keep a distance
-     *   of one to its bound.
-     */
-    public boolean isStrict() {
-        return strict;
-    }
-
-    /**
      * @return The constraint as written in the DDL.
      */
     public String text() {
@@ -197,7 +197,7 @@ public final class Constraint {
 
     /**
      * @param input The candidate (a point of the search space).
-     * @param objectives The result of the optimisation function for the candidate; may be
+     * @param objectives The result of the optimisation function for the candidate, may be
      *   {@code null} if the constraint reads no objectives.
      * @return g, the value of the normal form.
      * @throws IllegalArgumentException if the constraint reads objectives, but none are given.
@@ -217,7 +217,7 @@ public final class Constraint {
 
     /**
      * @param input The candidate (a point of the search space).
-     * @param objectives The result of the optimisation function for the candidate; may be
+     * @param objectives The result of the optimisation function for the candidate, may be
      *   {@code null} if the constraint reads no objectives.
      * @return The values of the features of the constraint: search features from the input,
      *   objectives from the objectives.
@@ -225,8 +225,8 @@ public final class Constraint {
      */
     public FeatureValues valuesOf(final TypedEObject input, final TypedEObject objectives) {
         if(usesObjectives() && objectives == null) {
-            throw new IllegalArgumentException("The constraint '" + text + "' reads objectives; it can only be measured"
-                                               + " after the evaluation.");
+            throw new IllegalArgumentException("The constraint '" + text + "' reads objectives, so it can only be"
+                                               + " measured after the evaluation.");
         }
 
         return feature -> valueOf(feature, input, objectives);

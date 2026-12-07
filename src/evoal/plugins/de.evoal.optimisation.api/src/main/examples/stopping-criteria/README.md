@@ -3,7 +3,7 @@
 ## What it shows
 
 The stopping criteria decide when a search ends. A configuration can list
-several criteria; the search stops as soon as one of them is met.
+several criteria, and the search stops as soon as one of them is met.
 
 | Criterion | Stops |
 |---|---|
@@ -17,8 +17,8 @@ several criteria; the search stops as soon as one of them is met.
 
 An evaluation budget makes algorithms comparable: a swarm of 20 particles uses
 20 evaluations per iteration, a local search between 1 and 8. Comparing them
-after the same number of iterations would be unfair; comparing them after the
-same number of evaluations is not.
+after the same number of iterations would be unfair, but comparing them after
+the same number of evaluations is not.
 
 If the budget runs out in the middle of an iteration, `'exhaustion'` decides:
 

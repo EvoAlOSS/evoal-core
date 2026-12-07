@@ -13,39 +13,41 @@ import java.util.stream.Stream;
 
 import jakarta.enterprise.inject.Instance;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EPackage;
-import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
-import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.mockito.Mockito;
+import org.mockito.invocation.InvocationOnMock;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
-
-import de.evoal.core.api.reproducibility.ReproducibilityProtocol;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.AttributeEvaluator;
-import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.random.RandomService;
+import de.evoal.core.api.reproducibility.ReproducibilityProtocol;
+import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 import de.evoal.models.v202704.optimisation.execution.TerminationCriterion;
 import de.evoal.models.v202704.optimisation.memory.Execution;
 import de.evoal.models.v202704.optimisation.memory.Identity;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
-import de.evoal.models.v202704.optimisation.memory.Mutation;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
+import de.evoal.models.v202704.optimisation.memory.MetricDefinition;
+import de.evoal.models.v202704.optimisation.memory.Mutation;
 import de.evoal.models.v202704.optimisation.memory.UnorderedIterationStep;
 import de.evoal.models.v202704.optimisation.model.Problem;
 
@@ -75,17 +77,65 @@ import de.evoal.optimisation.api.run.SearchProcedure;
 import de.evoal.optimisation.main.evaluation.BestRecord;
 import de.evoal.optimisation.main.fitness.RelativeDistance;
 
+/**
+ * The memory model writer ({@link MemoryModelWriter}): the files it writes for a run, their
+ *   validity against the schemas, the final and the steps version of the iterations, the folder
+ *   of a run of the evaluation setup and a folder that cannot be written.
+ */
 public class MemoryModelWriterTest {
+    /**
+     * No violations of a schema.
+     */
+    private static final List<String> NONE = List.of();
+
     @TempDir
     private Path outputFolder;
 
+    /**
+     * The position of the run, stated by {@link #startRun}.
+     */
+    private EvaluationPosition position;
+
     private ExecutionRecorder recorder;
+
+    /**
+     * Starts the writer and adds iteration 0 with the start individual and iteration 1 with
+     *   its mutation.
+     */
+    private static void addTwoIterations(final MemoryModelWriter writer) {
+        writer.start();
+
+        final IndividualRecord start = MemoryModels.individual(0, new double[] {1.0, 1.0}, 2.0);
+        final Iteration first = MemoryModels.iteration(0, start);
+        writer.add(first);
+
+        final IndividualRecord neighbour = MemoryModels.individual(1, new double[] {0.5, 1.0}, 1.25);
+        final Mutation mutation = MemoryFactory.eINSTANCE.createMutation();
+        MemoryModels.relate(neighbour, mutation, start);
+        final Iteration second = MemoryModels.iteration(1, neighbour);
+        writer.add(second);
+    }
+
+    /**
+     * @return Attributes of an algorithm without fitness steps that writes its steps if
+     *   {@code writeSteps} is set.
+     */
+    private static AttributeHelper attributes(final Boolean writeSteps) {
+        final List<EObject> noFitnessSteps = List.of();
+        final AttributeHelper attributes = Mockito.mock(AttributeHelper.class);
+        Mockito.when(attributes.lookup(Mockito.any(EObject.class), Mockito.eq("steps")))
+               .thenReturn(writeSteps);
+        Mockito.when(attributes.lookup(Mockito.any(EObject.class), Mockito.eq("fitness-pipeline")))
+               .thenReturn(noFitnessSteps);
+
+        return attributes;
+    }
 
     /**
      * @return The names of the files and folders in the folder, sorted.
      */
     private static List<String> contentOf(final Path folder) throws IOException {
-        try(Stream<Path> paths = Files.list(folder)) {
+        try(final Stream<Path> paths = Files.list(folder)) {
             return paths.map(Path::getFileName)
                         .map(Path::toString)
                         .sorted()
@@ -93,19 +143,15 @@ public class MemoryModelWriterTest {
         }
     }
 
-    /**
-     * The position of the run, stated by {@link #startRun}.
-     */
-    private EvaluationPosition position;
-
     @BeforeEach
     public void createRecorder() throws Exception {
         recorder = new ExecutionRecorder();
 
         @SuppressWarnings("unchecked")
         final Instance<MetricContributor> noContributors = Mockito.mock(Instance.class);
+        final ReproducibilityProtocol reproducibility = new ReproducibilityProtocol();
         inject(recorder, "contributors", noContributors);
-        inject(recorder, "reproducibility", new ReproducibilityProtocol());
+        inject(recorder, "reproducibility", reproducibility);
     }
 
     /**
@@ -133,10 +179,59 @@ public class MemoryModelWriterTest {
         return new Evaluation(output, fitness, value);
     }
 
+    /**
+     * @return The id of the individual of an iteration file.
+     */
+    private static int idOf(final JsonNode individual) {
+        return individual.get("id")
+                         .intValue();
+    }
+
+    /**
+     * @return The ids of the individuals of an iteration file, in their order.
+     */
+    private static List<Integer> idsOf(final JsonNode individuals) {
+        return individuals.valueStream()
+                          .map(MemoryModelWriterTest::idOf)
+                          .toList();
+    }
+
     private static void inject(final Object target, final String name, final Object value) throws Exception {
-        final Field field = target.getClass().getDeclaredField(name);
+        final Field field = target.getClass()
+                                  .getDeclaredField(name);
         field.setAccessible(true);
         field.set(target, value);
+    }
+
+    /**
+     * @return The numbers of the JSON array.
+     */
+    private static List<Integer> integersOf(final JsonNode array) {
+        return array.valueStream()
+                    .map(JsonNode::intValue)
+                    .toList();
+    }
+
+    /**
+     * @return The literature of a configuration with the keys.
+     */
+    static RunLiterature literature(final List<String> keys) {
+        final RunLiterature literature = Mockito.mock(RunLiterature.class);
+        Mockito.when(literature.keys())
+               .thenReturn(keys);
+
+        return literature;
+    }
+
+    /**
+     * @return The content of the JSON file.
+     */
+    private static JsonNode readJson(final Path path) {
+        final File file = path.toFile();
+
+        return JsonMapper.builder()
+                         .build()
+                         .readTree(file);
     }
 
     /**
@@ -147,66 +242,77 @@ public class MemoryModelWriterTest {
         this.position = position;
 
         final Execution metrics = MemoryModels.execution();
-        List.copyOf(metrics.getMetricDefinitions())
-            .forEach(recorder::define);
+        final List<MetricDefinition> definitions = metrics.getMetricDefinitions();
+        final List<MetricDefinition> copiedDefinitions = List.copyOf(definitions);
+        copiedDefinitions.forEach(recorder::define);
         recorder.recordExecutionMetric("evaluations.real.budget", 20);
-        recorder.defineFitness(FitnessLayout.of(MemoryModels.goals(MemoryModels.problem())));
+
+        final Problem problem = MemoryModels.problem();
+        final Goals goals = MemoryModels.goals(problem);
+        final FitnessLayout layout = FitnessLayout.of(goals);
+        recorder.defineFitness(layout);
         recorder.beginExecution();
     }
 
     /**
-     * @return Attributes of an algorithm without fitness steps that writes its steps if
-     *   {@code writeSteps} is set.
+     * @return The value of the attribute that the invocation of
+     *   {@link AttributeEvaluator#attributeToJava} names, read directly from the configuration.
      */
-    private static AttributeHelper attributes(final Boolean writeSteps) {
-        final AttributeHelper attributes = Mockito.mock(AttributeHelper.class);
-        Mockito.when(attributes.lookup(Mockito.any(EObject.class), Mockito.eq("steps"))).thenReturn(writeSteps);
-        Mockito.when(attributes.lookup(Mockito.any(EObject.class), Mockito.eq("fitness-pipeline"))).thenReturn(List.of());
+    private static Object valueOfAttribute(final InvocationOnMock invocation) {
+        final EObject configuration = invocation.getArgument(0);
+        final String name = invocation.getArgument(1);
+        final EClass type = configuration.eClass();
+        final EStructuralFeature feature = type.getEStructuralFeature(name);
 
-        return attributes;
-    }
-
-    /**
-     * @return The literature of a configuration with the keys.
-     */
-    static RunLiterature literature(final List<String> keys) {
-        final RunLiterature literature = Mockito.mock(RunLiterature.class);
-        Mockito.when(literature.keys()).thenReturn(keys);
-
-        return literature;
+        return configuration.eGet(feature);
     }
 
     private MemoryModelWriter writer(final File output) throws Exception {
+        final EObject algorithm = MemoryModels.algorithmConfiguration();
+        final EAnnotationHelper annotationHelper = new EAnnotationHelper();
+        final AttributeHelper attributes = attributes(null);
+        final AttributeEvaluator evaluator = Mockito.mock(AttributeEvaluator.class);
+        final Problem goalProblem = MemoryModels.problem();
+        final Goals goals = MemoryModels.goals(goalProblem);
+        final List<String> keys = List.of("berger2024evoal", "harik1996learning");
+        final RunLiterature literature = literature(keys);
+        final RunParameters parameters = new RunParameters(0, output, position, null);
+        final CurrentRun currentRun = CurrentRun.of(parameters);
+        final Problem problem = MemoryModels.problem();
+        final Configuration problemWriter = MemoryModels.configuration("memory-model");
+        final List<Configuration> problemWriters = List.of(problemWriter);
+        final RandomService randomService = RandomService.withSeed(42);
+
         final MemoryModelWriter writer = new MemoryModelWriter();
-        inject(writer, "algorithm", MemoryModels.algorithmConfiguration());
-        inject(writer, "annotationHelper", new EAnnotationHelper());
-        inject(writer, "attributes", attributes(null));
-        inject(writer, "evaluator", Mockito.mock(AttributeEvaluator.class));
-        inject(writer, "goals", MemoryModels.goals(MemoryModels.problem()));
-        inject(writer, "literature", literature(List.of("berger2024evoal", "harik1996learning")));
-        inject(writer, "currentRun", CurrentRun.of(new RunParameters(0, output, position, null)));
-        inject(writer, "problem", MemoryModels.problem());
-        inject(writer, "problemWriters", List.of(MemoryModels.configuration("memory-model")));
-        inject(writer, "randomService", RandomService.withSeed(42));
+        inject(writer, "algorithm", algorithm);
+        inject(writer, "annotationHelper", annotationHelper);
+        inject(writer, "attributes", attributes);
+        inject(writer, "evaluator", evaluator);
+        inject(writer, "goals", goals);
+        inject(writer, "literature", literature);
+        inject(writer, "currentRun", currentRun);
+        inject(writer, "problem", problem);
+        inject(writer, "problemWriters", problemWriters);
+        inject(writer, "randomService", randomService);
         inject(writer, "recorder", recorder);
 
         return writer;
     }
 
     /**
-     * Starts the writer and adds iteration 0 with the start individual and iteration 1 with
-     *   its mutation.
+     * @return A writer for the output folder whose algorithm writes its steps if
+     *   {@code writeSteps} is set, initialised with the algorithm configuration.
      */
-    private static void addTwoIterations(final MemoryModelWriter writer) {
-        writer.start();
+    private MemoryModelWriter writerWithSteps(final boolean writeSteps) throws Exception {
+        final File output = outputFolder.toFile();
+        final MemoryModelWriter writer = writer(output);
+        final AttributeHelper attributes = attributes(writeSteps);
+        inject(writer, "attributes", attributes);
 
-        final IndividualRecord start = MemoryModels.individual(0, new double[] {1.0, 1.0}, 2.0);
-        writer.add(MemoryModels.iteration(0, start));
+        final EObject configuration = MemoryModels.algorithmConfiguration();
+        writer.init(configuration);
 
-        final IndividualRecord neighbour = MemoryModels.individual(1, new double[] {0.5, 1.0}, 1.25);
-        final Mutation mutation = MemoryFactory.eINSTANCE.createMutation();
-        MemoryModels.relate(neighbour, mutation, start);
-        writer.add(MemoryModels.iteration(1, neighbour));
+        return writer;
     }
 
     @Nested
@@ -215,13 +321,6 @@ public class MemoryModelWriterTest {
         private Path memoryModel;
 
         private MemoryModelWriter writer;
-
-        @BeforeEach
-        public void createWriter() throws Exception {
-            startRun(null);
-            writer = writer(outputFolder.toFile());
-            memoryModel = outputFolder.resolve("memory-model");
-        }
 
         @Test
         public void allFilesAreWrittenAndValid() throws Exception {
@@ -234,42 +333,48 @@ public class MemoryModelWriterTest {
                                                        "execution-information.json",
                                                        "iteration-0.json",
                                                        "iteration-1.json");
-            Assertions.assertEquals(expectedFiles, contentOf(memoryModel));
+            final List<String> files = contentOf(memoryModel);
+            Assertions.assertEquals(expectedFiles, files);
 
             for(final String file : expectedFiles) {
                 final Path path = memoryModel.resolve(file);
-                Assertions.assertEquals(List.of(), MemoryModelSchemas.violationsOf(path));
+                final List<String> violations = MemoryModelSchemas.violationsOf(path);
+                Assertions.assertEquals(NONE, violations);
             }
         }
 
         @Test
-        public void theExecutionInformationListsTheLiteratureOfTheConfiguration() throws Exception {
+        public void anIterationBeforeTheStartIsRejected() {
+            // given
+            final IndividualRecord individual = MemoryModels.individual(0, new double[] {1.0, 1.0}, 2.0);
+            final Iteration first = MemoryModels.iteration(0, individual);
+
             // when
-            addTwoIterations(writer);
-            writer.write();
+            final Executable adding = () -> writer.add(first);
 
             // then
-            final JsonNode information = JsonMapper.builder().build()
-                                                   .readTree(memoryModel.resolve("execution-information.json").toFile());
-            Assertions.assertEquals("[\"berger2024evoal\",\"harik1996learning\"]", information.get("citations").toString());
+            Assertions.assertThrows(IllegalStateException.class, adding);
         }
 
         @Test
         public void aTargetGoalWithItsDistanceIsValid() throws Exception {
             // given
-            final Problem problem = MemoryModels.targetProblem(1.0, MemoryModels.distance(2.0));
-            final Goal.Target goal = new Goal.Target(problem.getGoals().getFirst().getData(), 1.0, new RelativeDistance());
+            final Configuration distance = MemoryModels.distance(2.0);
+            final Problem problem = MemoryModels.targetProblem(1.0, distance);
+            final EStructuralFeature objective = problem.getGoals()
+                                                        .getFirst()
+                                                        .getData();
+            final Goal.Target goal = new Goal.Target(objective, 1.0, new RelativeDistance());
+            final List<Goal> goalList = List.of(goal);
+            final Goals goals = new Goals(goalList);
             inject(writer, "problem", problem);
-            inject(writer, "goals", new Goals(List.of(goal)));
+            inject(writer, "goals", goals);
 
             final AttributeEvaluator evaluator = Mockito.mock(AttributeEvaluator.class);
-            Mockito.when(evaluator.readAttribute(Mockito.any(), Mockito.any())).thenCallRealMethod();
+            Mockito.when(evaluator.readAttribute(Mockito.any(), Mockito.any()))
+                   .thenCallRealMethod();
             Mockito.when(evaluator.attributeToJava(Mockito.any(), Mockito.anyString(), Mockito.any()))
-                   .thenAnswer(invocation -> {
-                       final EObject configuration = invocation.getArgument(0);
-                       final String name = invocation.getArgument(1);
-                       return configuration.eGet(configuration.eClass().getEStructuralFeature(name));
-                   });
+                   .thenAnswer(MemoryModelWriterTest::valueOfAttribute);
             inject(writer, "evaluator", evaluator);
 
             // when
@@ -277,32 +382,19 @@ public class MemoryModelWriterTest {
 
             // then
             final Path information = memoryModel.resolve("execution-information.json");
-            Assertions.assertEquals(List.of(), MemoryModelSchemas.violationsOf(information));
-            Assertions.assertTrue(Files.readString(information).contains("\"scale\" : 2.0"));
+            final List<String> violations = MemoryModelSchemas.violationsOf(information);
+            final String content = Files.readString(information);
+            final boolean writesScale = content.contains("\"scale\" : 2.0");
+            Assertions.assertEquals(NONE, violations);
+            Assertions.assertTrue(writesScale);
         }
 
-        @Test
-        public void theWritersOfTheProblemAndTheAlgorithmAreDescribedInTheirOrder() throws Exception {
-            // given
-            inject(writer, "algorithmWriters", List.of(MemoryModels.configuration("metrics-per-iteration")));
-
-            // when
-            writer.start();
-
-            // then
-            final Path information = memoryModel.resolve("execution-information.json");
-            Assertions.assertEquals(List.of(), MemoryModelSchemas.violationsOf(information));
-            final String content = Files.readString(information);
-            final String expected = """
-                      "documentation" : [ {
-                        "type" : "de.evoal.test.memory-model",
-                        "attributes" : { }
-                      }, {
-                        "type" : "de.evoal.test.metrics-per-iteration",
-                        "attributes" : { }
-                      } ],
-                    """;
-            Assertions.assertTrue(content.contains(expected), content);
+        @BeforeEach
+        public void createWriter() throws Exception {
+            startRun(null);
+            final File output = outputFolder.toFile();
+            writer = writer(output);
+            memoryModel = outputFolder.resolve("memory-model");
         }
 
         @Test
@@ -312,7 +404,8 @@ public class MemoryModelWriterTest {
             writer.write();
 
             // then
-            final String finished = Files.readString(memoryModel.resolve("execution-finished.json"));
+            final Path file = memoryModel.resolve("execution-finished.json");
+            final String finished = Files.readString(file);
             final String expected = """
                     {
                       "formatVersion" : "2027.4.0",
@@ -329,15 +422,49 @@ public class MemoryModelWriterTest {
         @Test
         public void filesOfAnEarlierExecutionAreDeleted() throws Exception {
             // given
-            Files.createDirectories(memoryModel.resolve(".incomplete"));
-            Files.writeString(memoryModel.resolve("iteration-7.json"), "{}");
+            final Path incomplete = memoryModel.resolve(".incomplete");
+            final Path earlierIteration = memoryModel.resolve("iteration-7.json");
+            Files.createDirectories(incomplete);
+            Files.writeString(earlierIteration, "{}");
 
             // when
             addTwoIterations(writer);
             writer.write();
 
             // then
-            Assertions.assertFalse(Files.exists(memoryModel.resolve("iteration-7.json")));
+            final boolean exists = Files.exists(earlierIteration);
+            Assertions.assertFalse(exists);
+        }
+
+        @Test
+        public void iterationsOutOfOrderAreRejected() {
+            // given
+            final IndividualRecord individual = MemoryModels.individual(0, new double[] {1.0, 1.0}, 2.0);
+            final Iteration first = MemoryModels.iteration(0, individual);
+            final IndividualRecord skippedIndividual = MemoryModels.individual(1, new double[] {0.0, 0.0}, 0.0);
+            final Iteration skipped = MemoryModels.iteration(2, skippedIndividual);
+            writer.start();
+            writer.add(first);
+
+            // when
+            final Executable adding = () -> writer.add(skipped);
+
+            // then
+            Assertions.assertThrows(IllegalStateException.class, adding);
+        }
+
+        @Test
+        public void theExecutionInformationListsTheLiteratureOfTheConfiguration() throws Exception {
+            // when
+            addTwoIterations(writer);
+            writer.write();
+
+            // then
+            final Path file = memoryModel.resolve("execution-information.json");
+            final JsonNode information = readJson(file);
+            final String citations = information.get("citations")
+                                                .toString();
+            Assertions.assertEquals("[\"berger2024evoal\",\"harik1996learning\"]", citations);
         }
 
         @Test
@@ -346,27 +473,37 @@ public class MemoryModelWriterTest {
             writer.start();
 
             // then
-            Assertions.assertEquals(List.of(".incomplete", "execution-information.json"), contentOf(memoryModel));
+            final List<String> expected = List.of(".incomplete", "execution-information.json");
+            final List<String> files = contentOf(memoryModel);
+            Assertions.assertEquals(expected, files);
         }
 
         @Test
-        public void anIterationBeforeTheStartIsRejected() {
+        public void theWritersOfTheProblemAndTheAlgorithmAreDescribedInTheirOrder() throws Exception {
             // given
-            final Iteration first = MemoryModels.iteration(0, MemoryModels.individual(0, new double[] {1.0, 1.0}, 2.0));
+            final Configuration algorithmWriter = MemoryModels.configuration("metrics-per-iteration");
+            final List<Configuration> algorithmWriters = List.of(algorithmWriter);
+            inject(writer, "algorithmWriters", algorithmWriters);
 
-            // when / then
-            Assertions.assertThrows(IllegalStateException.class, () -> writer.add(first));
-        }
-
-        @Test
-        public void iterationsOutOfOrderAreRejected() {
-            // given
+            // when
             writer.start();
-            writer.add(MemoryModels.iteration(0, MemoryModels.individual(0, new double[] {1.0, 1.0}, 2.0)));
-            final Iteration skipped = MemoryModels.iteration(2, MemoryModels.individual(1, new double[] {0.0, 0.0}, 0.0));
 
-            // when / then
-            Assertions.assertThrows(IllegalStateException.class, () -> writer.add(skipped));
+            // then
+            final Path information = memoryModel.resolve("execution-information.json");
+            final List<String> violations = MemoryModelSchemas.violationsOf(information);
+            final String content = Files.readString(information);
+            final String expected = """
+                      "documentation" : [ {
+                        "type" : "de.evoal.test.memory-model",
+                        "attributes" : { }
+                      }, {
+                        "type" : "de.evoal.test.metrics-per-iteration",
+                        "attributes" : { }
+                      } ],
+                    """;
+            final boolean describesWriters = content.contains(expected);
+            Assertions.assertEquals(NONE, violations);
+            Assertions.assertTrue(describesWriters, content);
         }
     }
 
@@ -375,25 +512,16 @@ public class MemoryModelWriterTest {
     class ExecutedSteps {
         private Path iterationFile;
 
-        /**
-         * Writes iteration 0 with the step "Initialization: sample", with or without steps.
-         */
-        private String writeIteration(final boolean writeSteps) throws Exception {
-            startRun(null);
-            final MemoryModelWriter writer = writer(outputFolder.toFile());
-            inject(writer, "attributes", attributes(writeSteps));
-            writer.init(MemoryModels.algorithmConfiguration());
+        @Test
+        public void theStepsAreNotWrittenByDefault() throws Exception {
+            // when
+            final String document = writeIteration(false);
 
-            final Iteration iteration = MemoryModels.iteration(0, MemoryModels.individual(0, new double[] {1.0, 1.0}, 2.0));
-            final UnorderedIterationStep step = MemoryFactory.eINSTANCE.createUnorderedIterationStep();
-            step.setDescription("Initialization: sample");
-            iteration.getSteps().add(step);
-
-            writer.start();
-            writer.add(iteration);
-
-            iterationFile = outputFolder.resolve("memory-model/iteration-0.json");
-            return Files.readString(iterationFile);
+            // then
+            final boolean writesStep = document.contains("Initialization: sample");
+            final boolean writesNoSteps = document.contains("\"steps\" : [ ]");
+            Assertions.assertFalse(writesStep);
+            Assertions.assertTrue(writesNoSteps);
         }
 
         @Test
@@ -402,32 +530,115 @@ public class MemoryModelWriterTest {
             final String document = writeIteration(true);
 
             // then
-            Assertions.assertTrue(document.contains("\"description\" : \"Initialization: sample\""));
-            Assertions.assertEquals(List.of(), MemoryModelSchemas.violationsOf(iterationFile));
+            final boolean writesStep = document.contains("\"description\" : \"Initialization: sample\"");
+            final List<String> violations = MemoryModelSchemas.violationsOf(iterationFile);
+            Assertions.assertTrue(writesStep);
+            Assertions.assertEquals(NONE, violations);
         }
 
-        @Test
-        public void theStepsAreNotWrittenByDefault() throws Exception {
-            // when
-            final String document = writeIteration(false);
+        /**
+         * Writes iteration 0 with the step "Initialization: sample", with or without steps.
+         */
+        private String writeIteration(final boolean writeSteps) throws Exception {
+            startRun(null);
+            final MemoryModelWriter writer = writerWithSteps(writeSteps);
 
-            // then
-            Assertions.assertFalse(document.contains("Initialization: sample"));
-            Assertions.assertTrue(document.contains("\"steps\" : [ ]"));
+            final IndividualRecord individual = MemoryModels.individual(0, new double[] {1.0, 1.0}, 2.0);
+            final Iteration iteration = MemoryModels.iteration(0, individual);
+            final UnorderedIterationStep step = MemoryFactory.eINSTANCE.createUnorderedIterationStep();
+            step.setDescription("Initialization: sample");
+            iteration.getSteps().add(step);
+
+            writer.start();
+            writer.add(iteration);
+
+            iterationFile = outputFolder.resolve("memory-model/iteration-0.json");
+
+            return Files.readString(iterationFile);
         }
     }
 
     @Nested
-    @DisplayName("given a best individual so far that is no member, e.g., a re-evaluated candidate that left the population")
+    @DisplayName("given a best individual so far that is no member, e.g., a re-evaluated candidate that left the "
+            + "population")
     class RetiredBestSoFar {
         private Path memoryModel;
-
-        private final IndividualRecord start = MemoryModels.individual(0, new double[] {1.0, 1.0}, 2.0);
 
         /**
          * The re-evaluation of {@link #start} in iteration 1, after which it left the population.
          */
         private final IndividualRecord reEvaluated = MemoryModels.individual(1, new double[] {1.0, 1.0}, 0.5);
+
+        private final IndividualRecord start = MemoryModels.individual(0, new double[] {1.0, 1.0}, 2.0);
+
+        /**
+         * @return The ids of the individuals of the iteration file, in their order.
+         */
+        private List<Integer> idsOfIndividuals(final int number) {
+            final JsonNode file = iterationFile(number);
+            final JsonNode individuals = file.get("individuals");
+
+            return idsOf(individuals);
+        }
+
+        private JsonNode iterationFile(final int number) {
+            final Path file = memoryModel.resolve("iteration-" + number + ".json");
+
+            return readJson(file);
+        }
+
+        @Test
+        public void theFinalVersionWritesItOnceAfterTheMembersOfTheFirstIterationThatNamesIt() throws Exception {
+            // when
+            writeIterations(false);
+
+            // then
+            final List<Integer> idsOfFirst = idsOfIndividuals(0);
+            final List<Integer> idsOfSecond = idsOfIndividuals(1);
+            final List<Integer> idsOfThird = idsOfIndividuals(2);
+            final int bestSoFar = iterationFile(2).get("bestSoFar")
+                                                  .intValue();
+            final List<Integer> membersOfFirst = List.of(0);
+            final List<Integer> memberThenBestOfSecond = List.of(2, 1);
+            final List<Integer> membersOfThird = List.of(3);
+            Assertions.assertEquals(membersOfFirst, idsOfFirst);
+            Assertions.assertEquals(memberThenBestOfSecond, idsOfSecond);
+            Assertions.assertEquals(membersOfThird, idsOfThird);
+            Assertions.assertEquals(1, bestSoFar);
+
+            final JsonNode second = iterationFile(1);
+            final int target = second.get("individuals")
+                                     .get(1)
+                                     .get("relationships")
+                                     .get(0)
+                                     .get("targets")
+                                     .get(0)
+                                     .intValue();
+            final JsonNode members = second.get("ranks")
+                                           .get(0)
+                                           .get("members");
+            final List<Integer> memberIds = integersOf(members);
+            final List<Integer> expectedMembers = List.of(2);
+            Assertions.assertEquals(0, target);
+            Assertions.assertEquals(expectedMembers, memberIds);
+
+            for(int number = 0; number < 3; ++number) {
+                final Path file = memoryModel.resolve("iteration-" + number + ".json");
+                final List<String> violations = MemoryModelSchemas.violationsOf(file);
+                Assertions.assertEquals(NONE, violations);
+            }
+        }
+
+        @Test
+        public void theStepsVersionLeavesItToTheSteps() throws Exception {
+            // when
+            writeIterations(true);
+
+            // then
+            final List<Integer> idsOfSecond = idsOfIndividuals(1);
+            final List<Integer> membersOfSecond = List.of(2);
+            Assertions.assertEquals(membersOfSecond, idsOfSecond);
+        }
 
         /**
          * Writes iteration 0 with the member {@link #start}, and iterations 1 and 2 with other
@@ -435,9 +646,7 @@ public class MemoryModelWriterTest {
          */
         private void writeIterations(final boolean writeSteps) throws Exception {
             startRun(null);
-            final MemoryModelWriter writer = writer(outputFolder.toFile());
-            inject(writer, "attributes", attributes(writeSteps));
-            writer.init(MemoryModels.algorithmConfiguration());
+            final MemoryModelWriter writer = writerWithSteps(writeSteps);
             memoryModel = outputFolder.resolve("memory-model");
 
             final Identity identity = MemoryFactory.eINSTANCE.createIdentity();
@@ -448,55 +657,15 @@ public class MemoryModelWriterTest {
             first.setBestSoFar(start);
             writer.add(first);
 
-            final Iteration second = MemoryModels.iteration(1, MemoryModels.individual(2, new double[] {0.5, 1.0}, 1.25));
+            final IndividualRecord secondMember = MemoryModels.individual(2, new double[] {0.5, 1.0}, 1.25);
+            final Iteration second = MemoryModels.iteration(1, secondMember);
             second.setBestSoFar(reEvaluated);
             writer.add(second);
 
-            final Iteration third = MemoryModels.iteration(2, MemoryModels.individual(3, new double[] {0.5, 0.5}, 1.0));
+            final IndividualRecord thirdMember = MemoryModels.individual(3, new double[] {0.5, 0.5}, 1.0);
+            final Iteration third = MemoryModels.iteration(2, thirdMember);
             third.setBestSoFar(reEvaluated);
             writer.add(third);
-        }
-
-        private JsonNode iterationFile(final int number) {
-            return JsonMapper.builder().build().readTree(memoryModel.resolve("iteration-" + number + ".json").toFile());
-        }
-
-        private static List<Integer> idsOf(final JsonNode individuals) {
-            return individuals.valueStream()
-                              .map(individual -> individual.get("id").intValue())
-                              .toList();
-        }
-
-        @Test
-        public void theFinalVersionWritesItOnceAfterTheMembersOfTheFirstIterationThatNamesIt() throws Exception {
-            // when
-            writeIterations(false);
-
-            // then
-            Assertions.assertEquals(List.of(0), idsOf(iterationFile(0).get("individuals")));
-            Assertions.assertEquals(List.of(2, 1), idsOf(iterationFile(1).get("individuals")));
-            Assertions.assertEquals(List.of(3), idsOf(iterationFile(2).get("individuals")));
-            Assertions.assertEquals(1, iterationFile(2).get("bestSoFar").intValue());
-
-            final JsonNode written = iterationFile(1).get("individuals").get(1);
-            Assertions.assertEquals(0, written.get("relationships").get(0).get("targets").get(0).intValue());
-            Assertions.assertEquals(List.of(2), iterationFile(1).get("ranks").get(0).get("members").valueStream()
-                                                                   .map(JsonNode::intValue)
-                                                                   .toList());
-
-            for(int number = 0; number < 3; ++number) {
-                final Path file = memoryModel.resolve("iteration-" + number + ".json");
-                Assertions.assertEquals(List.of(), MemoryModelSchemas.violationsOf(file));
-            }
-        }
-
-        @Test
-        public void theStepsVersionLeavesItToTheSteps() throws Exception {
-            // when
-            writeIterations(true);
-
-            // then
-            Assertions.assertEquals(List.of(2), idsOf(iterationFile(1).get("individuals")));
         }
     }
 
@@ -510,23 +679,18 @@ public class MemoryModelWriterTest {
          */
         private List<Integer> idsOfIndividuals(final int number) {
             final JsonNode file = iterationFile(number);
+            final JsonNode individuals = file.get("individuals");
 
-            return file.get("individuals")
-                       .valueStream()
-                       .map(individual -> individual.get("id").intValue())
-                       .toList();
+            return idsOf(individuals);
         }
 
         /**
          * @return The content of the iteration file.
          */
         private JsonNode iterationFile(final int number) {
-            final File file = memoryModel.resolve("iteration-" + number + ".json")
-                                         .toFile();
+            final Path file = memoryModel.resolve("iteration-" + number + ".json");
 
-            return JsonMapper.builder()
-                             .build()
-                             .readTree(file);
+            return readJson(file);
         }
 
         /**
@@ -537,12 +701,7 @@ public class MemoryModelWriterTest {
          */
         private void run(final boolean writeSteps) throws Exception {
             startRun(null);
-            final File output = outputFolder.toFile();
-            final MemoryModelWriter writer = writer(output);
-            final AttributeHelper attributes = attributes(writeSteps);
-            inject(writer, "attributes", attributes);
-            final EObject configuration = MemoryModels.algorithmConfiguration();
-            writer.init(configuration);
+            final MemoryModelWriter writer = writerWithSteps(writeSteps);
             memoryModel = outputFolder.resolve("memory-model");
 
             final ExecutionRecorder recorderWithoutChecks = Mockito.mock(ExecutionRecorder.class);
@@ -569,18 +728,17 @@ public class MemoryModelWriterTest {
             final int bestSoFar = iterationFile(1).get("bestSoFar")
                                                   .intValue();
             final List<Integer> unwritten = unwrittenTargets();
-            final List<Integer> targets = iterationFile(1).get("individuals")
-                                                          .get(2)
-                                                          .get("relationships")
-                                                          .get(0)
-                                                          .get("targets")
-                                                          .valueStream()
-                                                          .map(JsonNode::intValue)
-                                                          .toList();
+            final boolean allTargetsWritten = unwritten.isEmpty();
+            final JsonNode targetNodes = iterationFile(1).get("individuals")
+                                                         .get(2)
+                                                         .get("relationships")
+                                                         .get(0)
+                                                         .get("targets");
+            final List<Integer> targets = integersOf(targetNodes);
             final List<Integer> individualsOfAAndB = List.of(0, 1);
             Assertions.assertEquals(membersInRankOrderThenBest, ids);
             Assertions.assertEquals(5, bestSoFar);
-            Assertions.assertTrue(unwritten.isEmpty());
+            Assertions.assertTrue(allTargetsWritten);
             Assertions.assertEquals(individualsOfAAndB, targets);
         }
 
@@ -601,7 +759,8 @@ public class MemoryModelWriterTest {
             for(int number = 0; number < 2; ++number) {
                 final Path file = memoryModel.resolve("iteration-" + number + ".json");
                 final List<String> violations = MemoryModelSchemas.violationsOf(file);
-                Assertions.assertTrue(violations.isEmpty());
+                final boolean valid = violations.isEmpty();
+                Assertions.assertTrue(valid);
             }
         }
 
@@ -616,9 +775,10 @@ public class MemoryModelWriterTest {
             final int bestSoFar = iterationFile(1).get("bestSoFar")
                                                   .intValue();
             final List<Integer> unwritten = unwrittenTargets();
+            final boolean allTargetsWritten = unwritten.isEmpty();
             Assertions.assertEquals(outputsOfTheSteps, ids);
             Assertions.assertEquals(5, bestSoFar);
-            Assertions.assertTrue(unwritten.isEmpty());
+            Assertions.assertTrue(allTargetsWritten);
         }
 
         /**
@@ -631,9 +791,8 @@ public class MemoryModelWriterTest {
 
             for(int number = 0; number < 2; ++number) {
                 final JsonNode individuals = iterationFile(number).get("individuals");
-                individuals.valueStream()
-                           .map(individual -> individual.get("id").intValue())
-                           .forEach(written::add);
+                final List<Integer> ids = idsOf(individuals);
+                written.addAll(ids);
 
                 individuals.valueStream()
                            .flatMap(individual -> individual.get("relationships").valueStream())
@@ -653,8 +812,10 @@ public class MemoryModelWriterTest {
         @Test
         public void theRunHasItsOwnFolder() throws Exception {
             // given
-            startRun(EvaluationPosition.withTarget(3, 10, 1, 2));
-            final MemoryModelWriter writer = writer(outputFolder.toFile());
+            final EvaluationPosition runPosition = EvaluationPosition.withTarget(3, 10, 1, 2);
+            startRun(runPosition);
+            final File output = outputFolder.toFile();
+            final MemoryModelWriter writer = writer(output);
 
             // when
             addTwoIterations(writer);
@@ -662,7 +823,9 @@ public class MemoryModelWriterTest {
 
             // then
             final Path runFolder = outputFolder.resolve("memory-model/target-1/repetition-3");
-            Assertions.assertTrue(Files.exists(runFolder.resolve("execution-finished.json")));
+            final Path finished = runFolder.resolve("execution-finished.json");
+            final boolean exists = Files.exists(finished);
+            Assertions.assertTrue(exists);
         }
     }
 
@@ -675,16 +838,21 @@ public class MemoryModelWriterTest {
             startRun(null);
             final Path blocked = outputFolder.resolve("blocked");
             Files.writeString(blocked, "a file, not a folder");
-            final MemoryModelWriter writer = writer(blocked.toFile());
+            final File output = blocked.toFile();
+            final MemoryModelWriter writer = writer(output);
 
             // when
-            Assertions.assertDoesNotThrow(() -> {
+            final Executable writing = () -> {
                 addTwoIterations(writer);
                 writer.write();
-            });
+            };
 
             // then
-            Assertions.assertEquals(List.of("blocked"), contentOf(outputFolder));
+            Assertions.assertDoesNotThrow(writing);
+
+            final List<String> files = contentOf(outputFolder);
+            final List<String> onlyTheBlockingFile = List.of("blocked");
+            Assertions.assertEquals(onlyTheBlockingFile, files);
         }
     }
 

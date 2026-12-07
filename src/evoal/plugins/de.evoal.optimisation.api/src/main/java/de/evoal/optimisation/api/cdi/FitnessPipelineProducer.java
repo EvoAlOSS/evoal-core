@@ -31,14 +31,18 @@ public class FitnessPipelineProducer {
     @Inject
     private Blackboard board;
 
-    @Inject
-    private AttributeHelper helper;
-
     /**
      * Provides the target point of the run.
      */
     @Inject
     private CurrentRun currentRun;
+
+    @Inject
+    private AttributeHelper helper;
+
+    private static TargetDistance createDistance(final Configuration configuration) {
+        return BeanFactory.createComponent(TargetDistance.class, configuration);
+    }
 
     /**
      * Creates the goals of the current problem. The target of a goal {@code towards target}
@@ -70,10 +74,6 @@ public class FitnessPipelineProducer {
         final List<FitnessStep> steps = createSteps(algorithm);
 
         return new FitnessPipeline(goals, steps);
-    }
-
-    private static TargetDistance createDistance(final Configuration configuration) {
-        return BeanFactory.createComponent(TargetDistance.class, configuration);
     }
 
     private List<FitnessStep> createSteps(final EObject algorithm) {

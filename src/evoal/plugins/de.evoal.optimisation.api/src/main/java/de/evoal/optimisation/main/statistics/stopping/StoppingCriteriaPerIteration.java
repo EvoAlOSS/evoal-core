@@ -96,9 +96,9 @@ public class StoppingCriteriaPerIteration implements StatisticsWriter {
                          .toList();
 
         final List<Column> columns = new ArrayList<>();
-        columns.add(new Column("iteration", ColumnType.Integer));
+        columns.add(new Column("iteration", ColumnType.INTEGER));
         for(int index = 0; index < criteria.size(); ++index) {
-            columns.add(new Column("criterion-" + index, ColumnType.Integer));
+            columns.add(new Column("criterion-" + index, ColumnType.INTEGER));
         }
 
         try {

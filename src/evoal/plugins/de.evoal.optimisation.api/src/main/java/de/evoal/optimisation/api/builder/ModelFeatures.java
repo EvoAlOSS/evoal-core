@@ -22,16 +22,6 @@ public final class ModelFeatures {
     }
 
     /**
-     * @return The searched features of the class.
-     */
-    public static List<EStructuralFeature> of(final @NonNull EClass eClass) {
-        return eClass.getEAllStructuralFeatures()
-                     .stream()
-                     .filter(ModelFeatures::isSearched)
-                     .toList();
-    }
-
-    /**
      * @return The searched attributes of the class.
      */
     public static List<EAttribute> attributesOf(final @NonNull EClass eClass) {
@@ -63,5 +53,15 @@ public final class ModelFeatures {
             && !feature.isVolatile()
             && !feature.isTransient()
             && feature.isChangeable();
+    }
+
+    /**
+     * @return The searched features of the class.
+     */
+    public static List<EStructuralFeature> of(final @NonNull EClass eClass) {
+        return eClass.getEAllStructuralFeatures()
+                     .stream()
+                     .filter(ModelFeatures::isSearched)
+                     .toList();
     }
 }

@@ -16,25 +16,23 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
+import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 
+/**
+ * The stopping criterion {@link IterationCountCriterion}, which stops the run after a maximum number of
+ *   iterations.
+ */
 @ExtendWith(MockitoExtension.class)
 public class IterationCountCriterionTest {
     @Mock
     private EObject configuration;
 
-    @Mock
-    private AttributeEvaluator evaluator;
-
     private final IterationCountCriterion criterion = new IterationCountCriterion();
 
-    @BeforeEach
-    public void injectDependencies() throws Exception {
-        final Field field = IterationCountCriterion.class.getDeclaredField("evaluator");
-        field.setAccessible(true);
-        field.set(criterion, evaluator);
-    }
+    @Mock
+    private AttributeEvaluator evaluator;
 
     private static Iteration iteration(final int number) {
         final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
@@ -42,11 +40,18 @@ public class IterationCountCriterionTest {
         return iteration;
     }
 
+    @BeforeEach
+    public void setUp() throws ReflectiveOperationException {
+        final Field field = IterationCountCriterion.class.getDeclaredField("evaluator");
+        field.setAccessible(true);
+        field.set(criterion, evaluator);
+    }
+
     @Nested
     @DisplayName("given a maximum of 10 iterations")
     class TenIterations {
         @BeforeEach
-        public void configure() throws Exception {
+        public void setUp() throws InitializationException {
             Mockito.when(evaluator.attributeToInteger(configuration, "maximum-iterations"))
                    .thenReturn(10);
             criterion.init(configuration);
@@ -54,17 +59,38 @@ public class IterationCountCriterionTest {
 
         @Test
         public void theRunContinuesAfterTheInitialIteration() {
-            Assertions.assertFalse(criterion.shouldTerminate(iteration(0)));
+            // given
+            final Iteration iteration = iteration(0);
+
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertFalse(terminates);
         }
 
         @Test
         public void theRunContinuesBeforeTheLastIteration() {
-            Assertions.assertFalse(criterion.shouldTerminate(iteration(9)));
+            // given
+            final Iteration iteration = iteration(9);
+
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertFalse(terminates);
         }
 
         @Test
         public void theRunTerminatesAfterTheLastIteration() {
-            Assertions.assertTrue(criterion.shouldTerminate(iteration(10)));
+            // given
+            final Iteration iteration = iteration(10);
+
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertTrue(terminates);
         }
     }
 
@@ -72,7 +98,7 @@ public class IterationCountCriterionTest {
     @DisplayName("given a maximum of 0 iterations")
     class NoIterations {
         @BeforeEach
-        public void configure() throws Exception {
+        public void setUp() throws InitializationException {
             Mockito.when(evaluator.attributeToInteger(configuration, "maximum-iterations"))
                    .thenReturn(0);
             criterion.init(configuration);
@@ -80,7 +106,14 @@ public class IterationCountCriterionTest {
 
         @Test
         public void theRunTerminatesAfterTheInitialIteration() {
-            Assertions.assertTrue(criterion.shouldTerminate(iteration(0)));
+            // given
+            final Iteration iteration = iteration(0);
+
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertTrue(terminates);
         }
     }
 }

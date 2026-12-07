@@ -2,6 +2,8 @@ package de.evoal.optimisation.api.checks;
 
 import java.util.List;
 
+import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.optimisation.api.run.Candidate;
 import de.evoal.optimisation.api.run.Lineage;
 import de.evoal.optimisation.api.steps.SearchState;
@@ -12,27 +14,54 @@ import de.evoal.optimisation.api.steps.SearchState;
  *   failed candidate costs no evaluation.
  * <p>
  * A failed candidate is not evaluated, so the memory model has no individual for it. Its
- *   replacement therefore has no predecessor; it gets the property {@code reason} instead.
+ *   replacement therefore has no predecessor, and it gets the property {@code reason} instead.
  *   For {@code resample}, the {@link Resampler} of the algorithm redoes the variation.
  */
 public final class CheckNewCandidates extends CheckStep {
     /**
-     * @param checks The checks of new candidates, in the configured order.
+     * @param checks The checks with the replacement sources of the current run.
+     * @param resampler Redoes the variation for {@code resample}, {@code null} if the step
+     *   cannot resample.
      */
-    public CheckNewCandidates(final List<ConfiguredCheck> checks) {
-        super(checks, null);
+    private CheckNewCandidates(final List<RunCheck> checks, final Resampler resampler) {
+        super(checks, resampler);
+    }
+
+    @Override
+    public void execute(final SearchState state) {
+        final List<Candidate> candidates = state.getCandidates();
+        final List<Candidate> checked = apply(state, candidates, CheckNewCandidates::replacementOf);
+
+        state.setCandidates(checked);
+    }
+
+    /**
+     * @param checks The checks of new candidates, in the configured order.
+     * @return A step that cannot resample.
+     */
+    public static CheckNewCandidates of(final List<ConfiguredCheck> checks) {
+        return of(checks, null);
     }
 
     /**
      * @param checks The checks of new candidates, in the configured order.
      * @param resampler Redoes the variation for {@code resample}.
+     * @return A step with new replacement sources for the current run.
      */
-    public CheckNewCandidates(final List<ConfiguredCheck> checks, final Resampler resampler) {
-        super(checks, resampler);
+    public static CheckNewCandidates of(final List<ConfiguredCheck> checks, final Resampler resampler) {
+        final List<RunCheck> runChecks = runChecksOf(checks);
+
+        return new CheckNewCandidates(runChecks, resampler);
     }
 
-    private CheckNewCandidates(final List<RunCheck> checks, final Resampler resampler, final boolean shared) {
-        super(checks, resampler, shared);
+    private static Candidate replacementOf(final Candidate failed,
+                                           final String reason,
+                                           final ReplacementSource source) {
+        final TypedEObject input = source.next();
+        final Candidate replacement = new Candidate(input, Lineage.NONE);
+        replacement.setProperty(REASON, reason);
+
+        return replacement;
     }
 
     /**
@@ -42,20 +71,8 @@ public final class CheckNewCandidates extends CheckStep {
      *   its candidates from one stream at both places.
      */
     public CheckNewCandidates withResampler(final Resampler resampler) {
-        return new CheckNewCandidates(runChecks(), resampler, true);
-    }
+        final List<RunCheck> sharedChecks = runChecks();
 
-    @Override
-    public void execute(final SearchState state) {
-        final List<Candidate> checked = apply(state, state.getCandidates(), CheckNewCandidates::replacementOf);
-
-        state.setCandidates(checked);
-    }
-
-    private static Candidate replacementOf(final Candidate failed, final String reason, final ReplacementSource source) {
-        final Candidate replacement = new Candidate(source.next(), Lineage.NONE);
-        replacement.setProperty(REASON, reason);
-
-        return replacement;
+        return new CheckNewCandidates(sharedChecks, resampler);
     }
 }

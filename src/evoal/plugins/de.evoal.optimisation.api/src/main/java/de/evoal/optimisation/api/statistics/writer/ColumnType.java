@@ -6,14 +6,28 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
 
 /**
- * Possible column types.
+ * The types of the values in a column of a statistics file.
  */
 public enum ColumnType {
-    Boolean,
-    Double,
-    Enum,
-    Integer,
-    String;
+    /**
+     * Boolean values.
+     */
+    BOOLEAN,
+
+    /**
+     * Real values.
+     */
+    DOUBLE,
+
+    /**
+     * Integer values.
+     */
+    INTEGER,
+
+    /**
+     * Text values.
+     */
+    STRING;
 
     /**
      * @param feature A feature of the search or optimisation space.
@@ -24,13 +38,13 @@ public enum ColumnType {
         final EClassifier type = feature.getEType();
 
         if(EClassifierHelper.isReal(type)) {
-            return Double;
+            return DOUBLE;
         } else if(EClassifierHelper.isLongOrShorter(type)) {
-            return Integer;
+            return INTEGER;
         } else if(EClassifierHelper.isBoolean(type)) {
-            return Boolean;
+            return BOOLEAN;
         } else if(EClassifierHelper.isString(type)) {
-            return String;
+            return STRING;
         }
 
         throw new IllegalArgumentException("Unsupported EStructuralFeature " + feature.getName());

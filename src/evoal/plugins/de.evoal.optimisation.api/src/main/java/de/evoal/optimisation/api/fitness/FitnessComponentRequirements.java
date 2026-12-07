@@ -37,23 +37,56 @@ public final class FitnessComponentRequirements {
     }
 
     /**
-     * @param types The DL types of the algorithm's configuration; other definitions are ignored.
+     * @param types The DL types of the algorithm's configuration. Other definitions are ignored.
      * @param layout The fitness layout of the run.
      * @throws InitializationException if a type needs another number of fitness components
      *   than the layout has.
      */
-    public static void check(final Collection<? extends Definition> types, final FitnessLayout layout) throws InitializationException {
+    public static void check(final Collection<? extends Definition> types, final FitnessLayout layout)
+            throws InitializationException {
+        final int components = layout.size();
+
         for(final Definition type : types) {
             if(type instanceof ClassDefinition definition) {
-                checkType(definition, layout.size());
+                checkType(definition, components);
             }
         }
+    }
+
+    private static void checkAnnotation(final ClassDefinition definition,
+                                        final Instance annotation,
+                                        final int components) throws InitializationException {
+        final long minimum = valueOf(annotation, "minimum").orElse(1L);
+        final Optional<Long> maximum = valueOf(annotation, "maximum");
+
+        final boolean withinMaximum = maximum.map(max -> components <= max)
+                                             .orElse(true);
+        final boolean fits = components >= minimum && withinMaximum;
+        if(fits) {
+            return;
+        }
+
+        final String needed = maximum.map(max -> max == minimum ? "exactly " + minimum
+                                                                : "between " + minimum + " and " + max)
+                                     .orElse("at least " + minimum);
+        final String hint = components < minimum
+                ? ". The problem needs more goals, or the 'fitness-pipeline' must not reduce them by a"
+                  + " scalarisation"
+                : ". A scalarisation in the 'fitness-pipeline' (e.g. 'weighted-sum') reduces the fitness to one"
+                  + " component";
+        final String name = definition.getName();
+        final boolean needsOne = needed.endsWith(" 1");
+        final String plural = needsOne ? "" : "s";
+
+        throw new InitializationException("'" + name + "' needs " + needed + " fitness component" + plural
+                                          + ", but the fitness of the problem has " + components + hint + ".");
     }
 
     /**
      * Checks the annotations of the type and of its super types.
      */
-    private static void checkType(final ClassDefinition definition, final int components) throws InitializationException {
+    private static void checkType(final ClassDefinition definition, final int components)
+            throws InitializationException {
         for(ClassDefinition type = definition; type != null; type = type.getSuperType()) {
             for(final Expression constraint : type.getConstraints()) {
                 if(constraint instanceof Instance annotation && isRequirement(annotation)) {
@@ -66,41 +99,32 @@ public final class FitnessComponentRequirements {
     private static boolean isRequirement(final Instance annotation) {
         final ClassDefinition type = annotation.getDefinition();
 
-        return type != null
-               && TYPE.equals(type.getName())
-               && type.eContainer() instanceof Module module
-               && MODULE.equals(module.getName());
-    }
-
-    private static void checkAnnotation(final ClassDefinition definition, final Instance annotation, final int components)
-            throws InitializationException {
-        final long minimum = valueOf(annotation, "minimum").orElse(1L);
-        final Optional<Long> maximum = valueOf(annotation, "maximum");
-
-        final boolean fits = components >= minimum && maximum.map(max -> components <= max).orElse(true);
-        if(fits) {
-            return;
+        if(type == null) {
+            return false;
         }
 
-        final String needed = maximum.map(max -> max == minimum ? "exactly " + minimum
-                                                                : "between " + minimum + " and " + max)
-                                     .orElse("at least " + minimum);
-        final String hint = components < minimum
-                ? "; the problem needs more goals, or the 'fitness-pipeline' must not reduce them by a scalarisation"
-                : "; a scalarisation in the 'fitness-pipeline' (e.g. 'weighted-sum') reduces the fitness to one component";
+        final String typeName = type.getName();
+        if(!TYPE.equals(typeName)) {
+            return false;
+        }
 
-        throw new InitializationException("'" + definition.getName() + "' needs " + needed + " fitness component"
-                                          + (needed.endsWith(" 1") ? "" : "s") + ", but the fitness of the problem has "
-                                          + components + hint + ".");
+        if(!(type.eContainer() instanceof Module module)) {
+            return false;
+        }
+
+        final String moduleName = module.getName();
+
+        return MODULE.equals(moduleName);
     }
 
     /**
      * @return The value of an integer attribute of the annotation: the value it sets, else the
-     *   default of the attribute; empty if neither exists.
+     *   default of the attribute, empty if neither exists.
      */
     private static Optional<Long> valueOf(final Instance annotation, final String name) {
         for(final AttributeDefinition attribute : annotation.getDefinition().getAllAttributes()) {
-            if(!name.equals(attribute.getName())) {
+            final String attributeName = attribute.getName();
+            if(!name.equals(attributeName)) {
                 continue;
             }
 
@@ -110,7 +134,11 @@ public final class FitnessComponentRequirements {
                 return Optional.empty();
             }
 
-            return Optional.of(((Number) new ConstantEvaluator().doSwitch(value)).longValue());
+            final ConstantEvaluator evaluator = new ConstantEvaluator();
+            final Number number = (Number) evaluator.doSwitch(value);
+            final long longValue = number.longValue();
+
+            return Optional.of(longValue);
         }
 
         return Optional.empty();

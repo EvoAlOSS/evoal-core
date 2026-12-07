@@ -23,7 +23,7 @@ public final class Fitness {
 
     /**
      * @param layout The components of the fitness.
-     * @param values The values, in the order of the layout's components; the array is copied.
+     * @param values The values, in the order of the layout's components. The array is copied.
      * @throws IllegalArgumentException if the number of values differs from the number of
      *   components.
      */
@@ -69,10 +69,19 @@ public final class Fitness {
         return values.length;
     }
 
+    /**
+     * @return The name and the value of the component at the position, for {@link #toString()}.
+     */
+    private String toEntry(final int index) {
+        final FitnessComponent component = layout.component(index);
+
+        return component.name() + "=" + values[index];
+    }
+
     @Override
     public String toString() {
         final String content = IntStream.range(0, values.length)
-                                        .mapToObj(index -> layout.component(index).name() + "=" + values[index])
+                                        .mapToObj(this::toEntry)
                                         .collect(Collectors.joining(", "));
 
         return "Fitness[" + content + "]";

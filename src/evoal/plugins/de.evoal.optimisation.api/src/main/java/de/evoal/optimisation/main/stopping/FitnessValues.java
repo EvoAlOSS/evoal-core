@@ -13,11 +13,27 @@ final class FitnessValues {
     }
 
     /**
+     * @return The first fitness component of the individual.
+     */
+    private static double firstComponent(final Individual individual) {
+        return individual.getFitness()
+                         .getFirst();
+    }
+
+    /**
+     * @return Whether the individual has a fitness.
+     */
+    private static boolean hasFitness(final Individual individual) {
+        return !individual.getFitness()
+                          .isEmpty();
+    }
+
+    /**
      * @param individuals The individuals.
      * @return The first fitness component of every individual that has a fitness.
      */
     static DoubleStream of(final Stream<? extends Individual> individuals) {
-        return individuals.filter(individual -> !individual.getFitness().isEmpty())
-                          .mapToDouble(individual -> individual.getFitness().getFirst());
+        return individuals.filter(FitnessValues::hasFitness)
+                          .mapToDouble(FitnessValues::firstComponent);
     }
 }

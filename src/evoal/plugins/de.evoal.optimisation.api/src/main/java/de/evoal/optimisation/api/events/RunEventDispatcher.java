@@ -5,6 +5,8 @@ import java.util.List;
 import jakarta.inject.Inject;
 
 import de.evoal.core.api.cdi.RunScoped;
+import de.evoal.models.v202704.optimisation.memory.Iteration;
+
 import de.evoal.optimisation.api.execution.ExecutionRecorder;
 
 /**
@@ -53,17 +55,19 @@ public class RunEventDispatcher {
     }
 
     /**
-     * Stops dispatching at the end of the run; later events are ignored.
+     * Starts dispatching the events of the run to its listeners.
+     *
+     * @param listeners The listeners of the run in the order they receive the events.
      */
-    public void stopDispatching() {
-        running = false;
-        listeners = List.of();
+    public void dispatchTo(final List<RunListener> listeners) {
+        this.listeners = List.copyOf(listeners);
+        running = true;
     }
 
     /**
      * Passes an event to the listeners of the current run. For an {@link IterationFinished},
      *   the iteration metrics are recorded first. Exceptions of a listener are passed on to
-     *   the publisher; the remaining listeners do not receive the event.
+     *   the publisher, and the remaining listeners do not receive the event.
      *
      * @param event The event.
      */
@@ -72,7 +76,7 @@ public class RunEventDispatcher {
             return;
         }
 
-        if(event instanceof IterationFinished(var iteration)) {
+        if(event instanceof IterationFinished(final Iteration iteration)) {
             recorder.recordMetrics(iteration);
         }
 
@@ -82,12 +86,10 @@ public class RunEventDispatcher {
     }
 
     /**
-     * Starts dispatching the events of the run to its listeners.
-     *
-     * @param listeners The listeners of the run in the order they receive the events.
+     * Stops dispatching at the end of the run. Later events are ignored.
      */
-    public void dispatchTo(final List<RunListener> listeners) {
-        this.listeners = List.copyOf(listeners);
-        running = true;
+    public void stopDispatching() {
+        running = false;
+        listeners = List.of();
     }
 }

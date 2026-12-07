@@ -33,22 +33,17 @@ import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionI
 @Dependent
 @Named("de.evoal.optimisation.core.random-fitness")
 public class RandomFitness extends OptimisationFunctionImpl {
-
-    @Inject
-    private FeatureBoundaries boundaries;
-
-    @Inject
-    private RandomService randomService;
-
     /**
      * The name of the task stream.
      */
     private static final String STREAM = "de.evoal.optimisation.core.random-fitness";
 
-    /**
-     * The name of the task stream of this instance ({@link RandomService#streamName}).
-     */
-    private String streamName;
+    @Inject
+    private FeatureBoundaries boundaries;
+
+    @Inject
+    @Named("optimisation-space")
+    private Space optimisationSpace;
 
     /**
      * Sets random values for all features of the optimisation space.
@@ -56,16 +51,47 @@ public class RandomFitness extends OptimisationFunctionImpl {
     private BiConsumer<TypedEObject, RandomGenerator> randomOptimisationValueProducer;
 
     @Inject
-    @Named("optimisation-space")
-    private Space optimisationSpace;
+    private RandomService randomService;
+
+    /**
+     * The name of the task stream of this instance ({@link RandomService#streamName}).
+     */
+    private String streamName;
+
+    private void checkFeatureTypes() {
+        for(final EStructuralFeature feature : optimisationSpace) {
+            final EClassifier classifier = feature.getEType();
+
+            final boolean isNumeric = EClassifierHelper.isNumeric(classifier);
+            final boolean isBoolean = EClassifierHelper.isBoolean(classifier);
+
+            Requirements.requireTrue(isNumeric || isBoolean, "Representation type " + classifier + " not supported");
+        }
+    }
 
     @Override
     public final TypedEObject evaluate(final TypedEObject candidate) {
         final TypedEObject optimisationValue = optimisationSpace.newEObject();
 
-        randomOptimisationValueProducer.accept(optimisationValue, randomService.taskRandom(streamName));
+        final RandomGenerator randomness = randomService.taskRandom(streamName);
+        randomOptimisationValueProducer.accept(optimisationValue, randomness);
 
         return optimisationValue;
+    }
+
+    @Override
+    public RandomFitness init(final EObject configuration) {
+        streamName = RandomService.streamName(STREAM, configuration);
+        checkFeatureTypes();
+
+        randomOptimisationValueProducer = (object, randomness) -> {};
+
+        for(final EStructuralFeature feature : optimisationSpace) {
+            final BiConsumer<TypedEObject, RandomGenerator> producer = producerFor(feature);
+            randomOptimisationValueProducer = randomOptimisationValueProducer.andThen(producer);
+        }
+
+        return this;
     }
 
     /**
@@ -78,20 +104,6 @@ public class RandomFitness extends OptimisationFunctionImpl {
         return true;
     }
 
-    @Override
-    public RandomFitness init(final EObject configuration) {
-        streamName = RandomService.streamName(STREAM, configuration);
-        checkFeatureTypes();
-
-        randomOptimisationValueProducer = (object, randomness) -> {};
-
-        for(final EStructuralFeature feature : optimisationSpace) {
-            randomOptimisationValueProducer = randomOptimisationValueProducer.andThen(producerFor(feature));
-        }
-
-        return this;
-    }
-
     /**
      * Creates a producer that sets a random value within the boundaries of the feature.
      */
@@ -99,7 +111,7 @@ public class RandomFitness extends OptimisationFunctionImpl {
         final EClassifier classifier = feature.getEType();
 
         if(EClassifierHelper.isBoolean(classifier)) {
-            return (object, randomness) -> object.eSet(feature, randomness.nextBoolean());
+            return (object, randomness) -> setRandomBoolean(object, feature, randomness);
         }
 
         final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
@@ -108,44 +120,66 @@ public class RandomFitness extends OptimisationFunctionImpl {
             final double lower = bounds.lower().doubleValue();
             final double upper = bounds.upper().doubleValue();
 
-            return (object, randomness) -> {
-                // interpolation does not overflow, even for the full range of double
-                final double ratio = randomness.nextDouble();
-                final double value = ratio * upper + (1.0 - ratio) * lower;
-
-                if(EClassifierHelper.isFloat(classifier)) {
-                    object.eSet(feature, (float) value);
-                } else {
-                    object.eSet(feature, value);
-                }
-            };
+            return (object, randomness) -> setRandomReal(object, feature, randomness, lower, upper);
         }
 
         final long lower = bounds.lower().longValue() + (bounds.lowerIncluded() ? 0 : 1);
         final long upper = bounds.upper().longValue() - (bounds.upperIncluded() ? 0 : 1);
-        Requirements.requireTrue(lower <= upper, "Feature '" + feature.getName() + "' has no valid value.");
+        final String name = feature.getName();
+        Requirements.requireTrue(lower <= upper, "Feature '" + name + "' has no valid value.");
 
-        return (object, randomness) -> {
-            final long value;
-            if(upper < Long.MAX_VALUE) {
-                value = randomness.nextLong(lower, upper + 1);
-            } else if(lower > Long.MIN_VALUE) {
-                value = randomness.nextLong(lower - 1, upper) + 1;
-            } else {
-                value = randomness.nextLong();
-            }
-            object.eSet(feature, NumericConversions.toType(value, classifier));
-        };
+        return (object, randomness) -> setRandomInteger(object, feature, randomness, lower, upper);
     }
 
-    private void checkFeatureTypes() {
-        for(final EStructuralFeature feature : optimisationSpace) {
-            final EClassifier classifier = feature.getEType();
+    /**
+     * Sets a random boolean value of the feature.
+     */
+    private static void setRandomBoolean(final TypedEObject object,
+                                         final EStructuralFeature feature,
+                                         final RandomGenerator randomness) {
+        final boolean value = randomness.nextBoolean();
+        object.eSet(feature, value);
+    }
 
-            Requirements.requireTrue(
-                    EClassifierHelper.isNumeric(classifier) ||
-                            EClassifierHelper.isBoolean(classifier),
-                    "Representation type " + classifier + " not supported");
+    /**
+     * Sets a random integer value of the feature between the bounds, both included.
+     */
+    private static void setRandomInteger(final TypedEObject object,
+                                         final EStructuralFeature feature,
+                                         final RandomGenerator randomness,
+                                         final long lower,
+                                         final long upper) {
+        final long value;
+        if(upper < Long.MAX_VALUE) {
+            value = randomness.nextLong(lower, upper + 1);
+        } else if(lower > Long.MIN_VALUE) {
+            value = randomness.nextLong(lower - 1, upper) + 1;
+        } else {
+            value = randomness.nextLong();
+        }
+
+        final EClassifier classifier = feature.getEType();
+        final Object converted = NumericConversions.toType(value, classifier);
+        object.eSet(feature, converted);
+    }
+
+    /**
+     * Sets a random real value of the feature between the bounds.
+     */
+    private static void setRandomReal(final TypedEObject object,
+                                      final EStructuralFeature feature,
+                                      final RandomGenerator randomness,
+                                      final double lower,
+                                      final double upper) {
+        // interpolation does not overflow, even for the full range of double
+        final double ratio = randomness.nextDouble();
+        final double value = ratio * upper + (1.0 - ratio) * lower;
+        final EClassifier classifier = feature.getEType();
+
+        if(EClassifierHelper.isFloat(classifier)) {
+            object.eSet(feature, (float) value);
+        } else {
+            object.eSet(feature, value);
         }
     }
 }

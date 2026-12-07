@@ -13,6 +13,7 @@ import org.mockito.Mockito;
 
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.cdi.BlackboardValue;
+
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 
 /**

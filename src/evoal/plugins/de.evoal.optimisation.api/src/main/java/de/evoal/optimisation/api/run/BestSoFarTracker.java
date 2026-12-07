@@ -52,13 +52,13 @@ final class BestSoFarTracker {
     private Ranked best;
 
     /**
-     * The best candidate that has left the population, {@code null} if there is none; only
+     * The best candidate that has left the population, {@code null} if there is none. Only
      *   for a rule that follows the estimates.
      */
     private Ranked bestRetired;
 
     /**
-     * The members of the previous iteration with their individuals, in member order; only for
+     * The members of the previous iteration with their individuals, in member order. Only for
      *   a rule that follows the estimates.
      */
     private List<Recorded> previousMembers = List.of();
@@ -100,9 +100,27 @@ final class BestSoFarTracker {
             return current;
         }
 
-        final boolean competitorIsBetter = current == null || competitor.get().value().isBetter(current.value());
+        final Ranked challenger = competitor.get();
+        if(current == null) {
+            return challenger;
+        }
 
-        return competitorIsBetter ? competitor.get() : current;
+        final OptimisationValue currentValue = current.value();
+        final boolean challengerIsBetter = challenger.value()
+                                                     .isBetter(currentValue);
+
+        return challengerIsBetter ? challenger : current;
+    }
+
+    /**
+     * @return The member with its individual in the ranks of the iteration.
+     */
+    private static Recorded inRanks(final IterationRecording recording,
+                                    final IterationRecording.Occurrence occurrence) {
+        final Candidate candidate = occurrence.candidate();
+        final IndividualRecord individual = recording.inRanks(occurrence);
+
+        return new Recorded(candidate, individual);
     }
 
     /**
@@ -116,14 +134,16 @@ final class BestSoFarTracker {
         final Map<Candidate, Recorded> latest = new IdentityHashMap<>();
 
         for(final ExecutedStep step : steps) {
-            for(final IterationRecording.Occurrence occurrence : recording.occurrencesOf(step.outputs())) {
+            final List<Candidate> outputs = step.outputs();
+            for(final IterationRecording.Occurrence occurrence : recording.occurrencesOf(outputs)) {
                 final Candidate candidate = occurrence.candidate();
                 final Candidate previousMember = previousMemberOf(candidate, previous::containsKey);
                 if(previousMember == null || !candidate.isEvaluated()) {
                     continue;
                 }
 
-                final Recorded estimate = latest.getOrDefault(previousMember, previous.get(previousMember));
+                final Recorded asMember = previous.get(previousMember);
+                final Recorded estimate = latest.getOrDefault(previousMember, asMember);
                 if(candidate.evaluation() != estimate.candidate().evaluation()) {
                     final IndividualRecord individual = recording.outsideRanks(occurrence);
                     latest.put(previousMember, new Recorded(candidate, individual));
@@ -143,7 +163,9 @@ final class BestSoFarTracker {
                                                        final List<ExecutedStep> steps,
                                                        final List<IterationRecording.Occurrence> members) {
         final Set<Candidate> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        members.forEach(occurrence -> seen.add(occurrence.candidate()));
+        members.stream()
+               .map(IterationRecording.Occurrence::candidate)
+               .forEach(seen::add);
 
         final List<Recorded> candidates = new ArrayList<>();
         for(final ExecutedStep step : steps) {
@@ -173,7 +195,8 @@ final class BestSoFarTracker {
      * @return The member of the previous iteration that the candidate continues by its
      *   identity lineage, {@code null} if it continues none, e.g., a mutated candidate.
      */
-    private static Candidate previousMemberOf(final Candidate candidate, final Predicate<Candidate> isPreviousMember) {
+    private static Candidate previousMemberOf(final Candidate candidate,
+                                              final Predicate<Candidate> isPreviousMember) {
         Candidate current = candidate;
 
         while(!isPreviousMember.test(current)) {
@@ -192,9 +215,10 @@ final class BestSoFarTracker {
      */
     private Optional<Ranked> ranked(final Recorded recorded) {
         final Evaluation evaluation = recorded.candidate().evaluation();
+        final IndividualRecord individual = recorded.individual();
 
         return rule.rankingValue(evaluation)
-                   .map(value -> new Ranked(recorded.individual(), evaluation, value));
+                   .map(value -> new Ranked(individual, evaluation, value));
     }
 
     /**
@@ -209,8 +233,7 @@ final class BestSoFarTracker {
                 final List<ExecutedStep> steps,
                 final List<IterationRecording.Occurrence> members) {
         final List<Recorded> recordedMembers = members.stream()
-                                                      .map(occurrence -> new Recorded(occurrence.candidate(),
-                                                                                      recording.inRanks(occurrence)))
+                                                      .map(occurrence -> inRanks(recording, occurrence))
                                                       .toList();
 
         if(rule.followsEstimates()) {
@@ -230,7 +253,10 @@ final class BestSoFarTracker {
                                    final List<ExecutedStep> steps,
                                    final List<Recorded> members) {
         final Map<Candidate, Recorded> previous = new IdentityHashMap<>();
-        previousMembers.forEach(member -> previous.put(member.candidate(), member));
+        for(final Recorded member : previousMembers) {
+            final Candidate candidate = member.candidate();
+            previous.put(candidate, member);
+        }
 
         final Map<Candidate, Recorded> latest = latestEstimatesInSteps(recording, steps, previous);
         final Set<Candidate> continued = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -243,15 +269,18 @@ final class BestSoFarTracker {
         }
 
         for(final Recorded member : previousMembers) {
-            if(!continued.contains(member.candidate())) {
-                final Recorded estimate = latest.getOrDefault(member.candidate(), member);
-                bestRetired = better(bestRetired, ranked(estimate));
+            final Candidate candidate = member.candidate();
+            if(!continued.contains(candidate)) {
+                final Recorded estimate = latest.getOrDefault(candidate, member);
+                final Optional<Ranked> retired = ranked(estimate);
+                bestRetired = better(bestRetired, retired);
             }
         }
 
         Ranked bestOfIteration = bestRetired;
         for(final Recorded member : members) {
-            bestOfIteration = better(bestOfIteration, ranked(member));
+            final Optional<Ranked> competitor = ranked(member);
+            bestOfIteration = better(bestOfIteration, competitor);
         }
 
         final boolean estimateIsUnchanged = best != null
@@ -281,9 +310,10 @@ final class BestSoFarTracker {
                            final List<IterationRecording.Occurrence> members) {
         update(recording, steps, members);
 
-        newCandidatesInSteps(recording, steps, members).stream()
-                                                       .map(this::ranked)
-                                                       .forEach(competitor -> best = better(best, competitor));
+        final List<Recorded> newCandidates = newCandidatesInSteps(recording, steps, members);
+        newCandidates.stream()
+                     .map(this::ranked)
+                     .forEach(competitor -> best = better(best, competitor));
     }
 
     /**

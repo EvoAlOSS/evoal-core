@@ -24,7 +24,24 @@ public final class DirectionStep implements FitnessStep {
             values[index] = toCanonical(goal, value);
         }
 
-        return new Fitness(current.layout(), values);
+        final FitnessLayout layout = current.layout();
+
+        return new Fitness(layout, values);
+    }
+
+    /**
+     * @param goal The goal of the component.
+     * @param value The value of the objective.
+     * @return The canonical value.
+     */
+    public static double toCanonical(final Goal goal, final double value) {
+        return switch(goal) {
+            case Goal.Minimise minimise -> value;
+            // 0.0 - v instead of -v, so that a value of 0 does not become -0.0, which
+            //   Double.compare orders before 0.0
+            case Goal.Maximise maximise -> 0.0 - value;
+            case Goal.Target target -> target.distanceOf(value);
+        };
     }
 
     /**
@@ -41,24 +58,9 @@ public final class DirectionStep implements FitnessStep {
         return switch(goal) {
             case Goal.Minimise minimise -> canonical;
             case Goal.Maximise maximise -> 0.0 - canonical;
-            case Goal.Target target -> throw new IllegalArgumentException("The canonical value of the target goal for '"
-                                                                          + target.name()
-                                                                          + "' cannot be converted back into its objective.");
-        };
-    }
-
-    /**
-     * @param goal The goal of the component.
-     * @param value The value of the objective.
-     * @return The canonical value.
-     */
-    public static double toCanonical(final Goal goal, final double value) {
-        return switch(goal) {
-            case Goal.Minimise minimise -> value;
-            // 0.0 - v instead of -v, so that a value of 0 does not become -0.0, which
-            //   Double.compare orders before 0.0
-            case Goal.Maximise maximise -> 0.0 - value;
-            case Goal.Target target -> target.distanceOf(value);
+            case Goal.Target target -> throw new IllegalArgumentException("The canonical value of the target goal"
+                                                                          + " for '" + target.name() + "' cannot be"
+                                                                          + " converted back into its objective.");
         };
     }
 }

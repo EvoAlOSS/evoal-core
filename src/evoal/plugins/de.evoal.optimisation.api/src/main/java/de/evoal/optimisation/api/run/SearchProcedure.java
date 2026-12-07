@@ -30,7 +30,7 @@ public interface SearchProcedure {
 
     /**
      * Describes the current population. The kernel calls it exactly once after every
-     *   iteration; the lineage of its members refers to the members of the previous call
+     *   iteration. The lineage of its members refers to the members of the previous call
      *   (or to unchanged copies of them).
      *
      * @return The current population.

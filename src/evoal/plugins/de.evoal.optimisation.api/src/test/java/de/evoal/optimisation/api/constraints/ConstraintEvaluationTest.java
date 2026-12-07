@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import org.mockito.Mockito;
 
@@ -37,11 +38,6 @@ public class ConstraintEvaluationTest {
     class ThreeConstraints {
         private final Constraints constraints = TestConstraints.constraints("a", "b", "a");
 
-        @BeforeEach
-        public void setUp() {
-            evaluation.setUp(constraints, measure);
-        }
-
         @Test
         public void everyConstraintIsMeasured() {
             // when
@@ -49,7 +45,8 @@ public class ConstraintEvaluationTest {
 
             // then
             final Map<String, Double> expected = Map.of("violation-1", 0.0, "violation-2", 1.0, "violation-3", 2.0);
-            Assertions.assertEquals(expected, record.toProperties());
+            final Map<String, Double> properties = record.toProperties();
+            Assertions.assertEquals(expected, properties);
         }
 
         @Test
@@ -59,7 +56,13 @@ public class ConstraintEvaluationTest {
             evaluation.measure(input, objectives);
 
             // then
-            Assertions.assertEquals(6, evaluation.numberOfEvaluations());
+            final long numberOfEvaluations = evaluation.numberOfEvaluations();
+            Assertions.assertEquals(6, numberOfEvaluations);
+        }
+
+        @BeforeEach
+        public void setUp() {
+            evaluation.setUp(constraints, measure);
         }
 
         @Test
@@ -74,7 +77,8 @@ public class ConstraintEvaluationTest {
             evaluation.contributeTo(iteration);
 
             // then
-            Assertions.assertEquals(3L, metrics.get(ConstraintEvaluation.METRIC));
+            final Number metric = metrics.get(ConstraintEvaluation.METRIC);
+            Assertions.assertEquals(3L, metric);
         }
     }
 
@@ -84,16 +88,6 @@ public class ConstraintEvaluationTest {
         @BeforeEach
         public void setUp() {
             evaluation.setUp(Constraints.NONE, null);
-        }
-
-        @Test
-        public void theRecordIsEmptyAndNothingIsCounted() {
-            // when
-            final ViolationRecord record = evaluation.measure(input, objectives);
-
-            // then
-            Assertions.assertSame(ViolationRecord.NONE, record);
-            Assertions.assertEquals(0, evaluation.numberOfEvaluations());
         }
 
         @Test
@@ -107,6 +101,17 @@ public class ConstraintEvaluationTest {
             // then
             Mockito.verifyNoInteractions(iteration);
         }
+
+        @Test
+        public void theRecordIsEmptyAndNothingIsCounted() {
+            // when
+            final ViolationRecord record = evaluation.measure(input, objectives);
+
+            // then
+            final long numberOfEvaluations = evaluation.numberOfEvaluations();
+            Assertions.assertSame(ViolationRecord.NONE, record);
+            Assertions.assertEquals(0, numberOfEvaluations);
+        }
     }
 
     @Nested
@@ -115,12 +120,16 @@ public class ConstraintEvaluationTest {
         @Test
         public void theFailureIsPassedOn() {
             // given
-            evaluation.setUp(TestConstraints.constraints("a"), (constraint, in, out) -> {
+            final Constraints constraints = TestConstraints.constraints("a");
+            evaluation.setUp(constraints, (constraint, in, out) -> {
                 throw new IllegalStateException("failed");
             });
 
+            // when
+            final Executable measurement = () -> evaluation.measure(input, objectives);
+
             // then
-            Assertions.assertThrows(IllegalStateException.class, () -> evaluation.measure(input, objectives));
+            Assertions.assertThrows(IllegalStateException.class, measurement);
         }
     }
 }

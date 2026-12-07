@@ -11,6 +11,7 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.utils.AttributeHelper;
+
 import de.evoal.optimisation.api.fitness.Fitness;
 import de.evoal.optimisation.api.fitness.FitnessComponent;
 import de.evoal.optimisation.api.fitness.FitnessContext;
@@ -38,6 +39,17 @@ public class TchebycheffStep implements Scalarisation {
      */
     public static final String COMPONENT_NAME = "tchebycheff";
 
+    @Inject
+    private AttributeHelper attributes;
+
+    /**
+     * The factor of the sum of the differences, 0 without augmentation.
+     */
+    private double augmentation;
+
+    @Inject
+    private AttributeEvaluator evaluator;
+
     /**
      * The DL name of the step and the name of the component it returns.
      */
@@ -48,26 +60,10 @@ public class TchebycheffStep implements Scalarisation {
      */
     private final FitnessLayout outputLayout;
 
-    @Inject
-    private AttributeHelper attributes;
-
-    @Inject
-    private AttributeEvaluator evaluator;
-
-    /**
-     * The weight of each component, by the name of the component.
-     */
-    private Map<String, Double> weights = Map.of();
-
     /**
      * The reference value of each component, by the name of the component.
      */
     private Map<String, Double> referencePoint = Map.of();
-
-    /**
-     * The factor of the sum of the differences, 0 without augmentation.
-     */
-    private double augmentation;
 
     /**
      * The weights and the reference point resolved for the last layout, {@code null} before the
@@ -75,6 +71,11 @@ public class TchebycheffStep implements Scalarisation {
      *   built.
      */
     private Resolution resolution;
+
+    /**
+     * The weight of each component, by the name of the component.
+     */
+    private Map<String, Double> weights = Map.of();
 
     /**
      * Creates the step without configuration. CDI uses it before {@link #init(EObject)}.
@@ -90,7 +91,9 @@ public class TchebycheffStep implements Scalarisation {
      */
     TchebycheffStep(final String name) {
         this.name = name;
-        this.outputLayout = new FitnessLayout(List.of(FitnessComponent.named(name)));
+        final FitnessComponent component = FitnessComponent.named(name);
+        final List<FitnessComponent> components = List.of(component);
+        this.outputLayout = new FitnessLayout(components);
     }
 
     /**
@@ -102,7 +105,8 @@ public class TchebycheffStep implements Scalarisation {
      */
     public TchebycheffStep(final Map<String, Double> weights, final Map<String, Double> referencePoint) {
         this(COMPONENT_NAME);
-        this.weights = ComponentValues.requireValidWeights(weights, name());
+        final String stepName = name();
+        this.weights = ComponentValues.requireValidWeights(weights, stepName);
         this.referencePoint = requireFinite(referencePoint);
     }
 
@@ -114,9 +118,120 @@ public class TchebycheffStep implements Scalarisation {
                     final Map<String, Double> referencePoint,
                     final double augmentation) {
         this(name);
-        this.weights = ComponentValues.requireValidWeights(weights, name());
+        final String stepName = name();
+        this.weights = ComponentValues.requireValidWeights(weights, stepName);
         this.referencePoint = requireFinite(referencePoint);
         this.augmentation = requireAugmentation(augmentation);
+    }
+
+    @Override
+    public Fitness apply(final FitnessContext context, final Fitness current) {
+        final FitnessLayout layout = current.layout();
+        final Resolution resolved = resolve(layout);
+        final double[] values = current.values();
+        final double[] weightsOfLayout = resolved.weights();
+        final double[] referencePointOfLayout = resolved.referencePoint();
+        final double result = value(values, weightsOfLayout, referencePointOfLayout, augmentation);
+
+        return new Fitness(outputLayout, new double[] {result});
+    }
+
+    /**
+     * @return The evaluator of the attributes of the configuration, for the configuration of
+     *   subclasses.
+     */
+    protected AttributeEvaluator evaluator() {
+        return evaluator;
+    }
+
+    @Override
+    public TchebycheffStep init(final EObject configuration) {
+        final Map<String, Double> configuredWeights = ComponentValues.read(attributes, evaluator, configuration,
+                                                                           "weights");
+        final Map<String, Double> configuredReferencePoint = ComponentValues.read(attributes, evaluator, configuration,
+                                                                                  "reference-point");
+
+        final String stepName = name();
+        this.weights = ComponentValues.requireValidWeights(configuredWeights, stepName);
+        this.referencePoint = requireFinite(configuredReferencePoint);
+
+        return this;
+    }
+
+    /**
+     * @throws IllegalArgumentException if a component has no weight or no reference value,
+     *   or one belongs to a component that is not part of the layout.
+     */
+    @Override
+    public FitnessLayout layout(final FitnessLayout input) {
+        resolve(input);
+
+        return outputLayout;
+    }
+
+    /**
+     * @return The DL name of the step and the name of the component it returns.
+     */
+    String name() {
+        return name;
+    }
+
+    private double requireAugmentation(final double value) {
+        // also rejects NaN
+        if(!(value > 0.0) || Double.isInfinite(value)) {
+            throw new IllegalArgumentException("The augmentation of '" + name() + "' must be greater than 0 and "
+                                               + "finite, but is " + value + ".");
+        }
+
+        return value;
+    }
+
+    private Map<String, Double> requireFinite(final Map<String, Double> values) {
+        for(final Map.Entry<String, Double> value : values.entrySet()) {
+            final double referenceValue = value.getValue();
+            if(!Double.isFinite(referenceValue)) {
+                throw new IllegalArgumentException("The reference value of '" + value.getKey() + "' in '" + name()
+                                                   + "' must be finite, but is " + value.getValue() + ".");
+            }
+        }
+
+        return Map.copyOf(values);
+    }
+
+    /**
+     * @return The weights and the reference point of every component of the layout.
+     * @throws IllegalArgumentException if a component has no weight or no reference value, or
+     *   one belongs to a component that is not part of the layout.
+     */
+    private Resolution resolve(final FitnessLayout layout) {
+        final Resolution last = resolution;
+        if(last != null && last.layout() == layout) {
+            return last;
+        }
+
+        final String stepName = name();
+        final double[] resolvedWeights = ComponentValues.forEveryComponent(layout, weights, stepName, "a weight");
+        final double[] resolvedReferencePoint = ComponentValues.forEveryComponent(layout, referencePoint, stepName,
+                                                                                  "a reference value");
+        final Resolution resolved = new Resolution(layout, resolvedWeights, resolvedReferencePoint);
+        resolution = resolved;
+
+        return resolved;
+    }
+
+    /**
+     * Sets the factor of the sum of the differences.
+     *
+     * @throws IllegalArgumentException if the factor is not greater than 0 or not finite.
+     */
+    void setAugmentation(final double augmentation) {
+        this.augmentation = requireAugmentation(augmentation);
+    }
+
+    @Override
+    public String toString() {
+        return name() + " weights " + weights + ", reference point " + referencePoint
+               + (augmentation == 0.0 ? "" : ", augmentation " + augmentation);
     }
 
     /**
@@ -144,104 +259,6 @@ public class TchebycheffStep implements Scalarisation {
         }
 
         return augmentation == 0.0 ? maximum : maximum + augmentation * sum;
-    }
-
-    @Override
-    public Fitness apply(final FitnessContext context, final Fitness current) {
-        final FitnessLayout layout = current.layout();
-        final Resolution resolved = resolve(layout);
-        final double[] values = current.values();
-        final double[] weightsOfLayout = resolved.weights();
-        final double[] referencePointOfLayout = resolved.referencePoint();
-        final double result = value(values, weightsOfLayout, referencePointOfLayout, augmentation);
-
-        return new Fitness(outputLayout, new double[] {result});
-    }
-
-    @Override
-    public TchebycheffStep init(final EObject configuration) {
-        final Map<String, Double> configuredWeights = ComponentValues.read(attributes, evaluator, configuration, "weights");
-        final Map<String, Double> configuredReferencePoint = ComponentValues.read(attributes, evaluator, configuration, "reference-point");
-
-        this.weights = ComponentValues.requireValidWeights(configuredWeights, name());
-        this.referencePoint = requireFinite(configuredReferencePoint);
-
-        return this;
-    }
-
-    /**
-     * @throws IllegalArgumentException if a component has no weight or no reference value,
-     *   or one belongs to a component that is not part of the layout.
-     */
-    @Override
-    public FitnessLayout layout(final FitnessLayout input) {
-        resolve(input);
-
-        return outputLayout;
-    }
-
-    /**
-     * Sets the factor of the sum of the differences.
-     *
-     * @throws IllegalArgumentException if the factor is not greater than 0 or not finite.
-     */
-    void setAugmentation(final double augmentation) {
-        this.augmentation = requireAugmentation(augmentation);
-    }
-
-    /**
-     * @return The DL name of the step and the name of the component it returns.
-     */
-    String name() {
-        return name;
-    }
-
-    /**
-     * @return The weights and the reference point of every component of the layout.
-     * @throws IllegalArgumentException if a component has no weight or no reference value, or
-     *   one belongs to a component that is not part of the layout.
-     */
-    private Resolution resolve(final FitnessLayout layout) {
-        final Resolution last = resolution;
-        if(last != null && last.layout() == layout) {
-            return last;
-        }
-
-        final String stepName = name();
-        final double[] resolvedWeights = ComponentValues.forEveryComponent(layout, weights, stepName, "a weight");
-        final double[] resolvedReferencePoint = ComponentValues.forEveryComponent(layout, referencePoint, stepName,
-                                                                                  "a reference value");
-        final Resolution resolved = new Resolution(layout, resolvedWeights, resolvedReferencePoint);
-        resolution = resolved;
-
-        return resolved;
-    }
-
-    private Map<String, Double> requireFinite(final Map<String, Double> values) {
-        for(final Map.Entry<String, Double> value : values.entrySet()) {
-            if(!Double.isFinite(value.getValue())) {
-                throw new IllegalArgumentException("The reference value of '" + value.getKey() + "' in '" + name()
-                                                   + "' must be finite, but is " + value.getValue() + ".");
-            }
-        }
-
-        return Map.copyOf(values);
-    }
-
-    private double requireAugmentation(final double value) {
-        // also rejects NaN
-        if(!(value > 0.0) || Double.isInfinite(value)) {
-            throw new IllegalArgumentException("The augmentation of '" + name() + "' must be greater than 0 and finite, but is "
-                                               + value + ".");
-        }
-
-        return value;
-    }
-
-    @Override
-    public String toString() {
-        return name() + " weights " + weights + ", reference point " + referencePoint
-               + (augmentation == 0.0 ? "" : ", augmentation " + augmentation);
     }
 
     /**

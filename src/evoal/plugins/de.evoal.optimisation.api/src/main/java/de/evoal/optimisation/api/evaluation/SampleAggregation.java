@@ -24,7 +24,7 @@ public enum SampleAggregation {
     },
 
     /**
-     * The middle sample; for an even number of samples, the mean of the two middle samples.
+     * The middle sample, and for an even number of samples the mean of the two middle samples.
      */
     MEDIAN {
         @Override

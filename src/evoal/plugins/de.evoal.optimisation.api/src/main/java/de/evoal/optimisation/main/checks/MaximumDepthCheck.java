@@ -17,8 +17,8 @@ import de.evoal.optimisation.api.models.ModelCandidates;
 
 /**
  * Fails a new candidate with a model whose depth exceeds the limit (DL type
- *   {@code 'maximum-depth'}); the depth of a model is the depth of its deepest object (the root has depth 0). The reaction {@code repair}
- *   uses {@link LimitRepairs#repairDepth}.
+ *   {@code 'maximum-depth'}). The depth of a model is the depth of its deepest object (the
+ *   root has depth 0). The reaction {@code repair} uses {@link LimitRepairs#repairDepth}.
  */
 @Dependent
 @Named("de.evoal.optimisation.core.maximum-depth")
@@ -40,8 +40,12 @@ public class MaximumDepthCheck extends ModelLimitCheck {
      * @param randomService The source of the random numbers of the repair.
      * @throws InitializationException if the configuration cannot be used.
      */
-    public MaximumDepthCheck(final CheckReaction reaction, final int maximumAttempts, final long limit, final CheckReaction fallback,
-                             final ModelCandidates models, final RandomService randomService) throws InitializationException {
+    public MaximumDepthCheck(final CheckReaction reaction,
+                             final int maximumAttempts,
+                             final long limit,
+                             final CheckReaction fallback,
+                             final ModelCandidates models,
+                             final RandomService randomService) throws InitializationException {
         super(reaction, maximumAttempts, limit, fallback, models, randomService);
     }
 

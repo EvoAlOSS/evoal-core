@@ -27,47 +27,22 @@ import de.evoal.core.api.ecore.models.EcoreModels;
  */
 public record SubtypeWeights(@NonNull Map<String, Double> weights, @NonNull List<String> duplicates) {
     /**
+     * The weight of a class whose types are not named.
+     */
+    private static final double DEFAULT_WEIGHT = 1.0;
+
+    /**
      * No weights: every class has the weight 1.
      */
     public static final SubtypeWeights NONE = new SubtypeWeights(Map.of(), List.of());
 
     /**
-     * The weight of a class whose types are not named.
+     * Copies the weights and the duplicates.
      */
-    private static final double DEFAULT_WEIGHT = 1.0;
-
     public SubtypeWeights {
-        weights = Collections.unmodifiableMap(new LinkedHashMap<>(weights));
+        final Map<String, Double> ordered = new LinkedHashMap<>(weights);
+        weights = Collections.unmodifiableMap(ordered);
         duplicates = List.copyOf(duplicates);
-    }
-
-    /**
-     * @param names The configured names, in their order.
-     * @param weights The configured weights, one per name.
-     * @return The weights; a name given more than once keeps its first weight and is reported by
-     *   {@link #problems}.
-     */
-    public static SubtypeWeights of(final @NonNull List<String> names, final @NonNull List<Double> weights) {
-        if(names.size() != weights.size()) {
-            throw new IllegalArgumentException("Every subtype needs one weight.");
-        }
-
-        final Map<String, Double> byName = new LinkedHashMap<>();
-        final Set<String> duplicates = new LinkedHashSet<>();
-        for(int i = 0; i < names.size(); i++) {
-            if(byName.putIfAbsent(names.get(i), weights.get(i)) != null) {
-                duplicates.add(names.get(i));
-            }
-        }
-
-        return new SubtypeWeights(byName, new ArrayList<>(duplicates));
-    }
-
-    /**
-     * @return {@code true} if no weight is configured, i.e. the builder draws uniformly.
-     */
-    public boolean isEmpty() {
-        return weights.isEmpty();
     }
 
     /**
@@ -79,63 +54,15 @@ public record SubtypeWeights(@NonNull Map<String, Double> weights, @NonNull List
     }
 
     /**
-     * @param eClass A concrete class of a model.
-     * @return The weight of the nearest named type among the class and its supertypes, 1 if none
-     *   is named.
-     * @throws IllegalStateException if two named supertypes at the same distance have different
-     *   weights ({@link #problems} reports it when the configuration is loaded).
+     * @return {@code true} if no weight is configured, i.e. the builder draws uniformly.
      */
-    public double weightOf(final @NonNull EClass eClass) {
-        if(isEmpty()) {
-            return DEFAULT_WEIGHT;
-        }
-
-        final Set<Double> nearest = nearestWeights(eClass);
-        if(nearest.size() > 1) {
-            throw new IllegalStateException("The supertypes of " + EcoreModels.typeNameOf(eClass) + " have different weights.");
-        }
-
-        return nearest.isEmpty() ? DEFAULT_WEIGHT : nearest.iterator().next();
-    }
-
-    /**
-     * @param types The tables of the models without weights.
-     * @return The problems of the weights for the models: a name that is no class or supertype of
-     *   a class of the models, a name given more than once, a class whose nearest named supertypes
-     *   have different weights.
-     */
-    public List<String> problems(final @NonNull ModelTypes types) {
-        final List<String> problems = new ArrayList<>();
-        if(isEmpty()) {
-            return problems;
-        }
-
-        final Set<String> known = new LinkedHashSet<>();
-        for(final EClass eClass : types.classes()) {
-            known.add(EcoreModels.typeNameOf(eClass));
-            eClass.getEAllSuperTypes()
-                  .forEach(supertype -> known.add(EcoreModels.typeNameOf(supertype)));
-
-            if(nearestWeights(eClass).size() > 1) {
-                problems.add("the nearest supertypes of " + EcoreModels.typeNameOf(eClass) + " named in 'subtype-weights' have different weights");
-            }
-        }
-
-        weights.keySet()
-               .stream()
-               .filter(name -> !known.contains(name))
-               .map(name -> "'subtype-weights' names '" + name + "', which is no class of the models and no supertype of one")
-               .forEach(problems::add);
-        duplicates.stream()
-                  .map(name -> "'subtype-weights' names '" + name + "' more than once")
-                  .forEach(problems::add);
-
-        return problems;
+    public boolean isEmpty() {
+        return weights.isEmpty();
     }
 
     /**
      * @return The weights of the named types at the smallest distance from the class (the class
-     *   itself has distance 0, its direct supertypes 1, ...); empty if no type is named.
+     *   itself has distance 0, its direct supertypes 1, ...), empty if no type is named.
      */
     private Set<Double> nearestWeights(final EClass eClass) {
         List<EClass> level = List.of(eClass);
@@ -144,7 +71,8 @@ public record SubtypeWeights(@NonNull Map<String, Double> weights, @NonNull List
         while(!level.isEmpty()) {
             final Set<Double> found = new LinkedHashSet<>();
             for(final EClass type : level) {
-                final Double weight = weights.get(EcoreModels.typeNameOf(type));
+                final String name = EcoreModels.typeNameOf(type);
+                final Double weight = weights.get(name);
                 if(weight != null) {
                     found.add(weight);
                 }
@@ -165,5 +93,99 @@ public record SubtypeWeights(@NonNull Map<String, Double> weights, @NonNull List
         }
 
         return Set.of();
+    }
+
+    /**
+     * @param names The configured names, in their order.
+     * @param weights The configured weights, one per name.
+     * @return The weights. A name given more than once keeps its first weight and is reported by
+     *   {@link #problems}.
+     */
+    public static SubtypeWeights of(final @NonNull List<String> names, final @NonNull List<Double> weights) {
+        if(names.size() != weights.size()) {
+            throw new IllegalArgumentException("Every subtype needs one weight.");
+        }
+
+        final Map<String, Double> byName = new LinkedHashMap<>();
+        final Set<String> duplicates = new LinkedHashSet<>();
+        for(int i = 0; i < names.size(); i++) {
+            final String name = names.get(i);
+            final Double weight = weights.get(i);
+            final Double previous = byName.putIfAbsent(name, weight);
+            if(previous != null) {
+                duplicates.add(name);
+            }
+        }
+
+        final List<String> duplicateNames = new ArrayList<>(duplicates);
+
+        return new SubtypeWeights(byName, duplicateNames);
+    }
+
+    /**
+     * @param types The tables of the models without weights.
+     * @return The problems of the weights for the models: a name that is no class or supertype of
+     *   a class of the models, a name given more than once, a class whose nearest named supertypes
+     *   have different weights.
+     */
+    public List<String> problems(final @NonNull ModelTypes types) {
+        final List<String> problems = new ArrayList<>();
+        if(isEmpty()) {
+            return problems;
+        }
+
+        final Set<String> known = new LinkedHashSet<>();
+        for(final EClass eClass : types.classes()) {
+            final String name = EcoreModels.typeNameOf(eClass);
+            known.add(name);
+            eClass.getEAllSuperTypes()
+                  .stream()
+                  .map(EcoreModels::typeNameOf)
+                  .forEach(known::add);
+
+            final Set<Double> nearest = nearestWeights(eClass);
+            if(nearest.size() > 1) {
+                problems.add("the nearest supertypes of " + name
+                             + " named in 'subtype-weights' have different weights");
+            }
+        }
+
+        weights.keySet()
+               .stream()
+               .filter(name -> !known.contains(name))
+               .map(name -> "'subtype-weights' names '" + name
+                            + "', which is no class of the models and no supertype of one")
+               .forEach(problems::add);
+        duplicates.stream()
+                  .map(name -> "'subtype-weights' names '" + name + "' more than once")
+                  .forEach(problems::add);
+
+        return problems;
+    }
+
+    /**
+     * @param eClass A concrete class of a model.
+     * @return The weight of the nearest named type among the class and its supertypes, 1 if none
+     *   is named.
+     * @throws IllegalStateException if two named supertypes at the same distance have different
+     *   weights ({@link #problems} reports it when the configuration is loaded).
+     */
+    public double weightOf(final @NonNull EClass eClass) {
+        if(isEmpty()) {
+            return DEFAULT_WEIGHT;
+        }
+
+        final Set<Double> nearest = nearestWeights(eClass);
+        if(nearest.size() > 1) {
+            final String name = EcoreModels.typeNameOf(eClass);
+
+            throw new IllegalStateException("The supertypes of " + name + " have different weights.");
+        }
+
+        if(nearest.isEmpty()) {
+            return DEFAULT_WEIGHT;
+        }
+
+        return nearest.iterator().next();
     }
 }

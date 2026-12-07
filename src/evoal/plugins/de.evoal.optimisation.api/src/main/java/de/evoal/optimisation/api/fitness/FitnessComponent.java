@@ -70,7 +70,9 @@ public final class FitnessComponent {
      * @return A component for the goal, named after its objective.
      */
     public static FitnessComponent of(final @NonNull Goal goal) {
-        return new FitnessComponent(goal.name(), goal);
+        final String name = goal.name();
+
+        return new FitnessComponent(name, goal);
     }
 
     @Override

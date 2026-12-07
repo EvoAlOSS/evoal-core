@@ -7,14 +7,21 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import de.evoal.optimisation.api.fitness.Fitness;
 import de.evoal.optimisation.api.fitness.FitnessComponent;
 import de.evoal.optimisation.api.fitness.FitnessLayout;
 
+/**
+ * The scaling of fitness components by reference values ({@link ScalingStep}) on the components a and b.
+ */
 public class ScalingStepTest {
-    private static final FitnessLayout LAYOUT = new FitnessLayout(List.of(FitnessComponent.named("a"),
-                                                                          FitnessComponent.named("b")));
+    private static final FitnessComponent A = FitnessComponent.named("a");
+
+    private static final FitnessComponent B = FitnessComponent.named("b");
+
+    private static final FitnessLayout LAYOUT = new FitnessLayout(List.of(A, B));
 
     @Nested
     @DisplayName("given a reference value for one component")
@@ -30,12 +37,18 @@ public class ScalingStepTest {
             final Fitness scaled = step.apply(null, fitness);
 
             // then
-            Assertions.assertArrayEquals(new double[] {0.5, -6.0}, scaled.values());
+            final double[] values = scaled.values();
+
+            Assertions.assertArrayEquals(new double[] {0.5, -6.0}, values);
         }
 
         @Test
         public void theLayoutIsKept() {
-            Assertions.assertSame(LAYOUT, step.layout(LAYOUT));
+            // when
+            final FitnessLayout layout = step.layout(LAYOUT);
+
+            // then
+            Assertions.assertSame(LAYOUT, layout);
         }
     }
 
@@ -43,31 +56,52 @@ public class ScalingStepTest {
     @DisplayName("given invalid reference values")
     class InvalidReferences {
         @Test
-        public void aReferenceOfZeroIsRejected() {
-            final Map<String, Double> references = Map.of("a", 0.0);
-
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new ScalingStep(references));
-        }
-
-        @Test
         public void aNegativeReferenceIsRejected() {
+            // given
             final Map<String, Double> references = Map.of("a", -2.0);
 
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new ScalingStep(references));
+            // when
+            final Executable creation = () -> new ScalingStep(references);
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, creation);
         }
 
         @Test
         public void anUndefinedReferenceIsRejected() {
+            // given
             final Map<String, Double> references = Map.of("a", Double.NaN);
 
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new ScalingStep(references));
+            // when
+            final Executable creation = () -> new ScalingStep(references);
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, creation);
         }
 
         @Test
         public void aReferenceForAnUnknownComponentIsRejected() {
-            final ScalingStep step = new ScalingStep(Map.of("c", 1.0));
+            // given
+            final Map<String, Double> references = Map.of("c", 1.0);
+            final ScalingStep step = new ScalingStep(references);
 
-            Assertions.assertThrows(IllegalArgumentException.class, () -> step.layout(LAYOUT));
+            // when
+            final Executable layout = () -> step.layout(LAYOUT);
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, layout);
+        }
+
+        @Test
+        public void aReferenceOfZeroIsRejected() {
+            // given
+            final Map<String, Double> references = Map.of("a", 0.0);
+
+            // when
+            final Executable creation = () -> new ScalingStep(references);
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, creation);
         }
     }
 }

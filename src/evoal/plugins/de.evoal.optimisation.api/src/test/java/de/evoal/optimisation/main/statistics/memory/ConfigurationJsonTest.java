@@ -19,6 +19,8 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
@@ -33,12 +35,12 @@ import de.evoal.models.v202704.core.CorePackage;
  *   them ({@link ConfigurationJson#of(AttributeEvaluator)}).
  */
 public class ConfigurationJsonTest {
-    private final ConfigurationJson json = ConfigurationJson.of(new AttributeEvaluator());
+    private final ConfigurationJson json = createJson();
 
     /**
      * The module {@code de.evoal.test} that holds the test types.
      */
-    private EPackage module;
+    private final EPackage module = createModule();
 
     private static EAttribute attribute(final EClass type, final String name, final EClassifier eType,
                                         final int lowerBound) {
@@ -51,10 +53,17 @@ public class ConfigurationJsonTest {
         return attribute;
     }
 
-    @BeforeEach
-    public void createModule() {
-        module = EcoreFactory.eINSTANCE.createEPackage();
+    private static ConfigurationJson createJson() {
+        final AttributeEvaluator evaluator = new AttributeEvaluator();
+
+        return ConfigurationJson.of(evaluator);
+    }
+
+    private static EPackage createModule() {
+        final EPackage module = EcoreFactory.eINSTANCE.createEPackage();
         module.setName("de.evoal.test");
+
+        return module;
     }
 
     private static EReference reference(final EClass type, final String name, final EClassifier eType,
@@ -79,130 +88,164 @@ public class ConfigurationJsonTest {
         return type;
     }
 
-    @Test
-    public void allKindsOfValuesAreWrittenInTheOrderOfTheType() {
-        // given
-        final EClass step = type("step");
-        final EAttribute weight = attribute(step, "weight", EcorePackage.Literals.EDOUBLE, 0);
-        weight.setDefaultValueLiteral("1.0");
+    @Nested
+    @DisplayName("given a configuration with values of every kind")
+    class AllKindsOfValues {
+        @Test
+        public void allKindsOfValuesAreWrittenInTheOrderOfTheType() {
+            // given
+            final EClass step = type("step");
+            final EAttribute weight = attribute(step, "weight", EcorePackage.Literals.EDOUBLE, 0);
+            weight.setDefaultValueLiteral("1.0");
 
-        final EEnum order = EcoreFactory.eINSTANCE.createEEnum();
-        order.setName("order");
-        final EEnumLiteral fixed = EcoreFactory.eINSTANCE.createEEnumLiteral();
-        fixed.setName("fixed");
-        order.getELiterals().add(fixed);
-        module.getEClassifiers().add(order);
+            final EEnum order = EcoreFactory.eINSTANCE.createEEnum();
+            order.setName("order");
+            final EEnumLiteral fixed = EcoreFactory.eINSTANCE.createEEnumLiteral();
+            fixed.setName("fixed");
+            order.getELiterals().add(fixed);
+            module.getEClassifiers().add(order);
 
-        final EClass algorithm = type("algorithm");
-        final EAttribute size = attribute(algorithm, "size", EcorePackage.Literals.EINT, 1);
-        final EAttribute normalise = attribute(algorithm, "normalise", EcorePackage.Literals.EBOOLEAN, 0);
-        normalise.setDefaultValueLiteral("true");
-        final EAttribute orderAttribute = attribute(algorithm, "order", order, 1);
-        final EAttribute objective = attribute(algorithm, "objective", EcorePackage.Literals.ESTRUCTURAL_FEATURE, 1);
-        final EReference condition = reference(algorithm, "condition", ExpressionsPackage.Literals.EXPRESSION, false, 1);
-        final EReference first = reference(algorithm, "first", step, true, 1);
-        final EReference steps = reference(algorithm, "steps", step, true, -1);
+            final EClass algorithm = type("algorithm");
+            final EAttribute size = attribute(algorithm, "size", EcorePackage.Literals.EINT, 1);
+            final EAttribute normalise = attribute(algorithm, "normalise", EcorePackage.Literals.EBOOLEAN, 0);
+            normalise.setDefaultValueLiteral("true");
+            final EAttribute orderAttribute = attribute(algorithm, "order", order, 1);
+            final EAttribute objective = attribute(algorithm, "objective", EcorePackage.Literals.ESTRUCTURAL_FEATURE,
+                                                   1);
+            final EReference condition = reference(algorithm, "condition", ExpressionsPackage.Literals.EXPRESSION,
+                                                   false, 1);
+            final EReference first = reference(algorithm, "first", step, true, 1);
+            final EReference steps = reference(algorithm, "steps", step, true, -1);
 
-        final EObject firstStep = EcoreUtil.create(step);
-        firstStep.eSet(weight, 2.0);
+            final EObject firstStep = EcoreUtil.create(step);
+            firstStep.eSet(weight, 2.0);
+            final EObject defaultStep = EcoreUtil.create(step);
+            final List<EObject> stepList = List.of(defaultStep);
 
-        final IntegerLiteral expression = ExpressionsFactory.eINSTANCE.createIntegerLiteral();
-        expression.setLiteral(3);
+            final IntegerLiteral expression = ExpressionsFactory.eINSTANCE.createIntegerLiteral();
+            expression.setLiteral(3);
 
-        final EObject configuration = EcoreUtil.create(algorithm);
-        configuration.eSet(size, 10);
-        configuration.eSet(normalise, true);
-        configuration.eSet(orderAttribute, fixed);
-        configuration.eSet(objective, size);
-        configuration.eSet(condition, expression);
-        configuration.eSet(first, firstStep);
-        configuration.eSet(steps, List.of(EcoreUtil.create(step)));
+            final EObject configuration = EcoreUtil.create(algorithm);
+            configuration.eSet(size, 10);
+            configuration.eSet(normalise, true);
+            configuration.eSet(orderAttribute, fixed);
+            configuration.eSet(objective, size);
+            configuration.eSet(condition, expression);
+            configuration.eSet(first, firstStep);
+            configuration.eSet(steps, stepList);
 
-        // when
-        final ObjectNode node = json.toConfiguration(configuration);
+            // when
+            final ObjectNode node = json.toConfiguration(configuration);
 
-        // then
-        final String expected = "{\"type\":\"de.evoal.test.algorithm\",\"attributes\":{"
-                + "\"size\":10,\"normalise\":true,\"order\":\"fixed\",\"objective\":\"size\","
-                + "\"condition\":\"" + ExpressionText.of(expression) + "\","
-                + "\"first\":{\"type\":\"de.evoal.test.step\",\"attributes\":{\"weight\":2.0}},"
-                + "\"steps\":[{\"type\":\"de.evoal.test.step\",\"attributes\":{\"weight\":1.0}}]}}";
-        Assertions.assertEquals(expected, node.toString());
+            // then
+            final String expressionText = ExpressionText.of(expression);
+            final String expected = "{\"type\":\"de.evoal.test.algorithm\",\"attributes\":{"
+                    + "\"size\":10,\"normalise\":true,\"order\":\"fixed\",\"objective\":\"size\","
+                    + "\"condition\":\"" + expressionText + "\","
+                    + "\"first\":{\"type\":\"de.evoal.test.step\",\"attributes\":{\"weight\":2.0}},"
+                    + "\"steps\":[{\"type\":\"de.evoal.test.step\",\"attributes\":{\"weight\":1.0}}]}}";
+            final String actual = node.toString();
+            Assertions.assertEquals(expected, actual);
+        }
     }
 
-    @Test
-    public void unsetOptionalAttributesAreNullAndUnsetArraysEmpty() {
-        // given
-        final EClass repair = type("repair");
-        final EClass mutation = type("mutation");
-        attribute(mutation, "gene-probability", EcorePackage.Literals.EDOUBLE_OBJECT, 0);
-        attribute(mutation, "group", EcorePackage.Literals.ESTRING, 0);
-        reference(mutation, "repair", repair, true, 1);
-        reference(mutation, "condition", ExpressionsPackage.Literals.EXPRESSION, false, 1);
-        reference(mutation, "repairs", repair, true, -1);
+    @Nested
+    @DisplayName("given a configuration with multi-valued strings and booleans")
+    class MultiValuedAttributes {
+        @Test
+        public void multiValuedStringsAndBooleansAreWrittenAsArrays() {
+            // given
+            final EClass mutation = type("mutation");
+            final EAttribute attributes = attribute(mutation, "attributes", EcorePackage.Literals.ESTRING, 0);
+            attributes.setUpperBound(EStructuralFeature.UNBOUNDED_MULTIPLICITY);
+            attributes.setUnique(false);
+            final EAttribute flags = attribute(mutation, "flags", EcorePackage.Literals.EBOOLEAN, 0);
+            flags.setUpperBound(EStructuralFeature.UNBOUNDED_MULTIPLICITY);
+            flags.setUnique(false);
+            final List<String> attributeValues = List.of("action", "direction");
+            final List<Boolean> flagValues = List.of(true, false);
+            final EObject configuration = EcoreUtil.create(mutation);
+            configuration.eSet(attributes, attributeValues);
+            configuration.eSet(flags, flagValues);
 
-        // when
-        final ObjectNode node = json.toConfiguration(EcoreUtil.create(mutation));
+            // when
+            final ObjectNode node = json.toConfiguration(configuration);
 
-        // then
-        Assertions.assertEquals("{\"type\":\"de.evoal.test.mutation\",\"attributes\":{"
-                                + "\"gene-probability\":null,\"group\":null,\"repair\":null,"
-                                + "\"condition\":null,\"repairs\":[]}}",
-                                node.toString());
+            // then
+            final String actual = node.toString();
+            Assertions.assertEquals("{\"type\":\"de.evoal.test.mutation\",\"attributes\":{"
+                                    + "\"attributes\":[\"action\",\"direction\"],\"flags\":[true,false]}}",
+                                    actual);
+        }
     }
 
-    @Test
-    public void aSetOptionalAttributeIsWritten() {
-        // given
-        final EClass mutation = type("mutation");
-        final EStructuralFeature geneProbability = attribute(mutation, "gene-probability", EcorePackage.Literals.EDOUBLE_OBJECT, 0);
-        final EObject configuration = EcoreUtil.create(mutation);
-        configuration.eSet(geneProbability, 0.25);
+    @Nested
+    @DisplayName("given a configuration with the optional attribute gene-probability")
+    class OptionalAttribute {
+        private EObject configuration;
 
-        // when
-        final ObjectNode node = json.toConfiguration(configuration);
+        private EStructuralFeature geneProbability;
 
-        // then
-        Assertions.assertEquals("{\"type\":\"de.evoal.test.mutation\",\"attributes\":{\"gene-probability\":0.25}}",
-                                node.toString());
+        @Test
+        public void anOptionalAttributeSetToZeroIsWritten() {
+            // given
+            configuration.eSet(geneProbability, 0.0);
+
+            // when
+            final ObjectNode node = json.toConfiguration(configuration);
+
+            // then
+            final String actual = node.toString();
+            Assertions.assertEquals("{\"type\":\"de.evoal.test.mutation\",\"attributes\":{\"gene-probability\":0.0}}",
+                                    actual);
+        }
+
+        @Test
+        public void aSetOptionalAttributeIsWritten() {
+            // given
+            configuration.eSet(geneProbability, 0.25);
+
+            // when
+            final ObjectNode node = json.toConfiguration(configuration);
+
+            // then
+            final String actual = node.toString();
+            Assertions.assertEquals("{\"type\":\"de.evoal.test.mutation\",\"attributes\":{\"gene-probability\":0.25}}",
+                                    actual);
+        }
+
+        @BeforeEach
+        public void setUp() {
+            final EClass mutation = type("mutation");
+            geneProbability = attribute(mutation, "gene-probability", EcorePackage.Literals.EDOUBLE_OBJECT, 0);
+            configuration = EcoreUtil.create(mutation);
+        }
     }
 
-    @Test
-    public void multiValuedStringsAndBooleansAreWrittenAsArrays() {
-        // given
-        final EClass mutation = type("mutation");
-        final EAttribute attributes = attribute(mutation, "attributes", EcorePackage.Literals.ESTRING, 0);
-        attributes.setUpperBound(EStructuralFeature.UNBOUNDED_MULTIPLICITY);
-        attributes.setUnique(false);
-        final EAttribute flags = attribute(mutation, "flags", EcorePackage.Literals.EBOOLEAN, 0);
-        flags.setUpperBound(EStructuralFeature.UNBOUNDED_MULTIPLICITY);
-        flags.setUnique(false);
-        final EObject configuration = EcoreUtil.create(mutation);
-        configuration.eSet(attributes, List.of("action", "direction"));
-        configuration.eSet(flags, List.of(true, false));
+    @Nested
+    @DisplayName("given a configuration without values")
+    class UnsetAttributes {
+        @Test
+        public void unsetOptionalAttributesAreNullAndUnsetArraysEmpty() {
+            // given
+            final EClass repair = type("repair");
+            final EClass mutation = type("mutation");
+            attribute(mutation, "gene-probability", EcorePackage.Literals.EDOUBLE_OBJECT, 0);
+            attribute(mutation, "group", EcorePackage.Literals.ESTRING, 0);
+            reference(mutation, "repair", repair, true, 1);
+            reference(mutation, "condition", ExpressionsPackage.Literals.EXPRESSION, false, 1);
+            reference(mutation, "repairs", repair, true, -1);
+            final EObject configuration = EcoreUtil.create(mutation);
 
-        // when
-        final ObjectNode node = json.toConfiguration(configuration);
+            // when
+            final ObjectNode node = json.toConfiguration(configuration);
 
-        // then
-        Assertions.assertEquals("{\"type\":\"de.evoal.test.mutation\",\"attributes\":{"
-                                + "\"attributes\":[\"action\",\"direction\"],\"flags\":[true,false]}}",
-                                node.toString());
-    }
-
-    @Test
-    public void anOptionalAttributeSetToZeroIsWritten() {
-        // given
-        final EClass mutation = type("mutation");
-        final EStructuralFeature geneProbability = attribute(mutation, "gene-probability", EcorePackage.Literals.EDOUBLE_OBJECT, 0);
-        final EObject configuration = EcoreUtil.create(mutation);
-        configuration.eSet(geneProbability, 0.0);
-
-        // when
-        final ObjectNode node = json.toConfiguration(configuration);
-
-        // then
-        Assertions.assertEquals("{\"type\":\"de.evoal.test.mutation\",\"attributes\":{\"gene-probability\":0.0}}",
-                                node.toString());
+            // then
+            final String actual = node.toString();
+            Assertions.assertEquals("{\"type\":\"de.evoal.test.mutation\",\"attributes\":{"
+                                    + "\"gene-probability\":null,\"group\":null,\"repair\":null,"
+                                    + "\"condition\":null,\"repairs\":[]}}",
+                                    actual);
+        }
     }
 }

@@ -43,7 +43,7 @@ import de.evoal.optimisation.api.constraints.LinearForm;
  * Compiles the comparison of a DDL constraint into its normal form g:
  *   {@code a > b}, {@code a >= b} and {@code a = b} become {@code a - b},
  *   {@code a < b} and {@code a <= b} become {@code b - a}. The comparison is the only one of the
- *   constraint; the operands are arithmetic expressions ({@code + - * / %}, powers, unary
+ *   constraint. The operands are arithmetic expressions ({@code + - * / %}, powers, unary
  *   signs, parentheses) over numbers, search features and objectives. Logical operators,
  *   {@code !=}, calls, strings, booleans and references to other data are rejected.
  * <p>
@@ -52,7 +52,7 @@ import de.evoal.optimisation.api.constraints.LinearForm;
  */
 final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> {
     /**
-     * Whether the comparison is an equality or an inequality; {@code null} until it is found.
+     * Whether the comparison is an equality or an inequality, {@code null} until it is found.
      */
     private ConstraintKind kind;
 
@@ -93,11 +93,15 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
 
     @Override
     public Term caseAddOrSubtractExpression(final AddOrSubtractExpression object) {
-        Term result = doSwitch(object.getLeftOperand());
+        final Expression leftOperand = object.getLeftOperand();
+        Term result = doSwitch(leftOperand);
 
         for(int index = 0; index < object.getOperators().size(); ++index) {
-            final AddOrSubtractOperator operator = object.getOperators().get(index);
-            final Term operand = doSwitch(object.getOperands().get(index));
+            final AddOrSubtractOperator operator = object.getOperators()
+                                                         .get(index);
+            final Expression operandExpression = object.getOperands()
+                                                       .get(index);
+            final Term operand = doSwitch(operandExpression);
 
             result = switch(operator) {
                 case ADD -> result.plus(operand);
@@ -110,17 +114,21 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
 
     @Override
     public Term caseAndExpression(final AndExpression object) {
-        requireSingle(object.getSubExpressions(), "'and'");
+        final List<? extends Expression> subExpressions = object.getSubExpressions();
+        requireSingle(subExpressions, "'and'");
 
-        return doSwitch(object.getSubExpressions().get(0));
+        final Expression subExpression = subExpressions.get(0);
+
+        return doSwitch(subExpression);
     }
 
     @Override
     public Term caseComparisonExpression(final ComparisonExpression object) {
         final List<PartialComparisonExpression> comparisons = object.getComparison();
 
+        final Expression leftOperand = object.getLeftOperand();
         if(comparisons.isEmpty()) {
-            return doSwitch(object.getLeftOperand());
+            return doSwitch(leftOperand);
         }
 
         requireSingle(comparisons, "a chain of comparisons");
@@ -130,8 +138,9 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
 
         final PartialComparisonExpression comparison = comparisons.get(0);
         final ComparisonOperator operator = comparison.getOperator();
-        final Term left = doSwitch(object.getLeftOperand());
-        final Term right = doSwitch(comparison.getSubExpression());
+        final Expression rightOperand = comparison.getSubExpression();
+        final Term left = doSwitch(leftOperand);
+        final Term right = doSwitch(rightOperand);
 
         kind = operator == ComparisonOperator.EQUAL ? ConstraintKind.EQUALITY : ConstraintKind.INEQUALITY;
         strict = operator == ComparisonOperator.LESS_THAN || operator == ComparisonOperator.GREATER_THAN;
@@ -139,18 +148,21 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
         return switch(operator) {
             case GREATER_THAN, GREATER_EQUAL, EQUAL -> left.minus(right);
             case LESS_THAN, LESS_EQUAL -> right.minus(left);
-            case UNEQUAL -> throw new IllegalArgumentException("'!=' is not supported; use two constraints with '<' "
-                                                               + "and '>'.");
+            case UNEQUAL -> throw new IllegalArgumentException("'!=' is not supported in a constraint.");
         };
     }
 
     @Override
     public Term caseMultiplyDivideModuloExpression(final MultiplyDivideModuloExpression object) {
-        Term result = doSwitch(object.getLeftOperand());
+        final Expression leftOperand = object.getLeftOperand();
+        Term result = doSwitch(leftOperand);
 
         for(int index = 0; index < object.getOperators().size(); ++index) {
-            final MultiplyDivideModuloOperator operator = object.getOperators().get(index);
-            final Term operand = doSwitch(object.getOperands().get(index));
+            final MultiplyDivideModuloOperator operator = object.getOperators()
+                                                                .get(index);
+            final Expression operandExpression = object.getOperands()
+                                                       .get(index);
+            final Term operand = doSwitch(operandExpression);
 
             result = switch(operator) {
                 case MULTIPLY -> result.times(operand);
@@ -168,37 +180,47 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
             throw new IllegalArgumentException("'!' is not supported.");
         }
 
-        return doSwitch(object.getOperand());
+        final Expression operand = object.getOperand();
+
+        return doSwitch(operand);
     }
 
     @Override
     public Term caseNumberLiteral(final NumberLiteral object) {
-        final double value = object.getValue().doubleValue();
+        final double value = object.getValue()
+                                   .doubleValue();
 
         return Term.constant(value);
     }
 
     @Override
     public Term caseOrExpression(final OrExpression object) {
-        requireSingle(object.getSubExpressions(), "'or'");
+        final List<? extends Expression> subExpressions = object.getSubExpressions();
+        requireSingle(subExpressions, "'or'");
 
-        return doSwitch(object.getSubExpressions().get(0));
+        final Expression subExpression = subExpressions.get(0);
+
+        return doSwitch(subExpression);
     }
 
     @Override
     public Term caseParantheses(final Parantheses object) {
-        return doSwitch(object.getSubExpression());
+        final Expression subExpression = object.getSubExpression();
+
+        return doSwitch(subExpression);
     }
 
     @Override
     public Term casePowerOfExpression(final PowerOfExpression object) {
-        final Term base = doSwitch(object.getLeftOperand());
+        final Expression baseExpression = object.getLeftOperand();
+        final Term base = doSwitch(baseExpression);
 
-        if(object.getRightOperand() == null) {
+        final Expression exponentExpression = object.getRightOperand();
+        if(exponentExpression == null) {
             return base;
         }
 
-        final Term exponent = doSwitch(object.getRightOperand());
+        final Term exponent = doSwitch(exponentExpression);
 
         return base.power(exponent);
     }
@@ -208,7 +230,9 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
         final TypeDefinition definition = object.getDefinition();
 
         if(!(definition instanceof DataDescription description)) {
-            throw new IllegalArgumentException("'" + definition.getName() + "' is no data.");
+            final String name = definition.getName();
+
+            throw new IllegalArgumentException("'" + name + "' is no data.");
         }
 
         final EStructuralFeature searchFeature = searchByData.get(description);
@@ -225,13 +249,16 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
             return Term.objective(objective);
         }
 
-        throw new IllegalArgumentException("the data '" + description.getName() + "' is neither searched for nor an "
-                                           + "objective of the problem.");
+        final String name = description.getName();
+
+        throw new IllegalArgumentException("the data '" + name + "' is neither searched for nor an objective of the"
+                                           + " problem.");
     }
 
     @Override
     public Term caseUnaryAddOrSubtractExpression(final UnaryAddOrSubtractExpression object) {
-        final Term operand = doSwitch(object.getSubExpression());
+        final Expression operandExpression = object.getSubExpression();
+        final Term operand = doSwitch(operandExpression);
         final long negations = object.getOperators()
                                      .stream()
                                      .filter(AddOrSubtractOperator.SUBTRACT::equals)
@@ -242,9 +269,12 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
 
     @Override
     public Term caseXorExpression(final XorExpression object) {
-        requireSingle(object.getSubExpressions(), "'xor'");
+        final List<? extends Expression> subExpressions = object.getSubExpressions();
+        requireSingle(subExpressions, "'xor'");
 
-        return doSwitch(object.getSubExpressions().get(0));
+        final Expression subExpression = subExpressions.get(0);
+
+        return doSwitch(subExpression);
     }
 
     /**
@@ -270,26 +300,40 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
         }
 
         final Map<EStructuralFeature, Double> constraintDeviations = new LinkedHashMap<>();
-        searchFeaturesUsed.stream()
-                          .filter(deviations::containsKey)
-                          .forEach(feature -> constraintDeviations.put(feature, deviations.get(feature)));
-        objectivesUsed.stream()
-                      .filter(deviations::containsKey)
-                      .forEach(feature -> constraintDeviations.put(feature, deviations.get(feature)));
+        copyDeviations(searchFeaturesUsed, deviations, constraintDeviations);
+        copyDeviations(objectivesUsed, deviations, constraintDeviations);
 
         final boolean isLinear = normalForm.affine() != null && objectivesUsed.isEmpty();
         final LinearForm linearForm = isLinear ? normalForm.affine().toLinearForm() : null;
+        final List<EStructuralFeature> searchFeatures = List.copyOf(searchFeaturesUsed);
+        final List<EStructuralFeature> objectives = List.copyOf(objectivesUsed);
+        final ToDoubleFunction<FeatureValues> function = normalForm.function();
 
         return new Constraint(number,
                               group,
                               text,
                               kind,
                               strict,
-                              List.copyOf(searchFeaturesUsed),
-                              List.copyOf(objectivesUsed),
+                              searchFeatures,
+                              objectives,
                               constraintDeviations,
-                              normalForm.function(),
+                              function,
                               linearForm);
+    }
+
+    /**
+     * Copies the standard deviations of the features that have one, in the order of the
+     *   features.
+     */
+    private static void copyDeviations(final Set<EStructuralFeature> features,
+                                       final Map<EStructuralFeature, Double> deviations,
+                                       final Map<EStructuralFeature, Double> constraintDeviations) {
+        for(final EStructuralFeature feature : features) {
+            if(deviations.containsKey(feature)) {
+                final Double deviation = deviations.get(feature);
+                constraintDeviations.put(feature, deviation);
+            }
+        }
     }
 
     @Override
@@ -364,11 +408,27 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
      * @param affine The affine form, {@code null} if the expression is not affine.
      */
     record Term(ToDoubleFunction<FeatureValues> function, Affine affine) {
+        private Term combine(final Term other, final DoubleBinaryOperator operator, final Affine combinedAffine) {
+            final ToDoubleFunction<FeatureValues> left = function;
+            final ToDoubleFunction<FeatureValues> right = other.function;
+
+            final ToDoubleFunction<FeatureValues> combined = values -> {
+                final double leftValue = left.applyAsDouble(values);
+                final double rightValue = right.applyAsDouble(values);
+
+                return operator.applyAsDouble(leftValue, rightValue);
+            };
+
+            return new Term(combined, combinedAffine);
+        }
+
         /**
          * @return A constant.
          */
         static Term constant(final double value) {
-            return new Term(values -> value, constantAffine(value));
+            final Affine constantForm = constantAffine(value);
+
+            return new Term(values -> value, constantForm);
         }
 
         /**
@@ -379,10 +439,20 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
         }
 
         /**
-         * @return The quotient of both terms; affine if the divisor is a constant other than 0.
+         * @return The affine form of this constant term to the power of the constant exponent.
+         */
+        private Affine constantPower(final Term exponent) {
+            final double value = EvoalMath.pow(affine.constant, exponent.affine.constant);
+
+            return constantAffine(value);
+        }
+
+        /**
+         * @return The quotient of both terms, affine if the divisor is a constant other than 0.
          */
         Term dividedBy(final Term divisor) {
-            final boolean isAffine = affine != null && divisor.isConstant() && divisor.affine.constant != 0.0;
+            final boolean byNonZeroConstant = divisor.isConstant() && divisor.affine.constant != 0.0;
+            final boolean isAffine = affine != null && byNonZeroConstant;
             final Affine quotient = isAffine ? affine.scaled(1.0 / divisor.affine.constant) : null;
 
             return combine(divisor, (a, b) -> a / b, quotient);
@@ -399,11 +469,13 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
          * @return The difference of both terms.
          */
         Term minus(final Term subtrahend) {
-            return plus(subtrahend.negated());
+            final Term negatedSubtrahend = subtrahend.negated();
+
+            return plus(negatedSubtrahend);
         }
 
         /**
-         * @return The remainder of both terms; affine only if both are constants.
+         * @return The remainder of both terms, affine only if both are constants.
          */
         Term modulo(final Term divisor) {
             final boolean bothConstant = isConstant() && divisor.isConstant();
@@ -423,7 +495,7 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
         }
 
         /**
-         * @return An objective; it is never part of an affine form.
+         * @return An objective, which is never part of an affine form.
          */
         static Term objective(final EStructuralFeature feature) {
             return new Term(values -> values.valueOf(feature), null);
@@ -440,12 +512,11 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
         }
 
         /**
-         * @return This term to the power of the exponent; affine only if both are constants.
+         * @return This term to the power of the exponent, affine only if both are constants.
          */
         Term power(final Term exponent) {
             final boolean bothConstant = isConstant() && exponent.isConstant();
-            final Affine result = bothConstant ? constantAffine(EvoalMath.pow(affine.constant, exponent.affine.constant))
-                                               : null;
+            final Affine result = bothConstant ? constantPower(exponent) : null;
 
             return combine(exponent, EvoalMath::pow, result);
         }
@@ -454,11 +525,14 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
          * @return A search feature with coefficient 1.
          */
         static Term searchFeature(final EStructuralFeature feature) {
-            return new Term(values -> values.valueOf(feature), new Affine(Map.of(feature, 1.0), 0.0));
+            final Map<EStructuralFeature, Double> coefficients = Map.of(feature, 1.0);
+            final Affine featureForm = new Affine(coefficients, 0.0);
+
+            return new Term(values -> values.valueOf(feature), featureForm);
         }
 
         /**
-         * @return The product of both terms; affine if one of them is a constant.
+         * @return The product of both terms, affine if one of them is a constant.
          */
         Term times(final Term factor) {
             Affine product = null;
@@ -469,20 +543,6 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
             }
 
             return combine(factor, (a, b) -> a * b, product);
-        }
-
-        private Term combine(final Term other, final DoubleBinaryOperator operator, final Affine combinedAffine) {
-            final ToDoubleFunction<FeatureValues> left = function;
-            final ToDoubleFunction<FeatureValues> right = other.function;
-
-            final ToDoubleFunction<FeatureValues> combined = values -> {
-                final double leftValue = left.applyAsDouble(values);
-                final double rightValue = right.applyAsDouble(values);
-
-                return operator.applyAsDouble(leftValue, rightValue);
-            };
-
-            return new Term(combined, combinedAffine);
         }
     }
 }

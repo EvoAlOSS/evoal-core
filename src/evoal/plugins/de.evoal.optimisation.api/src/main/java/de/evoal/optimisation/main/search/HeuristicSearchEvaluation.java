@@ -1,31 +1,42 @@
 package de.evoal.optimisation.main.search;
 
+import java.io.File;
+import java.util.List;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import jakarta.inject.Provider;
+
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+
 import de.evoal.core.api.board.Blackboard;
+import de.evoal.core.api.cdi.Application;
+import de.evoal.core.api.cdi.BeanFactory;
+import de.evoal.core.api.cdi.BlackboardValue;
+import de.evoal.core.api.cdi.MainClass;
 import de.evoal.core.api.ecore.EObjectPair;
-import de.evoal.models.v202704.optimisation.model.OptimisationModule;
+import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
 import de.evoal.models.core.ecore.Space;
+import de.evoal.models.v202704.optimisation.model.OptimisationModule;
+
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
-import de.evoal.core.api.cdi.*;
 import de.evoal.optimisation.api.cdi.TargetPointLoader;
 import de.evoal.optimisation.api.execution.EvaluationPosition;
 import de.evoal.optimisation.api.run.RunParameters;
 import de.evoal.optimisation.api.run.SearchRunner;
-
-import jakarta.enterprise.context.ApplicationScoped;
-
 import de.evoal.optimisation.api.statistics.writer.Column;
 import de.evoal.optimisation.api.statistics.writer.ColumnType;
 import de.evoal.optimisation.api.statistics.writer.WriterContext;
-import jakarta.inject.Provider;
-import lombok.extern.slf4j.Slf4j;
 
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
-import java.io.File;
-import java.util.List;
-
-import org.eclipse.emf.ecore.EObject;
-
+/**
+ * Runs the heuristic search of an OL file {@code optimisation:evaluation-iterations} times,
+ *   for every target point of the optional {@code optimisation:target-points-file}. The
+ *   statistics of the runs get the columns {@code repetition} and, with target points,
+ *   {@code target}.
+ */
 @Slf4j
 @Application(
         name = HeuristicSearchEvaluation.NAME,
@@ -45,11 +56,36 @@ public class HeuristicSearchEvaluation implements MainClass {
      */
     public static final String NAME = "heuristic-search-evaluation";
 
+    private OptimisationModule algorithmConfiguration;
+
     @Inject
     private Blackboard board;
 
     @Inject
-    private SearchRunner runner;
+    private WriterContext context;
+
+    /**
+     * The index of the target point that is currently evaluated.
+     */
+    private int currentTarget;
+
+    @Inject
+    @BlackboardValue(OptimisationBlackboardEntries.EVALUATION_ITERATIONS)
+    private int iterations;
+
+    @Inject
+    @BlackboardValue(OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION_FILE)
+    private String olFile;
+
+    @Inject @Named("optimisation-space")
+    private Provider<Space> optimisationSpaceProvider;
+
+    /**
+     * The folder the statistics are written to: {@code <output-folder>/<name of the OL file>}.
+     */
+    private File outputBaseDir;
+
+    private Column repetitionColumn;
 
     /**
      * Counts the runs over all targets, each run gets its own random numbers.
@@ -57,33 +93,16 @@ public class HeuristicSearchEvaluation implements MainClass {
     private long runCounter = 0;
 
     @Inject
-    private WriterContext context;
-
-    @Inject
-    @BlackboardValue(OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION_FILE)
-    private String olFile;
-
-    @Inject
-    @BlackboardValue(OptimisationBlackboardEntries.EVALUATION_ITERATIONS)
-    private int iterations;
-
-    /**
-     * The folder the statistics are written to: {@code <output-folder>/<name of the OL file>}.
-     */
-    private File outputBaseDir;
-
-    private List<EObjectPair> targets;
-
-    private Column targetColumn;
-    private Column repetitionColumn;
+    private SearchRunner runner;
 
     @Inject @Named("search-space")
     private Provider<Space> searchSpaceProvider;
 
-    @Inject @Named("optimisation-space")
-    private Provider<Space> optimisationSpaceProvider;
+    private Column targetColumn;
 
-    private OptimisationModule algorithmConfiguration;
+    private int targetIndex = 0;
+
+    private List<EObjectPair> targets;
 
     /**
      * Logs the average duration of a run, over all runs of all targets.
@@ -101,10 +120,52 @@ public class HeuristicSearchEvaluation implements MainClass {
         log.info("A run of the heuristic search took {} ms on average ({} runs).", average, runCounter);
     }
 
+    private void process() {
+        repetitionColumn = HeuristicSearchUtils.addColumn(context, "repetition", ColumnType.INTEGER, 0);
+
+        if(targets != null) {
+            targetColumn = HeuristicSearchUtils.addColumn(context, "target", ColumnType.INTEGER, 0);
+
+            targets.forEach(this::processTarget);
+        } else {
+            processOptimisation(null);
+        }
+    }
+
+    /**
+     * Runs the repetitions of the search.
+     *
+     * @param targetProperties The values of the target point, {@code null} without a target
+     *   file.
+     */
+    private void processOptimisation(final EObject targetProperties) {
+        for(int i = 0; i < iterations; ++i) {
+            log.info("Running {}/{}", i, iterations);
+            context.bindColumn(repetitionColumn, i);
+
+            final EvaluationPosition position = toEvaluationPosition(i);
+            final RunParameters parameters = new RunParameters(runCounter++, outputBaseDir, position, targetProperties);
+            runner.run(algorithmConfiguration, parameters);
+        }
+    }
+
+    private void processTarget(final EObjectPair target) {
+        final int targetIndex = this.targetIndex++;
+        currentTarget = targetIndex;
+
+        context.bindColumn(targetColumn, targetIndex);
+
+        log.info("Evaluating with target {} -> {}.", targetIndex, target);
+
+        final EObject targetProperties = target.getSecond();
+        processOptimisation(targetProperties);
+    }
+
     /**
      * Checks the number of runs per target.
      *
-     * @throws IllegalArgumentException if {@code optimisation:evaluation-iterations} is less than 1.
+     * @throws IllegalArgumentException if {@code optimisation:evaluation-iterations} is less
+     *   than 1.
      */
     private void requireIterations() {
         if(iterations < 1) {
@@ -121,19 +182,27 @@ public class HeuristicSearchEvaluation implements MainClass {
         final String targetFile = board.getOrNull(OptimisationBlackboardEntries.TARGET_POINTS_FILE);
 
         log.info("Running heuristic search evaluation with the following configuration:");
-        log.info("  target points loaded from ({})", targetFile == null ? "no target points given" : targetFile);
+        final String targetSource = targetFile == null ? "no target points given" : targetFile;
+        log.info("  target points loaded from ({})", targetSource);
         log.info("  heuristic configuration loaded from ({})", olFile);
         log.info("  running {} iterations.", iterations);
 
         final String outputFolder = board.get(OptimisationBlackboardEntries.EVALUATION_OUTPUT_FOLDER);
-        outputBaseDir = HeuristicSearchUtils.calculateOutputBaseDir(new File(outputFolder), new File(olFile));
+        final File outputFolderFile = new File(outputFolder);
+        final File configurationFile = new File(olFile);
+        outputBaseDir = HeuristicSearchUtils.calculateOutputBaseDir(outputFolderFile, configurationFile);
 
         algorithmConfiguration = runner.setUp(olFile);
 
         if(targetFile != null) {
             final TargetPointLoader loader = BeanFactory.create(TargetPointLoader.class);
-            targets = loader.getTargetObjectStream(searchSpaceProvider.get(), optimisationSpaceProvider.get()).get().toList();
-            log.info("Processing {} targets during evaluation.", targets.size());
+            final Space searchSpace = searchSpaceProvider.get();
+            final Space optimisationSpace = optimisationSpaceProvider.get();
+            final EObjectPairStreamSupplier targetStream = loader.getTargetObjectStream(searchSpace, optimisationSpace);
+            targets = targetStream.get()
+                                  .toList();
+            final int numberOfTargets = targets.size();
+            log.info("Processing {} targets during evaluation.", numberOfTargets);
         }
 
         final long startTime = System.currentTimeMillis();
@@ -142,52 +211,6 @@ public class HeuristicSearchEvaluation implements MainClass {
 
         final long duration = endTime - startTime;
         logAverageDuration(duration);
-    }
-
-    private void process() {
-        repetitionColumn = HeuristicSearchUtils.addColumn(context, "repetition", ColumnType.Integer, 0);
-
-        if(targets != null) {
-            targetColumn = HeuristicSearchUtils.addColumn(context, "target", ColumnType.Integer, 0);
-
-            targets.forEach(this::processTarget);
-        } else {
-            processOptimisation(null);
-        }
-    }
-
-    private int targetIndex = 0;
-
-    /**
-     * The index of the target point that is currently evaluated.
-     */
-    private int currentTarget;
-
-    private void processTarget(final EObjectPair target) {
-        final int targetIndex = this.targetIndex++;
-        currentTarget = targetIndex;
-
-        context.bindColumn(targetColumn, targetIndex);
-
-        log.info("Evaluating with target {} -> {}.", targetIndex, target);
-
-        processOptimisation(target.getSecond());
-    }
-
-    /**
-     * Runs the repetitions of the search.
-     *
-     * @param targetProperties The values of the target point, {@code null} without a target
-     *   file.
-     */
-    private void processOptimisation(final EObject targetProperties) {
-        for (int i = 0; i < iterations; ++i) {
-            log.info("Running {}/{}", i, iterations);
-            context.bindColumn(repetitionColumn, i);
-
-            final RunParameters parameters = new RunParameters(runCounter++, outputBaseDir, toEvaluationPosition(i), targetProperties);
-            runner.run(algorithmConfiguration, parameters);
-        }
     }
 
     /**
@@ -199,7 +222,9 @@ public class HeuristicSearchEvaluation implements MainClass {
             return EvaluationPosition.withoutTarget(repetition, iterations);
         }
 
-        return EvaluationPosition.withTarget(repetition, iterations, currentTarget, targets.size());
+        final int numberOfTargets = targets.size();
+
+        return EvaluationPosition.withTarget(repetition, iterations, currentTarget, numberOfTargets);
     }
 }
 

@@ -29,11 +29,11 @@ import de.evoal.optimisation.api.model.InitialCandidatesProvider;
  *   <li>rejects a check whose reaction the check type does not support, or whose check
  *     point the algorithm does not offer, {@code repair} without a repair strategy, and
  *     {@code resample} (also as the fallback of a repair) for population checks or
- *     algorithms that cannot redo their variation;</li>
+ *     algorithms that cannot redo their variation,</li>
  *   <li>creates the replacement source of every replacing check from its
  *     {@code 'replacement-source'}. A source of given candidates
  *     ({@code 'specify-candidates'}, {@code 'candidates-from-file'}) repeats its candidates,
- *     which is reported as a warning;</li>
+ *     which is reported as a warning,</li>
  *   <li>defines the property {@link #REASON} of replacements in the
  *     {@link ExecutionRecorder}: on relationships for population checks, on individuals for
  *     checks of new candidates and for population checks (a replaced member that is new in
@@ -46,19 +46,9 @@ import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 @Slf4j
 public class CandidateCheckProducer {
     /**
-     * The name of the property that states why a candidate was replaced.
-     */
-    public static final String REASON = "reason";
-
-    /**
      * The name of the property with the number of variations of a resampled candidate.
      */
     public static final String ATTEMPTS = "attempts";
-
-    /**
-     * The name of the property with the repair strategy of a repaired candidate.
-     */
-    public static final String REPAIR = "repair";
 
     /**
      * The DL types of the initial population sources that repeat their candidates.
@@ -67,6 +57,16 @@ public class CandidateCheckProducer {
                                                                "de.evoal.optimisation.core.candidates-from-file");
 
     private static final FQNProvider NAMES = new FQNProvider();
+
+    /**
+     * The name of the property that states why a candidate was replaced.
+     */
+    public static final String REASON = "reason";
+
+    /**
+     * The name of the property with the repair strategy of a repaired candidate.
+     */
+    public static final String REPAIR = "repair";
 
     @Inject
     private AttributeHelper helper;
@@ -81,34 +81,41 @@ public class CandidateCheckProducer {
      * @return The configured checks, in the configured order.
      * @throws InitializationException if a check cannot be used with the algorithm.
      */
-    public List<ConfiguredCheck> create(final EObject algorithm, final Set<CheckPoint> offered, final boolean resampling)
-            throws InitializationException {
+    public List<ConfiguredCheck> create(final EObject algorithm,
+                                        final Set<CheckPoint> offered,
+                                        final boolean resampling) throws InitializationException {
         final List<Configuration> configurations = helper.lookup(algorithm, "candidate-checks");
         if(configurations == null || configurations.isEmpty()) {
             return List.of();
         }
 
         final List<CandidateCheck> checks = configurations.stream()
-                                                          .map(configuration -> BeanFactory.createComponent(CandidateCheck.class, configuration))
+                                                          .map(CandidateCheckProducer::toCheck)
                                                           .toList();
-        validate(checks, offered, resampling, NAMES.get(algorithm));
+        final String algorithmName = NAMES.get(algorithm);
+        validate(checks, offered, resampling, algorithmName);
         defineProperties(checks);
 
         final List<ConfiguredCheck> configured = new ArrayList<>();
         for(final CandidateCheck check : checks) {
             if(!check.reactsWith(CheckReaction.REPLACE)) {
-                configured.add(ConfiguredCheck.withoutSource(check));
+                final ConfiguredCheck withoutSource = ConfiguredCheck.withoutSource(check);
+                configured.add(withoutSource);
                 continue;
             }
 
             final EObject source = check.replacementSource();
             final String type = NAMES.get(source);
             if(GIVEN_CANDIDATES.contains(type)) {
+                final String checkName = check.name();
+                final int lastDot = type.lastIndexOf('.');
+                final String sourceName = type.substring(lastDot + 1);
                 log.warn("The replacements of the check '{}' come from '{}' and repeat the given candidates.",
-                         check.name(), type.substring(type.lastIndexOf('.') + 1));
+                         checkName, sourceName);
             }
 
-            final InitialCandidatesProvider provider = BeanFactory.createComponent(InitialCandidatesProvider.class, source);
+            final InitialCandidatesProvider provider = BeanFactory.createComponent(InitialCandidatesProvider.class,
+                                                                                   source);
             configured.add(new ConfiguredCheck(check, () -> new ReplacementSource(provider)));
         }
 
@@ -129,8 +136,10 @@ public class CandidateCheckProducer {
                                     "Why the target of a replacement failed a candidate check.");
         }
 
-        final boolean resampling = checks.stream().anyMatch(check -> check.reactsWith(CheckReaction.RESAMPLE));
-        final boolean repairing = checks.stream().anyMatch(check -> check.reaction() == CheckReaction.REPAIR);
+        final boolean resampling = checks.stream()
+                                         .anyMatch(check -> check.reactsWith(CheckReaction.RESAMPLE));
+        final boolean repairing = checks.stream()
+                                        .anyMatch(check -> check.reaction() == CheckReaction.REPAIR);
         if(resampling || repairing) {
             recorder.defineProperty(ATTEMPTS, PropertyScope.RELATIONSHIP, PropertyValueType.INTEGER, false,
                                     "The number of variations of a candidate that a candidate check resampled, or the "
@@ -148,8 +157,16 @@ public class CandidateCheckProducer {
 
         if(!replacing.isEmpty()) {
             recorder.defineProperty(REASON, PropertyScope.INDIVIDUAL, PropertyValueType.TEXT, false,
-                                    "Why the candidate this individual replaced failed a candidate check; set if the replaced candidate is not recorded.");
+                                    "Why the candidate this individual replaced failed a candidate check. Set if the "
+                                    + "replaced candidate is not recorded.");
         }
+    }
+
+    /**
+     * @return The check created from its configuration.
+     */
+    private static CandidateCheck toCheck(final Configuration configuration) {
+        return BeanFactory.createComponent(CandidateCheck.class, configuration);
     }
 
     /**
@@ -162,32 +179,38 @@ public class CandidateCheckProducer {
      * @param algorithm The name of the algorithm, for the message.
      * @throws InitializationException if a check cannot be used with the algorithm.
      */
-    public static void validate(final List<CandidateCheck> checks, final Set<CheckPoint> offered, final boolean resampling,
+    public static void validate(final List<CandidateCheck> checks,
+                                final Set<CheckPoint> offered,
+                                final boolean resampling,
                                 final String algorithm) throws InitializationException {
         for(final CandidateCheck check : checks) {
-            if(!check.supportedReactions().contains(check.reaction())) {
+            final Set<CheckReaction> supported = check.supportedReactions();
+            final CheckReaction reaction = check.reaction();
+            if(!supported.contains(reaction)) {
                 throw new InitializationException("The check '" + check.name() + "' does not support the reaction '"
-                                                  + check.reaction() + "'; it supports " + check.supportedReactions() + ".");
+                                                  + reaction + "'. It supports " + supported + ".");
             }
 
-            if(check.reaction() == CheckReaction.REPAIR && check.repair().isEmpty()) {
+            if(reaction == CheckReaction.REPAIR && check.repair().isEmpty()) {
                 throw new InitializationException("The check '" + check.name() + "' has the reaction 'repair', but no "
                                                   + "repair strategy.");
             }
 
             final boolean resamples = check.reactsWith(CheckReaction.RESAMPLE);
             if(resamples && check.checkPoint() != CheckPoint.NEW_CANDIDATES) {
-                throw new InitializationException("The check '" + check.name() + "' cannot resample: only checks of new "
-                                                  + "candidates can redo their variation.");
+                throw new InitializationException("The check '" + check.name()
+                                                  + "' cannot resample: only checks of new candidates can redo their "
+                                                  + "variation.");
             }
             if(resamples && !resampling) {
-                throw new InitializationException("The algorithm '" + algorithm + "' cannot redo the variation of a candidate, "
-                                                  + "so the check '" + check.name() + "' cannot resample.");
+                throw new InitializationException("The algorithm '" + algorithm + "' cannot redo the variation of a "
+                                                  + "candidate, so the check '" + check.name() + "' cannot resample.");
             }
 
-            if(!offered.contains(check.checkPoint())) {
+            final CheckPoint checkPoint = check.checkPoint();
+            if(!offered.contains(checkPoint)) {
                 throw new InitializationException("The algorithm '" + algorithm + "' does not offer the check point "
-                                                  + check.checkPoint() + " of the check '" + check.name() + "'.");
+                                                  + checkPoint + " of the check '" + check.name() + "'.");
             }
         }
     }

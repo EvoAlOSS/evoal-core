@@ -4,6 +4,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
+import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -57,10 +58,16 @@ public class ModelMeasures extends OptimisationFunctionImpl {
         final EObject root = (EObject) candidate.eGet(model);
 
         if(size != null) {
-            result.eSet(size, NumericConversions.toType(ModelTrees.size(root), size.getEType()));
+            final int modelSize = ModelTrees.size(root);
+            final EClassifier sizeType = size.getEType();
+            final Object sizeValue = NumericConversions.toType(modelSize, sizeType);
+            result.eSet(size, sizeValue);
         }
         if(depth != null) {
-            result.eSet(depth, NumericConversions.toType(ModelTrees.height(root), depth.getEType()));
+            final int modelDepth = ModelTrees.height(root);
+            final EClassifier depthType = depth.getEType();
+            final Object depthValue = NumericConversions.toType(modelDepth, depthType);
+            result.eSet(depth, depthValue);
         }
 
         return result;
@@ -69,7 +76,9 @@ public class ModelMeasures extends OptimisationFunctionImpl {
     @Override
     public OptimisationFunction init(final EObject configuration) {
         final EStructuralFeature modelData = attributes.lookup(configuration, "model");
-        final EStructuralFeature found = searchSpace.find(modelData.getName()).orElse(null);
+        final String modelName = modelData.getName();
+        final EStructuralFeature found = searchSpace.find(modelName)
+                                                    .orElse(null);
         if(!(found instanceof EReference reference)) {
             throw new IllegalArgumentException("The 'model' of 'model-measures' has to be structured search data, but '"
                                                + modelData.getName() + "' is not.");
@@ -96,6 +105,14 @@ public class ModelMeasures extends OptimisationFunctionImpl {
     }
 
     /**
+     * @return The exception for an attribute whose data is not optimisation data.
+     */
+    private static IllegalArgumentException notOptimisationData(final String name, final EStructuralFeature data) {
+        return new IllegalArgumentException("The '" + name + "' of 'model-measures' has to be optimisation data, but '"
+                                            + data.getName() + "' is not.");
+    }
+
+    /**
      * @return The objective of the attribute, {@code null} if the attribute is not set.
      */
     private EStructuralFeature objective(final EObject configuration, final String name) {
@@ -105,11 +122,11 @@ public class ModelMeasures extends OptimisationFunctionImpl {
         }
 
         final EStructuralFeature data = attributes.lookup(configuration, name);
-        final EStructuralFeature objective = optimisationSpace.find(data.getName())
-                                                              .orElseThrow(() -> new IllegalArgumentException(
-                                                                      "The '" + name + "' of 'model-measures' has to be optimisation data, but '"
-                                                                      + data.getName() + "' is not."));
-        if(!EClassifierHelper.isNumeric(objective.getEType())) {
+        final String dataName = data.getName();
+        final EStructuralFeature objective = optimisationSpace.find(dataName)
+                                                              .orElseThrow(() -> notOptimisationData(name, data));
+        final EClassifier objectiveType = objective.getEType();
+        if(!EClassifierHelper.isNumeric(objectiveType)) {
             throw new IllegalArgumentException("The '" + name + "' of 'model-measures' has to be numeric data, but '"
                                                + data.getName() + "' is " + objective.getEType().getName() + ".");
         }

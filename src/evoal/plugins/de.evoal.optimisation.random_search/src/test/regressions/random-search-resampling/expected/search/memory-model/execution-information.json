@@ -171,7 +171,7 @@
     "scope" : "individual",
     "valueType" : "real",
     "list" : true,
-    "description" : "Sample standard deviation of every objective over the evaluations, in the order of the objectives; only with at least two evaluations."
+    "description" : "Sample standard deviation of every objective over the evaluations, in the order of the objectives. Set only with at least two evaluations."
   } ],
   "setup" : {
     "evoalVersion" : "${evoal.version}",

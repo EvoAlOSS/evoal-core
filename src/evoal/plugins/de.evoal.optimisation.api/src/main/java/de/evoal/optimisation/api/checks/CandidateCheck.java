@@ -40,14 +40,6 @@ public interface CandidateCheck extends EvoalComponent<CandidateCheck> {
     CheckReaction reaction();
 
     /**
-     * @return The repair for the reaction {@link CheckReaction#REPAIR}, empty if the check
-     *   has none.
-     */
-    default Optional<Repair> repair() {
-        return Optional.empty();
-    }
-
-    /**
      * @param candidateReaction A reaction.
      * @return Whether the check reacts with it: as its reaction, or as the fallback of its
      *   repair.
@@ -61,6 +53,14 @@ public interface CandidateCheck extends EvoalComponent<CandidateCheck> {
             && repair().map(Repair::fallback)
                        .filter(candidateReaction::equals)
                        .isPresent();
+    }
+
+    /**
+     * @return The repair for the reaction {@link CheckReaction#REPAIR}, empty if the check
+     *   has none.
+     */
+    default Optional<Repair> repair() {
+        return Optional.empty();
     }
 
     /**

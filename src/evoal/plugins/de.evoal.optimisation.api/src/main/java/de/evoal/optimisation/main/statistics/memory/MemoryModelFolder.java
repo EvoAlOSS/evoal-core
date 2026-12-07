@@ -76,7 +76,8 @@ public class MemoryModelFolder {
         }
 
         try(Stream<Path> paths = Files.walk(folder)) {
-            final Path[] deepestFirst = paths.sorted(Comparator.reverseOrder())
+            final Comparator<Path> reverseOrder = Comparator.reverseOrder();
+            final Path[] deepestFirst = paths.sorted(reverseOrder)
                                              .toArray(Path[]::new);
 
             for(final Path path : deepestFirst) {

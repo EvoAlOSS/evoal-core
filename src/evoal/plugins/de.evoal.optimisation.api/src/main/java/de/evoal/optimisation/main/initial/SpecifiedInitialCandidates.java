@@ -27,19 +27,20 @@ public class SpecifiedInitialCandidates extends GivenInitialCandidates {
     protected VariableToEObjectHelper toEObjectHelper;
 
     @Override
+    protected String stream() {
+        return "de.evoal.optimisation.core.specify-candidates";
+    }
+
+    @Override
     protected EObjectStreamSupplier supplier(final EObject configuration) {
         log.info("Taking the candidates of 'candidate-list'.");
 
         final List<TypedEObject> candidates = new ArrayList<>();
         for(final EObject candidate : helper.<List<EObject>>lookup(configuration, "candidate-list")) {
-            candidates.add(toEObjectHelper.fromCandidate(candidate, searchSpace));
+            final TypedEObject converted = toEObjectHelper.fromCandidate(candidate, searchSpace);
+            candidates.add(converted);
         }
 
         return new ListBasedEObjectStreamSupplier(candidates);
-    }
-
-    @Override
-    protected String stream() {
-        return "de.evoal.optimisation.core.specify-candidates";
     }
 }

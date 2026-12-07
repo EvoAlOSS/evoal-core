@@ -208,7 +208,7 @@
     "scope" : "individual",
     "valueType" : "text",
     "list" : false,
-    "description" : "Why the candidate this individual replaced failed a candidate check; set if the replaced candidate is not recorded."
+    "description" : "Why the candidate this individual replaced failed a candidate check. Set if the replaced candidate is not recorded."
   } ],
   "setup" : {
     "evoalVersion" : "${evoal.version}",

@@ -1,8 +1,9 @@
 package de.evoal.optimisation.api.statistics.writer;
 
 import org.eclipse.emf.ecore.EObject;
-import de.evoal.models.v202704.optimisation.memory.Iteration;
+
 import de.evoal.models.core.cdi.EvoalComponent;
+import de.evoal.models.v202704.optimisation.memory.Iteration;
 
 /**
  * Evaluation-specific data writer for evaluation results. The information
@@ -18,6 +19,19 @@ import de.evoal.models.core.cdi.EvoalComponent;
  */
 public interface StatisticsWriter extends EvoalComponent<StatisticsWriter> {
     /**
+     * Adds an optimisation result to the statistics.
+     */
+    void add(final Iteration result);
+
+    /**
+     * @return Whether the writer reads the steps of an iteration ({@link Iteration#getSteps()}).
+     *   Without such a writer, the iterations have no steps. {@code false} by default.
+     */
+    default boolean readsSteps() {
+        return false;
+    }
+
+    /**
      * Starts the statistics of the run. The metric definitions of the run are complete.
      *   Does nothing by default.
      */
@@ -25,20 +39,7 @@ public interface StatisticsWriter extends EvoalComponent<StatisticsWriter> {
     }
 
     /**
-     * Adds an optimisation result to the statistics.
-     */
-    void add(final Iteration result);
-
-    /**
      * Write the statistics since the run is completed.
      */
     void write();
-
-    /**
-     * @return Whether the writer reads the steps of an iteration ({@link Iteration#getSteps()});
-     *   without such a writer, the iterations have no steps. {@code false} by default.
-     */
-    default boolean readsSteps() {
-        return false;
-    }
 }

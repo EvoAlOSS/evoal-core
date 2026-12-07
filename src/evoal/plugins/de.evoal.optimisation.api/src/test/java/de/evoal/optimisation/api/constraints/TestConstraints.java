@@ -13,6 +13,11 @@ public final class TestConstraints {
     private TestConstraints() {
     }
 
+    private static Constraint constraint(final int number, final String group) {
+        return new Constraint(number, group, "c" + number, ConstraintKind.INEQUALITY, false, List.of(), List.of(),
+                              Map.of(), values -> 0.0, null);
+    }
+
     /**
      * @param groups The group of every constraint, in their order.
      * @return The constraints, numbered from 1.
@@ -31,11 +36,8 @@ public final class TestConstraints {
      * @return The violation record.
      */
     public static ViolationRecord record(final Constraints constraints, final double... degrees) {
-        return new ViolationRecord(constraints, Arrays.copyOf(degrees, degrees.length));
-    }
+        final double[] copy = Arrays.copyOf(degrees, degrees.length);
 
-    private static Constraint constraint(final int number, final String group) {
-        return new Constraint(number, group, "c" + number, ConstraintKind.INEQUALITY, false, List.of(), List.of(), Map.of(),
-                              values -> 0.0, null);
+        return new ViolationRecord(constraints, copy);
     }
 }

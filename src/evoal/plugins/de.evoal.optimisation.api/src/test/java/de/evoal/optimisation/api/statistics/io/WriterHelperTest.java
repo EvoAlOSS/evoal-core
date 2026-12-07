@@ -14,6 +14,10 @@ import org.mockito.InOrder;
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 
+/**
+ * The write helpers ({@link WriterHelper}): an output that fails is stopped once and not written or flushed any
+ *   more.
+ */
 public class WriterHelperTest {
     private static final Object[] FIRST_RECORD = {0, 1.5};
 
@@ -72,15 +76,6 @@ public class WriterHelperTest {
     @Nested
     @DisplayName("given an output that fails to write")
     class FailingOutput {
-        @BeforeEach
-        public void failTheWrites() throws Exception {
-            final WriterException failure = new WriterException("The disk is full.", null);
-
-            Mockito.doThrow(failure)
-                   .when(writer)
-                   .addRecord(ArgumentMatchers.any());
-        }
-
         @Test
         public void aLaterRecordIsNotWritten() throws Exception {
             // given
@@ -91,6 +86,15 @@ public class WriterHelperTest {
 
             // then
             Mockito.verify(writer, Mockito.never()).addRecord(SECOND_RECORD);
+        }
+
+        @BeforeEach
+        public void setUp() throws Exception {
+            final WriterException failure = new WriterException("The disk is full.", null);
+
+            Mockito.doThrow(failure)
+                   .when(writer)
+                   .addRecord(ArgumentMatchers.any());
         }
 
         @Test

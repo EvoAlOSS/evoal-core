@@ -61,15 +61,28 @@ public final class FitnessLayout {
     }
 
     /**
+     * @return Whether the component at the position has the name.
+     */
+    private boolean hasName(final int index, final String name) {
+        final FitnessComponent component = components.get(index);
+
+        return component.name()
+                        .equals(name);
+    }
+
+    /**
      * @param name The name of a component.
      * @return The position of the component.
      * @throws IllegalArgumentException if the layout has no component with this name.
      */
     public int indexOf(final String name) {
-        return IntStream.range(0, components.size())
-                        .filter(index -> components.get(index).name().equals(name))
+        final int size = components.size();
+
+        return IntStream.range(0, size)
+                        .filter(index -> hasName(index, name))
                         .findFirst()
-                        .orElseThrow(() -> new IllegalArgumentException("The fitness has no component '" + name + "'."));
+                        .orElseThrow(() -> new IllegalArgumentException("The fitness has no component '" + name
+                                                                        + "'."));
     }
 
     /**

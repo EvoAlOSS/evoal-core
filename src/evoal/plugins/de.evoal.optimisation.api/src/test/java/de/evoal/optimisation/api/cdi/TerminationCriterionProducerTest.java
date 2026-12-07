@@ -25,6 +25,9 @@ import de.evoal.optimisation.api.evaluation.EvaluationCount;
 import de.evoal.optimisation.api.evaluation.EvaluationService;
 import de.evoal.optimisation.api.evaluation.ExhaustionPolicy;
 
+/**
+ * The {@link TerminationCriterionProducer}: the criteria of an algorithm declare their evaluation budgets.
+ */
 public class TerminationCriterionProducerTest {
     private final EObject algorithm = Mockito.mock(EObject.class);
 
@@ -35,6 +38,18 @@ public class TerminationCriterionProducerTest {
     private final AttributeHelper helper = Mockito.mock(AttributeHelper.class);
 
     private final TerminationCriterionProducer producer = new TerminationCriterionProducer();
+
+    private void inject(final String name, final Object value) throws Exception {
+        final Field field = TerminationCriterionProducer.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(producer, value);
+    }
+
+    @BeforeEach
+    public void injectDependencies() throws Exception {
+        inject("evaluationService", evaluationService);
+        inject("helper", helper);
+    }
 
     /**
      * A criterion that declares a budget of 300 real evaluations.
@@ -49,18 +64,6 @@ public class TerminationCriterionProducerTest {
         public boolean shouldTerminate(final Iteration iteration) {
             return false;
         }
-    }
-
-    private void inject(final String name, final Object value) throws Exception {
-        final Field field = TerminationCriterionProducer.class.getDeclaredField(name);
-        field.setAccessible(true);
-        field.set(producer, value);
-    }
-
-    @BeforeEach
-    public void injectDependencies() throws Exception {
-        inject("evaluationService", evaluationService);
-        inject("helper", helper);
     }
 
     @Nested

@@ -31,6 +31,10 @@ import de.evoal.optimisation.api.model.IndividualIDGenerator;
 import de.evoal.optimisation.main.evaluation.BestCurrentEstimate;
 import de.evoal.optimisation.main.evaluation.BestRecord;
 
+/**
+ * The best candidate so far ({@link BestSoFarTracker}) after an iteration that an exhausted budget
+ *   interrupted, for new and for re-evaluated candidates.
+ */
 public class BestSoFarTrackerTest {
     /**
      * The execution of the recorded iterations.

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -22,10 +23,15 @@ import de.evoal.optimisation.api.constraints.LinearForm;
  * Base class of the repairs of linear constraints: accepts only constraints with a
  *   {@link LinearForm} that reads at least one search feature, and writes repaired values
  *   into a copy of the candidate. A written value is moved into the bounds of the feature in
- *   the DDL (an exclusive bound of an integer feature is replaced by the next integer inside);
- *   the value of an integer feature is rounded to the nearest integer before.
+ *   the DDL (an exclusive bound of an integer feature is replaced by the next integer inside).
+ *   The value of an integer feature is rounded to the nearest integer before.
  */
 public abstract class AbstractConstraintRepair implements ConstraintRepair {
+    /**
+     * The largest number of steps of {@link #ontoFeasibleSide}.
+     */
+    private static final int MAXIMUM_STEPS = 64;
+
     /**
      * The bounds of the features in the DDL.
      */
@@ -42,7 +48,9 @@ public abstract class AbstractConstraintRepair implements ConstraintRepair {
             return Optional.of("it reads no search feature");
         }
 
-        return cannotRepair(constraint, form.get());
+        final LinearForm linearForm = form.get();
+
+        return cannotRepair(constraint, linearForm);
     }
 
     /**
@@ -62,33 +70,63 @@ public abstract class AbstractConstraintRepair implements ConstraintRepair {
      * @return Whether the feature has integer values.
      */
     protected static boolean isInteger(final EStructuralFeature feature) {
-        return EClassifierHelper.isLongOrShorter(feature.getEType());
+        final EClassifier type = feature.getEType();
+
+        return EClassifierHelper.isLongOrShorter(type);
     }
 
     /**
-     * The largest number of steps of {@link #ontoFeasibleSide}.
+     * @param constraint A constraint on search features.
+     * @param values The values of its search features.
+     * @return Whether the values violate the constraint: g < 0 for an inequality, g != 0 for
+     *   an equality.
      */
-    private static final int MAXIMUM_STEPS = 64;
+    protected static boolean isViolated(final Constraint constraint,
+                                        final Map<EStructuralFeature, Double> values) {
+        final double g = valueOf(constraint, values);
+
+        return constraint.kind() == ConstraintKind.EQUALITY ? g != 0.0 : g < 0.0;
+    }
 
     /**
      * Moves the values of the features of an inequality by the smallest representable steps
      *   in the direction of its coefficients until it is satisfied, at most
      *   {@value #MAXIMUM_STEPS} steps. A value on the hyperplane of the constraint can violate
-     *   it by a rounding error; this keeps it on the feasible side. Equalities are not changed.
+     *   it by a rounding error, and this keeps it on the feasible side. Equalities are not
+     *   changed.
      *
      * @param constraint A linear constraint.
-     * @param values The values of the search features; they are changed.
+     * @param values The values of the search features. They are changed.
      */
-    protected static void ontoFeasibleSide(final Constraint constraint, final Map<EStructuralFeature, Double> values) {
+    protected static void ontoFeasibleSide(final Constraint constraint,
+                                           final Map<EStructuralFeature, Double> values) {
         if(constraint.kind() != ConstraintKind.INEQUALITY) {
             return;
         }
 
-        final LinearForm form = constraint.linearForm().orElseThrow();
+        final LinearForm form = constraint.linearForm()
+                                          .orElseThrow();
         for(int step = 0; step < MAXIMUM_STEPS && valueOf(constraint, values) < 0.0; ++step) {
-            form.coefficients().forEach((feature, coefficient) -> values.computeIfPresent(feature, (f, value) ->
-                    coefficient > 0.0 ? Math.nextUp(value) : Math.nextDown(value)));
+            stepTowardsFeasibleSide(form, values);
         }
+    }
+
+    /**
+     * @return The next representable value above the value for a positive coefficient, else
+     *   the next one below.
+     */
+    private static double stepOf(final double value, final double coefficient) {
+        return coefficient > 0.0 ? Math.nextUp(value) : Math.nextDown(value);
+    }
+
+    /**
+     * Moves the value of every feature of the form by the smallest representable step in the
+     *   direction of its coefficient.
+     */
+    private static void stepTowardsFeasibleSide(final LinearForm form, final Map<EStructuralFeature, Double> values) {
+        form.coefficients()
+            .forEach((feature, coefficient) -> values.computeIfPresent(feature,
+                                                                       (f, value) -> stepOf(value, coefficient)));
     }
 
     /**
@@ -101,18 +139,6 @@ public abstract class AbstractConstraintRepair implements ConstraintRepair {
     }
 
     /**
-     * @param constraint A constraint on search features.
-     * @param values The values of its search features.
-     * @return Whether the values violate the constraint: g < 0 for an inequality, g != 0 for
-     *   an equality.
-     */
-    protected static boolean isViolated(final Constraint constraint, final Map<EStructuralFeature, Double> values) {
-        final double g = valueOf(constraint, values);
-
-        return constraint.kind() == ConstraintKind.EQUALITY ? g != 0.0 : g < 0.0;
-    }
-
-    /**
      * @param input The candidate.
      * @param feature A numeric search feature.
      * @return The value of the feature.
@@ -122,22 +148,20 @@ public abstract class AbstractConstraintRepair implements ConstraintRepair {
     }
 
     /**
-     * @param input The candidate; it is not changed.
-     * @param values The new values of search features.
-     * @return A copy of the candidate with the values, each rounded for integer features and
-     *   moved into the bounds of its feature.
+     * @param input The candidate.
+     * @param constraints Constraints on search features.
+     * @return The values of the search features the constraints read.
      */
-    protected final TypedEObject write(final TypedEObject input, final Map<EStructuralFeature, Double> values) {
-        final TypedEObject copy = new TypedEObject(input);
+    protected static Map<EStructuralFeature, Double> valuesOf(final TypedEObject input,
+                                                              final List<Constraint> constraints) {
+        final Map<EStructuralFeature, Double> values = new LinkedHashMap<>();
 
-        for(final Map.Entry<EStructuralFeature, Double> entry : values.entrySet()) {
-            final EStructuralFeature feature = entry.getKey();
-            final double value = withinBounds(feature, isInteger(feature) ? Math.rint(entry.getValue()) : entry.getValue());
-
-            copy.eSet(feature, NumericConversions.toType(value, feature.getEType()));
+        for(final Constraint constraint : constraints) {
+            constraint.searchFeatures()
+                      .forEach(feature -> values.computeIfAbsent(feature, f -> valueOf(input, f)));
         }
 
-        return copy;
+        return values;
     }
 
     /**
@@ -157,22 +181,31 @@ public abstract class AbstractConstraintRepair implements ConstraintRepair {
             upper -= 1.0;
         }
 
-        return Math.min(Math.max(value, lower), upper);
+        final double aboveLower = Math.max(value, lower);
+
+        return Math.min(aboveLower, upper);
     }
 
     /**
-     * @param input The candidate.
-     * @param constraints Constraints on search features.
-     * @return The values of the search features the constraints read.
+     * @param input The candidate. It is not changed.
+     * @param values The new values of search features.
+     * @return A copy of the candidate with the values, each rounded for integer features and
+     *   moved into the bounds of its feature.
      */
-    protected static Map<EStructuralFeature, Double> valuesOf(final TypedEObject input, final List<Constraint> constraints) {
-        final Map<EStructuralFeature, Double> values = new LinkedHashMap<>();
+    protected final TypedEObject write(final TypedEObject input, final Map<EStructuralFeature, Double> values) {
+        final TypedEObject copy = new TypedEObject(input);
 
-        for(final Constraint constraint : constraints) {
-            constraint.searchFeatures()
-                      .forEach(feature -> values.computeIfAbsent(feature, f -> valueOf(input, f)));
+        for(final Map.Entry<EStructuralFeature, Double> entry : values.entrySet()) {
+            final EStructuralFeature feature = entry.getKey();
+            final double newValue = entry.getValue();
+            final double rounded = isInteger(feature) ? Math.rint(newValue) : newValue;
+            final double value = withinBounds(feature, rounded);
+            final EClassifier type = feature.getEType();
+            final Object convertedValue = NumericConversions.toType(value, type);
+
+            copy.eSet(feature, convertedValue);
         }
 
-        return values;
+        return copy;
     }
 }

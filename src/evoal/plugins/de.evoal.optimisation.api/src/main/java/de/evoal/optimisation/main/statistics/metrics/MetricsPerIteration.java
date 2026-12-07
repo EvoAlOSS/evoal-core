@@ -83,7 +83,7 @@ public class MetricsPerIteration implements StatisticsWriter {
                               .toList();
 
         final List<Column> columns = new ArrayList<>();
-        columns.add(new Column("iteration", ColumnType.Integer));
+        columns.add(new Column("iteration", ColumnType.INTEGER));
         definitions.stream()
                    .map(MetricsPerIteration::toColumn)
                    .forEach(columns::add);
@@ -105,9 +105,11 @@ public class MetricsPerIteration implements StatisticsWriter {
      */
     private static Column toColumn(final MetricDefinition definition) {
         final boolean isInteger = definition.getValueType() == MetricValueType.INTEGER;
-        final ColumnType type = isInteger ? ColumnType.Integer : ColumnType.Double;
+        final ColumnType type = isInteger ? ColumnType.INTEGER : ColumnType.DOUBLE;
 
-        return new Column(definition.getName(), type);
+        final String name = definition.getName();
+
+        return new Column(name, type);
     }
 
     /**

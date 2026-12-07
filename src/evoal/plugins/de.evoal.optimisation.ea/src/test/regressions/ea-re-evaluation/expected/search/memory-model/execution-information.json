@@ -210,13 +210,13 @@
     "scope" : "individual",
     "valueType" : "real",
     "list" : true,
-    "description" : "Sample standard deviation of every objective over the evaluations, in the order of the objectives; only with at least two evaluations."
+    "description" : "Sample standard deviation of every objective over the evaluations, in the order of the objectives. Set only with at least two evaluations."
   }, {
     "name" : "re-evaluated",
     "scope" : "relationship",
     "valueType" : "boolean",
     "list" : false,
-    "description" : "The member was evaluated once more at the start of the iteration; its output aggregates all its evaluations."
+    "description" : "The member was evaluated once more at the start of the iteration, and its output aggregates all its evaluations."
   }, {
     "name" : "operators",
     "scope" : "relationship",

@@ -12,7 +12,7 @@ public interface ConstraintMeasure extends EvoalComponent<ConstraintMeasure> {
     /**
      * @param constraint The constraint.
      * @param input The candidate (a point of the search space).
-     * @param objectives The result of the optimisation function for the candidate; may be
+     * @param objectives The result of the optimisation function for the candidate, may be
      *   {@code null} if the constraint reads no objectives.
      * @return The degree of violation.
      */

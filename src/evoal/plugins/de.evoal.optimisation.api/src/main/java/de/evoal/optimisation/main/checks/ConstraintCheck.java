@@ -16,6 +16,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.optimisation.api.checks.AbstractCandidateCheck;
@@ -32,7 +33,7 @@ import de.evoal.optimisation.api.run.Candidate;
 /**
  * Fails a new candidate that violates a constraint of its group (DL type
  *   {@code 'constraint-check'}), before the candidate is evaluated. The constraints of the
- *   group are measured with the {@code 'constraint-measure'} of the algorithm; the degrees are
+ *   group are measured with the {@code 'constraint-measure'} of the algorithm. The degrees are
  *   kept on the candidate, so its evaluation does not measure them again. For the reaction
  *   {@code repair}, the configured {@link ConstraintRepair} changes the candidate.
  * <p>
@@ -100,13 +101,26 @@ public class ConstraintCheck extends AbstractCandidateCheck {
         final String configuredGroup = helper.lookup(configuration, "group");
 
         ConstraintRepair constraintRepair = null;
-        final EStructuralFeature repairFeature = configuration.eClass().getEStructuralFeature("repair");
+        final EStructuralFeature repairFeature = configuration.eClass()
+                                                              .getEStructuralFeature("repair");
         if(repairFeature != null && configuration.eIsSet(repairFeature)) {
-            constraintRepair = BeanFactory.createComponent(ConstraintRepair.class, (EObject) configuration.eGet(repairFeature));
+            final EObject repairConfiguration = (EObject) configuration.eGet(repairFeature);
+            constraintRepair = BeanFactory.createComponent(ConstraintRepair.class, repairConfiguration);
         }
 
         final EEnumLiteral fallback = helper.lookup(configuration, "repair-fallback");
-        setUp(configuredGroup, constraintRepair, CheckReaction.of(fallback));
+        final CheckReaction fallbackReaction = CheckReaction.of(fallback);
+        setUp(configuredGroup, constraintRepair, fallbackReaction);
+    }
+
+    /**
+     * @return Whether the measured degree of violation of the constraint is greater than 0.
+     */
+    private static boolean isViolated(final PartialViolationRecord degrees, final Constraint constraint) {
+        final double degree = degrees.degree(constraint)
+                                     .orElseThrow();
+
+        return degree > 0.0;
     }
 
     @Override
@@ -122,12 +136,15 @@ public class ConstraintCheck extends AbstractCandidateCheck {
     /**
      * Validates the configuration and keeps it.
      */
-    private void setUp(final String configuredGroup, final ConstraintRepair constraintRepair, final CheckReaction fallback)
-            throws InitializationException {
+    private void setUp(final String configuredGroup,
+                       final ConstraintRepair constraintRepair,
+                       final CheckReaction fallback) throws InitializationException {
         final Constraints constraints = evaluation.constraints();
         if(!constraints.hasGroup(configuredGroup)) {
+            final Set<String> declaredGroups = constraints.groups();
+
             throw new InitializationException("The 'constraint-check' names the constraint group '" + configuredGroup
-                                              + "', but the DDL declares only " + constraints.groups() + ".");
+                                              + "', but the DDL declares only " + declaredGroups + ".");
         }
 
         final List<Constraint> inGroup = constraints.inGroup(configuredGroup);
@@ -135,9 +152,9 @@ public class ConstraintCheck extends AbstractCandidateCheck {
                                                      .filter(Constraint::usesObjectives)
                                                      .toList();
         if(!onObjectives.isEmpty()) {
-            throw new InitializationException("The 'constraint-check' tests candidates before their evaluation, but the "
-                                              + "group '" + configuredGroup + "' contains constraints on objectives: "
-                                              + onObjectives + ".");
+            throw new InitializationException("The 'constraint-check' tests candidates before their evaluation, but"
+                                              + " the group '" + configuredGroup + "' contains constraints on"
+                                              + " objectives: " + onObjectives + ".");
         }
 
         final boolean repairs = reaction() == CheckReaction.REPAIR;
@@ -146,8 +163,10 @@ public class ConstraintCheck extends AbstractCandidateCheck {
                                               + "reaction 'repair', but no 'repair'.");
         }
         if(!repairs && constraintRepair != null) {
+            final CheckReaction configuredReaction = reaction();
+
             throw new InitializationException("The 'constraint-check' of the group '" + configuredGroup + "' has a "
-                                              + "'repair', but the reaction '" + reaction() + "'.");
+                                              + "'repair', but the reaction '" + configuredReaction + "'.");
         }
         if(fallback == CheckReaction.REPAIR) {
             throw new InitializationException("The 'repair-fallback' of the 'constraint-check' of the group '"
@@ -156,16 +175,16 @@ public class ConstraintCheck extends AbstractCandidateCheck {
 
         if(constraintRepair != null) {
             final String unrepairable = inGroup.stream()
-                                               .flatMap(constraint -> constraintRepair.cannotRepair(constraint)
-                                                                                      .map(reason -> constraint + ": " + reason)
-                                                                                      .stream())
-                                               .collect(Collectors.joining("; "));
+                                               .map(constraint -> unrepairableReason(constraintRepair, constraint))
+                                               .flatMap(Optional::stream)
+                                               .collect(Collectors.joining(" "));
+            final String repairName = constraintRepair.name();
             if(!unrepairable.isEmpty()) {
-                throw new InitializationException("The '" + constraintRepair.name() + "' cannot repair constraints of "
-                                                  + "the group '" + configuredGroup + "': " + unrepairable + ".");
+                throw new InitializationException("The '" + repairName + "' cannot repair constraints of "
+                                                  + "the group '" + configuredGroup + "'. " + unrepairable);
             }
 
-            repair = new Repair(constraintRepair.name(), input -> constraintRepair.repair(input, inGroup), fallback);
+            repair = new Repair(repairName, input -> constraintRepair.repair(input, inGroup), fallback);
         }
 
         group = configuredGroup;
@@ -182,7 +201,8 @@ public class ConstraintCheck extends AbstractCandidateCheck {
      */
     @Override
     public Optional<String> test(final Candidate candidate) {
-        final PartialViolationRecord degrees = evaluation.measure(candidate.input(), groupConstraints);
+        final TypedEObject input = candidate.input();
+        final PartialViolationRecord degrees = evaluation.measure(input, groupConstraints);
         if(!candidate.isEvaluated()) {
             candidate.addMeasuredViolations(degrees);
         }
@@ -193,10 +213,22 @@ public class ConstraintCheck extends AbstractCandidateCheck {
         }
 
         final String violated = groupConstraints.stream()
-                                                .filter(constraint -> degrees.degree(constraint).orElseThrow() > 0.0)
-                                                .map(constraint -> Integer.toString(constraint.number()))
+                                                .filter(constraint -> isViolated(degrees, constraint))
+                                                .map(Constraint::number)
+                                                .map(String::valueOf)
                                                 .collect(Collectors.joining(", "));
 
         return Optional.of("violation " + violation + " of the group '" + group + "' (constraints " + violated + ")");
+    }
+
+    /**
+     * @return Why the repair cannot handle the constraint, as a sentence that starts with the
+     *   constraint, empty if it can.
+     */
+    private static Optional<String> unrepairableReason(final ConstraintRepair constraintRepair,
+                                                       final Constraint constraint) {
+        final Optional<String> reason = constraintRepair.cannotRepair(constraint);
+
+        return reason.map(text -> constraint + ": " + text + ".");
     }
 }

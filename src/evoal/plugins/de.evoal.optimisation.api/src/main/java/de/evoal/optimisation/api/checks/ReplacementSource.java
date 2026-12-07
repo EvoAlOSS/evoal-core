@@ -13,14 +13,14 @@ import de.evoal.optimisation.api.model.InitialCandidatesProvider;
  */
 public final class ReplacementSource {
     /**
-     * Provides the candidates.
-     */
-    private final InitialCandidatesProvider provider;
-
-    /**
      * The candidates of the provider, created with the first replacement.
      */
     private Iterator<TypedEObject> candidates;
+
+    /**
+     * Provides the candidates.
+     */
+    private final InitialCandidatesProvider provider;
 
     /**
      * @param provider Provides the candidates.

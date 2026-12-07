@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+
 import org.mockito.Mockito;
 
 import de.evoal.core.api.utils.AttributeHelper;
@@ -23,6 +25,9 @@ import de.evoal.optimisation.api.evaluation.EvaluationCount;
 import de.evoal.optimisation.api.evaluation.EvaluationService;
 import de.evoal.optimisation.api.evaluation.ExhaustionPolicy;
 
+/**
+ * The combinations of stopping criteria {@link AnyOfCriterion} and {@link AllOfCriterion}.
+ */
 public class CriteriaCombinationTest {
     private final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
 
@@ -51,9 +56,9 @@ public class CriteriaCombinationTest {
      * A criterion with a fixed result that counts how often it was checked.
      */
     private static final class Fixed extends TerminationCriterionImpl {
-        private final boolean result;
-
         private int checks;
+
+        private final boolean result;
 
         Fixed(final boolean result) {
             this.result = result;
@@ -66,62 +71,105 @@ public class CriteriaCombinationTest {
         }
     }
 
-    @Test
-    public void anyOfIsSatisfiedByOneCriterion() {
-        Assertions.assertTrue(new AnyOfCriterion(List.of(new Fixed(false), new Fixed(true))).shouldTerminate(iteration));
-        Assertions.assertFalse(new AnyOfCriterion(List.of(new Fixed(false), new Fixed(false))).shouldTerminate(iteration));
+    @Nested
+    @DisplayName("given criteria with fixed results")
+    class FixedCriteria {
+        @Test
+        public void allOfNeedsAllCriteria() {
+            // given
+            final List<TerminationCriterion> allTrue = List.of(new Fixed(true), new Fixed(true));
+            final List<TerminationCriterion> oneFalse = List.of(new Fixed(true), new Fixed(false));
+            final AllOfCriterion satisfied = new AllOfCriterion(allTrue);
+            final AllOfCriterion unsatisfied = new AllOfCriterion(oneFalse);
+
+            // when
+            final boolean satisfiedTerminates = satisfied.shouldTerminate(iteration);
+            final boolean unsatisfiedTerminates = unsatisfied.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertTrue(satisfiedTerminates);
+            Assertions.assertFalse(unsatisfiedTerminates);
+        }
+
+        @Test
+        public void anyOfIsSatisfiedByOneCriterion() {
+            // given
+            final List<TerminationCriterion> oneTrue = List.of(new Fixed(false), new Fixed(true));
+            final List<TerminationCriterion> allFalse = List.of(new Fixed(false), new Fixed(false));
+            final AnyOfCriterion satisfied = new AnyOfCriterion(oneTrue);
+            final AnyOfCriterion unsatisfied = new AnyOfCriterion(allFalse);
+
+            // when
+            final boolean satisfiedTerminates = satisfied.shouldTerminate(iteration);
+            final boolean unsatisfiedTerminates = unsatisfied.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertTrue(satisfiedTerminates);
+            Assertions.assertFalse(unsatisfiedTerminates);
+        }
+
+        @Test
+        public void combinationsCanBeNested() {
+            // given: any-of(all-of(true, false), all-of(true, true))
+            final List<TerminationCriterion> trueAndFalse = List.of(new Fixed(true), new Fixed(false));
+            final List<TerminationCriterion> trueAndTrue = List.of(new Fixed(true), new Fixed(true));
+            final List<TerminationCriterion> combinations = List.of(new AllOfCriterion(trueAndFalse),
+                                                                    new AllOfCriterion(trueAndTrue));
+            final TerminationCriterion nested = new AnyOfCriterion(combinations);
+
+            // when
+            final boolean terminates = nested.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertTrue(terminates);
+        }
+
+        @Test
+        public void everyCriterionIsCheckedAlthoughTheResultIsDecided() {
+            // given
+            final Fixed afterTrue = new Fixed(false);
+            final Fixed afterFalse = new Fixed(true);
+            final List<TerminationCriterion> trueFirst = List.of(new Fixed(true), afterTrue);
+            final List<TerminationCriterion> falseFirst = List.of(new Fixed(false), afterFalse);
+            final AnyOfCriterion anyOf = new AnyOfCriterion(trueFirst);
+            final AllOfCriterion allOf = new AllOfCriterion(falseFirst);
+
+            // when
+            anyOf.shouldTerminate(iteration);
+            allOf.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertEquals(1, afterTrue.checks);
+            Assertions.assertEquals(1, afterFalse.checks);
+        }
     }
 
-    @Test
-    public void allOfNeedsAllCriteria() {
-        Assertions.assertTrue(new AllOfCriterion(List.of(new Fixed(true), new Fixed(true))).shouldTerminate(iteration));
-        Assertions.assertFalse(new AllOfCriterion(List.of(new Fixed(true), new Fixed(false))).shouldTerminate(iteration));
-    }
+    @Nested
+    @DisplayName("given a combination without criteria")
+    class WithoutCriteria {
+        @Test
+        public void aCombinationWithoutCriteriaIsRejected() throws ReflectiveOperationException {
+            // given
+            final EObject configuration = Mockito.mock(EObject.class, Mockito.RETURNS_DEEP_STUBS);
+            Mockito.when(configuration.eClass().getName()).thenReturn("all-of");
+            final AttributeHelper helper = Mockito.mock(AttributeHelper.class);
+            final List<Object> noCriteria = List.of();
+            Mockito.when(helper.lookup(configuration, "criteria")).thenReturn(noCriteria);
 
-    @Test
-    public void everyCriterionIsCheckedAlthoughTheResultIsDecided() {
-        // given
-        final Fixed afterTrue = new Fixed(false);
-        final Fixed afterFalse = new Fixed(true);
-        final AnyOfCriterion anyOf = new AnyOfCriterion(List.of(new Fixed(true), afterTrue));
-        final AllOfCriterion allOf = new AllOfCriterion(List.of(new Fixed(false), afterFalse));
+            final AllOfCriterion criterion = new AllOfCriterion();
+            final Field field = CriteriaCombination.class.getDeclaredField("helper");
+            field.setAccessible(true);
+            field.set(criterion, helper);
+            final List<TerminationCriterion> none = List.of();
 
-        // when
-        anyOf.shouldTerminate(iteration);
-        allOf.shouldTerminate(iteration);
+            // when
+            final Executable initialisation = () -> criterion.init(configuration);
+            final Executable creation = () -> new AnyOfCriterion(none);
 
-        // then
-        Assertions.assertEquals(1, afterTrue.checks);
-        Assertions.assertEquals(1, afterFalse.checks);
-    }
-
-    @Test
-    public void combinationsCanBeNested() {
-        // given: any-of(all-of(true, false), all-of(true, true))
-        final TerminationCriterion nested = new AnyOfCriterion(List.of(
-                new AllOfCriterion(List.of(new Fixed(true), new Fixed(false))),
-                new AllOfCriterion(List.of(new Fixed(true), new Fixed(true)))));
-
-        // when / then
-        Assertions.assertTrue(nested.shouldTerminate(iteration));
-    }
-
-    @Test
-    public void aCombinationWithoutCriteriaIsRejected() throws Exception {
-        // given
-        final EObject configuration = Mockito.mock(EObject.class, Mockito.RETURNS_DEEP_STUBS);
-        Mockito.when(configuration.eClass().getName()).thenReturn("all-of");
-        final AttributeHelper helper = Mockito.mock(AttributeHelper.class);
-        Mockito.when(helper.lookup(configuration, "criteria")).thenReturn(List.of());
-
-        final AllOfCriterion criterion = new AllOfCriterion();
-        final Field field = CriteriaCombination.class.getDeclaredField("helper");
-        field.setAccessible(true);
-        field.set(criterion, helper);
-
-        // when / then
-        Assertions.assertThrows(InitializationException.class, () -> criterion.init(configuration));
-        Assertions.assertThrows(IllegalArgumentException.class, () -> new AnyOfCriterion(List.of()));
+            // then
+            Assertions.assertThrows(InitializationException.class, initialisation);
+            Assertions.assertThrows(IllegalArgumentException.class, creation);
+        }
     }
 
     @Nested
@@ -159,6 +207,7 @@ public class CriteriaCombinationTest {
 
         @Test
         public void creatingTheCombinationDeclaresNoBudget() {
+            // given
             final List<TerminationCriterion> criteria = List.of(new Budget(5));
 
             // when

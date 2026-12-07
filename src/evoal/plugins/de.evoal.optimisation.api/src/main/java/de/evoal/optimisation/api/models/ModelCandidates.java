@@ -30,7 +30,7 @@ import de.evoal.optimisation.api.builder.ValueDrawer;
  *   search space ({@code data 'x' of instance T}, a containment of the space class), the tables
  *   of their classes and the builder settings of a configured {@code 'tree-method'}. A class is
  *   the class of a DL type or, for data with {@code @EcoreType}, a class of an Ecore metamodel
- *   ({@link EcoreModelTypes}); the tables ask the front-end of each class. The
+ *   ({@link EcoreModelTypes}), and the tables ask the front-end of each class. The
  *   components that create or change models ({@code 'random-population'}, the operators of a
  *   {@code 'model-chromosome'}, {@code 'maximum-size'} and {@code 'maximum-depth'}) share it.
  */
@@ -66,7 +66,8 @@ public class ModelCandidates {
      * @param boundaries The boundaries of the attributes.
      * @param dynamicClasses The classes of the DL types.
      */
-    public ModelCandidates(final Space searchSpace, final FeatureBoundaries boundaries, final DynamicEClassProvider dynamicClasses) {
+    public ModelCandidates(final Space searchSpace, final FeatureBoundaries boundaries,
+                           final DynamicEClassProvider dynamicClasses) {
         this(searchSpace, boundaries, dynamicClasses, new EcoreModels(List.of()));
     }
 
@@ -87,6 +88,27 @@ public class ModelCandidates {
     }
 
     /**
+     * @param settings The settings of a builder.
+     * @param types The tables of the models without weights.
+     * @return The names of the classes that the weights exclude although they end a branch (a
+     *   tree of one object): the repairs of {@code 'maximum-depth'} and {@code 'maximum-size'},
+     *   which insert the smallest subtrees without weights, can still create them.
+     */
+    public static List<String> excludedLeavesOf(final BuildSettings settings, final ModelTypes types) {
+        final SubtypeWeights weights = settings.weights();
+        if(weights.isEmpty()) {
+            return List.of();
+        }
+
+        return types.classes()
+                    .stream()
+                    .filter(eClass -> types.minimumSize(eClass) == 1)
+                    .filter(weights::excludes)
+                    .map(EcoreModels::typeNameOf)
+                    .toList();
+    }
+
+    /**
      * @return The features of the search space that hold models, in the order of the space.
      */
     public List<EReference> modelFeatures() {
@@ -101,31 +123,78 @@ public class ModelCandidates {
     }
 
     /**
+     * @return The value of the attribute of the configuration, empty if the attribute is optional
+     *   and not set.
+     */
+    public static Optional<Object> optionalValue(final EObject configuration, final String name) {
+        final Object value = valueIfSet(configuration, name);
+
+        return Optional.ofNullable(value);
+    }
+
+    /**
+     * @return The problems of the settings for the models whose roots have the given types: a
+     *   missing optional probability, a depth or size limit below what a root needs, and the
+     *   problems of the weights (names that are no class of the models, classes the weights leave
+     *   without a concrete subtype or that cannot end any more).
+     */
+    public static List<String> problemsOfSettings(final BuildSettings settings, final ModelTypes unweighted,
+                                                  final List<EClass> roots) {
+        final SubtypeWeights weights = settings.weights();
+        final List<String> problemsOfWeights = weights.problems(unweighted);
+        final List<String> problems = new ArrayList<>(problemsOfWeights);
+        if(!problems.isEmpty()) {
+            return problems;
+        }
+
+        final ModelTypes types = unweighted.withWeights(weights);
+        final List<String> unweightedProblems = unweighted.problems();
+        types.problems()
+             .stream()
+             .filter(problem -> !unweightedProblems.contains(problem))
+             .map(problem -> "with its 'subtype-weights', " + problem)
+             .forEach(problems::add);
+
+        if(settings.optionalProbability() == null && types.hasOptionalFeatures()) {
+            problems.add("the models have optional attributes, so the 'method' needs an 'optional-probability'");
+        }
+
+        final TreeMethod method = settings.method();
+        final int smallestDepthLimit = method.smallestDepthLimit();
+        final long maximumSize = settings.maximumSize();
+        for(final EClass root : roots) {
+            final int depth = types.minimumDepthOfType(root);
+            final long size = types.minimumSizeOfType(root);
+            final String rootName = root.getName();
+
+            final boolean isTooShallow = depth != ModelTypes.UNBOUNDED && depth > smallestDepthLimit;
+            if(isTooShallow) {
+                problems.add("a model of " + rootName + " needs a depth of at least " + depth
+                             + ", but the 'method' allows " + smallestDepthLimit);
+            }
+
+            final boolean isTooSmall = depth != ModelTypes.UNBOUNDED && size > maximumSize;
+            if(isTooSmall) {
+                problems.add("a model of " + rootName + " needs at least " + size
+                             + " objects, but 'maximum-size' is " + maximumSize);
+            }
+        }
+
+        return problems;
+    }
+
+    private static int requiredInteger(final EObject configuration, final String name) {
+        final EClass configurationClass = configuration.eClass();
+        final EStructuralFeature feature = configurationClass.getEStructuralFeature(name);
+
+        return (Integer) configuration.eGet(feature);
+    }
+
+    /**
      * @return The search space.
      */
     public Space searchSpace() {
         return searchSpace;
-    }
-
-    /**
-     * @return The tables of the classes of all models of the search space.
-     */
-    public ModelTypes types() {
-        if(types == null) {
-            final List<EClass> roots = modelFeatures().stream()
-                                                      .map(EReference::getEReferenceType)
-                                                      .toList();
-            types = new ModelTypes(new ClassModelTypes(new DlModelTypes(dynamicClasses), new EcoreModelTypes(ecoreModels)), values(), roots);
-        }
-
-        return types;
-    }
-
-    /**
-     * @return Draws the values of the attributes within their boundaries.
-     */
-    public ValueDrawer values() {
-        return new ValueDrawer(boundaries);
     }
 
     /**
@@ -138,102 +207,10 @@ public class ModelCandidates {
         final Double optionalProbability = (Double) valueIfSet(method, "optional-probability");
         final long sizeLimit = maximumSize == null ? BuildSettings.NO_SIZE_LIMIT : maximumSize;
 
-        return new BuildSettings(treeMethodOf(method), sizeLimit, optionalProbability, weightsOf(method));
-    }
+        final TreeMethod treeMethod = treeMethodOf(method);
+        final SubtypeWeights weights = weightsOf(method);
 
-    /**
-     * @param settings The settings of a builder.
-     * @param types The tables of the models without weights.
-     * @return The names of the classes that the weights exclude although they end a branch (a
-     *   tree of one object): the repairs of {@code 'maximum-depth'} and {@code 'maximum-size'},
-     *   which insert the smallest subtrees without weights, can still create them.
-     */
-    public static List<String> excludedLeavesOf(final BuildSettings settings, final ModelTypes types) {
-        if(settings.weights().isEmpty()) {
-            return List.of();
-        }
-
-        return types.classes()
-                    .stream()
-                    .filter(eClass -> types.minimumSize(eClass) == 1)
-                    .filter(eClass -> settings.weights().excludes(eClass))
-                    .map(EcoreModels::typeNameOf)
-                    .toList();
-    }
-
-    /**
-     * @return The problems of the settings for the models whose roots have the given types: a
-     *   missing optional probability, a depth or size limit below what a root needs, and the
-     *   problems of the weights (names that are no class of the models, classes the weights leave
-     *   without a concrete subtype or that cannot end any more).
-     */
-    public static List<String> problemsOfSettings(final BuildSettings settings, final ModelTypes unweighted,
-                                                  final List<EClass> roots) {
-        final List<String> problems = new ArrayList<>(settings.weights().problems(unweighted));
-        if(!problems.isEmpty()) {
-            return problems;
-        }
-
-        final ModelTypes types = unweighted.withWeights(settings.weights());
-        types.problems()
-             .stream()
-             .filter(problem -> !unweighted.problems().contains(problem))
-             .map(problem -> "with its 'subtype-weights', " + problem)
-             .forEach(problems::add);
-
-        if(settings.optionalProbability() == null && types.hasOptionalFeatures()) {
-            problems.add("the models have optional attributes, so the 'method' needs an 'optional-probability'");
-        }
-
-        final int smallestDepthLimit = settings.method().smallestDepthLimit();
-        for(final EClass root : roots) {
-            final int depth = types.minimumDepthOfType(root);
-            final long size = types.minimumSizeOfType(root);
-
-            final boolean isTooShallow = depth != ModelTypes.UNBOUNDED && depth > smallestDepthLimit;
-            if(isTooShallow) {
-                problems.add("a model of " + root.getName() + " needs a depth of at least " + depth
-                             + ", but the 'method' allows " + smallestDepthLimit);
-            }
-
-            final boolean isTooSmall = depth != ModelTypes.UNBOUNDED && size > settings.maximumSize();
-            if(isTooSmall) {
-                problems.add("a model of " + root.getName() + " needs at least " + size
-                             + " objects, but 'maximum-size' is " + settings.maximumSize());
-            }
-        }
-
-        return problems;
-    }
-
-    /**
-     * @return The value of the attribute of the configuration; empty if the attribute is optional
-     *   and not set.
-     */
-    public static Optional<Object> optionalValue(final EObject configuration, final String name) {
-        return Optional.ofNullable(valueIfSet(configuration, name));
-    }
-
-    /**
-     * @return The {@code 'subtype-weights'} of a {@code 'tree-method'}, none if the attribute is
-     *   not set.
-     */
-    private static SubtypeWeights weightsOf(final EObject method) {
-        final Object configured = valueIfSet(method, "subtype-weights");
-        if(!(configured instanceof List<?> entries) || entries.isEmpty()) {
-            return SubtypeWeights.NONE;
-        }
-
-        final List<String> names = new ArrayList<>();
-        final List<Double> weights = new ArrayList<>();
-        for(final Object entry : entries) {
-            // both attributes are required; eIsSet is false for a weight of 0.0, the EMF default
-            final EObject weight = (EObject) entry;
-            names.add((String) weight.eGet(weight.eClass().getEStructuralFeature("subtype")));
-            weights.add(((Number) weight.eGet(weight.eClass().getEStructuralFeature("weight"))).doubleValue());
-        }
-
-        return SubtypeWeights.of(names, weights);
+        return new BuildSettings(treeMethod, sizeLimit, optionalProbability, weights);
     }
 
     private static TreeMethod treeMethodOf(final EObject method) {
@@ -251,19 +228,68 @@ public class ModelCandidates {
         };
     }
 
-    private static int requiredInteger(final EObject configuration, final String name) {
-        final EStructuralFeature feature = configuration.eClass().getEStructuralFeature(name);
+    /**
+     * @return The tables of the classes of all models of the search space.
+     */
+    public ModelTypes types() {
+        if(types == null) {
+            final List<EClass> roots = modelFeatures().stream()
+                                                      .map(EReference::getEReferenceType)
+                                                      .toList();
+            final ModelTypeSource dlTypes = new DlModelTypes(dynamicClasses);
+            final ModelTypeSource ecoreTypes = new EcoreModelTypes(ecoreModels);
+            final ModelTypeSource source = new ClassModelTypes(dlTypes, ecoreTypes);
+            final ValueDrawer values = values();
+            types = new ModelTypes(source, values, roots);
+        }
 
-        return (Integer) configuration.eGet(feature);
+        return types;
     }
 
     private static Object valueIfSet(final EObject configuration, final String name) {
-        final EStructuralFeature feature = configuration.eClass().getEStructuralFeature(name);
+        final EClass configurationClass = configuration.eClass();
+        final EStructuralFeature feature = configurationClass.getEStructuralFeature(name);
         if(feature == null || !configuration.eIsSet(feature)) {
             return null;
         }
 
         return configuration.eGet(feature);
+    }
+
+    /**
+     * @return Draws the values of the attributes within their boundaries.
+     */
+    public ValueDrawer values() {
+        return new ValueDrawer(boundaries);
+    }
+
+    /**
+     * @return The {@code 'subtype-weights'} of a {@code 'tree-method'}, none if the attribute is
+     *   not set.
+     */
+    private static SubtypeWeights weightsOf(final EObject method) {
+        final Object configured = valueIfSet(method, "subtype-weights");
+        if(!(configured instanceof List<?> entries) || entries.isEmpty()) {
+            return SubtypeWeights.NONE;
+        }
+
+        final List<String> names = new ArrayList<>();
+        final List<Double> weights = new ArrayList<>();
+        for(final Object entry : entries) {
+            // both attributes are required: eIsSet is false for a weight of 0.0, the EMF default
+            final EObject weight = (EObject) entry;
+            final EClass weightClass = weight.eClass();
+            final EStructuralFeature subtypeFeature = weightClass.getEStructuralFeature("subtype");
+            final EStructuralFeature weightFeature = weightClass.getEStructuralFeature("weight");
+            final String subtype = (String) weight.eGet(subtypeFeature);
+            final Number value = (Number) weight.eGet(weightFeature);
+            final double weightValue = value.doubleValue();
+
+            names.add(subtype);
+            weights.add(weightValue);
+        }
+
+        return SubtypeWeights.of(names, weights);
     }
 
     /**
@@ -281,11 +307,16 @@ public class ModelCandidates {
 
         @Override
         public boolean isOptional(final EStructuralFeature feature) {
-            return sourceOf(feature.getEContainingClass()).isOptional(feature);
+            final EClass containingClass = feature.getEContainingClass();
+
+            return sourceOf(containingClass).isOptional(feature);
         }
 
         private ModelTypeSource sourceOf(final EClass eClass) {
-            return DynamicEClassProvider.toClassDefinition(eClass).isPresent() ? dl : ecore;
+            final boolean isDlClass = DynamicEClassProvider.toClassDefinition(eClass)
+                                                           .isPresent();
+
+            return isDlClass ? dl : ecore;
         }
     }
 

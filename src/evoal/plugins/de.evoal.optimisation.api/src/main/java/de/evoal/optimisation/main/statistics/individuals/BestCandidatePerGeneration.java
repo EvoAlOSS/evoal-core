@@ -15,6 +15,9 @@ import de.evoal.optimisation.api.statistics.writer.AbstractCandidateStatisticsWr
 @Named("de.evoal.optimisation.core.best-candidate-per-iteration")
 @Dependent
 public class BestCandidatePerGeneration extends AbstractCandidateStatisticsWriter {
+    /**
+     * Creates the writer of the best individuals of every iteration.
+     */
     public BestCandidatePerGeneration() {
         super(Iteration::bestIndividuals, "best-candidate-per-iteration");
     }

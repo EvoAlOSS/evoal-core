@@ -48,6 +48,19 @@ public enum EvaluationCount {
     }
 
     /**
+     * @param numberOfEvaluations The number of evaluations of a source.
+     * @return The sum of the numbers of the counted sources.
+     */
+    public long count(final @NonNull ToLongFunction<EvaluationSource> numberOfEvaluations) {
+        long sum = 0;
+        for(final EvaluationSource source : sources) {
+            sum += numberOfEvaluations.applyAsLong(source);
+        }
+
+        return sum;
+    }
+
+    /**
      * @return The name of the metric that holds the budget, e.g.,
      *   {@code evaluations.real.budget} or {@code evaluations.all.budget}.
      */
@@ -67,19 +80,6 @@ public enum EvaluationCount {
      */
     public boolean includes(final @NonNull EvaluationSource source) {
         return sources.contains(source);
-    }
-
-    /**
-     * @param numberOfEvaluations The number of evaluations of a source.
-     * @return The sum of the numbers of the counted sources.
-     */
-    public long count(final @NonNull ToLongFunction<EvaluationSource> numberOfEvaluations) {
-        long sum = 0;
-        for(final EvaluationSource source : sources) {
-            sum += numberOfEvaluations.applyAsLong(source);
-        }
-
-        return sum;
     }
 
     /**

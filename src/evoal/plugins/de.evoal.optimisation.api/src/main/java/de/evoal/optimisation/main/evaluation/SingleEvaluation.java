@@ -22,8 +22,13 @@ public class SingleEvaluation implements EvaluationStrategy {
     public static final EvaluationStrategy INSTANCE = new SingleEvaluation();
 
     @Override
-    public int samplesOfNewCandidates() {
-        return 1;
+    public SampleAggregation aggregation() {
+        return null;
+    }
+
+    @Override
+    public EvaluationStrategy init(final EObject configuration) {
+        return this;
     }
 
     @Override
@@ -32,12 +37,7 @@ public class SingleEvaluation implements EvaluationStrategy {
     }
 
     @Override
-    public SampleAggregation aggregation() {
-        return null;
-    }
-
-    @Override
-    public EvaluationStrategy init(final EObject configuration) {
-        return this;
+    public int samplesOfNewCandidates() {
+        return 1;
     }
 }

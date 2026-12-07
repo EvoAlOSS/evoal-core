@@ -8,7 +8,7 @@ import org.eclipse.emf.ecore.EEnumLiteral;
  */
 public enum CheckReaction {
     /**
-     * The failure is reported; the candidate stays unchanged.
+     * The failure is reported, and the candidate stays unchanged.
      */
     WARN("warn"),
 
@@ -42,7 +42,9 @@ public enum CheckReaction {
      * @throws IllegalArgumentException if the literal is unknown.
      */
     public static CheckReaction of(final EEnumLiteral literal) {
-        return of(literal.getName());
+        final String name = literal.getName();
+
+        return of(name);
     }
 
     /**

@@ -32,7 +32,7 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  *   number of individuals of the iteration that violate the group, and
  *   {@code violation-<group>}, the sum of their violations of the group. The individuals are
  *   the ones that survive the iteration (the population, as in
- *   {@code 'candidates-per-iteration'}); their degrees are the properties
+ *   {@code 'candidates-per-iteration'}), and their degrees are the properties
  *   {@code violation-<n>} of the memory model.
  */
 @Dependent
@@ -112,10 +112,10 @@ public class ConstraintStatistics implements StatisticsWriter {
         }
 
         final List<Column> columns = new ArrayList<>();
-        columns.add(new Column("iteration", ColumnType.Integer));
+        columns.add(new Column("iteration", ColumnType.INTEGER));
         for(final String group : constraints.groups()) {
-            columns.add(new Column("infeasible-" + group, ColumnType.Integer));
-            columns.add(new Column("violation-" + group, ColumnType.Double));
+            columns.add(new Column("infeasible-" + group, ColumnType.INTEGER));
+            columns.add(new Column("violation-" + group, ColumnType.DOUBLE));
         }
 
         try {
@@ -161,7 +161,9 @@ public class ConstraintStatistics implements StatisticsWriter {
         double sum = 0.0;
 
         for(final Constraint constraint : inGroup) {
-            final Object degree = individual.getProperties().get(ViolationRecord.propertyName(constraint));
+            final String property = ViolationRecord.propertyName(constraint);
+            final Object degree = individual.getProperties()
+                                            .get(property);
             if(degree instanceof Number number) {
                 sum += number.doubleValue();
             }

@@ -38,10 +38,10 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  *     {@code correlation-<n>}, the empirical correlation of the two features (Pearson for a
  *     linear correlation, K. Pearson: Mathematical contributions to the theory of evolution.
  *     III. Regression, heredity, and panmixia. Philosophical Transactions A 187, 1896,
- *     pp. 253-318; Spearman with average ranks for ties if a feature is ordinal, C. Spearman:
+ *     pp. 253-318, or Spearman with average ranks for ties if a feature is ordinal, C. Spearman:
  *     The proof and measurement of association between two things. American Journal of
  *     Psychology 15(1), 1904, pp. 72-101), and {@code deviation-<n>}, the empirical minus
- *     the declared coefficient;</li>
+ *     the declared coefficient.</li>
  *   <li>with {@code 'covariance-difference'}: {@code covariance-difference-<n>}, the
  *     covariance of the two features in the population minus the one in the initial
  *     population.</li>
@@ -142,9 +142,17 @@ public class CorrelationStatistics implements StatisticsWriter {
                                               + "declares none.");
         }
 
-        correlations = measured(problemCorrelations.correlations().all());
+        final List<Correlation> all = problemCorrelations.correlations()
+                                                         .all();
+        correlations = measured(all);
 
         return this;
+    }
+
+    private static List<Correlation> measured(final List<Correlation> all) {
+        return all.stream()
+                  .filter(correlation -> correlation.kind() != CorrelationKind.NOMINAL)
+                  .toList();
     }
 
     /**
@@ -157,16 +165,16 @@ public class CorrelationStatistics implements StatisticsWriter {
         }
 
         final List<Column> columns = new ArrayList<>();
-        columns.add(new Column("iteration", ColumnType.Integer));
+        columns.add(new Column("iteration", ColumnType.INTEGER));
         for(final Correlation correlation : correlations) {
             final int n = correlation.number();
             if(empirical) {
-                columns.add(new Column("n-" + n, ColumnType.Integer));
-                columns.add(new Column("correlation-" + n, ColumnType.Double));
-                columns.add(new Column("deviation-" + n, ColumnType.Double));
+                columns.add(new Column("n-" + n, ColumnType.INTEGER));
+                columns.add(new Column("correlation-" + n, ColumnType.DOUBLE));
+                columns.add(new Column("deviation-" + n, ColumnType.DOUBLE));
             }
             if(covariance) {
-                columns.add(new Column("covariance-difference-" + n, ColumnType.Double));
+                columns.add(new Column("covariance-difference-" + n, ColumnType.DOUBLE));
             }
         }
 
@@ -178,7 +186,7 @@ public class CorrelationStatistics implements StatisticsWriter {
     }
 
     /**
-     * @return The row of the iteration; the first iteration is the initial population of the
+     * @return The row of the iteration. The first iteration is the initial population of the
      *   covariance difference.
      */
     Object[] toRecord(final Iteration iteration) {
@@ -186,7 +194,8 @@ public class CorrelationStatistics implements StatisticsWriter {
                                                     .map(Individual::getInput)
                                                     .toList();
         final List<Object> record = new ArrayList<>();
-        record.add(iteration.getNumber());
+        final int number = iteration.getNumber();
+        record.add(number);
 
         final boolean initial = initialCovariances == null;
         if(initial) {
@@ -200,10 +209,14 @@ public class CorrelationStatistics implements StatisticsWriter {
             final double[] second = values[1];
 
             if(empirical) {
-                final Double empiricalCoefficient = CorrelationEstimator.coefficient(correlation.kind(), first, second);
+                final CorrelationKind kind = correlation.kind();
+                final Double empiricalCoefficient = CorrelationEstimator.coefficient(kind, first, second);
+                final Double deviation = empiricalCoefficient == null
+                        ? null
+                        : empiricalCoefficient - correlation.coefficient();
                 record.add((long) first.length);
                 record.add(empiricalCoefficient);
-                record.add(empiricalCoefficient == null ? null : empiricalCoefficient - correlation.coefficient());
+                record.add(deviation);
             }
 
             final Double currentCovariance = CorrelationEstimator.covariance(first, second);
@@ -212,19 +225,25 @@ public class CorrelationStatistics implements StatisticsWriter {
             }
             if(covariance) {
                 final double initialCovariance = initialCovariances[i];
-                record.add(currentCovariance == null || Double.isNaN(initialCovariance)
-                                   ? null
-                                   : currentCovariance - initialCovariance);
+                final boolean unknown = currentCovariance == null || Double.isNaN(initialCovariance);
+                final Double difference = unknown ? null : currentCovariance - initialCovariance;
+                record.add(difference);
             }
         }
 
         return record.toArray();
     }
 
-    private static List<Correlation> measured(final List<Correlation> all) {
-        return all.stream()
-                  .filter(correlation -> correlation.kind() != CorrelationKind.NOMINAL)
-                  .toList();
+    /**
+     * @return The value of the feature, looked up by its name in the space of the member.
+     */
+    private static double valueOf(final TypedEObject member, final EStructuralFeature feature) {
+        final String name = feature.getName();
+        final EStructuralFeature own = member.eClass()
+                                             .getEStructuralFeature(name);
+        final Number value = (Number) member.eGet(own);
+
+        return value.doubleValue();
     }
 
     /**
@@ -235,8 +254,10 @@ public class CorrelationStatistics implements StatisticsWriter {
         final List<double[]> pairs = new ArrayList<>();
 
         for(final TypedEObject member : members) {
-            final double first = valueOf(member, correlation.first());
-            final double second = valueOf(member, correlation.second());
+            final EStructuralFeature firstFeature = correlation.first();
+            final EStructuralFeature secondFeature = correlation.second();
+            final double first = valueOf(member, firstFeature);
+            final double second = valueOf(member, secondFeature);
             if(correlation.appliesTo(first, second)) {
                 pairs.add(new double[] {first, second});
             }
@@ -249,15 +270,6 @@ public class CorrelationStatistics implements StatisticsWriter {
         }
 
         return values;
-    }
-
-    /**
-     * @return The value of the feature, looked up by its name in the space of the member.
-     */
-    private static double valueOf(final TypedEObject member, final EStructuralFeature feature) {
-        final EStructuralFeature own = member.eClass().getEStructuralFeature(feature.getName());
-
-        return ((Number) member.eGet(own)).doubleValue();
     }
 
     /**

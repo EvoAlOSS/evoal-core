@@ -13,6 +13,7 @@ import org.mockito.Mockito;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
@@ -30,6 +31,10 @@ import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.api.fitness.Goals;
 import de.evoal.optimisation.main.fitness.AbsoluteDistance;
 
+/**
+ * The stopping criterion {@link TargetValueCriterion}, which stops the run when the best individual so far reaches
+ *   a target value of an objective.
+ */
 public class TargetValueCriterionTest {
     /**
      * The optimisation space with the objectives {@code y} and {@code z}.
@@ -54,7 +59,8 @@ public class TargetValueCriterionTest {
         final TargetValueCriterion criterion = new TargetValueCriterion();
         inject(criterion, "evaluator", evaluator);
         inject(criterion, "helper", helper);
-        inject(criterion, "goals", new Goals(List.of(goals)));
+        final List<Goal> goalList = List.of(goals);
+        inject(criterion, "goals", new Goals(goalList));
 
         Mockito.when(helper.<EStructuralFeature>lookup(configuration, "objective")).thenReturn(Y);
         Mockito.when(evaluator.attributeToDouble(configuration, "target")).thenReturn(target);
@@ -62,13 +68,6 @@ public class TargetValueCriterionTest {
         criterion.init(configuration);
 
         return criterion;
-    }
-
-    private static void inject(final TargetValueCriterion criterion, final String fieldName, final Object value)
-            throws Exception {
-        final Field field = TargetValueCriterion.class.getDeclaredField(fieldName);
-        field.setAccessible(true);
-        field.set(criterion, value);
     }
 
     /**
@@ -83,10 +82,18 @@ public class TargetValueCriterionTest {
         final IndividualRecord individual = MemoryFactory.eINSTANCE.createIndividualRecord();
         individual.setOutput(output);
         for(int index = 0; index < violations.length; ++index) {
-            individual.getProperties().put("violation-" + (index + 1), violations[index]);
+            final String property = "violation-" + (index + 1);
+            individual.getProperties().put(property, violations[index]);
         }
 
         return individual;
+    }
+
+    private static void inject(final TargetValueCriterion criterion, final String fieldName, final Object value)
+            throws Exception {
+        final Field field = TargetValueCriterion.class.getDeclaredField(fieldName);
+        field.setAccessible(true);
+        field.set(criterion, value);
     }
 
     private static Iteration iteration(final IndividualRecord bestSoFar) {
@@ -106,7 +113,8 @@ public class TargetValueCriterionTest {
             eClass.getEStructuralFeatures().add(feature);
         }
 
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(eClass);
 
         return new Space(eClass);
     }
@@ -115,24 +123,72 @@ public class TargetValueCriterionTest {
     @DisplayName("given a goal minimise and the target 0.01")
     class Minimise {
         @Test
-        public void aValueAboveTheTargetContinues() throws Exception {
+        public void anIterationWithoutBestIndividualContinues() throws Exception {
+            // given
             final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y));
+            final Iteration iteration = iteration(null);
 
-            Assertions.assertFalse(criterion.shouldTerminate(iteration(individual(0.5, 0.0))));
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertFalse(terminates);
         }
 
         @Test
-        public void aValueEqualToTheTargetContinues() throws Exception {
+        public void aValueAboveTheTargetContinues() throws Exception {
+            // given
             final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y));
+            final IndividualRecord bestSoFar = individual(0.5, 0.0);
+            final Iteration iteration = iteration(bestSoFar);
 
-            Assertions.assertFalse(criterion.shouldTerminate(iteration(individual(0.01, 0.0))));
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertFalse(terminates);
         }
 
         @Test
         public void aValueBelowTheTargetStops() throws Exception {
+            // given
             final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y));
+            final IndividualRecord bestSoFar = individual(0.009, 0.0);
+            final Iteration iteration = iteration(bestSoFar);
 
-            Assertions.assertTrue(criterion.shouldTerminate(iteration(individual(0.009, 0.0))));
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertTrue(terminates);
+        }
+
+        @Test
+        public void aValueEqualToTheTargetContinues() throws Exception {
+            // given
+            final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y));
+            final IndividualRecord bestSoFar = individual(0.01, 0.0);
+            final Iteration iteration = iteration(bestSoFar);
+
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertFalse(terminates);
+        }
+
+        @Test
+        public void onlyTheConfiguredObjectiveCounts() throws Exception {
+            // given: z is far below the target, y is not
+            final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y), new Goal.Minimise(Z));
+            final IndividualRecord bestSoFar = individual(0.5, -100.0);
+            final Iteration iteration = iteration(bestSoFar);
+
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertFalse(terminates);
         }
 
         @Test
@@ -144,23 +200,11 @@ public class TargetValueCriterionTest {
             final Iteration iteration = iteration(earlier);
             iteration.setNumber(7);
 
-            // when, then
-            Assertions.assertTrue(criterion.shouldTerminate(iteration));
-        }
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
 
-        @Test
-        public void anIterationWithoutBestIndividualContinues() throws Exception {
-            final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y));
-
-            Assertions.assertFalse(criterion.shouldTerminate(iteration(null)));
-        }
-
-        @Test
-        public void onlyTheConfiguredObjectiveCounts() throws Exception {
-            // given: z is far below the target, y is not
-            final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y), new Goal.Minimise(Z));
-
-            Assertions.assertFalse(criterion.shouldTerminate(iteration(individual(0.5, -100.0))));
+            // then
+            Assertions.assertTrue(terminates);
         }
     }
 
@@ -168,24 +212,45 @@ public class TargetValueCriterionTest {
     @DisplayName("given a goal maximise and the target 10")
     class Maximise {
         @Test
-        public void aValueBelowTheTargetContinues() throws Exception {
+        public void aValueAboveTheTargetStops() throws Exception {
+            // given
             final TargetValueCriterion criterion = criterion(10.0, new Goal.Maximise(Y));
+            final IndividualRecord bestSoFar = individual(10.5, 0.0);
+            final Iteration iteration = iteration(bestSoFar);
 
-            Assertions.assertFalse(criterion.shouldTerminate(iteration(individual(9.5, 0.0))));
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertTrue(terminates);
+        }
+
+        @Test
+        public void aValueBelowTheTargetContinues() throws Exception {
+            // given
+            final TargetValueCriterion criterion = criterion(10.0, new Goal.Maximise(Y));
+            final IndividualRecord bestSoFar = individual(9.5, 0.0);
+            final Iteration iteration = iteration(bestSoFar);
+
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertFalse(terminates);
         }
 
         @Test
         public void aValueEqualToTheTargetContinues() throws Exception {
+            // given
             final TargetValueCriterion criterion = criterion(10.0, new Goal.Maximise(Y));
+            final IndividualRecord bestSoFar = individual(10.0, 0.0);
+            final Iteration iteration = iteration(bestSoFar);
 
-            Assertions.assertFalse(criterion.shouldTerminate(iteration(individual(10.0, 0.0))));
-        }
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
 
-        @Test
-        public void aValueAboveTheTargetStops() throws Exception {
-            final TargetValueCriterion criterion = criterion(10.0, new Goal.Maximise(Y));
-
-            Assertions.assertTrue(criterion.shouldTerminate(iteration(individual(10.5, 0.0))));
+            // then
+            Assertions.assertFalse(terminates);
         }
     }
 
@@ -196,16 +261,28 @@ public class TargetValueCriterionTest {
         public void aValueCloserToTheGoalStops() throws Exception {
             // given: distance of the target 0.1
             final TargetValueCriterion criterion = criterion(5.1, new Goal.Target(Y, 5.0, new AbsoluteDistance()));
+            final IndividualRecord bestSoFar = individual(4.95, 0.0);
+            final Iteration iteration = iteration(bestSoFar);
 
-            // when, then: distance 0.05 on the other side of the goal's target
-            Assertions.assertTrue(criterion.shouldTerminate(iteration(individual(4.95, 0.0))));
+            // when: distance 0.05 on the other side of the goal's target
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertTrue(terminates);
         }
 
         @Test
         public void aValueFartherFromTheGoalContinues() throws Exception {
+            // given
             final TargetValueCriterion criterion = criterion(5.1, new Goal.Target(Y, 5.0, new AbsoluteDistance()));
+            final IndividualRecord bestSoFar = individual(4.8, 0.0);
+            final Iteration iteration = iteration(bestSoFar);
 
-            Assertions.assertFalse(criterion.shouldTerminate(iteration(individual(4.8, 0.0))));
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertFalse(terminates);
         }
     }
 
@@ -213,17 +290,31 @@ public class TargetValueCriterionTest {
     @DisplayName("given constraints")
     class Constraints {
         @Test
-        public void anInfeasibleBestIndividualContinues() throws Exception {
+        public void aFeasibleBestIndividualStops() throws Exception {
+            // given
             final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y));
+            final IndividualRecord bestSoFar = individual(0.0, 0.0, 0.0, 0.0);
+            final Iteration iteration = iteration(bestSoFar);
 
-            Assertions.assertFalse(criterion.shouldTerminate(iteration(individual(0.0, 0.0, 0.0, 0.2))));
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertTrue(terminates);
         }
 
         @Test
-        public void aFeasibleBestIndividualStops() throws Exception {
+        public void anInfeasibleBestIndividualContinues() throws Exception {
+            // given
             final TargetValueCriterion criterion = criterion(0.01, new Goal.Minimise(Y));
+            final IndividualRecord bestSoFar = individual(0.0, 0.0, 0.0, 0.2);
+            final Iteration iteration = iteration(bestSoFar);
 
-            Assertions.assertTrue(criterion.shouldTerminate(iteration(individual(0.0, 0.0, 0.0, 0.0))));
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertFalse(terminates);
         }
     }
 
@@ -232,11 +323,16 @@ public class TargetValueCriterionTest {
     class WithoutGoal {
         @Test
         public void theConfigurationIsRejected() {
+            // when
             final InitializationException exception =
                     Assertions.assertThrows(InitializationException.class,
                                             () -> criterion(0.01, new Goal.Minimise(Z)));
 
-            Assertions.assertTrue(exception.getMessage().contains("'y'"), exception.getMessage());
+            // then
+            final String message = exception.getMessage();
+            final boolean namesTheObjective = message.contains("'y'");
+
+            Assertions.assertTrue(namesTheObjective, message);
         }
     }
 

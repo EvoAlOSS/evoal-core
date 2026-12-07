@@ -3,7 +3,6 @@ package de.evoal.optimisation.main.statistics.individuals;
 import jakarta.inject.Inject;
 
 import de.evoal.core.api.cdi.RunScoped;
-
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 import de.evoal.models.v202704.optimisation.memory.MetricDefinition;
 import de.evoal.models.v202704.optimisation.memory.MetricKind;
@@ -73,7 +72,8 @@ public class ReferenceEvaluations {
             return;
         }
 
-        recorder.define(toDefinition());
+        final MetricDefinition definition = toDefinition();
+        recorder.define(definition);
         recorder.recordExecutionMetric(METRIC_NAME, numberOfEvaluations);
     }
 

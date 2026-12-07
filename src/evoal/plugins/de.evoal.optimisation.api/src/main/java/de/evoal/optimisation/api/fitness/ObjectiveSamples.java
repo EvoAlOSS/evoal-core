@@ -5,13 +5,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import lombok.NonNull;
+
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClassifier;
 
 import de.evoal.languages.model.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.optimisation.api.evaluation.SampleAggregation;
-import lombok.NonNull;
 
 /**
  * The samples of the objectives of a candidate: the results of all evaluations of the
@@ -36,9 +38,9 @@ public final class ObjectiveSamples {
     public static final String STANDARD_DEVIATIONS = "objective-standard-deviations";
 
     /**
-     * The results of the evaluations, in their order.
+     * The aggregate of the samples.
      */
-    private final List<TypedEObject> samples;
+    private final TypedEObject aggregate;
 
     /**
      * How the samples are aggregated, {@code null} for a single sample that is not recorded.
@@ -46,9 +48,9 @@ public final class ObjectiveSamples {
     private final SampleAggregation aggregation;
 
     /**
-     * The aggregate of the samples.
+     * The results of the evaluations, in their order.
      */
-    private final TypedEObject aggregate;
+    private final List<TypedEObject> samples;
 
     private ObjectiveSamples(final List<TypedEObject> samples, final SampleAggregation aggregation) {
         if(samples.isEmpty()) {
@@ -60,42 +62,8 @@ public final class ObjectiveSamples {
 
         this.samples = List.copyOf(samples);
         this.aggregation = aggregation;
-        this.aggregate = aggregation == null || samples.size() == 1 ? samples.getFirst() : aggregate(samples, aggregation);
-    }
-
-    /**
-     * @param output The result of the only evaluation.
-     * @return The samples of a candidate that is evaluated once and whose samples are not
-     *   recorded.
-     */
-    public static ObjectiveSamples single(final @NonNull TypedEObject output) {
-        return new ObjectiveSamples(List.of(output), null);
-    }
-
-    /**
-     * @param samples The results of the evaluations, at least one; the objectives have to be
-     *   real-valued.
-     * @param aggregation How the samples are aggregated.
-     * @return The samples of a candidate.
-     */
-    public static ObjectiveSamples of(final @NonNull List<TypedEObject> samples, final @NonNull SampleAggregation aggregation) {
-        return new ObjectiveSamples(samples, aggregation);
-    }
-
-    /**
-     * @param more The results of further evaluations of the candidate.
-     * @return The samples with the further results.
-     * @throws IllegalStateException for a single sample without aggregation.
-     */
-    public ObjectiveSamples with(final @NonNull List<TypedEObject> more) {
-        if(aggregation == null) {
-            throw new IllegalStateException("A single evaluation has no further samples.");
-        }
-
-        final List<TypedEObject> all = new ArrayList<>(samples);
-        all.addAll(more);
-
-        return new ObjectiveSamples(all, aggregation);
+        final boolean keepsSample = aggregation == null || samples.size() == 1;
+        this.aggregate = keepsSample ? samples.getFirst() : aggregate(samples, aggregation);
     }
 
     /**
@@ -107,51 +75,14 @@ public final class ObjectiveSamples {
     }
 
     /**
-     * @return The results of the evaluations, in their order.
-     */
-    public List<TypedEObject> samples() {
-        return samples;
-    }
-
-    /**
-     * @return The number of samples.
-     */
-    public int size() {
-        return samples.size();
-    }
-
-    /**
-     * @return The properties of the individual: empty for a single sample without
-     *   aggregation, otherwise the number of samples and, from two samples on, the sample
-     *   standard deviations.
-     */
-    public Map<String, Object> toProperties() {
-        if(aggregation == null) {
-            return Map.of();
-        }
-
-        final Map<String, Object> properties = new LinkedHashMap<>();
-        properties.put(SAMPLES, (long) samples.size());
-
-        if(samples.size() >= 2) {
-            final List<Double> deviations = new ArrayList<>();
-            for(final EAttribute objective : objectivesOf(samples.getFirst())) {
-                deviations.add(standardDeviation(valuesOf(samples, objective)));
-            }
-            properties.put(STANDARD_DEVIATIONS, deviations);
-        }
-
-        return properties;
-    }
-
-    /**
      * @return A copy of the first sample whose objectives are the aggregates, converted to the
      *   type of each objective.
      * @throws IllegalArgumentException if an aggregate does not fit the type of its objective,
      *   e.g. the mean of the samples of an integer objective that is no integer.
      */
     private static TypedEObject aggregate(final List<TypedEObject> samples, final SampleAggregation aggregation) {
-        final TypedEObject aggregate = new TypedEObject(samples.getFirst());
+        final TypedEObject first = samples.getFirst();
+        final TypedEObject aggregate = new TypedEObject(first);
 
         for(final EAttribute objective : objectivesOf(aggregate)) {
             final double[] values = valuesOf(samples, objective);
@@ -171,13 +102,38 @@ public final class ObjectiveSamples {
         return output.eClass().getEAllAttributes();
     }
 
-    private static double[] valuesOf(final List<TypedEObject> samples, final EAttribute objective) {
-        final double[] values = new double[samples.size()];
-        for(int i = 0; i < values.length; ++i) {
-            values[i] = ((Number) samples.get(i).eGet(objective)).doubleValue();
-        }
+    /**
+     * @param samples The results of the evaluations, at least one. The objectives have to be
+     *   real-valued.
+     * @param aggregation How the samples are aggregated.
+     * @return The samples of a candidate.
+     */
+    public static ObjectiveSamples of(final @NonNull List<TypedEObject> samples,
+                                      final @NonNull SampleAggregation aggregation) {
+        return new ObjectiveSamples(samples, aggregation);
+    }
 
-        return values;
+    /**
+     * @return The results of the evaluations, in their order.
+     */
+    public List<TypedEObject> samples() {
+        return samples;
+    }
+
+    /**
+     * @param output The result of the only evaluation.
+     * @return The samples of a candidate that is evaluated once and whose samples are not
+     *   recorded.
+     */
+    public static ObjectiveSamples single(final @NonNull TypedEObject output) {
+        return new ObjectiveSamples(List.of(output), null);
+    }
+
+    /**
+     * @return The number of samples.
+     */
+    public int size() {
+        return samples.size();
     }
 
     /**
@@ -193,5 +149,63 @@ public final class ObjectiveSamples {
         }
 
         return Math.sqrt(sum / (values.length - 1));
+    }
+
+    /**
+     * @return The properties of the individual: empty for a single sample without
+     *   aggregation, otherwise the number of samples and, from two samples on, the sample
+     *   standard deviations.
+     */
+    public Map<String, Object> toProperties() {
+        if(aggregation == null) {
+            return Map.of();
+        }
+
+        final Map<String, Object> properties = new LinkedHashMap<>();
+        final long numberOfSamples = samples.size();
+        properties.put(SAMPLES, numberOfSamples);
+
+        if(samples.size() >= 2) {
+            final List<Double> deviations = new ArrayList<>();
+            final TypedEObject first = samples.getFirst();
+            for(final EAttribute objective : objectivesOf(first)) {
+                final double[] values = valuesOf(samples, objective);
+                final double deviation = standardDeviation(values);
+                deviations.add(deviation);
+            }
+            properties.put(STANDARD_DEVIATIONS, deviations);
+        }
+
+        return properties;
+    }
+
+    /**
+     * @return The values of the objective in the samples, in the order of the samples.
+     */
+    private static double[] valuesOf(final List<TypedEObject> samples, final EAttribute objective) {
+        final double[] values = new double[samples.size()];
+        for(int i = 0; i < values.length; ++i) {
+            final Number value = (Number) samples.get(i)
+                                                 .eGet(objective);
+            values[i] = value.doubleValue();
+        }
+
+        return values;
+    }
+
+    /**
+     * @param more The results of further evaluations of the candidate.
+     * @return The samples with the further results.
+     * @throws IllegalStateException for a single sample without aggregation.
+     */
+    public ObjectiveSamples with(final @NonNull List<TypedEObject> more) {
+        if(aggregation == null) {
+            throw new IllegalStateException("A single evaluation has no further samples.");
+        }
+
+        final List<TypedEObject> all = new ArrayList<>(samples);
+        all.addAll(more);
+
+        return new ObjectiveSamples(all, aggregation);
     }
 }

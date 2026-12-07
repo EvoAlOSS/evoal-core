@@ -14,7 +14,7 @@ import de.evoal.core.api.math.EvoalMath;
  * <ul>
  *   <li>the Pearson correlation for a {@link CorrelationKind#LINEAR} correlation, K. Pearson:
  *     Mathematical contributions to the theory of evolution. III. Regression, heredity, and
- *     panmixia. Philosophical Transactions A 187, 1896, pp. 253-318;</li>
+ *     panmixia. Philosophical Transactions A 187, 1896, pp. 253-318,</li>
  *   <li>the Spearman rank correlation with average ranks for ties for a
  *     {@link CorrelationKind#RANK} correlation, C. Spearman: The proof and measurement of
  *     association between two things. American Journal of Psychology 15(1), 1904,
@@ -32,6 +32,17 @@ public final class CorrelationEstimator {
     }
 
     /**
+     * @return atanh(r), infinite for |r| = 1, so that the interval is [r, r]. Rounding errors
+     *   beyond [-1, 1] are clamped.
+     */
+    private static double atanh(final double coefficient) {
+        final double atMostOne = Math.min(1.0, coefficient);
+        final double clamped = Math.max(-1.0, atMostOne);
+
+        return EvoalMath.atanh(clamped);
+    }
+
+    /**
      * @param kind How the correlation is measured, not {@link CorrelationKind#NOMINAL}.
      * @param first The values of the first feature.
      * @param second The values of the second feature, as many as of the first one.
@@ -41,9 +52,14 @@ public final class CorrelationEstimator {
     public static Double coefficient(final CorrelationKind kind, final double[] first, final double[] second) {
         requireMeasurable(kind, first, second);
 
-        return kind == CorrelationKind.RANK
-                ? pearson(ranks(first), ranks(second))
-                : pearson(first, second);
+        if(kind != CorrelationKind.RANK) {
+            return pearson(first, second);
+        }
+
+        final double[] firstRanks = ranks(first);
+        final double[] secondRanks = ranks(second);
+
+        return pearson(firstRanks, secondRanks);
     }
 
     /**
@@ -55,8 +71,12 @@ public final class CorrelationEstimator {
             return null;
         }
 
-        final double firstMean = Arrays.stream(first).average().orElseThrow();
-        final double secondMean = Arrays.stream(second).average().orElseThrow();
+        final double firstMean = Arrays.stream(first)
+                                       .average()
+                                       .orElseThrow();
+        final double secondMean = Arrays.stream(second)
+                                        .average()
+                                        .orElseThrow();
         double sum = 0.0;
         for(int i = 0; i < n; ++i) {
             sum += (first[i] - firstMean) * (second[i] - secondMean);
@@ -83,7 +103,8 @@ public final class CorrelationEstimator {
         Objects.requireNonNull(rankError, "rankError");
         // also rejects NaN
         if(!(0.0 < confidenceLevel && confidenceLevel < 1.0)) {
-            throw new IllegalArgumentException("The confidence level must lie in (0, 1), but is " + confidenceLevel + ".");
+            throw new IllegalArgumentException("The confidence level must lie in (0, 1), but is " + confidenceLevel
+                                               + ".");
         }
 
         final Double coefficient = coefficient(kind, first, second);
@@ -99,7 +120,10 @@ public final class CorrelationEstimator {
         final double z = atanh(coefficient);
         final double halfWidth = quantile * Math.sqrt(variance);
 
-        return new CorrelationEstimate(kind, n, coefficient, EvoalMath.tanh(z - halfWidth), EvoalMath.tanh(z + halfWidth));
+        final double lower = EvoalMath.tanh(z - halfWidth);
+        final double upper = EvoalMath.tanh(z + halfWidth);
+
+        return new CorrelationEstimate(kind, n, coefficient, lower, upper);
     }
 
     /**
@@ -112,8 +136,10 @@ public final class CorrelationEstimator {
             return null;
         }
 
-        final double firstDeviation = Math.sqrt(covariance(first, first));
-        final double secondDeviation = Math.sqrt(covariance(second, second));
+        final Double firstVariance = covariance(first, first);
+        final Double secondVariance = covariance(second, second);
+        final double firstDeviation = Math.sqrt(firstVariance);
+        final double secondDeviation = Math.sqrt(secondVariance);
         if(firstDeviation == 0.0 || secondDeviation == 0.0) {
             return null;
         }
@@ -147,14 +173,6 @@ public final class CorrelationEstimator {
         }
 
         return ranks;
-    }
-
-    /**
-     * @return atanh(r); infinite for |r| = 1, so that the interval is [r, r]. Rounding errors
-     *   beyond [-1, 1] are clamped.
-     */
-    private static double atanh(final double coefficient) {
-        return EvoalMath.atanh(Math.max(-1.0, Math.min(1.0, coefficient)));
     }
 
     private static void requireMeasurable(final CorrelationKind kind, final double[] first, final double[] second) {

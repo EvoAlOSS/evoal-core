@@ -50,9 +50,11 @@ module de.evoal.optimisation.constraint {
      * </ol>
      */
     @Literature { keys := ["pearson1896mathematical", "spearman1904proof"]; }
-    def void 'ranged-correlation'(@RequiresScale { minimum := 'measurement-scale.ordinal'; features := path "."; } data feature1,
+    def void 'ranged-correlation'(@RequiresScale { minimum := 'measurement-scale.ordinal'; features := path "."; }
+                                  data feature1,
                                   expression range1,
-                                  @RequiresScale { minimum := 'measurement-scale.ordinal'; features := path "."; } data feature2,
+                                  @RequiresScale { minimum := 'measurement-scale.ordinal'; features := path "."; }
+                                  data feature2,
                                   expression range2,
                                   @LowerBoundary { boundary := -1.0; inclusive := true; }
                                   @UpperBoundary { boundary := 1.0; inclusive := true; } real coefficient);
@@ -62,7 +64,7 @@ module de.evoal.optimisation.constraint {
      *   problem is not separable in them, e.g.
      *   {@code 'building-block'([data 'x:0', data 'x:7', data 'x:12']);}. The
      *   'linkage-crossover' of the evolutionary algorithm keeps the features of a building
-     *   block together; the 'correlation-aware-mutation' ignores building blocks, since they
+     *   block together. The 'correlation-aware-mutation' ignores building blocks, since they
      *   have no coefficient. A feature may belong to several building blocks. The term
      *   follows Harik and Goldberg 1997, section 2: the linkage of a building block is the
      *   probability that crossover preserves it.

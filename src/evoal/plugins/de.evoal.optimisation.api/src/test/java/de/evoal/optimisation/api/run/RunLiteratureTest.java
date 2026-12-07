@@ -1,5 +1,6 @@
 package de.evoal.optimisation.api.run;
 
+import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -11,20 +12,26 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
 import org.mockito.Mockito;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
+import de.evoal.core.api.literature.CitationList;
 import de.evoal.core.api.literature.LiteratureContributor;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.model.base.definitions.ClassDefinition;
+import de.evoal.languages.model.base.definitions.Definition;
 import de.evoal.languages.model.base.definitions.FunctionDefinition;
 import de.evoal.languages.model.base.expressions.Call;
 import de.evoal.languages.model.base.expressions.ExpressionsFactory;
@@ -37,8 +44,13 @@ import de.evoal.models.v202704.core.CorePackage;
 import de.evoal.models.v202704.optimisation.model.ModelFactory;
 import de.evoal.models.v202704.optimisation.model.OptimisationModule;
 import de.evoal.models.v202704.optimisation.model.Problem;
+
 import de.evoal.optimisation.main.constraints.ConstraintCompiler;
 
+/**
+ * The literature of a run ({@link RunLiterature}): the keys of the configuration, its contributors and the
+ *   declarations of its problem, and the bibliography file of the output folder.
+ */
 public class RunLiteratureTest {
     /**
      * The DL types of the configuration and a declaration, with their literature.
@@ -74,40 +86,60 @@ public class RunLiteratureTest {
 
     private final ConstraintCompiler compiler = Mockito.mock(ConstraintCompiler.class);
 
-    private DefinitionModule module;
-
     private final RunLiterature literature = new RunLiterature();
+
+    private DefinitionModule module;
 
     @TempDir
     private Path outputFolder;
 
-    private static void inject(final Object target, final String name, final Object value) throws Exception {
-        final Field field = target.getClass().getDeclaredField(name);
-        field.setAccessible(true);
-        field.set(target, value);
+    private static Call call(final FunctionDefinition function) {
+        final Call call = ExpressionsFactory.eINSTANCE.createCall();
+        call.setFunction(function);
+
+        return call;
     }
 
-    @BeforeEach
-    public void setUp() throws Exception {
-        module = LanguageHelper.parse("test.dl", DL);
+    /**
+     * @return A configuration: an algorithm with an operator (single instance attribute) and
+     *   writers (array of instances, the second one a duplicate of the first's type).
+     */
+    @SuppressWarnings("unchecked")
+    private OptimisationModule configuration() {
+        final EClass operatorClass = dynamicClassOf("operator");
+        final EClass writerClass = dynamicClassOf("my-writer");
+        final EClass measureClass = dynamicClassOf("exact-measure");
+        final ClassDefinition algorithmType = type("algorithm");
+        final EClass algorithmClass = dynamicClass(algorithmType, "operator", "writers", "measure");
 
-        // the components read the attributes with their defaults; the test stores them directly
-        final AttributeEvaluator evaluator = Mockito.mock(AttributeEvaluator.class);
-        Mockito.when(evaluator.readAttribute(Mockito.any(), Mockito.any())).thenCallRealMethod();
-        Mockito.when(evaluator.attributeToJava(Mockito.any(), Mockito.anyString(), Mockito.any()))
-               .thenAnswer(invocation -> {
-                   final EObject configuration = invocation.getArgument(0);
-                   final String name = invocation.getArgument(1);
-                   return configuration.eGet(configuration.eClass().getEStructuralFeature(name));
-               });
+        final EObject operator = EcoreUtil.create(operatorClass);
+        final EObject measure = EcoreUtil.create(measureClass);
+        final EObject firstWriter = EcoreUtil.create(writerClass);
+        final EObject secondWriter = EcoreUtil.create(writerClass);
+        final List<EObject> writers = List.of(firstWriter, secondWriter);
 
-        inject(literature, "constraintCompiler", compiler);
-        inject(literature, "evaluator", evaluator);
-        inject(literature, "contributors", List.of());
+        final EObject algorithm = EcoreUtil.create(algorithmClass);
+        final EStructuralFeature operatorFeature = algorithmClass.getEStructuralFeature("operator");
+        final EStructuralFeature measureFeature = algorithmClass.getEStructuralFeature("measure");
+        final EStructuralFeature writersFeature = algorithmClass.getEStructuralFeature("writers");
+        algorithm.eSet(operatorFeature, operator);
+        algorithm.eSet(measureFeature, measure);
+        ((List<Object>) algorithm.eGet(writersFeature)).addAll(writers);
+
+        final OptimisationModule configuration = ModelFactory.eINSTANCE.createOptimisationModule();
+        configuration.setAlgorithm((Configuration) algorithm);
+
+        return configuration;
     }
 
-    private ClassDefinition type(final String name) {
-        return module.getTypes().stream().filter(type -> name.equals(type.getName())).findFirst().orElseThrow();
+    /**
+     * @return The declarations of a problem: one call of the function with the given name.
+     */
+    private List<Call> declarationsCalling(final String functionName) {
+        final FunctionDefinition function = function(functionName);
+        final Call call = call(function);
+
+        return List.of(call);
     }
 
     /**
@@ -119,15 +151,17 @@ public class RunLiteratureTest {
         final EPackage pack = EcoreFactory.eINSTANCE.createEPackage();
         pack.setName("test");
         final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
-        eClass.setName(definition.getName());
+        final String name = definition.getName();
+        eClass.setName(name);
         eClass.getESuperTypes().add(CorePackage.Literals.CONFIGURATION);
         pack.getEClassifiers().add(eClass);
 
-        for(final String name : instanceAttributes) {
+        for(final String attributeName : instanceAttributes) {
             final EAttribute attribute = EcoreFactory.eINSTANCE.createEAttribute();
-            attribute.setName(name);
+            final boolean isArray = attributeName.endsWith("s");
+            attribute.setName(attributeName);
             attribute.setEType(EcorePackage.Literals.EJAVA_OBJECT);
-            attribute.setUpperBound(name.endsWith("s") ? -1 : 1);
+            attribute.setUpperBound(isArray ? -1 : 1);
             eClass.getEStructuralFeatures().add(attribute);
         }
 
@@ -143,69 +177,12 @@ public class RunLiteratureTest {
     }
 
     /**
-     * @return A configuration: an algorithm with an operator (single instance attribute) and
-     *   writers (array of instances, the second one a duplicate of the first's type).
+     * @return A dynamic class of the DL type with the given name, without instance attributes.
      */
-    @SuppressWarnings("unchecked")
-    private OptimisationModule configuration() {
-        final EObject operator = EcoreUtil.create(dynamicClass(type("operator")));
-        final EClass writerClass = dynamicClass(type("my-writer"));
-        final EObject measure = EcoreUtil.create(dynamicClass(type("exact-measure")));
-        final EClass algorithmClass = dynamicClass(type("algorithm"), "operator", "writers", "measure");
+    private EClass dynamicClassOf(final String typeName) {
+        final ClassDefinition definition = type(typeName);
 
-        final EObject algorithm = EcoreUtil.create(algorithmClass);
-        algorithm.eSet(algorithmClass.getEStructuralFeature("operator"), operator);
-        algorithm.eSet(algorithmClass.getEStructuralFeature("measure"), measure);
-        ((List<Object>) algorithm.eGet(algorithmClass.getEStructuralFeature("writers")))
-                .addAll(List.of(EcoreUtil.create(writerClass), EcoreUtil.create(writerClass)));
-
-        final OptimisationModule configuration = ModelFactory.eINSTANCE.createOptimisationModule();
-        configuration.setAlgorithm((Configuration) algorithm);
-
-        return configuration;
-    }
-
-    @Test
-    public void theWalkEntersNestedInstancesAndAddsTheSuperTypesEachKeyOnce() {
-        // when
-        final List<String> keys = literature.collect(configuration()).keys();
-
-        // then: the EvoAl paper of core.main first, then in the order of the configuration
-        Assertions.assertEquals(List.of("berger2024evoal", "algorithm2000paper", "operator2001paper", "base2002paper"),
-                                keys);
-    }
-
-    @Test
-    public void aContributorAddsTheLiteratureOfWhatAConfigurationLoads() throws Exception {
-        // given: a contributor that knows the algorithm, e.g. as the user of a model file
-        final LiteratureContributor contributor = configuration -> configuration.eClass().getName().equals("algorithm")
-                ? List.of(function("building-block"))
-                : List.of();
-        inject(literature, "contributors", List.of(contributor));
-
-        // when
-        final List<String> keys = literature.collect(configuration()).keys();
-
-        // then: right after the algorithm's own literature
-        final List<String> expected = List.of("berger2024evoal", "algorithm2000paper", "block2003paper",
-                                              "operator2001paper", "base2002paper");
-        Assertions.assertEquals(expected, keys);
-    }
-
-    @Test
-    public void theDeclarationsOfTheProblemAddTheirLiterature() {
-        // given
-        final OptimisationModule configuration = configuration();
-        final Problem problem = ModelFactory.eINSTANCE.createProblem();
-        configuration.setProblem(problem);
-
-        Mockito.when(compiler.declarations(problem)).thenReturn(List.of(call(function("building-block"))));
-
-        // when
-        final List<String> keys = literature.collect(configuration).keys();
-
-        // then
-        Assertions.assertEquals("block2003paper", keys.getLast());
+        return dynamicClass(definition);
     }
 
     private FunctionDefinition function(final String name) {
@@ -216,60 +193,181 @@ public class RunLiteratureTest {
                      .orElseThrow();
     }
 
-    private static Call call(final FunctionDefinition function) {
-        final Call call = ExpressionsFactory.eINSTANCE.createCall();
-        call.setFunction(function);
-        return call;
+    private static void inject(final Object target, final String name, final Object value) throws Exception {
+        final Class<?> type = target.getClass();
+        final Field field = type.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(target, value);
     }
 
-    @Test
-    public void theConstraintMeasureCountsOnlyForAProblemWithConstraints() {
-        // given
-        final OptimisationModule unconstrained = configuration();
-        final Problem withoutConstraints = ModelFactory.eINSTANCE.createProblem();
-        unconstrained.setProblem(withoutConstraints);
-        Mockito.when(compiler.declarations(withoutConstraints)).thenReturn(List.of(call(function("building-block"))));
+    @BeforeEach
+    public void setUp() throws Exception {
+        module = LanguageHelper.parse("test.dl", DL);
 
-        final OptimisationModule constrained = configuration();
-        final Problem withConstraints = ModelFactory.eINSTANCE.createProblem();
-        constrained.setProblem(withConstraints);
-        Mockito.when(compiler.declarations(withConstraints)).thenReturn(List.of(call(function("constraint"))));
+        // the components read the attributes with their defaults, the test stores them directly
+        final AttributeEvaluator evaluator = Mockito.mock(AttributeEvaluator.class);
+        Mockito.when(evaluator.readAttribute(Mockito.any(), Mockito.any())).thenCallRealMethod();
+        Mockito.when(evaluator.attributeToJava(Mockito.any(), Mockito.anyString(), Mockito.any()))
+               .thenAnswer(invocation -> {
+                   final EObject configuration = invocation.getArgument(0);
+                   final String name = invocation.getArgument(1);
+                   final EStructuralFeature feature = configuration.eClass().getEStructuralFeature(name);
 
-        // when
-        final List<String> withoutKeys = literature.collect(unconstrained).keys();
-        final List<String> withKeys = literature.collect(constrained).keys();
+                   return configuration.eGet(feature);
+               });
+        final List<LiteratureContributor> noContributors = List.of();
 
-        // then
-        Assertions.assertFalse(withoutKeys.contains("measure2004paper"), withoutKeys.toString());
-        Assertions.assertTrue(withKeys.contains("measure2004paper"), withKeys.toString());
+        inject(literature, "constraintCompiler", compiler);
+        inject(literature, "evaluator", evaluator);
+        inject(literature, "contributors", noContributors);
     }
 
-    @Test
-    public void theFileIsWrittenOncePerConfigurationAndFolder() throws IOException {
-        // given
-        final OptimisationModule configuration = configuration();
-        final Path file = outputFolder.resolve(RunLiterature.FILE_NAME);
-
-        // when
-        literature.start(configuration, outputFolder.toFile());
-        final String first = Files.readString(file);
-        Files.delete(file);
-        literature.start(configuration, outputFolder.toFile());
-
-        // then: the first run wrote the EvoAl paper (the test keys have no entries); the
-        //   second run of the same configuration did not write the file again
-        Assertions.assertTrue(first.startsWith("@inproceedings{berger2024evoal,"), first);
-        Assertions.assertFalse(Files.exists(file));
-        Assertions.assertEquals(List.of("berger2024evoal", "algorithm2000paper", "operator2001paper", "base2002paper"),
-                                literature.keys());
+    private ClassDefinition type(final String name) {
+        return module.getTypes()
+                     .stream()
+                     .filter(type -> name.equals(type.getName()))
+                     .findFirst()
+                     .orElseThrow();
     }
 
-    @Test
-    public void withoutAnOutputFolderOnlyTheKeysAreCollected() {
-        // when
-        literature.start(configuration(), null);
+    @Nested
+    @DisplayName("given a configuration of an algorithm with an operator, a measure and two writers")
+    class AlgorithmConfiguration {
+        private OptimisationModule configuration;
 
-        // then
-        Assertions.assertEquals(4, literature.keys().size());
+        @Test
+        public void aContributorAddsTheLiteratureOfWhatAConfigurationLoads() throws Exception {
+            // given: a contributor that knows the algorithm, e.g. as the user of a model file
+            final LiteratureContributor contributor = this::literatureOfTheAlgorithm;
+            final List<LiteratureContributor> contributors = List.of(contributor);
+            inject(literature, "contributors", contributors);
+
+            // when
+            final CitationList citations = literature.collect(configuration);
+            final List<String> keys = citations.keys();
+
+            // then: right after the algorithm's own literature
+            final List<String> expected = List.of("berger2024evoal", "algorithm2000paper", "block2003paper",
+                                                  "operator2001paper", "base2002paper");
+            Assertions.assertEquals(expected, keys);
+        }
+
+        /**
+         * @return The literature that a contributor knows for the algorithm: the building block.
+         */
+        private List<Definition> literatureOfTheAlgorithm(final EObject loaded) {
+            final String name = loaded.eClass()
+                                      .getName();
+            if(!"algorithm".equals(name)) {
+                return List.of();
+            }
+
+            final FunctionDefinition block = function("building-block");
+
+            return List.of(block);
+        }
+
+        @BeforeEach
+        public void setUp() {
+            configuration = configuration();
+        }
+
+        @Test
+        public void theConstraintMeasureCountsOnlyForAProblemWithConstraints() {
+            // given
+            final Problem withoutConstraints = ModelFactory.eINSTANCE.createProblem();
+            final List<Call> withoutConstraintDeclarations = declarationsCalling("building-block");
+            configuration.setProblem(withoutConstraints);
+            Mockito.when(compiler.declarations(withoutConstraints)).thenReturn(withoutConstraintDeclarations);
+
+            final OptimisationModule constrained = configuration();
+            final Problem withConstraints = ModelFactory.eINSTANCE.createProblem();
+            final List<Call> constraintDeclarations = declarationsCalling("constraint");
+            constrained.setProblem(withConstraints);
+            Mockito.when(compiler.declarations(withConstraints)).thenReturn(constraintDeclarations);
+
+            // when
+            final CitationList withoutCitations = literature.collect(configuration);
+            final CitationList withCitations = literature.collect(constrained);
+
+            // then
+            final List<String> withoutKeys = withoutCitations.keys();
+            final List<String> withKeys = withCitations.keys();
+            final boolean withoutHasTheMeasure = withoutKeys.contains("measure2004paper");
+            final boolean withHasTheMeasure = withKeys.contains("measure2004paper");
+            final String withoutDescription = withoutKeys.toString();
+            final String withDescription = withKeys.toString();
+
+            Assertions.assertFalse(withoutHasTheMeasure, withoutDescription);
+            Assertions.assertTrue(withHasTheMeasure, withDescription);
+        }
+
+        @Test
+        public void theDeclarationsOfTheProblemAddTheirLiterature() {
+            // given
+            final Problem problem = ModelFactory.eINSTANCE.createProblem();
+            final List<Call> declarations = declarationsCalling("building-block");
+            configuration.setProblem(problem);
+            Mockito.when(compiler.declarations(problem)).thenReturn(declarations);
+
+            // when
+            final CitationList citations = literature.collect(configuration);
+
+            // then
+            final List<String> keys = citations.keys();
+            final String lastKey = keys.getLast();
+
+            Assertions.assertEquals("block2003paper", lastKey);
+        }
+
+        @Test
+        public void theFileIsWrittenOncePerConfigurationAndFolder() throws IOException {
+            // given
+            final Path file = outputFolder.resolve(RunLiterature.FILE_NAME);
+            final File folder = outputFolder.toFile();
+
+            // when
+            literature.start(configuration, folder);
+            final String first = Files.readString(file);
+            Files.delete(file);
+            literature.start(configuration, folder);
+
+            // then: the first run wrote the EvoAl paper (the test keys have no entries), the
+            //   second run of the same configuration did not write the file again
+            final boolean startsWithTheEvoalPaper = first.startsWith("@inproceedings{berger2024evoal,");
+            final boolean fileExists = Files.exists(file);
+            final List<String> keys = literature.keys();
+            final List<String> expectedKeys = List.of("berger2024evoal", "algorithm2000paper", "operator2001paper",
+                                                      "base2002paper");
+
+            Assertions.assertTrue(startsWithTheEvoalPaper, first);
+            Assertions.assertFalse(fileExists);
+            Assertions.assertEquals(expectedKeys, keys);
+        }
+
+        @Test
+        public void theWalkEntersNestedInstancesAndAddsTheSuperTypesEachKeyOnce() {
+            // when
+            final CitationList citations = literature.collect(configuration);
+
+            // then: the EvoAl paper of core.main first, then in the order of the configuration
+            final List<String> keys = citations.keys();
+            final List<String> expectedKeys = List.of("berger2024evoal", "algorithm2000paper", "operator2001paper",
+                                                      "base2002paper");
+
+            Assertions.assertEquals(expectedKeys, keys);
+        }
+
+        @Test
+        public void withoutAnOutputFolderOnlyTheKeysAreCollected() {
+            // when
+            literature.start(configuration, null);
+
+            // then
+            final List<String> keys = literature.keys();
+            final int numberOfKeys = keys.size();
+
+            Assertions.assertEquals(4, numberOfKeys);
+        }
     }
 }

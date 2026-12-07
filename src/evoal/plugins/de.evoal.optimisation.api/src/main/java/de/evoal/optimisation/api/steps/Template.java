@@ -29,14 +29,15 @@ import de.evoal.optimisation.api.run.SearchProcedure;
  *   has so far.
  * <p>
  * The population of an iteration consists of the {@link #members()}, by default the
- *   population of the search state, ranked by the optimisation values ({@link #ranks}). Afterwards, every member is replaced by a copy that is an
- *   identity of it ({@link Candidate#survivor()}): a member that no step replaces is recorded as
- *   the same candidate in the next iteration, also if the next iteration is interrupted by
+ *   population of the search state, ranked by the optimisation values ({@link #ranks}).
+ *   Afterwards, every member is replaced by a copy that is an identity of it
+ *   ({@link Candidate#survivor()}): a member that no step replaces is recorded as the same
+ *   candidate in the next iteration, also if the next iteration is interrupted by
  *   an exhausted evaluation budget. Its age grows by one.
  */
 public class Template implements SearchProcedure {
     /**
-     * Publishes the executed steps; set by the kernel in {@link #initialise(RunEventDispatcher)}.
+     * Publishes the executed steps, set by the kernel in {@link #initialise(RunEventDispatcher)}.
      */
     private RunEventDispatcher events;
 
@@ -109,20 +110,6 @@ public class Template implements SearchProcedure {
     }
 
     /**
-     * @param members The evaluated members of the population.
-     * @return The member indices of every rank, the best rank first: by default, ranked by the
-     *   optimisation values ({@link Ranking#byValue}). Algorithms whose values are only
-     *   partially ordered rank the members themselves, e.g. into non-dominated fronts.
-     */
-    protected List<List<Integer>> ranks(final List<Candidate> members) {
-        final List<OptimisationValue> values = members.stream()
-                                                      .map(Candidate::value)
-                                                      .toList();
-
-        return Ranking.byValue(values);
-    }
-
-    /**
      * @throws IllegalArgumentException if a member of the population is not evaluated.
      */
     @Override
@@ -143,6 +130,20 @@ public class Template implements SearchProcedure {
     }
 
     /**
+     * @param members The evaluated members of the population.
+     * @return The member indices of every rank, the best rank first: by default, ranked by the
+     *   optimisation values ({@link Ranking#byValue}). Algorithms whose values are only
+     *   partially ordered rank the members themselves, e.g. into non-dominated fronts.
+     */
+    protected List<List<Integer>> ranks(final List<Candidate> members) {
+        final List<OptimisationValue> values = members.stream()
+                                                      .map(Candidate::value)
+                                                      .toList();
+
+        return Ranking.byValue(values);
+    }
+
+    /**
      * Records the executed step with its outputs.
      */
     private void record(final Step step) {
@@ -158,11 +159,12 @@ public class Template implements SearchProcedure {
     }
 
     /**
-     * @return The step for the event; its description is "kind: description".
+     * @return The step for the event, whose description is "kind: description".
      */
     private static IterationStep toIterationStep(final Step step) {
         final UnorderedIterationStep executed = MemoryFactory.eINSTANCE.createUnorderedIterationStep();
-        executed.setDescription(step.kind() + ": " + step.description());
+        final String description = step.kind() + ": " + step.description();
+        executed.setDescription(description);
 
         return executed;
     }

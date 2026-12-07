@@ -8,6 +8,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -21,12 +23,19 @@ import org.eclipse.emf.ecore.EObject;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.reproducibility.ReproducibilityNote;
 import de.evoal.core.api.reproducibility.ReproducibilityProtocol;
+import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 
+/**
+ * The stopping criterion {@link CheckFileForExistenceCriterion}, which stops the run when a file exists.
+ */
 @ExtendWith(MockitoExtension.class)
 public class CheckFileForExistenceCriterionTest {
     @Mock
     private EObject configuration;
+
+    private final CheckFileForExistenceCriterion criterion = new CheckFileForExistenceCriterion();
 
     @Mock
     private AttributeEvaluator evaluator;
@@ -34,53 +43,67 @@ public class CheckFileForExistenceCriterionTest {
     @TempDir
     private Path folder;
 
-    private Path stopFile;
-
     private final ReproducibilityProtocol reproducibility = new ReproducibilityProtocol();
 
-    private final CheckFileForExistenceCriterion criterion = new CheckFileForExistenceCriterion();
+    private Path stopFile;
 
-    private void inject(final String name, final Object value) throws Exception {
+    private void inject(final String name, final Object value) throws ReflectiveOperationException {
         final Field field = CheckFileForExistenceCriterion.class.getDeclaredField(name);
         field.setAccessible(true);
         field.set(criterion, value);
     }
 
-    @BeforeEach
-    public void configure() throws Exception {
-        inject("evaluator", evaluator);
-        inject("reproducibility", reproducibility);
+    @Nested
+    @DisplayName("given a criterion on the file evoal-stop.txt in an empty folder")
+    class StopFile {
+        @Test
+        public void reportsThatTheResultDependsOnTheFile() {
+            // when
+            final List<ReproducibilityNote> notes = reproducibility.notes();
 
-        stopFile = folder.resolve("evoal-stop.txt");
-        Mockito.when(evaluator.attributeToString(configuration, "file"))
-               .thenReturn(stopFile.toString());
-        criterion.init(configuration);
-    }
+            // then
+            final String reason = "checks whether the file '" + stopFile
+                    + "' exists, so the result depends on something outside the run";
+            final List<ReproducibilityNote> expected = List.of(new ReproducibilityNote("file-check", reason));
 
-    @Test
-    public void theRunContinuesWithoutTheFile() {
-        Assertions.assertFalse(criterion.shouldTerminate(MemoryFactory.eINSTANCE.createIteration()));
-    }
+            Assertions.assertEquals(expected, notes);
+        }
 
-    @Test
-    public void theRunTerminatesWhenTheFileExists() throws IOException {
-        // given
-        Files.createFile(stopFile);
+        @BeforeEach
+        public void setUp() throws InitializationException, ReflectiveOperationException {
+            inject("evaluator", evaluator);
+            inject("reproducibility", reproducibility);
 
-        // when
-        final boolean terminates = criterion.shouldTerminate(MemoryFactory.eINSTANCE.createIteration());
+            stopFile = folder.resolve("evoal-stop.txt");
+            final String fileName = stopFile.toString();
+            Mockito.when(evaluator.attributeToString(configuration, "file"))
+                   .thenReturn(fileName);
+            criterion.init(configuration);
+        }
 
-        // then
-        Assertions.assertTrue(terminates);
-    }
+        @Test
+        public void theRunContinuesWithoutTheFile() {
+            // given
+            final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
 
-    @Test
-    public void reportsThatTheResultDependsOnTheFile() {
-        // when
-        final List<ReproducibilityNote> notes = reproducibility.notes();
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
 
-        // then
-        final String reason = "checks whether the file '" + stopFile + "' exists, so the result depends on something outside the run";
-        Assertions.assertEquals(List.of(new ReproducibilityNote("file-check", reason)), notes);
+            // then
+            Assertions.assertFalse(terminates);
+        }
+
+        @Test
+        public void theRunTerminatesWhenTheFileExists() throws IOException {
+            // given
+            Files.createFile(stopFile);
+            final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
+
+            // when
+            final boolean terminates = criterion.shouldTerminate(iteration);
+
+            // then
+            Assertions.assertTrue(terminates);
+        }
     }
 }

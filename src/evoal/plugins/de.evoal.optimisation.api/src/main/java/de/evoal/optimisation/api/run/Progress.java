@@ -5,7 +5,7 @@ package de.evoal.optimisation.api.run;
  */
 public enum Progress {
     /**
-     * The search can continue; the termination criterion decides.
+     * The search can continue, and the termination criterion decides.
      */
     CONTINUE,
 

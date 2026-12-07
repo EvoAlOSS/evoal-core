@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import de.evoal.optimisation.api.constraints.Constraints;
 import de.evoal.optimisation.api.constraints.TestConstraints;
@@ -20,8 +21,11 @@ import de.evoal.optimisation.api.fitness.FitnessLayout;
  * The static penalty {@link ConstraintPenaltyStep}.
  */
 public class ConstraintPenaltyStepTest {
-    private static final FitnessLayout LAYOUT = new FitnessLayout(List.of(FitnessComponent.named("f1"),
-                                                                          FitnessComponent.named("f2")));
+    private static final FitnessComponent F1 = FitnessComponent.named("f1");
+
+    private static final FitnessComponent F2 = FitnessComponent.named("f2");
+
+    private static final FitnessLayout LAYOUT = new FitnessLayout(List.of(F1, F2));
 
     private final Constraints constraints = TestConstraints.constraints("strict", "vague", "strict");
 
@@ -32,30 +36,18 @@ public class ConstraintPenaltyStepTest {
     @Nested
     @DisplayName("given a penalty with weight 10 on the group 'strict'")
     class Penalty {
-        private final ConstraintPenaltyStep step = new ConstraintPenaltyStep("strict", 10.0);
-
         private final Fitness fitness = new Fitness(LAYOUT, new double[] {1.0, 2.0});
 
-        @Test
-        public void theWeightedViolationIsAddedToEveryComponent() {
-            // given
-            final ViolationRecord violations = TestConstraints.record(constraints, 0.5, 100.0, 0.25);
-
-            // when
-            final Fitness penalised = step.apply(context(violations), fitness);
-
-            // then
-            Assertions.assertArrayEquals(new double[] {8.5, 9.5}, penalised.values());
-            Assertions.assertEquals(LAYOUT, penalised.layout());
-        }
+        private final ConstraintPenaltyStep step = new ConstraintPenaltyStep("strict", 10.0);
 
         @Test
         public void aFeasibleCandidateKeepsItsFitness() {
             // given: only the other group is violated
             final ViolationRecord violations = TestConstraints.record(constraints, 0.0, 100.0, 0.0);
+            final FitnessContext fitnessContext = context(violations);
 
             // when
-            final Fitness penalised = step.apply(context(violations), fitness);
+            final Fitness penalised = step.apply(fitnessContext, fitness);
 
             // then
             Assertions.assertSame(fitness, penalised);
@@ -63,7 +55,28 @@ public class ConstraintPenaltyStepTest {
 
         @Test
         public void thePenaltyChangesTheUnits() {
-            Assertions.assertInstanceOf(ChangesUnits.class, step);
+            // when
+            final Object penalty = step;
+
+            // then
+            Assertions.assertInstanceOf(ChangesUnits.class, penalty);
+        }
+
+        @Test
+        public void theWeightedViolationIsAddedToEveryComponent() {
+            // given
+            final ViolationRecord violations = TestConstraints.record(constraints, 0.5, 100.0, 0.25);
+            final FitnessContext fitnessContext = context(violations);
+
+            // when
+            final Fitness penalised = step.apply(fitnessContext, fitness);
+
+            // then
+            final double[] values = penalised.values();
+            final FitnessLayout layout = penalised.layout();
+
+            Assertions.assertArrayEquals(new double[] {8.5, 9.5}, values);
+            Assertions.assertEquals(LAYOUT, layout);
         }
     }
 
@@ -71,19 +84,27 @@ public class ConstraintPenaltyStepTest {
     @DisplayName("given an invalid configuration")
     class Invalid {
         @Test
-        public void aWeightOfZeroIsRejected() {
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new ConstraintPenaltyStep("strict", 0.0));
-        }
-
-        @Test
         public void anUnknownGroupIsRejectedWhenApplied() {
             // given
             final ConstraintPenaltyStep step = new ConstraintPenaltyStep("unknown", 1.0);
             final Fitness fitness = new Fitness(LAYOUT, new double[] {1.0, 2.0});
             final ViolationRecord violations = TestConstraints.record(constraints, 0.0, 0.0, 0.0);
+            final FitnessContext fitnessContext = context(violations);
+
+            // when
+            final Executable application = () -> step.apply(fitnessContext, fitness);
 
             // then
-            Assertions.assertThrows(IllegalArgumentException.class, () -> step.apply(context(violations), fitness));
+            Assertions.assertThrows(IllegalArgumentException.class, application);
+        }
+
+        @Test
+        public void aWeightOfZeroIsRejected() {
+            // when
+            final Executable creation = () -> new ConstraintPenaltyStep("strict", 0.0);
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, creation);
         }
     }
 }

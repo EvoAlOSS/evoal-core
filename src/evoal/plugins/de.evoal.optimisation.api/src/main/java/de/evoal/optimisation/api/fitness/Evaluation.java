@@ -13,9 +13,9 @@ import de.evoal.optimisation.api.constraints.ViolationRecord;
  * @param output The objectives: the result of the optimisation function, or the aggregate of
  *   its results if the candidate was evaluated several times ({@link ObjectiveSamples}).
  * @param fitness The fitness computed by the {@link FitnessPipeline}.
- * @param value The optimisation value computed by the comparator; it decides the ranking.
+ * @param value The optimisation value computed by the comparator, which decides the ranking.
  * @param violations How far the candidate violates the constraints of the problem.
- * @param samples The results of the evaluations of the candidate; their aggregate is the
+ * @param samples The results of the evaluations of the candidate, whose aggregate is the
  *   output.
  * @param bound The confidence bound of the fitness, {@code null} unless the best candidate
  *   so far is chosen by a bound ({@code 'best-confidence-bound'}) and the candidate has at

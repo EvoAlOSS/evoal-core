@@ -11,13 +11,6 @@ import de.evoal.models.v202704.optimisation.memory.Iteration;
  */
 public interface MetricContributor {
     /**
-     * Writes the current values of the contributor's iteration metrics into the iteration.
-     *
-     * @param iteration The iteration to write the values into.
-     */
-    void contributeTo(Iteration iteration);
-
-    /**
      * Defines the contributor's metrics ({@link ExecutionRecorder#define}) when the recorder
      *   of the run is created. The recorder is in its definition phase. Contributors whose
      *   metrics depend on the algorithm define them later, while the algorithm is created.
@@ -26,4 +19,11 @@ public interface MetricContributor {
      */
     default void contributeDefinitions(final ExecutionRecorder recorder) {
     }
+
+    /**
+     * Writes the current values of the contributor's iteration metrics into the iteration.
+     *
+     * @param iteration The iteration to write the values into.
+     */
+    void contributeTo(Iteration iteration);
 }

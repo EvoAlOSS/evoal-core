@@ -3,6 +3,7 @@ package de.evoal.optimisation.main.constraints;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -22,7 +23,7 @@ import de.evoal.optimisation.api.constraints.FeatureValues;
 /**
  * Accepts a measurement uncertainty (DL type {@code 'tolerance-measure'}): every feature f
  *   of the constraint that has a standard deviation sigma(f) in the DDL is moved by
- *   {@code -factor * sigma(f)}, 0 or {@code +factor * sigma(f)}; the degree of violation is
+ *   {@code -factor * sigma(f)}, 0 or {@code +factor * sigma(f)}. The degree of violation is
  *   the smallest degree of all 3^k combinations of the k moved features. A satisfied
  *   combination ends the search.
  */
@@ -67,13 +68,17 @@ public class ToleranceMeasure extends AbstractConstraintMeasure {
         try {
             factor = requireFactor(configuredFactor);
         } catch(final IllegalArgumentException e) {
-            throw new InitializationException(e.getMessage());
+            final String message = e.getMessage();
+
+            throw new InitializationException(message);
         }
     }
 
     @Override
     public double degreeOf(final Constraint constraint, final TypedEObject input, final TypedEObject objectives) {
-        final List<EStructuralFeature> moved = List.copyOf(constraint.deviations().keySet());
+        final Set<EStructuralFeature> deviatingFeatures = constraint.deviations()
+                                                                    .keySet();
+        final List<EStructuralFeature> moved = List.copyOf(deviatingFeatures);
         final Map<EStructuralFeature, Double> offsets = new HashMap<>();
         final FeatureValues unmoved = constraint.valuesOf(input, objectives);
 

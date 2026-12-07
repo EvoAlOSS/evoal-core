@@ -52,6 +52,14 @@ public class HeuristicSearchMain implements MainClass {
         final File outputBaseDir = HeuristicSearchUtils.calculateOutputBaseDir(outputRoot, configurationFile);
 
         final OptimisationModule configuration = runner.setUp(heuristicFileName);
-        runner.evaluate(outputBaseDir, () -> runner.run(configuration, RunParameters.single(0, outputBaseDir)));
+        runner.evaluate(outputBaseDir, () -> runSingle(configuration, outputBaseDir));
+    }
+
+    /**
+     * Runs the search once, as run 0 of the evaluation.
+     */
+    private void runSingle(final OptimisationModule configuration, final File outputBaseDir) {
+        final RunParameters parameters = RunParameters.single(0, outputBaseDir);
+        runner.run(configuration, parameters);
     }
 }

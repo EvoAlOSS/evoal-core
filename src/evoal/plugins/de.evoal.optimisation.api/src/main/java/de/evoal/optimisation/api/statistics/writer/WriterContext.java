@@ -1,6 +1,10 @@
 package de.evoal.optimisation.api.statistics.writer;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 
 import de.evoal.core.api.cdi.EvaluationScoped;
 
@@ -41,8 +45,12 @@ public class WriterContext {
         values.put(column, value);
     }
 
-    public int size() {
-        return columns.size();
+    /**
+     * @param column The column to lookup.
+     * @return Returns the value for the column.
+     */
+    public Object get(final Column column) {
+        return values.get(column);
     }
 
     /**
@@ -53,10 +61,9 @@ public class WriterContext {
     }
 
     /**
-     * @param column The column to lookup.
-     * @return Returns the value for the column.
+     * @return The number of columns.
      */
-    public Object get(final Column column) {
-        return values.get(column);
+    public int size() {
+        return columns.size();
     }
 }

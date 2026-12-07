@@ -37,13 +37,6 @@ public interface BestSoFarRule extends EvoalComponent<BestSoFarRule> {
     boolean followsEstimates();
 
     /**
-     * @param evaluation The evaluation of a member of the population.
-     * @return The value by which the candidate competes for the best candidate so far, empty
-     *   if it does not compete, e.g., because it has too few samples.
-     */
-    Optional<OptimisationValue> rankingValue(Evaluation evaluation);
-
-    /**
      * Reads the configuration of the rule.
      *
      * @param configuration The configuration of the rule.
@@ -51,4 +44,11 @@ public interface BestSoFarRule extends EvoalComponent<BestSoFarRule> {
      */
     @Override
     BestSoFarRule init(EObject configuration);
+
+    /**
+     * @param evaluation The evaluation of a member of the population.
+     * @return The value by which the candidate competes for the best candidate so far, empty
+     *   if it does not compete, e.g., because it has too few samples.
+     */
+    Optional<OptimisationValue> rankingValue(Evaluation evaluation);
 }

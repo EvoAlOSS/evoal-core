@@ -10,17 +10,16 @@ import java.util.OptionalLong;
 import java.util.Set;
 import java.util.concurrent.Callable;
 
-import org.eclipse.emf.ecore.EClass;
-
 import jakarta.inject.Inject;
 
 import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EClass;
 
 import de.evoal.core.api.cdi.RunScoped;
 import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
 import de.evoal.core.api.random.EvaluationTask;
 import de.evoal.core.api.random.RandomService;
-
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
@@ -101,9 +100,10 @@ public class EvaluationService implements MetricContributor {
     private final Map<EvaluationSource, Long> counters = new EnumMap<>(EvaluationSource.class);
 
     /**
-     * The index of the next evaluation in the run.
+     * Publishes an {@link IndividualEvaluated} for every successful evaluation.
      */
-    private long nextIndex;
+    @Inject
+    private RunEventDispatcher events;
 
     /**
      * The threads that compute the evaluations of a batch. Only used for batches of a
@@ -111,28 +111,6 @@ public class EvaluationService implements MetricContributor {
      */
     @Inject
     private EvaluationExecutor executor;
-
-    /**
-     * Whether the classes of the run have been prepared for parallel evaluations.
-     */
-    private boolean preparedForThreads;
-
-    /**
-     * Whether the current run has reported that its function is evaluated sequentially.
-     */
-    private boolean reportedSequentialEvaluation;
-
-    /**
-     * Provides the run of the evaluation tasks.
-     */
-    @Inject
-    private RandomService randomService;
-
-    /**
-     * Publishes an {@link IndividualEvaluated} for every successful evaluation.
-     */
-    @Inject
-    private RunEventDispatcher events;
 
     /**
      * The optimisation function of the run. It is created on first use in a run, so
@@ -146,29 +124,156 @@ public class EvaluationService implements MetricContributor {
     private final Map<EvaluationCount, Limit> limits = new EnumMap<>(EvaluationCount.class);
 
     /**
+     * The index of the next evaluation in the run.
+     */
+    private long nextIndex;
+
+    /**
+     * Whether the classes of the run have been prepared for parallel evaluations.
+     */
+    private boolean preparedForThreads;
+
+    /**
+     * Provides the run of the evaluation tasks.
+     */
+    @Inject
+    private RandomService randomService;
+
+    /**
      * The recorder of the run.
      */
     @Inject
     private ExecutionRecorder recorder;
 
+    /**
+     * Whether the current run has reported that its function is evaluated sequentially.
+     */
+    private boolean reportedSequentialEvaluation;
+
+    /**
+     * Counts the evaluations and publishes the successful ones in index order.
+     *
+     * @throws RuntimeException the failure with the lowest index, if any.
+     */
+    private List<TypedEObject> complete(final Set<EvaluationSource> sources,
+                                        final List<TypedEObject> candidates,
+                                        final List<Outcome> outcomes) {
+        final long count = outcomes.size();
+        for(final EvaluationSource source : sources) {
+            counters.merge(source, count, Long::sum);
+        }
+
+        Throwable failure = null;
+        final List<TypedEObject> outputs = new ArrayList<>(outcomes.size());
+        for(int i = 0; i < outcomes.size(); ++i) {
+            final Outcome outcome = outcomes.get(i);
+            final Throwable outcomeFailure = outcome.failure();
+            final TypedEObject output = outcome.output();
+
+            if(outcomeFailure == null) {
+                final TypedEObject candidate = candidates.get(i);
+                events.publish(new IndividualEvaluated(candidate, output, sources));
+            } else if(failure == null) {
+                failure = outcomeFailure;
+            } else {
+                failure.addSuppressed(outcomeFailure);
+            }
+            outputs.add(output);
+        }
+
+        if(failure instanceof RuntimeException exception) {
+            throw exception;
+        }
+        if(failure instanceof Error error) {
+            throw error;
+        }
+        if(failure != null) {
+            throw new IllegalStateException("The evaluation failed.", failure);
+        }
+
+        return outputs;
+    }
+
+    /**
+     * Calls the optimisation function for every candidate and waits until all calls have
+     *   ended.
+     */
+    private List<Outcome> compute(final OptimisationFunction currentFunction,
+                                  final List<TypedEObject> candidates,
+                                  final List<EvaluationTask> tasks) {
+        if(candidates.size() <= 1 || !useThreads(currentFunction)) {
+            final List<Outcome> outcomes = new ArrayList<>(candidates.size());
+            for(int i = 0; i < candidates.size(); ++i) {
+                final EvaluationTask task = tasks.get(i);
+                final TypedEObject candidate = candidates.get(i);
+                final Outcome outcome = Outcome.of(task, currentFunction, candidate);
+                outcomes.add(outcome);
+            }
+
+            return outcomes;
+        }
+
+        final List<Outcome> outcomes = new ArrayList<>(candidates.size());
+        int first = 0;
+        if(!preparedForThreads) {
+            // the first evaluation on this thread builds the caches of the classes it uses
+            prepareClassesOf(candidates);
+            final EvaluationTask firstTask = tasks.getFirst();
+            final TypedEObject firstCandidate = candidates.getFirst();
+            final Outcome firstOutcome = Outcome.of(firstTask, currentFunction, firstCandidate);
+            outcomes.add(firstOutcome);
+            first = 1;
+            preparedForThreads = true;
+        }
+
+        final List<Callable<Outcome>> evaluations = new ArrayList<>(candidates.size() - first);
+        for(int i = first; i < candidates.size(); ++i) {
+            final EvaluationTask task = tasks.get(i);
+            final TypedEObject candidate = candidates.get(i);
+
+            evaluations.add(() -> Outcome.of(task, currentFunction, candidate));
+        }
+        final List<Outcome> parallelOutcomes = executor.invokeAll(evaluations);
+        outcomes.addAll(parallelOutcomes);
+
+        return outcomes;
+    }
+
+    /**
+     * Defines the counters of the sources.
+     */
+    @Override
+    public void contributeDefinitions(final ExecutionRecorder recorder) {
+        for(final EvaluationSource source : EvaluationSource.values()) {
+            final String metricName = source.getMetricName();
+            final String description = source.getDescription();
+            final MetricDefinition definition = toMetricDefinition(metricName,
+                                                                   MetricKind.COUNTER,
+                                                                   MetricScope.ITERATION,
+                                                                   description);
+
+            recorder.define(definition);
+        }
+    }
+
     @Override
     public void contributeTo(final Iteration iteration) {
         for(final EvaluationSource source : EvaluationSource.values()) {
             final long numberOfEvaluations = numberOfEvaluations(source);
+            final String metricName = source.getMetricName();
 
-            iteration.getMetrics().put(source.getMetricName(), numberOfEvaluations);
+            iteration.getMetrics()
+                     .put(metricName, numberOfEvaluations);
         }
     }
 
     /**
-     * The optimisation function of the run, e.g. for fitness steps that need the
-     *   surrogate model the candidates are evaluated with. It is created on the first call
-     *   in a run and shared with the evaluations.
-     *
-     * @return The optimisation function of the run.
+     * @return How many evaluations of the counted ones a single call with the sources uses.
      */
-    public OptimisationFunction optimisationFunction() {
-        return currentFunction();
+    private static int countedPerCall(final EvaluationCount counted, final Set<EvaluationSource> sources) {
+        return (int) sources.stream()
+                            .filter(counted::includes)
+                            .count();
     }
 
     /**
@@ -194,12 +299,14 @@ public class EvaluationService implements MetricContributor {
      *   the policy {@link ExhaustionPolicy#CUT_OFF}.
      */
     public TypedEObject evaluate(final TypedEObject candidate) {
-        return evaluateAll(List.of(candidate)).getFirst();
+        final List<TypedEObject> batch = List.of(candidate);
+
+        return evaluateAll(batch).getFirst();
     }
 
     /**
      * Evaluates a batch of candidates, in parallel if the optimisation function is
-     *   thread-safe. All evaluations are counted; for every successful evaluation, an
+     *   thread-safe. All evaluations are counted, and for every successful evaluation an
      *   {@link IndividualEvaluated} is published in the order of the candidates.
      * <p>
      * The batch is evaluated completely or not at all: if a limit with the policy
@@ -219,177 +326,11 @@ public class EvaluationService implements MetricContributor {
         final OptimisationFunction currentFunction = currentFunction();
         final Set<EvaluationSource> sources = EvaluationSource.of(currentFunction);
 
-        final List<EvaluationTask> tasks = reserve(sources, candidates.size());
+        final int numberOfCandidates = candidates.size();
+        final List<EvaluationTask> tasks = reserve(sources, numberOfCandidates);
         final List<Outcome> outcomes = compute(currentFunction, candidates, tasks);
 
         return complete(sources, candidates, outcomes);
-    }
-
-    /**
-     * The number of calls of the current optimisation function that the budget still allows
-     *   before {@link #evaluateAll(List)} throws an {@link EvaluationBudgetExhaustedException}.
-     *   A call with several counted sources uses several evaluations of a limit, e.g. two of a
-     *   limit on all sources for a 'mixed-function' with a real and a surrogate part.
-     *
-     * @return The remaining calls, the smallest of the limits with the policy
-     *   {@link ExhaustionPolicy#CUT_OFF} that count a source of the current function (their
-     *   rest divided by the evaluations per call), or empty if there is no such limit.
-     */
-    public OptionalLong remainingEvaluations() {
-        final Set<EvaluationSource> sources = EvaluationSource.of(currentFunction());
-
-        long remaining = Long.MAX_VALUE;
-        boolean limited = false;
-        for(final Map.Entry<EvaluationCount, Limit> entry : limits.entrySet()) {
-            final EvaluationCount counted = entry.getKey();
-            final Limit limit = entry.getValue();
-            final int perCall = countedPerCall(counted, sources);
-            if(limit.policy() != ExhaustionPolicy.CUT_OFF || perCall == 0) {
-                continue;
-            }
-
-            limited = true;
-            remaining = Math.min(remaining, Math.max(0, limit.maximum() - numberOfEvaluations(counted)) / perCall);
-        }
-
-        return limited ? OptionalLong.of(remaining) : OptionalLong.empty();
-    }
-
-    /**
-     * @return How many evaluations of the counted ones a single call with the sources uses.
-     */
-    private static int countedPerCall(final EvaluationCount counted, final Set<EvaluationSource> sources) {
-        return (int) sources.stream()
-                            .filter(counted::includes)
-                            .count();
-    }
-
-    /**
-     * Checks the budget for the batch and assigns the evaluation indices.
-     */
-    private List<EvaluationTask> reserve(final Set<EvaluationSource> sources, final int numberOfCandidates) {
-        requireBudgetFor(sources, numberOfCandidates);
-
-        final long run = randomService.getRun();
-        final List<EvaluationTask> tasks = new ArrayList<>(numberOfCandidates);
-        for(int i = 0; i < numberOfCandidates; ++i) {
-            tasks.add(new EvaluationTask(run, nextIndex++));
-        }
-
-        return tasks;
-    }
-
-    /**
-     * Calls the optimisation function for every candidate and waits until all calls have
-     *   ended.
-     */
-    private List<Outcome> compute(final OptimisationFunction currentFunction,
-                                  final List<TypedEObject> candidates,
-                                  final List<EvaluationTask> tasks) {
-        if(candidates.size() <= 1 || !useThreads(currentFunction)) {
-            final List<Outcome> outcomes = new ArrayList<>(candidates.size());
-            for(int i = 0; i < candidates.size(); ++i) {
-                outcomes.add(Outcome.of(tasks.get(i), currentFunction, candidates.get(i)));
-            }
-
-            return outcomes;
-        }
-
-        final List<Outcome> outcomes = new ArrayList<>(candidates.size());
-        int first = 0;
-        if(!preparedForThreads) {
-            // the first evaluation on this thread builds the caches of the classes it uses
-            prepareClassesOf(candidates);
-            outcomes.add(Outcome.of(tasks.getFirst(), currentFunction, candidates.getFirst()));
-            first = 1;
-            preparedForThreads = true;
-        }
-
-        final List<Callable<Outcome>> evaluations = new ArrayList<>(candidates.size() - first);
-        for(int i = first; i < candidates.size(); ++i) {
-            final EvaluationTask task = tasks.get(i);
-            final TypedEObject candidate = candidates.get(i);
-
-            evaluations.add(() -> Outcome.of(task, currentFunction, candidate));
-        }
-        outcomes.addAll(executor.invokeAll(evaluations));
-
-        return outcomes;
-    }
-
-    /**
-     * @return {@code true} iff the batches of the function are computed on several threads.
-     */
-    private boolean useThreads(final OptimisationFunction currentFunction) {
-        if(executor.threads() <= 1) {
-            return false;
-        }
-
-        if(!currentFunction.isThreadSafe()) {
-            if(!reportedSequentialEvaluation) {
-                log.info("The optimisation function {} is not declared thread-safe, evaluating its candidates one after another.",
-                         currentFunction.getClass().getSimpleName());
-                reportedSequentialEvaluation = true;
-            }
-
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * Prepares the classes of the candidates for the use by several threads.
-     */
-    private static void prepareClassesOf(final List<TypedEObject> candidates) {
-        final Set<EClass> classes = Collections.newSetFromMap(new IdentityHashMap<>());
-        for(final TypedEObject candidate : candidates) {
-            final EClass eClass = candidate.eClass();
-
-            if(eClass != null && classes.add(eClass)) {
-                ConcurrentEClassAccess.prepare(eClass);
-            }
-        }
-    }
-
-    /**
-     * Counts the evaluations and publishes the successful ones in index order.
-     *
-     * @throws RuntimeException the failure with the lowest index, if any.
-     */
-    private List<TypedEObject> complete(final Set<EvaluationSource> sources,
-                                        final List<TypedEObject> candidates,
-                                        final List<Outcome> outcomes) {
-        for(final EvaluationSource source : sources) {
-            counters.merge(source, (long) outcomes.size(), Long::sum);
-        }
-
-        Throwable failure = null;
-        final List<TypedEObject> outputs = new ArrayList<>(outcomes.size());
-        for(int i = 0; i < outcomes.size(); ++i) {
-            final Outcome outcome = outcomes.get(i);
-
-            if(outcome.failure() == null) {
-                events.publish(new IndividualEvaluated(candidates.get(i), outcome.output(), sources));
-            } else if(failure == null) {
-                failure = outcome.failure();
-            } else {
-                failure.addSuppressed(outcome.failure());
-            }
-            outputs.add(outcome.output());
-        }
-
-        if(failure instanceof RuntimeException exception) {
-            throw exception;
-        }
-        if(failure instanceof Error error) {
-            throw error;
-        }
-        if(failure != null) {
-            throw new IllegalStateException("The evaluation failed.", failure);
-        }
-
-        return outputs;
     }
 
     /**
@@ -401,7 +342,8 @@ public class EvaluationService implements MetricContributor {
      * @param policy What happens if the limit is reached in the middle of an iteration.
      */
     public void limit(final EvaluationSource source, final long maximum, final ExhaustionPolicy policy) {
-        limit(EvaluationCount.of(source), maximum, policy);
+        final EvaluationCount counted = EvaluationCount.of(source);
+        limit(counted, maximum, policy);
     }
 
     /**
@@ -424,9 +366,9 @@ public class EvaluationService implements MetricContributor {
     public void limit(final EvaluationCount counted, final long maximum, final ExhaustionPolicy policy) {
         final Limit limit = new Limit(maximum, policy);
         final Limit existingLimit = limits.get(counted);
+        final String countName = counted.getName();
 
         if(existingLimit != null) {
-            final String countName = counted.getName();
             final long existingMaximum = existingLimit.maximum();
 
             throw new IllegalArgumentException("Two evaluation budgets count the same evaluations ('" + countName
@@ -435,11 +377,11 @@ public class EvaluationService implements MetricContributor {
                                                + "'counted-evaluations'.");
         }
 
-        log.info("Limiting '{}' to {} ({}).", counted.getName(), maximum, policy);
+        log.info("Limiting '{}' to {} ({}).", countName, maximum, policy);
         limits.put(counted, limit);
 
         final String metricName = counted.getBudgetMetricName();
-        final String description = "Maximum number of evaluations ('" + counted.getName() + "').";
+        final String description = "Maximum number of evaluations ('" + countName + "').";
         final MetricDefinition definition = toMetricDefinition(metricName,
                                                                MetricKind.MEASURE,
                                                                MetricScope.EXECUTION,
@@ -478,6 +420,65 @@ public class EvaluationService implements MetricContributor {
     }
 
     /**
+     * The optimisation function of the run, e.g. for fitness steps that need the
+     *   surrogate model the candidates are evaluated with. It is created on the first call
+     *   in a run and shared with the evaluations.
+     *
+     * @return The optimisation function of the run.
+     */
+    public OptimisationFunction optimisationFunction() {
+        return currentFunction();
+    }
+
+    /**
+     * Prepares the classes of the candidates for the use by several threads.
+     */
+    private static void prepareClassesOf(final List<TypedEObject> candidates) {
+        final Set<EClass> classes = Collections.newSetFromMap(new IdentityHashMap<>());
+        for(final TypedEObject candidate : candidates) {
+            final EClass eClass = candidate.eClass();
+
+            if(eClass != null && classes.add(eClass)) {
+                ConcurrentEClassAccess.prepare(eClass);
+            }
+        }
+    }
+
+    /**
+     * The number of calls of the current optimisation function that the budget still allows
+     *   before {@link #evaluateAll(List)} throws an {@link EvaluationBudgetExhaustedException}.
+     *   A call with several counted sources uses several evaluations of a limit, e.g. two of a
+     *   limit on all sources for a 'mixed-function' with a real and a surrogate part.
+     *
+     * @return The remaining calls, the smallest of the limits with the policy
+     *   {@link ExhaustionPolicy#CUT_OFF} that count a source of the current function (their
+     *   rest divided by the evaluations per call), or empty if there is no such limit.
+     */
+    public OptionalLong remainingEvaluations() {
+        final OptimisationFunction currentFunction = currentFunction();
+        final Set<EvaluationSource> sources = EvaluationSource.of(currentFunction);
+
+        long remaining = Long.MAX_VALUE;
+        boolean limited = false;
+        for(final Map.Entry<EvaluationCount, Limit> entry : limits.entrySet()) {
+            final EvaluationCount counted = entry.getKey();
+            final Limit limit = entry.getValue();
+            final int perCall = countedPerCall(counted, sources);
+            if(limit.policy() != ExhaustionPolicy.CUT_OFF || perCall == 0) {
+                continue;
+            }
+
+            limited = true;
+            final long maximum = limit.maximum();
+            final long used = numberOfEvaluations(counted);
+            final long rest = Math.max(0, maximum - used);
+            remaining = Math.min(remaining, rest / perCall);
+        }
+
+        return limited ? OptionalLong.of(remaining) : OptionalLong.empty();
+    }
+
+    /**
      * @throws EvaluationBudgetExhaustedException if a limit with the policy
      *   {@link ExhaustionPolicy#CUT_OFF} that counts a source of the calls does not allow the
      *   evaluations.
@@ -491,25 +492,26 @@ public class EvaluationService implements MetricContributor {
                 continue;
             }
 
-            if(numberOfEvaluations(counted) + (long) numberOfCandidates * perCall > limit.maximum()) {
-                throw new EvaluationBudgetExhaustedException(counted, limit.maximum());
+            final long maximum = limit.maximum();
+            if(numberOfEvaluations(counted) + (long) numberOfCandidates * perCall > maximum) {
+                throw new EvaluationBudgetExhaustedException(counted, maximum);
             }
         }
     }
 
     /**
-     * Defines the counters of the sources.
+     * Checks the budget for the batch and assigns the evaluation indices.
      */
-    @Override
-    public void contributeDefinitions(final ExecutionRecorder recorder) {
-        for(final EvaluationSource source : EvaluationSource.values()) {
-            final MetricDefinition definition = toMetricDefinition(source.getMetricName(),
-                                                                   MetricKind.COUNTER,
-                                                                   MetricScope.ITERATION,
-                                                                   source.getDescription());
+    private List<EvaluationTask> reserve(final Set<EvaluationSource> sources, final int numberOfCandidates) {
+        requireBudgetFor(sources, numberOfCandidates);
 
-            recorder.define(definition);
+        final long run = randomService.getRun();
+        final List<EvaluationTask> tasks = new ArrayList<>(numberOfCandidates);
+        for(int i = 0; i < numberOfCandidates; ++i) {
+            tasks.add(new EvaluationTask(run, nextIndex++));
         }
+
+        return tasks;
     }
 
     /**
@@ -530,6 +532,29 @@ public class EvaluationService implements MetricContributor {
     }
 
     /**
+     * @return {@code true} iff the batches of the function are computed on several threads.
+     */
+    private boolean useThreads(final OptimisationFunction currentFunction) {
+        if(executor.threads() <= 1) {
+            return false;
+        }
+
+        if(!currentFunction.isThreadSafe()) {
+            if(!reportedSequentialEvaluation) {
+                final String functionName = currentFunction.getClass()
+                                                           .getSimpleName();
+                log.info("The optimisation function {} is not declared thread-safe, evaluating its candidates one "
+                         + "after another.", functionName);
+                reportedSequentialEvaluation = true;
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * A limit of the number of counted evaluations.
      *
      * @param maximum The maximum number of evaluations.
@@ -544,9 +569,13 @@ public class EvaluationService implements MetricContributor {
         /**
          * Calls the function in the task context of the evaluation.
          */
-        static Outcome of(final EvaluationTask task, final OptimisationFunction function, final TypedEObject candidate) {
+        static Outcome of(final EvaluationTask task,
+                          final OptimisationFunction function,
+                          final TypedEObject candidate) {
             try {
-                return new Outcome(task.call(() -> function.evaluate(candidate)), null);
+                final TypedEObject output = task.call(() -> function.evaluate(candidate));
+
+                return new Outcome(output, null);
             } catch(final RuntimeException | Error e) {
                 return new Outcome(null, e);
             }

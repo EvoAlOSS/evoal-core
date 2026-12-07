@@ -26,6 +26,16 @@ public class HeuristicSearchUtilsTest {
     @DisplayName("given an OL file with dots in its name")
     class DottedName {
         @Test
+        public void aNameThatStartsWithADotGetsItsOwnFolder() {
+            // when
+            final File folder = outputBaseDirOf(".hidden.ol");
+
+            // then
+            final File expected = new File(OUTPUT_FOLDER, ".hidden");
+            Assertions.assertEquals(expected, folder);
+        }
+
+        @Test
         public void filesThatDifferAfterTheFirstDotGetTheirOwnFolders() {
             // when
             final File first = outputBaseDirOf("search.a.ol");
@@ -42,16 +52,6 @@ public class HeuristicSearchUtilsTest {
 
             // then
             final File expected = new File(OUTPUT_FOLDER, "search.v2");
-            Assertions.assertEquals(expected, folder);
-        }
-
-        @Test
-        public void aNameThatStartsWithADotGetsItsOwnFolder() {
-            // when
-            final File folder = outputBaseDirOf(".hidden.ol");
-
-            // then
-            final File expected = new File(OUTPUT_FOLDER, ".hidden");
             Assertions.assertEquals(expected, folder);
         }
     }

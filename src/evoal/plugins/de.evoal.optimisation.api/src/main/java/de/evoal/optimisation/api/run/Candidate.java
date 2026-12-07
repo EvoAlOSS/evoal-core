@@ -16,18 +16,18 @@ import de.evoal.optimisation.api.fitness.Fitness;
 
 /**
  * A candidate of the search, evaluated or not. The members of a {@link Population} are
- *   evaluated candidates; the kernel turns them into the individuals of the memory model.
+ *   evaluated candidates, and the kernel turns them into the individuals of the memory model.
  * <p>
  * A candidate is identified by its object, not by its values: the {@link Lineage} of other
  *   candidates refers to it, and the kernel maps it to its individual. A candidate that
  *   stays unchanged in the next step or iteration is therefore a {@link #copy()} that refers
  *   to it as identity.
  * <p>
- * The {@link #lineage()} relates a candidate to the population of the previous iteration; the
+ * The {@link #lineage()} relates a candidate to the population of the previous iteration. The
  *   final version of the memory model records it. If a candidate came from another candidate
  *   of the same iteration in a different way, e.g., a mutated child from the recombined child
  *   of an earlier step, it also has a {@link #stepLineage()}, the relationship to its direct
- *   predecessor; the steps version of the memory model records that one.
+ *   predecessor. The steps version of the memory model records that one.
  * <p>
  * The <em>age</em> of a candidate is the number of iterations it was carried over into
  *   unchanged ({@link #survivor()}). A new candidate, e.g., a mutated, recombined or
@@ -50,7 +50,7 @@ public final class Candidate {
     private final TypedEObject input;
 
     /**
-     * How the candidate came from other candidates, related to the previous iteration;
+     * How the candidate came from other candidates, related to the previous iteration,
      *   {@link Lineage#RECORDED} once its iteration is recorded.
      */
     private Lineage lineage;
@@ -79,7 +79,7 @@ public final class Candidate {
     private Object recordedIn;
 
     /**
-     * How the candidate came from its direct predecessor in the iteration; {@code null} if it is
+     * How the candidate came from its direct predecessor in the iteration, {@code null} if it is
      *   the {@link #lineage}.
      */
     private Lineage stepLineage;
@@ -115,29 +115,11 @@ public final class Candidate {
     }
 
     /**
-     * @return The number of iterations the candidate was carried over into unchanged.
-     */
-    public int age() {
-        return age;
-    }
-
-    /**
-     * @return A new candidate with the same values, evaluation and age that is an identity of
-     *   this candidate. Its properties are not copied.
-     */
-    public Candidate copy() {
-        final Candidate copy = new Candidate(input, Lineage.identity(this), null, age);
-        copy.evaluation = evaluation;
-
-        return copy;
-    }
-
-    /**
      * Adds degrees of constraints measured before the evaluation, e.g., by a
      *   {@code 'constraint-check'}. The evaluation takes them over instead of measuring the
      *   constraints again.
      *
-     * @param measured The measured degrees; they replace earlier degrees of the same
+     * @param measured The measured degrees. They replace earlier degrees of the same
      *   constraints.
      * @throws IllegalStateException if the candidate is already evaluated.
      */
@@ -150,67 +132,22 @@ public final class Candidate {
     }
 
     /**
-     * @return The degrees of the constraints measured before the evaluation; empty if none
-     *   were measured.
+     * @return The number of iterations the candidate was carried over into unchanged.
      */
-    public PartialViolationRecord measuredViolations() {
-        return measuredViolations;
+    public int age() {
+        return age;
     }
 
     /**
-     * @return Further details of the candidate, by property name, in insertion order. The
-     *   kernel records them on the individual of the memory model; every name has to be
-     *   defined with the scope {@code INDIVIDUAL}
-     *   ({@link de.evoal.optimisation.api.execution.ExecutionRecorder#defineProperty}).
+     * @return A new candidate with the same values, evaluation and age that is an identity of
+     *   this candidate. Its properties are not copied.
      */
-    public Map<String, Object> properties() {
-        return Collections.unmodifiableMap(properties);
-    }
+    public Candidate copy() {
+        final Lineage identity = Lineage.identity(this);
+        final Candidate copy = new Candidate(input, identity, null, age);
+        copy.evaluation = evaluation;
 
-    /**
-     * Sets a property of the candidate.
-     *
-     * @param name The name of the property.
-     * @param value The value of the property.
-     */
-    public void setProperty(final @NonNull String name, final @NonNull Object value) {
-        properties.put(name, value);
-    }
-
-    /**
-     * @return How the candidate came from its direct predecessor in the iteration: the
-     *   {@link #lineage()}, unless the candidate was created with a step lineage of its own.
-     */
-    public Lineage stepLineage() {
-        return stepLineage == null ? lineage : stepLineage;
-    }
-
-    /**
-     * @return A {@link #copy()} for the next iteration: the candidate was carried over
-     *   unchanged, so its age grows by one.
-     */
-    public Candidate survivor() {
-        final Candidate survivor = new Candidate(input, Lineage.identity(this), null, age + 1);
-        survivor.evaluation = evaluation;
-
-        return survivor;
-    }
-
-    /**
-     * @param evaluation The evaluation that also holds the further samples of the candidate.
-     * @param relationship The property of the relationship that marks the re-evaluation.
-     * @return The candidate evaluated once more, e.g., a member of the population with the
-     *   strategy {@code 're-evaluation'}: the same input, lineage (with the property set to
-     *   {@code true}), age, measured violations and properties, with the new evaluation.
-     */
-    public Candidate reEvaluated(final @NonNull Evaluation evaluation, final @NonNull String relationship) {
-        final Lineage stepLineageOfCopy = stepLineage == null ? null : stepLineage.withProperty(relationship, true);
-        final Candidate candidate = new Candidate(input, lineage.withProperty(relationship, true), stepLineageOfCopy, age);
-        candidate.evaluation = evaluation;
-        candidate.measuredViolations = measuredViolations;
-        candidate.properties.putAll(properties);
-
-        return candidate;
+        return copy;
     }
 
     /**
@@ -255,6 +192,17 @@ public final class Candidate {
     }
 
     /**
+     * Forgets the predecessors once the iteration of the candidate is recorded: its lineage
+     *   becomes {@link Lineage#RECORDED}. Otherwise a candidate keeps all its ancestors in
+     *   memory, e.g., a candidate carried over for k iterations is a chain of k candidates.
+     *   Its successors in the next iteration still refer to it, so they can be recorded.
+     */
+    public void forgetPredecessors() {
+        lineage = Lineage.RECORDED;
+        stepLineage = null;
+    }
+
+    /**
      * @return The candidate (a point of the search space).
      */
     public TypedEObject input() {
@@ -277,14 +225,11 @@ public final class Candidate {
     }
 
     /**
-     * Forgets the predecessors once the iteration of the candidate is recorded: its lineage
-     *   becomes {@link Lineage#RECORDED}. Otherwise a candidate keeps all its ancestors in
-     *   memory, e.g., a candidate carried over for k iterations is a chain of k candidates.
-     *   Its successors in the next iteration still refer to it, so they can be recorded.
+     * @return The degrees of the constraints measured before the evaluation, empty if none
+     *   were measured.
      */
-    public void forgetPredecessors() {
-        lineage = Lineage.RECORDED;
-        stepLineage = null;
+    public PartialViolationRecord measuredViolations() {
+        return measuredViolations;
     }
 
     /**
@@ -292,6 +237,16 @@ public final class Candidate {
      */
     public TypedEObject output() {
         return isEvaluated() ? evaluation.output() : null;
+    }
+
+    /**
+     * @return Further details of the candidate, by property name, in insertion order. The
+     *   kernel records them on the individual of the memory model. Every name has to be
+     *   defined with the scope {@code INDIVIDUAL}
+     *   ({@link de.evoal.optimisation.api.execution.ExecutionRecorder#defineProperty}).
+     */
+    public Map<String, Object> properties() {
+        return Collections.unmodifiableMap(properties);
     }
 
     /**
@@ -312,6 +267,54 @@ public final class Candidate {
      */
     IndividualStub recordedIn(final @NonNull Object execution) {
         return recordedIn == execution ? recorded : null;
+    }
+
+    /**
+     * @param evaluation The evaluation that also holds the further samples of the candidate.
+     * @param relationship The property of the relationship that marks the re-evaluation.
+     * @return The candidate evaluated once more, e.g., a member of the population with the
+     *   strategy {@code 're-evaluation'}: the same input, lineage (with the property set to
+     *   {@code true}), age, measured violations and properties, with the new evaluation.
+     */
+    public Candidate reEvaluated(final @NonNull Evaluation evaluation, final @NonNull String relationship) {
+        final Lineage stepLineageOfCopy = stepLineage == null ? null : stepLineage.withProperty(relationship, true);
+        final Lineage lineageOfCopy = lineage.withProperty(relationship, true);
+        final Candidate candidate = new Candidate(input, lineageOfCopy, stepLineageOfCopy, age);
+        candidate.evaluation = evaluation;
+        candidate.measuredViolations = measuredViolations;
+        candidate.properties.putAll(properties);
+
+        return candidate;
+    }
+
+    /**
+     * Sets a property of the candidate.
+     *
+     * @param name The name of the property.
+     * @param value The value of the property.
+     */
+    public void setProperty(final @NonNull String name, final @NonNull Object value) {
+        properties.put(name, value);
+    }
+
+    /**
+     * @return How the candidate came from its direct predecessor in the iteration: the
+     *   {@link #lineage()}, unless the candidate was created with a step lineage of its own.
+     */
+    public Lineage stepLineage() {
+        return stepLineage == null ? lineage : stepLineage;
+    }
+
+    /**
+     * @return A {@link #copy()} for the next iteration: the candidate was carried over
+     *   unchanged, so its age grows by one.
+     */
+    public Candidate survivor() {
+        final Lineage identity = Lineage.identity(this);
+        final Candidate survivor = new Candidate(input, identity, null, age + 1);
+        survivor.evaluation = evaluation;
+
+        return survivor;
     }
 
     @Override

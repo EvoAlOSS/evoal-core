@@ -17,6 +17,7 @@ import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.v202704.optimisation.model.OptimisationModule;
+
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 
 /**
@@ -69,11 +70,6 @@ public class ConfigurationValueProducerTest {
     @Nested
     @DisplayName("given a configuration value that is a fractional number")
     class FractionalValue {
-        @BeforeEach
-        public void configureTheValue() {
-            configure(2.5);
-        }
-
         @Test
         public void aDoubleInjectionPointGetsTheValue() {
             // when
@@ -94,16 +90,16 @@ public class ConfigurationValueProducerTest {
             final boolean namesThePath = message.contains(ACCESS);
             Assertions.assertTrue(namesThePath, message);
         }
+
+        @BeforeEach
+        public void configureTheValue() {
+            configure(2.5);
+        }
     }
 
     @Nested
     @DisplayName("given a configuration value that is a long")
     class LongValue {
-        @BeforeEach
-        public void configureTheValue() {
-            configure(42L);
-        }
-
         @Test
         public void aDoubleInjectionPointGetsTheValueAsDouble() {
             // when
@@ -121,16 +117,16 @@ public class ConfigurationValueProducerTest {
             // then
             Assertions.assertEquals(42, value);
         }
+
+        @BeforeEach
+        public void configureTheValue() {
+            configure(42L);
+        }
     }
 
     @Nested
     @DisplayName("given a configuration value without a value")
     class MissingValue {
-        @BeforeEach
-        public void configureTheValue() {
-            configure(null);
-        }
-
         @Test
         public void anIntegerInjectionPointGetsNull() {
             // when
@@ -138,6 +134,11 @@ public class ConfigurationValueProducerTest {
 
             // then
             Assertions.assertNull(value);
+        }
+
+        @BeforeEach
+        public void configureTheValue() {
+            configure(null);
         }
     }
 }

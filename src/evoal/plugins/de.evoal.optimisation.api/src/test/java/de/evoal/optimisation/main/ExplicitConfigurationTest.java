@@ -35,8 +35,22 @@ import de.evoal.optimisation.main.checks.MaximumAgeCheck;
  *   is it optional, so a configuration that leaves it out is rejected at start with the name
  *   of the attribute. A default is stated in the DL.
  */
-class ExplicitConfigurationTest {
+public class ExplicitConfigurationTest {
     private static final DefinitionModule MODULE = LanguageHelper.loadFromClasspath("de/evoal/optimisation/core.dl");
+
+    /**
+     * Asserts that the type has the attribute and that it is neither optional nor has a default.
+     */
+    private static void assertRequired(final ClassDefinition type, final String attribute) {
+        final String typeName = type.getName();
+        final AttributeDefinition definition = type.findAttribute(attribute);
+        Assertions.assertNotNull(definition, "'" + typeName + "' has no attribute '" + attribute + "'.");
+
+        final boolean isOptional = definition.isOptional();
+        final Object initialisation = definition.getInitialisation();
+        Assertions.assertFalse(isOptional, "'" + attribute + "' of '" + typeName + "' is optional.");
+        Assertions.assertNull(initialisation, "'" + attribute + "' of '" + typeName + "' has a default.");
+    }
 
     private static ClassDefinition type(final String name) {
         return MODULE.getTypes()
@@ -46,83 +60,104 @@ class ExplicitConfigurationTest {
                      .orElseThrow(() -> new AssertionError("The DL has no type '" + name + "'."));
     }
 
-    private static AttributeDefinition attribute(final String type, final String attribute) {
-        final AttributeDefinition definition = type(type).findAttribute(attribute);
-        Assertions.assertNotNull(definition, "'" + type + "' has no attribute '" + attribute + "'.");
+    @Nested
+    @DisplayName("given the definitions of the writers, the scalarisations and the initial candidates")
+    class WritersScalarisationsAndInitialCandidates {
+        @Test
+        public void givenCandidatesComeEitherFromTheListOrFromAFile() {
+            // when
+            final ClassDefinition specified = type("specify-candidates");
+            final ClassDefinition fromFile = type("candidates-from-file");
 
-        return definition;
-    }
+            // then
+            assertRequired(specified, "candidate-list");
+            final AttributeDefinition fileOfSpecified = specified.findAttribute("candidate-file");
+            Assertions.assertNull(fileOfSpecified);
 
-    private static void required(final String type, final String attribute) {
-        final AttributeDefinition definition = attribute(type, attribute);
+            assertRequired(fromFile, "candidate-file");
+            final AttributeDefinition listOfFromFile = fromFile.findAttribute("candidate-list");
+            Assertions.assertNull(listOfFromFile);
+        }
 
-        Assertions.assertFalse(definition.isOptional(), "'" + attribute + "' of '" + type + "' is optional.");
-        Assertions.assertNull(definition.getInitialisation(), "'" + attribute + "' of '" + type + "' has a default.");
-    }
+        @Test
+        public void theCriteriaOfTheStoppingCriteriaWritersAreRequired() {
+            // when
+            final ClassDefinition perIteration = type("stopping-criteria-per-iteration");
+            final ClassDefinition perIndividual = type("stopping-criteria-per-individual");
 
-    @Test
-    void theCriteriaOfTheStoppingCriteriaWritersAreRequired() {
-        required("stopping-criteria-per-iteration", "criteria");
-        required("stopping-criteria-per-individual", "criteria");
-    }
+            // then
+            assertRequired(perIteration, "criteria");
+            assertRequired(perIndividual, "criteria");
+        }
 
-    @Test
-    void theWeightsOfTheWeightedSumAreRequired() {
-        required("weighted-sum", "weights");
-    }
+        @Test
+        public void theWeightsAndTheReferencePointOfTheTchebycheffScalarisationAreRequired() {
+            // when
+            final ClassDefinition tchebycheff = type("tchebycheff");
+            final ClassDefinition augmentedTchebycheff = type("augmented-tchebycheff");
 
-    @Test
-    void theWeightsAndTheReferencePointOfTheTchebycheffScalarisationAreRequired() {
-        required("tchebycheff", "weights");
-        required("tchebycheff", "reference-point");
-        required("augmented-tchebycheff", "augmentation");
-    }
+            // then
+            assertRequired(tchebycheff, "weights");
+            assertRequired(tchebycheff, "reference-point");
+            assertRequired(augmentedTchebycheff, "augmentation");
+        }
 
-    @Test
-    void givenCandidatesComeEitherFromTheListOrFromAFile() {
-        required("specify-candidates", "candidate-list");
-        Assertions.assertNull(type("specify-candidates").findAttribute("candidate-file"));
+        @Test
+        public void theWeightsOfTheWeightedSumAreRequired() {
+            // when
+            final ClassDefinition weightedSum = type("weighted-sum");
 
-        required("candidates-from-file", "candidate-file");
-        Assertions.assertNull(type("candidates-from-file").findAttribute("candidate-list"));
+            // then
+            assertRequired(weightedSum, "weights");
+        }
     }
 
     @Nested
     @DisplayName("given the definitions of the checks and the stopping criteria")
     class ChecksAndStoppingCriteria {
         @Test
-        void everyCheckStatesItsReplacementSource() {
+        public void everyCheckStatesItsReplacementSource() {
+            // when
+            final ClassDefinition candidateCheck = type("candidate-check");
+            final ClassDefinition maximumAge = type("maximum-age");
+
             // then
-            required("candidate-check", "replacement-source");
-            required("maximum-age", "replacement-source");
+            assertRequired(candidateCheck, "replacement-source");
+            assertRequired(maximumAge, "replacement-source");
         }
 
         @Test
-        void theIterationCountStatesItsMaximum() {
+        public void theIterationCountStatesItsMaximum() {
+            // when
+            final ClassDefinition iterationCount = type("iteration-count");
+
             // then
-            required("iteration-count", "maximum-iterations");
+            assertRequired(iterationCount, "maximum-iterations");
         }
 
         @Test
-        void theStagnationStatesItsMeasure() {
+        public void theStagnationStatesItsMeasure() {
+            // when
+            final ClassDefinition stagnation = type("stagnation");
+
             // then
-            required("stagnation", "measure");
+            assertRequired(stagnation, "measure");
         }
     }
 
     @Nested
     @DisplayName("given a 'maximum-age' check with the reaction 'warn' and without a 'replacement-source'")
     class WarnCheckWithoutReplacementSource {
-        private final AttributeEvaluator evaluator = new AttributeEvaluator();
-
-        private final AttributeHelper helper = Mockito.mock(AttributeHelper.class);
-
         private final MaximumAgeCheck check = new MaximumAgeCheck();
 
         private EObject configuration;
 
+        private final AttributeEvaluator evaluator = new AttributeEvaluator();
+
+        private final AttributeHelper helper = Mockito.mock(AttributeHelper.class);
+
         @BeforeEach
-        void configureTheCheck() throws Exception {
+        public void configureTheCheck() throws Exception {
             final DynamicEClassProvider dynamicClasses = new DynamicEClassProvider();
             final ClassDefinition maximumAge = type("maximum-age");
             final EClass checkClass = dynamicClasses.toEClass(maximumAge);
@@ -157,15 +192,16 @@ class ExplicitConfigurationTest {
         }
 
         @Test
-        void theCheckIsRejectedWithTheNameOfTheAttribute() {
+        public void theCheckIsRejectedWithTheNameOfTheAttribute() {
             // when
             final IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class,
                                                                             () -> check.init(configuration));
 
             // then
+            final String message = exception.getMessage();
             Assertions.assertEquals("No value for attribute 'replacement-source' of 'maximum-age'. "
                                     + "Please check your configuration.",
-                                    exception.getMessage());
+                                    message);
         }
     }
 }

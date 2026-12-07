@@ -13,9 +13,9 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.optimisation.api.fitness.Fitness;
 import de.evoal.optimisation.api.fitness.FitnessLayout;
@@ -23,7 +23,7 @@ import de.evoal.optimisation.api.model.OptimisationValueComparator;
 
 /**
  * Compares the objectives in the configured order (DL type {@code 'hierarchical-comparator'}):
- *   first the first objective; only if it is equal, the next one, and so on. It compares the
+ *   first the first objective, only if it is equal the next one, and so on. It compares the
  *   canonical fitness components of the objectives.
  * <p>
  * The {@link de.evoal.optimisation.api.fitness.Evaluator} binds the comparator to the layout of

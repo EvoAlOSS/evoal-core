@@ -2,15 +2,20 @@ package de.evoal.optimisation.main.statistics.models;
 
 import java.io.File;
 import java.lang.reflect.Field;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
@@ -24,12 +29,14 @@ import org.eclipse.emf.ecore.util.Diagnostician;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
 import org.mockito.Mockito;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
@@ -38,6 +45,7 @@ import de.evoal.core.api.ecore.models.EcoreModels;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.model.base.definitions.ClassDefinition;
 import de.evoal.languages.model.dl.DefinitionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -59,6 +67,12 @@ import de.evoal.optimisation.api.run.RunParameters;
  * 'model-xmi' on the 2048 policy types of the tests as an Ecore metamodel.
  */
 public class ModelXmiWriterTest {
+    private ModelBuilder builder;
+
+    private int built;
+
+    private EReference feature;
+
     @TempDir
     private Path output;
 
@@ -66,25 +80,73 @@ public class ModelXmiWriterTest {
 
     private Space searchSpace;
 
-    private EReference feature;
+    private IndividualRecord individual(final int id) {
+        final TypedEObject input = searchSpace.newEObject();
+        final EObject model = builder.build(policy, built++);
+        input.eSet(feature, model);
 
-    private ModelBuilder builder;
+        final IndividualRecord individual = MemoryFactory.eINSTANCE.createIndividualRecord();
+        individual.setId(id);
+        individual.setInput(input);
 
-    private int built;
+        return individual;
+    }
 
     private static void inject(final Object target, final String name, final Object value) throws Exception {
-        final Field field = target.getClass().getDeclaredField(name);
+        final Class<?> type = target.getClass();
+        final Field field = type.getDeclaredField(name);
         field.setAccessible(true);
         field.set(target, value);
     }
 
-    private static Space spaceWith(final EStructuralFeature... features) {
-        final EClass space = EcoreFactory.eINSTANCE.createEClass();
-        space.setName("Space");
-        space.getEStructuralFeatures().addAll(List.of(features));
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(space);
+    /**
+     * @return An iteration with the ranks and the best individual so far.
+     */
+    private static Iteration iteration(final int number, final IndividualRecord bestSoFar,
+                                       final List<List<IndividualRecord>> ranks) {
+        final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
+        iteration.setNumber(number);
+        for(int i = 0; i < ranks.size(); i++) {
+            final Rank rank = MemoryFactory.eINSTANCE.createRank();
+            final List<IndividualRecord> members = ranks.get(i);
+            rank.setNumber(i);
+            rank.getMembers().addAll(members);
+            iteration.getRanks().add(rank);
+        }
+        iteration.setBestSoFar(bestSoFar);
 
-        return new Space(space);
+        return iteration;
+    }
+
+    /**
+     * @return An iteration with one rank of the members and the best individual so far.
+     */
+    private static Iteration iterationWithOneRank(final int number, final IndividualRecord bestSoFar,
+                                                  final IndividualRecord... members) {
+        final List<IndividualRecord> rank = List.of(members);
+        final List<List<IndividualRecord>> ranks = List.of(rank);
+
+        return iteration(number, bestSoFar, ranks);
+    }
+
+    @BeforeEach
+    public void loadMetamodel() throws Exception {
+        final URI base = resourceUri("/de/evoal/optimisation/test/models/ecore/policy.ecore");
+        final EcoreModels models = new EcoreModels(List.of());
+        final List<String> metamodelFiles = List.of("policy.ecore", "conditions.ecore");
+        policy = models.classOf(metamodelFiles, "policy.ecore#//Policy", base, "the test");
+
+        feature = modelFeature("policy", policy);
+        searchSpace = spaceWith(feature);
+
+        final FeatureBoundaries boundaries = new FeatureBoundaries();
+        final EcoreModelTypes source = new EcoreModelTypes(models);
+        final List<EClass> roots = List.of(policy);
+        final ModelTypes types = new ModelTypes(source, new ValueDrawer(boundaries), roots);
+        final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(6), BuildSettings.NO_SIZE_LIMIT, 0.5);
+        final RandomGenerator random = RandomService.withSeed(5)
+                                                    .random("de.evoal.optimisation.test.model-xmi");
+        builder = new ModelBuilder(types, new ValueDrawer(boundaries), settings, random);
     }
 
     private static EReference modelFeature(final String name, final EClass type) {
@@ -96,199 +158,321 @@ public class ModelXmiWriterTest {
         return reference;
     }
 
-    @BeforeEach
-    public void loadMetamodel() throws Exception {
-        final URI base = URI.createURI(getClass().getResource("/de/evoal/optimisation/test/models/ecore/policy.ecore").toURI().toString());
-        final EcoreModels models = new EcoreModels(List.of());
-        policy = models.classOf(List.of("policy.ecore", "conditions.ecore"), "policy.ecore#//Policy", base, "the test");
+    private EObject read(final String name) {
+        final ResourceSetImpl set = new ResourceSetImpl();
+        final Map<String, Object> factories = set.getResourceFactoryRegistry()
+                                                 .getExtensionToFactoryMap();
+        factories.put("xmi", new XMIResourceFactoryImpl());
 
-        feature = modelFeature("policy", policy);
-        searchSpace = spaceWith(feature);
+        final EPackage policyPackage = policy.getEPackage();
+        final EClass entry = (EClass) policyPackage.getEClassifier("Entry");
+        final EPackage conditions = entry.getEStructuralFeature("condition")
+                                         .getEType()
+                                         .getEPackage();
+        final String policyNsUri = policyPackage.getNsURI();
+        final String conditionsNsUri = conditions.getNsURI();
+        set.getPackageRegistry().put(policyNsUri, policyPackage);
+        set.getPackageRegistry().put(conditionsNsUri, conditions);
 
-        final FeatureBoundaries boundaries = new FeatureBoundaries();
-        final ModelTypes types = new ModelTypes(new EcoreModelTypes(models), new ValueDrawer(boundaries), List.of(policy));
-        builder = new ModelBuilder(types, new ValueDrawer(boundaries),
-                                   new BuildSettings(new TreeMethod.Grow(6), BuildSettings.NO_SIZE_LIMIT, 0.5),
-                                   RandomService.withSeed(5).random("de.evoal.optimisation.test.model-xmi"));
+        final File file = output.resolve("models")
+                                .resolve("policy")
+                                .resolve(name)
+                                .toFile();
+        final String path = file.getAbsolutePath();
+        final URI uri = URI.createFileURI(path);
+        final Resource resource = set.getResource(uri, true);
+
+        return resource.getContents().getFirst();
     }
 
-    private ModelXmiWriter writer(final Space space, final EStructuralFeature data, final String candidates) throws Exception {
-        final EEnumLiteral literal = EcoreFactory.eINSTANCE.createEEnumLiteral();
-        literal.setName(candidates);
+    /**
+     * @return The URI of the resource on the class path of the tests.
+     */
+    private URI resourceUri(final String path) throws URISyntaxException {
+        final URL resource = getClass().getResource(path);
+        final String location = resource.toURI()
+                                        .toString();
 
-        final AttributeHelper attributes = Mockito.mock(AttributeHelper.class);
-        Mockito.when(attributes.lookup(Mockito.any(EObject.class), Mockito.eq("feature"))).thenReturn(data);
-        Mockito.when(attributes.lookup(Mockito.any(EObject.class), Mockito.eq("candidates"))).thenReturn(literal);
+        return URI.createURI(location);
+    }
 
-        final ModelXmiWriter writer = new ModelXmiWriter();
-        inject(writer, "attributes", attributes);
-        inject(writer, "searchSpace", space);
-        inject(writer, "currentRun", CurrentRun.of(RunParameters.single(0, output.toFile())));
+    private static Space spaceWith(final EStructuralFeature... features) {
+        final EClass space = EcoreFactory.eINSTANCE.createEClass();
+        space.setName("Space");
+        final List<EStructuralFeature> featureList = List.of(features);
+        space.getEStructuralFeatures().addAll(featureList);
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(space);
 
-        return writer;
+        return new Space(space);
     }
 
     private ModelXmiWriter startedWriter(final String candidates) throws Exception {
         final ModelXmiWriter writer = writer(searchSpace, feature, candidates);
-        writer.init(EcoreFactory.eINSTANCE.createEObject());
+        final EObject configuration = EcoreFactory.eINSTANCE.createEObject();
+        writer.init(configuration);
         writer.start();
 
         return writer;
     }
 
-    private IndividualRecord individual(final int id) {
-        final TypedEObject input = searchSpace.newEObject();
-        input.eSet(feature, builder.build(policy, built++));
+    private ModelXmiWriter writer(final Space space, final EStructuralFeature data, final String candidates)
+            throws Exception {
+        final EEnumLiteral literal = EcoreFactory.eINSTANCE.createEEnumLiteral();
+        literal.setName(candidates);
 
-        final IndividualRecord individual = MemoryFactory.eINSTANCE.createIndividualRecord();
-        individual.setId(id);
-        individual.setInput(input);
+        final AttributeHelper attributes = Mockito.mock(AttributeHelper.class);
+        Mockito.when(attributes.lookup(Mockito.any(EObject.class), Mockito.eq("feature")))
+               .thenReturn(data);
+        Mockito.when(attributes.lookup(Mockito.any(EObject.class), Mockito.eq("candidates")))
+               .thenReturn(literal);
 
-        return individual;
-    }
+        final File folder = output.toFile();
+        final RunParameters parameters = RunParameters.single(0, folder);
+        final CurrentRun currentRun = CurrentRun.of(parameters);
 
-    /**
-     * @return An iteration with the ranks and the best individual so far.
-     */
-    private static Iteration iteration(final int number, final IndividualRecord bestSoFar, final List<List<IndividualRecord>> ranks) {
-        final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
-        iteration.setNumber(number);
-        for(int i = 0; i < ranks.size(); i++) {
-            final Rank rank = MemoryFactory.eINSTANCE.createRank();
-            rank.setNumber(i);
-            rank.getMembers().addAll(ranks.get(i));
-            iteration.getRanks().add(rank);
-        }
-        iteration.setBestSoFar(bestSoFar);
+        final ModelXmiWriter writer = new ModelXmiWriter();
+        inject(writer, "attributes", attributes);
+        inject(writer, "searchSpace", space);
+        inject(writer, "currentRun", currentRun);
 
-        return iteration;
+        return writer;
     }
 
     private List<String> writtenFiles() throws Exception {
-        final Path folder = output.resolve("models").resolve("policy");
-        try(Stream<Path> files = Files.list(folder)) {
-            return files.map(file -> file.getFileName().toString()).sorted().toList();
+        final Path folder = output.resolve("models")
+                                  .resolve("policy");
+        try(final Stream<Path> files = Files.list(folder)) {
+            return files.map(file -> file.getFileName().toString())
+                        .sorted()
+                        .toList();
         }
     }
 
-    private EObject read(final String name) {
-        final ResourceSetImpl set = new ResourceSetImpl();
-        set.getResourceFactoryRegistry().getExtensionToFactoryMap().put("xmi", new XMIResourceFactoryImpl());
-        final EPackage conditions = ((EClass) policy.getEPackage().getEClassifier("Entry")).getEStructuralFeature("condition").getEType().getEPackage();
-        set.getPackageRegistry().put(policy.getEPackage().getNsURI(), policy.getEPackage());
-        set.getPackageRegistry().put(conditions.getNsURI(), conditions);
+    @Nested
+    @DisplayName("given a writer of the best candidate so far")
+    class BestSoFar {
+        private ModelXmiWriter writer;
 
-        final File file = output.resolve("models").resolve("policy").resolve(name).toFile();
-        final Resource resource = set.getResource(URI.createFileURI(file.getAbsolutePath()), true);
-
-        return resource.getContents().getFirst();
-    }
-
-    @Test
-    public void bestSoFarIsWrittenOnlyWhenItChanges() throws Exception {
-        final ModelXmiWriter writer = startedWriter("best-so-far");
-        final IndividualRecord first = individual(1);
-        final IndividualRecord second = individual(2);
-
-        writer.add(iteration(0, first, List.of(List.of(first))));
-        writer.add(iteration(1, first, List.of(List.of(first, second))));
-        writer.add(iteration(2, second, List.of(List.of(second))));
-        writer.write();
-
-        Assertions.assertEquals(List.of("0-1.xmi", "2-2.xmi"), writtenFiles());
-    }
-
-    @Test
-    public void allWritesEverySurvivorAndBestPerIterationTheFirstRank() throws Exception {
-        final IndividualRecord best = individual(3);
-        final IndividualRecord other = individual(4);
-        final Iteration iteration = iteration(0, best, List.of(List.of(best), List.of(other)));
-
-        final ModelXmiWriter all = startedWriter("all");
-        all.add(iteration);
-        Assertions.assertEquals(List.of("0-3.xmi", "0-4.xmi"), writtenFiles());
-
-        final ModelXmiWriter bestPerIteration = startedWriter("best-per-iteration");
-        bestPerIteration.add(iteration);
-        Assertions.assertEquals(List.of("0-3.xmi"), writtenFiles());
-    }
-
-    @Test
-    public void aWrittenModelReadsBackAsTheModelOfTheCandidate() throws Exception {
-        final ModelXmiWriter writer = startedWriter("all");
-        final IndividualRecord individual = individual(7);
-        final EObject model = (EObject) individual.getInput().eGet(feature);
-
-        writer.add(iteration(0, individual, List.of(List.of(individual))));
-
-        Assertions.assertTrue(EcoreUtil.equals(model, read("0-7.xmi")));
-        Assertions.assertSame(model, individual.getInput().eGet(feature), "the candidate keeps its model");
-        Assertions.assertNotNull(model.eContainer(), "the model stays in its candidate");
-        Assertions.assertNull(model.eResource(), "the model is not moved into the resource");
-
-        final String text = Files.readString(output.resolve("models/policy/0-7.xmi"));
-        Assertions.assertFalse(text.contains("schemaLocation"), text);
-        Assertions.assertFalse(text.contains("\r"), "line ends");
-        Assertions.assertTrue(text.contains("xmlns:policy=\"http://evoal.de/test/policy\""), text);
-    }
-
-    @Test
-    public void anotherToolReadsAWrittenModelWithTheMetamodelFilesAlone() throws Exception {
-        final ModelXmiWriter writer = startedWriter("all");
-        final IndividualRecord individual = individual(8);
-        writer.add(iteration(0, individual, List.of(List.of(individual))));
-
-        final ResourceSetImpl set = new ResourceSetImpl();
-        set.getResourceFactoryRegistry().getExtensionToFactoryMap().put("ecore", new EcoreResourceFactoryImpl());
-        set.getResourceFactoryRegistry().getExtensionToFactoryMap().put("xmi", new XMIResourceFactoryImpl());
-        for(final String name : List.of("policy.ecore", "conditions.ecore")) {
-            final URI uri = URI.createURI(getClass().getResource("/de/evoal/optimisation/test/models/ecore/" + name).toURI().toString());
-            final EPackage ePackage = (EPackage) set.getResource(uri, true).getContents().getFirst();
-            set.getPackageRegistry().put(ePackage.getNsURI(), ePackage);
+        @BeforeEach
+        public void setUp() throws Exception {
+            writer = startedWriter("best-so-far");
         }
 
-        final File file = output.resolve("models/policy/0-8.xmi").toFile();
-        final EObject model = set.getResource(URI.createFileURI(file.getAbsolutePath()), true).getContents().getFirst();
+        @Test
+        public void theBestSoFarIsWrittenOnlyWhenItChanges() throws Exception {
+            // given
+            final IndividualRecord first = individual(1);
+            final IndividualRecord second = individual(2);
+            final Iteration initial = iterationWithOneRank(0, first, first);
+            final Iteration unchanged = iterationWithOneRank(1, first, first, second);
+            final Iteration changed = iterationWithOneRank(2, second, second);
 
-        Assertions.assertNotSame(policy, model.eClass());
-        Assertions.assertEquals("Policy", model.eClass().getName());
-        Assertions.assertEquals(Diagnostic.OK, Diagnostician.INSTANCE.validate(model).getSeverity());
+            // when
+            writer.add(initial);
+            writer.add(unchanged);
+            writer.add(changed);
+            writer.write();
+
+            // then
+            final List<String> files = writtenFiles();
+            final List<String> expected = List.of("0-1.xmi", "2-2.xmi");
+            Assertions.assertEquals(expected, files);
+        }
     }
 
-    @Test
-    public void theFolderOfAnEarlierRunIsDeleted() throws Exception {
-        final Path old = Files.createDirectories(output.resolve("models/policy")).resolve("9-9.xmi");
-        Files.writeString(old, "old");
+    @Nested
+    @DisplayName("given an iteration with the best individual in the first rank and another in the second")
+    class TwoRanks {
+        private IndividualRecord best;
 
-        startedWriter("all");
+        private Iteration iteration;
 
-        Assertions.assertFalse(Files.exists(old));
+        @Test
+        public void allWritesEverySurvivorAndBestPerIterationTheFirstRank() throws Exception {
+            // when
+            final ModelXmiWriter all = startedWriter("all");
+            all.add(iteration);
+            final List<String> filesOfAll = writtenFiles();
+
+            final ModelXmiWriter bestPerIteration = startedWriter("best-per-iteration");
+            bestPerIteration.add(iteration);
+            final List<String> filesOfBestPerIteration = writtenFiles();
+
+            // then
+            final List<String> expectedOfAll = List.of("0-3.xmi", "0-4.xmi");
+            final List<String> expectedOfBestPerIteration = List.of("0-3.xmi");
+            Assertions.assertEquals(expectedOfAll, filesOfAll);
+            Assertions.assertEquals(expectedOfBestPerIteration, filesOfBestPerIteration);
+        }
+
+        @BeforeEach
+        public void setUp() {
+            best = individual(3);
+            final IndividualRecord other = individual(4);
+            final List<IndividualRecord> firstRank = List.of(best);
+            final List<IndividualRecord> secondRank = List.of(other);
+            final List<List<IndividualRecord>> ranks = List.of(firstRank, secondRank);
+            iteration = iteration(0, best, ranks);
+        }
     }
 
-    @Test
-    public void modelsOfDlTypesAreRejected() throws Exception {
-        final DefinitionModule module = LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/policy.dl");
-        final EClass dlPolicy = new DynamicEClassProvider().toEClass(module.getTypes().getFirst());
-        final EReference dlFeature = modelFeature("policy", dlPolicy);
+    @Nested
+    @DisplayName("given a writer of all candidates")
+    class AllCandidates {
+        private ModelXmiWriter writer;
 
-        final ModelXmiWriter writer = writer(spaceWith(dlFeature), dlFeature, "all");
-        final IllegalArgumentException failure = Assertions.assertThrows(IllegalArgumentException.class,
-                                                                         () -> writer.init(EcoreFactory.eINSTANCE.createEObject()));
+        @Test
+        public void anotherToolReadsAWrittenModelWithTheMetamodelFilesAlone() throws Exception {
+            // given
+            final IndividualRecord individual = individual(8);
+            final Iteration iteration = iterationWithOneRank(0, individual, individual);
 
-        Assertions.assertTrue(failure.getMessage().contains("has no metamodel file"), failure.getMessage());
+            // when
+            writer.add(iteration);
+
+            // then
+            final ResourceSetImpl set = new ResourceSetImpl();
+            final Map<String, Object> factories = set.getResourceFactoryRegistry()
+                                                     .getExtensionToFactoryMap();
+            factories.put("ecore", new EcoreResourceFactoryImpl());
+            factories.put("xmi", new XMIResourceFactoryImpl());
+
+            final List<String> metamodelFiles = List.of("policy.ecore", "conditions.ecore");
+            for(final String name : metamodelFiles) {
+                final URI uri = resourceUri("/de/evoal/optimisation/test/models/ecore/" + name);
+                final Resource metamodel = set.getResource(uri, true);
+                final EPackage ePackage = (EPackage) metamodel.getContents().getFirst();
+                final String nsUri = ePackage.getNsURI();
+                set.getPackageRegistry().put(nsUri, ePackage);
+            }
+
+            final File file = output.resolve("models/policy/0-8.xmi")
+                                    .toFile();
+            final String path = file.getAbsolutePath();
+            final URI fileUri = URI.createFileURI(path);
+            final Resource resource = set.getResource(fileUri, true);
+            final EObject model = resource.getContents().getFirst();
+            final EClass modelClass = model.eClass();
+            final String modelClassName = modelClass.getName();
+            final Diagnostic diagnostic = Diagnostician.INSTANCE.validate(model);
+            final int severity = diagnostic.getSeverity();
+
+            Assertions.assertNotSame(policy, modelClass);
+            Assertions.assertEquals("Policy", modelClassName);
+            Assertions.assertEquals(Diagnostic.OK, severity);
+        }
+
+        @Test
+        public void aWrittenModelReadsBackAsTheModelOfTheCandidate() throws Exception {
+            // given
+            final IndividualRecord individual = individual(7);
+            final TypedEObject input = individual.getInput();
+            final EObject model = (EObject) input.eGet(feature);
+            final Iteration iteration = iterationWithOneRank(0, individual, individual);
+
+            // when
+            writer.add(iteration);
+
+            // then
+            final EObject written = read("0-7.xmi");
+            final boolean equalModels = EcoreUtil.equals(model, written);
+            Assertions.assertTrue(equalModels);
+
+            final Object modelOfTheCandidate = input.eGet(feature);
+            final EObject container = model.eContainer();
+            final Resource resource = model.eResource();
+            Assertions.assertSame(model, modelOfTheCandidate, "the candidate keeps its model");
+            Assertions.assertNotNull(container, "the model stays in its candidate");
+            Assertions.assertNull(resource, "the model is not moved into the resource");
+
+            final Path file = output.resolve("models/policy/0-7.xmi");
+            final String text = Files.readString(file);
+            final boolean hasSchemaLocation = text.contains("schemaLocation");
+            final boolean hasCarriageReturns = text.contains("\r");
+            final boolean declaresThePolicyNamespace = text.contains("xmlns:policy=\"http://evoal.de/test/policy\"");
+            Assertions.assertFalse(hasSchemaLocation, text);
+            Assertions.assertFalse(hasCarriageReturns, "line ends");
+            Assertions.assertTrue(declaresThePolicyNamespace, text);
+        }
+
+        @BeforeEach
+        public void setUp() throws Exception {
+            writer = startedWriter("all");
+        }
     }
 
-    @Test
-    public void tabularDataIsRejected() throws Exception {
-        final EAttribute weight = EcoreFactory.eINSTANCE.createEAttribute();
-        weight.setName("weight");
-        weight.setEType(EcorePackage.eINSTANCE.getEDouble());
+    @Nested
+    @DisplayName("given the model folder of an earlier run")
+    class EarlierRun {
+        private Path old;
 
-        final ModelXmiWriter writer = writer(spaceWith(weight), weight, "all");
-        final IllegalArgumentException failure = Assertions.assertThrows(IllegalArgumentException.class,
-                                                                         () -> writer.init(EcoreFactory.eINSTANCE.createEObject()));
+        @BeforeEach
+        public void setUp() throws Exception {
+            final Path folder = output.resolve("models/policy");
+            final Path created = Files.createDirectories(folder);
+            old = created.resolve("9-9.xmi");
+            Files.writeString(old, "old");
+        }
 
-        Assertions.assertTrue(failure.getMessage().contains("has to be structured search data"), failure.getMessage());
+        @Test
+        public void theFolderOfAnEarlierRunIsDeleted() throws Exception {
+            // when
+            startedWriter("all");
+
+            // then
+            final boolean exists = Files.exists(old);
+            Assertions.assertFalse(exists);
+        }
+    }
+
+    @Nested
+    @DisplayName("given search data that is no model of a metamodel file")
+    class NoModelOfAMetamodelFile {
+        @Test
+        public void modelsOfDlTypesAreRejected() throws Exception {
+            // given
+            final DefinitionModule module =
+                    LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/policy.dl");
+            final ClassDefinition type = module.getTypes()
+                                               .getFirst();
+            final EClass dlPolicy = new DynamicEClassProvider().toEClass(type);
+            final EReference dlFeature = modelFeature("policy", dlPolicy);
+            final Space space = spaceWith(dlFeature);
+            final ModelXmiWriter writer = writer(space, dlFeature, "all");
+            final EObject configuration = EcoreFactory.eINSTANCE.createEObject();
+
+            // when
+            final IllegalArgumentException failure = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                             () -> writer.init(configuration));
+
+            // then
+            final String message = failure.getMessage();
+            final boolean namesTheProblem = message.contains("has no metamodel file");
+            Assertions.assertTrue(namesTheProblem, message);
+        }
+
+        @Test
+        public void tabularDataIsRejected() throws Exception {
+            // given
+            final EAttribute weight = EcoreFactory.eINSTANCE.createEAttribute();
+            weight.setName("weight");
+            final EClassifier doubleType = EcorePackage.eINSTANCE.getEDouble();
+            weight.setEType(doubleType);
+
+            final Space space = spaceWith(weight);
+            final ModelXmiWriter writer = writer(space, weight, "all");
+            final EObject configuration = EcoreFactory.eINSTANCE.createEObject();
+
+            // when
+            final IllegalArgumentException failure = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                             () -> writer.init(configuration));
+
+            // then
+            final String message = failure.getMessage();
+            final boolean namesTheProblem = message.contains("has to be structured search data");
+            Assertions.assertTrue(namesTheProblem, message);
+        }
     }
 
     @Nested
@@ -306,7 +490,9 @@ public class ModelXmiWriterTest {
 
             // then
             final List<String> files = writtenFiles();
-            Assertions.assertTrue(files.isEmpty(), files.toString());
+            final boolean noFiles = files.isEmpty();
+            final String fileNames = files.toString();
+            Assertions.assertTrue(noFiles, fileNames);
         }
     }
 }

@@ -54,20 +54,11 @@ public sealed interface Goal {
         };
     }
 
-    private static Target toTarget(final TargetGoal goal,
-                                   final EObject targetPoint,
-                                   final Function<Configuration, TargetDistance> distances) {
-        final EStructuralFeature objective = goal.getData();
-        final double target = targetOf(goal, targetPoint);
-        final Configuration distanceConfiguration = goal.getDistance();
-        final TargetDistance distance = distances.apply(distanceConfiguration);
-
-        return new Target(objective, target, distance);
-    }
-
     private static double targetOf(final TargetGoal goal, final EObject targetPoint) {
         if(!goal.isFromEvaluation()) {
-            return NumericConversions.toDouble(goal.getValue());
+            final Object constantTarget = goal.getValue();
+
+            return NumericConversions.toDouble(constantTarget);
         }
 
         final String objectiveName = goal.getData().getName();
@@ -87,6 +78,17 @@ public sealed interface Goal {
         final Object targetValue = targetPoint.eGet(targetFeature);
 
         return NumericConversions.toDouble(targetValue);
+    }
+
+    private static Target toTarget(final TargetGoal goal,
+                                   final EObject targetPoint,
+                                   final Function<Configuration, TargetDistance> distances) {
+        final EStructuralFeature objective = goal.getData();
+        final double target = targetOf(goal, targetPoint);
+        final Configuration distanceConfiguration = goal.getDistance();
+        final TargetDistance distance = distances.apply(distanceConfiguration);
+
+        return new Target(objective, target, distance);
     }
 
     /**

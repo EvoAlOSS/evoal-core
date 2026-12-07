@@ -3,9 +3,12 @@ package de.evoal.optimisation.api.fitness;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 
@@ -14,33 +17,35 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.optimisation.api.evaluation.SampleAggregation;
 
+/**
+ * The samples of an evaluation ({@link ObjectiveSamples}), their aggregations ({@link SampleAggregation}) and the
+ *   properties they record.
+ */
 public class ObjectiveSamplesTest {
     /**
      * An optimisation space with the real objectives {@code y} and {@code z}.
      */
     static final Space SPACE = space("y", "z");
 
-    static final EAttribute Y = (EAttribute) SPACE.getEClass().getEStructuralFeature("y");
+    static final EAttribute Y = objective("y");
 
-    static final EAttribute Z = (EAttribute) SPACE.getEClass().getEStructuralFeature("z");
+    static final EAttribute Z = objective("z");
 
-    private static Space space(final String... names) {
-        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
-        eClass.setName("Objectives");
-        for(final String name : names) {
-            final EAttribute attribute = EcoreFactory.eINSTANCE.createEAttribute();
-            attribute.setName(name);
-            attribute.setEType(EcorePackage.Literals.EDOUBLE);
-            eClass.getEStructuralFeatures().add(attribute);
-        }
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+    /**
+     * @return The objective of {@link #SPACE} with the name.
+     */
+    private static EAttribute objective(final String name) {
+        final EClass eClass = SPACE.getEClass();
+        final EStructuralFeature feature = eClass.getEStructuralFeature(name);
 
-        return new Space(eClass);
+        return (EAttribute) feature;
     }
 
     /**
@@ -54,33 +59,91 @@ public class ObjectiveSamplesTest {
         return objectives;
     }
 
+    private static Space space(final String... names) {
+        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+        eClass.setName("Objectives");
+        for(final String name : names) {
+            final EAttribute attribute = EcoreFactory.eINSTANCE.createEAttribute();
+            attribute.setName(name);
+            attribute.setEType(EcorePackage.Literals.EDOUBLE);
+            eClass.getEStructuralFeatures().add(attribute);
+        }
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(eClass);
+
+        return new Space(eClass);
+    }
+
     @Nested
     @DisplayName("given the aggregations")
     class Aggregations {
         @Test
         public void theMeanIsTheArithmeticMean() {
-            Assertions.assertEquals(2.0, SampleAggregation.MEAN.apply(new double[] { 1.0, 2.0, 3.0 }));
-        }
+            // given
+            final double[] samples = {1.0, 2.0, 3.0};
 
-        @Test
-        public void theMedianOfAnOddNumberIsTheMiddleSample() {
-            Assertions.assertEquals(2.0, SampleAggregation.MEDIAN.apply(new double[] { 9.0, 1.0, 2.0 }));
+            // when
+            final double mean = SampleAggregation.MEAN.apply(samples);
+
+            // then
+            Assertions.assertEquals(2.0, mean);
         }
 
         @Test
         public void theMedianOfAnEvenNumberIsTheMeanOfTheMiddleSamples() {
-            Assertions.assertEquals(2.5, SampleAggregation.MEDIAN.apply(new double[] { 9.0, 1.0, 2.0, 3.0 }));
+            // given
+            final double[] samples = {9.0, 1.0, 2.0, 3.0};
+
+            // when
+            final double median = SampleAggregation.MEDIAN.apply(samples);
+
+            // then
+            Assertions.assertEquals(2.5, median);
+        }
+
+        @Test
+        public void theMedianOfAnOddNumberIsTheMiddleSample() {
+            // given
+            final double[] samples = {9.0, 1.0, 2.0};
+
+            // when
+            final double median = SampleAggregation.MEDIAN.apply(samples);
+
+            // then
+            Assertions.assertEquals(2.0, median);
         }
 
         @Test
         public void theStandardDeviationUsesNMinusOne() {
-            Assertions.assertEquals(1.0, ObjectiveSamples.standardDeviation(new double[] { 1.0, 2.0, 3.0 }), 1e-12);
+            // given
+            final double[] samples = {1.0, 2.0, 3.0};
+
+            // when
+            final double deviation = ObjectiveSamples.standardDeviation(samples);
+
+            // then
+            Assertions.assertEquals(1.0, deviation, 1e-12);
         }
     }
 
     @Nested
     @DisplayName("given a single evaluation")
     class SingleEvaluation {
+        @Test
+        public void itHasNoFurtherSamples() {
+            // given
+            final TypedEObject output = objectives(1.0, 2.0);
+            final TypedEObject further = objectives(3.0, 4.0);
+            final List<TypedEObject> furtherSamples = List.of(further);
+            final ObjectiveSamples samples = ObjectiveSamples.single(output);
+
+            // when
+            final Executable adding = () -> samples.with(furtherSamples);
+
+            // then
+            Assertions.assertThrows(IllegalStateException.class, adding);
+        }
+
         @Test
         public void theAggregateIsTheOutputAndNothingIsRecorded() {
             // given
@@ -90,22 +153,19 @@ public class ObjectiveSamplesTest {
             final ObjectiveSamples samples = ObjectiveSamples.single(output);
 
             // then
-            Assertions.assertSame(output, samples.aggregate());
-            Assertions.assertEquals(Map.of(), samples.toProperties());
-        }
+            final TypedEObject aggregate = samples.aggregate();
+            final Map<String, Object> expectedProperties = Map.of();
+            final Map<String, Object> properties = samples.toProperties();
 
-        @Test
-        public void itHasNoFurtherSamples() {
-            final ObjectiveSamples samples = ObjectiveSamples.single(objectives(1.0, 2.0));
-
-            Assertions.assertThrows(IllegalStateException.class, () -> samples.with(List.of(objectives(3.0, 4.0))));
+            Assertions.assertSame(output, aggregate);
+            Assertions.assertEquals(expectedProperties, properties);
         }
     }
 
     @Nested
     @DisplayName("given several samples")
     class SeveralSamples {
-        private final List<TypedEObject> outputs = List.of(objectives(1.0, 10.0), objectives(2.0, 30.0), objectives(6.0, 20.0));
+        private List<TypedEObject> outputs;
 
         @Test
         public void everyObjectiveIsAggregatedAndTheSamplesStayUnchanged() {
@@ -114,47 +174,92 @@ public class ObjectiveSamplesTest {
             final ObjectiveSamples median = ObjectiveSamples.of(outputs, SampleAggregation.MEDIAN);
 
             // then
-            Assertions.assertEquals(3.0, mean.aggregate().eGet(Y));
-            Assertions.assertEquals(20.0, mean.aggregate().eGet(Z));
-            Assertions.assertEquals(2.0, median.aggregate().eGet(Y));
-            Assertions.assertEquals(20.0, median.aggregate().eGet(Z));
-            Assertions.assertEquals(1.0, outputs.get(0).eGet(Y));
-            Assertions.assertSame(SPACE, mean.aggregate().eSpace());
-        }
+            final TypedEObject meanAggregate = mean.aggregate();
+            final TypedEObject medianAggregate = median.aggregate();
+            final Object meanOfY = meanAggregate.eGet(Y);
+            final Object meanOfZ = meanAggregate.eGet(Z);
+            final Object medianOfY = medianAggregate.eGet(Y);
+            final Object medianOfZ = medianAggregate.eGet(Z);
+            final Object firstY = outputs.get(0)
+                                         .eGet(Y);
+            final Space space = meanAggregate.eSpace();
 
-        @Test
-        public void theNumberAndTheStandardDeviationsAreRecorded() {
-            // when
-            final Map<String, Object> properties = ObjectiveSamples.of(outputs, SampleAggregation.MEAN).toProperties();
-
-            // then
-            Assertions.assertEquals(List.of(ObjectiveSamples.SAMPLES, ObjectiveSamples.STANDARD_DEVIATIONS), List.copyOf(properties.keySet()));
-            Assertions.assertEquals(3L, properties.get(ObjectiveSamples.SAMPLES));
-            Assertions.assertEquals(List.of(Math.sqrt(7.0), 10.0), properties.get(ObjectiveSamples.STANDARD_DEVIATIONS));
+            Assertions.assertEquals(3.0, meanOfY);
+            Assertions.assertEquals(20.0, meanOfZ);
+            Assertions.assertEquals(2.0, medianOfY);
+            Assertions.assertEquals(20.0, medianOfZ);
+            Assertions.assertEquals(1.0, firstY);
+            Assertions.assertSame(SPACE, space);
         }
 
         @Test
         public void furtherSamplesAreAggregatedWithTheEarlierOnes() {
             // given
-            final ObjectiveSamples first = ObjectiveSamples.of(outputs.subList(0, 1), SampleAggregation.MEAN);
+            final List<TypedEObject> earlier = outputs.subList(0, 1);
+            final List<TypedEObject> further = outputs.subList(1, 3);
+            final ObjectiveSamples first = ObjectiveSamples.of(earlier, SampleAggregation.MEAN);
 
             // when
-            final ObjectiveSamples all = first.with(outputs.subList(1, 3));
+            final ObjectiveSamples all = first.with(further);
 
             // then
-            Assertions.assertEquals(1, first.size());
-            Assertions.assertEquals(3, all.size());
-            Assertions.assertEquals(3.0, all.aggregate().eGet(Y));
+            final int sizeOfFirst = first.size();
+            final int sizeOfAll = all.size();
+            final Object meanOfY = all.aggregate()
+                                      .eGet(Y);
+
+            Assertions.assertEquals(1, sizeOfFirst);
+            Assertions.assertEquals(3, sizeOfAll);
+            Assertions.assertEquals(3.0, meanOfY);
         }
 
         @Test
         public void oneSampleWithAnAggregationRecordsOnlyItsNumber() {
+            // given
+            final List<TypedEObject> one = outputs.subList(0, 1);
+
             // when
-            final ObjectiveSamples samples = ObjectiveSamples.of(outputs.subList(0, 1), SampleAggregation.MEAN);
+            final ObjectiveSamples samples = ObjectiveSamples.of(one, SampleAggregation.MEAN);
 
             // then
-            Assertions.assertSame(outputs.get(0), samples.aggregate());
-            Assertions.assertEquals(Map.of(ObjectiveSamples.SAMPLES, 1L), samples.toProperties());
+            final TypedEObject expectedAggregate = outputs.get(0);
+            final TypedEObject aggregate = samples.aggregate();
+            final Map<String, Object> expectedProperties = Map.of(ObjectiveSamples.SAMPLES, 1L);
+            final Map<String, Object> properties = samples.toProperties();
+
+            Assertions.assertSame(expectedAggregate, aggregate);
+            Assertions.assertEquals(expectedProperties, properties);
+        }
+
+        @BeforeEach
+        public void setUp() {
+            final TypedEObject first = objectives(1.0, 10.0);
+            final TypedEObject second = objectives(2.0, 30.0);
+            final TypedEObject third = objectives(6.0, 20.0);
+
+            outputs = List.of(first, second, third);
+        }
+
+        @Test
+        public void theNumberAndTheStandardDeviationsAreRecorded() {
+            // given
+            final ObjectiveSamples samples = ObjectiveSamples.of(outputs, SampleAggregation.MEAN);
+
+            // when
+            final Map<String, Object> properties = samples.toProperties();
+
+            // then
+            final List<String> expectedKeys = List.of(ObjectiveSamples.SAMPLES, ObjectiveSamples.STANDARD_DEVIATIONS);
+            final Set<String> keySet = properties.keySet();
+            final List<String> keys = List.copyOf(keySet);
+            final Object numberOfSamples = properties.get(ObjectiveSamples.SAMPLES);
+            final double deviationOfY = Math.sqrt(7.0);
+            final List<Double> expectedDeviations = List.of(deviationOfY, 10.0);
+            final Object deviations = properties.get(ObjectiveSamples.STANDARD_DEVIATIONS);
+
+            Assertions.assertEquals(expectedKeys, keys);
+            Assertions.assertEquals(3L, numberOfSamples);
+            Assertions.assertEquals(expectedDeviations, deviations);
         }
     }
 
@@ -166,13 +271,14 @@ public class ObjectiveSamplesTest {
         private final List<TypedEObject> outputs = new ArrayList<>();
 
         @BeforeEach
-        public void createTheSamples() {
+        public void setUp() {
             final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
             eClass.setName("FloatObjectives");
             objective.setName("f");
             objective.setEType(EcorePackage.Literals.EFLOAT);
             eClass.getEStructuralFeatures().add(objective);
-            EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+            final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+            ePackage.getEClassifiers().add(eClass);
             final Space space = new Space(eClass);
 
             for(final float value : new float[] {1.0f, 2.0f}) {
@@ -190,6 +296,7 @@ public class ObjectiveSamplesTest {
             // then
             final TypedEObject aggregate = samples.aggregate();
             final Object value = aggregate.eGet(objective);
+
             Assertions.assertEquals(1.5f, value);
         }
     }
