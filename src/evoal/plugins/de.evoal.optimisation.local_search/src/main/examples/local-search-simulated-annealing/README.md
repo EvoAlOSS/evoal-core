@@ -10,7 +10,7 @@ behaves like hill climbing.
 
 Every iteration tests a single neighbour, chosen at random. If it is rejected,
 the search keeps its candidate and tries again in the next iteration, at a
-lower temperature. Only the stopping criterion ends the run.
+lower temperature. Only the stopping criteria end the run, as every candidate here has neighbours.
 
 Because the search also moves to worse candidates, its last candidate is not
 necessarily the best one it has visited. The writer `'best-candidate-so-far'`

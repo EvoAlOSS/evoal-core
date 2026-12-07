@@ -20,13 +20,12 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        // one row per iteration: the current candidate
         // the current candidate of every iteration and the best one found so far
         document ['candidates-per-iteration' {}, 'best-candidate-so-far' {}].
     }
 
     configure 'local-search' for 'rastrigin' {
-        // neighbours: every combination of -0.5, 0 and +0.5 per variable, offered in random order
+        // neighbours: every combination of -0.5, 0 and +0.5 per variable, one is chosen at random
         'neighbour-choosing-strategy' := 'moore-neighbourhood' {
             'step-size' := [
                 'variable' { var := data 'x:0'; val := 0.5; },

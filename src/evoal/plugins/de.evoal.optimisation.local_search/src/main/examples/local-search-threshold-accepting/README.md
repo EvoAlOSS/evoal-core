@@ -3,7 +3,7 @@
 ## What it shows
 
 Threshold accepting accepts a worse neighbour if it is worse by less than a
-threshold (and, of course, better and equal neighbours). Unlike simulated
+threshold. Better neighbours are always accepted. Unlike simulated
 annealing, the decision is not random. The
 threshold falls over the iterations, so the search accepts smaller and smaller
 steps up and finally behaves like hill climbing.
