@@ -55,7 +55,11 @@ module 'search' {
 		};
 		// a candidate that has survived 10 generations is replaced by a random one
 		'candidate-checks' := [
-			'maximum-age' { iterations := 10; reaction := 'check-reaction.replace'; }
+			'maximum-age' {
+				iterations := 10;
+				reaction := 'check-reaction.replace';
+				'replacement-source' := 'random-population' {};
+			}
 		];
 
 		'comparator' := 'numeric-comparator' {};

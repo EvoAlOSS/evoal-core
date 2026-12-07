@@ -17,6 +17,14 @@ module de.evoal.optimisation.local_search.test.linear.nested_any_of {
         'accepting-strategy' := 'simulated-annealing' {
             'decreasing-function' := 'linear-decrease' { 'iterations' := 10; };
         };
-        'stopping-criteria' := [ 'evaluation-budget' {}, 'any-of' { criteria := [ stagnation {}, 'any-of' { criteria := [ 'iteration-count' { 'maximum-iterations' := 5; } ]; } ]; } ];
+        'stopping-criteria' := [
+            'evaluation-budget' { 'maximum-evaluations' := 100; },
+            'any-of' {
+                criteria := [
+                    stagnation { iterations := 3; measure := 'best-fitness' {}; },
+                    'any-of' { criteria := [ 'iteration-count' { 'maximum-iterations' := 5; } ]; }
+                ];
+            }
+        ];
     }
 }

@@ -72,7 +72,27 @@ module 'search' {
         };
 
         'candidate-checks' := [
-            'maximum-size' { size := 32; reaction := 'check-reaction.resample'; }
+            'maximum-size' {
+                size := 32;
+                reaction := 'check-reaction.resample';
+                'replacement-source' := 'random-population' {
+                    method := 'ramped-half-and-half' {
+                        'minimum-depth' := 2;
+                        'maximum-depth' := 4;
+                        'maximum-size' := 24;
+                        'subtype-weights' := [
+                            'subtype-weight' {
+                                subtype := "de.evoal.optimisation.gp.genetic-programming.protected-square-root";
+                                weight := 0.0;
+                            },
+                            'subtype-weight' {
+                                subtype := "de.evoal.optimisation.gp.genetic-programming.constant";
+                                weight := 2.0;
+                            }
+                        ];
+                    };
+                };
+            }
         ];
 
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];

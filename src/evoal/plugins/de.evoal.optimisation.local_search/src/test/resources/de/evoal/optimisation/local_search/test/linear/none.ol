@@ -17,6 +17,6 @@ module de.evoal.optimisation.local_search.test.linear.none {
         'accepting-strategy' := 'simulated-annealing' {
             'decreasing-function' := 'linear-decrease' { 'iterations' := 10; };
         };
-        'stopping-criteria' := [ 'evaluation-budget' {} ];
+        'stopping-criteria' := [ 'evaluation-budget' { 'maximum-evaluations' := 100; } ];
     }
 }

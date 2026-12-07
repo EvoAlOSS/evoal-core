@@ -79,7 +79,28 @@
           "replacement-source" : {
             "type" : "de.evoal.optimisation.core.random-population",
             "attributes" : {
-              "method" : null
+              "method" : {
+                "type" : "de.evoal.optimisation.core.ramped-half-and-half",
+                "attributes" : {
+                  "maximum-size" : 24,
+                  "optional-probability" : null,
+                  "subtype-weights" : [ {
+                    "type" : "de.evoal.optimisation.core.subtype-weight",
+                    "attributes" : {
+                      "subtype" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+                      "weight" : 0.0
+                    }
+                  }, {
+                    "type" : "de.evoal.optimisation.core.subtype-weight",
+                    "attributes" : {
+                      "subtype" : "de.evoal.optimisation.gp.genetic-programming.constant",
+                      "weight" : 2.0
+                    }
+                  } ],
+                  "minimum-depth" : 2,
+                  "maximum-depth" : 4
+                }
+              }
             }
           },
           "maximum-attempts" : 10,

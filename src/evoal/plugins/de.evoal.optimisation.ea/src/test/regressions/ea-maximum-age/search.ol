@@ -48,7 +48,11 @@ module 'search' {
             selection := 'elite-selection' { count := 2; rest := 'truncation-selection' { threshold := 0.5; }; };
         };
         'candidate-checks' := [
-            'maximum-age' { iterations := 3; reaction := 'check-reaction.replace'; }
+            'maximum-age' {
+                iterations := 3;
+                reaction := 'check-reaction.replace';
+                'replacement-source' := 'random-population' {};
+            }
         ];
         'comparator' := 'numeric-comparator' {};
         'optimisation-function' := 'problem-function' {};

@@ -48,6 +48,7 @@ module 'search' {
 			'constraint-check' {
 				group := "region";
 				reaction := 'check-reaction.repair';
+				'replacement-source' := 'random-population' {};
 				repair := 'saturation-repair' {};
 				'repair-fallback' := 'check-reaction.warn';
 				'maximum-attempts' := 1;

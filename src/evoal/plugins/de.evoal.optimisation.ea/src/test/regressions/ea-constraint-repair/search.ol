@@ -59,6 +59,7 @@ module 'search' {
             'constraint-check' {
                 group := "budget";
                 reaction := 'check-reaction.repair';
+                'replacement-source' := 'random-population' {};
                 repair := 'projection-repair' {};
                 'repair-fallback' := 'check-reaction.warn';
                 'maximum-attempts' := 3;
@@ -66,6 +67,7 @@ module 'search' {
             'constraint-check' {
                 group := "box";
                 reaction := 'check-reaction.repair';
+                'replacement-source' := 'random-population' {};
                 repair := 'saturation-repair' {};
                 'repair-fallback' := 'check-reaction.warn';
                 'maximum-attempts' := 1;

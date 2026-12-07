@@ -25,7 +25,8 @@ bound, x = -5, with y = 12.48.
   - `'survivor-replacement'`: the best 5 parents and 15 more chosen by
     tournaments survive, the 30 children replace the others.
   - `'candidate-checks' := ['maximum-age' { ... }]`: a candidate that has
-    survived 10 generations is replaced by a random one.
+    survived 10 generations is replaced by a random one from the
+    `'replacement-source' := 'random-population' {}` of the check.
   - `'optimisation-function' := 'surrogate' { ... }`: the model file and which
     variables are its inputs and outputs.
 

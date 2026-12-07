@@ -58,8 +58,29 @@ module example {
         };
 
         'candidate-checks' := [
-            'maximum-size' { size := 64; reaction := 'check-reaction.resample'; },
-            'uses-variable' { model := data 'regression-function'; count := 1; reaction := 'check-reaction.resample'; }
+            'maximum-size' {
+                size := 64;
+                reaction := 'check-reaction.resample';
+                'replacement-source' := 'random-population' {
+                    method := 'ramped-half-and-half' {
+                        'minimum-depth' := 2;
+                        'maximum-depth' := 5;
+                        'maximum-size' := 32;
+                    };
+                };
+            },
+            'uses-variable' {
+                model := data 'regression-function';
+                count := 1;
+                reaction := 'check-reaction.resample';
+                'replacement-source' := 'random-population' {
+                    method := 'ramped-half-and-half' {
+                        'minimum-depth' := 2;
+                        'maximum-depth' := 5;
+                        'maximum-size' := 32;
+                    };
+                };
+            }
         ];
 
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 20; } ];

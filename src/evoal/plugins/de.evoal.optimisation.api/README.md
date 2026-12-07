@@ -402,22 +402,24 @@ attempts), or has them itself without a predecessor. If the repair fails, the fa
 the repair (`Repair.fallback()`: `warn`, `replace` or `resample`) reacts to the original
 candidate.
 
-Replacements come from the `'replacement-source'` of the check, `'random-population' {}` by
-default (#311: no fallback to the `'initialisation'` of the algorithm). Each check takes them
-from one stream of its source per run, so `'random-population'` continues to draw new
-candidates; the sources of given candidates (`'specify-candidates'`, `'candidates-from-file'`)
-repeat their candidates, which is logged as a warning. A search space with structured data needs a
+Replacements come from the `'replacement-source'` of the check. Every check states its source,
+also one whose reaction never replaces (#311: no default and no fallback to the
+`'initialisation'` of the algorithm), but only `replace` and a `replace` fallback of a repair use
+it. Each check takes the replacements from one stream of its source per run, so
+`'random-population'` continues to draw new candidates. The sources of given candidates
+(`'specify-candidates'`, `'candidates-from-file'`) repeat their candidates, which is logged as a
+warning. A search space with structured data needs a
 `method` in every `'random-population'`, also in a replacement source, see [Model candidates](#model-candidates).
 
 Checks in this module:
 
-- `'maximum-age' { iterations; }` (`POPULATION`; `warn`, `replace`): fails a member whose
-  age (`Candidate.age()`, the number of iterations it was carried over unchanged) exceeds
-  `iterations`. In a local search, this is a random restart after `iterations + 1`
-  iterations without an accepted neighbour.
-- `'constraint-check' { group; repair; 'repair-fallback'; }` (`NEW_CANDIDATES`; all
-  reactions): fails a candidate that violates a constraint of the group, see
-  [Constraints](#constraints).
+- `'maximum-age' { iterations; reaction; 'replacement-source'; }` (`POPULATION`: `warn`,
+  `replace`): fails a member whose age (`Candidate.age()`, the number of iterations it was
+  carried over unchanged) exceeds `iterations`. In a local search, this is a random restart
+  after `iterations + 1` iterations without an accepted neighbour.
+- `'constraint-check' { group; reaction; 'replacement-source'; repair; 'repair-fallback'; }`
+  (`NEW_CANDIDATES`: all reactions): fails a candidate that violates a constraint of the group,
+  see [Constraints](#constraints).
 
 A new check type extends `AbstractCandidateCheck` (reads `reaction` and
 `'replacement-source'`), is a `@Dependent` bean named after its DL type, and declares its
@@ -525,8 +527,9 @@ module policy {
   The regression `optimisation.ea ea-ecore-model` runs the EA on the 2048 policy types as
   `policy.ecore` and `conditions.ecore`.
 
-The candidate checks `'maximum-size' { size }` and `'maximum-depth' { depth }` test every model of
-a new candidate (also the initial ones) and support all four reactions; `repair` applies
+The candidate checks `'maximum-size' { size; reaction; 'replacement-source' }` and
+`'maximum-depth' { depth; reaction; 'replacement-source' }` test every model of a new candidate
+(also the initial ones) and support all four reactions. A `repair` applies
 `LimitRepairs` (repair strategy `minimal-subtree-repair` in the memory model) with
 `'repair-fallback'` after `'maximum-attempts'`. The deterministic fitness
 `'model-measures' { model; size; depth }` writes the size and the depth of a model into numeric
@@ -577,7 +580,7 @@ the DDL does not declare is rejected, a group that nothing handles is reported a
 
 | Handling | When | What happens |
 |---|---|---|
-| `'constraint-check' { group; reaction; ... }` | before the evaluation | `warn`, `replace`, `resample` or `repair` a candidate that violates the group; only groups without constraints on objectives |
+| `'constraint-check' { group; reaction; 'replacement-source'; ... }` | before the evaluation | `warn`, `replace`, `resample` or `repair` a candidate that violates the group, only for groups without constraints on objectives |
 | `'constraint-penalty' { group; weight }` | fitness pipeline | adds weight times the violation to every fitness component (static penalty) |
 | `'feasibility-comparator' { group }` | comparison | feasible before infeasible, then fitness, two infeasible by violation (Deb 2000) |
 | `'epsilon-comparator' { group; epsilon }` | comparison | like the feasibility rules, but a violation up to epsilon counts as feasible (Takahama and Sakai 2006) |

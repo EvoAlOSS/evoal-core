@@ -19,7 +19,7 @@ public class IterationCountCriterion extends TerminationCriterionImpl {
     @Inject
     private AttributeEvaluator evaluator;
 
-    private int maxIterations = 10;
+    private int maxIterations;
 
     @Override
     public boolean shouldTerminate(final Iteration iteration) {

@@ -42,10 +42,13 @@ module 'search' {
 				rest := 'tournament-selection' { size := 2; };
 			};
 		};
-		// a candidate that has survived 10 generations is replaced by a random one (the default
-		// 'replacement-source')
+		// a candidate that has survived 10 generations is replaced by a random one
 		'candidate-checks' := [
-			'maximum-age' { iterations := 10; reaction := 'check-reaction.replace'; }
+			'maximum-age' {
+				iterations := 10;
+				reaction := 'check-reaction.replace';
+				'replacement-source' := 'random-population' {};
+			}
 		];
 
 		'comparator' := 'numeric-comparator' {};

@@ -98,9 +98,11 @@ deterministic and thread-safe.
 
 ## Check `'uses-variable'`
 
-`'uses-variable' { model := data 'f'; count := 1; }` fails a new candidate (including the initial
-candidates) whose expression uses fewer than `count` different variable types, e.g. a constant
-expression. Reactions: `warn`, `replace`, `resample`.
+`'uses-variable' { model := data 'f'; count := 1; reaction := ...; 'replacement-source' := ...; }`
+fails a new candidate (including the initial candidates) whose expression uses fewer than
+`count` different variable types, e.g. a constant expression. Reactions: `warn`, `replace`,
+`resample`. A `'random-population'` as `'replacement-source'` needs a `method`, e.g. the one of
+the `'initialisation'`.
 
 ## Example
 

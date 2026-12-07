@@ -355,7 +355,7 @@ module de.evoal.optimisation.core {
      * The reaction to a candidate that fails a check.
      *   'warn': the failure is reported; the candidate stays unchanged.
      *   'replace': a new candidate takes the place of the failed one. It comes from the
-     *     'replacement-source' of the check ('random-population' by default).
+     *     'replacement-source' of the check.
      *   'resample': the variation of the failed candidate is redone until the candidate
      *     passes the check, at most 'maximum-attempts' times; then the last candidate is
      *     kept and a warning is reported. An initial candidate has no variation; it is
@@ -392,12 +392,12 @@ module de.evoal.optimisation.core {
         reaction : enum 'check-reaction';
 
         /**
-         * The source of new candidates for the reaction 'replace' (also as the
-         *   'repair-fallback' of a repair); other reactions do not use it. A source of given
-         *   candidates ('specify-candidates', 'candidates-from-file') repeats its
-         *   candidates, which is reported as a warning.
+         * The source of new candidates. Every check states it, but only the reaction
+         *   'replace' and a 'replace' fallback of a repair ('repair-fallback') use it. A
+         *   source of given candidates ('specify-candidates', 'candidates-from-file') repeats
+         *   its candidates, which is reported as a warning.
          */
-        'replacement-source' : instance 'initial-population' := 'random-population' {};
+        'replacement-source' : instance 'initial-population';
 
         /**
          * The maximum number of times the variation is redone for the reaction 'resample',
@@ -1399,7 +1399,7 @@ module de.evoal.optimisation.core {
          * so a run with value n records the iterations 0 to n.
          */
         @LowerBoundary { boundary := 0; }
-        'maximum-iterations' : int := 10;
+        'maximum-iterations' : int;
     }
 
     /**
@@ -1527,7 +1527,7 @@ module de.evoal.optimisation.core {
         /**
          * The measure of an iteration.
          */
-        measure : instance 'stagnation-measure' := 'best-fitness' {};
+        measure : instance 'stagnation-measure';
     }
 
     /**

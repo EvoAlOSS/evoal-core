@@ -65,7 +65,8 @@ EVOAL_SEED=42 ./01-run-search.sh
   trees.
 - Use the mean squared error: `measure := 'regression-error.mean-squared-error';`.
 - Limit the depth instead of the size: `'maximum-depth' { depth := 8; reaction :=
-  'check-reaction.resample'; }`.
+  'check-reaction.resample'; 'replacement-source' := ...; }` with the replacement source of
+  `'maximum-size'`.
 
 The README of the plugin `de.evoal.optimisation.gp` describes the functions, the fitness and
 the check, with references to the literature.

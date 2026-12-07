@@ -65,11 +65,27 @@ module 'search' {
             'maximum-size' {
                 size := 25;
                 reaction := 'check-reaction.repair';
+                'replacement-source' := 'random-population' {
+                    method := 'ramped-half-and-half' {
+                        'minimum-depth' := 5;
+                        'maximum-depth' := 6;
+                        'maximum-size' := 20;
+                        'optional-probability' := 0.5;
+                    };
+                };
                 'maximum-attempts' := 2;
             },
             'maximum-depth' {
                 depth := 6;
                 reaction := 'check-reaction.repair';
+                'replacement-source' := 'random-population' {
+                    method := 'ramped-half-and-half' {
+                        'minimum-depth' := 5;
+                        'maximum-depth' := 6;
+                        'maximum-size' := 20;
+                        'optional-probability' := 0.5;
+                    };
+                };
             }
         ];
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];

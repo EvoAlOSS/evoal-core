@@ -42,6 +42,7 @@ module 'search' {
             'constraint-check' {
                 group := "budget";
                 reaction := 'check-reaction.resample';
+                'replacement-source' := 'random-population' {};
                 'maximum-attempts' := 5;
             }
         ];

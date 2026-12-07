@@ -55,7 +55,16 @@
           "replacement-source" : {
             "type" : "de.evoal.optimisation.core.random-population",
             "attributes" : {
-              "method" : null
+              "method" : {
+                "type" : "de.evoal.optimisation.core.ramped-half-and-half",
+                "attributes" : {
+                  "maximum-size" : 20,
+                  "optional-probability" : 0.5,
+                  "subtype-weights" : [ ],
+                  "minimum-depth" : 5,
+                  "maximum-depth" : 6
+                }
+              }
             }
           },
           "maximum-attempts" : 2,
@@ -69,7 +78,16 @@
           "replacement-source" : {
             "type" : "de.evoal.optimisation.core.random-population",
             "attributes" : {
-              "method" : null
+              "method" : {
+                "type" : "de.evoal.optimisation.core.ramped-half-and-half",
+                "attributes" : {
+                  "maximum-size" : 20,
+                  "optional-probability" : 0.5,
+                  "subtype-weights" : [ ],
+                  "minimum-depth" : 5,
+                  "maximum-depth" : 6
+                }
+              }
             }
           },
           "maximum-attempts" : 10,
