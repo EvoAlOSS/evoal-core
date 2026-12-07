@@ -9,11 +9,4 @@
             name="EvoAl">
       </page>
    </extension>
-   <extension
-         point="de.evoal.languages.model.utils.builtin">
-      <provider
-            class="de.evoal.ui.core.builtin.ReleaseBuiltinProvider">
-      </provider>
-   </extension>
-
 </plugin>
