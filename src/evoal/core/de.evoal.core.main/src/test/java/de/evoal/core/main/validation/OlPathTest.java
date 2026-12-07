@@ -5,16 +5,16 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.expressions.Array;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.dl.DefinitionModule;
-import de.evoal.languages.model.dl.DlFactory;
-import de.evoal.languages.model.ol.AlgorithmInstance;
-import de.evoal.languages.model.ol.OLFactory;
-import de.evoal.languages.model.ol.OptimisationModule;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.languages.v202704.dl.DlFactory;
+import de.evoal.languages.v202704.ol.AlgorithmInstance;
+import de.evoal.languages.v202704.ol.OLFactory;
+import de.evoal.languages.v202704.ol.OptimisationModule;
 
 import static de.evoal.core.main.validation.ValidationModels.array;
 import static de.evoal.core.main.validation.ValidationModels.assignment;

@@ -17,8 +17,8 @@ import org.eclipse.emf.ecore.EObject;
 import de.evoal.core.api.ecore.info.FeatureScales;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.core.api.languages.AttributeEvaluator;
-import de.evoal.languages.model.base.definitions.ScaleType;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
 
 import de.evoal.optimisation.ea.api.genotype.Genes;
 import de.evoal.optimisation.ea.api.genotype.IntegerGenes;

@@ -22,7 +22,7 @@ import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ModelTransformer;
 import de.evoal.core.api.dynamic.ValueConverter;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.ol.ProblemInstance;
+import de.evoal.languages.v202704.ol.ProblemInstance;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.optimisation.model.MaximiseGoal;
@@ -102,7 +102,7 @@ public class OptimisationModelTransformerTest {
                                          final String problemDocumentation,
                                          final String algorithmDocumentation) {
         final String text = OL.formatted(goal, problemDocumentation, algorithmDocumentation);
-        final de.evoal.languages.model.ol.OptimisationModule model = LanguageHelper.parse("search.ol", text);
+        final de.evoal.languages.v202704.ol.OptimisationModule model = LanguageHelper.parse("search.ol", text);
         final ProblemInstance problem = OptimisationConfigurationSetup.problemOf(model);
         final Pair<EClass, EClass> spaceClasses = eClassProvider.eClassFor(problem);
         final EClass searchClass = spaceClasses.getFirst();

@@ -1,13 +1,27 @@
 /**
- * Copyright Text	(c) EvoAl project
+ * (c) EvoAl Project
  */
 package de.evoal.models.v202704.optimisation.model.impl;
 
+import de.evoal.languages.v202704.base.BasePackage;
+
+import de.evoal.languages.v202704.base.definitions.DefinitionsPackage;
+
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
+
+import de.evoal.languages.v202704.base.types.TypesPackage;
+
+import de.evoal.languages.v202704.execution.ExecutionPackage;
+
 import de.evoal.models.v202704.core.CorePackage;
 
-import de.evoal.models.v202704.optimisation.OptimisationPackage;
+import de.evoal.models.v202704.core.impl.CorePackageImpl;
 
-import de.evoal.models.v202704.optimisation.execution.ExecutionPackage;
+import de.evoal.models.v202704.dynamic.DynamicPackage;
+
+import de.evoal.models.v202704.dynamic.impl.DynamicPackageImpl;
+
+import de.evoal.models.v202704.optimisation.OptimisationPackage;
 
 import de.evoal.models.v202704.optimisation.execution.impl.ExecutionPackageImpl;
 
@@ -26,6 +40,10 @@ import de.evoal.models.v202704.optimisation.model.OptimisationGoal;
 import de.evoal.models.v202704.optimisation.model.OptimisationModule;
 import de.evoal.models.v202704.optimisation.model.Problem;
 import de.evoal.models.v202704.optimisation.model.TargetGoal;
+
+import de.evoal.models.v202704.pipeline.PipelinePackage;
+
+import de.evoal.models.v202704.pipeline.impl.PipelinePackageImpl;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -141,27 +159,43 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage
 		isInited = true;
 
 		// Initialize simple dependencies
-		CorePackage.eINSTANCE.eClass();
+		BasePackage.eINSTANCE.eClass();
+		DefinitionsPackage.eINSTANCE.eClass();
+		ExpressionsPackage.eINSTANCE.eClass();
+		TypesPackage.eINSTANCE.eClass();
+		ExecutionPackage.eINSTANCE.eClass();
 
 		// Obtain or create and register interdependencies
-		Object registeredPackage = EPackage.Registry.INSTANCE.getEPackage(OptimisationPackage.eNS_URI);
+		Object registeredPackage = EPackage.Registry.INSTANCE.getEPackage(CorePackage.eNS_URI);
+		CorePackageImpl theCorePackage = (CorePackageImpl)(registeredPackage instanceof CorePackageImpl ? registeredPackage : CorePackage.eINSTANCE);
+		registeredPackage = EPackage.Registry.INSTANCE.getEPackage(OptimisationPackage.eNS_URI);
 		OptimisationPackageImpl theOptimisationPackage = (OptimisationPackageImpl)(registeredPackage instanceof OptimisationPackageImpl ? registeredPackage : OptimisationPackage.eINSTANCE);
 		registeredPackage = EPackage.Registry.INSTANCE.getEPackage(MemoryPackage.eNS_URI);
 		MemoryPackageImpl theMemoryPackage = (MemoryPackageImpl)(registeredPackage instanceof MemoryPackageImpl ? registeredPackage : MemoryPackage.eINSTANCE);
-		registeredPackage = EPackage.Registry.INSTANCE.getEPackage(ExecutionPackage.eNS_URI);
-		ExecutionPackageImpl theExecutionPackage = (ExecutionPackageImpl)(registeredPackage instanceof ExecutionPackageImpl ? registeredPackage : ExecutionPackage.eINSTANCE);
+		registeredPackage = EPackage.Registry.INSTANCE.getEPackage(de.evoal.models.v202704.optimisation.execution.ExecutionPackage.eNS_URI);
+		ExecutionPackageImpl theExecutionPackage_1 = (ExecutionPackageImpl)(registeredPackage instanceof ExecutionPackageImpl ? registeredPackage : de.evoal.models.v202704.optimisation.execution.ExecutionPackage.eINSTANCE);
+		registeredPackage = EPackage.Registry.INSTANCE.getEPackage(PipelinePackage.eNS_URI);
+		PipelinePackageImpl thePipelinePackage = (PipelinePackageImpl)(registeredPackage instanceof PipelinePackageImpl ? registeredPackage : PipelinePackage.eINSTANCE);
+		registeredPackage = EPackage.Registry.INSTANCE.getEPackage(DynamicPackage.eNS_URI);
+		DynamicPackageImpl theDynamicPackage = (DynamicPackageImpl)(registeredPackage instanceof DynamicPackageImpl ? registeredPackage : DynamicPackage.eINSTANCE);
 
 		// Create package meta-data objects
 		theModelPackage.createPackageContents();
+		theCorePackage.createPackageContents();
 		theOptimisationPackage.createPackageContents();
 		theMemoryPackage.createPackageContents();
-		theExecutionPackage.createPackageContents();
+		theExecutionPackage_1.createPackageContents();
+		thePipelinePackage.createPackageContents();
+		theDynamicPackage.createPackageContents();
 
 		// Initialize created meta-data
 		theModelPackage.initializePackageContents();
+		theCorePackage.initializePackageContents();
 		theOptimisationPackage.initializePackageContents();
 		theMemoryPackage.initializePackageContents();
-		theExecutionPackage.initializePackageContents();
+		theExecutionPackage_1.initializePackageContents();
+		thePipelinePackage.initializePackageContents();
+		theDynamicPackage.initializePackageContents();
 
 		// Mark meta-data to indicate it can't be changed
 		theModelPackage.freeze();

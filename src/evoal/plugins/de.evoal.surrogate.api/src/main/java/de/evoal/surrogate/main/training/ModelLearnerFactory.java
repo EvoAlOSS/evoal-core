@@ -2,7 +2,7 @@ package de.evoal.surrogate.main.training;
 
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.models.core.ecore.Space;
-import de.evoal.languages.model.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.surrogate.api.training.ModelLearner;
 import lombok.extern.slf4j.Slf4j;
 

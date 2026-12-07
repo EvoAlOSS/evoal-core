@@ -1,9 +1,9 @@
 /**
- * (c) EvoAl project
+ * (c) EvoAl Project
  */
 package de.evoal.models.v202704.pipeline.impl;
 
-import de.evoal.languages.model.base.expressions.impl.LiteralImpl;
+import de.evoal.languages.v202704.base.expressions.impl.LiteralImpl;
 
 import de.evoal.models.v202704.pipeline.PipelinePackage;
 import de.evoal.models.v202704.pipeline.Step;

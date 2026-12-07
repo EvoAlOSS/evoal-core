@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
-import de.evoal.languages.model.base.definitions.DefinitionsFactory;
+import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
 
 /**
  * Tests the checkers of the boundary and element-count annotations on computed values.

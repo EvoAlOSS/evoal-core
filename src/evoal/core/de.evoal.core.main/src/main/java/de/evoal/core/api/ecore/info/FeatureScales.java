@@ -6,7 +6,7 @@ import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 
-import de.evoal.languages.model.base.definitions.ScaleType;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
 
 /**
  * The scale of measurement of a feature: of the data description for a feature of a space,

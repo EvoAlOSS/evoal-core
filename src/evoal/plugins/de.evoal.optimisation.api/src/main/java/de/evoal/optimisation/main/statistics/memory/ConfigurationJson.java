@@ -18,8 +18,8 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.languages.ExpressionText;
-import de.evoal.languages.model.base.definitions.Definition;
-import de.evoal.languages.model.base.expressions.Expression;
+import de.evoal.languages.v202704.base.definitions.Definition;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.models.core.utils.FQNProvider;
 
 /**

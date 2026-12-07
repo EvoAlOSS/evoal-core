@@ -7,7 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.languages.model.interpreter.numeric.ArithmeticNumberOperations;
+import de.evoal.languages.interpreter.numeric.ArithmeticNumberOperations;
 
 class ArithmeticNumberOperationsTest {
     @Nested

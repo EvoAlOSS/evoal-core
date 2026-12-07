@@ -11,20 +11,20 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.definitions.DataTypeTypeDefinition;
-import de.evoal.languages.model.base.definitions.DefinitionsFactory;
-import de.evoal.languages.model.base.definitions.TypedBaseDataDescription;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.BooleanLiteral;
-import de.evoal.languages.model.base.expressions.ExpressionsFactory;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.RealLiteral;
-import de.evoal.languages.model.base.types.TypesFactory;
-import de.evoal.languages.model.dl.DefinitionModule;
-import de.evoal.languages.model.dl.DlFactory;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.DataTypeTypeDefinition;
+import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
+import de.evoal.languages.v202704.base.definitions.TypedBaseDataDescription;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.RealLiteral;
+import de.evoal.languages.v202704.base.types.TypesFactory;
+import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.languages.v202704.dl.DlFactory;
 
 import de.evoal.core.api.ecore.info.BoundaryExtractor.Bound;
 import de.evoal.core.api.ecore.info.BoundaryExtractor.Extracted;
@@ -82,7 +82,7 @@ public class BoundaryExtractorTest {
         return instance;
     }
 
-    private static Attribute attribute(final AttributeDefinition definition, final de.evoal.languages.model.base.expressions.Expression value) {
+    private static Attribute attribute(final AttributeDefinition definition, final de.evoal.languages.v202704.base.expressions.Expression value) {
         final Attribute attribute = expressions.createAttribute();
         attribute.setDefinition(definition);
         attribute.setValue(value);

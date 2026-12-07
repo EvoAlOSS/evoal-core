@@ -9,11 +9,11 @@ import lombok.NonNull;
 import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EObject;
 
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.Definition;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.StringLiteral;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.Definition;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.StringLiteral;
 
 /**
  * Reads the DL annotation {@code @Literature} of a DL type or declaration ({@code def}): the

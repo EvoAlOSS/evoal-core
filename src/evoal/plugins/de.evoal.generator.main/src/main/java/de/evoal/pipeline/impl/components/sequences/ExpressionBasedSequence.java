@@ -2,8 +2,8 @@ package de.evoal.pipeline.impl.components.sequences;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.languages.base.DynamicSwitch;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.expressions.Expression;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.pipeline.api.sequence.Sequence;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;

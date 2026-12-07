@@ -2,7 +2,7 @@ package de.evoal.surrogate.main.cdi;
 
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.board.BlackboardEntry;
-import de.evoal.languages.model.mll.MachineLearningModule;
+import de.evoal.languages.v202704.mll.MachineLearningModule;
 import de.evoal.surrogate.api.SurrogateBlackboardEntries;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

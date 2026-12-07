@@ -2,8 +2,8 @@ package de.evoal.surrogate.main.pipeline;
 
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.generator.ConcreteStep;
-import de.evoal.languages.model.mll.MachineLearningModule;
+import de.evoal.languages.v202704.generator.ConcreteStep;
+import de.evoal.languages.v202704.mll.MachineLearningModule;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

@@ -12,7 +12,7 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.cdi.ConfigurationValue;
-import de.evoal.languages.model.ol.ProblemInstance;
+import de.evoal.languages.v202704.ol.ProblemInstance;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
 import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionImpl;

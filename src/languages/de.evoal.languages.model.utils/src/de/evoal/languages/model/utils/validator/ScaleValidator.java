@@ -5,9 +5,9 @@ import org.eclipse.xtext.validation.ValidationMessageAcceptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import de.evoal.languages.model.base.definitions.ScaleType;
-import de.evoal.languages.model.base.expressions.*;
-import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
+import de.evoal.languages.v202704.base.expressions.*;
+import de.evoal.languages.v202704.base.expressions.util.ExpressionsSwitch;
 
 public class ScaleValidator extends ExpressionsSwitch<ScaleType> {
 	private static final Logger log = LoggerFactory.getLogger(ScaleValidator.class);

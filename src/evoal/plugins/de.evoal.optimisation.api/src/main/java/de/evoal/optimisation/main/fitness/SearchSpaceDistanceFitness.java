@@ -14,8 +14,8 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.interpreter.numeric.ArithmeticNumberOperations;
+import de.evoal.languages.interpreter.numeric.ArithmeticNumberOperations;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;

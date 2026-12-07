@@ -5,7 +5,7 @@ import java.util.function.Function;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.optimisation.model.MaximiseGoal;
 import de.evoal.models.v202704.optimisation.model.MinimiseGoal;

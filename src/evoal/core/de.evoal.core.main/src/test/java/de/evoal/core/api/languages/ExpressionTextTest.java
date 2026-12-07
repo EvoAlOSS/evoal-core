@@ -10,9 +10,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.ExpressionsFactory;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
 public class ExpressionTextTest {
     /**

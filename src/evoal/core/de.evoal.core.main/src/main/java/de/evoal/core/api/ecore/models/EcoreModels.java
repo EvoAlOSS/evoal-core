@@ -45,9 +45,9 @@ import org.eclipse.emf.ecore.util.ExtendedMetaData;
 import org.eclipse.emf.ecore.xml.type.XMLTypePackage;
 import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
 
-import de.evoal.languages.model.base.definitions.StructuredDataDescription;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
+import de.evoal.languages.v202704.base.definitions.StructuredDataDescription;
+import de.evoal.languages.v202704.base.expressions.Instance;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.ecore.info.BoundaryExtractor;

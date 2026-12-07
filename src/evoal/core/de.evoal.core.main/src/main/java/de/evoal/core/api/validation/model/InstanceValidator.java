@@ -1,7 +1,7 @@
 package de.evoal.core.api.validation.model;
 
 import de.evoal.core.api.validation.context.EObjectContext;
-import de.evoal.languages.model.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.Instance;
 import lombok.NonNull;
 import org.eclipse.emf.ecore.EObject;
 

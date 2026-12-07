@@ -11,10 +11,10 @@ import org.junit.jupiter.api.Test;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ModelTransformer;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.execution.CallBuiltinFunction;
-import de.evoal.languages.model.execution.NamedVariable;
-import de.evoal.languages.model.execution.VariableReference;
-import de.evoal.languages.model.generator.GeneratorModule;
+import de.evoal.languages.v202704.execution.CallBuiltinFunction;
+import de.evoal.languages.v202704.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.VariableReference;
+import de.evoal.languages.v202704.generator.GeneratorModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 

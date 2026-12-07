@@ -7,10 +7,10 @@ import java.util.Optional;
 import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
-import de.evoal.languages.model.base.Module;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.Instance;
+import de.evoal.languages.v202704.base.Module;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.models.v202704.pipeline.ConcreteStep;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineStep;

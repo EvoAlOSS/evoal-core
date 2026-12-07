@@ -17,15 +17,15 @@ import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ModelTransformer;
 import de.evoal.core.api.languages.base.ElementSwitch;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.expressions.Array;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.ReadExpression;
-import de.evoal.languages.model.ol.AlgorithmInstance;
-import de.evoal.languages.model.ol.Direction;
-import de.evoal.languages.model.ol.OptimisationGoal;
-import de.evoal.languages.model.ol.ProblemInstance;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.ReadExpression;
+import de.evoal.languages.v202704.ol.AlgorithmInstance;
+import de.evoal.languages.v202704.ol.Direction;
+import de.evoal.languages.v202704.ol.OptimisationGoal;
+import de.evoal.languages.v202704.ol.ProblemInstance;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.core.CorePackage;
@@ -76,7 +76,7 @@ public class OptimisationModelTransformer extends ModelTransformer {
      * @throws IllegalArgumentException if a {@code document} list contains something other than
      *   instances.
      */
-    public OptimisationModule transform(final de.evoal.languages.model.ol.OptimisationModule model,
+    public OptimisationModule transform(final de.evoal.languages.v202704.ol.OptimisationModule model,
                                         final Space space) {
         this.space = space;
 
@@ -150,7 +150,7 @@ public class OptimisationModelTransformer extends ModelTransformer {
         final de.evoal.models.v202704.optimisation.model.OptimisationGoal result = switch(direction) {
             case MAXIMISE -> factory.createMaximiseGoal();
             case MINIMISE -> factory.createMinimiseGoal();
-            case TARGET -> transform((de.evoal.languages.model.ol.TargetGoal) goal);
+            case TARGET -> transform((de.evoal.languages.v202704.ol.TargetGoal) goal);
         };
 
         final DataDescription description = (DataDescription) goal.getData().getDefinition();
@@ -165,7 +165,7 @@ public class OptimisationModelTransformer extends ModelTransformer {
      *   taken from the evaluation, and the configuration of its distance. The data is set
      *   by the caller.
      */
-    private TargetGoal transform(final de.evoal.languages.model.ol.TargetGoal goal) {
+    private TargetGoal transform(final de.evoal.languages.v202704.ol.TargetGoal goal) {
         final TargetGoal result = factory.createTargetGoal();
         final boolean fromEvaluation = goal.isFromEvaluation();
         result.setFromEvaluation(fromEvaluation);

@@ -1,11 +1,11 @@
 /**
- * (c) EvoAl project
+ * (c) EvoAl Project
  */
 package de.evoal.models.v202704.pipeline.impl;
 
-import de.evoal.languages.model.base.impl.ModuleImpl;
+import de.evoal.languages.v202704.base.impl.ModuleImpl;
 
-import de.evoal.languages.model.execution.Program;
+import de.evoal.languages.v202704.execution.Program;
 
 import de.evoal.models.v202704.pipeline.PipelineModule;
 import de.evoal.models.v202704.pipeline.PipelinePackage;

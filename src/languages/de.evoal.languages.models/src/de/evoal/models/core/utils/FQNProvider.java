@@ -6,11 +6,11 @@ import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.ConstantDefinition;
-import de.evoal.languages.model.base.definitions.FunctionDefinition;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.dl.DefinitionModule;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
+import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 public class FQNProvider {
 	/**

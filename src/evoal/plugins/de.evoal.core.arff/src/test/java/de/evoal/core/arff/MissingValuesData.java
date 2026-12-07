@@ -11,7 +11,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.core.junit.resources.ResourceUtils;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.models.core.ecore.Space;
 
 /**

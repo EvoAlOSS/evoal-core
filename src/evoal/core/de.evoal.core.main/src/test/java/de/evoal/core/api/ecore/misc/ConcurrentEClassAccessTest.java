@@ -28,10 +28,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.DefinitionsFactory;
-import de.evoal.languages.model.dl.DefinitionModule;
-import de.evoal.languages.model.dl.DlFactory;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
+import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.languages.v202704.dl.DlFactory;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 

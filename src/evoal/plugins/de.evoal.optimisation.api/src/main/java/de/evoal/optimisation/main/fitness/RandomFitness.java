@@ -15,7 +15,7 @@ import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.utils.Requirements;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;

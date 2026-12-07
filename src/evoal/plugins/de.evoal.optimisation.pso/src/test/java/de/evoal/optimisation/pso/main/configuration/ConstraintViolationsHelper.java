@@ -14,13 +14,13 @@ import de.evoal.core.main.validation.constraints.LowerBoundaryChecker;
 import de.evoal.core.main.validation.constraints.MultiVariateChecker;
 import de.evoal.core.main.validation.constraints.RequiresBoundariesChecker;
 import de.evoal.core.main.validation.constraints.UpperBoundaryChecker;
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.PathExpression;
-import de.evoal.languages.model.interpreter.ConstantEvaluator;
+import de.evoal.languages.interpreter.ConstantEvaluator;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.PathExpression;
 
 /**
  * Runs the checkers of {@code @LowerBoundary}, {@code @UpperBoundary},

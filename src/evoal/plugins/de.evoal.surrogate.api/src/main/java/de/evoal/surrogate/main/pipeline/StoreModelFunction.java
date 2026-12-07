@@ -5,7 +5,7 @@ import jakarta.inject.Inject;
 import de.evoal.surrogate.main.literature.SurrogateLiterature;
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.core.api.cdi.EvoalBuiltinFunction;
-import de.evoal.languages.model.mll.TaskDescription;
+import de.evoal.languages.v202704.mll.TaskDescription;
 import de.evoal.surrogate.api.function.ModelFunctionData;
 import de.evoal.surrogate.api.io.ModelWriter;
 import de.evoal.surrogate.api.io.pson.Parameter;

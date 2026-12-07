@@ -8,10 +8,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.languages.model.base.expressions.ExpressionsFactory;
-import de.evoal.languages.model.base.expressions.IntegerLiteral;
-import de.evoal.languages.model.execution.CounterRange;
-import de.evoal.languages.model.execution.ExecutionFactory;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
+import de.evoal.languages.v202704.execution.CounterRange;
+import de.evoal.languages.v202704.execution.ExecutionFactory;
 
 /**
  * Tests the counter range of loops, {@code [start to end increment by increment]}: start and

@@ -20,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import de.evoal.languages.model.base.Module;
+import de.evoal.languages.v202704.base.Module;
 
 public class LanguageHelperTest {
     private static final String FIXTURES = "de/evoal/core/junit/dsl/";

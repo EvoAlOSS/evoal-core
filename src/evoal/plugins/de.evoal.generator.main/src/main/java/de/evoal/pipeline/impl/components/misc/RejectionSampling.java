@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 import de.evoal.core.api.dynamic.EAnnotationHelper;
-import de.evoal.languages.model.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;

@@ -1,14 +1,14 @@
 package de.evoal.core.main.validation;
 
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.DefinitionsFactory;
-import de.evoal.languages.model.base.expressions.Array;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.ExpressionsFactory;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.ReadExpression;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
+import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.ReadExpression;
 
 /**
  * Builds the parts of a parsed model that the validators walk through.

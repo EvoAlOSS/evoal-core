@@ -22,8 +22,8 @@ import de.evoal.core.api.utils.EvoAlShutDownException;
 import de.evoal.core.api.validation.components.MetaValidationComponent;
 import de.evoal.core.api.validation.context.DiagnosticsContext;
 import de.evoal.core.api.validation.model.Diagnostics;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
 import de.evoal.languages.model.utils.scoping.ClasspathGlobalScopeProvider;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
 /**
  * Loading a DDL file with its imports, its validation and its provenance (#404).

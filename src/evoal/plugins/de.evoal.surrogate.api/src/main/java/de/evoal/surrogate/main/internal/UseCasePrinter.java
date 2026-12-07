@@ -1,17 +1,17 @@
 package de.evoal.surrogate.main.internal;
 
 import de.evoal.core.api.languages.base.ElementSwitch;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.expressions.*;
-import de.evoal.languages.model.execution.Block;
-import de.evoal.languages.model.execution.CallBuiltinFunction;
-import de.evoal.languages.model.execution.Statement;
-import de.evoal.languages.model.generator.ConcreteStep;
-import de.evoal.languages.model.generator.PipelineDefinition;
-import de.evoal.languages.model.generator.PipelineStep;
-import de.evoal.languages.model.generator.Step;
-import de.evoal.languages.model.mll.MachineLearningModule;
 import de.evoal.languages.model.utils.converter.SiPrefixConverter;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.expressions.*;
+import de.evoal.languages.v202704.execution.Block;
+import de.evoal.languages.v202704.execution.CallBuiltinFunction;
+import de.evoal.languages.v202704.execution.Statement;
+import de.evoal.languages.v202704.generator.ConcreteStep;
+import de.evoal.languages.v202704.generator.PipelineDefinition;
+import de.evoal.languages.v202704.generator.PipelineStep;
+import de.evoal.languages.v202704.generator.Step;
+import de.evoal.languages.v202704.mll.MachineLearningModule;
 import org.eclipse.emf.ecore.EObject;
 
 import java.util.List;

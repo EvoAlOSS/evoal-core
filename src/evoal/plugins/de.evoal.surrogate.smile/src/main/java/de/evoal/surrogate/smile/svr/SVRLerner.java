@@ -32,7 +32,7 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.core.api.utils.Requirements;
-import de.evoal.languages.model.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.surrogate.api.training.AbstractModelLearner;
 import de.evoal.surrogate.api.training.ModelLearner;
 

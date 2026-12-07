@@ -1,12 +1,12 @@
 grammar de.evoal.languages.model.mll.dsl.MachineLearningLanguage with de.evoal.languages.model.generator.dsl.GeneratorDSL
 
-import "https://www.evoal.de/languages/mll/1.0.0" 
-import "https://www.evoal.de/languages/ddl/1.0.0" as ddl
-import "https://www.evoal.de/languages/base/1.0.0" as base
-import "https://www.evoal.de/languages/base/definitions/1.0.0" as defs
-import "https://www.evoal.de/languages/execution/1.0.0" as execution
-import "https://www.evoal.de/languages/generator/1.0.0" as generator
-import "https://www.evoal.de/languages/base/expressions/1.0.0" as expressions
+import "https://evoal.de/v202704/languages/mll" 
+import "https://evoal.de/v202704/languages/ddl" as ddl
+import "https://evoal.de/v202704/languages/base" as base
+import "https://evoal.de/v202704/languages/base/definitions" as defs
+import "https://evoal.de/v202704/languages/execution" as execution
+import "https://evoal.de/v202704/languages/generator" as generator
+import "https://evoal.de/v202704/languages/base/expressions" as expressions
 
 MachineLearningModuleRule returns MachineLearningModule:
 	(imports += ImportRule)*

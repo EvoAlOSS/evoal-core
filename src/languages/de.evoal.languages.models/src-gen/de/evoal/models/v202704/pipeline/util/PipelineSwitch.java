@@ -1,15 +1,15 @@
 /**
- * (c) EvoAl project
+ * (c) EvoAl Project
  */
 package de.evoal.models.v202704.pipeline.util;
 
-import de.evoal.languages.model.base.expressions.ConstantExpression;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.Literal;
-import de.evoal.languages.model.base.expressions.ReadExpression;
+import de.evoal.languages.v202704.base.expressions.ConstantExpression;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Literal;
+import de.evoal.languages.v202704.base.expressions.ReadExpression;
 
-import de.evoal.languages.model.execution.NamedVariable;
-import de.evoal.languages.model.execution.Variable;
+import de.evoal.languages.v202704.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.Variable;
 
 import de.evoal.models.v202704.pipeline.*;
 
@@ -228,7 +228,7 @@ public class PipelineSwitch<T> extends Switch<T>
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseModule(de.evoal.languages.model.base.Module object)
+	public T caseModule(de.evoal.languages.v202704.base.Module object)
 	{
 		return null;
 	}

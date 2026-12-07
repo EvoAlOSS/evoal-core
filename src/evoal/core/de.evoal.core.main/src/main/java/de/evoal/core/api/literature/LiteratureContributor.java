@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.eclipse.emf.ecore.EObject;
 
-import de.evoal.languages.model.base.definitions.Definition;
+import de.evoal.languages.v202704.base.definitions.Definition;
 
 /**
  * Adds literature that a configuration uses beyond its DL type, e.g. the methods recorded in a

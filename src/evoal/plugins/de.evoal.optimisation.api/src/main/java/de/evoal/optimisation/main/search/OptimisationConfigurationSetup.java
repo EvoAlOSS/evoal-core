@@ -21,12 +21,12 @@ import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.expressions.TypeDefinitionReference;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
-import de.evoal.languages.model.ol.AlgorithmInstance;
-import de.evoal.languages.model.ol.OLPackage;
-import de.evoal.languages.model.ol.ProblemInstance;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.ol.AlgorithmInstance;
+import de.evoal.languages.v202704.ol.OLPackage;
+import de.evoal.languages.v202704.ol.ProblemInstance;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.optimisation.model.OptimisationModule;
 
@@ -104,7 +104,7 @@ public class OptimisationConfigurationSetup {
      *   cannot be found, or the module specifies another problem than the one of its
      *   algorithm.
      */
-    public static ProblemInstance problemOf(final de.evoal.languages.model.ol.OptimisationModule module) {
+    public static ProblemInstance problemOf(final de.evoal.languages.v202704.ol.OptimisationModule module) {
         final AlgorithmInstance algorithm = module.getAlgorithm();
         if(algorithm == null) {
             throw new IllegalArgumentException("The module '" + module.getName() + "' configures no algorithm "
@@ -153,7 +153,7 @@ public class OptimisationConfigurationSetup {
      * @return The runtime model of the configuration.
      */
     public OptimisationModule setUp(final String configurationFile) {
-        final de.evoal.languages.model.ol.OptimisationModule configurationModel = loader.load(configurationFile);
+        final de.evoal.languages.v202704.ol.OptimisationModule configurationModel = loader.load(configurationFile);
         final ProblemInstance problem = problemOf(configurationModel);
         setupSpaces(problem);
         final AlgorithmInstance algorithm = configurationModel.getAlgorithm();

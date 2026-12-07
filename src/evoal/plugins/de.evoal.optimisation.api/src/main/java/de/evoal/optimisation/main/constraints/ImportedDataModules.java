@@ -9,10 +9,10 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 
 import de.evoal.core.api.languages.ModuleLoaderBase;
-import de.evoal.languages.model.base.Import;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
-import de.evoal.languages.model.ol.OptimisationModule;
-import de.evoal.languages.model.ol.ProblemInstance;
+import de.evoal.languages.v202704.base.Import;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.ol.OptimisationModule;
+import de.evoal.languages.v202704.ol.ProblemInstance;
 
 /**
  * The DDL modules that the OL module specifying a problem imports with

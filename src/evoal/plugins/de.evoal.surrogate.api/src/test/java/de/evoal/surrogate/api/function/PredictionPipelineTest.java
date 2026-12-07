@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.interpreter.InterpreterState;
-import de.evoal.languages.model.execution.ExecutionFactory;
-import de.evoal.languages.model.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.ExecutionFactory;
+import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 

@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.dl.DefinitionModule;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 /**
  * Kernel configurations as {@link KernelFactory#toKernelConfiguration} creates them, one for

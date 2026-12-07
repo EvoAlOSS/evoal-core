@@ -25,9 +25,9 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.languages.ExpressionText;
-import de.evoal.languages.model.base.expressions.ExpressionsFactory;
-import de.evoal.languages.model.base.expressions.ExpressionsPackage;
-import de.evoal.languages.model.base.expressions.IntegerLiteral;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
+import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.models.v202704.core.CorePackage;
 
 /**

@@ -2,9 +2,9 @@ package de.evoal.languages.model.ddl.dsl.scoping;
 
 import com.google.inject.Singleton;
 
-import de.evoal.languages.model.base.definitions.DefinitionsPackage;
-import de.evoal.languages.model.ddl.DdlPackage;
 import de.evoal.languages.model.utils.scoping.FilteringResourceDescriptionsStrategy;
+import de.evoal.languages.v202704.base.definitions.DefinitionsPackage;
+import de.evoal.languages.v202704.ddl.DdlPackage;
 
 @Singleton
 public class DataDescriptionLanguageResourceDescriptionStrategy extends FilteringResourceDescriptionsStrategy {

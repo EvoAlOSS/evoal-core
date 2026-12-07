@@ -1,7 +1,7 @@
 package de.evoal.pipeline.api.cdi;
 
-import de.evoal.languages.model.generator.GeneratorModule;
-import de.evoal.languages.model.generator.PipelineDefinition;
+import de.evoal.languages.v202704.generator.GeneratorModule;
+import de.evoal.languages.v202704.generator.PipelineDefinition;
 import de.evoal.pipeline.impl.internal.NamedPipeline;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;

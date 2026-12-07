@@ -11,9 +11,9 @@ import org.eclipse.emf.ecore.resource.Resource;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.Module;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.dl.DefinitionModule;
+import de.evoal.languages.v202704.base.Module;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 import de.evoal.optimisation.gp.api.ExpressionTypes;
 

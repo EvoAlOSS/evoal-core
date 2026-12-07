@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="definitions" nsURI="https://www.evoal.de/languages/base/definitions/1.0.0"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="definitions" nsURI="https://evoal.de/v202704/languages/base/definitions"
     nsPrefix="defs">
   <eAnnotations source="http://www.eclipse.org/OCL/Import">
     <details key="ecore" value="http://www.eclipse.org/emf/2002/Ecore"/>
@@ -181,7 +181,7 @@
     </eAnnotations>
     <eOperations name="getScale" lowerBound="1" eType="#//ScaleType">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="body" value="return getType() instanceof &lt;%de.evoal.languages.model.base.definitions.ScaledDefinition%&gt; ? ((&lt;%de.evoal.languages.model.base.definitions.ScaledDefinition%&gt;)getType()).getScale() : null;&#xA;"/>
+        <details key="body" value="return getType() instanceof &lt;%de.evoal.languages.v202704.base.definitions.ScaledDefinition%&gt; ? ((&lt;%de.evoal.languages.v202704.base.definitions.ScaledDefinition%&gt;)getType()).getScale() : null;&#xA;"/>
         <details key="documentation" value="Returns the scale of the associated data type, or null if the type has no scale."/>
       </eAnnotations>
     </eOperations>

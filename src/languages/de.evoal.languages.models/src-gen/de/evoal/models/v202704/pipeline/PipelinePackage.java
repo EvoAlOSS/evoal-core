@@ -1,13 +1,13 @@
 /**
- * (c) EvoAl project
+ * (c) EvoAl Project
  */
 package de.evoal.models.v202704.pipeline;
 
-import de.evoal.languages.model.base.BasePackage;
+import de.evoal.languages.v202704.base.BasePackage;
 
-import de.evoal.languages.model.base.expressions.ExpressionsPackage;
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 
-import de.evoal.languages.model.execution.ExecutionPackage;
+import de.evoal.languages.v202704.execution.ExecutionPackage;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EPackage;

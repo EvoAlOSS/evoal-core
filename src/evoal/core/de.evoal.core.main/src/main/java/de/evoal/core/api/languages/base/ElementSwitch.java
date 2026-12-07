@@ -4,19 +4,19 @@ import java.util.Optional;
 
 import org.eclipse.emf.ecore.EObject;
 
-import de.evoal.languages.model.base.expressions.AddOrSubtractExpression;
-import de.evoal.languages.model.base.expressions.AndExpression;
-import de.evoal.languages.model.base.expressions.ComparisonExpression;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.MultiplyDivideModuloExpression;
-import de.evoal.languages.model.base.expressions.NotExpression;
-import de.evoal.languages.model.base.expressions.OrExpression;
-import de.evoal.languages.model.base.expressions.Parantheses;
-import de.evoal.languages.model.base.expressions.PowerOfExpression;
-import de.evoal.languages.model.base.expressions.ReadExpression;
-import de.evoal.languages.model.base.expressions.UnaryAddOrSubtractExpression;
-import de.evoal.languages.model.base.expressions.XorExpression;
-import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
+import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
+import de.evoal.languages.v202704.base.expressions.AndExpression;
+import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
+import de.evoal.languages.v202704.base.expressions.NotExpression;
+import de.evoal.languages.v202704.base.expressions.OrExpression;
+import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
+import de.evoal.languages.v202704.base.expressions.ReadExpression;
+import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
+import de.evoal.languages.v202704.base.expressions.XorExpression;
+import de.evoal.languages.v202704.base.expressions.util.ExpressionsSwitch;
 
 /**
  * Finds the single element of an expression without operators. The parser represents every

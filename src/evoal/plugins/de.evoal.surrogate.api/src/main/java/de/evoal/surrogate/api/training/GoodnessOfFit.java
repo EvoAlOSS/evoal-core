@@ -2,8 +2,8 @@ package de.evoal.surrogate.api.training;
 
 import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
 import de.evoal.core.api.interpreter.InterpreterState;
-import de.evoal.languages.model.execution.ExecutionFactory;
-import de.evoal.languages.model.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.ExecutionFactory;
+import de.evoal.languages.v202704.execution.NamedVariable;
 import lombok.NonNull;
 import org.eclipse.emf.ecore.EStructuralFeature;
 

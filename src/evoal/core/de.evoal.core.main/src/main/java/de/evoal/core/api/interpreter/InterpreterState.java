@@ -1,8 +1,8 @@
 package de.evoal.core.api.interpreter;
 
 import de.evoal.models.core.ecore.Space;
-import de.evoal.languages.model.execution.NamedVariable;
-import de.evoal.languages.model.execution.Variable;
+import de.evoal.languages.v202704.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.Variable;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 

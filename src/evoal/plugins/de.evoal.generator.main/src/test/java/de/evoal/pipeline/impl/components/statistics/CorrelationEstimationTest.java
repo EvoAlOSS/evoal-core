@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.interpreter.InterpreterState;
-import de.evoal.languages.model.base.definitions.ScaleType;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;

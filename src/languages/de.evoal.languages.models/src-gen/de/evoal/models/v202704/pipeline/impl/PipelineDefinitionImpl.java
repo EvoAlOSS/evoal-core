@@ -1,9 +1,9 @@
 /**
- * (c) EvoAl project
+ * (c) EvoAl Project
  */
 package de.evoal.models.v202704.pipeline.impl;
 
-import de.evoal.languages.model.execution.impl.NamedVariableImpl;
+import de.evoal.languages.v202704.execution.impl.NamedVariableImpl;
 
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelinePackage;

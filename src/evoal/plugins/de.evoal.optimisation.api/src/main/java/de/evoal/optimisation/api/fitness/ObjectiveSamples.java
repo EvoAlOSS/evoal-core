@@ -10,7 +10,7 @@ import lombok.NonNull;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClassifier;
 
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.TypedEObject;
 
 import de.evoal.optimisation.api.evaluation.SampleAggregation;

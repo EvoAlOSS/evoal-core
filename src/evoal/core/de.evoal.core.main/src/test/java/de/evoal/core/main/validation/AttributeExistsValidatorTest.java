@@ -20,14 +20,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.ExpressionsFactory;
-import de.evoal.languages.model.base.expressions.IntegerLiteral;
-import de.evoal.languages.model.ol.AlgorithmInstance;
-import de.evoal.languages.model.ol.OLFactory;
-import de.evoal.languages.model.ol.OptimisationModule;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
+import de.evoal.languages.v202704.ol.AlgorithmInstance;
+import de.evoal.languages.v202704.ol.OLFactory;
+import de.evoal.languages.v202704.ol.OptimisationModule;
 
 import de.evoal.core.api.validation.model.Diagnostics;
 

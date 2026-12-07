@@ -1,6 +1,6 @@
 package de.evoal.pipeline.impl.components.sequences;
 
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.core.api.dynamic.EAnnotationHelper;

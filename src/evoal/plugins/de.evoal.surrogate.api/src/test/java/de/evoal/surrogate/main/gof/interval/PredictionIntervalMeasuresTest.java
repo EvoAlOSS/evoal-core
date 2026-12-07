@@ -18,8 +18,8 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.ecore.EObjectPair;
 import de.evoal.core.api.interpreter.InterpreterState;
-import de.evoal.languages.model.execution.ExecutionFactory;
-import de.evoal.languages.model.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.ExecutionFactory;
+import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.surrogate.api.function.ModelFunction;

@@ -520,7 +520,7 @@
     </eClassifiers>
   </eSubpackages>
   <eSubpackages name="execution" nsURI="https://evoal.de/v202704/models/optimisation/execution"
-      nsPrefix="exec">
+      nsPrefix="optexec">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
       <details key="documentation" value="*&#xA;Package containing interfaces for a common execution of all algorithms.&#xA;"/>
     </eAnnotations>
@@ -626,7 +626,7 @@
     </eClassifiers>
   </eSubpackages>
   <eSubpackages name="model" nsURI="https://evoal.de/v202704/models/optimisation/model"
-      nsPrefix="opt">
+      nsPrefix="optmodel">
     <eClassifiers xsi:type="ecore:EClass" name="OptimisationModule">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="documentation" value="&#xA; * Root model element for the optimisation model.&#xA; "/>

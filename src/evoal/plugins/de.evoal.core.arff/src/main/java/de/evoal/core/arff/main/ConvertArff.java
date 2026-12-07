@@ -18,7 +18,7 @@ import de.evoal.core.api.ecore.io.EObjectIOFactory;
 import de.evoal.core.api.ecore.io.EObjectReader;
 import de.evoal.core.api.ecore.io.EObjectWriter;
 import de.evoal.core.api.languages.DataDescriptionModuleLoader;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 

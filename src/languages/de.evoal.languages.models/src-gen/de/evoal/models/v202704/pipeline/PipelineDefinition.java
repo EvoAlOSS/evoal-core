@@ -1,9 +1,9 @@
 /**
- * (c) EvoAl project
+ * (c) EvoAl Project
  */
 package de.evoal.models.v202704.pipeline;
 
-import de.evoal.languages.model.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.NamedVariable;
 
 import org.eclipse.emf.common.util.EList;
 

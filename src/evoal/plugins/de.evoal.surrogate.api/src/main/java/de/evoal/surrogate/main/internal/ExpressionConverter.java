@@ -1,9 +1,9 @@
 package de.evoal.surrogate.main.internal;
 
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.ExpressionsFactory;
-import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
-import de.evoal.languages.model.generator.Step;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.util.ExpressionsSwitch;
+import de.evoal.languages.v202704.generator.Step;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.EList;

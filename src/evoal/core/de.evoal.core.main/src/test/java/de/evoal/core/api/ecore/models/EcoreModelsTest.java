@@ -27,9 +27,9 @@ import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.definitions.StructuredDataDescription;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.StructuredDataDescription;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
 public class EcoreModelsTest {
     /**

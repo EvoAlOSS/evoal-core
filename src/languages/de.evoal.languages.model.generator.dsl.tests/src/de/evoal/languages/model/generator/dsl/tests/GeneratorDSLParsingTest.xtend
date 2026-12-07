@@ -9,7 +9,7 @@ import org.eclipse.xtext.testing.extensions.InjectionExtension
 import org.eclipse.xtext.testing.util.ParseHelper
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.^extension.ExtendWith
-import de.evoal.languages.model.generator.GeneratorModule
+import de.evoal.languages.v202704.generator.GeneratorModule
 
 @ExtendWith(InjectionExtension)
 @InjectWith(GeneratorDSLInjectorProvider)

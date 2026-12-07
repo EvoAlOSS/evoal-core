@@ -15,7 +15,7 @@ import org.eclipse.xtext.scoping.impl.ImportUriGlobalScopeProvider;
 import org.eclipse.xtext.scoping.impl.ImportUriResolver;
 import org.eclipse.xtext.util.IAcceptor;
 
-import de.evoal.languages.model.base.Import;
+import de.evoal.languages.v202704.base.Import;
 
 public class ClasspathGlobalScopeProvider extends ImportUriGlobalScopeProvider {
 	private final static Logger log = Logger.getLogger(ClasspathGlobalScopeProvider.class.getCanonicalName());

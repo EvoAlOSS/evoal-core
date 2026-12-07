@@ -4,8 +4,8 @@ import java.util.List;
 
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
-import de.evoal.languages.model.base.definitions.Parameter;
-import de.evoal.languages.model.base.definitions.ScaleType;
+import de.evoal.languages.v202704.base.definitions.Parameter;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
 
 /**
  * The checkers of the annotated parameters of {@code de/evoal/core/test/parameters/functions.dl},

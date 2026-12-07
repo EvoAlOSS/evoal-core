@@ -14,7 +14,7 @@ import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 
-import de.evoal.languages.model.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 
 import de.evoal.core.api.validation.context.EObjectContext;
 import de.evoal.core.api.validation.context.ResourceContext;

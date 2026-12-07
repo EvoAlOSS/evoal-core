@@ -11,12 +11,12 @@ import org.junit.jupiter.api.Test;
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.DefinitionsFactory;
-import de.evoal.languages.model.base.types.TypesFactory;
-import de.evoal.languages.model.dl.DefinitionModule;
-import de.evoal.languages.model.dl.DlFactory;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
+import de.evoal.languages.v202704.base.types.TypesFactory;
+import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.languages.v202704.dl.DlFactory;
 
 /**
  * Tests how IPOP and BIPOP read the optional attribute {@code 'maximum-restarts'} from a

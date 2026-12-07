@@ -1,5 +1,5 @@
 /**
- * Copyright Text	(c) EvoAl project
+ * (c) EvoAl Project
  */
 package de.evoal.models.v202704.optimisation.model;
 
@@ -48,7 +48,7 @@ public interface ModelPackage extends EPackage
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	String eNS_PREFIX = "opt";
+	String eNS_PREFIX = "optmodel";
 
 	/**
 	 * The singleton instance of the package.

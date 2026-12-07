@@ -7,14 +7,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.types.ArrayType;
-import de.evoal.languages.model.base.types.RealType;
-import de.evoal.languages.model.dl.DefinitionModule;
-import de.evoal.languages.model.generator.ConcreteStep;
-import de.evoal.languages.model.generator.GeneratorModule;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.types.ArrayType;
+import de.evoal.languages.v202704.base.types.RealType;
+import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.languages.v202704.generator.ConcreteStep;
+import de.evoal.languages.v202704.generator.GeneratorModule;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
 

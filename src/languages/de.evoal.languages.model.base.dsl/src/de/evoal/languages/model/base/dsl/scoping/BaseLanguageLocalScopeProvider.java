@@ -9,11 +9,11 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.xtext.scoping.IScope;
 import org.eclipse.xtext.scoping.Scopes;
 
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.ExpressionsPackage;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.model.utils.scoping.WildcardEnabledLocalScopeProvider;
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 
 public class BaseLanguageLocalScopeProvider extends WildcardEnabledLocalScopeProvider {
 	

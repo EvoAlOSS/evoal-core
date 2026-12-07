@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import de.evoal.core.api.literature.CitationList;
 import de.evoal.core.api.literature.ConfigurationLiterature;
 import de.evoal.core.api.provenance.RunRecord;
-import de.evoal.languages.model.base.definitions.Definition;
+import de.evoal.languages.v202704.base.definitions.Definition;
 
 /**
  * The provenance of a run of an ARFF application. The record of the run goes to

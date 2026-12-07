@@ -1,10 +1,10 @@
 grammar de.evoal.languages.model.ol.dsl.OptimisationLanguage with de.evoal.languages.model.base.dsl.BaseLanguage
 
-import "https://www.evoal.de/languages/ol/1.0.0" 
+import "https://evoal.de/v202704/languages/ol" 
 
-import "https://www.evoal.de/languages/ddl/1.0.0" as ddl
-import "https://www.evoal.de/languages/base/1.0.0" as base
-import "https://www.evoal.de/languages/base/definitions/1.0.0" as definitions
+import "https://evoal.de/v202704/languages/ddl" as ddl
+import "https://evoal.de/v202704/languages/base" as base
+import "https://evoal.de/v202704/languages/base/definitions" as definitions
 
 OptimisationModelRule returns OptimisationModule:
 	(imports += ImportRule)*

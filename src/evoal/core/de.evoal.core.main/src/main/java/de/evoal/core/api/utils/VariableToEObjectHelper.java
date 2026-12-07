@@ -1,6 +1,6 @@
 package de.evoal.core.api.utils;
 
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import lombok.extern.slf4j.Slf4j;

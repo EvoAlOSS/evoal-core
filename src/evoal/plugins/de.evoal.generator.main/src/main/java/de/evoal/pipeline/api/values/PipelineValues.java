@@ -10,8 +10,8 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import de.evoal.core.api.interpreter.InterpreterState;
-import de.evoal.languages.model.execution.ExecutionFactory;
-import de.evoal.languages.model.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.ExecutionFactory;
+import de.evoal.languages.v202704.execution.NamedVariable;
 
 /**
  * The named values that pipeline components publish, e.g., the estimates of

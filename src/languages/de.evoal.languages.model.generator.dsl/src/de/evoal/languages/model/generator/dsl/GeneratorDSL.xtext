@@ -1,10 +1,10 @@
 grammar de.evoal.languages.model.generator.dsl.GeneratorDSL with de.evoal.languages.model.base.dsl.BaseLanguage
 
-import "https://www.evoal.de/languages/generator/1.0.0"
-import "https://www.evoal.de/languages/base/1.0.0" as base
-import "https://www.evoal.de/languages/base/definitions/1.0.0" as defs
-import "https://www.evoal.de/languages/base/expressions/1.0.0" as expressions
-import "https://www.evoal.de/languages/execution/1.0.0" as execution
+import "https://evoal.de/v202704/languages/generator"
+import "https://evoal.de/v202704/languages/base" as base
+import "https://evoal.de/v202704/languages/base/definitions" as defs
+import "https://evoal.de/v202704/languages/base/expressions" as expressions
+import "https://evoal.de/v202704/languages/execution" as execution
 
 GeneratorModuleRule returns GeneratorModule:
 	(imports += ImportRule)*

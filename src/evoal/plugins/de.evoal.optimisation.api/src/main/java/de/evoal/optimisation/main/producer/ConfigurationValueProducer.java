@@ -16,8 +16,8 @@ import org.eclipse.emf.ecore.EObject;
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.languages.model.base.definitions.Definition;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
+import de.evoal.languages.v202704.base.definitions.Definition;
 import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.optimisation.model.OptimisationModule;
 

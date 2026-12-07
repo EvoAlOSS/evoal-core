@@ -2,9 +2,9 @@ package de.evoal.surrogate.main.gof;
 
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.core.api.cdi.EvoalBuiltinFunction;
-import de.evoal.languages.model.execution.ExecutionFactory;
-import de.evoal.languages.model.execution.ModelFunction;
-import de.evoal.languages.model.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.ExecutionFactory;
+import de.evoal.languages.v202704.execution.ModelFunction;
+import de.evoal.languages.v202704.execution.NamedVariable;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 

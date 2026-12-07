@@ -19,22 +19,22 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.expressions.Array;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.ExpressionsFactory;
-import de.evoal.languages.model.base.expressions.ExpressionsPackage;
-import de.evoal.languages.model.base.expressions.Factor;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.IntegerLiteral;
-import de.evoal.languages.model.base.expressions.MultiplyDivideModuloExpression;
-import de.evoal.languages.model.base.expressions.MultiplyDivideModuloOperator;
-import de.evoal.languages.model.base.expressions.PowerOfExpression;
-import de.evoal.languages.model.base.expressions.RealLiteral;
-import de.evoal.languages.model.base.expressions.UnaryAddOrSubtractExpression;
-import de.evoal.languages.model.base.expressions.ValueDefinitionReference;
-import de.evoal.languages.model.base.types.EnumDefinitionReference;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
+import de.evoal.languages.v202704.base.expressions.Factor;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
+import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
+import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
+import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
+import de.evoal.languages.v202704.base.expressions.RealLiteral;
+import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
+import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
+import de.evoal.languages.v202704.base.types.EnumDefinitionReference;
 
 public class ValueConverterTest {
     private static EAttribute attribute(final EClassifier type) {

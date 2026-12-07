@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.dl.DefinitionModule;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 import de.evoal.core.main.credits.BibTeXEntry;
 import de.evoal.core.main.credits.BibTeXParser;

@@ -24,10 +24,10 @@ import de.evoal.core.api.languages.base.CallSwitch;
 import de.evoal.core.api.languages.base.DataReferenceSwitch;
 import de.evoal.core.api.languages.base.NumberSwitch;
 import de.evoal.core.api.languages.base.StringSwitch;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.expressions.Call;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.expressions.Call;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.models.v202704.optimisation.model.Problem;
 
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;

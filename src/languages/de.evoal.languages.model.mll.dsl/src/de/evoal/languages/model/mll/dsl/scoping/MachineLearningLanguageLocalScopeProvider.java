@@ -7,7 +7,7 @@ import org.eclipse.xtext.scoping.IScope;
 
 import com.google.inject.Inject;
 
-import de.evoal.languages.model.base.expressions.ExpressionsPackage;
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.model.base.dsl.scoping.BaseLanguageLocalScopeProvider;
 import de.evoal.languages.model.utils.scoping.WildcardEnabledLocalScopeProvider;
 

@@ -1,15 +1,15 @@
 /**
- * (c) EvoAl project
+ * (c) EvoAl Project
  */
 package de.evoal.models.v202704.pipeline.util;
 
-import de.evoal.languages.model.base.expressions.ConstantExpression;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.Literal;
-import de.evoal.languages.model.base.expressions.ReadExpression;
+import de.evoal.languages.v202704.base.expressions.ConstantExpression;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Literal;
+import de.evoal.languages.v202704.base.expressions.ReadExpression;
 
-import de.evoal.languages.model.execution.NamedVariable;
-import de.evoal.languages.model.execution.Variable;
+import de.evoal.languages.v202704.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.Variable;
 
 import de.evoal.models.v202704.pipeline.*;
 
@@ -109,7 +109,7 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl
 				return createPipelineStepAdapter();
 			}
 			@Override
-			public Adapter caseModule(de.evoal.languages.model.base.Module object)
+			public Adapter caseModule(de.evoal.languages.v202704.base.Module object)
 			{
 				return createModuleAdapter();
 			}
@@ -241,13 +241,13 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.model.base.Module <em>Module</em>}'.
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.Module <em>Module</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see de.evoal.languages.model.base.Module
+	 * @see de.evoal.languages.v202704.base.Module
 	 * @generated
 	 */
 	public Adapter createModuleAdapter()
@@ -256,13 +256,13 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.model.execution.Variable <em>Variable</em>}'.
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.execution.Variable <em>Variable</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see de.evoal.languages.model.execution.Variable
+	 * @see de.evoal.languages.v202704.execution.Variable
 	 * @generated
 	 */
 	public Adapter createVariableAdapter()
@@ -271,13 +271,13 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.model.execution.NamedVariable <em>Named Variable</em>}'.
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.execution.NamedVariable <em>Named Variable</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see de.evoal.languages.model.execution.NamedVariable
+	 * @see de.evoal.languages.v202704.execution.NamedVariable
 	 * @generated
 	 */
 	public Adapter createNamedVariableAdapter()
@@ -286,13 +286,13 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.model.base.expressions.Expression <em>Expression</em>}'.
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.Expression <em>Expression</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see de.evoal.languages.model.base.expressions.Expression
+	 * @see de.evoal.languages.v202704.base.expressions.Expression
 	 * @generated
 	 */
 	public Adapter createExpressionAdapter()
@@ -301,13 +301,13 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.model.base.expressions.ReadExpression <em>Read Expression</em>}'.
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.ReadExpression <em>Read Expression</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see de.evoal.languages.model.base.expressions.ReadExpression
+	 * @see de.evoal.languages.v202704.base.expressions.ReadExpression
 	 * @generated
 	 */
 	public Adapter createReadExpressionAdapter()
@@ -316,13 +316,13 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.model.base.expressions.ConstantExpression <em>Constant Expression</em>}'.
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.ConstantExpression <em>Constant Expression</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see de.evoal.languages.model.base.expressions.ConstantExpression
+	 * @see de.evoal.languages.v202704.base.expressions.ConstantExpression
 	 * @generated
 	 */
 	public Adapter createConstantExpressionAdapter()
@@ -331,13 +331,13 @@ public class PipelineAdapterFactory extends AdapterFactoryImpl
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.model.base.expressions.Literal <em>Literal</em>}'.
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.Literal <em>Literal</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see de.evoal.languages.model.base.expressions.Literal
+	 * @see de.evoal.languages.v202704.base.expressions.Literal
 	 * @generated
 	 */
 	public Adapter createLiteralAdapter()

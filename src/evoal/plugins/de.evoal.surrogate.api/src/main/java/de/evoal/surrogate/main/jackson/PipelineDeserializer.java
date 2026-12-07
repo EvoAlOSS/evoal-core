@@ -1,10 +1,10 @@
 package de.evoal.surrogate.main.jackson;
 
 import de.evoal.models.core.ecore.Space;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.core.api.dynamic.ModelTransformer;
 import de.evoal.models.v202704.core.Configuration;
-import de.evoal.languages.model.dl.DefinitionModule;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.models.v202704.pipeline.*;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 import lombok.NonNull;

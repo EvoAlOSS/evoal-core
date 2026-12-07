@@ -8,10 +8,10 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.Definition;
-import de.evoal.languages.model.base.definitions.EnumDefinition;
-import de.evoal.languages.model.dl.DefinitionModule;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.Definition;
+import de.evoal.languages.v202704.base.definitions.EnumDefinition;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 public class LiteratureReaderTest {
     /**

@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.ol.OptimisationModule;
-import de.evoal.languages.model.ol.ProblemInstance;
+import de.evoal.languages.v202704.ol.OptimisationModule;
+import de.evoal.languages.v202704.ol.ProblemInstance;
 
 /**
  * The problem of a run ({@link OptimisationConfigurationSetup#problemOf}) for OL modules from

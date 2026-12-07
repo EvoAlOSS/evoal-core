@@ -15,17 +15,17 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.expressions.Array;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.ExpressionsPackage;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.ReadExpression;
-import de.evoal.languages.model.base.expressions.TypeDefinitionReference;
-import de.evoal.languages.model.dl.DefinitionModule;
-import de.evoal.languages.model.interpreter.ConstantEvaluator;
+import de.evoal.languages.interpreter.ConstantEvaluator;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.ReadExpression;
+import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 import de.evoal.core.api.languages.base.ElementSwitch;
 

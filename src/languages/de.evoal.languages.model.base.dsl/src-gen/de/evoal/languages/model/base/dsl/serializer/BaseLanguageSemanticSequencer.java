@@ -5,53 +5,53 @@
 package de.evoal.languages.model.base.dsl.serializer;
 
 import com.google.inject.Inject;
-import de.evoal.languages.model.base.BasePackage;
-import de.evoal.languages.model.base.Import;
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.ConstantDefinition;
-import de.evoal.languages.model.base.definitions.DefinitionsPackage;
-import de.evoal.languages.model.base.definitions.FunctionDefinition;
 import de.evoal.languages.model.base.dsl.services.BaseLanguageGrammarAccess;
-import de.evoal.languages.model.base.expressions.AddOrSubtractExpression;
-import de.evoal.languages.model.base.expressions.AndExpression;
-import de.evoal.languages.model.base.expressions.Array;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.AttributeReference;
-import de.evoal.languages.model.base.expressions.BooleanLiteral;
-import de.evoal.languages.model.base.expressions.Call;
-import de.evoal.languages.model.base.expressions.ComparisonExpression;
-import de.evoal.languages.model.base.expressions.ConfigurationReference;
-import de.evoal.languages.model.base.expressions.ExpressionsPackage;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.IntegerLiteral;
-import de.evoal.languages.model.base.expressions.MultiplyDivideModuloExpression;
-import de.evoal.languages.model.base.expressions.NotExpression;
-import de.evoal.languages.model.base.expressions.OrExpression;
-import de.evoal.languages.model.base.expressions.Parantheses;
-import de.evoal.languages.model.base.expressions.PartialComparisonExpression;
-import de.evoal.languages.model.base.expressions.PathExpression;
-import de.evoal.languages.model.base.expressions.PowerOfExpression;
-import de.evoal.languages.model.base.expressions.RealLiteral;
-import de.evoal.languages.model.base.expressions.SelfReference;
-import de.evoal.languages.model.base.expressions.StringLiteral;
-import de.evoal.languages.model.base.expressions.TypeDefinitionReference;
-import de.evoal.languages.model.base.expressions.UnaryAddOrSubtractExpression;
-import de.evoal.languages.model.base.expressions.ValueDefinitionReference;
-import de.evoal.languages.model.base.expressions.XorExpression;
-import de.evoal.languages.model.base.types.ArrayType;
-import de.evoal.languages.model.base.types.BooleanType;
-import de.evoal.languages.model.base.types.ClassDefinitionReference;
-import de.evoal.languages.model.base.types.DataType;
-import de.evoal.languages.model.base.types.EnumDefinitionReference;
-import de.evoal.languages.model.base.types.ExpressionType;
-import de.evoal.languages.model.base.types.IntType;
-import de.evoal.languages.model.base.types.LiteralType;
-import de.evoal.languages.model.base.types.PathType;
-import de.evoal.languages.model.base.types.RealType;
-import de.evoal.languages.model.base.types.StringType;
-import de.evoal.languages.model.base.types.TypesPackage;
-import de.evoal.languages.model.base.types.VoidType;
+import de.evoal.languages.v202704.base.BasePackage;
+import de.evoal.languages.v202704.base.Import;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
+import de.evoal.languages.v202704.base.definitions.DefinitionsPackage;
+import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
+import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
+import de.evoal.languages.v202704.base.expressions.AndExpression;
+import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.AttributeReference;
+import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
+import de.evoal.languages.v202704.base.expressions.Call;
+import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
+import de.evoal.languages.v202704.base.expressions.ConfigurationReference;
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
+import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
+import de.evoal.languages.v202704.base.expressions.NotExpression;
+import de.evoal.languages.v202704.base.expressions.OrExpression;
+import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
+import de.evoal.languages.v202704.base.expressions.PathExpression;
+import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
+import de.evoal.languages.v202704.base.expressions.RealLiteral;
+import de.evoal.languages.v202704.base.expressions.SelfReference;
+import de.evoal.languages.v202704.base.expressions.StringLiteral;
+import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
+import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
+import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
+import de.evoal.languages.v202704.base.expressions.XorExpression;
+import de.evoal.languages.v202704.base.types.ArrayType;
+import de.evoal.languages.v202704.base.types.BooleanType;
+import de.evoal.languages.v202704.base.types.ClassDefinitionReference;
+import de.evoal.languages.v202704.base.types.DataType;
+import de.evoal.languages.v202704.base.types.EnumDefinitionReference;
+import de.evoal.languages.v202704.base.types.ExpressionType;
+import de.evoal.languages.v202704.base.types.IntType;
+import de.evoal.languages.v202704.base.types.LiteralType;
+import de.evoal.languages.v202704.base.types.PathType;
+import de.evoal.languages.v202704.base.types.RealType;
+import de.evoal.languages.v202704.base.types.StringType;
+import de.evoal.languages.v202704.base.types.TypesPackage;
+import de.evoal.languages.v202704.base.types.VoidType;
 import java.util.Set;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
@@ -96,7 +96,7 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 				sequence_FunctionDefinitionRule(context, (FunctionDefinition) semanticObject); 
 				return; 
 			case DefinitionsPackage.PARAMETER:
-				sequence_ParameterRule(context, (de.evoal.languages.model.base.definitions.Parameter) semanticObject); 
+				sequence_ParameterRule(context, (de.evoal.languages.v202704.base.definitions.Parameter) semanticObject); 
 				return; 
 			}
 		else if (epackage == ExpressionsPackage.eINSTANCE)
@@ -720,7 +720,7 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	 *     (constraints+=ConstraintRule* type=TypeRule name=StringOrId)
 	 * </pre>
 	 */
-	protected void sequence_ParameterRule(ISerializationContext context, de.evoal.languages.model.base.definitions.Parameter semanticObject) {
+	protected void sequence_ParameterRule(ISerializationContext context, de.evoal.languages.v202704.base.definitions.Parameter semanticObject) {
 		genericSequencer.createSequence(context, semanticObject);
 	}
 	

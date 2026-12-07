@@ -14,7 +14,7 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import de.evoal.core.api.languages.LiteratureReader;
-import de.evoal.languages.model.base.definitions.Definition;
+import de.evoal.languages.v202704.base.definitions.Definition;
 
 /**
  * The literature of an application run, e.g. of an optimisation: the citations of core.main

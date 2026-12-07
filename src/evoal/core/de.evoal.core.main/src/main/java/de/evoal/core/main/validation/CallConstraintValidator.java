@@ -15,10 +15,10 @@ import org.eclipse.emf.ecore.resource.Resource;
 import de.evoal.core.api.validation.context.EObjectContext;
 import de.evoal.core.api.validation.context.ResourceContext;
 import de.evoal.core.api.validation.model.MetaValidator;
-import de.evoal.languages.model.base.definitions.FunctionDefinition;
-import de.evoal.languages.model.base.definitions.Parameter;
-import de.evoal.languages.model.base.expressions.Call;
-import de.evoal.languages.model.base.expressions.Expression;
+import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
+import de.evoal.languages.v202704.base.definitions.Parameter;
+import de.evoal.languages.v202704.base.expressions.Call;
+import de.evoal.languages.v202704.base.expressions.Expression;
 
 /**
  * Checks every call of a DL function ({@code def}) against the annotations of its parameters,

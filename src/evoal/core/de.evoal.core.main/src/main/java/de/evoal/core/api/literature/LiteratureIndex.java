@@ -28,7 +28,7 @@ import de.evoal.core.main.credits.CitationFormat;
 import de.evoal.core.main.credits.CreditsFiles;
 import de.evoal.core.main.credits.LibraryCredits;
 import de.evoal.core.main.credits.ModuleCredits;
-import de.evoal.languages.model.base.definitions.Definition;
+import de.evoal.languages.v202704.base.definitions.Definition;
 
 /**
  * The literature of the EvoAl modules on the class or module path: the BibTeX entries of every

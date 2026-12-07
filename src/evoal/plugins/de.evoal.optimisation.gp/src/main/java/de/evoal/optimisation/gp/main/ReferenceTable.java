@@ -12,7 +12,7 @@ import org.eclipse.emf.ecore.EcoreFactory;
 
 import de.evoal.core.api.ecore.io.EObjectIOFactory;
 import de.evoal.core.api.ecore.io.EObjectReader;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 

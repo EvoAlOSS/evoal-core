@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import de.evoal.languages.model.base.expressions.Factor;
+import de.evoal.languages.v202704.base.expressions.Factor;
 
 /**
  * The printer writes number literals with their SI prefix after a space, e.g. {@code 100 µ}

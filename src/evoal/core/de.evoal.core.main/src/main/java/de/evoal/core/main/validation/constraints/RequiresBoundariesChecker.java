@@ -9,10 +9,10 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.ecore.info.BoundaryExtractor;
-import de.evoal.languages.model.base.definitions.BaseDataDescription;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.definitions.RepresentationType;
-import de.evoal.languages.model.base.definitions.StructuredDataDescription;
+import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.RepresentationType;
+import de.evoal.languages.v202704.base.definitions.StructuredDataDescription;
 import de.evoal.models.core.exceptions.InitializationException;
 
 /**

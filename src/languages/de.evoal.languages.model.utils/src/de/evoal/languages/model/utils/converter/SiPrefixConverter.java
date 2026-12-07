@@ -10,7 +10,7 @@ import org.eclipse.xtext.conversion.IValueConverter;
 import org.eclipse.xtext.conversion.ValueConverterException;
 import org.eclipse.xtext.nodemodel.INode;
 
-import de.evoal.languages.model.base.expressions.Factor;
+import de.evoal.languages.v202704.base.expressions.Factor;
 
 /**
  * Converts the SI prefix after a number, e.g. the {@code k} of {@code 2.5k}, into its

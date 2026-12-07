@@ -6,11 +6,11 @@ package de.evoal.languages.model.ol.dsl.ui.labeling;
 
 import com.google.inject.Inject;
 
-import de.evoal.languages.model.base.expressions.Array;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.Literal;
-import de.evoal.languages.model.ol.OptimisationModule;
+import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.Literal;
+import de.evoal.languages.v202704.ol.OptimisationModule;
 
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.xtext.ui.label.DefaultEObjectLabelProvider;

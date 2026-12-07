@@ -1,9 +1,9 @@
 /**
- * (c) EvoAl project
+ * (c) EvoAl Project
  */
 package de.evoal.models.v202704.pipeline;
 
-import de.evoal.languages.model.execution.Program;
+import de.evoal.languages.v202704.execution.Program;
 
 /**
  * <!-- begin-user-doc -->
@@ -27,7 +27,7 @@ import de.evoal.languages.model.execution.Program;
  * @model
  * @generated
  */
-public interface PipelineModule extends de.evoal.languages.model.base.Module
+public interface PipelineModule extends de.evoal.languages.v202704.base.Module
 {
 	/**
 	 * Returns the value of the '<em><b>Program</b></em>' containment reference.

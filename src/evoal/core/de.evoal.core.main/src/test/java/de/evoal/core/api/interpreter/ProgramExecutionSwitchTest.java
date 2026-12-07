@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Answers;
 import org.mockito.Mockito;
 
-import de.evoal.languages.model.execution.ForStatement;
+import de.evoal.languages.v202704.execution.ForStatement;
 
 public class ProgramExecutionSwitchTest {
     @Nested

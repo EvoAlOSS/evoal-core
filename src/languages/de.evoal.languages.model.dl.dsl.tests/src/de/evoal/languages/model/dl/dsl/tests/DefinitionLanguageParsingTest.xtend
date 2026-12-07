@@ -5,7 +5,7 @@
 package de.evoal.languages.model.dl.dsl.tests
 
 import com.google.inject.Inject
-import de.evoal.languages.model.dl.DefinitionModule
+import de.evoal.languages.v202704.dl.DefinitionModule
 import org.eclipse.xtext.testing.InjectWith
 import org.eclipse.xtext.testing.extensions.InjectionExtension
 import org.eclipse.xtext.testing.util.ParseHelper

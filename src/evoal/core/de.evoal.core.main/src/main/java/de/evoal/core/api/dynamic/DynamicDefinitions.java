@@ -8,9 +8,9 @@ import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.dynamic.ClassMapping;
-import de.evoal.languages.model.dynamic.DynamicPackage;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.models.v202704.dynamic.ClassMapping;
+import de.evoal.models.v202704.dynamic.DynamicPackage;
 
 /**
  * The DL types of dynamic classes: {@link DynamicEClassProvider} records the DL type that a

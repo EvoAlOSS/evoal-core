@@ -10,9 +10,9 @@ import org.eclipse.emf.common.util.Enumerator;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import de.evoal.languages.model.base.definitions.BaseDataDescription;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.definitions.RepresentationType;
+import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.RepresentationType;
 import de.evoal.models.core.exceptions.InitializationException;
 
 /**

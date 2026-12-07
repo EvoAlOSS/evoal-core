@@ -13,8 +13,8 @@ import org.eclipse.emf.ecore.resource.Resource;
 import de.evoal.core.api.validation.context.EObjectContext;
 import de.evoal.core.api.validation.context.ResourceContext;
 import de.evoal.core.api.validation.model.MetaValidator;
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 
 /**
  * Checks the DL default of every attribute against the attribute's own constraint

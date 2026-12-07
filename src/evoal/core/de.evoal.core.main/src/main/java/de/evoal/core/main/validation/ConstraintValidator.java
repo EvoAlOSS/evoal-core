@@ -19,14 +19,14 @@ import de.evoal.core.api.validation.context.DiagnosticsContext;
 import de.evoal.core.api.validation.context.EObjectContext;
 import de.evoal.core.api.validation.model.Diagnostics;
 import de.evoal.core.api.validation.model.InstanceValidator;
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.FunctionDefinition;
-import de.evoal.languages.model.base.definitions.Parameter;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.interpreter.ConstantEvaluator;
+import de.evoal.languages.interpreter.ConstantEvaluator;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
+import de.evoal.languages.v202704.base.definitions.Parameter;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.models.core.exceptions.InitializationException;
 
 /**

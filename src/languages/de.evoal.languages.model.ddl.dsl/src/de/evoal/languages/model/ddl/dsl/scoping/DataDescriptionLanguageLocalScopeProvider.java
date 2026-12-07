@@ -7,11 +7,11 @@ import org.eclipse.xtext.scoping.IScope;
 
 import com.google.inject.Inject;
 
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.DefinitionsPackage;
 import de.evoal.languages.model.base.dsl.scoping.BaseLanguageLocalScopeProvider;
-import de.evoal.languages.model.base.expressions.ExpressionsPackage;
 import de.evoal.languages.model.utils.scoping.WildcardEnabledLocalScopeProvider;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.DefinitionsPackage;
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 
 public class DataDescriptionLanguageLocalScopeProvider extends WildcardEnabledLocalScopeProvider {
 	private static EReference attributeDefinition = ExpressionsPackage.eINSTANCE.getAttribute_Definition();

@@ -11,21 +11,21 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EObject;
 
-import de.evoal.languages.model.base.definitions.FunctionDefinition;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.ValueReference;
-import de.evoal.languages.model.execution.Block;
-import de.evoal.languages.model.execution.CallBuiltinFunction;
-import de.evoal.languages.model.execution.CallModelFunction;
-import de.evoal.languages.model.execution.CounterRange;
-import de.evoal.languages.model.execution.ForStatement;
-import de.evoal.languages.model.execution.ModelFunction;
-import de.evoal.languages.model.execution.Program;
-import de.evoal.languages.model.execution.ValueRange;
-import de.evoal.languages.model.execution.Variable;
-import de.evoal.languages.model.execution.VariableReference;
-import de.evoal.languages.model.execution.util.ExecutionSwitch;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
+import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.ValueReference;
+import de.evoal.languages.v202704.execution.Block;
+import de.evoal.languages.v202704.execution.CallBuiltinFunction;
+import de.evoal.languages.v202704.execution.CallModelFunction;
+import de.evoal.languages.v202704.execution.CounterRange;
+import de.evoal.languages.v202704.execution.ForStatement;
+import de.evoal.languages.v202704.execution.ModelFunction;
+import de.evoal.languages.v202704.execution.Program;
+import de.evoal.languages.v202704.execution.ValueRange;
+import de.evoal.languages.v202704.execution.Variable;
+import de.evoal.languages.v202704.execution.VariableReference;
+import de.evoal.languages.v202704.execution.util.ExecutionSwitch;
 
 import de.evoal.core.api.cdi.EvoalBuiltinFunction;
 import de.evoal.core.api.cdi.FunctionFactory;

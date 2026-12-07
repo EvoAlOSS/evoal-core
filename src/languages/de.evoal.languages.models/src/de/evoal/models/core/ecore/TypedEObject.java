@@ -13,7 +13,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.Objects;
 import java.util.function.Function;
 
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
 
 /**
  * Enhanced EObject that allows access using EStructuralFeature and includes type casting.

@@ -8,15 +8,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.languages.model.base.definitions.DefinitionsFactory;
-import de.evoal.languages.model.base.definitions.RepresentationType;
-import de.evoal.languages.model.base.definitions.ScaleType;
-import de.evoal.languages.model.base.definitions.StructuredDataDescription;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.ol.AlgorithmInstance;
-import de.evoal.languages.model.ol.OptimisationModule;
+import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
+import de.evoal.languages.v202704.base.definitions.RepresentationType;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
+import de.evoal.languages.v202704.base.definitions.StructuredDataDescription;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.ol.AlgorithmInstance;
+import de.evoal.languages.v202704.ol.OptimisationModule;
 
 import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;

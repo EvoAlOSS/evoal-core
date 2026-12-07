@@ -7,14 +7,14 @@ import java.util.function.BinaryOperator;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.Constrained;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.definitions.RepresentationType;
-import de.evoal.languages.model.base.definitions.TypedBaseDataDescription;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.Constrained;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.RepresentationType;
+import de.evoal.languages.v202704.base.definitions.TypedBaseDataDescription;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Instance;
 
 /**
  * Extracts the boundaries of a data description from its {@code @LowerBoundary} and

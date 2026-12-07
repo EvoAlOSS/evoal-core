@@ -8,8 +8,8 @@ import java.util.function.Consumer;
 
 import de.evoal.core.api.languages.ExpressionText;
 import de.evoal.core.api.languages.base.DynamicSwitch;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.expressions.Expression;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 import lombok.NonNull;

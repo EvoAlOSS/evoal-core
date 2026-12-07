@@ -10,13 +10,13 @@ import org.eclipse.xtext.util.Triple;
 import org.eclipse.xtext.validation.Check;
 import org.eclipse.xtext.validation.CheckType;
 
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.BasePackage;
-import de.evoal.languages.model.base.definitions.BaseDataDescription;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
-import de.evoal.languages.model.base.definitions.ScaleType;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.BasePackage;
+import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.model.utils.validator.ModuleValidator;
 import de.evoal.languages.model.utils.validator.ScaleValidator;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
 
 /**
  * This class contains custom validation rules. 

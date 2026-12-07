@@ -1,7 +1,7 @@
 package de.evoal.core.api.interpreter;
 
 import de.evoal.core.main.interpreter.LiteralSwitch;
-import de.evoal.languages.model.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Expression;
 
 public class ExpressionInterpreter {
     private final InterpreterState context;

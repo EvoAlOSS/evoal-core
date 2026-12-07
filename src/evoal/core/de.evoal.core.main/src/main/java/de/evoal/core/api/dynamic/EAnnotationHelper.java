@@ -11,10 +11,10 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.dynamic.DefinitionMapping;
-import de.evoal.languages.model.dynamic.DynamicPackage;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.models.core.ecore.Space;
+import de.evoal.models.v202704.dynamic.DefinitionMapping;
+import de.evoal.models.v202704.dynamic.DynamicPackage;
 
 @ApplicationScoped
 public class EAnnotationHelper {

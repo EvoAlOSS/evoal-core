@@ -4,7 +4,7 @@ import org.eclipse.xtext.common.services.DefaultTerminalConverters;
 import org.eclipse.xtext.conversion.IValueConverter;
 import org.eclipse.xtext.conversion.ValueConverter;
 
-import de.evoal.languages.model.base.expressions.Factor;
+import de.evoal.languages.v202704.base.expressions.Factor;
 
 public class ValueConverterService extends DefaultTerminalConverters {
     @ValueConverter(rule = "StringOrId")

@@ -19,7 +19,7 @@ import de.evoal.core.api.cdi.RunScoped;
 import de.evoal.core.api.cdi.ScopeControl;
 import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.core.api.random.RandomService;
-import de.evoal.languages.model.base.definitions.Definition;
+import de.evoal.languages.v202704.base.definitions.Definition;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.optimisation.model.OptimisationModule;
 

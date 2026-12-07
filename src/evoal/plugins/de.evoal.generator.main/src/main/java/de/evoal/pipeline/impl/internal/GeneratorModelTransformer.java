@@ -1,7 +1,7 @@
 package de.evoal.pipeline.impl.internal;
 
 import de.evoal.core.api.dynamic.ModelTransformer;
-import de.evoal.languages.model.generator.GeneratorModule;
+import de.evoal.languages.v202704.generator.GeneratorModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.core.CorePackage;
 import de.evoal.models.v202704.pipeline.PipelineModule;

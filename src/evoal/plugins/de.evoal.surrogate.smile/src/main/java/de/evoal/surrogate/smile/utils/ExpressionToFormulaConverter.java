@@ -1,8 +1,8 @@
 package de.evoal.surrogate.smile.utils;
 
 import de.evoal.core.api.utils.Requirements;
-import de.evoal.languages.model.base.expressions.*;
-import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
+import de.evoal.languages.v202704.base.expressions.*;
+import de.evoal.languages.v202704.base.expressions.util.ExpressionsSwitch;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import smile.data.formula.Formula;

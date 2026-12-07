@@ -13,11 +13,11 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.expressions.Array;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
-import de.evoal.languages.model.interpreter.ConstantEvaluator;
+import de.evoal.languages.interpreter.ConstantEvaluator;
+import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
 import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.core.api.utils.ConstantSwitch;

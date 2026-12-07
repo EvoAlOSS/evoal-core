@@ -12,9 +12,9 @@ import de.evoal.core.api.languages.paths.PathException;
 import de.evoal.core.api.languages.paths.PathParser;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.PathExpression;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.models.core.exceptions.InitializationException;
 
 /**

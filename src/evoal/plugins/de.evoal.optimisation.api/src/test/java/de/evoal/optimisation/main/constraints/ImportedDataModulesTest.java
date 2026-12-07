@@ -17,11 +17,11 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
-import de.evoal.languages.model.ol.OptimisationModule;
-import de.evoal.languages.model.ol.ProblemInstance;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.ol.OptimisationModule;
+import de.evoal.languages.v202704.ol.ProblemInstance;
 
 import de.evoal.optimisation.main.search.OptimisationConfigurationSetup;
 

@@ -12,9 +12,9 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.dynamic.ValueConverter;
-import de.evoal.languages.model.base.Module;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.expressions.Instance;
+import de.evoal.languages.v202704.base.Module;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.models.core.exceptions.InitializationException;
 
 /**

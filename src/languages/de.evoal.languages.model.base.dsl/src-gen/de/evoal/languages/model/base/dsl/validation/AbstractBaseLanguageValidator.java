@@ -14,10 +14,10 @@ public abstract class AbstractBaseLanguageValidator extends AbstractDeclarativeV
 	@Override
 	protected List<EPackage> getEPackages() {
 		List<EPackage> result = new ArrayList<EPackage>();
-		result.add(EPackage.Registry.INSTANCE.getEPackage("https://www.evoal.de/languages/base/expressions/1.0.0"));
-		result.add(EPackage.Registry.INSTANCE.getEPackage("https://www.evoal.de/languages/base/definitions/1.0.0"));
-		result.add(EPackage.Registry.INSTANCE.getEPackage("https://www.evoal.de/languages/base/types/1.0.0"));
-		result.add(EPackage.Registry.INSTANCE.getEPackage("https://www.evoal.de/languages/base/1.0.0"));
+		result.add(EPackage.Registry.INSTANCE.getEPackage("https://evoal.de/v202704/languages/base/expressions"));
+		result.add(EPackage.Registry.INSTANCE.getEPackage("https://evoal.de/v202704/languages/base/definitions"));
+		result.add(EPackage.Registry.INSTANCE.getEPackage("https://evoal.de/v202704/languages/base/types"));
+		result.add(EPackage.Registry.INSTANCE.getEPackage("https://evoal.de/v202704/languages/base"));
 		return result;
 	}
 }

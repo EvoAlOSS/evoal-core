@@ -15,8 +15,8 @@ import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.dl.DefinitionModule;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 

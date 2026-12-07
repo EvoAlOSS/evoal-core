@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.ol.OptimisationModule;
+import de.evoal.languages.v202704.ol.OptimisationModule;
 
 /**
  * The DL requirements and bounds of 'particle-swarm-optimisation', its swarms and its movers

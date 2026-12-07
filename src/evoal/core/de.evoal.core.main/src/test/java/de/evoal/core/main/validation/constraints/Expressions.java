@@ -2,22 +2,22 @@ package de.evoal.core.main.validation.constraints;
 
 import java.util.List;
 
-import de.evoal.languages.model.base.expressions.AddOrSubtractExpression;
-import de.evoal.languages.model.base.expressions.AddOrSubtractOperator;
-import de.evoal.languages.model.base.expressions.AndExpression;
-import de.evoal.languages.model.base.expressions.ComparisonExpression;
-import de.evoal.languages.model.base.expressions.ComparisonOperator;
-import de.evoal.languages.model.base.expressions.ExpressionsFactory;
-import de.evoal.languages.model.base.expressions.IntegerLiteral;
-import de.evoal.languages.model.base.expressions.MultiplyDivideModuloExpression;
-import de.evoal.languages.model.base.expressions.MultiplyDivideModuloOperator;
-import de.evoal.languages.model.base.expressions.NotExpression;
-import de.evoal.languages.model.base.expressions.PartialComparisonExpression;
-import de.evoal.languages.model.base.expressions.PowerOfExpression;
-import de.evoal.languages.model.base.expressions.ReadExpression;
-import de.evoal.languages.model.base.expressions.RealLiteral;
-import de.evoal.languages.model.base.expressions.UnaryAddOrSubtractExpression;
-import de.evoal.languages.model.base.expressions.XorExpression;
+import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
+import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
+import de.evoal.languages.v202704.base.expressions.AndExpression;
+import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
+import de.evoal.languages.v202704.base.expressions.ComparisonOperator;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
+import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
+import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
+import de.evoal.languages.v202704.base.expressions.NotExpression;
+import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
+import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
+import de.evoal.languages.v202704.base.expressions.ReadExpression;
+import de.evoal.languages.v202704.base.expressions.RealLiteral;
+import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
+import de.evoal.languages.v202704.base.expressions.XorExpression;
 
 /**
  * Builds expressions as the parser does, e.g. {@code 2.0 / 4.0} as a product of power

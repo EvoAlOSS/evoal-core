@@ -4,15 +4,15 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EObject;
 
-import de.evoal.languages.model.base.definitions.AttributeDefinition;
-import de.evoal.languages.model.base.definitions.ConstantDefinition;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.SelfReference;
-import de.evoal.languages.model.base.expressions.ValueDefinitionReference;
-import de.evoal.languages.model.base.expressions.ValueReference;
-import de.evoal.languages.model.execution.VariableReference;
-import de.evoal.languages.model.interpreter.AbstractExpressionEvaluator;
+import de.evoal.languages.interpreter.AbstractExpressionEvaluator;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.SelfReference;
+import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
+import de.evoal.languages.v202704.base.expressions.ValueReference;
+import de.evoal.languages.v202704.execution.VariableReference;
 
 import de.evoal.core.api.interpreter.InterpreterState;
 

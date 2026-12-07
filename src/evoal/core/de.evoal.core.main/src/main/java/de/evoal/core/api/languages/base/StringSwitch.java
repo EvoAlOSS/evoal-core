@@ -2,22 +2,22 @@ package de.evoal.core.api.languages.base;
 
 import java.util.Objects;
 
-import de.evoal.languages.model.base.expressions.AddOrSubtractExpression;
-import de.evoal.languages.model.base.expressions.AndExpression;
-import de.evoal.languages.model.base.expressions.BooleanLiteral;
-import de.evoal.languages.model.base.expressions.Call;
-import de.evoal.languages.model.base.expressions.ComparisonExpression;
-import de.evoal.languages.model.base.expressions.IntegerLiteral;
-import de.evoal.languages.model.base.expressions.MultiplyDivideModuloExpression;
-import de.evoal.languages.model.base.expressions.NotExpression;
-import de.evoal.languages.model.base.expressions.OrExpression;
-import de.evoal.languages.model.base.expressions.Parantheses;
-import de.evoal.languages.model.base.expressions.PowerOfExpression;
-import de.evoal.languages.model.base.expressions.RealLiteral;
-import de.evoal.languages.model.base.expressions.StringLiteral;
-import de.evoal.languages.model.base.expressions.UnaryAddOrSubtractExpression;
-import de.evoal.languages.model.base.expressions.XorExpression;
-import de.evoal.languages.model.base.expressions.util.ExpressionsSwitch;
+import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
+import de.evoal.languages.v202704.base.expressions.AndExpression;
+import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
+import de.evoal.languages.v202704.base.expressions.Call;
+import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
+import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
+import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
+import de.evoal.languages.v202704.base.expressions.NotExpression;
+import de.evoal.languages.v202704.base.expressions.OrExpression;
+import de.evoal.languages.v202704.base.expressions.Parantheses;
+import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
+import de.evoal.languages.v202704.base.expressions.RealLiteral;
+import de.evoal.languages.v202704.base.expressions.StringLiteral;
+import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
+import de.evoal.languages.v202704.base.expressions.XorExpression;
+import de.evoal.languages.v202704.base.expressions.util.ExpressionsSwitch;
 
 public class StringSwitch extends ExpressionsSwitch<String> {
     @Override

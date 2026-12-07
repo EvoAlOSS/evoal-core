@@ -2,7 +2,7 @@ package de.evoal.surrogate.main.internal;
 
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.ModelTransformer;
-import de.evoal.languages.model.mll.MachineLearningModule;
+import de.evoal.languages.v202704.mll.MachineLearningModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.core.CorePackage;
 import de.evoal.models.v202704.pipeline.PipelineModule;

@@ -7,8 +7,8 @@ import java.util.stream.Stream;
 
 import de.evoal.core.api.languages.paths.PathEvaluator;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.base.expressions.PathExpression;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.PathExpression;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.junit.jupiter.api.Assertions;

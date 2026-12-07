@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.dl.DefinitionModule;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.optimisation.api.builder.AttributeSlots;

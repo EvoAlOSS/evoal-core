@@ -2,7 +2,7 @@ package de.evoal.core.api.cdi;
 
 import lombok.extern.slf4j.Slf4j;
 
-import de.evoal.languages.model.base.definitions.FunctionDefinition;
+import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
 import de.evoal.models.core.utils.FQNProvider;
 
 /**

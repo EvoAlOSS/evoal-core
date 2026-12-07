@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
-import de.evoal.languages.model.base.definitions.ScaleType;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
 
 /**
  * The estimates of the {@link CorrelationEstimator}. The reference values of the confidence

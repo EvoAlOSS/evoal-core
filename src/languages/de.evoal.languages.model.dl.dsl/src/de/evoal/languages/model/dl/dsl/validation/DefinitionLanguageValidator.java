@@ -5,9 +5,9 @@ package de.evoal.languages.model.dl.dsl.validation;
 
 import org.eclipse.xtext.validation.Check;
 
-import de.evoal.languages.model.base.BasePackage;
-import de.evoal.languages.model.dl.DefinitionModule;
 import de.evoal.languages.model.utils.validator.ModuleValidator;
+import de.evoal.languages.v202704.base.BasePackage;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 /**
  * This class contains custom validation rules. 

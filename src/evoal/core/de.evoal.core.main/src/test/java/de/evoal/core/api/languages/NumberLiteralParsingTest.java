@@ -16,13 +16,13 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.Factor;
-import de.evoal.languages.model.base.expressions.NumberLiteral;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
-import de.evoal.languages.model.dl.DefinitionModule;
-import de.evoal.languages.model.interpreter.ConstantEvaluator;
+import de.evoal.languages.interpreter.ConstantEvaluator;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Factor;
+import de.evoal.languages.v202704.base.expressions.NumberLiteral;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 /**
  * Tests how the languages read number literals (#395): both {@code e} and {@code E} start an

@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<genmodel:GenModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
+    xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel" copyrightText="(c) EvoAl Project" modelDirectory="/de.evoal.languages.models/src-gen"
+    editDirectory="" editorDirectory="" testsDirectory="" modelPluginID="de.evoal.languages.models" modelName="Languages"
+    rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container" importerID="org.eclipse.emf.importer.ecore"
+    complianceLevel="21.0" copyrightFields="false" bundleManifest="false" runtimeVersion="2.44">
+  <foreignModel>base.ecore</foreignModel>
+  <foreignModel>definitions.ecore</foreignModel>
+  <foreignModel>expressions.ecore</foreignModel>
+  <foreignModel>types.ecore</foreignModel>
+  <foreignModel>dl.ecore</foreignModel>
+  <foreignModel>ddl.ecore</foreignModel>
+  <foreignModel>ol.ecore</foreignModel>
+  <foreignModel>execution.ecore</foreignModel>
+  <foreignModel>generator.ecore</foreignModel>
+  <foreignModel>mll.ecore</foreignModel>
+  <genPackages prefix="Base" basePackage="de.evoal.languages.v202704" ecorePackage="base.ecore#/">
+    <genClasses ecoreClass="base.ecore#//Import">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute base.ecore#//Import/language"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute base.ecore#//Import/importedNamespace"/>
+      <genOperations ecoreOperation="base.ecore#//Import/getFilename" body="String result = getImportedNamespace();&#xA;&#xA;// turn into path&#xA;result = result.replace('.', '/');&#xA;&#xA;// append file ending&#xA;switch(getLanguage()) {&#xA;    case &quot;data&quot;:&#xA;        result += &quot;.ddl&quot;;&#xA;        break;&#xA;&#xA;  case &quot;surrogate&quot;:&#xA;        result += &quot;.mll&quot;;&#xA;        break;&#xA;&#xA;    case &quot;definitions&quot;:&#xA;        result += &quot;.dl&quot;;&#xA;        break;&#xA;    case &quot;optimisation&quot;:&#xA;    case &quot;optimization&quot;:&#xA;        result += &quot;.ol&quot;;&#xA;        break;&#xA;}&#xA;&#xA;return result;"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="base.ecore#//Module">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference base.ecore#//Module/imports"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute base.ecore#//Module/name"/>
+    </genClasses>
+  </genPackages>
+  <genPackages prefix="Definitions" basePackage="de.evoal.languages.v202704.base" ecorePackage="definitions.ecore#/">
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="definitions.ecore#//ScaleType">
+      <genEnumLiterals ecoreEnumLiteral="definitions.ecore#//ScaleType/Nominal"/>
+      <genEnumLiterals ecoreEnumLiteral="definitions.ecore#//ScaleType/Ordinal"/>
+      <genEnumLiterals ecoreEnumLiteral="definitions.ecore#//ScaleType/Cardinal"/>
+      <genEnumLiterals ecoreEnumLiteral="definitions.ecore#//ScaleType/Quotient"/>
+      <genEnumLiterals ecoreEnumLiteral="definitions.ecore#//ScaleType/Unknown"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="definitions.ecore#//RepresentationType">
+      <genEnumLiterals ecoreEnumLiteral="definitions.ecore#//RepresentationType/Real"/>
+      <genEnumLiterals ecoreEnumLiteral="definitions.ecore#//RepresentationType/Integer"/>
+      <genEnumLiterals ecoreEnumLiteral="definitions.ecore#//RepresentationType/Boolean"/>
+      <genEnumLiterals ecoreEnumLiteral="definitions.ecore#//RepresentationType/String"/>
+    </genEnums>
+    <genClasses image="false" ecoreClass="definitions.ecore#//Constrained">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//Constrained/constraints"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="definitions.ecore#//Definition">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute definitions.ecore#//Definition/name"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference definitions.ecore#//Definition/eAnnotations"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="definitions.ecore#//ValueDefinition"/>
+    <genClasses image="false" ecoreClass="definitions.ecore#//TypeDefinition"/>
+    <genClasses image="false" ecoreClass="definitions.ecore#//LiteralDefinition"/>
+    <genClasses ecoreClass="definitions.ecore#//ScaledDefinition">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute definitions.ecore#//ScaledDefinition/scale"/>
+    </genClasses>
+    <genClasses ecoreClass="definitions.ecore#//ClassDefinition">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//ClassDefinition/attributes"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference definitions.ecore#//ClassDefinition/superType"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute definitions.ecore#//ClassDefinition/abstract"/>
+      <genOperations ecoreOperation="definitions.ecore#//ClassDefinition/findAttribute"
+          body="AttributeDefinition attribute =  getAttributes().stream()&#xA;&#x9;.filter(a -> a.getName().equals(name))&#xA;&#x9;.findFirst()&#xA;&#x9;.orElse(null);&#xA;&#xA;if(attribute == null &amp;&amp; getSuperType() != null) {&#xA;&#x9;attribute = getSuperType().findAttribute(name);&#xA;}&#xA;&#xA;return attribute;">
+        <genParameters ecoreParameter="definitions.ecore#//ClassDefinition/findAttribute/name"/>
+      </genOperations>
+      <genOperations ecoreOperation="definitions.ecore#//ClassDefinition/getAllAttributes"
+          body="EList&lt;AttributeDefinition> attributes = new &lt;%org.eclipse.emf.common.util.BasicEList%>&lt;>();&#xA;&#xA;ClassDefinition current = this;&#xA;&#xA;while(current != null) {&#xA;&#x9;attributes.addAll(current.getAttributes());&#xA;&#xA;&#x9;current = current.getSuperType();&#xA;}&#xA;&#xA;return attributes;&#x9;&#x9;&#xA;"/>
+    </genClasses>
+    <genClasses ecoreClass="definitions.ecore#//AttributeDefinition">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//AttributeDefinition/type"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//AttributeDefinition/initialisation"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute definitions.ecore#//AttributeDefinition/optional"/>
+    </genClasses>
+    <genClasses ecoreClass="definitions.ecore#//EnumLiteralDefinition"/>
+    <genClasses ecoreClass="definitions.ecore#//EnumDefinition">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//EnumDefinition/literals"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="definitions.ecore#//DataTypeDefinition"/>
+    <genClasses ecoreClass="definitions.ecore#//DataTypeTypeDefinition"/>
+    <genClasses image="false" ecoreClass="definitions.ecore#//DataDescription"/>
+    <genClasses image="false" ecoreClass="definitions.ecore#//BaseDataDescription">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute definitions.ecore#//BaseDataDescription/representation"/>
+      <genOperations ecoreOperation="definitions.ecore#//BaseDataDescription/getScale"/>
+    </genClasses>
+    <genClasses ecoreClass="definitions.ecore#//TypedBaseDataDescription">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference definitions.ecore#//TypedBaseDataDescription/type"/>
+      <genOperations ecoreOperation="definitions.ecore#//TypedBaseDataDescription/getScale"
+          body="return getType() instanceof &lt;%de.evoal.languages.v202704.base.definitions.ScaledDefinition%&gt; ? ((&lt;%de.evoal.languages.v202704.base.definitions.ScaledDefinition%&gt;)getType()).getScale() : null;&#xA;"/>
+    </genClasses>
+    <genClasses ecoreClass="definitions.ecore#//UntypedBaseDataDescription"/>
+    <genClasses ecoreClass="definitions.ecore#//StructuredDataDescription">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference definitions.ecore#//StructuredDataDescription/type"/>
+    </genClasses>
+    <genClasses ecoreClass="definitions.ecore#//FunctionDefinition">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//FunctionDefinition/type"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//FunctionDefinition/parameters"/>
+    </genClasses>
+    <genClasses ecoreClass="definitions.ecore#//Parameter">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//Parameter/type"/>
+    </genClasses>
+    <genClasses ecoreClass="definitions.ecore#//ConstantDefinition">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//ConstantDefinition/type"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//ConstantDefinition/value"/>
+    </genClasses>
+    <genClasses ecoreClass="definitions.ecore#//FunctionName"/>
+    <genClasses ecoreClass="definitions.ecore#//DefinedFunctionName">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference definitions.ecore#//DefinedFunctionName/definition"/>
+    </genClasses>
+  </genPackages>
+  <genPackages prefix="Expressions" basePackage="de.evoal.languages.v202704.base" ecorePackage="expressions.ecore#/">
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="expressions.ecore#//ComparisonOperator">
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//ComparisonOperator/GreaterThan"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//ComparisonOperator/GreaterEqual"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//ComparisonOperator/Equal"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//ComparisonOperator/Unequal"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//ComparisonOperator/LessEqual"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//ComparisonOperator/LessThan"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="expressions.ecore#//AddOrSubtractOperator">
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//AddOrSubtractOperator/Add"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//AddOrSubtractOperator/Subtract"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="expressions.ecore#//MultiplyDivideModuloOperator">
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//MultiplyDivideModuloOperator/Multiply"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//MultiplyDivideModuloOperator/Divide"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//MultiplyDivideModuloOperator/Modulo"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="expressions.ecore#//Factor">
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Yotta"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Zetta"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Exa"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Peta"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Tera"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Giga"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Mega"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Kilo"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Hecto"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Deka"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/None"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Deci"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Centi"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Milli"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Micro"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Nano"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Piko"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Femto"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Atto"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Zepto"/>
+      <genEnumLiterals ecoreEnumLiteral="expressions.ecore#//Factor/Yocto"/>
+    </genEnums>
+    <genDataTypes ecoreDataType="expressions.ecore#//Number"/>
+    <genClasses image="false" ecoreClass="expressions.ecore#//Expression"/>
+    <genClasses image="false" ecoreClass="expressions.ecore#//ReadExpression"/>
+    <genClasses image="false" ecoreClass="expressions.ecore#//ConstantExpression"/>
+    <genClasses image="false" ecoreClass="expressions.ecore#//WriteExpression"/>
+    <genClasses ecoreClass="expressions.ecore#//OrExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//OrExpression/subExpressions"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//XorExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//XorExpression/subExpressions"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//AndExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//AndExpression/subExpressions"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//NotExpression">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//NotExpression/negated"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//NotExpression/operand"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//ComparisonExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//ComparisonExpression/leftOperand"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//ComparisonExpression/comparison"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//PartialComparisonExpression">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//PartialComparisonExpression/operator"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//PartialComparisonExpression/subExpression"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//AddOrSubtractExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//AddOrSubtractExpression/leftOperand"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//AddOrSubtractExpression/operators"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//AddOrSubtractExpression/operands"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//MultiplyDivideModuloExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//MultiplyDivideModuloExpression/leftOperand"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//MultiplyDivideModuloExpression/operators"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//MultiplyDivideModuloExpression/operands"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//PowerOfExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//PowerOfExpression/leftOperand"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//PowerOfExpression/rightOperand"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//UnaryAddOrSubtractExpression">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//UnaryAddOrSubtractExpression/operators"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//UnaryAddOrSubtractExpression/subExpression"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="expressions.ecore#//Literal">
+      <genOperations ecoreOperation="expressions.ecore#//Literal/getValue"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="expressions.ecore#//NumberLiteral">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//NumberLiteral/factor"/>
+      <genOperations ecoreOperation="expressions.ecore#//NumberLiteral/getValue"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//IntegerLiteral">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//IntegerLiteral/literal"/>
+      <genOperations ecoreOperation="expressions.ecore#//IntegerLiteral/getValue"
+          body="// scale exactly, e.g. 100&#xB5; is 1.0E-4 and 3000m is 3&#xA;final java.math.BigDecimal value = java.math.BigDecimal.valueOf(literal).scaleByPowerOfTen(getFactor().getValue());&#xA;try {&#xA;  // a whole number in the range of int stays an integer&#xA;  return value.intValueExact();&#xA;} catch(final ArithmeticException e) {&#xA;  // a fraction or a number beyond the range of int becomes a real number&#xA;  return value.doubleValue();&#xA;}&#xA;"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//RealLiteral">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//RealLiteral/literal"/>
+      <genOperations ecoreOperation="expressions.ecore#//RealLiteral/getValue" body="// scale exactly, e.g. 100.0&#xB5; is 1.0E-4 and not 9.999999999999999E-5&#xA;return java.math.BigDecimal.valueOf(literal).scaleByPowerOfTen(getFactor().getValue()).doubleValue();&#xA;"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//StringLiteral">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//StringLiteral/literal"/>
+      <genOperations ecoreOperation="expressions.ecore#//StringLiteral/getValue" body="return literal;&#xA;"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//Instance">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference expressions.ecore#//Instance/definition"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//Instance/attributes"/>
+      <genOperations ecoreOperation="expressions.ecore#//Instance/findAttribute" body="return this.getAttributes()&#xA;                 .stream()&#xA;                 .filter(n -> name.equals(n.getDefinition().getName()))&#xA;                 .findFirst()&#xA;                 .orElse(null);">
+        <genParameters ecoreParameter="expressions.ecore#//Instance/findAttribute/name"/>
+      </genOperations>
+      <genOperations ecoreOperation="expressions.ecore#//Instance/findAttribute.1"
+          body="return this.getAttributes()&#xA;                 .stream()&#xA;                 .filter(a -> definition.equals(a.getDefinition()))&#xA;                 .findFirst()&#xA;                 .orElse(null);">
+        <genParameters ecoreParameter="expressions.ecore#//Instance/findAttribute.1/definition"/>
+      </genOperations>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//Attribute">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference expressions.ecore#//Attribute/definition"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//Attribute/value"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//ValueReference"/>
+    <genClasses ecoreClass="expressions.ecore#//AttributeReference">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference expressions.ecore#//AttributeReference/self"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//AttributeReference/chain"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//SelfReference"/>
+    <genClasses ecoreClass="expressions.ecore#//ConfigurationReference">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//ConfigurationReference/reference"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//ValueDefinitionReference">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference expressions.ecore#//ValueDefinitionReference/definition"/>
+      <genOperations ecoreOperation="expressions.ecore#//ValueDefinitionReference/isEnumLiteralReference"
+          body="return this.getDefinition() instanceof &lt;%de.evoal.languages.v202704.base.definitions.LiteralDefinition%>;"/>
+      <genOperations ecoreOperation="expressions.ecore#//ValueDefinitionReference/isAttributeReference"
+          body="return this.getDefinition() instanceof &lt;%de.evoal.languages.v202704.base.definitions.AttributeDefinition%>;&#xA;"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//AttributeDefinitionReference"/>
+    <genClasses ecoreClass="expressions.ecore#//LiteralDefinitionReference"/>
+    <genClasses ecoreClass="expressions.ecore#//TypeDefinitionReference">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference expressions.ecore#//TypeDefinitionReference/definition"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//BooleanLiteral">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//BooleanLiteral/literal"/>
+      <genOperations ecoreOperation="expressions.ecore#//BooleanLiteral/getValue"
+          body="return isLiteral();"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//Call">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//Call/function"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//Call/parameters"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//PathExpression">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//PathExpression/path"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//Parantheses">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//Parantheses/subExpression"/>
+    </genClasses>
+    <genClasses ecoreClass="expressions.ecore#//Array">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//Array/values"/>
+    </genClasses>
+  </genPackages>
+  <genPackages prefix="Types" basePackage="de.evoal.languages.v202704.base" ecorePackage="types.ecore#/">
+    <genClasses image="false" ecoreClass="types.ecore#//Type"/>
+    <genClasses ecoreClass="types.ecore#//BaseType"/>
+    <genClasses ecoreClass="types.ecore#//StringType"/>
+    <genClasses ecoreClass="types.ecore#//IntType"/>
+    <genClasses ecoreClass="types.ecore#//RealType"/>
+    <genClasses ecoreClass="types.ecore#//BooleanType"/>
+    <genClasses ecoreClass="types.ecore#//VoidType"/>
+    <genClasses ecoreClass="types.ecore#//ArrayType">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference types.ecore#//ArrayType/elements"/>
+    </genClasses>
+    <genClasses ecoreClass="types.ecore#//ExpressionType"/>
+    <genClasses ecoreClass="types.ecore#//LiteralType"/>
+    <genClasses ecoreClass="types.ecore#//DataType"/>
+    <genClasses ecoreClass="types.ecore#//PathType"/>
+    <genClasses ecoreClass="types.ecore#//DefinitionReference">
+      <genOperations ecoreOperation="types.ecore#//DefinitionReference/getDefinition"/>
+    </genClasses>
+    <genClasses ecoreClass="types.ecore#//ClassDefinitionReference">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference types.ecore#//ClassDefinitionReference/definition"/>
+    </genClasses>
+    <genClasses ecoreClass="types.ecore#//EnumDefinitionReference">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference types.ecore#//EnumDefinitionReference/definition"/>
+    </genClasses>
+  </genPackages>
+  <genPackages prefix="Dl" basePackage="de.evoal.languages.v202704" ecorePackage="dl.ecore#/">
+    <genClasses ecoreClass="dl.ecore#//DefinitionModule">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference dl.ecore#//DefinitionModule/types"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference dl.ecore#//DefinitionModule/functions"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference dl.ecore#//DefinitionModule/constants"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference dl.ecore#//DefinitionModule/enums"/>
+    </genClasses>
+  </genPackages>
+  <genPackages prefix="Ddl" basePackage="de.evoal.languages.v202704" ecorePackage="ddl.ecore#/">
+    <genClasses ecoreClass="ddl.ecore#//DataDescriptionModule">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ddl.ecore#//DataDescriptionModule/types"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ddl.ecore#//DataDescriptionModule/descriptions"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ddl.ecore#//DataDescriptionModule/constraints"/>
+    </genClasses>
+  </genPackages>
+  <genPackages prefix="OL" basePackage="de.evoal.languages.v202704" ecorePackage="ol.ecore#/">
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="ol.ecore#//Direction">
+      <genEnumLiterals ecoreEnumLiteral="ol.ecore#//Direction/Maximise"/>
+      <genEnumLiterals ecoreEnumLiteral="ol.ecore#//Direction/Minimise"/>
+      <genEnumLiterals ecoreEnumLiteral="ol.ecore#//Direction/Target"/>
+    </genEnums>
+    <genClasses ecoreClass="ol.ecore#//OptimisationModule">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//OptimisationModule/algorithm"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//OptimisationModule/problem"/>
+    </genClasses>
+    <genClasses ecoreClass="ol.ecore#//ProblemInstance">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//ProblemInstance/documentation"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute ol.ecore#//ProblemInstance/name"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//ProblemInstance/optimisationFunction"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//ProblemInstance/optimisationSpace"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//ProblemInstance/searchSpace"/>
+    </genClasses>
+    <genClasses ecoreClass="ol.ecore#//OptimisationGoal">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//OptimisationGoal/data"/>
+      <genOperations ecoreOperation="ol.ecore#//OptimisationGoal/getDirection"/>
+    </genClasses>
+    <genClasses ecoreClass="ol.ecore#//MaximiseGoal">
+      <genOperations ecoreOperation="ol.ecore#//MaximiseGoal/getDirection" body="return Direction.MAXIMISE;"/>
+    </genClasses>
+    <genClasses ecoreClass="ol.ecore#//MinimiseGoal">
+      <genOperations ecoreOperation="ol.ecore#//MinimiseGoal/getDirection" body="return Direction.MINIMISE;"/>
+    </genClasses>
+    <genClasses ecoreClass="ol.ecore#//TargetGoal">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//TargetGoal/value"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute ol.ecore#//TargetGoal/fromEvaluation"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//TargetGoal/distance"/>
+      <genOperations ecoreOperation="ol.ecore#//TargetGoal/getDirection" body="return Direction.TARGET;"/>
+    </genClasses>
+    <genClasses ecoreClass="ol.ecore#//AlgorithmInstance">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference ol.ecore#//AlgorithmInstance/problem"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//AlgorithmInstance/documentation"/>
+    </genClasses>
+  </genPackages>
+  <genPackages prefix="Execution" basePackage="de.evoal.languages.v202704" ecorePackage="execution.ecore#/">
+    <genClasses ecoreClass="execution.ecore#//ExecutionModule">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//ExecutionModule/program"/>
+    </genClasses>
+    <genClasses ecoreClass="execution.ecore#//Program">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//Program/functions"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference execution.ecore#//Program/main"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//Program/variables"/>
+    </genClasses>
+    <genClasses ecoreClass="execution.ecore#//Function"/>
+    <genClasses ecoreClass="execution.ecore#//ModelFunction">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute execution.ecore#//ModelFunction/name"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//ModelFunction/variables"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//ModelFunction/body"/>
+    </genClasses>
+    <genClasses ecoreClass="execution.ecore#//Statement"/>
+    <genClasses image="false" ecoreClass="execution.ecore#//CallStatement"/>
+    <genClasses ecoreClass="execution.ecore#//CallModelFunction">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference execution.ecore#//CallModelFunction/function"/>
+    </genClasses>
+    <genClasses ecoreClass="execution.ecore#//CallBuiltinFunction">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference execution.ecore#//CallBuiltinFunction/definition"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//CallBuiltinFunction/parameters"/>
+    </genClasses>
+    <genClasses ecoreClass="execution.ecore#//Block">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//Block/statements"/>
+    </genClasses>
+    <genClasses ecoreClass="execution.ecore#//ForStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//ForStatement/var"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//ForStatement/range"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//ForStatement/body"/>
+    </genClasses>
+    <genClasses ecoreClass="execution.ecore#//Range"/>
+    <genClasses ecoreClass="execution.ecore#//CounterRange">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//CounterRange/start"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//CounterRange/end"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//CounterRange/increment"/>
+    </genClasses>
+    <genClasses ecoreClass="execution.ecore#//ValueRange">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//ValueRange/elements"/>
+    </genClasses>
+    <genClasses ecoreClass="execution.ecore#//VariableReference">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference execution.ecore#//VariableReference/variable"/>
+    </genClasses>
+    <genClasses ecoreClass="execution.ecore#//Variable"/>
+    <genClasses ecoreClass="execution.ecore#//NamedVariable">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute execution.ecore#//NamedVariable/name"/>
+    </genClasses>
+  </genPackages>
+  <genPackages prefix="Generator" basePackage="de.evoal.languages.v202704" ecorePackage="generator.ecore#/">
+    <genClasses ecoreClass="generator.ecore#//GeneratorModule">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference generator.ecore#//GeneratorModule/pipelines"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference generator.ecore#//GeneratorModule/body"/>
+    </genClasses>
+    <genClasses ecoreClass="generator.ecore#//PipelineDefinition">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference generator.ecore#//PipelineDefinition/steps"/>
+    </genClasses>
+    <genClasses ecoreClass="generator.ecore#//Step">
+      <genOperations ecoreOperation="generator.ecore#//Step/getValue" body="return this;&#xA;"/>
+    </genClasses>
+    <genClasses ecoreClass="generator.ecore#//PipelineStep">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference generator.ecore#//PipelineStep/definition"/>
+    </genClasses>
+    <genClasses ecoreClass="generator.ecore#//ConcreteStep">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference generator.ecore#//ConcreteStep/instance"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference generator.ecore#//ConcreteStep/reads"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference generator.ecore#//ConcreteStep/writes"/>
+    </genClasses>
+    <genClasses ecoreClass="generator.ecore#//ApplyStatement">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute generator.ecore#//ApplyStatement/file"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference generator.ecore#//ApplyStatement/count"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute generator.ecore#//ApplyStatement/all"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference generator.ecore#//ApplyStatement/pipelines"/>
+    </genClasses>
+  </genPackages>
+  <genPackages prefix="Mll" basePackage="de.evoal.languages.v202704" ecorePackage="mll.ecore#/">
+    <genClasses ecoreClass="mll.ecore#//MachineLearningModule">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference mll.ecore#//MachineLearningModule/task"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference mll.ecore#//MachineLearningModule/validation"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference mll.ecore#//MachineLearningModule/preparation"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference mll.ecore#//MachineLearningModule/model"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference mll.ecore#//MachineLearningModule/gof"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference mll.ecore#//MachineLearningModule/learningUseCase"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference mll.ecore#//MachineLearningModule/predictionUseCase"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference mll.ecore#//MachineLearningModule/testingUseCase"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference mll.ecore#//MachineLearningModule/resamplingUseCase"/>
+    </genClasses>
+    <genClasses ecoreClass="mll.ecore#//TaskDescription">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference mll.ecore#//TaskDescription/inputs"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference mll.ecore#//TaskDescription/outputs"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute mll.ecore#//TaskDescription/learningData"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute mll.ecore#//TaskDescription/testingData"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference mll.ecore#//TaskDescription/resampling"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute mll.ecore#//TaskDescription/modelFile"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute mll.ecore#//TaskDescription/gofFile"/>
+    </genClasses>
+  </genPackages>
+</genmodel:GenModel>

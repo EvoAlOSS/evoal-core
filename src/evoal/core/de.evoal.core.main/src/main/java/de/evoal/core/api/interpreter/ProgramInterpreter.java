@@ -2,8 +2,8 @@ package de.evoal.core.api.interpreter;
 
 import lombok.extern.slf4j.Slf4j;
 
-import de.evoal.languages.model.execution.Function;
-import de.evoal.languages.model.execution.Program;
+import de.evoal.languages.v202704.execution.Function;
+import de.evoal.languages.v202704.execution.Program;
 import de.evoal.models.core.ecore.Space;
 
 @Slf4j

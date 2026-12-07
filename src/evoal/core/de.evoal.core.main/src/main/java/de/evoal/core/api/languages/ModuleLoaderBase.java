@@ -28,8 +28,8 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.xtext.resource.XtextResource;
 import org.eclipse.xtext.resource.XtextResourceSet;
 
-import de.evoal.languages.model.base.Import;
 import de.evoal.languages.model.utils.scoping.ClasspathGlobalScopeProvider;
+import de.evoal.languages.v202704.base.Import;
 
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.provenance.RunRecord;

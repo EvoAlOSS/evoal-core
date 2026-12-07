@@ -17,10 +17,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 import org.mockito.Mockito;
 
-import de.evoal.languages.model.base.definitions.Constrained;
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.base.definitions.Constrained;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
 import de.evoal.core.api.ecore.info.BoundaryExtractor;
 import de.evoal.core.api.ecore.info.BoundaryExtractor.Bound;

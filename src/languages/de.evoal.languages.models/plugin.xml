@@ -8,89 +8,89 @@
    <extension point="org.eclipse.emf.ecore.generated_package">
       <!-- @generated base -->
       <package
-            uri="https://www.evoal.de/languages/base/1.0.0"
-            class="de.evoal.languages.model.base.BasePackage"
-            genModel="model/base.genmodel"/>
+            uri="https://evoal.de/v202704/languages/base"
+            class="de.evoal.languages.v202704.base.BasePackage"
+            genModel="model/languages.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
       <!-- @generated types -->
       <package
-            uri="https://www.evoal.de/languages/base/types/1.0.0"
-            class="de.evoal.languages.model.base.types.TypesPackage"
-            genModel="model/types.genmodel"/>
+            uri="https://evoal.de/v202704/languages/base/types"
+            class="de.evoal.languages.v202704.base.types.TypesPackage"
+            genModel="model/languages.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
       <!-- @generated definitions -->
       <package
-            uri="https://www.evoal.de/languages/base/definitions/1.0.0"
-            class="de.evoal.languages.model.base.definitions.DefinitionsPackage"
-            genModel="model/definitions.genmodel"/>
+            uri="https://evoal.de/v202704/languages/base/definitions"
+            class="de.evoal.languages.v202704.base.definitions.DefinitionsPackage"
+            genModel="model/languages.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
       <!-- @generated expressions -->
       <package
-            uri="https://www.evoal.de/languages/base/expressions/1.0.0"
-            class="de.evoal.languages.model.base.expressions.ExpressionsPackage"
-            genModel="model/expressions.genmodel"/>
+            uri="https://evoal.de/v202704/languages/base/expressions"
+            class="de.evoal.languages.v202704.base.expressions.ExpressionsPackage"
+            genModel="model/languages.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
       <!-- @generated dl -->
       <package
-            uri="https://www.evoal.de/languages/dl/1.0.0"
-            class="de.evoal.languages.model.dl.DlPackage"
-            genModel="model/dl.genmodel"/>
+            uri="https://evoal.de/v202704/languages/dl"
+            class="de.evoal.languages.v202704.dl.DlPackage"
+            genModel="model/languages.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
       <!-- @generated ddl -->
       <package
-            uri="https://www.evoal.de/languages/ddl/1.0.0"
-            class="de.evoal.languages.model.ddl.DdlPackage"
-            genModel="model/ddl.genmodel"/>
+            uri="https://evoal.de/v202704/languages/ddl"
+            class="de.evoal.languages.v202704.ddl.DdlPackage"
+            genModel="model/languages.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
       <!-- @generated ol -->
       <package
-            uri="https://www.evoal.de/languages/ol/1.0.0"
-            class="de.evoal.languages.model.ol.OLPackage"
-            genModel="model/ol.genmodel"/>
+            uri="https://evoal.de/v202704/languages/ol"
+            class="de.evoal.languages.v202704.ol.OLPackage"
+            genModel="model/languages.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
       <!-- @generated execution -->
       <package
-            uri="https://www.evoal.de/languages/execution/1.0.0"
-            class="de.evoal.languages.model.execution.ExecutionPackage"
-            genModel="model/execution.genmodel"/>
+            uri="https://evoal.de/v202704/languages/execution"
+            class="de.evoal.languages.v202704.execution.ExecutionPackage"
+            genModel="model/languages.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
       <!-- @generated generator -->
       <package
-            uri="https://www.evoal.de/languages/generator/1.0.0"
-            class="de.evoal.languages.model.generator.GeneratorPackage"
-            genModel="model/generator.genmodel"/>
+            uri="https://evoal.de/v202704/languages/generator"
+            class="de.evoal.languages.v202704.generator.GeneratorPackage"
+            genModel="model/languages.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
       <!-- @generated mll -->
       <package
-            uri="https://www.evoal.de/languages/mll/1.0.0"
-            class="de.evoal.languages.model.mll.MllPackage"
-            genModel="model/mll.genmodel"/>
+            uri="https://evoal.de/v202704/languages/mll"
+            class="de.evoal.languages.v202704.mll.MllPackage"
+            genModel="model/languages.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
       <!-- @generated dynamic -->
       <package
-            uri="https://www.evoal.de/languages/dynamic/1.0.0"
-            class="de.evoal.languages.model.dynamic.DynamicPackage"
-            genModel="model/dynamic.genmodel"/>
+            uri="https://evoal.de/v202704/models/dynamic"
+            class="de.evoal.models.v202704.dynamic.DynamicPackage"
+            genModel="model/models.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
@@ -98,7 +98,7 @@
       <package
             uri="https://evoal.de/v202704/models/optimisation"
             class="de.evoal.models.v202704.optimisation.OptimisationPackage"
-            genModel="model/optimisation.genmodel"/>
+            genModel="model/models.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
@@ -106,7 +106,7 @@
       <package
             uri="https://evoal.de/v202704/models/optimisation/memory"
             class="de.evoal.models.v202704.optimisation.memory.MemoryPackage"
-            genModel="model/optimisation.genmodel"/>
+            genModel="model/models.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
@@ -114,7 +114,7 @@
       <package
             uri="https://evoal.de/v202704/models/optimisation/execution"
             class="de.evoal.models.v202704.optimisation.execution.ExecutionPackage"
-            genModel="model/optimisation.genmodel"/>
+            genModel="model/models.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
@@ -122,7 +122,7 @@
       <package
             uri="https://evoal.de/v202704/models/optimisation/model"
             class="de.evoal.models.v202704.optimisation.model.ModelPackage"
-            genModel="model/optimisation.genmodel"/>
+            genModel="model/models.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
@@ -130,7 +130,7 @@
       <package
             uri="https://evoal.de/v202704/models/pipeline"
             class="de.evoal.models.v202704.pipeline.PipelinePackage"
-            genModel="model/pipeline.genmodel"/>
+            genModel="model/models.genmodel"/>
    </extension>
 
    <extension point="org.eclipse.emf.ecore.generated_package">
@@ -138,7 +138,7 @@
       <package
             uri="https://evoal.de/v202704/models/core"
             class="de.evoal.models.v202704.core.CorePackage"
-            genModel="model/core.genmodel"/>
+            genModel="model/models.genmodel"/>
    </extension>
 
 </plugin>

@@ -1,5 +1,5 @@
 /**
- * Copyright Text	(c) EvoAl project
+ * (c) EvoAl Project
  */
 package de.evoal.models.v202704.optimisation.execution;
 
@@ -54,7 +54,7 @@ public interface ExecutionPackage extends EPackage
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	String eNS_PREFIX = "exec";
+	String eNS_PREFIX = "optexec";
 
 	/**
 	 * The singleton instance of the package.

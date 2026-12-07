@@ -1,6 +1,6 @@
 package de.evoal.optimisation.api.correlations;
 
-import de.evoal.languages.model.base.definitions.ScaleType;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
 
 /**
  * How a {@link Correlation} is measured and transferred, by the scales of measurement of its

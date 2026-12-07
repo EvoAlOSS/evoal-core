@@ -1,6 +1,6 @@
 package de.evoal.pipeline.api.sequence;
 
-import de.evoal.languages.model.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
 
 import de.evoal.models.core.cdi.EvoalComponent;
 import org.eclipse.emf.ecore.EStructuralFeature;

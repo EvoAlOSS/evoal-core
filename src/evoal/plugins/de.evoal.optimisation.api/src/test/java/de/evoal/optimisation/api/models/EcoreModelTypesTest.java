@@ -24,7 +24,7 @@ import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.ecore.info.FeatureScales;
 import de.evoal.core.api.ecore.models.EcoreModels;
 import de.evoal.core.api.random.RandomService;
-import de.evoal.languages.model.base.definitions.ScaleType;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
 
 import de.evoal.optimisation.api.builder.BuildSettings;
 import de.evoal.optimisation.api.builder.ModelBuilder;

@@ -6,7 +6,7 @@ import java.util.Optional;
 
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.AttributeEvaluator;
-import de.evoal.languages.model.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 import jakarta.inject.Inject;

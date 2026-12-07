@@ -5,14 +5,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.languages.model.base.definitions.ConstantDefinition;
-import de.evoal.languages.model.base.definitions.DefinitionsFactory;
-import de.evoal.languages.model.base.expressions.AddOrSubtractOperator;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.ExpressionsFactory;
-import de.evoal.languages.model.base.expressions.MultiplyDivideModuloOperator;
-import de.evoal.languages.model.base.expressions.ValueDefinitionReference;
-import de.evoal.languages.model.interpreter.ConstantEvaluator;
+import de.evoal.languages.interpreter.ConstantEvaluator;
+import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
+import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
+import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
+import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 

@@ -20,9 +20,9 @@ import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.ecore.info.FeatureScales;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.ScaleType;
-import de.evoal.languages.model.dl.DefinitionModule;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 /**
  * The random model trees of the {@link ModelBuilder} and the tables of the {@link ModelTypes}: multiplicities,

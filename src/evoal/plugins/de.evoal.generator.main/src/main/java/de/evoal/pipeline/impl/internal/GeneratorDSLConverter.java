@@ -2,16 +2,16 @@ package de.evoal.pipeline.impl.internal;
 
 import de.evoal.core.api.dynamic.ModelTransformer;
 import de.evoal.models.core.ecore.Space;
-import de.evoal.languages.model.base.Import;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.definitions.Definition;
-import de.evoal.languages.model.base.definitions.FunctionDefinition;
-import de.evoal.languages.model.base.expressions.*;
-import de.evoal.languages.model.dl.DefinitionModule;
-import de.evoal.languages.model.execution.*;
-import de.evoal.languages.model.execution.VariableReference;
-import de.evoal.languages.model.generator.*;
-import de.evoal.languages.model.generator.util.GeneratorSwitch;
+import de.evoal.languages.v202704.base.Import;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.Definition;
+import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
+import de.evoal.languages.v202704.base.expressions.*;
+import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.languages.v202704.execution.*;
+import de.evoal.languages.v202704.execution.VariableReference;
+import de.evoal.languages.v202704.generator.*;
+import de.evoal.languages.v202704.generator.util.GeneratorSwitch;
 import de.evoal.models.v202704.pipeline.PipelineFactory;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 import lombok.NonNull;
@@ -192,7 +192,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
                 .findFirst()
                 .get();
 
-        final de.evoal.languages.model.execution.CallBuiltinFunction result = execFactory.createCallBuiltinFunction();
+        final de.evoal.languages.v202704.execution.CallBuiltinFunction result = execFactory.createCallBuiltinFunction();
         result.setDefinition(generateFunction);
 
         // the file name may contain ${variables}, it is resolved by the generate function

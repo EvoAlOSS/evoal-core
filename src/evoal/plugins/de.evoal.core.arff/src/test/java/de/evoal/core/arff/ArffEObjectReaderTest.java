@@ -23,7 +23,7 @@ import de.evoal.core.api.ecore.io.EObjectReader;
 import de.evoal.core.api.utils.EvoalIOException;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.core.junit.resources.ResourceUtils;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 

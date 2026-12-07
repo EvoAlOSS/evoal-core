@@ -12,7 +12,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
-import de.evoal.languages.model.interpreter.numeric.NumericConversions;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
 
 /**
  * Evaluates expressions, trees of DL objects of the module {@value ExpressionTypes#MODULE}, with

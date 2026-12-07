@@ -2,8 +2,8 @@ package de.evoal.pipeline.impl.components.distributions;
 
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
-import de.evoal.languages.model.base.definitions.BaseDataDescription;
-import de.evoal.languages.model.base.definitions.ScaleType;
+import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.utils.Requirements;
 import de.evoal.pipeline.api.distribution.Distribution;

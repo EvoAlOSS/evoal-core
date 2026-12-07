@@ -28,11 +28,11 @@ import smile.regression.KernelMachine;
 import smile.regression.Regression;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
-import de.evoal.languages.model.base.definitions.ClassDefinition;
-import de.evoal.languages.model.base.expressions.Attribute;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.dl.DefinitionModule;
-import de.evoal.languages.model.interpreter.ConstantEvaluator;
+import de.evoal.languages.interpreter.ConstantEvaluator;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 import de.evoal.surrogate.api.io.pson.Parameter;
 

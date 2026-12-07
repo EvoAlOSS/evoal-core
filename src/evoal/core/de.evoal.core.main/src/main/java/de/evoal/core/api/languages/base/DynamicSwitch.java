@@ -7,11 +7,11 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.ValueReference;
-import de.evoal.languages.model.interpreter.AbstractExpressionEvaluator;
-import de.evoal.languages.model.interpreter.ConstantEvaluator;
+import de.evoal.languages.interpreter.AbstractExpressionEvaluator;
+import de.evoal.languages.interpreter.ConstantEvaluator;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.ValueReference;
 
 /**
  * Evaluates (parsed) expressions against a symbol table that contains the current value

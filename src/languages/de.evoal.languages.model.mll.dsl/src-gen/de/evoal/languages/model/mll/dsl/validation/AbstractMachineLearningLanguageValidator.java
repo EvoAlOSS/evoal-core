@@ -14,13 +14,13 @@ public abstract class AbstractMachineLearningLanguageValidator extends Generator
 	@Override
 	protected List<EPackage> getEPackages() {
 		List<EPackage> result = new ArrayList<EPackage>(super.getEPackages());
-		result.add(EPackage.Registry.INSTANCE.getEPackage("https://www.evoal.de/languages/mll/1.0.0"));
-		result.add(EPackage.Registry.INSTANCE.getEPackage("https://www.evoal.de/languages/generator/1.0.0"));
-		result.add(EPackage.Registry.INSTANCE.getEPackage("https://www.evoal.de/languages/execution/1.0.0"));
-		result.add(EPackage.Registry.INSTANCE.getEPackage("https://www.evoal.de/languages/base/expressions/1.0.0"));
-		result.add(EPackage.Registry.INSTANCE.getEPackage("https://www.evoal.de/languages/base/definitions/1.0.0"));
-		result.add(EPackage.Registry.INSTANCE.getEPackage("https://www.evoal.de/languages/base/types/1.0.0"));
-		result.add(EPackage.Registry.INSTANCE.getEPackage("https://www.evoal.de/languages/base/1.0.0"));
+		result.add(EPackage.Registry.INSTANCE.getEPackage("https://evoal.de/v202704/languages/mll"));
+		result.add(EPackage.Registry.INSTANCE.getEPackage("https://evoal.de/v202704/languages/generator"));
+		result.add(EPackage.Registry.INSTANCE.getEPackage("https://evoal.de/v202704/languages/execution"));
+		result.add(EPackage.Registry.INSTANCE.getEPackage("https://evoal.de/v202704/languages/base/expressions"));
+		result.add(EPackage.Registry.INSTANCE.getEPackage("https://evoal.de/v202704/languages/base/definitions"));
+		result.add(EPackage.Registry.INSTANCE.getEPackage("https://evoal.de/v202704/languages/base/types"));
+		result.add(EPackage.Registry.INSTANCE.getEPackage("https://evoal.de/v202704/languages/base"));
 		return result;
 	}
 }

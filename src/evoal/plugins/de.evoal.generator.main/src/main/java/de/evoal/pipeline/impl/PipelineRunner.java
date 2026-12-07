@@ -14,11 +14,11 @@ import jakarta.inject.Named;
 
 import org.eclipse.emf.ecore.EClass;
 
-import de.evoal.languages.model.generator.GeneratorModule;
+import de.evoal.languages.v202704.generator.GeneratorModule;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 import de.evoal.models.v202704.pipeline.PipelinePackage;
-import de.evoal.languages.model.base.expressions.ExpressionsPackage;
-import de.evoal.languages.model.execution.ExecutionPackage;
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
+import de.evoal.languages.v202704.execution.ExecutionPackage;
 import org.eclipse.emf.ecore.EPackage;
 
 import de.evoal.core.api.cdi.Application;

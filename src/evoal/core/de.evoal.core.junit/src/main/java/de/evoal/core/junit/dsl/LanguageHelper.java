@@ -19,16 +19,16 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.xtext.resource.XtextResource;
 import org.eclipse.xtext.resource.XtextResourceSet;
 
-import de.evoal.languages.model.ddl.DdlPackage;
 import de.evoal.languages.model.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
-import de.evoal.languages.model.dl.DlPackage;
 import de.evoal.languages.model.dl.dsl.DefinitionLanguageStandaloneSetup;
-import de.evoal.languages.model.generator.GeneratorPackage;
 import de.evoal.languages.model.generator.dsl.GeneratorDSLStandaloneSetup;
-import de.evoal.languages.model.mll.MllPackage;
 import de.evoal.languages.model.mll.dsl.MachineLearningLanguageStandaloneSetup;
-import de.evoal.languages.model.ol.OLPackage;
 import de.evoal.languages.model.ol.dsl.OptimisationLanguageStandaloneSetup;
+import de.evoal.languages.v202704.ddl.DdlPackage;
+import de.evoal.languages.v202704.dl.DlPackage;
+import de.evoal.languages.v202704.generator.GeneratorPackage;
+import de.evoal.languages.v202704.mll.MllPackage;
+import de.evoal.languages.v202704.ol.OLPackage;
 
 /**
  * Loads and parses DSL files of EvoAl for tests: files from the class path

@@ -1,9 +1,9 @@
 /**
- * (c) EvoAl project
+ * (c) EvoAl Project
  */
 package de.evoal.models.v202704.pipeline;
 
-import de.evoal.languages.model.base.expressions.Literal;
+import de.evoal.languages.v202704.base.expressions.Literal;
 
 /**
  * <!-- begin-user-doc -->

@@ -17,9 +17,9 @@ import de.evoal.core.api.dynamic.ModelTransformer;
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.core.api.interpreter.ProgramExecutionSwitch;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.model.execution.ForStatement;
-import de.evoal.languages.model.execution.Range;
-import de.evoal.languages.model.generator.GeneratorModule;
+import de.evoal.languages.v202704.execution.ForStatement;
+import de.evoal.languages.v202704.execution.Range;
+import de.evoal.languages.v202704.generator.GeneratorModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 

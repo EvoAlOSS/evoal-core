@@ -7,9 +7,9 @@ import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.core.main.validation.constraints.MultiVariateChecker;
-import de.evoal.languages.model.base.expressions.Expression;
-import de.evoal.languages.model.base.expressions.Instance;
-import de.evoal.languages.model.ol.OptimisationModule;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.ol.OptimisationModule;
 
 /**
  * The constraint of {@code 'linear-decrease'} (#255): its 10 {@code 'iterations'} must not exceed

@@ -16,17 +16,17 @@ import org.eclipse.emf.ecore.ENamedElement;
 
 import org.apache.commons.math3.util.Pair;
 
-import de.evoal.languages.model.base.definitions.DataDescription;
-import de.evoal.languages.model.base.definitions.DefinitionsFactory;
-import de.evoal.languages.model.base.definitions.RepresentationType;
-import de.evoal.languages.model.base.definitions.UntypedBaseDataDescription;
-import de.evoal.languages.model.base.expressions.ExpressionsFactory;
-import de.evoal.languages.model.base.expressions.TypeDefinitionReference;
-import de.evoal.languages.model.ddl.DataDescriptionModule;
-import de.evoal.languages.model.ddl.DdlFactory;
-import de.evoal.languages.model.ol.MinimiseGoal;
-import de.evoal.languages.model.ol.OLFactory;
-import de.evoal.languages.model.ol.ProblemInstance;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
+import de.evoal.languages.v202704.base.definitions.RepresentationType;
+import de.evoal.languages.v202704.base.definitions.UntypedBaseDataDescription;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.ddl.DdlFactory;
+import de.evoal.languages.v202704.ol.MinimiseGoal;
+import de.evoal.languages.v202704.ol.OLFactory;
+import de.evoal.languages.v202704.ol.ProblemInstance;
 
 public class EClassProviderTest {
     /**
@@ -227,13 +227,13 @@ public class EClassProviderTest {
         @Test
         public void structuredDataIsAContainmentOfTheClassOfItsType() {
             // given
-            final de.evoal.languages.model.dl.DefinitionModule types = de.evoal.languages.model.dl.DlFactory.eINSTANCE.createDefinitionModule();
+            final de.evoal.languages.v202704.dl.DefinitionModule types = de.evoal.languages.v202704.dl.DlFactory.eINSTANCE.createDefinitionModule();
             types.setName("com.example.models");
-            final de.evoal.languages.model.base.definitions.ClassDefinition policy = DefinitionsFactory.eINSTANCE.createClassDefinition();
+            final de.evoal.languages.v202704.base.definitions.ClassDefinition policy = DefinitionsFactory.eINSTANCE.createClassDefinition();
             policy.setName("policy");
             types.getTypes().add(policy);
 
-            final de.evoal.languages.model.base.definitions.StructuredDataDescription structured = DefinitionsFactory.eINSTANCE.createStructuredDataDescription();
+            final de.evoal.languages.v202704.base.definitions.StructuredDataDescription structured = DefinitionsFactory.eINSTANCE.createStructuredDataDescription();
             structured.setName("policy");
             structured.setType(policy);
 
