@@ -15,7 +15,7 @@ import de.evoal.optimisation.api.run.Candidate;
  *   ({@link #checkPoint()}) and which reactions it supports. The checks of an algorithm are
  *   created by the {@link CandidateCheckProducer}, which rejects unsupported reactions, check
  *   points the algorithm does not offer, and {@link CheckReaction#RESAMPLE} where the
- *   algorithm cannot redo the variation.
+ *   algorithm cannot create a candidate again.
  */
 public interface CandidateCheck extends EvoalComponent<CandidateCheck> {
     /**
@@ -24,7 +24,7 @@ public interface CandidateCheck extends EvoalComponent<CandidateCheck> {
     CheckPoint checkPoint();
 
     /**
-     * @return The maximum number of times the variation is redone for
+     * @return The maximum number of times a candidate is created again for
      *   {@link CheckReaction#RESAMPLE}, or the repair is tried for {@link CheckReaction#REPAIR}.
      */
     int maximumAttempts();

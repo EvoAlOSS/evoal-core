@@ -14,6 +14,11 @@ module de.evoal.optimisation.random_search.optimisation {
 	 *   'initialisation' (e.g. 'random-population') and evaluate them. The candidates of an
 	 *   iteration are its population; they have no predecessors. The best candidate so far
 	 *   is recorded in the memory model ('best-candidate-so-far').
+	 *
+	 * The 'candidate-checks' may check new candidates, before their evaluation. The reaction
+	 *   'resample' takes the next candidate of the 'initialisation'. A candidate that still fails
+	 *   after 'maximum-attempts' is kept and can become the best one. 'replace' and 'repair'
+	 *   change the distribution of the samples.
 	 */
 	type 'random-search' extends 'algorithm' {
 		/**

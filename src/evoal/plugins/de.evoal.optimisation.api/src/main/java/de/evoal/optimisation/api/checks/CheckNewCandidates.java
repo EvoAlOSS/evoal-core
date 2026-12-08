@@ -10,18 +10,18 @@ import de.evoal.optimisation.api.steps.SearchState;
 
 /**
  * Applies the checks of the check point {@link CheckPoint#NEW_CANDIDATES} to the current
- *   candidates. Algorithms place it after the variation and before the evaluation, so a
- *   failed candidate costs no evaluation.
+ *   candidates. Algorithms place it after the variation or the sampling and before the
+ *   evaluation, so a failed candidate costs no evaluation.
  * <p>
  * A failed candidate is not evaluated, so the memory model has no individual for it. Its
  *   replacement therefore has no predecessor, and it gets the property {@code reason} instead.
- *   For {@code resample}, the {@link Resampler} of the algorithm redoes the variation.
+ *   For {@code resample}, the {@link Resampler} of the algorithm creates the candidate again.
  */
 public final class CheckNewCandidates extends CheckStep {
     /**
      * @param checks The checks with the replacement sources of the current run.
-     * @param resampler Redoes the variation for {@code resample}, {@code null} if the step
-     *   cannot resample.
+     * @param resampler Creates a failed candidate again for {@code resample}, {@code null} if
+     *   the step cannot resample.
      */
     private CheckNewCandidates(final List<RunCheck> checks, final Resampler resampler) {
         super(checks, resampler);
@@ -45,7 +45,7 @@ public final class CheckNewCandidates extends CheckStep {
 
     /**
      * @param checks The checks of new candidates, in the configured order.
-     * @param resampler Redoes the variation for {@code resample}.
+     * @param resampler Creates a failed candidate again for {@code resample}.
      * @return A step with new replacement sources for the current run.
      */
     public static CheckNewCandidates of(final List<ConfiguredCheck> checks, final Resampler resampler) {

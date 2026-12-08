@@ -129,8 +129,8 @@ public abstract class TemplateAlgorithm implements OptimisationAlgorithm {
     }
 
     /**
-     * @param resampler Redoes the variation for the reaction {@code resample}, {@code null}
-     *   if the algorithm cannot resample ({@link #resamples()}).
+     * @param resampler Redoes the variation or takes a new sample for the reaction
+     *   {@code resample}, {@code null} if the algorithm cannot resample ({@link #resamples()}).
      * @return The step that applies the checks of new candidates, empty if none are
      *   configured. A new step for every template, so every run has its own replacement
      *   sources.
@@ -237,8 +237,9 @@ public abstract class TemplateAlgorithm implements OptimisationAlgorithm {
     }
 
     /**
-     * @return Whether the algorithm can redo the variation of a new candidate and passes a
-     *   {@link Resampler} to {@link #newCandidateChecks(Resampler)}, {@code false} by default.
+     * @return Whether the algorithm can create a new candidate again, by its variation or as a
+     *   new sample, and passes a {@link Resampler} to {@link #newCandidateChecks(Resampler)},
+     *   {@code false} by default.
      */
     protected boolean resamples() {
         return false;

@@ -25,8 +25,8 @@ import de.evoal.optimisation.api.steps.SearchState;
 @Slf4j
 abstract class CheckStep implements Check {
     /**
-     * The name of the property with the number of variations of a resampled candidate, or the
-     *   number of repair attempts of a repaired candidate.
+     * The name of the property with the number of attempts to create a resampled candidate,
+     *   including the first one, or of the repair of a repaired candidate.
      */
     static final String ATTEMPTS = CandidateCheckProducer.ATTEMPTS;
 
@@ -51,7 +51,8 @@ abstract class CheckStep implements Check {
     private List<Integer> failures = List.of();
 
     /**
-     * Redoes the variation for {@code resample}, {@code null} if the step cannot resample.
+     * Creates a failed candidate again for {@code resample}, {@code null} if the step cannot
+     *   resample.
      */
     private final Resampler resampler;
 
@@ -63,8 +64,8 @@ abstract class CheckStep implements Check {
     /**
      * @param checks The checks with the replacement sources of the current run, in the
      *   configured order.
-     * @param resampler Redoes the variation for {@code resample}, {@code null} if the step
-     *   cannot resample.
+     * @param resampler Creates a failed candidate again for {@code resample}, {@code null} if
+     *   the step cannot resample.
      */
     CheckStep(final List<RunCheck> checks, final Resampler resampler) {
         this.checks = List.copyOf(checks);
@@ -110,7 +111,7 @@ abstract class CheckStep implements Check {
                         result.set(i, replacement);
                     }
                     case RESAMPLE -> {
-                        final Candidate resampled = resample(state, i, check, reason);
+                        final Candidate resampled = resample(state, i, check);
                         result.set(i, resampled);
                     }
                     case REPAIR -> {
@@ -200,7 +201,7 @@ abstract class CheckStep implements Check {
 
                 yield replace.replace(failed, reason, source);
             }
-            case RESAMPLE -> resample(state, index, check, reason);
+            case RESAMPLE -> resample(state, index, check);
             case REPAIR -> throw new IllegalStateException("The fallback of the repair '" + repair.name()
                                                            + "' cannot be 'repair'.");
         };
@@ -235,29 +236,31 @@ abstract class CheckStep implements Check {
     }
 
     /**
-     * Redoes the variation of the candidate at the index until it passes the check, at most
+     * Creates the candidate at the index again until it passes the check, at most
      *   {@link CandidateCheck#maximumAttempts()} times. The last candidate is kept.
      *
-     * @return The candidate with the number of its variations as property {@code attempts}.
+     * @return The candidate with the number of attempts, including the first one, as property
+     *   {@code attempts}.
      */
     private Candidate resample(final SearchState state,
                                final int index,
-                               final CandidateCheck check,
-                               final String reason) {
+                               final CandidateCheck check) {
         if(resampler == null) {
             throw new IllegalStateException("The check '" + check.name()
-                                            + "' resamples, but the step cannot redo the variation.");
+                                            + "' resamples, but the step cannot create a candidate again.");
         }
 
         for(int attempt = 1; attempt <= check.maximumAttempts(); ++attempt) {
             final Candidate resampled = resampler.resample(state, index);
-            final boolean passes = check.test(resampled).isEmpty();
+            final Optional<String> failure = check.test(resampled);
+            final boolean passes = failure.isEmpty();
 
             if(passes || attempt == check.maximumAttempts()) {
                 if(!passes) {
+                    final String reason = check.name() + ": " + failure.get();
                     final int iteration = state.getIteration();
                     final TypedEObject input = resampled.input();
-                    log.warn("Iteration {}: the candidate {} still fails the check {} after {} variations, keeping it.",
+                    log.warn("Iteration {}: the candidate {} still fails the check {} after {} attempts, keeping it.",
                              iteration, input, reason, attempt + 1);
                 }
 
@@ -286,8 +289,8 @@ abstract class CheckStep implements Check {
     }
 
     /**
-     * @return The candidate with the number of variations as property {@code attempts}: on
-     *   its relationship, or on itself if it has no predecessor.
+     * @return The candidate with the number of attempts as property {@code attempts}: on its
+     *   relationship, or on itself if it has no predecessor.
      */
     private static Candidate withAttempts(final Candidate candidate, final int attempts) {
         final Lineage lineage = candidate.lineage();

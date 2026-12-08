@@ -9,8 +9,14 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+
 import org.eclipse.emf.ecore.EObject;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +26,8 @@ import org.junit.jupiter.api.function.Executable;
 
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
+
+import org.slf4j.LoggerFactory;
 
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
@@ -343,7 +351,7 @@ public class CheckStepsTest {
         }
 
         @Test
-        public void aResampledCandidateCountsItsVariations() {
+        public void aResampledCandidateCountsItsAttempts() {
             // given: the original and the first resampled candidate fail
             final CountingResampler resampler = new CountingResampler();
             final CheckNewCandidates step = newCandidatesStep(CheckReaction.RESAMPLE,
@@ -354,7 +362,7 @@ public class CheckStepsTest {
             // when
             step.execute(state);
 
-            // then: two resamples, so three variations
+            // then: two resamples, so three attempts
             final List<Candidate> candidates = state.getCandidates();
             final Candidate resampled = candidates.get(1);
             final int numberOfResamples = resampler.created.size();
@@ -449,6 +457,75 @@ public class CheckStepsTest {
 
                 return candidate;
             }
+        }
+    }
+
+    @Nested
+    @DisplayName("given a resampling check that every candidate fails for its own reason")
+    class FailingResampling {
+        private final ListAppender<ILoggingEvent> appender = new ListAppender<>();
+
+        private final CandidateCheck check = Mockito.mock(CandidateCheck.class);
+
+        private Level levelBefore;
+
+        private final Logger logger = (Logger) LoggerFactory.getLogger(CheckStep.class);
+
+        private Candidate candidate(final String name) {
+            final TypedEObject input = Mockito.mock(TypedEObject.class, name);
+
+            return new Candidate(input, Lineage.NONE);
+        }
+
+        private Optional<String> reasonOf(final InvocationOnMock invocation) {
+            final Candidate candidate = invocation.getArgument(0);
+
+            return Optional.of("violated by " + candidate.input());
+        }
+
+        @BeforeEach
+        public void recordWarnings() {
+            levelBefore = logger.getLevel();
+            logger.setLevel(Level.WARN);
+            appender.start();
+            logger.addAppender(appender);
+        }
+
+        @BeforeEach
+        public void setUpCheck() {
+            Mockito.when(check.maximumAttempts()).thenReturn(1);
+            Mockito.when(check.name()).thenReturn("test");
+            Mockito.when(check.reaction()).thenReturn(CheckReaction.RESAMPLE);
+            Mockito.when(check.test(Mockito.any())).thenAnswer(this::reasonOf);
+        }
+
+        @AfterEach
+        public void stopRecording() {
+            logger.detachAppender(appender);
+            logger.setLevel(levelBefore);
+        }
+
+        @Test
+        public void theWarningStatesTheReasonOfTheKeptCandidate() {
+            // given
+            final Candidate first = candidate("first");
+            final Candidate second = candidate("second");
+            final List<Candidate> candidates = List.of(first);
+            state.setCandidates(candidates);
+            final ConfiguredCheck configured = ConfiguredCheck.withoutSource(check);
+            final List<ConfiguredCheck> checks = List.of(configured);
+            final CheckNewCandidates step = CheckNewCandidates.of(checks, (searchState, index) -> second);
+
+            // when
+            step.execute(state);
+
+            // then
+            final List<String> expected = List.of("Iteration 0: the candidate second still fails the check test: "
+                                                  + "violated by second after 2 attempts, keeping it.");
+            final List<String> warnings = appender.list.stream()
+                                                       .map(ILoggingEvent::getFormattedMessage)
+                                                       .toList();
+            Assertions.assertEquals(expected, warnings);
         }
     }
 

@@ -29,7 +29,7 @@ import de.evoal.optimisation.api.model.InitialCandidatesProvider;
  *   <li>rejects a check whose reaction the check type does not support, or whose check
  *     point the algorithm does not offer, {@code repair} without a repair strategy, and
  *     {@code resample} (also as the fallback of a repair) for population checks or
- *     algorithms that cannot redo their variation,</li>
+ *     algorithms that cannot create a candidate again,</li>
  *   <li>creates the replacement source of every replacing check from its
  *     {@code 'replacement-source'}. A source of given candidates
  *     ({@code 'specify-candidates'}, {@code 'candidates-from-file'}) repeats its candidates,
@@ -46,7 +46,8 @@ import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 @Slf4j
 public class CandidateCheckProducer {
     /**
-     * The name of the property with the number of variations of a resampled candidate.
+     * The name of the property with the number of attempts to create a resampled candidate,
+     *   including the first one, or of the repair of a repaired candidate.
      */
     public static final String ATTEMPTS = "attempts";
 
@@ -77,7 +78,7 @@ public class CandidateCheckProducer {
     /**
      * @param algorithm The configuration of the algorithm.
      * @param offered The check points the algorithm offers.
-     * @param resampling Whether the algorithm can redo the variation of a new candidate.
+     * @param resampling Whether the algorithm can create a new candidate again.
      * @return The configured checks, in the configured order.
      * @throws InitializationException if a check cannot be used with the algorithm.
      */
@@ -142,8 +143,9 @@ public class CandidateCheckProducer {
                                         .anyMatch(check -> check.reaction() == CheckReaction.REPAIR);
         if(resampling || repairing) {
             recorder.defineProperty(ATTEMPTS, PropertyScope.RELATIONSHIP, PropertyValueType.INTEGER, false,
-                                    "The number of variations of a candidate that a candidate check resampled, or the "
-                                    + "number of attempts of the repair of a repaired candidate.");
+                                    "The number of attempts to create a candidate that a candidate check resampled, "
+                                    + "including the first one, or the number of attempts of the repair of a repaired "
+                                    + "candidate.");
             recorder.defineProperty(ATTEMPTS, PropertyScope.INDIVIDUAL, PropertyValueType.INTEGER, false,
                                     "Like the property of the relationship, for a candidate without predecessor.");
         }
@@ -175,7 +177,7 @@ public class CandidateCheckProducer {
      *
      * @param checks The checks.
      * @param offered The check points the algorithm offers.
-     * @param resampling Whether the algorithm can redo the variation of a new candidate.
+     * @param resampling Whether the algorithm can create a new candidate again.
      * @param algorithm The name of the algorithm, for the message.
      * @throws InitializationException if a check cannot be used with the algorithm.
      */
@@ -199,12 +201,11 @@ public class CandidateCheckProducer {
             final boolean resamples = check.reactsWith(CheckReaction.RESAMPLE);
             if(resamples && check.checkPoint() != CheckPoint.NEW_CANDIDATES) {
                 throw new InitializationException("The check '" + check.name()
-                                                  + "' cannot resample: only checks of new candidates can redo their "
-                                                  + "variation.");
+                                                  + "' cannot resample: only new candidates can be created again.");
             }
             if(resamples && !resampling) {
-                throw new InitializationException("The algorithm '" + algorithm + "' cannot redo the variation of a "
-                                                  + "candidate, so the check '" + check.name() + "' cannot resample.");
+                throw new InitializationException("The algorithm '" + algorithm + "' cannot create a candidate again, "
+                                                  + "so the check '" + check.name() + "' cannot resample.");
             }
 
             final CheckPoint checkPoint = check.checkPoint();

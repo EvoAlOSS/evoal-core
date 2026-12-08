@@ -182,6 +182,9 @@ public class RandomSearchAlgorithm extends TemplateAlgorithm {
 }
 ```
 
+The listing is the minimal algorithm. The plugin also offers checks of new candidates, see
+[Candidate checks](#candidate-checks).
+
 `TemplateAlgorithm` creates the termination criterion from `'stopping-criteria'` (see
 [Stopping criteria](#stopping-criteria)) and the candidate checks from `'candidate-checks'`
 (see [Candidate checks](#candidate-checks)), then calls `configure`. Throw an
@@ -365,16 +368,16 @@ after every recorded iteration.
 A candidate check (`api.checks.CandidateCheck`, DL type `'candidate-check'`) tests
 candidates and reacts to the ones that fail (`'check-reaction'`): `warn` reports the
 failure, `replace` puts a new candidate in place of the failed one, `resample` redoes the
-variation of a failed new candidate (algorithms with a `Resampler`), and `repair` changes
-the candidate with the repair strategy of the check (`CandidateCheck.repair()`). The checks
-are configured in `'candidate-checks'` of every algorithm and run in their configured
-order.
+variation of a failed new candidate or takes a new sample (algorithms with a `Resampler`),
+and `repair` changes the candidate with the repair strategy of the check
+(`CandidateCheck.repair()`). The checks are configured in `'candidate-checks'` of every
+algorithm and run in their configured order.
 
 Every check type defines its check point:
 
 | Check point | Step | When | Replacement |
 |---|---|---|---|
-| `NEW_CANDIDATES` | `CheckNewCandidates` | after the variation, before the evaluation, so a failed candidate costs no evaluation. Algorithms with an initial population also check the initial candidates | not evaluated. No predecessor, the property `reason` on the individual |
+| `NEW_CANDIDATES` | `CheckNewCandidates` | after the variation or the sampling, before the evaluation, so a failed candidate costs no evaluation. Algorithms with an initial population also check the initial candidates | not evaluated. No predecessor, the property `reason` on the individual |
 | `POPULATION` | `CheckPopulation(evaluator)` | as the last step of an iteration | evaluated by the step. `Lineage.replacement(member)` with the property `reason`, or, for a member that is new in the iteration, no predecessor and `reason` on the individual |
 
 A replaced candidate that is not recorded in the memory model has no individual, so the
@@ -387,20 +390,21 @@ the algorithm does not support a reaction of the check, also as the fallback of 
 (`reactions()`, all by default). An algorithm places the steps of
 `populationChecks(evaluator)` and `newCandidateChecks()` at its check points. Both are empty
 if no check is configured, so the recorded steps do not change. Local search offers
-`POPULATION`. Random search and particle swarm optimisation offer none. The evolutionary
-algorithm offers both and checks its initial candidates with
-`sharingSources(childChecks, sample)`: the same checks with the same replacement sources,
-and the `SampleCandidates` step of the initialisation as `Resampler` (`resample` of an
-initial candidate takes the next candidate of the `'initialisation'`). CMA-ES
-(`de.evoal.optimisation.cma_es`) offers `NEW_CANDIDATES` with the reactions `warn` and
-`resample` only (a new sample of its distribution): a replaced or repaired candidate is
-not a sample of the distribution and would bias its update.
+`POPULATION`, particle swarm optimisation offers none. Random search offers `NEW_CANDIDATES`
+with all reactions. Its `SampleCandidates` step is the `Resampler`: `resample` takes the next
+candidate of the `'initialisation'`. The evolutionary algorithm offers both check points and
+checks its initial candidates with `sharingSources(childChecks, sample)`: the same checks with
+the same replacement sources, and the `SampleCandidates` step of the initialisation as
+`Resampler` (`resample` of an initial candidate takes the next candidate of the
+`'initialisation'`). CMA-ES (`de.evoal.optimisation.cma_es`) offers `NEW_CANDIDATES` with the
+reactions `warn` and `resample` only (a new sample of its distribution): a replaced or repaired
+candidate is not a sample of the distribution and would bias its update.
 
 `resample` and `repair` try at most `'maximum-attempts'` times. A resampled candidate has
-the property `attempts` (number of variations). A repaired candidate keeps the lineage of
-the failed one with the properties `repair` (strategy) and `attempts` (number of repair
-attempts), or has them itself without a predecessor. If the repair fails, the fallback of
-the repair (`Repair.fallback()`: `warn`, `replace` or `resample`) reacts to the original
+the property `attempts` (number of variations or samples). A repaired candidate keeps the
+lineage of the failed one with the properties `repair` (strategy) and `attempts` (number of
+repair attempts), or has them itself without a predecessor. If the repair fails, the fallback
+of the repair (`Repair.fallback()`: `warn`, `replace` or `resample`) reacts to the original
 candidate.
 
 Replacements come from the `'replacement-source'` of the check. Every check states its source,

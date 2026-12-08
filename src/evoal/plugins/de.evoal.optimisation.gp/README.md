@@ -12,7 +12,8 @@ fitness function and a check; the search machinery is the one of all model searc
   `'subtree-crossover'`, `'subtree-mutation'` and the value mutations of the constants;
 - `'maximum-size'` and `'maximum-depth'` limit them.
 
-The library does not depend on the EA; random search can search the same models.
+The library does not depend on the EA. Random search can search the same models, with the same
+checks.
 
 ## Function set and terminal set
 

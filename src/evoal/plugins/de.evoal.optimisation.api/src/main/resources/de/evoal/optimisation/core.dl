@@ -138,11 +138,11 @@ module de.evoal.optimisation.core {
 
         /**
          * Tests on candidates, each with a reaction to a failed test. A check type
-         *   defines its check point. Checks on new candidates run after the variation
-         *   and before the evaluation, so a failed candidate costs no evaluation. They also
-         *   test the initial candidates of algorithms with an initial population. Checks
-         *   on the population run at the end of every iteration. An algorithm that does
-         *   not offer the check point of a configured check rejects the configuration.
+         *   defines its check point. Checks on new candidates run after the variation or the
+         *   sampling and before the evaluation, so a failed candidate costs no evaluation.
+         *   They also test the initial candidates of algorithms with an initial population.
+         *   Checks on the population run at the end of every iteration. An algorithm that
+         *   does not offer the check point of a configured check rejects the configuration.
          */
         'candidate-checks' : array instance 'candidate-check' := [];
 
@@ -365,12 +365,12 @@ module de.evoal.optimisation.core {
      *   'warn': the failure is reported, and the candidate stays unchanged.
      *   'replace': a new candidate takes the place of the failed one. It comes from the
      *     'replacement-source' of the check.
-     *   'resample': the variation of the failed candidate is redone until the candidate
-     *     passes the check, at most 'maximum-attempts' times. Then the last candidate is
-     *     kept and a warning is reported. An initial candidate has no variation. It is
-     *     resampled by the next candidate of the 'initialisation'. Only for checks of new
-     *     candidates in algorithms with a variation (the evolutionary algorithm, and CMA-ES,
-     *     which samples the candidate again from its distribution).
+     *   'resample': the failed candidate is created again until it passes the check, at most
+     *     'maximum-attempts' times. Then the last candidate is kept and a warning is
+     *     reported. Only for checks of new candidates in algorithms that can create a
+     *     candidate again: the evolutionary algorithm redoes the variation, CMA-ES samples
+     *     again from its distribution, and random search takes the next candidate of the
+     *     'initialisation', as the evolutionary algorithm does for an initial candidate.
      *   'repair': the candidate is repaired, at most 'maximum-attempts' times. Then the
      *     fallback reaction of the check applies. Only checks that offer a repair
      *     strategy ('constraint-check').
@@ -388,11 +388,11 @@ module de.evoal.optimisation.core {
      *   A replaced candidate that is not recorded (a new candidate, which is not evaluated,
      *   or a population member that is new in the iteration) has no individual, so its
      *   replacement has the property {@code reason} itself. A resampled candidate has
-     *   the property {@code attempts}, the number of variations it took, on its
-     *   relationship. A repaired candidate keeps the relationship of the failed
-     *   candidate (e.g., to its parents) with the properties {@code repair}, the repair
-     *   strategy, and {@code attempts}, the number of repair attempts. A candidate without
-     *   relationship has these properties itself.
+     *   the property {@code attempts}, the number of attempts to create it, including the
+     *   first one, on its relationship. A repaired candidate keeps the relationship of the
+     *   failed candidate (e.g., to its parents) with the properties {@code repair}, the
+     *   repair strategy, and {@code attempts}, the number of repair attempts. A candidate
+     *   without relationship has these properties itself.
      */
     abstract type 'candidate-check' extends configuration {
         /**
@@ -409,8 +409,8 @@ module de.evoal.optimisation.core {
         'replacement-source' : instance 'initial-population';
 
         /**
-         * The maximum number of times the variation is redone for the reaction 'resample',
-         *   or the repair is tried for the reaction 'repair'.
+         * The maximum number of times the candidate is created again for the reaction
+         *   'resample', or the repair is tried for the reaction 'repair'.
          */
         @LowerBoundary { boundary := 1; }
         'maximum-attempts' : int := 10;

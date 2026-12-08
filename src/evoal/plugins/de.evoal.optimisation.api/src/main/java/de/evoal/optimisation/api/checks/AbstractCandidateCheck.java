@@ -20,7 +20,7 @@ public abstract class AbstractCandidateCheck implements CandidateCheck {
     private AttributeHelper helper;
 
     /**
-     * The maximum number of times the variation is redone for {@code resample}.
+     * The maximum number of times a candidate is created again for {@code resample}.
      */
     private int maximumAttempts = 10;
 
@@ -53,7 +53,7 @@ public abstract class AbstractCandidateCheck implements CandidateCheck {
      * Creates a configured check, e.g., for tests.
      *
      * @param reaction The reaction to a failed candidate.
-     * @param maximumAttempts The maximum number of times the variation is redone for
+     * @param maximumAttempts The maximum number of times a candidate is created again for
      *   {@code resample}.
      */
     protected AbstractCandidateCheck(final CheckReaction reaction, final int maximumAttempts) {

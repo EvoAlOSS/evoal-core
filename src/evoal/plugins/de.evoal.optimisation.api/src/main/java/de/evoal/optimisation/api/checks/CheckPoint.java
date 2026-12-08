@@ -5,9 +5,10 @@ package de.evoal.optimisation.api.checks;
  */
 public enum CheckPoint {
     /**
-     * After the variation and before the evaluation: the check tests the new candidates, so a
-     *   failed candidate costs no evaluation ({@link CheckNewCandidates}). Algorithms with an
-     *   initial population also test the initial candidates before their evaluation.
+     * After the variation or the sampling and before the evaluation: the check tests the new
+     *   candidates, so a failed candidate costs no evaluation ({@link CheckNewCandidates}).
+     *   Algorithms with an initial population also test the initial candidates before their
+     *   evaluation.
      */
     NEW_CANDIDATES,
 

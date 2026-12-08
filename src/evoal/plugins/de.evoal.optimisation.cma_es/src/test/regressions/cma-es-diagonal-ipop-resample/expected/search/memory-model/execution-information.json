@@ -258,7 +258,7 @@
     "scope" : "relationship",
     "valueType" : "integer",
     "list" : false,
-    "description" : "The number of variations of a candidate that a candidate check resampled, or the number of attempts of the repair of a repaired candidate."
+    "description" : "The number of attempts to create a candidate that a candidate check resampled, including the first one, or the number of attempts of the repair of a repaired candidate."
   }, {
     "name" : "attempts",
     "scope" : "individual",

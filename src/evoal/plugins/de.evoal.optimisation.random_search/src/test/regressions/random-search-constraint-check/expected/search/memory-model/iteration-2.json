@@ -1,0 +1,107 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 2,
+  "individuals" : [ {
+    "id" : 13,
+    "input" : {
+      "x:0" : 5.0358627443879636,
+      "x:1" : 2.137442414617377
+    },
+    "output" : {
+      "y:0" : 33.68414307974575
+    },
+    "fitness" : [ 33.68414307974575 ],
+    "relationships" : [ ],
+    "properties" : {
+      "violation-1" : 0.0
+    }
+  }, {
+    "id" : 14,
+    "input" : {
+      "x:0" : -4.43543189845109,
+      "x:1" : -2.1603849997404208
+    },
+    "output" : { },
+    "fitness" : [ ],
+    "relationships" : [ ]
+  }, {
+    "id" : 15,
+    "input" : {
+      "x:0" : 0.5850733901156984,
+      "x:1" : 3.336812412153704
+    },
+    "output" : {
+      "y:0" : 45.26980087387349
+    },
+    "fitness" : [ 45.26980087387349 ],
+    "relationships" : [ ],
+    "properties" : {
+      "violation-1" : 0.0
+    }
+  }, {
+    "id" : 16,
+    "input" : {
+      "x:0" : 4.594724104194818,
+      "x:1" : 2.679448946997696
+    },
+    "output" : {
+      "y:0" : 60.86056907990009
+    },
+    "fitness" : [ 60.86056907990009 ],
+    "relationships" : [ ],
+    "properties" : {
+      "violation-1" : 0.0
+    }
+  }, {
+    "id" : 17,
+    "input" : {
+      "x:0" : 0.4812552004314883,
+      "x:1" : 0.8524106982316342
+    },
+    "output" : {
+      "y:0" : 24.88921925507421
+    },
+    "fitness" : [ 24.88921925507421 ],
+    "relationships" : [ ],
+    "properties" : {
+      "attempts" : 3,
+      "violation-1" : 0.0
+    }
+  } ],
+  "steps" : [ {
+    "kind" : "unordered",
+    "description" : "Initialization: sample 4 candidates",
+    "individuals" : [ 13, 14, 15, 16 ]
+  }, {
+    "kind" : "unordered",
+    "description" : "Check: constraint-check (resample): 1 of 4 candidates failed",
+    "individuals" : [ 13, 17, 15, 16 ]
+  }, {
+    "kind" : "unordered",
+    "description" : "FitnessCalculation: evaluate the candidates",
+    "individuals" : [ 13, 17, 15, 16 ]
+  }, {
+    "kind" : "unordered",
+    "description" : "Acceptance: replace the population by the candidates",
+    "individuals" : [ 13, 17, 15, 16 ]
+  } ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 17 ]
+  }, {
+    "number" : 1,
+    "members" : [ 13 ]
+  }, {
+    "number" : 2,
+    "members" : [ 15 ]
+  }, {
+    "number" : 3,
+    "members" : [ 16 ]
+  } ],
+  "bestSoFar" : 11,
+  "metrics" : {
+    "constraint-evaluations" : 33,
+    "evaluations.real" : 12,
+    "evaluations.surrogate" : 0
+  }
+}

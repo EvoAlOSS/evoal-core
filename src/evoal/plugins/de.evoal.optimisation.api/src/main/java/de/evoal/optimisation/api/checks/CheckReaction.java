@@ -18,7 +18,8 @@ public enum CheckReaction {
     REPLACE("replace"),
 
     /**
-     * The variation is redone, with a bounded number of attempts.
+     * The candidate is created again, by its variation or as a new sample, with a bounded
+     *   number of attempts.
      */
     RESAMPLE("resample"),
 
