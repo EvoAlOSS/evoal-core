@@ -26,7 +26,7 @@ import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
  * @model
  * @generated
  */
-public interface AttributeReference extends ReadExpression
+public interface AttributeReference extends Expression
 {
 	/**
 	 * Returns the value of the '<em><b>Target</b></em>' containment reference.

@@ -15,7 +15,7 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public class ValueReferenceImpl extends ConstantExpressionImpl implements ValueReference
+public class ValueReferenceImpl extends ExpressionImpl implements ValueReference
 {
 	/**
 	 * <!-- begin-user-doc -->

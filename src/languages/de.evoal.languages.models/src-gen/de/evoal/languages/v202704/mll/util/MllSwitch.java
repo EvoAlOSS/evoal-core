@@ -3,8 +3,11 @@
  */
 package de.evoal.languages.v202704.mll.util;
 
+import de.evoal.languages.v202704.base.definitions.Constrained;
+import de.evoal.languages.v202704.base.definitions.Definition;
+import de.evoal.languages.v202704.base.definitions.ValueDefinition;
+
 import de.evoal.languages.v202704.execution.NamedVariable;
-import de.evoal.languages.v202704.execution.Variable;
 
 import de.evoal.languages.v202704.mll.*;
 
@@ -89,7 +92,9 @@ public class MllSwitch<T> extends Switch<T>
 				TaskDescription taskDescription = (TaskDescription)theEObject;
 				T result = caseTaskDescription(taskDescription);
 				if (result == null) result = caseNamedVariable(taskDescription);
-				if (result == null) result = caseVariable(taskDescription);
+				if (result == null) result = caseValueDefinition(taskDescription);
+				if (result == null) result = caseDefinition(taskDescription);
+				if (result == null) result = caseConstrained(taskDescription);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
@@ -146,17 +151,49 @@ public class MllSwitch<T> extends Switch<T>
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Variable</em>'.
+	 * Returns the result of interpreting the object as an instance of '<em>Constrained</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
 	 * returning a non-null result will terminate the switch.
 	 * <!-- end-user-doc -->
 	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Variable</em>'.
+	 * @return the result of interpreting the object as an instance of '<em>Constrained</em>'.
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseVariable(Variable object)
+	public T caseConstrained(Constrained object)
+	{
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Definition</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Definition</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseDefinition(Definition object)
+	{
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Value Definition</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Value Definition</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseValueDefinition(ValueDefinition object)
 	{
 		return null;
 	}

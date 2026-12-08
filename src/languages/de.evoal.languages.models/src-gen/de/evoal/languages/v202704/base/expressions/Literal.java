@@ -14,7 +14,7 @@ package de.evoal.languages.v202704.base.expressions;
  * @model abstract="true"
  * @generated
  */
-public interface Literal extends ConstantExpression
+public interface Literal extends Expression
 {
 	/**
 	 * <!-- begin-user-doc -->

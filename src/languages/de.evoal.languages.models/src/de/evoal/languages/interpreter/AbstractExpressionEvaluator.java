@@ -23,7 +23,6 @@ import de.evoal.languages.v202704.base.expressions.Literal;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
@@ -32,6 +31,7 @@ import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.ValueReference;
 import de.evoal.languages.v202704.base.expressions.XorExpression;
 import de.evoal.languages.v202704.base.expressions.util.ExpressionsSwitch;
+import de.evoal.languages.v202704.execution.NamedVariable;
 
 /**
  * Evaluates expressions of the base language. Subclasses resolve references, such as the
@@ -76,11 +76,7 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
     }
 
     @Override
-    public Object caseAndExpression(AndExpression object) {
-        if(object.getSubExpressions().size() == 1) {
-            return doSwitch(object.getSubExpressions().get(0));
-        }
-
+    public Object caseAndExpression(final AndExpression object) {
         return LogicalOperations.and(object.getSubExpressions(), this::doSwitch);
     }
 
@@ -132,7 +128,7 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
 
     @Override
     public Object caseLiteral(final Literal object) {
-        log.info("Vising {}", object);
+        log.trace("Visiting {}", object);
 
         return object.getValue();
     }
@@ -156,56 +152,37 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
 
     @Override
     public Object caseNotExpression(final NotExpression object) {
-        final Object subResult = doSwitch(object.getOperand());
+        final Object operand = doSwitch(object.getOperand());
 
-        if(object.isNegated()) {
-            return LogicalOperations.not(subResult);
-        }
-
-        return subResult;
+        return LogicalOperations.not(operand);
     }
 
     @Override
     public Object caseOrExpression(final OrExpression object) {
-        if(object.getSubExpressions().size() == 1) {
-            return doSwitch(object.getSubExpressions().get(0));
-        }
-
         return LogicalOperations.or(object.getSubExpressions(), this::doSwitch);
     }
 
     @Override
-    public Object caseParentheses(final Parentheses object) {
-        return doSwitch(object.getSubExpression());
-    }
+    public Object casePowerOfExpression(final PowerOfExpression object) {
+        final Object base = doSwitch(object.getLeftOperand());
+        final Object exponent = doSwitch(object.getRightOperand());
 
-    @Override
-    public Object casePowerOfExpression(PowerOfExpression object) {
-        Object result = doSwitch(object.getLeftOperand());
-
-        if(object.getRightOperand() != null) {
-            final Object rOp = doSwitch(object.getRightOperand());
-            result = ArithmeticNumberOperations.pow(result, rOp);
-        }
-
-        return result;
+        return ArithmeticNumberOperations.pow(base, exponent);
     }
 
     @Override
     public Object caseUnaryAddOrSubtractExpression(final UnaryAddOrSubtractExpression object) {
         Object result = doSwitch(object.getSubExpression());
 
-        if(!object.getOperators().isEmpty()) {
-            if(!(result instanceof Number)) {
-                throw new IllegalStateException("Cannot apply unary add/subtract to value " + result);
-            }
+        if(!(result instanceof Number)) {
+            throw new IllegalStateException("Cannot apply unary add/subtract to value " + result);
+        }
 
-            for(final AddOrSubtractOperator op : object.getOperators()) {
-                result = switch(op) {
-                    case ADD:      yield result;
-                    case SUBTRACT: yield ArithmeticNumberOperations.multiply(result, -1);
-                };
-            }
+        for(final AddOrSubtractOperator op : object.getOperators()) {
+            result = switch(op) {
+                case ADD:      yield result;
+                case SUBTRACT: yield ArithmeticNumberOperations.multiply(result, -1);
+            };
         }
 
         return result;
@@ -218,9 +195,13 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
                 return doSwitch(constant.getValue());
             }
 
+            if(reference.getDefinition() instanceof NamedVariable variable) {
+                throw new IllegalArgumentException("The variable '" + variable.getName() + "' has no value here. "
+                                                   + "Variables and pipelines can only be used in statements, not "
+                                                   + "in the attributes of their steps.");
+            }
+
             return reference.getDefinition();
-        } else if(object instanceof TypeDefinitionReference type) {
-            return type.getDefinition();
         } else if(object instanceof TypeDefinitionReference type) {
             return type.getDefinition();
         } else {
@@ -229,11 +210,7 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
     }
 
     @Override
-    public Object caseXorExpression(XorExpression object) {
-        if(object.getSubExpressions().size() == 1) {
-            return doSwitch(object.getSubExpressions().get(0));
-        }
-
+    public Object caseXorExpression(final XorExpression object) {
         return LogicalOperations.xor(object.getSubExpressions(), this::doSwitch);
     }
 

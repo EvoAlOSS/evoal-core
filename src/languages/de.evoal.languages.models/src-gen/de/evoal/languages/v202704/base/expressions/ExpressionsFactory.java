@@ -222,15 +222,6 @@ public interface ExpressionsFactory extends EFactory
 	PathExpression createPathExpression();
 
 	/**
-	 * Returns a new object of class '<em>Parentheses</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Parentheses</em>'.
-	 * @generated
-	 */
-	Parentheses createParentheses();
-
-	/**
 	 * Returns a new object of class '<em>Array</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

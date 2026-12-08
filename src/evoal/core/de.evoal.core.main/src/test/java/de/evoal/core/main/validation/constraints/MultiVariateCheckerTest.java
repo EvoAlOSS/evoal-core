@@ -1,5 +1,12 @@
 package de.evoal.core.main.validation.constraints;
 
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.impl.DynamicEObjectImpl;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -8,22 +15,22 @@ import org.junit.jupiter.api.Test;
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
-import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.ComparisonOperator;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.PathExpression;
+import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 
 import static de.evoal.core.main.validation.constraints.Expressions.comparison;
 import static de.evoal.core.main.validation.constraints.Expressions.real;
 import static de.evoal.core.main.validation.constraints.Expressions.sum;
-import static de.evoal.core.main.validation.constraints.Expressions.term;
-import static de.evoal.core.main.validation.constraints.Expressions.value;
 import static de.evoal.core.main.validation.constraints.Expressions.xor;
 
 /**
@@ -46,7 +53,7 @@ public class MultiVariateCheckerTest {
     private AttributeDefinition attribute(final String name) {
         final AttributeDefinition attribute = DefinitionsFactory.eINSTANCE.createAttributeDefinition();
         attribute.setName(name);
-        attribute.setInitialisation(term(real(2.05)));
+        attribute.setInitialisation(real(2.05));
         mover.getAttributes().add(attribute);
 
         return attribute;
@@ -75,18 +82,8 @@ public class MultiVariateCheckerTest {
 
         final Attribute attribute = ExpressionsFactory.eINSTANCE.createAttribute();
         attribute.setDefinition(definition);
-        attribute.setValue(term(real(value)));
+        attribute.setValue(real(value));
         instance.getAttributes().add(attribute);
-    }
-
-    /**
-     * @return The reference as a sum with one summand.
-     */
-    private static AddOrSubtractExpression single(final AttributeReference reference) {
-        final AddOrSubtractExpression sum = ExpressionsFactory.eINSTANCE.createAddOrSubtractExpression();
-        sum.setLeftOperand(term(reference));
-
-        return sum;
     }
 
     @Nested
@@ -158,14 +155,58 @@ public class MultiVariateCheckerTest {
     }
 
     @Nested
+    @DisplayName("given a condition that is only a path")
+    public class GivenAPath {
+        /**
+         * @return The annotation with the path as its expression.
+         */
+        private EObject annotation(final String path) {
+            final EReference feature = EcoreFactory.eINSTANCE.createEReference();
+            feature.setName("expression");
+            feature.setEType(ExpressionsPackage.Literals.EXPRESSION);
+            final EClass type = EcoreFactory.eINSTANCE.createEClass();
+            type.getEStructuralFeatures().add(feature);
+            final EPackage types = EcoreFactory.eINSTANCE.createEPackage();
+            types.getEClassifiers().add(type);
+
+            final PathExpression condition = ExpressionsFactory.eINSTANCE.createPathExpression();
+            condition.setPath(path);
+            final EObject annotation = new DynamicEObjectImpl(type);
+            annotation.eSet(feature, condition);
+
+            return annotation;
+        }
+
+        @Test
+        public void anInvalidPathIsReportedForTheAnnotation() {
+            // given
+            final EObject annotation = annotation("../[");
+            final MultiVariateChecker configured = new MultiVariateChecker();
+
+            // when and then
+            Assertions.assertThrows(InitializationException.class, () -> configured.init(annotation));
+        }
+
+        @Test
+        public void aValidPathIsAccepted() {
+            // given
+            final EObject annotation = annotation("../mover");
+            final MultiVariateChecker configured = new MultiVariateChecker();
+
+            // when and then
+            Assertions.assertDoesNotThrow(() -> configured.init(annotation));
+        }
+    }
+
+    @Nested
     @DisplayName("given an exclusive or of two conditions")
     public class GivenAnExclusiveOr {
         @Test
         public void aNonBooleanOperandMakesTheConstraintInvalid() {
             // given
             final MultiVariateChecker invalid = new MultiVariateChecker(
-                    xor(value(single(reference(c1))),
-                        comparison(single(reference(c2)), ComparisonOperator.GREATER_EQUAL, real(2.0))));
+                    xor(reference(c1),
+                        comparison(reference(c2), ComparisonOperator.GREATER_EQUAL, real(2.0))));
 
             // when
             final ConstraintCheck check = invalid.check(instance(2.05, 2.05));
@@ -180,8 +221,8 @@ public class MultiVariateCheckerTest {
         public void theExclusiveOrHoldsIfExactlyOneConditionHolds() {
             // given
             final MultiVariateChecker exclusive = new MultiVariateChecker(
-                    xor(comparison(single(reference(c1)), ComparisonOperator.GREATER_EQUAL, real(2.0)),
-                        comparison(single(reference(c2)), ComparisonOperator.GREATER_EQUAL, real(2.0))));
+                    xor(comparison(reference(c1), ComparisonOperator.GREATER_EQUAL, real(2.0)),
+                        comparison(reference(c2), ComparisonOperator.GREATER_EQUAL, real(2.0))));
 
             // when
             final ConstraintCheck onlyFirst = exclusive.check(instance(2.05, 1.0));

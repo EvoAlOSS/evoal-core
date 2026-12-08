@@ -2,7 +2,6 @@ package de.evoal.core.api.interpreter;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.languages.v202704.execution.NamedVariable;
-import de.evoal.languages.v202704.execution.Variable;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
@@ -25,13 +24,13 @@ public class InterpreterState {
     /**
      * The actual variable to value binding.
      */
-    private final Map<Variable, Object> bindings = new HashMap<>();
+    private final Map<NamedVariable, Object> bindings = new HashMap<>();
 
     public InterpreterState() {
         parentState = Optional.empty();
     }
 
-    public InterpreterState(final Map<Variable, Object> other) {
+    public InterpreterState(final Map<NamedVariable, Object> other) {
         parentState = Optional.empty();
         bindings.putAll(other);
     }
@@ -43,7 +42,7 @@ public class InterpreterState {
     /**
      * Binds the variable to the given value.
      */
-    public void put(final @NonNull Variable variable, final Object value) {
+    public void put(final @NonNull NamedVariable variable, final Object value) {
         bindings.put(variable, value);
     }
 
@@ -53,8 +52,8 @@ public class InterpreterState {
      * @param variable The variable to lookup.
      * @return The value bound or {@code null}.
      */
-    public Object get(final Variable variable) {
-        log.trace("Looking up variable {}.", variable instanceof NamedVariable named ? named.getName() : "<unnamed>");
+    public Object get(final NamedVariable variable) {
+        log.trace("Looking up variable {}.", variable.getName());
         if(bindings.containsKey(variable)) {
             return bindings.get(variable);
         }
@@ -73,8 +72,7 @@ public class InterpreterState {
         final Optional<Object> value =
                 bindings.entrySet()
                         .stream()
-                        .filter(e -> e.getKey() instanceof NamedVariable)
-                        .filter(e -> name.equals(((NamedVariable)e.getKey()).getName()))
+                        .filter(e -> name.equals(e.getKey().getName()))
                         .map(Map.Entry::getValue)
                         .findFirst();
 

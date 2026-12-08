@@ -13,18 +13,16 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
-import de.evoal.languages.v202704.base.expressions.Expression;
-import de.evoal.languages.v202704.base.expressions.ValueReference;
+import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.execution.Block;
-import de.evoal.languages.v202704.execution.CallBuiltinFunction;
 import de.evoal.languages.v202704.execution.CallModelFunction;
+import de.evoal.languages.v202704.execution.CallStatement;
 import de.evoal.languages.v202704.execution.CounterRange;
 import de.evoal.languages.v202704.execution.ForStatement;
 import de.evoal.languages.v202704.execution.ModelFunction;
+import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.languages.v202704.execution.Program;
 import de.evoal.languages.v202704.execution.ValueRange;
-import de.evoal.languages.v202704.execution.Variable;
-import de.evoal.languages.v202704.execution.VariableReference;
 import de.evoal.languages.v202704.execution.util.ExecutionSwitch;
 
 import de.evoal.core.api.cdi.EvoalBuiltinFunction;
@@ -56,8 +54,14 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
     }
 
     @Override
-    public Object caseCallBuiltinFunction(final CallBuiltinFunction call) {
-        final FunctionDefinition fDefinition = call.getDefinition();
+    public Object caseCallModelFunction(final CallModelFunction function) {
+        return caseModelFunction(function.getFunction());
+    }
+
+    @Override
+    public Object caseCallStatement(final CallStatement statement) {
+        final Call call = statement.getCall();
+        final FunctionDefinition fDefinition = call.getFunction();
         log.debug("Calling built-in function {}.", fDefinition.getName());
 
         final EvoalBuiltinFunction<?> function = FunctionFactory.createBuiltinFunction(EvoalBuiltinFunction.class, fDefinition);
@@ -76,11 +80,6 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
         } catch (final EvoAlEvaluationException e) {
             throw new IllegalStateException("Failed to call the built-in function '" + fDefinition.getName() + "'.", e);
         }
-    }
-
-    @Override
-    public Object caseCallModelFunction(final CallModelFunction function) {
-        return caseModelFunction(function.getFunction());
     }
 
     @Override
@@ -150,13 +149,8 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
     }
 
     @Override
-    public Object caseExpression(Expression object) {
-        return super.caseExpression(object);
-    }
-
-    @Override
     public Object caseForStatement(final ForStatement forLoop) {
-        final Variable variable = forLoop.getVar();
+        final NamedVariable variable = forLoop.getVar();
 
         final InterpreterState currentSymbols = this.context;
 
@@ -188,7 +182,7 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
 
         // Copy all variables of callee into callee state
         function.getVariables()
-                .forEach(this::caseVariable);
+                .forEach(this::caseNamedVariable);
 
         // execute callee
         Object result = caseBlock(function.getBody());
@@ -197,6 +191,14 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
         context = localState;
 
         return result;
+    }
+
+    @Override
+    public Object caseNamedVariable(final NamedVariable variable) {
+        log.debug("Registering variable {} in context.", variable);
+        context.put(variable, variable);
+
+        return variable;
     }
 
     @Override
@@ -214,24 +216,6 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
         return range.getElements()
                 .stream()
                 .map(helper::execute);
-    }
-
-    @Override
-    public Object caseValueReference(ValueReference object) {
-        return super.caseValueReference(object);
-    }
-
-    @Override
-    public Object caseVariable(final Variable variable) {
-        log.debug("Registering variable {} in context.", variable);
-        context.put(variable, variable);
-
-        return variable;
-    }
-
-    @Override
-    public Object caseVariableReference(final VariableReference reference) {
-        return context.get(reference.getVariable());
     }
 
     @Override

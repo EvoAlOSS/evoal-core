@@ -3,6 +3,7 @@
  */
 package de.evoal.languages.v202704.base.expressions;
 
+import org.eclipse.emf.ecore.EObject;
 
 /**
  * <!-- begin-user-doc -->
@@ -21,7 +22,7 @@ package de.evoal.languages.v202704.base.expressions;
  * @model
  * @generated
  */
-public interface PartialComparisonExpression extends ReadExpression
+public interface PartialComparisonExpression extends EObject
 {
 	/**
 	 * Returns the value of the '<em><b>Operator</b></em>' attribute.
@@ -53,12 +54,12 @@ public interface PartialComparisonExpression extends ReadExpression
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>Sub Expression</em>' containment reference.
-	 * @see #setSubExpression(AddOrSubtractExpression)
+	 * @see #setSubExpression(Expression)
 	 * @see de.evoal.languages.v202704.base.expressions.ExpressionsPackage#getPartialComparisonExpression_SubExpression()
 	 * @model containment="true" required="true"
 	 * @generated
 	 */
-	AddOrSubtractExpression getSubExpression();
+	Expression getSubExpression();
 
 	/**
 	 * Sets the value of the '{@link de.evoal.languages.v202704.base.expressions.PartialComparisonExpression#getSubExpression <em>Sub Expression</em>}' containment reference.
@@ -68,6 +69,6 @@ public interface PartialComparisonExpression extends ReadExpression
 	 * @see #getSubExpression()
 	 * @generated
 	 */
-	void setSubExpression(AddOrSubtractExpression value);
+	void setSubExpression(Expression value);
 
 } // PartialComparisonExpression

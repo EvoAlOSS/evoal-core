@@ -32,14 +32,11 @@ import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
-import de.evoal.languages.v202704.base.expressions.Parentheses;
+import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
-import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
-import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.v202704.ddl.DdlFactory;
 import de.evoal.languages.v202704.ol.MinimiseGoal;
@@ -89,21 +86,9 @@ public class ConstraintCompilerTest {
         return call;
     }
 
-    /**
-     * @return The comparison {@code left op right} of two single operands.
-     */
-    private static ComparisonExpression compare(final ReadExpression left,
-                                                final ComparisonOperator operator,
-                                                final ReadExpression right) {
-        final AddOrSubtractExpression leftTerm = term(left);
-        final AddOrSubtractExpression rightTerm = term(right);
-
-        return comparison(leftTerm, operator, rightTerm);
-    }
-
-    private static ComparisonExpression comparison(final AddOrSubtractExpression left,
+    private static ComparisonExpression comparison(final Expression left,
                                                    final ComparisonOperator operator,
-                                                   final AddOrSubtractExpression right) {
+                                                   final Expression right) {
         final PartialComparisonExpression partial = EXPRESSIONS.createPartialComparisonExpression();
         partial.setOperator(operator);
         partial.setSubExpression(right);
@@ -167,14 +152,6 @@ public class ConstraintCompilerTest {
         return description;
     }
 
-    private static MultiplyDivideModuloExpression factor(final ReadExpression operand) {
-        final PowerOfExpression power = power(operand);
-        final MultiplyDivideModuloExpression factor = EXPRESSIONS.createMultiplyDivideModuloExpression();
-        factor.setLeftOperand(power);
-
-        return factor;
-    }
-
     private EStructuralFeature feature(final EClass eClass, final String name) {
         return eClass.getEStructuralFeature(name);
     }
@@ -195,40 +172,17 @@ public class ConstraintCompilerTest {
     }
 
     /**
-     * @return The expression in parentheses, usable as an operand.
-     */
-    private static Parentheses parentheses(final Expression expression) {
-        final Parentheses parentheses = EXPRESSIONS.createParentheses();
-        parentheses.setSubExpression(expression);
-
-        return parentheses;
-    }
-
-    private static PowerOfExpression power(final ReadExpression operand) {
-        final UnaryAddOrSubtractExpression unary = EXPRESSIONS.createUnaryAddOrSubtractExpression();
-        unary.setSubExpression(operand);
-
-        final PowerOfExpression power = EXPRESSIONS.createPowerOfExpression();
-        power.setLeftOperand(unary);
-
-        return power;
-    }
-
-    /**
      * @return The product {@code first op second}.
      */
-    private static AddOrSubtractExpression product(final ReadExpression first,
-                                                   final MultiplyDivideModuloOperator operator,
-                                                   final ReadExpression second) {
-        final PowerOfExpression secondPower = power(second);
-        final MultiplyDivideModuloExpression product = factor(first);
+    private static MultiplyDivideModuloExpression product(final Expression first,
+                                                          final MultiplyDivideModuloOperator operator,
+                                                          final Expression second) {
+        final MultiplyDivideModuloExpression product = EXPRESSIONS.createMultiplyDivideModuloExpression();
+        product.setLeftOperand(first);
         product.getOperators().add(operator);
-        product.getOperands().add(secondPower);
+        product.getOperands().add(second);
 
-        final AddOrSubtractExpression sum = EXPRESSIONS.createAddOrSubtractExpression();
-        sum.setLeftOperand(product);
-
-        return sum;
+        return product;
     }
 
     private TypedEObject searchPoint(final double valueOfX0, final double valueOfX1) {
@@ -244,24 +198,13 @@ public class ConstraintCompilerTest {
     /**
      * @return The sum {@code first op second}.
      */
-    private static AddOrSubtractExpression sum(final ReadExpression first,
+    private static AddOrSubtractExpression sum(final Expression first,
                                                final AddOrSubtractOperator operator,
-                                               final ReadExpression second) {
-        final MultiplyDivideModuloExpression secondFactor = factor(second);
-        final AddOrSubtractExpression sum = term(first);
-        sum.getOperators().add(operator);
-        sum.getOperands().add(secondFactor);
-
-        return sum;
-    }
-
-    /**
-     * @return A single operand as the operand of a comparison.
-     */
-    private static AddOrSubtractExpression term(final ReadExpression operand) {
-        final MultiplyDivideModuloExpression factor = factor(operand);
+                                               final Expression second) {
         final AddOrSubtractExpression sum = EXPRESSIONS.createAddOrSubtractExpression();
-        sum.setLeftOperand(factor);
+        sum.setLeftOperand(first);
+        sum.getOperators().add(operator);
+        sum.getOperands().add(second);
 
         return sum;
     }
@@ -273,7 +216,7 @@ public class ConstraintCompilerTest {
         public void declare() {
             final TypeDefinitionReference left = data(x0);
             final TypeDefinitionReference right = data(x1);
-            final ComparisonExpression lessThan = compare(left, ComparisonOperator.LESS_THAN, right);
+            final ComparisonExpression lessThan = comparison(left, ComparisonOperator.LESS_THAN, right);
             constraint(lessThan, "strict");
         }
 
@@ -333,13 +276,11 @@ public class ConstraintCompilerTest {
         public void declare() {
             final RealLiteral two = number(2.0);
             final TypeDefinitionReference x1Reference = data(x1);
-            final AddOrSubtractExpression twoTimesX1 = product(two, MultiplyDivideModuloOperator.MULTIPLY, x1Reference);
+            final Expression twoTimesX1 = product(two, MultiplyDivideModuloOperator.MULTIPLY, x1Reference);
             final TypeDefinitionReference x0Reference = data(x0);
-            final Parentheses parenthesisedProduct = parentheses(twoTimesX1);
-            final AddOrSubtractExpression left = sum(x0Reference, AddOrSubtractOperator.ADD, parenthesisedProduct);
+            final Expression left = sum(x0Reference, AddOrSubtractOperator.ADD, twoTimesX1);
             final RealLiteral three = number(3.0);
-            final AddOrSubtractExpression right = term(three);
-            final ComparisonExpression greaterEqual = comparison(left, ComparisonOperator.GREATER_EQUAL, right);
+            final ComparisonExpression greaterEqual = comparison(left, ComparisonOperator.GREATER_EQUAL, three);
             constraint(greaterEqual, "linear");
         }
 
@@ -378,11 +319,9 @@ public class ConstraintCompilerTest {
         public void declare() {
             final TypeDefinitionReference x0Reference = data(x0);
             final TypeDefinitionReference x1Reference = data(x1);
-            final AddOrSubtractExpression product = product(x0Reference, MultiplyDivideModuloOperator.MULTIPLY,
-                                                            x1Reference);
+            final Expression product = product(x0Reference, MultiplyDivideModuloOperator.MULTIPLY, x1Reference);
             final RealLiteral one = number(1.0);
-            final AddOrSubtractExpression right = term(one);
-            final ComparisonExpression lessEqual = comparison(product, ComparisonOperator.LESS_EQUAL, right);
+            final ComparisonExpression lessEqual = comparison(product, ComparisonOperator.LESS_EQUAL, one);
             constraint(lessEqual, "nonlinear");
         }
 
@@ -409,12 +348,12 @@ public class ConstraintCompilerTest {
         public void declare() {
             final TypeDefinitionReference x0Reference = data(x0);
             final RealLiteral one = number(1.0);
-            final ComparisonExpression equality = compare(x0Reference, ComparisonOperator.EQUAL, one);
+            final ComparisonExpression equality = comparison(x0Reference, ComparisonOperator.EQUAL, one);
             constraint(equality, "first");
 
             final TypeDefinitionReference yReference = data(y);
             final RealLiteral ten = number(10.0);
-            final ComparisonExpression objectiveConstraint = compare(yReference, ComparisonOperator.LESS_THAN, ten);
+            final ComparisonExpression objectiveConstraint = comparison(yReference, ComparisonOperator.LESS_THAN, ten);
             constraint(objectiveConstraint, "second");
         }
 
@@ -479,7 +418,7 @@ public class ConstraintCompilerTest {
 
             final TypeDefinitionReference left = data(x0);
             final TypeDefinitionReference right = data(x1);
-            final ComparisonExpression lessThan = compare(left, ComparisonOperator.LESS_THAN, right);
+            final ComparisonExpression lessThan = comparison(left, ComparisonOperator.LESS_THAN, right);
             constraint(lessThan, "strict");
 
             // when
@@ -505,7 +444,7 @@ public class ConstraintCompilerTest {
             final TypeDefinitionReference x0Reference = data(x0);
             final Call call = call("sin", x0Reference);
             final RealLiteral one = number(1.0);
-            final ComparisonExpression lessThan = compare(call, ComparisonOperator.LESS_THAN, one);
+            final ComparisonExpression lessThan = comparison(call, ComparisonOperator.LESS_THAN, one);
             constraint(lessThan, "strict");
 
             // when
@@ -519,8 +458,7 @@ public class ConstraintCompilerTest {
         public void aConstraintWithoutComparisonIsRejected() {
             // given
             final TypeDefinitionReference x0Reference = data(x0);
-            final AddOrSubtractExpression withoutComparison = term(x0Reference);
-            constraint(withoutComparison, "strict");
+            constraint(x0Reference, "strict");
 
             // when
             final Executable compilation = ConstraintCompilerTest.this::compile;
@@ -530,11 +468,30 @@ public class ConstraintCompilerTest {
         }
 
         @Test
+        public void aNegationIsRejected() {
+            // given
+            final TypeDefinitionReference x0Reference = data(x0);
+            final RealLiteral one = number(1.0);
+            final ComparisonExpression lessThan = comparison(x0Reference, ComparisonOperator.LESS_THAN, one);
+            final NotExpression negation = EXPRESSIONS.createNotExpression();
+            negation.setOperand(lessThan);
+            constraint(negation, "strict");
+
+            // when
+            final Executable compilation = ConstraintCompilerTest.this::compile;
+
+            // then
+            final Exception exception = Assertions.assertThrows(IllegalArgumentException.class, compilation);
+            final String message = exception.getMessage();
+            Assertions.assertTrue(message.contains("'!' is not supported."), message);
+        }
+
+        @Test
         public void anUnequalComparisonIsRejected() {
             // given
             final TypeDefinitionReference left = data(x0);
             final TypeDefinitionReference right = data(x1);
-            final ComparisonExpression unequal = compare(left, ComparisonOperator.UNEQUAL, right);
+            final ComparisonExpression unequal = comparison(left, ComparisonOperator.UNEQUAL, right);
             constraint(unequal, "strict");
 
             // when
@@ -549,7 +506,7 @@ public class ConstraintCompilerTest {
             // given
             final TypeDefinitionReference left = data(z);
             final RealLiteral one = number(1.0);
-            final ComparisonExpression lessThan = compare(left, ComparisonOperator.LESS_THAN, one);
+            final ComparisonExpression lessThan = comparison(left, ComparisonOperator.LESS_THAN, one);
             constraint(lessThan, "strict");
 
             // when

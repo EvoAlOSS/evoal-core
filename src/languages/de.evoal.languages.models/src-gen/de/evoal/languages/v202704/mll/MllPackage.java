@@ -195,6 +195,15 @@ public interface MllPackage extends EPackage
 	int TASK_DESCRIPTION = 1;
 
 	/**
+	 * The feature id for the '<em><b>Constraints</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TASK_DESCRIPTION__CONSTRAINTS = ExecutionPackage.NAMED_VARIABLE__CONSTRAINTS;
+
+	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -202,6 +211,15 @@ public interface MllPackage extends EPackage
 	 * @ordered
 	 */
 	int TASK_DESCRIPTION__NAME = ExecutionPackage.NAMED_VARIABLE__NAME;
+
+	/**
+	 * The feature id for the '<em><b>EAnnotations</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TASK_DESCRIPTION__EANNOTATIONS = ExecutionPackage.NAMED_VARIABLE__EANNOTATIONS;
 
 	/**
 	 * The feature id for the '<em><b>Inputs</b></em>' reference list.

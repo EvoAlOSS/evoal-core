@@ -6,8 +6,8 @@ package de.evoal.languages.v202704.execution.impl;
 import de.evoal.languages.v202704.execution.ExecutionPackage;
 import de.evoal.languages.v202704.execution.Function;
 import de.evoal.languages.v202704.execution.ModelFunction;
+import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.languages.v202704.execution.Program;
-import de.evoal.languages.v202704.execution.Variable;
 
 import java.util.Collection;
 
@@ -70,7 +70,7 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * @generated
 	 * @ordered
 	 */
-	protected EList<Variable> variables;
+	protected EList<NamedVariable> variables;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -159,11 +159,11 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 	 * @generated
 	 */
 	@Override
-	public EList<Variable> getVariables()
+	public EList<NamedVariable> getVariables()
 	{
 		if (variables == null)
 		{
-			variables = new EObjectContainmentEList<Variable>(Variable.class, this, ExecutionPackage.PROGRAM__VARIABLES);
+			variables = new EObjectContainmentEList<NamedVariable>(NamedVariable.class, this, ExecutionPackage.PROGRAM__VARIABLES);
 		}
 		return variables;
 	}
@@ -227,7 +227,7 @@ public class ProgramImpl extends MinimalEObjectImpl.Container implements Program
 				return;
 			case ExecutionPackage.PROGRAM__VARIABLES:
 				getVariables().clear();
-				getVariables().addAll((Collection<? extends Variable>)newValue);
+				getVariables().addAll((Collection<? extends NamedVariable>)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);

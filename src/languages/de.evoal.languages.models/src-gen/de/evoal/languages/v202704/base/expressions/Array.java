@@ -21,11 +21,11 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface Array extends ReadExpression
+public interface Array extends Expression
 {
 	/**
 	 * Returns the value of the '<em><b>Values</b></em>' containment reference list.
-	 * The list contents are of type {@link de.evoal.languages.v202704.base.expressions.ReadExpression}.
+	 * The list contents are of type {@link de.evoal.languages.v202704.base.expressions.Expression}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>Values</em>' containment reference list.
@@ -33,6 +33,6 @@ public interface Array extends ReadExpression
 	 * @model containment="true"
 	 * @generated
 	 */
-	EList<ReadExpression> getValues();
+	EList<Expression> getValues();
 
 } // Array

@@ -10,7 +10,6 @@ import de.evoal.languages.base.dsl.services.BaseLanguageGrammarAccess;
 import de.evoal.languages.generator.dsl.services.GeneratorDSLGrammarAccess;
 import java.util.List;
 import org.eclipse.xtext.Action;
-import org.eclipse.xtext.Alternatives;
 import org.eclipse.xtext.Assignment;
 import org.eclipse.xtext.CrossReference;
 import org.eclipse.xtext.EnumRule;
@@ -836,47 +835,6 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		//'end'
 		public Keyword getEndKeyword_5() { return cEndKeyword_5; }
 	}
-	public class LiteralRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.mll.dsl.MachineLearningLanguage.LiteralRule");
-		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
-		private final RuleCall cNumberLiteralRuleParserRuleCall_0 = (RuleCall)cAlternatives.eContents().get(0);
-		private final RuleCall cStringLiteralRuleParserRuleCall_1 = (RuleCall)cAlternatives.eContents().get(1);
-		private final RuleCall cBooleanLiteralRuleParserRuleCall_2 = (RuleCall)cAlternatives.eContents().get(2);
-		private final RuleCall cInstanceLiteralRuleParserRuleCall_3 = (RuleCall)cAlternatives.eContents().get(3);
-		private final RuleCall cStepRuleParserRuleCall_4 = (RuleCall)cAlternatives.eContents().get(4);
-		
-		//@Override
-		//LiteralRule returns expressions::Literal:
-		//    NumberLiteralRule
-		//        | StringLiteralRule
-		//        | BooleanLiteralRule
-		//        | InstanceLiteralRule
-		//        | StepRule
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//NumberLiteralRule
-		//    | StringLiteralRule
-		//    | BooleanLiteralRule
-		//    | InstanceLiteralRule
-		//    | StepRule
-		public Alternatives getAlternatives() { return cAlternatives; }
-		
-		//NumberLiteralRule
-		public RuleCall getNumberLiteralRuleParserRuleCall_0() { return cNumberLiteralRuleParserRuleCall_0; }
-		
-		//StringLiteralRule
-		public RuleCall getStringLiteralRuleParserRuleCall_1() { return cStringLiteralRuleParserRuleCall_1; }
-		
-		//BooleanLiteralRule
-		public RuleCall getBooleanLiteralRuleParserRuleCall_2() { return cBooleanLiteralRuleParserRuleCall_2; }
-		
-		//InstanceLiteralRule
-		public RuleCall getInstanceLiteralRuleParserRuleCall_3() { return cInstanceLiteralRuleParserRuleCall_3; }
-		
-		//StepRule
-		public RuleCall getStepRuleParserRuleCall_4() { return cStepRuleParserRuleCall_4; }
-	}
 	
 	
 	private final MachineLearningModuleRuleElements pMachineLearningModuleRule;
@@ -887,7 +845,6 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	private final TestingUseCaseRuleElements pTestingUseCaseRule;
 	private final ResamplingUseCaseRuleElements pResamplingUseCaseRule;
 	private final PredictionUseCaseRuleElements pPredictionUseCaseRule;
-	private final LiteralRuleElements pLiteralRule;
 	
 	private final Grammar grammar;
 	
@@ -914,7 +871,6 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		this.pTestingUseCaseRule = new TestingUseCaseRuleElements();
 		this.pResamplingUseCaseRule = new ResamplingUseCaseRuleElements();
 		this.pPredictionUseCaseRule = new PredictionUseCaseRuleElements();
-		this.pLiteralRule = new LiteralRuleElements();
 	}
 	
 	protected Grammar internalFindGrammar(GrammarProvider grammarProvider) {
@@ -1083,22 +1039,6 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getPredictionUseCaseRuleAccess().getRule();
 	}
 	
-	//@Override
-	//LiteralRule returns expressions::Literal:
-	//    NumberLiteralRule
-	//        | StringLiteralRule
-	//        | BooleanLiteralRule
-	//        | InstanceLiteralRule
-	//        | StepRule
-	//;
-	public LiteralRuleElements getLiteralRuleAccess() {
-		return pLiteralRule;
-	}
-	
-	public ParserRule getLiteralRuleRule() {
-		return getLiteralRuleAccess().getRule();
-	}
-	
 	//GeneratorModuleRule returns GeneratorModule:
 	//    (imports += ImportRule)*
 	//    "module" name = QualifiedName "{"
@@ -1179,7 +1119,7 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	//StatementRule returns execution::Statement:
-	//    ForStatementRule | ApplyStatementRule | CallBuiltInFunctionRule
+	//    ForStatementRule | ApplyStatementRule | CallStatementRule
 	//;
 	public GeneratorDSLGrammarAccess.StatementRuleElements getStatementRuleAccess() {
 		return gaGeneratorDSL.getStatementRuleAccess();
@@ -1224,7 +1164,7 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	//LiteralRangeRule returns execution::ValueRange:
-	//    '[' elements += OrExpressionRule (',' elements += OrExpressionRule)* ']'
+	//    '[' elements += ExpressionRule (',' elements += ExpressionRule)* ']'
 	//;
 	public GeneratorDSLGrammarAccess.LiteralRangeRuleElements getLiteralRangeRuleAccess() {
 		return gaGeneratorDSL.getLiteralRangeRuleAccess();
@@ -1235,7 +1175,7 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	//CounterRangeRule returns execution::CounterRange:
-	//    '[' start = OrExpressionRule 'to' end = OrExpressionRule 'increment' 'by' increment = OrExpressionRule ']'
+	//    '[' start = ExpressionRule 'to' end = ExpressionRule 'increment' 'by' increment = ExpressionRule ']'
 	//;
 	public GeneratorDSLGrammarAccess.CounterRangeRuleElements getCounterRangeRuleAccess() {
 		return gaGeneratorDSL.getCounterRangeRuleAccess();
@@ -1246,7 +1186,8 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	//ApplyStatementRule returns ApplyStatement:
-	//    'write' file = STRING 'with' (all ?= 'all' | count = LiteralRule) 'samples' 'from' 'executing' '[' pipelines += VariableReferenceRule (',' pipelines += VariableReferenceRule)* ']' ';'
+	//    'write' file = STRING 'with' (all ?= 'all' | count = LiteralRule) 'samples' 'from' 'executing'
+	//    '[' pipelines += [PipelineDefinition|StringOrId] (',' pipelines += [PipelineDefinition|StringOrId])* ']' ';'
 	//;
 	public GeneratorDSLGrammarAccess.ApplyStatementRuleElements getApplyStatementRuleAccess() {
 		return gaGeneratorDSL.getApplyStatementRuleAccess();
@@ -1256,44 +1197,60 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getApplyStatementRuleAccess().getRule();
 	}
 	
-	//@Override
-	//ReferenceRule returns expressions::ConstantExpression:
-	//    ValuelDefinitionReferenceRule
-	//    | TypeDefinitionReferenceRule
-	//    | VariableReferenceRule
+	//CallStatementRule returns execution::CallStatement:
+	//    call = StatementCallRule ';'
 	//;
-	public GeneratorDSLGrammarAccess.ReferenceRuleElements getReferenceRuleAccess() {
-		return gaGeneratorDSL.getReferenceRuleAccess();
+	public GeneratorDSLGrammarAccess.CallStatementRuleElements getCallStatementRuleAccess() {
+		return gaGeneratorDSL.getCallStatementRuleAccess();
 	}
 	
-	public ParserRule getReferenceRuleRule() {
-		return getReferenceRuleAccess().getRule();
+	public ParserRule getCallStatementRuleRule() {
+		return getCallStatementRuleAccess().getRule();
 	}
 	
-	//VariableReferenceRule returns execution::VariableReference:
-	//    variable = [execution::NamedVariable|StringOrId]
+	//StatementCallRule returns expressions::Call:
+	//    function = [defs::FunctionDefinition|QualifiedName]
+	//    '(' (parameters += ArgumentRule (',' parameters += ArgumentRule)*)? ')'
 	//;
-	public GeneratorDSLGrammarAccess.VariableReferenceRuleElements getVariableReferenceRuleAccess() {
-		return gaGeneratorDSL.getVariableReferenceRuleAccess();
+	public GeneratorDSLGrammarAccess.StatementCallRuleElements getStatementCallRuleAccess() {
+		return gaGeneratorDSL.getStatementCallRuleAccess();
 	}
 	
-	public ParserRule getVariableReferenceRuleRule() {
-		return getVariableReferenceRuleAccess().getRule();
+	public ParserRule getStatementCallRuleRule() {
+		return getStatementCallRuleAccess().getRule();
 	}
 	
-	//CallBuiltInFunctionRule returns execution::CallBuiltinFunction:
-	//    definition = [defs::FunctionDefinition|QualifiedName] '('
-	//    (parameters+= ExpressionRule (',' parameters+= ExpressionRule)*)?
-	//    ')' ';'
+	///**
+	// * An argument of a call statement. Only here, an array may contain steps, e.g.
+	// * execute([step { component 'reader' { ... } }]).
+	// */
+	//ArgumentRule returns expressions::Expression:
+	//    StepArrayRule | ExpressionRule
 	//;
-	public GeneratorDSLGrammarAccess.CallBuiltInFunctionRuleElements getCallBuiltInFunctionRuleAccess() {
-		return gaGeneratorDSL.getCallBuiltInFunctionRuleAccess();
+	public GeneratorDSLGrammarAccess.ArgumentRuleElements getArgumentRuleAccess() {
+		return gaGeneratorDSL.getArgumentRuleAccess();
 	}
 	
-	public ParserRule getCallBuiltInFunctionRuleRule() {
-		return getCallBuiltInFunctionRuleAccess().getRule();
+	public ParserRule getArgumentRuleRule() {
+		return getArgumentRuleAccess().getRule();
 	}
 	
+	//StepArrayRule returns expressions::Array:
+	//    '[' values += StepRule (',' values += StepRule)* ']'
+	//;
+	public GeneratorDSLGrammarAccess.StepArrayRuleElements getStepArrayRuleAccess() {
+		return gaGeneratorDSL.getStepArrayRuleAccess();
+	}
+	
+	public ParserRule getStepArrayRuleRule() {
+		return getStepArrayRuleAccess().getRule();
+	}
+	
+	///*
+	// * The expressions, from the lowest to the highest precedence. An object of a level exists only if
+	// * its operator occurs: '3' is an IntegerLiteral, and '1 + 2 + 3' is one AddOrSubtractExpression.
+	// * Parentheses have no object of their own.
+	// */
 	//ExpressionRule returns Expression:
 	//    OrExpressionRule
 	//;
@@ -1305,8 +1262,9 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getExpressionRuleAccess().getRule();
 	}
 	
-	//OrExpressionRule returns OrExpression:
-	//    subExpressions += XorExpressionRule ( "OR" subExpressions += XorExpressionRule )*
+	//OrExpressionRule returns Expression:
+	//    XorExpressionRule
+	//    ({OrExpression.subExpressions += current} ("OR" subExpressions += XorExpressionRule)+)?
 	//;
 	public BaseLanguageGrammarAccess.OrExpressionRuleElements getOrExpressionRuleAccess() {
 		return gaBaseLanguage.getOrExpressionRuleAccess();
@@ -1316,8 +1274,9 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getOrExpressionRuleAccess().getRule();
 	}
 	
-	//XorExpressionRule returns XorExpression:
-	//    subExpressions += AndExpressionRule ( "XOR" subExpressions += AndExpressionRule )*
+	//XorExpressionRule returns Expression:
+	//    AndExpressionRule
+	//    ({XorExpression.subExpressions += current} ("XOR" subExpressions += AndExpressionRule)+)?
 	//;
 	public BaseLanguageGrammarAccess.XorExpressionRuleElements getXorExpressionRuleAccess() {
 		return gaBaseLanguage.getXorExpressionRuleAccess();
@@ -1327,8 +1286,9 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getXorExpressionRuleAccess().getRule();
 	}
 	
-	//AndExpressionRule returns AndExpression:
-	//    subExpressions += NotExpressionRule ( "AND" subExpressions += NotExpressionRule )*
+	//AndExpressionRule returns Expression:
+	//    NotExpressionRule
+	//    ({AndExpression.subExpressions += current} ("AND" subExpressions += NotExpressionRule)+)?
 	//;
 	public BaseLanguageGrammarAccess.AndExpressionRuleElements getAndExpressionRuleAccess() {
 		return gaBaseLanguage.getAndExpressionRuleAccess();
@@ -1338,8 +1298,9 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getAndExpressionRuleAccess().getRule();
 	}
 	
-	//NotExpressionRule returns NotExpression:
-	//    ( negated ?= "!")? operand = ComparisonExpressionRule
+	//NotExpressionRule returns Expression:
+	//    ComparisonExpressionRule
+	//    | {NotExpression} "!" operand = ComparisonExpressionRule
 	//;
 	public BaseLanguageGrammarAccess.NotExpressionRuleElements getNotExpressionRuleAccess() {
 		return gaBaseLanguage.getNotExpressionRuleAccess();
@@ -1349,8 +1310,9 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getNotExpressionRuleAccess().getRule();
 	}
 	
-	//ComparisonExpressionRule returns ComparisonExpression:
-	//    leftOperand = AddOrSubtractExpressionRule ( comparison += PartialComparisonExpressionRule )*
+	//ComparisonExpressionRule returns Expression:
+	//    AddOrSubtractExpressionRule
+	//    ({ComparisonExpression.leftOperand = current} (comparison += PartialComparisonExpressionRule)+)?
 	//;
 	public BaseLanguageGrammarAccess.ComparisonExpressionRuleElements getComparisonExpressionRuleAccess() {
 		return gaBaseLanguage.getComparisonExpressionRuleAccess();
@@ -1387,8 +1349,10 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getComparisonOperatorRuleAccess().getRule();
 	}
 	
-	//AddOrSubtractExpressionRule returns AddOrSubtractExpression:
-	//    leftOperand = MultiplyDivideModuloExpressionRule (operators+=AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)*
+	//AddOrSubtractExpressionRule returns Expression:
+	//    MultiplyDivideModuloExpressionRule
+	//    ({AddOrSubtractExpression.leftOperand = current}
+	//     (operators += AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)+)?
 	//;
 	public BaseLanguageGrammarAccess.AddOrSubtractExpressionRuleElements getAddOrSubtractExpressionRuleAccess() {
 		return gaBaseLanguage.getAddOrSubtractExpressionRuleAccess();
@@ -1409,8 +1373,10 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getAddOrSubtractOperatorRuleAccess().getRule();
 	}
 	
-	//MultiplyDivideModuloExpressionRule returns MultiplyDivideModuloExpression :
-	//    leftOperand = PowerOfExpressionRule (operators+= MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)*
+	//MultiplyDivideModuloExpressionRule returns Expression:
+	//    PowerOfExpressionRule
+	//    ({MultiplyDivideModuloExpression.leftOperand = current}
+	//     (operators += MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)+)?
 	//;
 	public BaseLanguageGrammarAccess.MultiplyDivideModuloExpressionRuleElements getMultiplyDivideModuloExpressionRuleAccess() {
 		return gaBaseLanguage.getMultiplyDivideModuloExpressionRuleAccess();
@@ -1431,8 +1397,9 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getMultiplyDivideModuloOperatorRuleAccess().getRule();
 	}
 	
-	//PowerOfExpressionRule returns PowerOfExpression :
-	//    leftOperand = UnaryAddOrSubtractExpressionRule ('^' rightOperand = PowerOfExpressionRule)?
+	//PowerOfExpressionRule returns Expression:
+	//    UnaryAddOrSubtractExpressionRule
+	//    ({PowerOfExpression.leftOperand = current} '^' rightOperand = PowerOfExpressionRule)?
 	//;
 	public BaseLanguageGrammarAccess.PowerOfExpressionRuleElements getPowerOfExpressionRuleAccess() {
 		return gaBaseLanguage.getPowerOfExpressionRuleAccess();
@@ -1442,8 +1409,9 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getPowerOfExpressionRuleAccess().getRule();
 	}
 	
-	//UnaryAddOrSubtractExpressionRule returns UnaryAddOrSubtractExpression :
-	//    ( operators+=AddOrSubtractOperatorRule )* subExpression = ReadExpressionRule
+	//UnaryAddOrSubtractExpressionRule returns Expression:
+	//    PrimaryExpressionRule
+	//    | {UnaryAddOrSubtractExpression} (operators += AddOrSubtractOperatorRule)+ subExpression = PrimaryExpressionRule
 	//;
 	public BaseLanguageGrammarAccess.UnaryAddOrSubtractExpressionRuleElements getUnaryAddOrSubtractExpressionRuleAccess() {
 		return gaBaseLanguage.getUnaryAddOrSubtractExpressionRuleAccess();
@@ -1453,28 +1421,28 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getUnaryAddOrSubtractExpressionRuleAccess().getRule();
 	}
 	
-	//ReadExpressionRule returns ReadExpression:
+	//PrimaryExpressionRule returns Expression:
 	//    ArrayRule
 	//    | CallRule
 	//    | LiteralRule
-	//    | ParenthesesRule
+	//    | '(' ExpressionRule ')'
 	//    | PathExpressionRule
-	//    | ReferenceRule;
-	public BaseLanguageGrammarAccess.ReadExpressionRuleElements getReadExpressionRuleAccess() {
-		return gaBaseLanguage.getReadExpressionRuleAccess();
+	//    | ReferenceRule
+	//;
+	public BaseLanguageGrammarAccess.PrimaryExpressionRuleElements getPrimaryExpressionRuleAccess() {
+		return gaBaseLanguage.getPrimaryExpressionRuleAccess();
 	}
 	
-	public ParserRule getReadExpressionRuleRule() {
-		return getReadExpressionRuleAccess().getRule();
+	public ParserRule getPrimaryExpressionRuleRule() {
+		return getPrimaryExpressionRuleAccess().getRule();
 	}
 	
 	///**
-	// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']). The elements use
-	// * OrExpressionRule, the expression rule whose type fits Array.values (ReadExpression).
+	// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']).
 	// */
 	//ArrayRule returns Array:
 	//    {Array}
-	//    '[' (values += OrExpressionRule (',' values += OrExpressionRule)* )? ']'
+	//    '[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 	//;
 	public BaseLanguageGrammarAccess.ArrayRuleElements getArrayRuleAccess() {
 		return gaBaseLanguage.getArrayRuleAccess();
@@ -1482,17 +1450,6 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	
 	public ParserRule getArrayRuleRule() {
 		return getArrayRuleAccess().getRule();
-	}
-	
-	//ParenthesesRule returns Parentheses:
-	//    '(' subExpression = ExpressionRule ')'
-	//;
-	public BaseLanguageGrammarAccess.ParenthesesRuleElements getParenthesesRuleAccess() {
-		return gaBaseLanguage.getParenthesesRuleAccess();
-	}
-	
-	public ParserRule getParenthesesRuleRule() {
-		return getParenthesesRuleAccess().getRule();
 	}
 	
 	///**
@@ -1521,6 +1478,19 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getCallRuleAccess().getRule();
 	}
 	
+	//ReferenceRule returns Expression:
+	//    ValueDefinitionReferenceRule
+	//    | TypeDefinitionReferenceRule
+	//    | AttributeReferenceRule
+	//;
+	public BaseLanguageGrammarAccess.ReferenceRuleElements getReferenceRuleAccess() {
+		return gaBaseLanguage.getReferenceRuleAccess();
+	}
+	
+	public ParserRule getReferenceRuleRule() {
+		return getReferenceRuleAccess().getRule();
+	}
+	
 	///**
 	// * An attribute of the object that a constraint checks, e.g. self.'lower', or of an object in one
 	// * of its attributes, e.g. self.'range'.'lower'. Every name is an attribute of the type of the one
@@ -1539,17 +1509,18 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	///**
-	// * Allows us to reference an enum literal.
+	// * A named value: a constant, an enum literal, an attribute of the type that an annotation is on,
+	// * a loop variable or a pipeline.
 	// */
-	//ValuelDefinitionReferenceRule returns ValueDefinitionReference:
+	//ValueDefinitionReferenceRule returns ValueDefinitionReference:
 	//    definition = [ValueDefinition|QualifiedName]
 	//;
-	public BaseLanguageGrammarAccess.ValuelDefinitionReferenceRuleElements getValuelDefinitionReferenceRuleAccess() {
-		return gaBaseLanguage.getValuelDefinitionReferenceRuleAccess();
+	public BaseLanguageGrammarAccess.ValueDefinitionReferenceRuleElements getValueDefinitionReferenceRuleAccess() {
+		return gaBaseLanguage.getValueDefinitionReferenceRuleAccess();
 	}
 	
-	public ParserRule getValuelDefinitionReferenceRuleRule() {
-		return getValuelDefinitionReferenceRuleAccess().getRule();
+	public ParserRule getValueDefinitionReferenceRuleRule() {
+		return getValueDefinitionReferenceRuleAccess().getRule();
 	}
 	
 	//TypeDefinitionReferenceRule returns TypeDefinitionReference:
@@ -1583,6 +1554,20 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	
 	public ParserRule getStructuredDataDescriptionReferenceRuleRule() {
 		return getStructuredDataDescriptionReferenceRuleAccess().getRule();
+	}
+	
+	//LiteralRule returns Literal:
+	//    NumberLiteralRule
+	//        | StringLiteralRule
+	//        | BooleanLiteralRule
+	//        | InstanceLiteralRule
+	//;
+	public BaseLanguageGrammarAccess.LiteralRuleElements getLiteralRuleAccess() {
+		return gaBaseLanguage.getLiteralRuleAccess();
+	}
+	
+	public ParserRule getLiteralRuleRule() {
+		return getLiteralRuleAccess().getRule();
 	}
 	
 	//InstanceLiteralRule returns Instance:
@@ -1681,20 +1666,6 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getBooleanLiteralRuleAccess().getRule();
 	}
 	
-	//ClassDefinitionRule returns ClassDefinition:
-	//    (constraints += ConstraintRule)*
-	//    (abstract?='abstract')? 'type' name = StringOrId ('extends' superType = [ClassDefinition|QualifiedName])? '{'
-	//        attributes += AttributeDefinitionRule*
-	//    '}'
-	//;
-	public BaseLanguageGrammarAccess.ClassDefinitionRuleElements getClassDefinitionRuleAccess() {
-		return gaBaseLanguage.getClassDefinitionRuleAccess();
-	}
-	
-	public ParserRule getClassDefinitionRuleRule() {
-		return getClassDefinitionRuleAccess().getRule();
-	}
-	
 	//ConstraintRule returns Instance:
 	//    '@' InstanceLiteralRule
 	//;
@@ -1706,224 +1677,43 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getConstraintRuleAccess().getRule();
 	}
 	
-	//AttributeDefinitionRule returns AttributeDefinition:
+	//EnumTypeDefinitionRule returns EnumDefinition:
 	//    (constraints += ConstraintRule)*
-	//    name = StringOrId ':' (optional ?= 'optional')? type = TypeRule (':=' initialisation = ExpressionRule)? ';'
+	//    scale = ScaleType
+	//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
+	//    ';'
 	//;
-	public BaseLanguageGrammarAccess.AttributeDefinitionRuleElements getAttributeDefinitionRuleAccess() {
-		return gaBaseLanguage.getAttributeDefinitionRuleAccess();
+	public BaseLanguageGrammarAccess.EnumTypeDefinitionRuleElements getEnumTypeDefinitionRuleAccess() {
+		return gaBaseLanguage.getEnumTypeDefinitionRuleAccess();
 	}
 	
-	public ParserRule getAttributeDefinitionRuleRule() {
-		return getAttributeDefinitionRuleAccess().getRule();
+	public ParserRule getEnumTypeDefinitionRuleRule() {
+		return getEnumTypeDefinitionRuleAccess().getRule();
 	}
 	
-	//TypeRule returns types::Type:
-	//    ArrayTypeRule
-	//    | BaseTypeRule
-	//    | TypeReferenceRule
-	//    | EnumReferenceRule
-	//    | ExpressionTypeRule
-	//    | LiteralTypeRule
-	//    | DataTypeRule
-	//    | PathTypeRule
+	//EnumLiteralRule returns EnumLiteralDefinition:
+	//    name = StringOrId
 	//;
-	public BaseLanguageGrammarAccess.TypeRuleElements getTypeRuleAccess() {
-		return gaBaseLanguage.getTypeRuleAccess();
+	public BaseLanguageGrammarAccess.EnumLiteralRuleElements getEnumLiteralRuleAccess() {
+		return gaBaseLanguage.getEnumLiteralRuleAccess();
 	}
 	
-	public ParserRule getTypeRuleRule() {
-		return getTypeRuleAccess().getRule();
+	public ParserRule getEnumLiteralRuleRule() {
+		return getEnumLiteralRuleAccess().getRule();
 	}
 	
-	//BaseTypeRule returns types::BaseType:
-	//    StringTypeRule
-	//    | IntTypeRule
-	//    | RealTypeRule
-	//    | BooleanTypeRule
-	//    | VoidTypeRule
+	//enum ScaleType returns ScaleType:
+	//    Nominal = 'nominal' |
+	//    Ordinal = 'ordinal' |
+	//    Cardinal = 'cardinal' |
+	//    Quotient = 'quotient'
 	//;
-	public BaseLanguageGrammarAccess.BaseTypeRuleElements getBaseTypeRuleAccess() {
-		return gaBaseLanguage.getBaseTypeRuleAccess();
+	public BaseLanguageGrammarAccess.ScaleTypeElements getScaleTypeAccess() {
+		return gaBaseLanguage.getScaleTypeAccess();
 	}
 	
-	public ParserRule getBaseTypeRuleRule() {
-		return getBaseTypeRuleAccess().getRule();
-	}
-	
-	//EnumReferenceRule returns  types::EnumDefinitionReference:
-	//    'enum' definition = [EnumDefinition|QualifiedName]
-	//;
-	public BaseLanguageGrammarAccess.EnumReferenceRuleElements getEnumReferenceRuleAccess() {
-		return gaBaseLanguage.getEnumReferenceRuleAccess();
-	}
-	
-	public ParserRule getEnumReferenceRuleRule() {
-		return getEnumReferenceRuleAccess().getRule();
-	}
-	
-	//TypeReferenceRule returns types::ClassDefinitionReference:
-	//    'instance' definition = [ClassDefinition|QualifiedName]
-	//;
-	public BaseLanguageGrammarAccess.TypeReferenceRuleElements getTypeReferenceRuleAccess() {
-		return gaBaseLanguage.getTypeReferenceRuleAccess();
-	}
-	
-	public ParserRule getTypeReferenceRuleRule() {
-		return getTypeReferenceRuleAccess().getRule();
-	}
-	
-	//LiteralTypeRule returns types::LiteralType:
-	//    {types::LiteralType} 'literal'
-	//;
-	public BaseLanguageGrammarAccess.LiteralTypeRuleElements getLiteralTypeRuleAccess() {
-		return gaBaseLanguage.getLiteralTypeRuleAccess();
-	}
-	
-	public ParserRule getLiteralTypeRuleRule() {
-		return getLiteralTypeRuleAccess().getRule();
-	}
-	
-	//DataTypeRule returns types::DataType:
-	//    {types::DataType}
-	//    'data'
-	//;
-	public BaseLanguageGrammarAccess.DataTypeRuleElements getDataTypeRuleAccess() {
-		return gaBaseLanguage.getDataTypeRuleAccess();
-	}
-	
-	public ParserRule getDataTypeRuleRule() {
-		return getDataTypeRuleAccess().getRule();
-	}
-	
-	//PathTypeRule returns types::PathType:
-	//    {types::PathType}
-	//    'path'
-	//;
-	public BaseLanguageGrammarAccess.PathTypeRuleElements getPathTypeRuleAccess() {
-		return gaBaseLanguage.getPathTypeRuleAccess();
-	}
-	
-	public ParserRule getPathTypeRuleRule() {
-		return getPathTypeRuleAccess().getRule();
-	}
-	
-	//StringTypeRule returns types::StringType:
-	//    {types::StringType}
-	//    'string'
-	//;
-	public BaseLanguageGrammarAccess.StringTypeRuleElements getStringTypeRuleAccess() {
-		return gaBaseLanguage.getStringTypeRuleAccess();
-	}
-	
-	public ParserRule getStringTypeRuleRule() {
-		return getStringTypeRuleAccess().getRule();
-	}
-	
-	//ExpressionTypeRule returns types::ExpressionType:
-	//    {types::ExpressionType}
-	//    'expression'
-	//;
-	public BaseLanguageGrammarAccess.ExpressionTypeRuleElements getExpressionTypeRuleAccess() {
-		return gaBaseLanguage.getExpressionTypeRuleAccess();
-	}
-	
-	public ParserRule getExpressionTypeRuleRule() {
-		return getExpressionTypeRuleAccess().getRule();
-	}
-	
-	//IntTypeRule returns types::IntType:
-	//    {types::IntType}
-	//    'int'
-	//;
-	public BaseLanguageGrammarAccess.IntTypeRuleElements getIntTypeRuleAccess() {
-		return gaBaseLanguage.getIntTypeRuleAccess();
-	}
-	
-	public ParserRule getIntTypeRuleRule() {
-		return getIntTypeRuleAccess().getRule();
-	}
-	
-	//RealTypeRule returns types::RealType:
-	//    {types::RealType}
-	//    'real'
-	//;
-	public BaseLanguageGrammarAccess.RealTypeRuleElements getRealTypeRuleAccess() {
-		return gaBaseLanguage.getRealTypeRuleAccess();
-	}
-	
-	public ParserRule getRealTypeRuleRule() {
-		return getRealTypeRuleAccess().getRule();
-	}
-	
-	//BooleanTypeRule returns types::BooleanType:
-	//    {types::BooleanType}
-	//    'boolean'
-	//;
-	public BaseLanguageGrammarAccess.BooleanTypeRuleElements getBooleanTypeRuleAccess() {
-		return gaBaseLanguage.getBooleanTypeRuleAccess();
-	}
-	
-	public ParserRule getBooleanTypeRuleRule() {
-		return getBooleanTypeRuleAccess().getRule();
-	}
-	
-	//VoidTypeRule returns types::VoidType:
-	//    {types::VoidType}
-	//    'void'
-	//;
-	public BaseLanguageGrammarAccess.VoidTypeRuleElements getVoidTypeRuleAccess() {
-		return gaBaseLanguage.getVoidTypeRuleAccess();
-	}
-	
-	public ParserRule getVoidTypeRuleRule() {
-		return getVoidTypeRuleAccess().getRule();
-	}
-	
-	//ArrayTypeRule returns types::ArrayType:
-	//    'array'     elements = TypeRule
-	//;
-	public BaseLanguageGrammarAccess.ArrayTypeRuleElements getArrayTypeRuleAccess() {
-		return gaBaseLanguage.getArrayTypeRuleAccess();
-	}
-	
-	public ParserRule getArrayTypeRuleRule() {
-		return getArrayTypeRuleAccess().getRule();
-	}
-	
-	//FunctionDefinitionRule returns FunctionDefinition:
-	//    (constraints += ConstraintRule)*
-	//    'def' type = TypeRule name = StringOrId '(' (parameters+=ParameterRule (',' parameters+=ParameterRule)*)? ')' ';'
-	//;
-	public BaseLanguageGrammarAccess.FunctionDefinitionRuleElements getFunctionDefinitionRuleAccess() {
-		return gaBaseLanguage.getFunctionDefinitionRuleAccess();
-	}
-	
-	public ParserRule getFunctionDefinitionRuleRule() {
-		return getFunctionDefinitionRuleAccess().getRule();
-	}
-	
-	//ConstantDefinitionRule returns ConstantDefinition:
-	//    'const' type = TypeRule name = StringOrId ':=' value = ExpressionRule ';'
-	//;
-	public BaseLanguageGrammarAccess.ConstantDefinitionRuleElements getConstantDefinitionRuleAccess() {
-		return gaBaseLanguage.getConstantDefinitionRuleAccess();
-	}
-	
-	public ParserRule getConstantDefinitionRuleRule() {
-		return getConstantDefinitionRuleAccess().getRule();
-	}
-	
-	//ParameterRule returns Parameter:
-	//    (constraints += ConstraintRule)*
-	//    type = TypeRule name = StringOrId
-	//;
-	public BaseLanguageGrammarAccess.ParameterRuleElements getParameterRuleAccess() {
-		return gaBaseLanguage.getParameterRuleAccess();
-	}
-	
-	public ParserRule getParameterRuleRule() {
-		return getParameterRuleAccess().getRule();
+	public EnumRule getScaleTypeRule() {
+		return getScaleTypeAccess().getRule();
 	}
 	
 	//ImportRule returns Import:
@@ -1969,6 +1759,16 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	///*
+	// * A name. Unlike the ID of Xtext, it has no escape '^', which is the operator of powers: a keyword
+	// * as a name is written in quotes, e.g. 'data'.
+	// */
+	//@Override
+	//terminal ID: ('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
+	public TerminalRule getIDRule() {
+		return gaBaseLanguage.getIDRule();
+	}
+	
+	///*
 	// * Numbers have no sign: a negative number is a unary minus applied to the number, so that
 	// * '4-1' is a subtraction.
 	// */
@@ -1994,11 +1794,6 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	//    "'" ( '\\' . /* 'b'|'t'|'n'|'f'|'r'|'u'|'"'|"'"|'\\' */ | !('\\'|"'") )* "'";
 	public TerminalRule getQUOTED_IDRule() {
 		return gaBaseLanguage.getQUOTED_IDRule();
-	}
-	
-	//terminal ID: '^'?('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
-	public TerminalRule getIDRule() {
-		return gaTerminals.getIDRule();
 	}
 	
 	//terminal ML_COMMENT : '/*' -> '*/';

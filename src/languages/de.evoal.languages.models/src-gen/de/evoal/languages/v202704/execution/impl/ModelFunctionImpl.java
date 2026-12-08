@@ -6,7 +6,7 @@ package de.evoal.languages.v202704.execution.impl;
 import de.evoal.languages.v202704.execution.Block;
 import de.evoal.languages.v202704.execution.ExecutionPackage;
 import de.evoal.languages.v202704.execution.ModelFunction;
-import de.evoal.languages.v202704.execution.Variable;
+import de.evoal.languages.v202704.execution.NamedVariable;
 
 import java.util.Collection;
 
@@ -68,7 +68,7 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction
 	 * @generated
 	 * @ordered
 	 */
-	protected EList<Variable> variables;
+	protected EList<NamedVariable> variables;
 
 	/**
 	 * The cached value of the '{@link #getBody() <em>Body</em>}' containment reference.
@@ -132,11 +132,11 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction
 	 * @generated
 	 */
 	@Override
-	public EList<Variable> getVariables()
+	public EList<NamedVariable> getVariables()
 	{
 		if (variables == null)
 		{
-			variables = new EObjectContainmentEList<Variable>(Variable.class, this, ExecutionPackage.MODEL_FUNCTION__VARIABLES);
+			variables = new EObjectContainmentEList<NamedVariable>(NamedVariable.class, this, ExecutionPackage.MODEL_FUNCTION__VARIABLES);
 		}
 		return variables;
 	}
@@ -245,7 +245,7 @@ public class ModelFunctionImpl extends FunctionImpl implements ModelFunction
 				return;
 			case ExecutionPackage.MODEL_FUNCTION__VARIABLES:
 				getVariables().clear();
-				getVariables().addAll((Collection<? extends Variable>)newValue);
+				getVariables().addAll((Collection<? extends NamedVariable>)newValue);
 				return;
 			case ExecutionPackage.MODEL_FUNCTION__BODY:
 				setBody((Block)newValue);

@@ -4,31 +4,40 @@ grammar de.evoal.languages.base.dsl.BaseLanguage with org.eclipse.xtext.common.T
 import "https://evoal.de/v202704/languages/base" 
 import "https://evoal.de/v202704/languages/base/definitions"
 import "https://evoal.de/v202704/languages/base/expressions" 
-import "https://evoal.de/v202704/languages/base/types"  as types
 import "http://www.eclipse.org/emf/2002/Ecore" as ecore
 
+/*
+ * The expressions, from the lowest to the highest precedence. An object of a level exists only if
+ * its operator occurs: '3' is an IntegerLiteral, and '1 + 2 + 3' is one AddOrSubtractExpression.
+ * Parentheses have no object of their own.
+ */
 ExpressionRule returns Expression:
 	OrExpressionRule
 ;
 
-OrExpressionRule returns OrExpression:
-	subExpressions += XorExpressionRule ( "OR" subExpressions += XorExpressionRule )*
+OrExpressionRule returns Expression:
+	XorExpressionRule
+	({OrExpression.subExpressions += current} ("OR" subExpressions += XorExpressionRule)+)?
 ;
 
-XorExpressionRule returns XorExpression:
-	subExpressions += AndExpressionRule ( "XOR" subExpressions += AndExpressionRule )*
+XorExpressionRule returns Expression:
+	AndExpressionRule
+	({XorExpression.subExpressions += current} ("XOR" subExpressions += AndExpressionRule)+)?
 ;
 
-AndExpressionRule returns AndExpression:
-	subExpressions += NotExpressionRule ( "AND" subExpressions += NotExpressionRule )*
+AndExpressionRule returns Expression:
+	NotExpressionRule
+	({AndExpression.subExpressions += current} ("AND" subExpressions += NotExpressionRule)+)?
 ;
 
-NotExpressionRule returns NotExpression:
-	( negated ?= "!")? operand = ComparisonExpressionRule
+NotExpressionRule returns Expression:
+	ComparisonExpressionRule
+	| {NotExpression} "!" operand = ComparisonExpressionRule
 ;
 
-ComparisonExpressionRule returns ComparisonExpression:
-	leftOperand = AddOrSubtractExpressionRule ( comparison += PartialComparisonExpressionRule )*
+ComparisonExpressionRule returns Expression:
+	AddOrSubtractExpressionRule
+	({ComparisonExpression.leftOperand = current} (comparison += PartialComparisonExpressionRule)+)?
 ;
 
 PartialComparisonExpressionRule returns PartialComparisonExpression :
@@ -44,49 +53,51 @@ enum ComparisonOperatorRule returns ComparisonOperator :
 	LessThan = "<"
 ;
 
-AddOrSubtractExpressionRule returns AddOrSubtractExpression:
-	leftOperand = MultiplyDivideModuloExpressionRule (operators+=AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)*
+AddOrSubtractExpressionRule returns Expression:
+	MultiplyDivideModuloExpressionRule
+	({AddOrSubtractExpression.leftOperand = current}
+	 (operators += AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)+)?
 ;
 
 enum AddOrSubtractOperatorRule returns AddOrSubtractOperator:
 	Add = '+' | Subtract = '-'
 ;
 
-MultiplyDivideModuloExpressionRule returns MultiplyDivideModuloExpression :
-	leftOperand = PowerOfExpressionRule (operators+= MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)*
+MultiplyDivideModuloExpressionRule returns Expression:
+	PowerOfExpressionRule
+	({MultiplyDivideModuloExpression.leftOperand = current}
+	 (operators += MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)+)?
 ;
 
 enum MultiplyDivideModuloOperatorRule returns MultiplyDivideModuloOperator:
 	Multiply = '*' | Divide = "/" | Modulo = '%'
 ;
 
-PowerOfExpressionRule returns PowerOfExpression :
-	leftOperand = UnaryAddOrSubtractExpressionRule ('^' rightOperand = PowerOfExpressionRule)?
+PowerOfExpressionRule returns Expression:
+	UnaryAddOrSubtractExpressionRule
+	({PowerOfExpression.leftOperand = current} '^' rightOperand = PowerOfExpressionRule)?
 ;
 
-UnaryAddOrSubtractExpressionRule returns UnaryAddOrSubtractExpression :
-	( operators+=AddOrSubtractOperatorRule )* subExpression = ReadExpressionRule
+UnaryAddOrSubtractExpressionRule returns Expression:
+	PrimaryExpressionRule
+	| {UnaryAddOrSubtractExpression} (operators += AddOrSubtractOperatorRule)+ subExpression = PrimaryExpressionRule
 ;
 
-ReadExpressionRule returns ReadExpression:
+PrimaryExpressionRule returns Expression:
 	ArrayRule
 	| CallRule
 	| LiteralRule
-	| ParenthesesRule
+	| '(' ExpressionRule ')'
 	| PathExpressionRule
-	| ReferenceRule;
+	| ReferenceRule
+;
 
 /**
- * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']). The elements use
- * OrExpressionRule, the expression rule whose type fits Array.values (ReadExpression).
+ * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']).
  */
 ArrayRule returns Array:
 	{Array}
-	'[' (values += OrExpressionRule (',' values += OrExpressionRule)* )? ']'
-;
-
-ParenthesesRule returns Parentheses:
-	'(' subExpression = ExpressionRule ')'
+	'[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 ;
 
 /**
@@ -101,8 +112,8 @@ CallRule returns Call:
 	function=[FunctionDefinition|QualifiedName] '(' (parameters += ExpressionRule (',' parameters += ExpressionRule)* )? ')'
 ;
 
-ReferenceRule returns ReadExpression:
-	ValuelDefinitionReferenceRule
+ReferenceRule returns Expression:
+	ValueDefinitionReferenceRule
 	| TypeDefinitionReferenceRule
 	| AttributeReferenceRule
 ;
@@ -118,9 +129,10 @@ AttributeReferenceRule returns AttributeReference:
 ;
 
 /**
- * Allows us to reference an enum literal.
+ * A named value: a constant, an enum literal, an attribute of the type that an annotation is on,
+ * a loop variable or a pipeline.
  */
-ValuelDefinitionReferenceRule returns ValueDefinitionReference:
+ValueDefinitionReferenceRule returns ValueDefinitionReference:
 	definition = [ValueDefinition|QualifiedName]
 ;
 
@@ -184,110 +196,26 @@ BooleanLiteralRule returns BooleanLiteral:
 	{BooleanLiteral} (literal ?= 'true' |  'false')
 ;
 
-ClassDefinitionRule returns ClassDefinition:
-	(constraints += ConstraintRule)*
-	(abstract?='abstract')? 'type' name = StringOrId ('extends' superType = [ClassDefinition|QualifiedName])? '{'
-		attributes += AttributeDefinitionRule*
-	'}'
-;
-
 ConstraintRule returns Instance:
 	'@' InstanceLiteralRule
 ;
 
-AttributeDefinitionRule returns AttributeDefinition:
+EnumTypeDefinitionRule returns EnumDefinition:
 	(constraints += ConstraintRule)*
-	name = StringOrId ':' (optional ?= 'optional')? type = TypeRule (':=' initialisation = ExpressionRule)? ';'
+	scale = ScaleType
+	'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
+	';'
 ;
 
-TypeRule returns types::Type:
-	ArrayTypeRule
-	| BaseTypeRule
-	| TypeReferenceRule
-	| EnumReferenceRule
-	| ExpressionTypeRule
-	| LiteralTypeRule
-	| DataTypeRule
-	| PathTypeRule
+EnumLiteralRule returns EnumLiteralDefinition:
+	name = StringOrId
 ;
 
-BaseTypeRule returns types::BaseType:
-	StringTypeRule
-	| IntTypeRule
-	| RealTypeRule
-	| BooleanTypeRule
-	| VoidTypeRule	
-;
-
-EnumReferenceRule returns  types::EnumDefinitionReference:
-	'enum' definition = [EnumDefinition|QualifiedName]
-;
-
-TypeReferenceRule returns types::ClassDefinitionReference:
-	'instance' definition = [ClassDefinition|QualifiedName]
-;
-
-LiteralTypeRule returns types::LiteralType:
-	{types::LiteralType} 'literal'
-;
-
-DataTypeRule returns types::DataType:
-	{types::DataType}
-	'data'
-;
-
-PathTypeRule returns types::PathType:
-	{types::PathType}
-	'path'
-;
-
-StringTypeRule returns types::StringType:
-	{types::StringType}
-	'string'
-;
-
-ExpressionTypeRule returns types::ExpressionType:
-	{types::ExpressionType}
-	'expression'
-;
-
-IntTypeRule returns types::IntType:
-	{types::IntType}
-	'int'
-;
-
-RealTypeRule returns types::RealType:
-	{types::RealType}
-	'real'
-;
-
-BooleanTypeRule returns types::BooleanType:
-	{types::BooleanType}
-	'boolean'
-;
-
-
-VoidTypeRule returns types::VoidType:
-	{types::VoidType}
-	'void'
-;
-
-ArrayTypeRule returns types::ArrayType:
-	'array'	 elements = TypeRule
-;
-
-FunctionDefinitionRule returns FunctionDefinition:
-	(constraints += ConstraintRule)*
-	'def' type = TypeRule name = StringOrId '(' (parameters+=ParameterRule (',' parameters+=ParameterRule)*)? ')' ';'
-;
-
-ConstantDefinitionRule returns ConstantDefinition:
-	'const' type = TypeRule name = StringOrId ':=' value = ExpressionRule ';'
-;
-
-ParameterRule returns Parameter:
-	(constraints += ConstraintRule)*
-	type = TypeRule name = StringOrId
+enum ScaleType returns ScaleType:
+	Nominal = 'nominal' |
+	Ordinal = 'ordinal' |
+	Cardinal = 'cardinal' |
+	Quotient = 'quotient'
 ;
 
 ImportRule returns Import:
@@ -305,6 +233,13 @@ terminal fragment DIGIT: '0'..'9';
 terminal fragment EXPONENT: ('e'|'E') ('+'|'-')? DIGIT+;
 
 /*
+ * A name. Unlike the ID of Xtext, it has no escape '^', which is the operator of powers: a keyword
+ * as a name is written in quotes, e.g. 'data'.
+ */
+@Override
+terminal ID: ('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
+
+/*
  * Numbers have no sign: a negative number is a unary minus applied to the number, so that
  * '4-1' is a subtraction.
  */
@@ -318,7 +253,3 @@ terminal STRING:
 	
 terminal QUOTED_ID:
 	"'" ( '\\' . /* 'b'|'t'|'n'|'f'|'r'|'u'|'"'|"'"|'\\' */ | !('\\'|"'") )* "'";
-
-
-
-

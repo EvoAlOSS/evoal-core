@@ -17,10 +17,13 @@ import org.eclipse.emf.ecore.EReference;
  *   feature holds a list. The root of the tree has the path {@code /}.
  * <p>
  * The path names a component instance, e.g., in the name of its random stream. It changes when
- *   an attribute on the path is renamed or the configuration is restructured. The built-in
- *   functions of an MLL pipeline, e.g. the resampling schemes, have no runtime configuration
- *   and name their instance in the parsed MLL file instead, whose path also changes when a
- *   statement is added before it.
+ *   an attribute on the path is renamed or the configuration is restructured.
+ * <p>
+ * In an MLL file, a path through the arguments of a statement also changes when a statement is
+ *   added before it. This concerns the learners in the steps of the arguments, e.g. gradient
+ *   boosting or the random tie-breaking of kNN, and the built-in functions, e.g. the resampling
+ *   schemes, which have no runtime configuration and name their instance in the parsed MLL file
+ *   instead.
  */
 public final class ConfigurationPath {
     /**

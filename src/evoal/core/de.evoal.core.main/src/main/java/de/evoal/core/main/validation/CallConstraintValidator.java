@@ -24,6 +24,7 @@ import de.evoal.languages.v202704.base.expressions.Expression;
  * Checks every call of a DL function ({@code def}) against the annotations of its parameters,
  *   e.g. {@code correlation(data 'x', data 'y', 1.5)} against the bounds of
  *   {@code coefficient}, when a file is loaded, see {@link ConstraintValidator#checkArgument}.
+ *   This includes the calls that are statements of a generator or MLL file.
  */
 @Slf4j
 @ApplicationScoped

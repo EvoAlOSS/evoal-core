@@ -29,10 +29,8 @@ import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
-import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
 import de.evoal.languages.v202704.base.expressions.SiPrefix;
-import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.types.EnumDefinitionReference;
 
@@ -70,25 +68,15 @@ public class ValueConverterTest {
         return literal;
     }
 
-    private static PowerOfExpression power(final int value) {
-        final UnaryAddOrSubtractExpression unary = ExpressionsFactory.eINSTANCE.createUnaryAddOrSubtractExpression();
-        unary.setSubExpression(integer(value));
-
-        final PowerOfExpression power = ExpressionsFactory.eINSTANCE.createPowerOfExpression();
-        power.setLeftOperand(unary);
-
-        return power;
-    }
-
     /**
      * @return {@code dividend / divisor}.
      */
     private static MultiplyDivideModuloExpression quotient(final int dividend, final int divisor) {
         final MultiplyDivideModuloExpression quotient = ExpressionsFactory.eINSTANCE
                                                                           .createMultiplyDivideModuloExpression();
-        quotient.setLeftOperand(power(dividend));
+        quotient.setLeftOperand(integer(dividend));
         quotient.getOperators().add(MultiplyDivideModuloOperator.DIVIDE);
-        quotient.getOperands().add(power(divisor));
+        quotient.getOperands().add(integer(divisor));
 
         return quotient;
     }

@@ -14,13 +14,9 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.interpreter.ConstantEvaluator;
-import de.evoal.languages.v202704.base.expressions.Array;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
-
-import de.evoal.core.api.languages.base.ElementSwitch;
-import de.evoal.core.api.utils.ConstantSwitch;
 
 /**
  * Tests how the languages parse and compute arithmetic (#332). Numbers have no sign of their
@@ -125,47 +121,6 @@ public class ExpressionArithmeticTest {
             // when, then
             // only parsed: the function is not defined here
             parse("range(-5.12, -3.00)");
-        }
-    }
-
-    @Nested
-    @DisplayName("given an array with elements with and without operators")
-    public class GivenAnArrayWithAndWithoutOperators {
-        @Test
-        public void onlyTheElementWithoutOperatorIsFound() {
-            // given
-            final Expression array = parse("[1, - 2, 1 + 2]");
-
-            // when
-            final Array arrayElement = (Array) ElementSwitch.elementOf(array).orElseThrow();
-            final List<Expression> elements = List.copyOf(arrayElement.getValues());
-
-            // then
-            Assertions.assertTrue(ElementSwitch.elementOf(elements.get(0)).isPresent());
-            Assertions.assertTrue(ElementSwitch.elementOf(elements.get(1)).isEmpty());
-            Assertions.assertTrue(ElementSwitch.elementOf(elements.get(2)).isEmpty());
-        }
-    }
-
-    @Nested
-    @DisplayName("given a negative constant")
-    public class GivenANegativeConstant {
-        @Test
-        public void theFoundConstantKeepsItsSign() {
-            // given
-            final Expression negativeInteger = parse("-4");
-            final Expression negativeReal = parse("-2.5");
-            final Expression doubleNegation = parse("- - 4");
-
-            // when
-            final Object negativeIntegerConstant = ConstantSwitch.findConstant(negativeInteger);
-            final Object negativeRealConstant = ConstantSwitch.findConstant(negativeReal);
-            final Object doubleNegationConstant = ConstantSwitch.findConstant(doubleNegation);
-
-            // then
-            Assertions.assertEquals(-4, negativeIntegerConstant);
-            Assertions.assertEquals(-2.5, negativeRealConstant);
-            Assertions.assertEquals(4, doubleNegationConstant);
         }
     }
 }

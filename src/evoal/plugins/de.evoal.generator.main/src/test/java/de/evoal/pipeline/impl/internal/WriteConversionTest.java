@@ -12,9 +12,10 @@ import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ValueConverter;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.expressions.Array;
-import de.evoal.languages.v202704.execution.CallBuiltinFunction;
+import de.evoal.languages.v202704.base.expressions.Call;
+import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
+import de.evoal.languages.v202704.execution.CallStatement;
 import de.evoal.languages.v202704.execution.NamedVariable;
-import de.evoal.languages.v202704.execution.VariableReference;
 import de.evoal.languages.v202704.generator.GeneratorModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.core.CorePackage;
@@ -27,13 +28,27 @@ import de.evoal.models.v202704.pipeline.PipelineModule;
  *   ({@link FiniteSteps}).
  */
 public class WriteConversionTest {
-    private static CallBuiltinFunction convert(final String file) {
+    private static Call convert(final String file) {
         final GeneratorModule module = LanguageHelper.loadFromClasspath("de/evoal/pipeline/test/" + file);
+        final PipelineModule converted = convert(module);
+        final CallStatement statement = (CallStatement) converted.getProgram()
+                                                                 .getMain()
+                                                                 .getBody()
+                                                                 .getStatements()
+                                                                 .getFirst();
+
+        return statement.getCall();
+    }
+
+    /**
+     * Converts a module whose configurations have to be transformed, e.g. those of steps.
+     */
+    static PipelineModule convert(final GeneratorModule module) {
         final Space space = new Space(new EClassProvider().eClassFor(module));
         final GeneratorModelTransformer transformer = new GeneratorModelTransformer();
 
-        // the write statement creates the configurations of 'empty', 'limit' and 'writer',
-        // which needs the beans that CDI injects at run time
+        // steps have configurations, and the write statement creates those of 'empty', 'limit' and
+        // 'writer', which needs the beans that CDI injects at run time
         final DynamicEClassProvider provider = new DynamicEClassProvider();
         final ValueConverter converter = new ValueConverter();
         inject(converter, "helper", new EAnnotationHelper());
@@ -43,13 +58,7 @@ public class WriteConversionTest {
         // the @PostConstruct of the transformer
         provider.registerPackage(CorePackage.eINSTANCE);
 
-        final PipelineModule converted = new GeneratorDSLConverter(space, transformer).convert(module);
-
-        return (CallBuiltinFunction) converted.getProgram()
-                                              .getMain()
-                                              .getBody()
-                                              .getStatements()
-                                              .getFirst();
+        return new GeneratorDSLConverter(space, transformer).convert(module);
     }
 
     private static void inject(final Object target, final String name, final Object value) {
@@ -69,18 +78,18 @@ public class WriteConversionTest {
         throw new IllegalStateException(target.getClass() + " has no field '" + name + "'.");
     }
 
-    private static List<PipelineDefinition> pipelinesOf(final CallBuiltinFunction call) {
+    private static List<PipelineDefinition> pipelinesOf(final Call call) {
         final Array pipelines = (Array) call.getParameters().getLast();
 
         return pipelines.getValues()
                         .stream()
-                        .map(VariableReference.class::cast)
-                        .map(VariableReference::getVariable)
+                        .map(ValueDefinitionReference.class::cast)
+                        .map(ValueDefinitionReference::getDefinition)
                         .map(PipelineDefinition.class::cast)
                         .toList();
     }
 
-    private static List<String> namesOf(final CallBuiltinFunction call) {
+    private static List<String> namesOf(final Call call) {
         return pipelinesOf(call).stream()
                                 .map(NamedVariable::getName)
                                 .toList();
@@ -88,9 +97,9 @@ public class WriteConversionTest {
 
     @Test
     public void aCountCallsGenerateWithTheLimit() {
-        final CallBuiltinFunction call = convert("write-count.generator");
+        final Call call = convert("write-count.generator");
 
-        Assertions.assertEquals("generate", call.getDefinition().getName());
+        Assertions.assertEquals("generate", call.getFunction().getName());
         Assertions.assertEquals(3, call.getParameters().size());
         Assertions.assertEquals(List.of(GeneratorDSLConverter.EMPTY_PIPELINE, "main", GeneratorDSLConverter.LIMIT_PIPELINE,
                                         GeneratorDSLConverter.WRITER_PIPELINE),
@@ -98,10 +107,19 @@ public class WriteConversionTest {
     }
 
     @Test
-    public void allSamplesCallsGenerateAllWithoutTheLimit() {
-        final CallBuiltinFunction call = convert("write-all.generator");
+    public void aPipelineMayBeExecutedTwice() {
+        final Call call = convert("write-twice.generator");
 
-        Assertions.assertEquals("generate-all", call.getDefinition().getName());
+        Assertions.assertEquals(List.of(GeneratorDSLConverter.EMPTY_PIPELINE, "main", "main",
+                                        GeneratorDSLConverter.LIMIT_PIPELINE, GeneratorDSLConverter.WRITER_PIPELINE),
+                                namesOf(call));
+    }
+
+    @Test
+    public void allSamplesCallsGenerateAllWithoutTheLimit() {
+        final Call call = convert("write-all.generator");
+
+        Assertions.assertEquals("generate-all", call.getFunction().getName());
         Assertions.assertEquals(2, call.getParameters().size());
         Assertions.assertEquals(List.of(GeneratorDSLConverter.EMPTY_PIPELINE, "main", GeneratorDSLConverter.WRITER_PIPELINE),
                                 namesOf(call));

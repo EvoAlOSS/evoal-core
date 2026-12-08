@@ -4,8 +4,8 @@
 package de.evoal.languages.v202704.base.expressions.impl;
 
 import de.evoal.languages.v202704.base.expressions.AndExpression;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
-import de.evoal.languages.v202704.base.expressions.NotExpression;
 
 import java.util.Collection;
 
@@ -32,7 +32,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class AndExpressionImpl extends ReadExpressionImpl implements AndExpression
+public class AndExpressionImpl extends ExpressionImpl implements AndExpression
 {
 	/**
 	 * The cached value of the '{@link #getSubExpressions() <em>Sub Expressions</em>}' containment reference list.
@@ -42,7 +42,7 @@ public class AndExpressionImpl extends ReadExpressionImpl implements AndExpressi
 	 * @generated
 	 * @ordered
 	 */
-	protected EList<NotExpression> subExpressions;
+	protected EList<Expression> subExpressions;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -71,11 +71,11 @@ public class AndExpressionImpl extends ReadExpressionImpl implements AndExpressi
 	 * @generated
 	 */
 	@Override
-	public EList<NotExpression> getSubExpressions()
+	public EList<Expression> getSubExpressions()
 	{
 		if (subExpressions == null)
 		{
-			subExpressions = new EObjectContainmentEList<NotExpression>(NotExpression.class, this, ExpressionsPackage.AND_EXPRESSION__SUB_EXPRESSIONS);
+			subExpressions = new EObjectContainmentEList<Expression>(Expression.class, this, ExpressionsPackage.AND_EXPRESSION__SUB_EXPRESSIONS);
 		}
 		return subExpressions;
 	}
@@ -125,7 +125,7 @@ public class AndExpressionImpl extends ReadExpressionImpl implements AndExpressi
 		{
 			case ExpressionsPackage.AND_EXPRESSION__SUB_EXPRESSIONS:
 				getSubExpressions().clear();
-				getSubExpressions().addAll((Collection<? extends NotExpression>)newValue);
+				getSubExpressions().addAll((Collection<? extends Expression>)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);

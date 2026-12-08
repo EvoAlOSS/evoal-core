@@ -30,7 +30,7 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class AttributeReferenceImpl extends ReadExpressionImpl implements AttributeReference
+public class AttributeReferenceImpl extends ExpressionImpl implements AttributeReference
 {
 	/**
 	 * The cached value of the '{@link #getTarget() <em>Target</em>}' containment reference.

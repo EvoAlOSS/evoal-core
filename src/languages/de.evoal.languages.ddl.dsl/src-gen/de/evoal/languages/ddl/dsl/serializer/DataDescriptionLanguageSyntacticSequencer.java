@@ -25,6 +25,8 @@ public class DataDescriptionLanguageSyntacticSequencer extends AbstractSyntactic
 	protected AbstractElementAlias match_DataDescriptionModelRule___ConstraintsKeyword_6_0_ColonKeyword_6_1__q;
 	protected AbstractElementAlias match_DataDescriptionModelRule___DataKeyword_5_0_ColonKeyword_5_1__q;
 	protected AbstractElementAlias match_DataDescriptionModelRule___TypesKeyword_4_0_ColonKeyword_4_1__q;
+	protected AbstractElementAlias match_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_a;
+	protected AbstractElementAlias match_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_p;
 	
 	@Inject
 	protected void init(IGrammarAccess access) {
@@ -32,6 +34,8 @@ public class DataDescriptionLanguageSyntacticSequencer extends AbstractSyntactic
 		match_DataDescriptionModelRule___ConstraintsKeyword_6_0_ColonKeyword_6_1__q = new GroupAlias(false, true, new TokenAlias(false, false, grammarAccess.getDataDescriptionModelRuleAccess().getConstraintsKeyword_6_0()), new TokenAlias(false, false, grammarAccess.getDataDescriptionModelRuleAccess().getColonKeyword_6_1()));
 		match_DataDescriptionModelRule___DataKeyword_5_0_ColonKeyword_5_1__q = new GroupAlias(false, true, new TokenAlias(false, false, grammarAccess.getDataDescriptionModelRuleAccess().getDataKeyword_5_0()), new TokenAlias(false, false, grammarAccess.getDataDescriptionModelRuleAccess().getColonKeyword_5_1()));
 		match_DataDescriptionModelRule___TypesKeyword_4_0_ColonKeyword_4_1__q = new GroupAlias(false, true, new TokenAlias(false, false, grammarAccess.getDataDescriptionModelRuleAccess().getTypesKeyword_4_0()), new TokenAlias(false, false, grammarAccess.getDataDescriptionModelRuleAccess().getColonKeyword_4_1()));
+		match_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_a = new TokenAlias(true, true, grammarAccess.getPrimaryExpressionRuleAccess().getLeftParenthesisKeyword_3_0());
+		match_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_p = new TokenAlias(true, false, grammarAccess.getPrimaryExpressionRuleAccess().getLeftParenthesisKeyword_3_0());
 	}
 	
 	@Override
@@ -52,6 +56,10 @@ public class DataDescriptionLanguageSyntacticSequencer extends AbstractSyntactic
 				emit_DataDescriptionModelRule___DataKeyword_5_0_ColonKeyword_5_1__q(semanticObject, getLastNavigableState(), syntaxNodes);
 			else if (match_DataDescriptionModelRule___TypesKeyword_4_0_ColonKeyword_4_1__q.equals(syntax))
 				emit_DataDescriptionModelRule___TypesKeyword_4_0_ColonKeyword_4_1__q(semanticObject, getLastNavigableState(), syntaxNodes);
+			else if (match_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_a.equals(syntax))
+				emit_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_a(semanticObject, getLastNavigableState(), syntaxNodes);
+			else if (match_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_p.equals(syntax))
+				emit_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_p(semanticObject, getLastNavigableState(), syntaxNodes);
 			else acceptNodes(getLastNavigableState(), syntaxNodes);
 		}
 	}
@@ -102,6 +110,65 @@ public class DataDescriptionLanguageSyntacticSequencer extends AbstractSyntactic
 	 * </pre>
 	 */
 	protected void emit_DataDescriptionModelRule___TypesKeyword_4_0_ColonKeyword_4_1__q(EObject semanticObject, ISynNavigable transition, List<INode> nodes) {
+		acceptNodes(transition, nodes);
+	}
+	
+	/**
+	 * <pre>
+	 * Ambiguous syntax:
+	 *     '('*
+	 *
+	 * This ambiguous syntax occurs at:
+	 *     (rule start) (ambiguity) '!' operand=ComparisonExpressionRule
+	 *     (rule start) (ambiguity) '[' ']' (rule start)
+	 *     (rule start) (ambiguity) '[' values+=ExpressionRule
+	 *     (rule start) (ambiguity) 'data' definition=[BaseDataDescription|QualifiedName]
+	 *     (rule start) (ambiguity) 'false' (rule start)
+	 *     (rule start) (ambiguity) 'instance' definition=[StructuredDataDescription|QualifiedName]
+	 *     (rule start) (ambiguity) 'path' path=STRING
+	 *     (rule start) (ambiguity) 'self' '.' attribute=[AttributeDefinition|StringOrId]
+	 *     (rule start) (ambiguity) definition=[ClassDefinition|QualifiedName]
+	 *     (rule start) (ambiguity) definition=[ValueDefinition|QualifiedName]
+	 *     (rule start) (ambiguity) function=[FunctionDefinition|QualifiedName]
+	 *     (rule start) (ambiguity) literal=DOUBLE
+	 *     (rule start) (ambiguity) literal=INT
+	 *     (rule start) (ambiguity) literal=STRING
+	 *     (rule start) (ambiguity) literal?='true'
+	 *     (rule start) (ambiguity) operators+=AddOrSubtractOperatorRule
+	 *     (rule start) (ambiguity) {AddOrSubtractExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {AndExpression.subExpressions+=}
+	 *     (rule start) (ambiguity) {AttributeReference.target=}
+	 *     (rule start) (ambiguity) {ComparisonExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {MultiplyDivideModuloExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {OrExpression.subExpressions+=}
+	 *     (rule start) (ambiguity) {PowerOfExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {XorExpression.subExpressions+=}
+	 
+	 * </pre>
+	 */
+	protected void emit_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_a(EObject semanticObject, ISynNavigable transition, List<INode> nodes) {
+		acceptNodes(transition, nodes);
+	}
+	
+	/**
+	 * <pre>
+	 * Ambiguous syntax:
+	 *     '('+
+	 *
+	 * This ambiguous syntax occurs at:
+	 *     (rule start) (ambiguity) '!' operand=ComparisonExpressionRule
+	 *     (rule start) (ambiguity) operators+=AddOrSubtractOperatorRule
+	 *     (rule start) (ambiguity) {AddOrSubtractExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {AndExpression.subExpressions+=}
+	 *     (rule start) (ambiguity) {ComparisonExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {MultiplyDivideModuloExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {OrExpression.subExpressions+=}
+	 *     (rule start) (ambiguity) {PowerOfExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {XorExpression.subExpressions+=}
+	 
+	 * </pre>
+	 */
+	protected void emit_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_p(EObject semanticObject, ISynNavigable transition, List<INode> nodes) {
 		acceptNodes(transition, nodes);
 	}
 	

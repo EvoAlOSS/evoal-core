@@ -28,7 +28,6 @@ import de.evoal.languages.v202704.dl.DlPackage;
 import de.evoal.languages.v202704.dl.impl.DlPackageImpl;
 
 import de.evoal.languages.v202704.execution.Block;
-import de.evoal.languages.v202704.execution.CallBuiltinFunction;
 import de.evoal.languages.v202704.execution.CallModelFunction;
 import de.evoal.languages.v202704.execution.CallStatement;
 import de.evoal.languages.v202704.execution.CounterRange;
@@ -42,8 +41,6 @@ import de.evoal.languages.v202704.execution.Program;
 import de.evoal.languages.v202704.execution.Range;
 import de.evoal.languages.v202704.execution.Statement;
 import de.evoal.languages.v202704.execution.ValueRange;
-import de.evoal.languages.v202704.execution.Variable;
-import de.evoal.languages.v202704.execution.VariableReference;
 
 import de.evoal.languages.v202704.generator.GeneratorPackage;
 
@@ -119,13 +116,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private EClass callBuiltinFunctionEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
 	private EClass blockEClass = null;
 
 	/**
@@ -155,20 +145,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	private EClass valueRangeEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	private EClass variableReferenceEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	private EClass variableEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -404,6 +380,17 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
+	public EReference getCallStatement_Call()
+	{
+		return (EReference)callStatementEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getCallModelFunction()
 	{
 		return callModelFunctionEClass;
@@ -418,39 +405,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	public EReference getCallModelFunction_Function()
 	{
 		return (EReference)callModelFunctionEClass.getEStructuralFeatures().get(0);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EClass getCallBuiltinFunction()
-	{
-		return callBuiltinFunctionEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getCallBuiltinFunction_Definition()
-	{
-		return (EReference)callBuiltinFunctionEClass.getEStructuralFeatures().get(0);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getCallBuiltinFunction_Parameters()
-	{
-		return (EReference)callBuiltinFunctionEClass.getEStructuralFeatures().get(1);
 	}
 
 	/**
@@ -602,53 +556,9 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 	 * @generated
 	 */
 	@Override
-	public EClass getVariableReference()
-	{
-		return variableReferenceEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getVariableReference_Variable()
-	{
-		return (EReference)variableReferenceEClass.getEStructuralFeatures().get(0);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EClass getVariable()
-	{
-		return variableEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
 	public EClass getNamedVariable()
 	{
 		return namedVariableEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getNamedVariable_Name()
-	{
-		return (EAttribute)namedVariableEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -697,13 +607,10 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		statementEClass = createEClass(STATEMENT);
 
 		callStatementEClass = createEClass(CALL_STATEMENT);
+		createEReference(callStatementEClass, CALL_STATEMENT__CALL);
 
 		callModelFunctionEClass = createEClass(CALL_MODEL_FUNCTION);
 		createEReference(callModelFunctionEClass, CALL_MODEL_FUNCTION__FUNCTION);
-
-		callBuiltinFunctionEClass = createEClass(CALL_BUILTIN_FUNCTION);
-		createEReference(callBuiltinFunctionEClass, CALL_BUILTIN_FUNCTION__DEFINITION);
-		createEReference(callBuiltinFunctionEClass, CALL_BUILTIN_FUNCTION__PARAMETERS);
 
 		blockEClass = createEClass(BLOCK);
 		createEReference(blockEClass, BLOCK__STATEMENTS);
@@ -723,13 +630,7 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		valueRangeEClass = createEClass(VALUE_RANGE);
 		createEReference(valueRangeEClass, VALUE_RANGE__ELEMENTS);
 
-		variableReferenceEClass = createEClass(VARIABLE_REFERENCE);
-		createEReference(variableReferenceEClass, VARIABLE_REFERENCE__VARIABLE);
-
-		variableEClass = createEClass(VARIABLE);
-
 		namedVariableEClass = createEClass(NAMED_VARIABLE);
-		createEAttribute(namedVariableEClass, NAMED_VARIABLE__NAME);
 	}
 
 	/**
@@ -757,8 +658,8 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		setNsURI(eNS_URI);
 
 		// Obtain other dependent packages
-		DefinitionsPackage theDefinitionsPackage = (DefinitionsPackage)EPackage.Registry.INSTANCE.getEPackage(DefinitionsPackage.eNS_URI);
 		ExpressionsPackage theExpressionsPackage = (ExpressionsPackage)EPackage.Registry.INSTANCE.getEPackage(ExpressionsPackage.eNS_URI);
+		DefinitionsPackage theDefinitionsPackage = (DefinitionsPackage)EPackage.Registry.INSTANCE.getEPackage(DefinitionsPackage.eNS_URI);
 
 		// Create type parameters
 
@@ -767,38 +668,33 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		// Add supertypes to classes
 		modelFunctionEClass.getESuperTypes().add(this.getFunction());
 		callStatementEClass.getESuperTypes().add(this.getStatement());
-		callModelFunctionEClass.getESuperTypes().add(this.getCallStatement());
-		callBuiltinFunctionEClass.getESuperTypes().add(this.getCallStatement());
+		callModelFunctionEClass.getESuperTypes().add(this.getStatement());
 		blockEClass.getESuperTypes().add(this.getStatement());
 		forStatementEClass.getESuperTypes().add(this.getStatement());
 		counterRangeEClass.getESuperTypes().add(this.getRange());
 		valueRangeEClass.getESuperTypes().add(this.getRange());
-		variableReferenceEClass.getESuperTypes().add(theExpressionsPackage.getValueReference());
-		namedVariableEClass.getESuperTypes().add(this.getVariable());
+		namedVariableEClass.getESuperTypes().add(theDefinitionsPackage.getValueDefinition());
 
 		// Initialize classes and features; add operations and parameters
 		initEClass(programEClass, Program.class, "Program", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getProgram_Functions(), this.getFunction(), null, "functions", null, 0, -1, Program.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
 		initEReference(getProgram_Main(), this.getModelFunction(), null, "main", null, 1, 1, Program.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getProgram_Variables(), this.getVariable(), null, "variables", null, 0, -1, Program.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getProgram_Variables(), this.getNamedVariable(), null, "variables", null, 0, -1, Program.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(functionEClass, Function.class, "Function", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
 		initEClass(modelFunctionEClass, ModelFunction.class, "ModelFunction", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getModelFunction_Name(), ecorePackage.getEString(), "name", null, 1, 1, ModelFunction.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getModelFunction_Variables(), this.getVariable(), null, "variables", null, 0, -1, ModelFunction.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getModelFunction_Variables(), this.getNamedVariable(), null, "variables", null, 0, -1, ModelFunction.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getModelFunction_Body(), this.getBlock(), null, "body", null, 1, 1, ModelFunction.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(statementEClass, Statement.class, "Statement", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
-		initEClass(callStatementEClass, CallStatement.class, "CallStatement", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEClass(callStatementEClass, CallStatement.class, "CallStatement", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getCallStatement_Call(), theExpressionsPackage.getCall(), null, "call", null, 1, 1, CallStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(callModelFunctionEClass, CallModelFunction.class, "CallModelFunction", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getCallModelFunction_Function(), this.getModelFunction(), null, "function", null, 1, 1, CallModelFunction.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-
-		initEClass(callBuiltinFunctionEClass, CallBuiltinFunction.class, "CallBuiltinFunction", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEReference(getCallBuiltinFunction_Definition(), theDefinitionsPackage.getFunctionDefinition(), null, "definition", null, 1, 1, CallBuiltinFunction.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getCallBuiltinFunction_Parameters(), theExpressionsPackage.getExpression(), null, "parameters", null, 0, -1, CallBuiltinFunction.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(blockEClass, Block.class, "Block", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getBlock_Statements(), this.getStatement(), null, "statements", null, 0, -1, Block.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -811,20 +707,14 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		initEClass(rangeEClass, Range.class, "Range", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
 		initEClass(counterRangeEClass, CounterRange.class, "CounterRange", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEReference(getCounterRange_Start(), theExpressionsPackage.getReadExpression(), null, "start", null, 1, 1, CounterRange.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getCounterRange_End(), theExpressionsPackage.getReadExpression(), null, "end", null, 1, 1, CounterRange.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getCounterRange_Increment(), theExpressionsPackage.getReadExpression(), null, "increment", null, 1, 1, CounterRange.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getCounterRange_Start(), theExpressionsPackage.getExpression(), null, "start", null, 1, 1, CounterRange.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getCounterRange_End(), theExpressionsPackage.getExpression(), null, "end", null, 1, 1, CounterRange.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getCounterRange_Increment(), theExpressionsPackage.getExpression(), null, "increment", null, 1, 1, CounterRange.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(valueRangeEClass, ValueRange.class, "ValueRange", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEReference(getValueRange_Elements(), theExpressionsPackage.getReadExpression(), null, "elements", null, 1, -1, ValueRange.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-
-		initEClass(variableReferenceEClass, VariableReference.class, "VariableReference", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEReference(getVariableReference_Variable(), this.getVariable(), null, "variable", null, 1, 1, VariableReference.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-
-		initEClass(variableEClass, Variable.class, "Variable", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getValueRange_Elements(), theExpressionsPackage.getExpression(), null, "elements", null, 1, -1, ValueRange.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(namedVariableEClass, NamedVariable.class, "NamedVariable", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getNamedVariable_Name(), ecorePackage.getEString(), "name", null, 1, 1, NamedVariable.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		// Create resource
 		createResource(eNS_URI);
@@ -845,13 +735,6 @@ public class ExecutionPackageImpl extends EPackageImpl implements ExecutionPacka
 		String source = "http://www.eclipse.org/OCL/Collection";
 		addAnnotation
 		  (getProgram_Functions(),
-		   source,
-		   new String[]
-		   {
-			   "nullFree", "false"
-		   });
-		addAnnotation
-		  (getCallBuiltinFunction_Parameters(),
 		   source,
 		   new String[]
 		   {

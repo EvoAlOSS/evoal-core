@@ -4,10 +4,11 @@ import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
 import de.evoal.languages.v202704.dl.DefinitionModule;
-import de.evoal.languages.v202704.execution.CallBuiltinFunction;
 import de.evoal.languages.v202704.execution.CallModelFunction;
+import de.evoal.languages.v202704.execution.CallStatement;
 import de.evoal.languages.v202704.execution.Statement;
 import de.evoal.languages.v202704.generator.ConcreteStep;
 import de.evoal.languages.v202704.generator.PipelineStep;
@@ -43,9 +44,9 @@ public class TestingUseCaseTest {
     }
 
     private static String nameOf(final Statement statement) {
-        final CallBuiltinFunction call = (CallBuiltinFunction) statement;
+        final Call call = ((CallStatement) statement).getCall();
 
-        return ((DefinitionModule) call.getDefinition().eContainer()).getName() + "." + call.getDefinition().getName();
+        return ((DefinitionModule) call.getFunction().eContainer()).getName() + "." + call.getFunction().getName();
     }
 
     private static String typeOf(final Object step) {
@@ -72,7 +73,7 @@ public class TestingUseCaseTest {
         @Test
         public void thePipelineLoadsValidatesAndCollectsTheTestData() {
             // when
-            final CallBuiltinFunction execute = (CallBuiltinFunction) module.getTestingUseCase().getStatements().get(0);
+            final Call execute = ((CallStatement) module.getTestingUseCase().getStatements().get(0)).getCall();
             final List<?> steps = ((Array) execute.getParameters().get(0)).getValues();
 
             // then
@@ -87,7 +88,7 @@ public class TestingUseCaseTest {
         @Test
         public void theCollectedDataIsTheTestData() {
             // when
-            final CallBuiltinFunction execute = (CallBuiltinFunction) module.getTestingUseCase().getStatements().get(0);
+            final Call execute = ((CallStatement) module.getTestingUseCase().getStatements().get(0)).getCall();
             final ConcreteStep assessment = (ConcreteStep) ((Array) execute.getParameters().get(0)).getValues().get(2);
 
             // then

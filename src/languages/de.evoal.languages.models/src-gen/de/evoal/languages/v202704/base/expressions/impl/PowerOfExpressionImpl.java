@@ -3,9 +3,9 @@
  */
 package de.evoal.languages.v202704.base.expressions.impl;
 
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
-import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
 
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.NotificationChain;
@@ -29,7 +29,7 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class PowerOfExpressionImpl extends ReadExpressionImpl implements PowerOfExpression
+public class PowerOfExpressionImpl extends ExpressionImpl implements PowerOfExpression
 {
 	/**
 	 * The cached value of the '{@link #getLeftOperand() <em>Left Operand</em>}' containment reference.
@@ -39,7 +39,7 @@ public class PowerOfExpressionImpl extends ReadExpressionImpl implements PowerOf
 	 * @generated
 	 * @ordered
 	 */
-	protected UnaryAddOrSubtractExpression leftOperand;
+	protected Expression leftOperand;
 
 	/**
 	 * The cached value of the '{@link #getRightOperand() <em>Right Operand</em>}' containment reference.
@@ -49,7 +49,7 @@ public class PowerOfExpressionImpl extends ReadExpressionImpl implements PowerOf
 	 * @generated
 	 * @ordered
 	 */
-	protected PowerOfExpression rightOperand;
+	protected Expression rightOperand;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -78,7 +78,7 @@ public class PowerOfExpressionImpl extends ReadExpressionImpl implements PowerOf
 	 * @generated
 	 */
 	@Override
-	public UnaryAddOrSubtractExpression getLeftOperand()
+	public Expression getLeftOperand()
 	{
 		return leftOperand;
 	}
@@ -88,9 +88,9 @@ public class PowerOfExpressionImpl extends ReadExpressionImpl implements PowerOf
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetLeftOperand(UnaryAddOrSubtractExpression newLeftOperand, NotificationChain msgs)
+	public NotificationChain basicSetLeftOperand(Expression newLeftOperand, NotificationChain msgs)
 	{
-		UnaryAddOrSubtractExpression oldLeftOperand = leftOperand;
+		Expression oldLeftOperand = leftOperand;
 		leftOperand = newLeftOperand;
 		if (eNotificationRequired())
 		{
@@ -106,7 +106,7 @@ public class PowerOfExpressionImpl extends ReadExpressionImpl implements PowerOf
 	 * @generated
 	 */
 	@Override
-	public void setLeftOperand(UnaryAddOrSubtractExpression newLeftOperand)
+	public void setLeftOperand(Expression newLeftOperand)
 	{
 		if (newLeftOperand != leftOperand)
 		{
@@ -128,7 +128,7 @@ public class PowerOfExpressionImpl extends ReadExpressionImpl implements PowerOf
 	 * @generated
 	 */
 	@Override
-	public PowerOfExpression getRightOperand()
+	public Expression getRightOperand()
 	{
 		return rightOperand;
 	}
@@ -138,9 +138,9 @@ public class PowerOfExpressionImpl extends ReadExpressionImpl implements PowerOf
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetRightOperand(PowerOfExpression newRightOperand, NotificationChain msgs)
+	public NotificationChain basicSetRightOperand(Expression newRightOperand, NotificationChain msgs)
 	{
-		PowerOfExpression oldRightOperand = rightOperand;
+		Expression oldRightOperand = rightOperand;
 		rightOperand = newRightOperand;
 		if (eNotificationRequired())
 		{
@@ -156,7 +156,7 @@ public class PowerOfExpressionImpl extends ReadExpressionImpl implements PowerOf
 	 * @generated
 	 */
 	@Override
-	public void setRightOperand(PowerOfExpression newRightOperand)
+	public void setRightOperand(Expression newRightOperand)
 	{
 		if (newRightOperand != rightOperand)
 		{
@@ -219,10 +219,10 @@ public class PowerOfExpressionImpl extends ReadExpressionImpl implements PowerOf
 		switch (featureID)
 		{
 			case ExpressionsPackage.POWER_OF_EXPRESSION__LEFT_OPERAND:
-				setLeftOperand((UnaryAddOrSubtractExpression)newValue);
+				setLeftOperand((Expression)newValue);
 				return;
 			case ExpressionsPackage.POWER_OF_EXPRESSION__RIGHT_OPERAND:
-				setRightOperand((PowerOfExpression)newValue);
+				setRightOperand((Expression)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -239,10 +239,10 @@ public class PowerOfExpressionImpl extends ReadExpressionImpl implements PowerOf
 		switch (featureID)
 		{
 			case ExpressionsPackage.POWER_OF_EXPRESSION__LEFT_OPERAND:
-				setLeftOperand((UnaryAddOrSubtractExpression)null);
+				setLeftOperand((Expression)null);
 				return;
 			case ExpressionsPackage.POWER_OF_EXPRESSION__RIGHT_OPERAND:
-				setRightOperand((PowerOfExpression)null);
+				setRightOperand((Expression)null);
 				return;
 		}
 		super.eUnset(featureID);

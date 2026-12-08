@@ -81,16 +81,6 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 				return createExpressionAdapter();
 			}
 			@Override
-			public Adapter caseReadExpression(ReadExpression object)
-			{
-				return createReadExpressionAdapter();
-			}
-			@Override
-			public Adapter caseConstantExpression(ConstantExpression object)
-			{
-				return createConstantExpressionAdapter();
-			}
-			@Override
 			public Adapter caseOrExpression(OrExpression object)
 			{
 				return createOrExpressionAdapter();
@@ -211,11 +201,6 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 				return createPathExpressionAdapter();
 			}
 			@Override
-			public Adapter caseParentheses(Parentheses object)
-			{
-				return createParenthesesAdapter();
-			}
-			@Override
 			public Adapter caseArray(Array object)
 			{
 				return createArrayAdapter();
@@ -253,36 +238,6 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 	 * @generated
 	 */
 	public Adapter createExpressionAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.ReadExpression <em>Read Expression</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.ReadExpression
-	 * @generated
-	 */
-	public Adapter createReadExpressionAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.ConstantExpression <em>Constant Expression</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.ConstantExpression
-	 * @generated
-	 */
-	public Adapter createConstantExpressionAdapter()
 	{
 		return null;
 	}
@@ -643,21 +598,6 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 	 * @generated
 	 */
 	public Adapter createPathExpressionAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.Parentheses <em>Parentheses</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.Parentheses
-	 * @generated
-	 */
-	public Adapter createParenthesesAdapter()
 	{
 		return null;
 	}

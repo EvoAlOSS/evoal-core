@@ -47,6 +47,8 @@ Workflow {
             parserGenerator = {
                     options = {
                             backtrack = true
+                            // no keywords of inherited rules that the language does not use
+                            skipUnusedRules = true
                     }
             }
             

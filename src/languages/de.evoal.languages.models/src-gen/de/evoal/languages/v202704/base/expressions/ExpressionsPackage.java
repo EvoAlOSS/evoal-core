@@ -83,44 +83,6 @@ public interface ExpressionsPackage extends EPackage
 	int EXPRESSION_FEATURE_COUNT = 0;
 
 	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ReadExpressionImpl <em>Read Expression</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ReadExpressionImpl
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getReadExpression()
-	 * @generated
-	 */
-	int READ_EXPRESSION = 1;
-
-	/**
-	 * The number of structural features of the '<em>Read Expression</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int READ_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 0;
-
-	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ConstantExpressionImpl <em>Constant Expression</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ConstantExpressionImpl
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getConstantExpression()
-	 * @generated
-	 */
-	int CONSTANT_EXPRESSION = 2;
-
-	/**
-	 * The number of structural features of the '<em>Constant Expression</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CONSTANT_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 0;
-
-	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.OrExpressionImpl <em>Or Expression</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -128,7 +90,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getOrExpression()
 	 * @generated
 	 */
-	int OR_EXPRESSION = 3;
+	int OR_EXPRESSION = 1;
 
 	/**
 	 * The feature id for the '<em><b>Sub Expressions</b></em>' containment reference list.
@@ -137,7 +99,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int OR_EXPRESSION__SUB_EXPRESSIONS = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int OR_EXPRESSION__SUB_EXPRESSIONS = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The number of structural features of the '<em>Or Expression</em>' class.
@@ -146,7 +108,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int OR_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int OR_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.XorExpressionImpl <em>Xor Expression</em>}' class.
@@ -156,7 +118,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getXorExpression()
 	 * @generated
 	 */
-	int XOR_EXPRESSION = 4;
+	int XOR_EXPRESSION = 2;
 
 	/**
 	 * The feature id for the '<em><b>Sub Expressions</b></em>' containment reference list.
@@ -165,7 +127,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int XOR_EXPRESSION__SUB_EXPRESSIONS = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int XOR_EXPRESSION__SUB_EXPRESSIONS = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The number of structural features of the '<em>Xor Expression</em>' class.
@@ -174,7 +136,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int XOR_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int XOR_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.AndExpressionImpl <em>And Expression</em>}' class.
@@ -184,7 +146,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAndExpression()
 	 * @generated
 	 */
-	int AND_EXPRESSION = 5;
+	int AND_EXPRESSION = 3;
 
 	/**
 	 * The feature id for the '<em><b>Sub Expressions</b></em>' containment reference list.
@@ -193,7 +155,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int AND_EXPRESSION__SUB_EXPRESSIONS = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int AND_EXPRESSION__SUB_EXPRESSIONS = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The number of structural features of the '<em>And Expression</em>' class.
@@ -202,7 +164,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int AND_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int AND_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.NotExpressionImpl <em>Not Expression</em>}' class.
@@ -212,16 +174,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getNotExpression()
 	 * @generated
 	 */
-	int NOT_EXPRESSION = 6;
-
-	/**
-	 * The feature id for the '<em><b>Negated</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int NOT_EXPRESSION__NEGATED = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int NOT_EXPRESSION = 4;
 
 	/**
 	 * The feature id for the '<em><b>Operand</b></em>' containment reference.
@@ -230,7 +183,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int NOT_EXPRESSION__OPERAND = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int NOT_EXPRESSION__OPERAND = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The number of structural features of the '<em>Not Expression</em>' class.
@@ -239,7 +192,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int NOT_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 2;
+	int NOT_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ComparisonExpressionImpl <em>Comparison Expression</em>}' class.
@@ -249,7 +202,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getComparisonExpression()
 	 * @generated
 	 */
-	int COMPARISON_EXPRESSION = 7;
+	int COMPARISON_EXPRESSION = 5;
 
 	/**
 	 * The feature id for the '<em><b>Left Operand</b></em>' containment reference.
@@ -258,7 +211,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int COMPARISON_EXPRESSION__LEFT_OPERAND = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int COMPARISON_EXPRESSION__LEFT_OPERAND = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The feature id for the '<em><b>Comparison</b></em>' containment reference list.
@@ -267,7 +220,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int COMPARISON_EXPRESSION__COMPARISON = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int COMPARISON_EXPRESSION__COMPARISON = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The number of structural features of the '<em>Comparison Expression</em>' class.
@@ -276,7 +229,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int COMPARISON_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 2;
+	int COMPARISON_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 2;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.PartialComparisonExpressionImpl <em>Partial Comparison Expression</em>}' class.
@@ -286,7 +239,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getPartialComparisonExpression()
 	 * @generated
 	 */
-	int PARTIAL_COMPARISON_EXPRESSION = 8;
+	int PARTIAL_COMPARISON_EXPRESSION = 6;
 
 	/**
 	 * The feature id for the '<em><b>Operator</b></em>' attribute.
@@ -295,7 +248,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int PARTIAL_COMPARISON_EXPRESSION__OPERATOR = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int PARTIAL_COMPARISON_EXPRESSION__OPERATOR = 0;
 
 	/**
 	 * The feature id for the '<em><b>Sub Expression</b></em>' containment reference.
@@ -304,7 +257,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int PARTIAL_COMPARISON_EXPRESSION__SUB_EXPRESSION = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int PARTIAL_COMPARISON_EXPRESSION__SUB_EXPRESSION = 1;
 
 	/**
 	 * The number of structural features of the '<em>Partial Comparison Expression</em>' class.
@@ -313,7 +266,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int PARTIAL_COMPARISON_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 2;
+	int PARTIAL_COMPARISON_EXPRESSION_FEATURE_COUNT = 2;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.AddOrSubtractExpressionImpl <em>Add Or Subtract Expression</em>}' class.
@@ -323,7 +276,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAddOrSubtractExpression()
 	 * @generated
 	 */
-	int ADD_OR_SUBTRACT_EXPRESSION = 9;
+	int ADD_OR_SUBTRACT_EXPRESSION = 7;
 
 	/**
 	 * The feature id for the '<em><b>Left Operand</b></em>' containment reference.
@@ -332,7 +285,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int ADD_OR_SUBTRACT_EXPRESSION__LEFT_OPERAND = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int ADD_OR_SUBTRACT_EXPRESSION__LEFT_OPERAND = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The feature id for the '<em><b>Operators</b></em>' attribute list.
@@ -341,7 +294,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int ADD_OR_SUBTRACT_EXPRESSION__OPERATORS = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int ADD_OR_SUBTRACT_EXPRESSION__OPERATORS = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The feature id for the '<em><b>Operands</b></em>' containment reference list.
@@ -350,7 +303,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int ADD_OR_SUBTRACT_EXPRESSION__OPERANDS = READ_EXPRESSION_FEATURE_COUNT + 2;
+	int ADD_OR_SUBTRACT_EXPRESSION__OPERANDS = EXPRESSION_FEATURE_COUNT + 2;
 
 	/**
 	 * The number of structural features of the '<em>Add Or Subtract Expression</em>' class.
@@ -359,7 +312,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int ADD_OR_SUBTRACT_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 3;
+	int ADD_OR_SUBTRACT_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 3;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.MultiplyDivideModuloExpressionImpl <em>Multiply Divide Modulo Expression</em>}' class.
@@ -369,7 +322,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getMultiplyDivideModuloExpression()
 	 * @generated
 	 */
-	int MULTIPLY_DIVIDE_MODULO_EXPRESSION = 10;
+	int MULTIPLY_DIVIDE_MODULO_EXPRESSION = 8;
 
 	/**
 	 * The feature id for the '<em><b>Left Operand</b></em>' containment reference.
@@ -378,7 +331,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int MULTIPLY_DIVIDE_MODULO_EXPRESSION__LEFT_OPERAND = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int MULTIPLY_DIVIDE_MODULO_EXPRESSION__LEFT_OPERAND = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The feature id for the '<em><b>Operators</b></em>' attribute list.
@@ -387,7 +340,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int MULTIPLY_DIVIDE_MODULO_EXPRESSION__OPERATORS = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int MULTIPLY_DIVIDE_MODULO_EXPRESSION__OPERATORS = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The feature id for the '<em><b>Operands</b></em>' containment reference list.
@@ -396,7 +349,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int MULTIPLY_DIVIDE_MODULO_EXPRESSION__OPERANDS = READ_EXPRESSION_FEATURE_COUNT + 2;
+	int MULTIPLY_DIVIDE_MODULO_EXPRESSION__OPERANDS = EXPRESSION_FEATURE_COUNT + 2;
 
 	/**
 	 * The number of structural features of the '<em>Multiply Divide Modulo Expression</em>' class.
@@ -405,7 +358,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int MULTIPLY_DIVIDE_MODULO_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 3;
+	int MULTIPLY_DIVIDE_MODULO_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 3;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.PowerOfExpressionImpl <em>Power Of Expression</em>}' class.
@@ -415,7 +368,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getPowerOfExpression()
 	 * @generated
 	 */
-	int POWER_OF_EXPRESSION = 11;
+	int POWER_OF_EXPRESSION = 9;
 
 	/**
 	 * The feature id for the '<em><b>Left Operand</b></em>' containment reference.
@@ -424,7 +377,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int POWER_OF_EXPRESSION__LEFT_OPERAND = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int POWER_OF_EXPRESSION__LEFT_OPERAND = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The feature id for the '<em><b>Right Operand</b></em>' containment reference.
@@ -433,7 +386,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int POWER_OF_EXPRESSION__RIGHT_OPERAND = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int POWER_OF_EXPRESSION__RIGHT_OPERAND = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The number of structural features of the '<em>Power Of Expression</em>' class.
@@ -442,7 +395,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int POWER_OF_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 2;
+	int POWER_OF_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 2;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.UnaryAddOrSubtractExpressionImpl <em>Unary Add Or Subtract Expression</em>}' class.
@@ -452,7 +405,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getUnaryAddOrSubtractExpression()
 	 * @generated
 	 */
-	int UNARY_ADD_OR_SUBTRACT_EXPRESSION = 12;
+	int UNARY_ADD_OR_SUBTRACT_EXPRESSION = 10;
 
 	/**
 	 * The feature id for the '<em><b>Operators</b></em>' attribute list.
@@ -461,7 +414,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int UNARY_ADD_OR_SUBTRACT_EXPRESSION__OPERATORS = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int UNARY_ADD_OR_SUBTRACT_EXPRESSION__OPERATORS = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The feature id for the '<em><b>Sub Expression</b></em>' containment reference.
@@ -470,7 +423,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int UNARY_ADD_OR_SUBTRACT_EXPRESSION__SUB_EXPRESSION = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int UNARY_ADD_OR_SUBTRACT_EXPRESSION__SUB_EXPRESSION = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The number of structural features of the '<em>Unary Add Or Subtract Expression</em>' class.
@@ -479,7 +432,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int UNARY_ADD_OR_SUBTRACT_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 2;
+	int UNARY_ADD_OR_SUBTRACT_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 2;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.LiteralImpl <em>Literal</em>}' class.
@@ -489,7 +442,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getLiteral()
 	 * @generated
 	 */
-	int LITERAL = 13;
+	int LITERAL = 11;
 
 	/**
 	 * The number of structural features of the '<em>Literal</em>' class.
@@ -498,7 +451,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int LITERAL_FEATURE_COUNT = CONSTANT_EXPRESSION_FEATURE_COUNT + 0;
+	int LITERAL_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.NumberLiteralImpl <em>Number Literal</em>}' class.
@@ -508,7 +461,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getNumberLiteral()
 	 * @generated
 	 */
-	int NUMBER_LITERAL = 14;
+	int NUMBER_LITERAL = 12;
 
 	/**
 	 * The feature id for the '<em><b>Prefix</b></em>' attribute.
@@ -536,7 +489,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getIntegerLiteral()
 	 * @generated
 	 */
-	int INTEGER_LITERAL = 15;
+	int INTEGER_LITERAL = 13;
 
 	/**
 	 * The feature id for the '<em><b>Prefix</b></em>' attribute.
@@ -573,7 +526,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getRealLiteral()
 	 * @generated
 	 */
-	int REAL_LITERAL = 16;
+	int REAL_LITERAL = 14;
 
 	/**
 	 * The feature id for the '<em><b>Prefix</b></em>' attribute.
@@ -610,7 +563,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getStringLiteral()
 	 * @generated
 	 */
-	int STRING_LITERAL = 17;
+	int STRING_LITERAL = 15;
 
 	/**
 	 * The feature id for the '<em><b>Literal</b></em>' attribute.
@@ -638,7 +591,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getInstance()
 	 * @generated
 	 */
-	int INSTANCE = 18;
+	int INSTANCE = 16;
 
 	/**
 	 * The feature id for the '<em><b>Definition</b></em>' reference.
@@ -675,7 +628,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAttribute()
 	 * @generated
 	 */
-	int ATTRIBUTE = 19;
+	int ATTRIBUTE = 17;
 
 	/**
 	 * The feature id for the '<em><b>Definition</b></em>' reference.
@@ -712,7 +665,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getValueReference()
 	 * @generated
 	 */
-	int VALUE_REFERENCE = 20;
+	int VALUE_REFERENCE = 18;
 
 	/**
 	 * The number of structural features of the '<em>Value Reference</em>' class.
@@ -721,7 +674,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int VALUE_REFERENCE_FEATURE_COUNT = CONSTANT_EXPRESSION_FEATURE_COUNT + 0;
+	int VALUE_REFERENCE_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.AttributeReferenceImpl <em>Attribute Reference</em>}' class.
@@ -731,7 +684,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAttributeReference()
 	 * @generated
 	 */
-	int ATTRIBUTE_REFERENCE = 21;
+	int ATTRIBUTE_REFERENCE = 19;
 
 	/**
 	 * The feature id for the '<em><b>Target</b></em>' containment reference.
@@ -740,7 +693,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int ATTRIBUTE_REFERENCE__TARGET = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int ATTRIBUTE_REFERENCE__TARGET = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The feature id for the '<em><b>Attribute</b></em>' reference.
@@ -749,7 +702,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int ATTRIBUTE_REFERENCE__ATTRIBUTE = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int ATTRIBUTE_REFERENCE__ATTRIBUTE = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The number of structural features of the '<em>Attribute Reference</em>' class.
@@ -758,7 +711,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int ATTRIBUTE_REFERENCE_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 2;
+	int ATTRIBUTE_REFERENCE_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 2;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ValueDefinitionReferenceImpl <em>Value Definition Reference</em>}' class.
@@ -768,7 +721,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getValueDefinitionReference()
 	 * @generated
 	 */
-	int VALUE_DEFINITION_REFERENCE = 22;
+	int VALUE_DEFINITION_REFERENCE = 20;
 
 	/**
 	 * The feature id for the '<em><b>Definition</b></em>' reference.
@@ -796,7 +749,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getTypeDefinitionReference()
 	 * @generated
 	 */
-	int TYPE_DEFINITION_REFERENCE = 23;
+	int TYPE_DEFINITION_REFERENCE = 21;
 
 	/**
 	 * The feature id for the '<em><b>Definition</b></em>' reference.
@@ -824,7 +777,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getBooleanLiteral()
 	 * @generated
 	 */
-	int BOOLEAN_LITERAL = 24;
+	int BOOLEAN_LITERAL = 22;
 
 	/**
 	 * The feature id for the '<em><b>Literal</b></em>' attribute.
@@ -852,7 +805,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getCall()
 	 * @generated
 	 */
-	int CALL = 25;
+	int CALL = 23;
 
 	/**
 	 * The feature id for the '<em><b>Function</b></em>' reference.
@@ -861,7 +814,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int CALL__FUNCTION = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int CALL__FUNCTION = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The feature id for the '<em><b>Parameters</b></em>' containment reference list.
@@ -870,7 +823,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int CALL__PARAMETERS = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int CALL__PARAMETERS = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The number of structural features of the '<em>Call</em>' class.
@@ -879,7 +832,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int CALL_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 2;
+	int CALL_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 2;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.PathExpressionImpl <em>Path Expression</em>}' class.
@@ -889,7 +842,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getPathExpression()
 	 * @generated
 	 */
-	int PATH_EXPRESSION = 26;
+	int PATH_EXPRESSION = 24;
 
 	/**
 	 * The feature id for the '<em><b>Path</b></em>' attribute.
@@ -898,7 +851,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int PATH_EXPRESSION__PATH = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int PATH_EXPRESSION__PATH = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The number of structural features of the '<em>Path Expression</em>' class.
@@ -907,35 +860,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int PATH_EXPRESSION_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 1;
-
-	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ParenthesesImpl <em>Parentheses</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ParenthesesImpl
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getParentheses()
-	 * @generated
-	 */
-	int PARENTHESES = 27;
-
-	/**
-	 * The feature id for the '<em><b>Sub Expression</b></em>' containment reference.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int PARENTHESES__SUB_EXPRESSION = READ_EXPRESSION_FEATURE_COUNT + 0;
-
-	/**
-	 * The number of structural features of the '<em>Parentheses</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int PARENTHESES_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int PATH_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ArrayImpl <em>Array</em>}' class.
@@ -945,7 +870,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getArray()
 	 * @generated
 	 */
-	int ARRAY = 28;
+	int ARRAY = 25;
 
 	/**
 	 * The feature id for the '<em><b>Values</b></em>' containment reference list.
@@ -954,7 +879,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int ARRAY__VALUES = READ_EXPRESSION_FEATURE_COUNT + 0;
+	int ARRAY__VALUES = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
 	 * The number of structural features of the '<em>Array</em>' class.
@@ -963,7 +888,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int ARRAY_FEATURE_COUNT = READ_EXPRESSION_FEATURE_COUNT + 1;
+	int ARRAY_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.ComparisonOperator <em>Comparison Operator</em>}' enum.
@@ -973,7 +898,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getComparisonOperator()
 	 * @generated
 	 */
-	int COMPARISON_OPERATOR = 29;
+	int COMPARISON_OPERATOR = 26;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator <em>Add Or Subtract Operator</em>}' enum.
@@ -983,7 +908,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getAddOrSubtractOperator()
 	 * @generated
 	 */
-	int ADD_OR_SUBTRACT_OPERATOR = 30;
+	int ADD_OR_SUBTRACT_OPERATOR = 27;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator <em>Multiply Divide Modulo Operator</em>}' enum.
@@ -993,7 +918,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getMultiplyDivideModuloOperator()
 	 * @generated
 	 */
-	int MULTIPLY_DIVIDE_MODULO_OPERATOR = 31;
+	int MULTIPLY_DIVIDE_MODULO_OPERATOR = 28;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.SiPrefix <em>Si Prefix</em>}' enum.
@@ -1003,7 +928,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getSiPrefix()
 	 * @generated
 	 */
-	int SI_PREFIX = 32;
+	int SI_PREFIX = 29;
 
 	/**
 	 * The meta object id for the '<em>Number</em>' data type.
@@ -1013,7 +938,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getNumber()
 	 * @generated
 	 */
-	int NUMBER = 33;
+	int NUMBER = 30;
 
 
 	/**
@@ -1025,26 +950,6 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 */
 	EClass getExpression();
-
-	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.ReadExpression <em>Read Expression</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Read Expression</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.ReadExpression
-	 * @generated
-	 */
-	EClass getReadExpression();
-
-	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.ConstantExpression <em>Constant Expression</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Constant Expression</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.ConstantExpression
-	 * @generated
-	 */
-	EClass getConstantExpression();
 
 	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.OrExpression <em>Or Expression</em>}'.
@@ -1118,17 +1023,6 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 */
 	EClass getNotExpression();
-
-	/**
-	 * Returns the meta object for the attribute '{@link de.evoal.languages.v202704.base.expressions.NotExpression#isNegated <em>Negated</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Negated</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.NotExpression#isNegated()
-	 * @see #getNotExpression()
-	 * @generated
-	 */
-	EAttribute getNotExpression_Negated();
 
 	/**
 	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.base.expressions.NotExpression#getOperand <em>Operand</em>}'.
@@ -1672,27 +1566,6 @@ public interface ExpressionsPackage extends EPackage
 	EAttribute getPathExpression_Path();
 
 	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.Parentheses <em>Parentheses</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Parentheses</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.Parentheses
-	 * @generated
-	 */
-	EClass getParentheses();
-
-	/**
-	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.base.expressions.Parentheses#getSubExpression <em>Sub Expression</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference '<em>Sub Expression</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.Parentheses#getSubExpression()
-	 * @see #getParentheses()
-	 * @generated
-	 */
-	EReference getParentheses_SubExpression();
-
-	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.Array <em>Array</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1798,26 +1671,6 @@ public interface ExpressionsPackage extends EPackage
 		EClass EXPRESSION = eINSTANCE.getExpression();
 
 		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.ReadExpressionImpl <em>Read Expression</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ReadExpressionImpl
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getReadExpression()
-		 * @generated
-		 */
-		EClass READ_EXPRESSION = eINSTANCE.getReadExpression();
-
-		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.ConstantExpressionImpl <em>Constant Expression</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ConstantExpressionImpl
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getConstantExpression()
-		 * @generated
-		 */
-		EClass CONSTANT_EXPRESSION = eINSTANCE.getConstantExpression();
-
-		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.OrExpressionImpl <em>Or Expression</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -1880,14 +1733,6 @@ public interface ExpressionsPackage extends EPackage
 		 * @generated
 		 */
 		EClass NOT_EXPRESSION = eINSTANCE.getNotExpression();
-
-		/**
-		 * The meta object literal for the '<em><b>Negated</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute NOT_EXPRESSION__NEGATED = eINSTANCE.getNotExpression_Negated();
 
 		/**
 		 * The meta object literal for the '<em><b>Operand</b></em>' containment reference feature.
@@ -2336,24 +2181,6 @@ public interface ExpressionsPackage extends EPackage
 		 * @generated
 		 */
 		EAttribute PATH_EXPRESSION__PATH = eINSTANCE.getPathExpression_Path();
-
-		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.ParenthesesImpl <em>Parentheses</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ParenthesesImpl
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getParentheses()
-		 * @generated
-		 */
-		EClass PARENTHESES = eINSTANCE.getParentheses();
-
-		/**
-		 * The meta object literal for the '<em><b>Sub Expression</b></em>' containment reference feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference PARENTHESES__SUB_EXPRESSION = eINSTANCE.getParentheses_SubExpression();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.ArrayImpl <em>Array</em>}' class.

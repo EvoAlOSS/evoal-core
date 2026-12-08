@@ -21,10 +21,7 @@ import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
-import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
-import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
 
 public class DynamicSwitchTest {
     private static final ExpressionsFactory FACTORY = ExpressionsFactory.eINSTANCE;
@@ -61,14 +58,10 @@ public class DynamicSwitchTest {
     /** {@code data <left> + <right>} */
     private static AddOrSubtractExpression plus(final DataDescription left, final int right) {
         final AddOrSubtractExpression add = FACTORY.createAddOrSubtractExpression();
-        add.setLeftOperand(term(ref(left)));
+        add.setLeftOperand(ref(left));
         add.getOperators().add(AddOrSubtractOperator.ADD);
-        add.getOperands().add(term(integer(right)));
+        add.getOperands().add(integer(right));
         return add;
-    }
-
-    private static PowerOfExpression power(final ReadExpression primary) {
-        return term(primary).getLeftOperand();
     }
 
     private static TypeDefinitionReference ref(final DataDescription description) {
@@ -77,25 +70,13 @@ public class DynamicSwitchTest {
         return reference;
     }
 
-    /** Wraps a primary expression into the operator levels of the expression grammar. */
-    private static MultiplyDivideModuloExpression term(final ReadExpression primary) {
-        final UnaryAddOrSubtractExpression unary = FACTORY.createUnaryAddOrSubtractExpression();
-        unary.setSubExpression(primary);
-        final PowerOfExpression power = FACTORY.createPowerOfExpression();
-        power.setLeftOperand(unary);
-        final MultiplyDivideModuloExpression term = FACTORY.createMultiplyDivideModuloExpression();
-        term.setLeftOperand(power);
-        return term;
-    }
-
     /** {@code data <left> * <right>} */
-    private static AddOrSubtractExpression times(final DataDescription left, final int right) {
-        final MultiplyDivideModuloExpression term = term(ref(left));
-        term.getOperators().add(MultiplyDivideModuloOperator.MULTIPLY);
-        term.getOperands().add(power(integer(right)));
-        final AddOrSubtractExpression add = FACTORY.createAddOrSubtractExpression();
-        add.setLeftOperand(term);
-        return add;
+    private static MultiplyDivideModuloExpression times(final DataDescription left, final int right) {
+        final MultiplyDivideModuloExpression product = FACTORY.createMultiplyDivideModuloExpression();
+        product.setLeftOperand(ref(left));
+        product.getOperators().add(MultiplyDivideModuloOperator.MULTIPLY);
+        product.getOperands().add(integer(right));
+        return product;
     }
 
     @Nested
@@ -113,7 +94,7 @@ public class DynamicSwitchTest {
 
             // time := time + 1, value := time * 42 (as in the generator-timeseries example)
             final AddOrSubtractExpression nextTime = plus(time, 1);
-            final AddOrSubtractExpression nextValue = times(time, 42);
+            final MultiplyDivideModuloExpression nextValue = times(time, 42);
 
             // when
             final Object previousTime = timeSwitch.evaluateAndUpdate(timeFeature, nextTime);

@@ -14,9 +14,8 @@ import de.evoal.languages.v202704.base.expressions.SiPrefix;
  *   {@code BaseLanguage.xtext}, which accepts any name, so that single letters such as {@code k}
  *   or {@code c} can be names elsewhere.
  *
- * The converter accepts exactly the symbols of {@link SiPrefix}. It compares the text as
- *   written, so that an escaped name such as {@code ^k} is no prefix. Micro can be written with
- *   the micro sign (U+00B5) or the Greek mu (U+03BC), and is written back with the micro sign.
+ * The converter accepts exactly the symbols of {@link SiPrefix}. Micro can be written with the
+ *   micro sign (U+00B5) or the Greek mu (U+03BC), and is written back with the micro sign.
  */
 public class SiPrefixConverter implements IValueConverter<SiPrefix> {
     /** The Greek small letter mu U+03BC, a second spelling of micro. */
@@ -66,19 +65,15 @@ public class SiPrefixConverter implements IValueConverter<SiPrefix> {
 
     /**
      * @return The message for a name after a number that is no SI prefix, with the allowed
-     *   symbols and a hint at the likely mistake: an escaped name such as {@code ^x} is meant
-     *   as a power, any other name likely follows a missing {@code ;}.
+     *   symbols and a hint at the likely mistake: the name follows a missing {@code ;}.
      */
     private static String unknownPrefixMessage(final String string) {
         final String allowed = SiPrefix.VALUES.stream()
                                               .filter(prefix -> prefix != SiPrefix.NONE)
                                               .map(SiPrefixConverter::spellings)
                                               .collect(Collectors.joining(", "));
-        final boolean escapedName = string != null && string.startsWith("^");
-        final String hint = escapedName
-                ? " For a power, write a space between '^' and the name."
-                : " Is a ';' missing before '" + string + "'?";
 
-        return "Unknown SI prefix '" + string + "'. Allowed: " + allowed + "." + hint;
+        return "Unknown SI prefix '" + string + "'. Allowed: " + allowed + ". Is a ';' missing before '" + string
+               + "'?";
     }
 }

@@ -23,19 +23,19 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface AddOrSubtractExpression extends ReadExpression
+public interface AddOrSubtractExpression extends Expression
 {
 	/**
 	 * Returns the value of the '<em><b>Left Operand</b></em>' containment reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>Left Operand</em>' containment reference.
-	 * @see #setLeftOperand(MultiplyDivideModuloExpression)
+	 * @see #setLeftOperand(Expression)
 	 * @see de.evoal.languages.v202704.base.expressions.ExpressionsPackage#getAddOrSubtractExpression_LeftOperand()
 	 * @model containment="true" required="true"
 	 * @generated
 	 */
-	MultiplyDivideModuloExpression getLeftOperand();
+	Expression getLeftOperand();
 
 	/**
 	 * Sets the value of the '{@link de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression#getLeftOperand <em>Left Operand</em>}' containment reference.
@@ -45,7 +45,7 @@ public interface AddOrSubtractExpression extends ReadExpression
 	 * @see #getLeftOperand()
 	 * @generated
 	 */
-	void setLeftOperand(MultiplyDivideModuloExpression value);
+	void setLeftOperand(Expression value);
 
 	/**
 	 * Returns the value of the '<em><b>Operators</b></em>' attribute list.
@@ -56,7 +56,7 @@ public interface AddOrSubtractExpression extends ReadExpression
 	 * @return the value of the '<em>Operators</em>' attribute list.
 	 * @see de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator
 	 * @see de.evoal.languages.v202704.base.expressions.ExpressionsPackage#getAddOrSubtractExpression_Operators()
-	 * @model unique="false"
+	 * @model unique="false" required="true"
 	 *        annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
 	 * @generated
 	 */
@@ -64,15 +64,15 @@ public interface AddOrSubtractExpression extends ReadExpression
 
 	/**
 	 * Returns the value of the '<em><b>Operands</b></em>' containment reference list.
-	 * The list contents are of type {@link de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression}.
+	 * The list contents are of type {@link de.evoal.languages.v202704.base.expressions.Expression}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>Operands</em>' containment reference list.
 	 * @see de.evoal.languages.v202704.base.expressions.ExpressionsPackage#getAddOrSubtractExpression_Operands()
-	 * @model containment="true"
+	 * @model containment="true" required="true"
 	 *        annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
 	 * @generated
 	 */
-	EList<MultiplyDivideModuloExpression> getOperands();
+	EList<Expression> getOperands();
 
 } // AddOrSubtractExpression

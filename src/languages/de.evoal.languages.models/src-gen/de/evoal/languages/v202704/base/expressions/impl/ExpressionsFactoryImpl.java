@@ -88,7 +88,6 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 			case ExpressionsPackage.BOOLEAN_LITERAL: return createBooleanLiteral();
 			case ExpressionsPackage.CALL: return createCall();
 			case ExpressionsPackage.PATH_EXPRESSION: return createPathExpression();
-			case ExpressionsPackage.PARENTHESES: return createParentheses();
 			case ExpressionsPackage.ARRAY: return createArray();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
@@ -403,18 +402,6 @@ public class ExpressionsFactoryImpl extends EFactoryImpl implements ExpressionsF
 	{
 		PathExpressionImpl pathExpression = new PathExpressionImpl();
 		return pathExpression;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public Parentheses createParentheses()
-	{
-		ParenthesesImpl parentheses = new ParenthesesImpl();
-		return parentheses;
 	}
 
 	/**

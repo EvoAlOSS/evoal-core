@@ -31,6 +31,11 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ExpressionRule");
 		private final RuleCall cOrExpressionRuleParserRuleCall = (RuleCall)rule.eContents().get(1);
 		
+		///*
+		// * The expressions, from the lowest to the highest precedence. An object of a level exists only if
+		// * its operator occurs: '3' is an IntegerLiteral, and '1 + 2 + 3' is one AddOrSubtractExpression.
+		// * Parentheses have no object of their own.
+		// */
 		//ExpressionRule returns Expression:
 		//    OrExpressionRule
 		//;
@@ -42,166 +47,200 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	public class OrExpressionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.OrExpressionRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cSubExpressionsAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cSubExpressionsXorExpressionRuleParserRuleCall_0_0 = (RuleCall)cSubExpressionsAssignment_0.eContents().get(0);
+		private final RuleCall cXorExpressionRuleParserRuleCall_0 = (RuleCall)cGroup.eContents().get(0);
 		private final Group cGroup_1 = (Group)cGroup.eContents().get(1);
-		private final Keyword cORKeyword_1_0 = (Keyword)cGroup_1.eContents().get(0);
-		private final Assignment cSubExpressionsAssignment_1_1 = (Assignment)cGroup_1.eContents().get(1);
-		private final RuleCall cSubExpressionsXorExpressionRuleParserRuleCall_1_1_0 = (RuleCall)cSubExpressionsAssignment_1_1.eContents().get(0);
+		private final Action cOrExpressionSubExpressionsAction_1_0 = (Action)cGroup_1.eContents().get(0);
+		private final Group cGroup_1_1 = (Group)cGroup_1.eContents().get(1);
+		private final Keyword cORKeyword_1_1_0 = (Keyword)cGroup_1_1.eContents().get(0);
+		private final Assignment cSubExpressionsAssignment_1_1_1 = (Assignment)cGroup_1_1.eContents().get(1);
+		private final RuleCall cSubExpressionsXorExpressionRuleParserRuleCall_1_1_1_0 = (RuleCall)cSubExpressionsAssignment_1_1_1.eContents().get(0);
 		
-		//OrExpressionRule returns OrExpression:
-		//    subExpressions += XorExpressionRule ( "OR" subExpressions += XorExpressionRule )*
+		//OrExpressionRule returns Expression:
+		//    XorExpressionRule
+		//    ({OrExpression.subExpressions += current} ("OR" subExpressions += XorExpressionRule)+)?
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//subExpressions += XorExpressionRule ( "OR" subExpressions += XorExpressionRule )*
+		//XorExpressionRule
+		//({OrExpression.subExpressions += current} ("OR" subExpressions += XorExpressionRule)+)?
 		public Group getGroup() { return cGroup; }
 		
-		//subExpressions += XorExpressionRule
-		public Assignment getSubExpressionsAssignment_0() { return cSubExpressionsAssignment_0; }
-		
 		//XorExpressionRule
-		public RuleCall getSubExpressionsXorExpressionRuleParserRuleCall_0_0() { return cSubExpressionsXorExpressionRuleParserRuleCall_0_0; }
+		public RuleCall getXorExpressionRuleParserRuleCall_0() { return cXorExpressionRuleParserRuleCall_0; }
 		
-		//( "OR" subExpressions += XorExpressionRule )*
+		//({OrExpression.subExpressions += current} ("OR" subExpressions += XorExpressionRule)+)?
 		public Group getGroup_1() { return cGroup_1; }
 		
+		//{OrExpression.subExpressions += current}
+		public Action getOrExpressionSubExpressionsAction_1_0() { return cOrExpressionSubExpressionsAction_1_0; }
+		
+		//("OR" subExpressions += XorExpressionRule)+
+		public Group getGroup_1_1() { return cGroup_1_1; }
+		
 		//"OR"
-		public Keyword getORKeyword_1_0() { return cORKeyword_1_0; }
+		public Keyword getORKeyword_1_1_0() { return cORKeyword_1_1_0; }
 		
 		//subExpressions += XorExpressionRule
-		public Assignment getSubExpressionsAssignment_1_1() { return cSubExpressionsAssignment_1_1; }
+		public Assignment getSubExpressionsAssignment_1_1_1() { return cSubExpressionsAssignment_1_1_1; }
 		
 		//XorExpressionRule
-		public RuleCall getSubExpressionsXorExpressionRuleParserRuleCall_1_1_0() { return cSubExpressionsXorExpressionRuleParserRuleCall_1_1_0; }
+		public RuleCall getSubExpressionsXorExpressionRuleParserRuleCall_1_1_1_0() { return cSubExpressionsXorExpressionRuleParserRuleCall_1_1_1_0; }
 	}
 	public class XorExpressionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.XorExpressionRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cSubExpressionsAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cSubExpressionsAndExpressionRuleParserRuleCall_0_0 = (RuleCall)cSubExpressionsAssignment_0.eContents().get(0);
+		private final RuleCall cAndExpressionRuleParserRuleCall_0 = (RuleCall)cGroup.eContents().get(0);
 		private final Group cGroup_1 = (Group)cGroup.eContents().get(1);
-		private final Keyword cXORKeyword_1_0 = (Keyword)cGroup_1.eContents().get(0);
-		private final Assignment cSubExpressionsAssignment_1_1 = (Assignment)cGroup_1.eContents().get(1);
-		private final RuleCall cSubExpressionsAndExpressionRuleParserRuleCall_1_1_0 = (RuleCall)cSubExpressionsAssignment_1_1.eContents().get(0);
+		private final Action cXorExpressionSubExpressionsAction_1_0 = (Action)cGroup_1.eContents().get(0);
+		private final Group cGroup_1_1 = (Group)cGroup_1.eContents().get(1);
+		private final Keyword cXORKeyword_1_1_0 = (Keyword)cGroup_1_1.eContents().get(0);
+		private final Assignment cSubExpressionsAssignment_1_1_1 = (Assignment)cGroup_1_1.eContents().get(1);
+		private final RuleCall cSubExpressionsAndExpressionRuleParserRuleCall_1_1_1_0 = (RuleCall)cSubExpressionsAssignment_1_1_1.eContents().get(0);
 		
-		//XorExpressionRule returns XorExpression:
-		//    subExpressions += AndExpressionRule ( "XOR" subExpressions += AndExpressionRule )*
+		//XorExpressionRule returns Expression:
+		//    AndExpressionRule
+		//    ({XorExpression.subExpressions += current} ("XOR" subExpressions += AndExpressionRule)+)?
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//subExpressions += AndExpressionRule ( "XOR" subExpressions += AndExpressionRule )*
+		//AndExpressionRule
+		//({XorExpression.subExpressions += current} ("XOR" subExpressions += AndExpressionRule)+)?
 		public Group getGroup() { return cGroup; }
 		
-		//subExpressions += AndExpressionRule
-		public Assignment getSubExpressionsAssignment_0() { return cSubExpressionsAssignment_0; }
-		
 		//AndExpressionRule
-		public RuleCall getSubExpressionsAndExpressionRuleParserRuleCall_0_0() { return cSubExpressionsAndExpressionRuleParserRuleCall_0_0; }
+		public RuleCall getAndExpressionRuleParserRuleCall_0() { return cAndExpressionRuleParserRuleCall_0; }
 		
-		//( "XOR" subExpressions += AndExpressionRule )*
+		//({XorExpression.subExpressions += current} ("XOR" subExpressions += AndExpressionRule)+)?
 		public Group getGroup_1() { return cGroup_1; }
 		
+		//{XorExpression.subExpressions += current}
+		public Action getXorExpressionSubExpressionsAction_1_0() { return cXorExpressionSubExpressionsAction_1_0; }
+		
+		//("XOR" subExpressions += AndExpressionRule)+
+		public Group getGroup_1_1() { return cGroup_1_1; }
+		
 		//"XOR"
-		public Keyword getXORKeyword_1_0() { return cXORKeyword_1_0; }
+		public Keyword getXORKeyword_1_1_0() { return cXORKeyword_1_1_0; }
 		
 		//subExpressions += AndExpressionRule
-		public Assignment getSubExpressionsAssignment_1_1() { return cSubExpressionsAssignment_1_1; }
+		public Assignment getSubExpressionsAssignment_1_1_1() { return cSubExpressionsAssignment_1_1_1; }
 		
 		//AndExpressionRule
-		public RuleCall getSubExpressionsAndExpressionRuleParserRuleCall_1_1_0() { return cSubExpressionsAndExpressionRuleParserRuleCall_1_1_0; }
+		public RuleCall getSubExpressionsAndExpressionRuleParserRuleCall_1_1_1_0() { return cSubExpressionsAndExpressionRuleParserRuleCall_1_1_1_0; }
 	}
 	public class AndExpressionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.AndExpressionRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cSubExpressionsAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cSubExpressionsNotExpressionRuleParserRuleCall_0_0 = (RuleCall)cSubExpressionsAssignment_0.eContents().get(0);
+		private final RuleCall cNotExpressionRuleParserRuleCall_0 = (RuleCall)cGroup.eContents().get(0);
 		private final Group cGroup_1 = (Group)cGroup.eContents().get(1);
-		private final Keyword cANDKeyword_1_0 = (Keyword)cGroup_1.eContents().get(0);
-		private final Assignment cSubExpressionsAssignment_1_1 = (Assignment)cGroup_1.eContents().get(1);
-		private final RuleCall cSubExpressionsNotExpressionRuleParserRuleCall_1_1_0 = (RuleCall)cSubExpressionsAssignment_1_1.eContents().get(0);
+		private final Action cAndExpressionSubExpressionsAction_1_0 = (Action)cGroup_1.eContents().get(0);
+		private final Group cGroup_1_1 = (Group)cGroup_1.eContents().get(1);
+		private final Keyword cANDKeyword_1_1_0 = (Keyword)cGroup_1_1.eContents().get(0);
+		private final Assignment cSubExpressionsAssignment_1_1_1 = (Assignment)cGroup_1_1.eContents().get(1);
+		private final RuleCall cSubExpressionsNotExpressionRuleParserRuleCall_1_1_1_0 = (RuleCall)cSubExpressionsAssignment_1_1_1.eContents().get(0);
 		
-		//AndExpressionRule returns AndExpression:
-		//    subExpressions += NotExpressionRule ( "AND" subExpressions += NotExpressionRule )*
+		//AndExpressionRule returns Expression:
+		//    NotExpressionRule
+		//    ({AndExpression.subExpressions += current} ("AND" subExpressions += NotExpressionRule)+)?
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//subExpressions += NotExpressionRule ( "AND" subExpressions += NotExpressionRule )*
+		//NotExpressionRule
+		//({AndExpression.subExpressions += current} ("AND" subExpressions += NotExpressionRule)+)?
 		public Group getGroup() { return cGroup; }
 		
-		//subExpressions += NotExpressionRule
-		public Assignment getSubExpressionsAssignment_0() { return cSubExpressionsAssignment_0; }
-		
 		//NotExpressionRule
-		public RuleCall getSubExpressionsNotExpressionRuleParserRuleCall_0_0() { return cSubExpressionsNotExpressionRuleParserRuleCall_0_0; }
+		public RuleCall getNotExpressionRuleParserRuleCall_0() { return cNotExpressionRuleParserRuleCall_0; }
 		
-		//( "AND" subExpressions += NotExpressionRule )*
+		//({AndExpression.subExpressions += current} ("AND" subExpressions += NotExpressionRule)+)?
 		public Group getGroup_1() { return cGroup_1; }
 		
+		//{AndExpression.subExpressions += current}
+		public Action getAndExpressionSubExpressionsAction_1_0() { return cAndExpressionSubExpressionsAction_1_0; }
+		
+		//("AND" subExpressions += NotExpressionRule)+
+		public Group getGroup_1_1() { return cGroup_1_1; }
+		
 		//"AND"
-		public Keyword getANDKeyword_1_0() { return cANDKeyword_1_0; }
+		public Keyword getANDKeyword_1_1_0() { return cANDKeyword_1_1_0; }
 		
 		//subExpressions += NotExpressionRule
-		public Assignment getSubExpressionsAssignment_1_1() { return cSubExpressionsAssignment_1_1; }
+		public Assignment getSubExpressionsAssignment_1_1_1() { return cSubExpressionsAssignment_1_1_1; }
 		
 		//NotExpressionRule
-		public RuleCall getSubExpressionsNotExpressionRuleParserRuleCall_1_1_0() { return cSubExpressionsNotExpressionRuleParserRuleCall_1_1_0; }
+		public RuleCall getSubExpressionsNotExpressionRuleParserRuleCall_1_1_1_0() { return cSubExpressionsNotExpressionRuleParserRuleCall_1_1_1_0; }
 	}
 	public class NotExpressionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.NotExpressionRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cNegatedAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final Keyword cNegatedExclamationMarkKeyword_0_0 = (Keyword)cNegatedAssignment_0.eContents().get(0);
-		private final Assignment cOperandAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cOperandComparisonExpressionRuleParserRuleCall_1_0 = (RuleCall)cOperandAssignment_1.eContents().get(0);
+		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
+		private final RuleCall cComparisonExpressionRuleParserRuleCall_0 = (RuleCall)cAlternatives.eContents().get(0);
+		private final Group cGroup_1 = (Group)cAlternatives.eContents().get(1);
+		private final Action cNotExpressionAction_1_0 = (Action)cGroup_1.eContents().get(0);
+		private final Keyword cExclamationMarkKeyword_1_1 = (Keyword)cGroup_1.eContents().get(1);
+		private final Assignment cOperandAssignment_1_2 = (Assignment)cGroup_1.eContents().get(2);
+		private final RuleCall cOperandComparisonExpressionRuleParserRuleCall_1_2_0 = (RuleCall)cOperandAssignment_1_2.eContents().get(0);
 		
-		//NotExpressionRule returns NotExpression:
-		//    ( negated ?= "!")? operand = ComparisonExpressionRule
+		//NotExpressionRule returns Expression:
+		//    ComparisonExpressionRule
+		//    | {NotExpression} "!" operand = ComparisonExpressionRule
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//( negated ?= "!")? operand = ComparisonExpressionRule
-		public Group getGroup() { return cGroup; }
-		
-		//( negated ?= "!")?
-		public Assignment getNegatedAssignment_0() { return cNegatedAssignment_0; }
-		
-		//"!"
-		public Keyword getNegatedExclamationMarkKeyword_0_0() { return cNegatedExclamationMarkKeyword_0_0; }
-		
-		//operand = ComparisonExpressionRule
-		public Assignment getOperandAssignment_1() { return cOperandAssignment_1; }
+		//ComparisonExpressionRule
+		//| {NotExpression} "!" operand = ComparisonExpressionRule
+		public Alternatives getAlternatives() { return cAlternatives; }
 		
 		//ComparisonExpressionRule
-		public RuleCall getOperandComparisonExpressionRuleParserRuleCall_1_0() { return cOperandComparisonExpressionRuleParserRuleCall_1_0; }
+		public RuleCall getComparisonExpressionRuleParserRuleCall_0() { return cComparisonExpressionRuleParserRuleCall_0; }
+		
+		//{NotExpression} "!" operand = ComparisonExpressionRule
+		public Group getGroup_1() { return cGroup_1; }
+		
+		//{NotExpression}
+		public Action getNotExpressionAction_1_0() { return cNotExpressionAction_1_0; }
+		
+		//"!"
+		public Keyword getExclamationMarkKeyword_1_1() { return cExclamationMarkKeyword_1_1; }
+		
+		//operand = ComparisonExpressionRule
+		public Assignment getOperandAssignment_1_2() { return cOperandAssignment_1_2; }
+		
+		//ComparisonExpressionRule
+		public RuleCall getOperandComparisonExpressionRuleParserRuleCall_1_2_0() { return cOperandComparisonExpressionRuleParserRuleCall_1_2_0; }
 	}
 	public class ComparisonExpressionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ComparisonExpressionRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cLeftOperandAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cLeftOperandAddOrSubtractExpressionRuleParserRuleCall_0_0 = (RuleCall)cLeftOperandAssignment_0.eContents().get(0);
-		private final Assignment cComparisonAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cComparisonPartialComparisonExpressionRuleParserRuleCall_1_0 = (RuleCall)cComparisonAssignment_1.eContents().get(0);
+		private final RuleCall cAddOrSubtractExpressionRuleParserRuleCall_0 = (RuleCall)cGroup.eContents().get(0);
+		private final Group cGroup_1 = (Group)cGroup.eContents().get(1);
+		private final Action cComparisonExpressionLeftOperandAction_1_0 = (Action)cGroup_1.eContents().get(0);
+		private final Assignment cComparisonAssignment_1_1 = (Assignment)cGroup_1.eContents().get(1);
+		private final RuleCall cComparisonPartialComparisonExpressionRuleParserRuleCall_1_1_0 = (RuleCall)cComparisonAssignment_1_1.eContents().get(0);
 		
-		//ComparisonExpressionRule returns ComparisonExpression:
-		//    leftOperand = AddOrSubtractExpressionRule ( comparison += PartialComparisonExpressionRule )*
+		//ComparisonExpressionRule returns Expression:
+		//    AddOrSubtractExpressionRule
+		//    ({ComparisonExpression.leftOperand = current} (comparison += PartialComparisonExpressionRule)+)?
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//leftOperand = AddOrSubtractExpressionRule ( comparison += PartialComparisonExpressionRule )*
+		//AddOrSubtractExpressionRule
+		//({ComparisonExpression.leftOperand = current} (comparison += PartialComparisonExpressionRule)+)?
 		public Group getGroup() { return cGroup; }
 		
-		//leftOperand = AddOrSubtractExpressionRule
-		public Assignment getLeftOperandAssignment_0() { return cLeftOperandAssignment_0; }
-		
 		//AddOrSubtractExpressionRule
-		public RuleCall getLeftOperandAddOrSubtractExpressionRuleParserRuleCall_0_0() { return cLeftOperandAddOrSubtractExpressionRuleParserRuleCall_0_0; }
+		public RuleCall getAddOrSubtractExpressionRuleParserRuleCall_0() { return cAddOrSubtractExpressionRuleParserRuleCall_0; }
 		
-		//( comparison += PartialComparisonExpressionRule )*
-		public Assignment getComparisonAssignment_1() { return cComparisonAssignment_1; }
+		//({ComparisonExpression.leftOperand = current} (comparison += PartialComparisonExpressionRule)+)?
+		public Group getGroup_1() { return cGroup_1; }
+		
+		//{ComparisonExpression.leftOperand = current}
+		public Action getComparisonExpressionLeftOperandAction_1_0() { return cComparisonExpressionLeftOperandAction_1_0; }
+		
+		//(comparison += PartialComparisonExpressionRule)+
+		public Assignment getComparisonAssignment_1_1() { return cComparisonAssignment_1_1; }
 		
 		//PartialComparisonExpressionRule
-		public RuleCall getComparisonPartialComparisonExpressionRuleParserRuleCall_1_0() { return cComparisonPartialComparisonExpressionRuleParserRuleCall_1_0; }
+		public RuleCall getComparisonPartialComparisonExpressionRuleParserRuleCall_1_1_0() { return cComparisonPartialComparisonExpressionRuleParserRuleCall_1_1_0; }
 	}
 	public class PartialComparisonExpressionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.PartialComparisonExpressionRule");
@@ -234,170 +273,208 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	public class AddOrSubtractExpressionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.AddOrSubtractExpressionRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cLeftOperandAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cLeftOperandMultiplyDivideModuloExpressionRuleParserRuleCall_0_0 = (RuleCall)cLeftOperandAssignment_0.eContents().get(0);
+		private final RuleCall cMultiplyDivideModuloExpressionRuleParserRuleCall_0 = (RuleCall)cGroup.eContents().get(0);
 		private final Group cGroup_1 = (Group)cGroup.eContents().get(1);
-		private final Assignment cOperatorsAssignment_1_0 = (Assignment)cGroup_1.eContents().get(0);
-		private final RuleCall cOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_0_0 = (RuleCall)cOperatorsAssignment_1_0.eContents().get(0);
-		private final Assignment cOperandsAssignment_1_1 = (Assignment)cGroup_1.eContents().get(1);
-		private final RuleCall cOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_0 = (RuleCall)cOperandsAssignment_1_1.eContents().get(0);
+		private final Action cAddOrSubtractExpressionLeftOperandAction_1_0 = (Action)cGroup_1.eContents().get(0);
+		private final Group cGroup_1_1 = (Group)cGroup_1.eContents().get(1);
+		private final Assignment cOperatorsAssignment_1_1_0 = (Assignment)cGroup_1_1.eContents().get(0);
+		private final RuleCall cOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_1_0_0 = (RuleCall)cOperatorsAssignment_1_1_0.eContents().get(0);
+		private final Assignment cOperandsAssignment_1_1_1 = (Assignment)cGroup_1_1.eContents().get(1);
+		private final RuleCall cOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_1_0 = (RuleCall)cOperandsAssignment_1_1_1.eContents().get(0);
 		
-		//AddOrSubtractExpressionRule returns AddOrSubtractExpression:
-		//    leftOperand = MultiplyDivideModuloExpressionRule (operators+=AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)*
+		//AddOrSubtractExpressionRule returns Expression:
+		//    MultiplyDivideModuloExpressionRule
+		//    ({AddOrSubtractExpression.leftOperand = current}
+		//     (operators += AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)+)?
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//leftOperand = MultiplyDivideModuloExpressionRule (operators+=AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)*
+		//MultiplyDivideModuloExpressionRule
+		//({AddOrSubtractExpression.leftOperand = current}
+		// (operators += AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)+)?
 		public Group getGroup() { return cGroup; }
 		
-		//leftOperand = MultiplyDivideModuloExpressionRule
-		public Assignment getLeftOperandAssignment_0() { return cLeftOperandAssignment_0; }
-		
 		//MultiplyDivideModuloExpressionRule
-		public RuleCall getLeftOperandMultiplyDivideModuloExpressionRuleParserRuleCall_0_0() { return cLeftOperandMultiplyDivideModuloExpressionRuleParserRuleCall_0_0; }
+		public RuleCall getMultiplyDivideModuloExpressionRuleParserRuleCall_0() { return cMultiplyDivideModuloExpressionRuleParserRuleCall_0; }
 		
-		//(operators+=AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)*
+		//({AddOrSubtractExpression.leftOperand = current}
+		// (operators += AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)+)?
 		public Group getGroup_1() { return cGroup_1; }
 		
-		//operators+=AddOrSubtractOperatorRule
-		public Assignment getOperatorsAssignment_1_0() { return cOperatorsAssignment_1_0; }
+		//{AddOrSubtractExpression.leftOperand = current}
+		public Action getAddOrSubtractExpressionLeftOperandAction_1_0() { return cAddOrSubtractExpressionLeftOperandAction_1_0; }
+		
+		//(operators += AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)+
+		public Group getGroup_1_1() { return cGroup_1_1; }
+		
+		//operators += AddOrSubtractOperatorRule
+		public Assignment getOperatorsAssignment_1_1_0() { return cOperatorsAssignment_1_1_0; }
 		
 		//AddOrSubtractOperatorRule
-		public RuleCall getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_0_0() { return cOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_0_0; }
+		public RuleCall getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_1_0_0() { return cOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_1_0_0; }
 		
 		//operands += MultiplyDivideModuloExpressionRule
-		public Assignment getOperandsAssignment_1_1() { return cOperandsAssignment_1_1; }
+		public Assignment getOperandsAssignment_1_1_1() { return cOperandsAssignment_1_1_1; }
 		
 		//MultiplyDivideModuloExpressionRule
-		public RuleCall getOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_0() { return cOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_0; }
+		public RuleCall getOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_1_0() { return cOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_1_0; }
 	}
 	public class MultiplyDivideModuloExpressionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.MultiplyDivideModuloExpressionRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cLeftOperandAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cLeftOperandPowerOfExpressionRuleParserRuleCall_0_0 = (RuleCall)cLeftOperandAssignment_0.eContents().get(0);
+		private final RuleCall cPowerOfExpressionRuleParserRuleCall_0 = (RuleCall)cGroup.eContents().get(0);
 		private final Group cGroup_1 = (Group)cGroup.eContents().get(1);
-		private final Assignment cOperatorsAssignment_1_0 = (Assignment)cGroup_1.eContents().get(0);
-		private final RuleCall cOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_0_0 = (RuleCall)cOperatorsAssignment_1_0.eContents().get(0);
-		private final Assignment cOperandsAssignment_1_1 = (Assignment)cGroup_1.eContents().get(1);
-		private final RuleCall cOperandsPowerOfExpressionRuleParserRuleCall_1_1_0 = (RuleCall)cOperandsAssignment_1_1.eContents().get(0);
+		private final Action cMultiplyDivideModuloExpressionLeftOperandAction_1_0 = (Action)cGroup_1.eContents().get(0);
+		private final Group cGroup_1_1 = (Group)cGroup_1.eContents().get(1);
+		private final Assignment cOperatorsAssignment_1_1_0 = (Assignment)cGroup_1_1.eContents().get(0);
+		private final RuleCall cOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_1_0_0 = (RuleCall)cOperatorsAssignment_1_1_0.eContents().get(0);
+		private final Assignment cOperandsAssignment_1_1_1 = (Assignment)cGroup_1_1.eContents().get(1);
+		private final RuleCall cOperandsPowerOfExpressionRuleParserRuleCall_1_1_1_0 = (RuleCall)cOperandsAssignment_1_1_1.eContents().get(0);
 		
-		//MultiplyDivideModuloExpressionRule returns MultiplyDivideModuloExpression :
-		//    leftOperand = PowerOfExpressionRule (operators+= MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)*
+		//MultiplyDivideModuloExpressionRule returns Expression:
+		//    PowerOfExpressionRule
+		//    ({MultiplyDivideModuloExpression.leftOperand = current}
+		//     (operators += MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)+)?
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//leftOperand = PowerOfExpressionRule (operators+= MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)*
+		//PowerOfExpressionRule
+		//({MultiplyDivideModuloExpression.leftOperand = current}
+		// (operators += MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)+)?
 		public Group getGroup() { return cGroup; }
 		
-		//leftOperand = PowerOfExpressionRule
-		public Assignment getLeftOperandAssignment_0() { return cLeftOperandAssignment_0; }
-		
 		//PowerOfExpressionRule
-		public RuleCall getLeftOperandPowerOfExpressionRuleParserRuleCall_0_0() { return cLeftOperandPowerOfExpressionRuleParserRuleCall_0_0; }
+		public RuleCall getPowerOfExpressionRuleParserRuleCall_0() { return cPowerOfExpressionRuleParserRuleCall_0; }
 		
-		//(operators+= MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)*
+		//({MultiplyDivideModuloExpression.leftOperand = current}
+		// (operators += MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)+)?
 		public Group getGroup_1() { return cGroup_1; }
 		
-		//operators+= MultiplyDivideModuloOperatorRule
-		public Assignment getOperatorsAssignment_1_0() { return cOperatorsAssignment_1_0; }
+		//{MultiplyDivideModuloExpression.leftOperand = current}
+		public Action getMultiplyDivideModuloExpressionLeftOperandAction_1_0() { return cMultiplyDivideModuloExpressionLeftOperandAction_1_0; }
+		
+		//(operators += MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)+
+		public Group getGroup_1_1() { return cGroup_1_1; }
+		
+		//operators += MultiplyDivideModuloOperatorRule
+		public Assignment getOperatorsAssignment_1_1_0() { return cOperatorsAssignment_1_1_0; }
 		
 		//MultiplyDivideModuloOperatorRule
-		public RuleCall getOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_0_0() { return cOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_0_0; }
+		public RuleCall getOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_1_0_0() { return cOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_1_0_0; }
 		
 		//operands += PowerOfExpressionRule
-		public Assignment getOperandsAssignment_1_1() { return cOperandsAssignment_1_1; }
+		public Assignment getOperandsAssignment_1_1_1() { return cOperandsAssignment_1_1_1; }
 		
 		//PowerOfExpressionRule
-		public RuleCall getOperandsPowerOfExpressionRuleParserRuleCall_1_1_0() { return cOperandsPowerOfExpressionRuleParserRuleCall_1_1_0; }
+		public RuleCall getOperandsPowerOfExpressionRuleParserRuleCall_1_1_1_0() { return cOperandsPowerOfExpressionRuleParserRuleCall_1_1_1_0; }
 	}
 	public class PowerOfExpressionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.PowerOfExpressionRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cLeftOperandAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cLeftOperandUnaryAddOrSubtractExpressionRuleParserRuleCall_0_0 = (RuleCall)cLeftOperandAssignment_0.eContents().get(0);
+		private final RuleCall cUnaryAddOrSubtractExpressionRuleParserRuleCall_0 = (RuleCall)cGroup.eContents().get(0);
 		private final Group cGroup_1 = (Group)cGroup.eContents().get(1);
-		private final Keyword cCircumflexAccentKeyword_1_0 = (Keyword)cGroup_1.eContents().get(0);
-		private final Assignment cRightOperandAssignment_1_1 = (Assignment)cGroup_1.eContents().get(1);
-		private final RuleCall cRightOperandPowerOfExpressionRuleParserRuleCall_1_1_0 = (RuleCall)cRightOperandAssignment_1_1.eContents().get(0);
+		private final Action cPowerOfExpressionLeftOperandAction_1_0 = (Action)cGroup_1.eContents().get(0);
+		private final Keyword cCircumflexAccentKeyword_1_1 = (Keyword)cGroup_1.eContents().get(1);
+		private final Assignment cRightOperandAssignment_1_2 = (Assignment)cGroup_1.eContents().get(2);
+		private final RuleCall cRightOperandPowerOfExpressionRuleParserRuleCall_1_2_0 = (RuleCall)cRightOperandAssignment_1_2.eContents().get(0);
 		
-		//PowerOfExpressionRule returns PowerOfExpression :
-		//    leftOperand = UnaryAddOrSubtractExpressionRule ('^' rightOperand = PowerOfExpressionRule)?
+		//PowerOfExpressionRule returns Expression:
+		//    UnaryAddOrSubtractExpressionRule
+		//    ({PowerOfExpression.leftOperand = current} '^' rightOperand = PowerOfExpressionRule)?
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//leftOperand = UnaryAddOrSubtractExpressionRule ('^' rightOperand = PowerOfExpressionRule)?
+		//UnaryAddOrSubtractExpressionRule
+		//({PowerOfExpression.leftOperand = current} '^' rightOperand = PowerOfExpressionRule)?
 		public Group getGroup() { return cGroup; }
 		
-		//leftOperand = UnaryAddOrSubtractExpressionRule
-		public Assignment getLeftOperandAssignment_0() { return cLeftOperandAssignment_0; }
-		
 		//UnaryAddOrSubtractExpressionRule
-		public RuleCall getLeftOperandUnaryAddOrSubtractExpressionRuleParserRuleCall_0_0() { return cLeftOperandUnaryAddOrSubtractExpressionRuleParserRuleCall_0_0; }
+		public RuleCall getUnaryAddOrSubtractExpressionRuleParserRuleCall_0() { return cUnaryAddOrSubtractExpressionRuleParserRuleCall_0; }
 		
-		//('^' rightOperand = PowerOfExpressionRule)?
+		//({PowerOfExpression.leftOperand = current} '^' rightOperand = PowerOfExpressionRule)?
 		public Group getGroup_1() { return cGroup_1; }
 		
+		//{PowerOfExpression.leftOperand = current}
+		public Action getPowerOfExpressionLeftOperandAction_1_0() { return cPowerOfExpressionLeftOperandAction_1_0; }
+		
 		//'^'
-		public Keyword getCircumflexAccentKeyword_1_0() { return cCircumflexAccentKeyword_1_0; }
+		public Keyword getCircumflexAccentKeyword_1_1() { return cCircumflexAccentKeyword_1_1; }
 		
 		//rightOperand = PowerOfExpressionRule
-		public Assignment getRightOperandAssignment_1_1() { return cRightOperandAssignment_1_1; }
+		public Assignment getRightOperandAssignment_1_2() { return cRightOperandAssignment_1_2; }
 		
 		//PowerOfExpressionRule
-		public RuleCall getRightOperandPowerOfExpressionRuleParserRuleCall_1_1_0() { return cRightOperandPowerOfExpressionRuleParserRuleCall_1_1_0; }
+		public RuleCall getRightOperandPowerOfExpressionRuleParserRuleCall_1_2_0() { return cRightOperandPowerOfExpressionRuleParserRuleCall_1_2_0; }
 	}
 	public class UnaryAddOrSubtractExpressionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.UnaryAddOrSubtractExpressionRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cOperatorsAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cOperatorsAddOrSubtractOperatorRuleEnumRuleCall_0_0 = (RuleCall)cOperatorsAssignment_0.eContents().get(0);
-		private final Assignment cSubExpressionAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cSubExpressionReadExpressionRuleParserRuleCall_1_0 = (RuleCall)cSubExpressionAssignment_1.eContents().get(0);
+		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
+		private final RuleCall cPrimaryExpressionRuleParserRuleCall_0 = (RuleCall)cAlternatives.eContents().get(0);
+		private final Group cGroup_1 = (Group)cAlternatives.eContents().get(1);
+		private final Action cUnaryAddOrSubtractExpressionAction_1_0 = (Action)cGroup_1.eContents().get(0);
+		private final Assignment cOperatorsAssignment_1_1 = (Assignment)cGroup_1.eContents().get(1);
+		private final RuleCall cOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_1_0 = (RuleCall)cOperatorsAssignment_1_1.eContents().get(0);
+		private final Assignment cSubExpressionAssignment_1_2 = (Assignment)cGroup_1.eContents().get(2);
+		private final RuleCall cSubExpressionPrimaryExpressionRuleParserRuleCall_1_2_0 = (RuleCall)cSubExpressionAssignment_1_2.eContents().get(0);
 		
-		//UnaryAddOrSubtractExpressionRule returns UnaryAddOrSubtractExpression :
-		//    ( operators+=AddOrSubtractOperatorRule )* subExpression = ReadExpressionRule
+		//UnaryAddOrSubtractExpressionRule returns Expression:
+		//    PrimaryExpressionRule
+		//    | {UnaryAddOrSubtractExpression} (operators += AddOrSubtractOperatorRule)+ subExpression = PrimaryExpressionRule
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//( operators+=AddOrSubtractOperatorRule )* subExpression = ReadExpressionRule
-		public Group getGroup() { return cGroup; }
+		//PrimaryExpressionRule
+		//| {UnaryAddOrSubtractExpression} (operators += AddOrSubtractOperatorRule)+ subExpression = PrimaryExpressionRule
+		public Alternatives getAlternatives() { return cAlternatives; }
 		
-		//( operators+=AddOrSubtractOperatorRule )*
-		public Assignment getOperatorsAssignment_0() { return cOperatorsAssignment_0; }
+		//PrimaryExpressionRule
+		public RuleCall getPrimaryExpressionRuleParserRuleCall_0() { return cPrimaryExpressionRuleParserRuleCall_0; }
+		
+		//{UnaryAddOrSubtractExpression} (operators += AddOrSubtractOperatorRule)+ subExpression = PrimaryExpressionRule
+		public Group getGroup_1() { return cGroup_1; }
+		
+		//{UnaryAddOrSubtractExpression}
+		public Action getUnaryAddOrSubtractExpressionAction_1_0() { return cUnaryAddOrSubtractExpressionAction_1_0; }
+		
+		//(operators += AddOrSubtractOperatorRule)+
+		public Assignment getOperatorsAssignment_1_1() { return cOperatorsAssignment_1_1; }
 		
 		//AddOrSubtractOperatorRule
-		public RuleCall getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_0_0() { return cOperatorsAddOrSubtractOperatorRuleEnumRuleCall_0_0; }
+		public RuleCall getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_1_0() { return cOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_1_0; }
 		
-		//subExpression = ReadExpressionRule
-		public Assignment getSubExpressionAssignment_1() { return cSubExpressionAssignment_1; }
+		//subExpression = PrimaryExpressionRule
+		public Assignment getSubExpressionAssignment_1_2() { return cSubExpressionAssignment_1_2; }
 		
-		//ReadExpressionRule
-		public RuleCall getSubExpressionReadExpressionRuleParserRuleCall_1_0() { return cSubExpressionReadExpressionRuleParserRuleCall_1_0; }
+		//PrimaryExpressionRule
+		public RuleCall getSubExpressionPrimaryExpressionRuleParserRuleCall_1_2_0() { return cSubExpressionPrimaryExpressionRuleParserRuleCall_1_2_0; }
 	}
-	public class ReadExpressionRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ReadExpressionRule");
+	public class PrimaryExpressionRuleElements extends AbstractParserRuleElementFinder {
+		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.PrimaryExpressionRule");
 		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
 		private final RuleCall cArrayRuleParserRuleCall_0 = (RuleCall)cAlternatives.eContents().get(0);
 		private final RuleCall cCallRuleParserRuleCall_1 = (RuleCall)cAlternatives.eContents().get(1);
 		private final RuleCall cLiteralRuleParserRuleCall_2 = (RuleCall)cAlternatives.eContents().get(2);
-		private final RuleCall cParenthesesRuleParserRuleCall_3 = (RuleCall)cAlternatives.eContents().get(3);
+		private final Group cGroup_3 = (Group)cAlternatives.eContents().get(3);
+		private final Keyword cLeftParenthesisKeyword_3_0 = (Keyword)cGroup_3.eContents().get(0);
+		private final RuleCall cExpressionRuleParserRuleCall_3_1 = (RuleCall)cGroup_3.eContents().get(1);
+		private final Keyword cRightParenthesisKeyword_3_2 = (Keyword)cGroup_3.eContents().get(2);
 		private final RuleCall cPathExpressionRuleParserRuleCall_4 = (RuleCall)cAlternatives.eContents().get(4);
 		private final RuleCall cReferenceRuleParserRuleCall_5 = (RuleCall)cAlternatives.eContents().get(5);
 		
-		//ReadExpressionRule returns ReadExpression:
+		//PrimaryExpressionRule returns Expression:
 		//    ArrayRule
 		//    | CallRule
 		//    | LiteralRule
-		//    | ParenthesesRule
+		//    | '(' ExpressionRule ')'
 		//    | PathExpressionRule
-		//    | ReferenceRule;
+		//    | ReferenceRule
+		//;
 		@Override public ParserRule getRule() { return rule; }
 		
 		//ArrayRule
 		//| CallRule
 		//| LiteralRule
-		//| ParenthesesRule
+		//| '(' ExpressionRule ')'
 		//| PathExpressionRule
 		//| ReferenceRule
 		public Alternatives getAlternatives() { return cAlternatives; }
@@ -411,8 +488,17 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//LiteralRule
 		public RuleCall getLiteralRuleParserRuleCall_2() { return cLiteralRuleParserRuleCall_2; }
 		
-		//ParenthesesRule
-		public RuleCall getParenthesesRuleParserRuleCall_3() { return cParenthesesRuleParserRuleCall_3; }
+		//'(' ExpressionRule ')'
+		public Group getGroup_3() { return cGroup_3; }
+		
+		//'('
+		public Keyword getLeftParenthesisKeyword_3_0() { return cLeftParenthesisKeyword_3_0; }
+		
+		//ExpressionRule
+		public RuleCall getExpressionRuleParserRuleCall_3_1() { return cExpressionRuleParserRuleCall_3_1; }
+		
+		//')'
+		public Keyword getRightParenthesisKeyword_3_2() { return cRightParenthesisKeyword_3_2; }
 		
 		//PathExpressionRule
 		public RuleCall getPathExpressionRuleParserRuleCall_4() { return cPathExpressionRuleParserRuleCall_4; }
@@ -427,25 +513,24 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		private final Keyword cLeftSquareBracketKeyword_1 = (Keyword)cGroup.eContents().get(1);
 		private final Group cGroup_2 = (Group)cGroup.eContents().get(2);
 		private final Assignment cValuesAssignment_2_0 = (Assignment)cGroup_2.eContents().get(0);
-		private final RuleCall cValuesOrExpressionRuleParserRuleCall_2_0_0 = (RuleCall)cValuesAssignment_2_0.eContents().get(0);
+		private final RuleCall cValuesExpressionRuleParserRuleCall_2_0_0 = (RuleCall)cValuesAssignment_2_0.eContents().get(0);
 		private final Group cGroup_2_1 = (Group)cGroup_2.eContents().get(1);
 		private final Keyword cCommaKeyword_2_1_0 = (Keyword)cGroup_2_1.eContents().get(0);
 		private final Assignment cValuesAssignment_2_1_1 = (Assignment)cGroup_2_1.eContents().get(1);
-		private final RuleCall cValuesOrExpressionRuleParserRuleCall_2_1_1_0 = (RuleCall)cValuesAssignment_2_1_1.eContents().get(0);
+		private final RuleCall cValuesExpressionRuleParserRuleCall_2_1_1_0 = (RuleCall)cValuesAssignment_2_1_1.eContents().get(0);
 		private final Keyword cRightSquareBracketKeyword_3 = (Keyword)cGroup.eContents().get(3);
 		
 		///**
-		// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']). The elements use
-		// * OrExpressionRule, the expression rule whose type fits Array.values (ReadExpression).
+		// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']).
 		// */
 		//ArrayRule returns Array:
 		//    {Array}
-		//    '[' (values += OrExpressionRule (',' values += OrExpressionRule)* )? ']'
+		//    '[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
 		//{Array}
-		//'[' (values += OrExpressionRule (',' values += OrExpressionRule)* )? ']'
+		//'[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 		public Group getGroup() { return cGroup; }
 		
 		//{Array}
@@ -454,57 +539,29 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//'['
 		public Keyword getLeftSquareBracketKeyword_1() { return cLeftSquareBracketKeyword_1; }
 		
-		//(values += OrExpressionRule (',' values += OrExpressionRule)* )?
+		//(values += ExpressionRule (',' values += ExpressionRule)* )?
 		public Group getGroup_2() { return cGroup_2; }
 		
-		//values += OrExpressionRule
+		//values += ExpressionRule
 		public Assignment getValuesAssignment_2_0() { return cValuesAssignment_2_0; }
 		
-		//OrExpressionRule
-		public RuleCall getValuesOrExpressionRuleParserRuleCall_2_0_0() { return cValuesOrExpressionRuleParserRuleCall_2_0_0; }
+		//ExpressionRule
+		public RuleCall getValuesExpressionRuleParserRuleCall_2_0_0() { return cValuesExpressionRuleParserRuleCall_2_0_0; }
 		
-		//(',' values += OrExpressionRule)*
+		//(',' values += ExpressionRule)*
 		public Group getGroup_2_1() { return cGroup_2_1; }
 		
 		//','
 		public Keyword getCommaKeyword_2_1_0() { return cCommaKeyword_2_1_0; }
 		
-		//values += OrExpressionRule
+		//values += ExpressionRule
 		public Assignment getValuesAssignment_2_1_1() { return cValuesAssignment_2_1_1; }
 		
-		//OrExpressionRule
-		public RuleCall getValuesOrExpressionRuleParserRuleCall_2_1_1_0() { return cValuesOrExpressionRuleParserRuleCall_2_1_1_0; }
+		//ExpressionRule
+		public RuleCall getValuesExpressionRuleParserRuleCall_2_1_1_0() { return cValuesExpressionRuleParserRuleCall_2_1_1_0; }
 		
 		//']'
 		public Keyword getRightSquareBracketKeyword_3() { return cRightSquareBracketKeyword_3; }
-	}
-	public class ParenthesesRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ParenthesesRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Keyword cLeftParenthesisKeyword_0 = (Keyword)cGroup.eContents().get(0);
-		private final Assignment cSubExpressionAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cSubExpressionExpressionRuleParserRuleCall_1_0 = (RuleCall)cSubExpressionAssignment_1.eContents().get(0);
-		private final Keyword cRightParenthesisKeyword_2 = (Keyword)cGroup.eContents().get(2);
-		
-		//ParenthesesRule returns Parentheses:
-		//    '(' subExpression = ExpressionRule ')'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//'(' subExpression = ExpressionRule ')'
-		public Group getGroup() { return cGroup; }
-		
-		//'('
-		public Keyword getLeftParenthesisKeyword_0() { return cLeftParenthesisKeyword_0; }
-		
-		//subExpression = ExpressionRule
-		public Assignment getSubExpressionAssignment_1() { return cSubExpressionAssignment_1; }
-		
-		//ExpressionRule
-		public RuleCall getSubExpressionExpressionRuleParserRuleCall_1_0() { return cSubExpressionExpressionRuleParserRuleCall_1_0; }
-		
-		//')'
-		public Keyword getRightParenthesisKeyword_2() { return cRightParenthesisKeyword_2; }
 	}
 	public class PathExpressionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.PathExpressionRule");
@@ -597,24 +654,24 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	public class ReferenceRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ReferenceRule");
 		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
-		private final RuleCall cValuelDefinitionReferenceRuleParserRuleCall_0 = (RuleCall)cAlternatives.eContents().get(0);
+		private final RuleCall cValueDefinitionReferenceRuleParserRuleCall_0 = (RuleCall)cAlternatives.eContents().get(0);
 		private final RuleCall cTypeDefinitionReferenceRuleParserRuleCall_1 = (RuleCall)cAlternatives.eContents().get(1);
 		private final RuleCall cAttributeReferenceRuleParserRuleCall_2 = (RuleCall)cAlternatives.eContents().get(2);
 		
-		//ReferenceRule returns ReadExpression:
-		//    ValuelDefinitionReferenceRule
+		//ReferenceRule returns Expression:
+		//    ValueDefinitionReferenceRule
 		//    | TypeDefinitionReferenceRule
 		//    | AttributeReferenceRule
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//ValuelDefinitionReferenceRule
+		//ValueDefinitionReferenceRule
 		//| TypeDefinitionReferenceRule
 		//| AttributeReferenceRule
 		public Alternatives getAlternatives() { return cAlternatives; }
 		
-		//ValuelDefinitionReferenceRule
-		public RuleCall getValuelDefinitionReferenceRuleParserRuleCall_0() { return cValuelDefinitionReferenceRuleParserRuleCall_0; }
+		//ValueDefinitionReferenceRule
+		public RuleCall getValueDefinitionReferenceRuleParserRuleCall_0() { return cValueDefinitionReferenceRuleParserRuleCall_0; }
 		
 		//TypeDefinitionReferenceRule
 		public RuleCall getTypeDefinitionReferenceRuleParserRuleCall_1() { return cTypeDefinitionReferenceRuleParserRuleCall_1; }
@@ -685,16 +742,17 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//StringOrId
 		public RuleCall getAttributeAttributeDefinitionStringOrIdParserRuleCall_3_2_0_1() { return cAttributeAttributeDefinitionStringOrIdParserRuleCall_3_2_0_1; }
 	}
-	public class ValuelDefinitionReferenceRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ValuelDefinitionReferenceRule");
+	public class ValueDefinitionReferenceRuleElements extends AbstractParserRuleElementFinder {
+		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ValueDefinitionReferenceRule");
 		private final Assignment cDefinitionAssignment = (Assignment)rule.eContents().get(1);
 		private final CrossReference cDefinitionValueDefinitionCrossReference_0 = (CrossReference)cDefinitionAssignment.eContents().get(0);
 		private final RuleCall cDefinitionValueDefinitionQualifiedNameParserRuleCall_0_1 = (RuleCall)cDefinitionValueDefinitionCrossReference_0.eContents().get(1);
 		
 		///**
-		// * Allows us to reference an enum literal.
+		// * A named value: a constant, an enum literal, an attribute of the type that an annotation is on,
+		// * a loop variable or a pipeline.
 		// */
-		//ValuelDefinitionReferenceRule returns ValueDefinitionReference:
+		//ValueDefinitionReferenceRule returns ValueDefinitionReference:
 		//    definition = [ValueDefinition|QualifiedName]
 		//;
 		@Override public ParserRule getRule() { return rule; }
@@ -1057,88 +1115,6 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//'false'
 		public Keyword getFalseKeyword_1_1() { return cFalseKeyword_1_1; }
 	}
-	public class ClassDefinitionRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ClassDefinitionRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cConstraintsAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cConstraintsConstraintRuleParserRuleCall_0_0 = (RuleCall)cConstraintsAssignment_0.eContents().get(0);
-		private final Assignment cAbstractAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final Keyword cAbstractAbstractKeyword_1_0 = (Keyword)cAbstractAssignment_1.eContents().get(0);
-		private final Keyword cTypeKeyword_2 = (Keyword)cGroup.eContents().get(2);
-		private final Assignment cNameAssignment_3 = (Assignment)cGroup.eContents().get(3);
-		private final RuleCall cNameStringOrIdParserRuleCall_3_0 = (RuleCall)cNameAssignment_3.eContents().get(0);
-		private final Group cGroup_4 = (Group)cGroup.eContents().get(4);
-		private final Keyword cExtendsKeyword_4_0 = (Keyword)cGroup_4.eContents().get(0);
-		private final Assignment cSuperTypeAssignment_4_1 = (Assignment)cGroup_4.eContents().get(1);
-		private final CrossReference cSuperTypeClassDefinitionCrossReference_4_1_0 = (CrossReference)cSuperTypeAssignment_4_1.eContents().get(0);
-		private final RuleCall cSuperTypeClassDefinitionQualifiedNameParserRuleCall_4_1_0_1 = (RuleCall)cSuperTypeClassDefinitionCrossReference_4_1_0.eContents().get(1);
-		private final Keyword cLeftCurlyBracketKeyword_5 = (Keyword)cGroup.eContents().get(5);
-		private final Assignment cAttributesAssignment_6 = (Assignment)cGroup.eContents().get(6);
-		private final RuleCall cAttributesAttributeDefinitionRuleParserRuleCall_6_0 = (RuleCall)cAttributesAssignment_6.eContents().get(0);
-		private final Keyword cRightCurlyBracketKeyword_7 = (Keyword)cGroup.eContents().get(7);
-		
-		//ClassDefinitionRule returns ClassDefinition:
-		//    (constraints += ConstraintRule)*
-		//    (abstract?='abstract')? 'type' name = StringOrId ('extends' superType = [ClassDefinition|QualifiedName])? '{'
-		//        attributes += AttributeDefinitionRule*
-		//    '}'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//(constraints += ConstraintRule)*
-		//(abstract?='abstract')? 'type' name = StringOrId ('extends' superType = [ClassDefinition|QualifiedName])? '{'
-		//    attributes += AttributeDefinitionRule*
-		//'}'
-		public Group getGroup() { return cGroup; }
-		
-		//(constraints += ConstraintRule)*
-		public Assignment getConstraintsAssignment_0() { return cConstraintsAssignment_0; }
-		
-		//ConstraintRule
-		public RuleCall getConstraintsConstraintRuleParserRuleCall_0_0() { return cConstraintsConstraintRuleParserRuleCall_0_0; }
-		
-		//(abstract?='abstract')?
-		public Assignment getAbstractAssignment_1() { return cAbstractAssignment_1; }
-		
-		//'abstract'
-		public Keyword getAbstractAbstractKeyword_1_0() { return cAbstractAbstractKeyword_1_0; }
-		
-		//'type'
-		public Keyword getTypeKeyword_2() { return cTypeKeyword_2; }
-		
-		//name = StringOrId
-		public Assignment getNameAssignment_3() { return cNameAssignment_3; }
-		
-		//StringOrId
-		public RuleCall getNameStringOrIdParserRuleCall_3_0() { return cNameStringOrIdParserRuleCall_3_0; }
-		
-		//('extends' superType = [ClassDefinition|QualifiedName])?
-		public Group getGroup_4() { return cGroup_4; }
-		
-		//'extends'
-		public Keyword getExtendsKeyword_4_0() { return cExtendsKeyword_4_0; }
-		
-		//superType = [ClassDefinition|QualifiedName]
-		public Assignment getSuperTypeAssignment_4_1() { return cSuperTypeAssignment_4_1; }
-		
-		//[ClassDefinition|QualifiedName]
-		public CrossReference getSuperTypeClassDefinitionCrossReference_4_1_0() { return cSuperTypeClassDefinitionCrossReference_4_1_0; }
-		
-		//QualifiedName
-		public RuleCall getSuperTypeClassDefinitionQualifiedNameParserRuleCall_4_1_0_1() { return cSuperTypeClassDefinitionQualifiedNameParserRuleCall_4_1_0_1; }
-		
-		//'{'
-		public Keyword getLeftCurlyBracketKeyword_5() { return cLeftCurlyBracketKeyword_5; }
-		
-		//attributes += AttributeDefinitionRule*
-		public Assignment getAttributesAssignment_6() { return cAttributesAssignment_6; }
-		
-		//AttributeDefinitionRule
-		public RuleCall getAttributesAttributeDefinitionRuleParserRuleCall_6_0() { return cAttributesAttributeDefinitionRuleParserRuleCall_6_0; }
-		
-		//'}'
-		public Keyword getRightCurlyBracketKeyword_7() { return cRightCurlyBracketKeyword_7; }
-	}
 	public class ConstraintRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ConstraintRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
@@ -1159,479 +1135,38 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//InstanceLiteralRule
 		public RuleCall getInstanceLiteralRuleParserRuleCall_1() { return cInstanceLiteralRuleParserRuleCall_1; }
 	}
-	public class AttributeDefinitionRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.AttributeDefinitionRule");
+	public class EnumTypeDefinitionRuleElements extends AbstractParserRuleElementFinder {
+		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.EnumTypeDefinitionRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
 		private final Assignment cConstraintsAssignment_0 = (Assignment)cGroup.eContents().get(0);
 		private final RuleCall cConstraintsConstraintRuleParserRuleCall_0_0 = (RuleCall)cConstraintsAssignment_0.eContents().get(0);
-		private final Assignment cNameAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cNameStringOrIdParserRuleCall_1_0 = (RuleCall)cNameAssignment_1.eContents().get(0);
-		private final Keyword cColonKeyword_2 = (Keyword)cGroup.eContents().get(2);
-		private final Assignment cOptionalAssignment_3 = (Assignment)cGroup.eContents().get(3);
-		private final Keyword cOptionalOptionalKeyword_3_0 = (Keyword)cOptionalAssignment_3.eContents().get(0);
-		private final Assignment cTypeAssignment_4 = (Assignment)cGroup.eContents().get(4);
-		private final RuleCall cTypeTypeRuleParserRuleCall_4_0 = (RuleCall)cTypeAssignment_4.eContents().get(0);
-		private final Group cGroup_5 = (Group)cGroup.eContents().get(5);
-		private final Keyword cColonEqualsSignKeyword_5_0 = (Keyword)cGroup_5.eContents().get(0);
-		private final Assignment cInitialisationAssignment_5_1 = (Assignment)cGroup_5.eContents().get(1);
-		private final RuleCall cInitialisationExpressionRuleParserRuleCall_5_1_0 = (RuleCall)cInitialisationAssignment_5_1.eContents().get(0);
-		private final Keyword cSemicolonKeyword_6 = (Keyword)cGroup.eContents().get(6);
-		
-		//AttributeDefinitionRule returns AttributeDefinition:
-		//    (constraints += ConstraintRule)*
-		//    name = StringOrId ':' (optional ?= 'optional')? type = TypeRule (':=' initialisation = ExpressionRule)? ';'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//(constraints += ConstraintRule)*
-		//name = StringOrId ':' (optional ?= 'optional')? type = TypeRule (':=' initialisation = ExpressionRule)? ';'
-		public Group getGroup() { return cGroup; }
-		
-		//(constraints += ConstraintRule)*
-		public Assignment getConstraintsAssignment_0() { return cConstraintsAssignment_0; }
-		
-		//ConstraintRule
-		public RuleCall getConstraintsConstraintRuleParserRuleCall_0_0() { return cConstraintsConstraintRuleParserRuleCall_0_0; }
-		
-		//name = StringOrId
-		public Assignment getNameAssignment_1() { return cNameAssignment_1; }
-		
-		//StringOrId
-		public RuleCall getNameStringOrIdParserRuleCall_1_0() { return cNameStringOrIdParserRuleCall_1_0; }
-		
-		//':'
-		public Keyword getColonKeyword_2() { return cColonKeyword_2; }
-		
-		//(optional ?= 'optional')?
-		public Assignment getOptionalAssignment_3() { return cOptionalAssignment_3; }
-		
-		//'optional'
-		public Keyword getOptionalOptionalKeyword_3_0() { return cOptionalOptionalKeyword_3_0; }
-		
-		//type = TypeRule
-		public Assignment getTypeAssignment_4() { return cTypeAssignment_4; }
-		
-		//TypeRule
-		public RuleCall getTypeTypeRuleParserRuleCall_4_0() { return cTypeTypeRuleParserRuleCall_4_0; }
-		
-		//(':=' initialisation = ExpressionRule)?
-		public Group getGroup_5() { return cGroup_5; }
-		
-		//':='
-		public Keyword getColonEqualsSignKeyword_5_0() { return cColonEqualsSignKeyword_5_0; }
-		
-		//initialisation = ExpressionRule
-		public Assignment getInitialisationAssignment_5_1() { return cInitialisationAssignment_5_1; }
-		
-		//ExpressionRule
-		public RuleCall getInitialisationExpressionRuleParserRuleCall_5_1_0() { return cInitialisationExpressionRuleParserRuleCall_5_1_0; }
-		
-		//';'
-		public Keyword getSemicolonKeyword_6() { return cSemicolonKeyword_6; }
-	}
-	public class TypeRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.TypeRule");
-		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
-		private final RuleCall cArrayTypeRuleParserRuleCall_0 = (RuleCall)cAlternatives.eContents().get(0);
-		private final RuleCall cBaseTypeRuleParserRuleCall_1 = (RuleCall)cAlternatives.eContents().get(1);
-		private final RuleCall cTypeReferenceRuleParserRuleCall_2 = (RuleCall)cAlternatives.eContents().get(2);
-		private final RuleCall cEnumReferenceRuleParserRuleCall_3 = (RuleCall)cAlternatives.eContents().get(3);
-		private final RuleCall cExpressionTypeRuleParserRuleCall_4 = (RuleCall)cAlternatives.eContents().get(4);
-		private final RuleCall cLiteralTypeRuleParserRuleCall_5 = (RuleCall)cAlternatives.eContents().get(5);
-		private final RuleCall cDataTypeRuleParserRuleCall_6 = (RuleCall)cAlternatives.eContents().get(6);
-		private final RuleCall cPathTypeRuleParserRuleCall_7 = (RuleCall)cAlternatives.eContents().get(7);
-		
-		//TypeRule returns types::Type:
-		//    ArrayTypeRule
-		//    | BaseTypeRule
-		//    | TypeReferenceRule
-		//    | EnumReferenceRule
-		//    | ExpressionTypeRule
-		//    | LiteralTypeRule
-		//    | DataTypeRule
-		//    | PathTypeRule
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//ArrayTypeRule
-		//| BaseTypeRule
-		//| TypeReferenceRule
-		//| EnumReferenceRule
-		//| ExpressionTypeRule
-		//| LiteralTypeRule
-		//| DataTypeRule
-		//| PathTypeRule
-		public Alternatives getAlternatives() { return cAlternatives; }
-		
-		//ArrayTypeRule
-		public RuleCall getArrayTypeRuleParserRuleCall_0() { return cArrayTypeRuleParserRuleCall_0; }
-		
-		//BaseTypeRule
-		public RuleCall getBaseTypeRuleParserRuleCall_1() { return cBaseTypeRuleParserRuleCall_1; }
-		
-		//TypeReferenceRule
-		public RuleCall getTypeReferenceRuleParserRuleCall_2() { return cTypeReferenceRuleParserRuleCall_2; }
-		
-		//EnumReferenceRule
-		public RuleCall getEnumReferenceRuleParserRuleCall_3() { return cEnumReferenceRuleParserRuleCall_3; }
-		
-		//ExpressionTypeRule
-		public RuleCall getExpressionTypeRuleParserRuleCall_4() { return cExpressionTypeRuleParserRuleCall_4; }
-		
-		//LiteralTypeRule
-		public RuleCall getLiteralTypeRuleParserRuleCall_5() { return cLiteralTypeRuleParserRuleCall_5; }
-		
-		//DataTypeRule
-		public RuleCall getDataTypeRuleParserRuleCall_6() { return cDataTypeRuleParserRuleCall_6; }
-		
-		//PathTypeRule
-		public RuleCall getPathTypeRuleParserRuleCall_7() { return cPathTypeRuleParserRuleCall_7; }
-	}
-	public class BaseTypeRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.BaseTypeRule");
-		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
-		private final RuleCall cStringTypeRuleParserRuleCall_0 = (RuleCall)cAlternatives.eContents().get(0);
-		private final RuleCall cIntTypeRuleParserRuleCall_1 = (RuleCall)cAlternatives.eContents().get(1);
-		private final RuleCall cRealTypeRuleParserRuleCall_2 = (RuleCall)cAlternatives.eContents().get(2);
-		private final RuleCall cBooleanTypeRuleParserRuleCall_3 = (RuleCall)cAlternatives.eContents().get(3);
-		private final RuleCall cVoidTypeRuleParserRuleCall_4 = (RuleCall)cAlternatives.eContents().get(4);
-		
-		//BaseTypeRule returns types::BaseType:
-		//    StringTypeRule
-		//    | IntTypeRule
-		//    | RealTypeRule
-		//    | BooleanTypeRule
-		//    | VoidTypeRule
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//StringTypeRule
-		//| IntTypeRule
-		//| RealTypeRule
-		//| BooleanTypeRule
-		//| VoidTypeRule
-		public Alternatives getAlternatives() { return cAlternatives; }
-		
-		//StringTypeRule
-		public RuleCall getStringTypeRuleParserRuleCall_0() { return cStringTypeRuleParserRuleCall_0; }
-		
-		//IntTypeRule
-		public RuleCall getIntTypeRuleParserRuleCall_1() { return cIntTypeRuleParserRuleCall_1; }
-		
-		//RealTypeRule
-		public RuleCall getRealTypeRuleParserRuleCall_2() { return cRealTypeRuleParserRuleCall_2; }
-		
-		//BooleanTypeRule
-		public RuleCall getBooleanTypeRuleParserRuleCall_3() { return cBooleanTypeRuleParserRuleCall_3; }
-		
-		//VoidTypeRule
-		public RuleCall getVoidTypeRuleParserRuleCall_4() { return cVoidTypeRuleParserRuleCall_4; }
-	}
-	public class EnumReferenceRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.EnumReferenceRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Keyword cEnumKeyword_0 = (Keyword)cGroup.eContents().get(0);
-		private final Assignment cDefinitionAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final CrossReference cDefinitionEnumDefinitionCrossReference_1_0 = (CrossReference)cDefinitionAssignment_1.eContents().get(0);
-		private final RuleCall cDefinitionEnumDefinitionQualifiedNameParserRuleCall_1_0_1 = (RuleCall)cDefinitionEnumDefinitionCrossReference_1_0.eContents().get(1);
-		
-		//EnumReferenceRule returns  types::EnumDefinitionReference:
-		//    'enum' definition = [EnumDefinition|QualifiedName]
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//'enum' definition = [EnumDefinition|QualifiedName]
-		public Group getGroup() { return cGroup; }
-		
-		//'enum'
-		public Keyword getEnumKeyword_0() { return cEnumKeyword_0; }
-		
-		//definition = [EnumDefinition|QualifiedName]
-		public Assignment getDefinitionAssignment_1() { return cDefinitionAssignment_1; }
-		
-		//[EnumDefinition|QualifiedName]
-		public CrossReference getDefinitionEnumDefinitionCrossReference_1_0() { return cDefinitionEnumDefinitionCrossReference_1_0; }
-		
-		//QualifiedName
-		public RuleCall getDefinitionEnumDefinitionQualifiedNameParserRuleCall_1_0_1() { return cDefinitionEnumDefinitionQualifiedNameParserRuleCall_1_0_1; }
-	}
-	public class TypeReferenceRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.TypeReferenceRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Keyword cInstanceKeyword_0 = (Keyword)cGroup.eContents().get(0);
-		private final Assignment cDefinitionAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final CrossReference cDefinitionClassDefinitionCrossReference_1_0 = (CrossReference)cDefinitionAssignment_1.eContents().get(0);
-		private final RuleCall cDefinitionClassDefinitionQualifiedNameParserRuleCall_1_0_1 = (RuleCall)cDefinitionClassDefinitionCrossReference_1_0.eContents().get(1);
-		
-		//TypeReferenceRule returns types::ClassDefinitionReference:
-		//    'instance' definition = [ClassDefinition|QualifiedName]
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//'instance' definition = [ClassDefinition|QualifiedName]
-		public Group getGroup() { return cGroup; }
-		
-		//'instance'
-		public Keyword getInstanceKeyword_0() { return cInstanceKeyword_0; }
-		
-		//definition = [ClassDefinition|QualifiedName]
-		public Assignment getDefinitionAssignment_1() { return cDefinitionAssignment_1; }
-		
-		//[ClassDefinition|QualifiedName]
-		public CrossReference getDefinitionClassDefinitionCrossReference_1_0() { return cDefinitionClassDefinitionCrossReference_1_0; }
-		
-		//QualifiedName
-		public RuleCall getDefinitionClassDefinitionQualifiedNameParserRuleCall_1_0_1() { return cDefinitionClassDefinitionQualifiedNameParserRuleCall_1_0_1; }
-	}
-	public class LiteralTypeRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.LiteralTypeRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Action cLiteralTypeAction_0 = (Action)cGroup.eContents().get(0);
-		private final Keyword cLiteralKeyword_1 = (Keyword)cGroup.eContents().get(1);
-		
-		//LiteralTypeRule returns types::LiteralType:
-		//    {types::LiteralType} 'literal'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//{types::LiteralType} 'literal'
-		public Group getGroup() { return cGroup; }
-		
-		//{types::LiteralType}
-		public Action getLiteralTypeAction_0() { return cLiteralTypeAction_0; }
-		
-		//'literal'
-		public Keyword getLiteralKeyword_1() { return cLiteralKeyword_1; }
-	}
-	public class DataTypeRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.DataTypeRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Action cDataTypeAction_0 = (Action)cGroup.eContents().get(0);
-		private final Keyword cDataKeyword_1 = (Keyword)cGroup.eContents().get(1);
-		
-		//DataTypeRule returns types::DataType:
-		//    {types::DataType}
-		//    'data'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//{types::DataType}
-		//'data'
-		public Group getGroup() { return cGroup; }
-		
-		//{types::DataType}
-		public Action getDataTypeAction_0() { return cDataTypeAction_0; }
-		
-		//'data'
-		public Keyword getDataKeyword_1() { return cDataKeyword_1; }
-	}
-	public class PathTypeRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.PathTypeRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Action cPathTypeAction_0 = (Action)cGroup.eContents().get(0);
-		private final Keyword cPathKeyword_1 = (Keyword)cGroup.eContents().get(1);
-		
-		//PathTypeRule returns types::PathType:
-		//    {types::PathType}
-		//    'path'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//{types::PathType}
-		//'path'
-		public Group getGroup() { return cGroup; }
-		
-		//{types::PathType}
-		public Action getPathTypeAction_0() { return cPathTypeAction_0; }
-		
-		//'path'
-		public Keyword getPathKeyword_1() { return cPathKeyword_1; }
-	}
-	public class StringTypeRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.StringTypeRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Action cStringTypeAction_0 = (Action)cGroup.eContents().get(0);
-		private final Keyword cStringKeyword_1 = (Keyword)cGroup.eContents().get(1);
-		
-		//StringTypeRule returns types::StringType:
-		//    {types::StringType}
-		//    'string'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//{types::StringType}
-		//'string'
-		public Group getGroup() { return cGroup; }
-		
-		//{types::StringType}
-		public Action getStringTypeAction_0() { return cStringTypeAction_0; }
-		
-		//'string'
-		public Keyword getStringKeyword_1() { return cStringKeyword_1; }
-	}
-	public class ExpressionTypeRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ExpressionTypeRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Action cExpressionTypeAction_0 = (Action)cGroup.eContents().get(0);
-		private final Keyword cExpressionKeyword_1 = (Keyword)cGroup.eContents().get(1);
-		
-		//ExpressionTypeRule returns types::ExpressionType:
-		//    {types::ExpressionType}
-		//    'expression'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//{types::ExpressionType}
-		//'expression'
-		public Group getGroup() { return cGroup; }
-		
-		//{types::ExpressionType}
-		public Action getExpressionTypeAction_0() { return cExpressionTypeAction_0; }
-		
-		//'expression'
-		public Keyword getExpressionKeyword_1() { return cExpressionKeyword_1; }
-	}
-	public class IntTypeRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.IntTypeRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Action cIntTypeAction_0 = (Action)cGroup.eContents().get(0);
-		private final Keyword cIntKeyword_1 = (Keyword)cGroup.eContents().get(1);
-		
-		//IntTypeRule returns types::IntType:
-		//    {types::IntType}
-		//    'int'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//{types::IntType}
-		//'int'
-		public Group getGroup() { return cGroup; }
-		
-		//{types::IntType}
-		public Action getIntTypeAction_0() { return cIntTypeAction_0; }
-		
-		//'int'
-		public Keyword getIntKeyword_1() { return cIntKeyword_1; }
-	}
-	public class RealTypeRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.RealTypeRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Action cRealTypeAction_0 = (Action)cGroup.eContents().get(0);
-		private final Keyword cRealKeyword_1 = (Keyword)cGroup.eContents().get(1);
-		
-		//RealTypeRule returns types::RealType:
-		//    {types::RealType}
-		//    'real'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//{types::RealType}
-		//'real'
-		public Group getGroup() { return cGroup; }
-		
-		//{types::RealType}
-		public Action getRealTypeAction_0() { return cRealTypeAction_0; }
-		
-		//'real'
-		public Keyword getRealKeyword_1() { return cRealKeyword_1; }
-	}
-	public class BooleanTypeRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.BooleanTypeRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Action cBooleanTypeAction_0 = (Action)cGroup.eContents().get(0);
-		private final Keyword cBooleanKeyword_1 = (Keyword)cGroup.eContents().get(1);
-		
-		//BooleanTypeRule returns types::BooleanType:
-		//    {types::BooleanType}
-		//    'boolean'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//{types::BooleanType}
-		//'boolean'
-		public Group getGroup() { return cGroup; }
-		
-		//{types::BooleanType}
-		public Action getBooleanTypeAction_0() { return cBooleanTypeAction_0; }
-		
-		//'boolean'
-		public Keyword getBooleanKeyword_1() { return cBooleanKeyword_1; }
-	}
-	public class VoidTypeRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.VoidTypeRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Action cVoidTypeAction_0 = (Action)cGroup.eContents().get(0);
-		private final Keyword cVoidKeyword_1 = (Keyword)cGroup.eContents().get(1);
-		
-		//VoidTypeRule returns types::VoidType:
-		//    {types::VoidType}
-		//    'void'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//{types::VoidType}
-		//'void'
-		public Group getGroup() { return cGroup; }
-		
-		//{types::VoidType}
-		public Action getVoidTypeAction_0() { return cVoidTypeAction_0; }
-		
-		//'void'
-		public Keyword getVoidKeyword_1() { return cVoidKeyword_1; }
-	}
-	public class ArrayTypeRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ArrayTypeRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Keyword cArrayKeyword_0 = (Keyword)cGroup.eContents().get(0);
-		private final Assignment cElementsAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cElementsTypeRuleParserRuleCall_1_0 = (RuleCall)cElementsAssignment_1.eContents().get(0);
-		
-		//ArrayTypeRule returns types::ArrayType:
-		//    'array'     elements = TypeRule
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//'array'	 elements = TypeRule
-		public Group getGroup() { return cGroup; }
-		
-		//'array'
-		public Keyword getArrayKeyword_0() { return cArrayKeyword_0; }
-		
-		//elements = TypeRule
-		public Assignment getElementsAssignment_1() { return cElementsAssignment_1; }
-		
-		//TypeRule
-		public RuleCall getElementsTypeRuleParserRuleCall_1_0() { return cElementsTypeRuleParserRuleCall_1_0; }
-	}
-	public class FunctionDefinitionRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.FunctionDefinitionRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cConstraintsAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cConstraintsConstraintRuleParserRuleCall_0_0 = (RuleCall)cConstraintsAssignment_0.eContents().get(0);
-		private final Keyword cDefKeyword_1 = (Keyword)cGroup.eContents().get(1);
-		private final Assignment cTypeAssignment_2 = (Assignment)cGroup.eContents().get(2);
-		private final RuleCall cTypeTypeRuleParserRuleCall_2_0 = (RuleCall)cTypeAssignment_2.eContents().get(0);
+		private final Assignment cScaleAssignment_1 = (Assignment)cGroup.eContents().get(1);
+		private final RuleCall cScaleScaleTypeEnumRuleCall_1_0 = (RuleCall)cScaleAssignment_1.eContents().get(0);
+		private final Keyword cEnumKeyword_2 = (Keyword)cGroup.eContents().get(2);
 		private final Assignment cNameAssignment_3 = (Assignment)cGroup.eContents().get(3);
 		private final RuleCall cNameStringOrIdParserRuleCall_3_0 = (RuleCall)cNameAssignment_3.eContents().get(0);
 		private final Keyword cLeftParenthesisKeyword_4 = (Keyword)cGroup.eContents().get(4);
-		private final Group cGroup_5 = (Group)cGroup.eContents().get(5);
-		private final Assignment cParametersAssignment_5_0 = (Assignment)cGroup_5.eContents().get(0);
-		private final RuleCall cParametersParameterRuleParserRuleCall_5_0_0 = (RuleCall)cParametersAssignment_5_0.eContents().get(0);
-		private final Group cGroup_5_1 = (Group)cGroup_5.eContents().get(1);
-		private final Keyword cCommaKeyword_5_1_0 = (Keyword)cGroup_5_1.eContents().get(0);
-		private final Assignment cParametersAssignment_5_1_1 = (Assignment)cGroup_5_1.eContents().get(1);
-		private final RuleCall cParametersParameterRuleParserRuleCall_5_1_1_0 = (RuleCall)cParametersAssignment_5_1_1.eContents().get(0);
-		private final Keyword cRightParenthesisKeyword_6 = (Keyword)cGroup.eContents().get(6);
-		private final Keyword cSemicolonKeyword_7 = (Keyword)cGroup.eContents().get(7);
+		private final Assignment cLiteralsAssignment_5 = (Assignment)cGroup.eContents().get(5);
+		private final RuleCall cLiteralsEnumLiteralRuleParserRuleCall_5_0 = (RuleCall)cLiteralsAssignment_5.eContents().get(0);
+		private final Group cGroup_6 = (Group)cGroup.eContents().get(6);
+		private final Keyword cCommaKeyword_6_0 = (Keyword)cGroup_6.eContents().get(0);
+		private final Assignment cLiteralsAssignment_6_1 = (Assignment)cGroup_6.eContents().get(1);
+		private final RuleCall cLiteralsEnumLiteralRuleParserRuleCall_6_1_0 = (RuleCall)cLiteralsAssignment_6_1.eContents().get(0);
+		private final Keyword cRightParenthesisKeyword_7 = (Keyword)cGroup.eContents().get(7);
+		private final Keyword cSemicolonKeyword_8 = (Keyword)cGroup.eContents().get(8);
 		
-		//FunctionDefinitionRule returns FunctionDefinition:
+		//EnumTypeDefinitionRule returns EnumDefinition:
 		//    (constraints += ConstraintRule)*
-		//    'def' type = TypeRule name = StringOrId '(' (parameters+=ParameterRule (',' parameters+=ParameterRule)*)? ')' ';'
+		//    scale = ScaleType
+		//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
+		//    ';'
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
 		//(constraints += ConstraintRule)*
-		//'def' type = TypeRule name = StringOrId '(' (parameters+=ParameterRule (',' parameters+=ParameterRule)*)? ')' ';'
+		//scale = ScaleType
+		//'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
+		//';'
 		public Group getGroup() { return cGroup; }
 		
 		//(constraints += ConstraintRule)*
@@ -1640,14 +1175,14 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//ConstraintRule
 		public RuleCall getConstraintsConstraintRuleParserRuleCall_0_0() { return cConstraintsConstraintRuleParserRuleCall_0_0; }
 		
-		//'def'
-		public Keyword getDefKeyword_1() { return cDefKeyword_1; }
+		//scale = ScaleType
+		public Assignment getScaleAssignment_1() { return cScaleAssignment_1; }
 		
-		//type = TypeRule
-		public Assignment getTypeAssignment_2() { return cTypeAssignment_2; }
+		//ScaleType
+		public RuleCall getScaleScaleTypeEnumRuleCall_1_0() { return cScaleScaleTypeEnumRuleCall_1_0; }
 		
-		//TypeRule
-		public RuleCall getTypeTypeRuleParserRuleCall_2_0() { return cTypeTypeRuleParserRuleCall_2_0; }
+		//'enum'
+		public Keyword getEnumKeyword_2() { return cEnumKeyword_2; }
 		
 		//name = StringOrId
 		public Assignment getNameAssignment_3() { return cNameAssignment_3; }
@@ -1658,118 +1193,45 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//'('
 		public Keyword getLeftParenthesisKeyword_4() { return cLeftParenthesisKeyword_4; }
 		
-		//(parameters+=ParameterRule (',' parameters+=ParameterRule)*)?
-		public Group getGroup_5() { return cGroup_5; }
+		//literals += EnumLiteralRule
+		public Assignment getLiteralsAssignment_5() { return cLiteralsAssignment_5; }
 		
-		//parameters+=ParameterRule
-		public Assignment getParametersAssignment_5_0() { return cParametersAssignment_5_0; }
+		//EnumLiteralRule
+		public RuleCall getLiteralsEnumLiteralRuleParserRuleCall_5_0() { return cLiteralsEnumLiteralRuleParserRuleCall_5_0; }
 		
-		//ParameterRule
-		public RuleCall getParametersParameterRuleParserRuleCall_5_0_0() { return cParametersParameterRuleParserRuleCall_5_0_0; }
-		
-		//(',' parameters+=ParameterRule)*
-		public Group getGroup_5_1() { return cGroup_5_1; }
+		//(',' literals += EnumLiteralRule)*
+		public Group getGroup_6() { return cGroup_6; }
 		
 		//','
-		public Keyword getCommaKeyword_5_1_0() { return cCommaKeyword_5_1_0; }
+		public Keyword getCommaKeyword_6_0() { return cCommaKeyword_6_0; }
 		
-		//parameters+=ParameterRule
-		public Assignment getParametersAssignment_5_1_1() { return cParametersAssignment_5_1_1; }
+		//literals += EnumLiteralRule
+		public Assignment getLiteralsAssignment_6_1() { return cLiteralsAssignment_6_1; }
 		
-		//ParameterRule
-		public RuleCall getParametersParameterRuleParserRuleCall_5_1_1_0() { return cParametersParameterRuleParserRuleCall_5_1_1_0; }
+		//EnumLiteralRule
+		public RuleCall getLiteralsEnumLiteralRuleParserRuleCall_6_1_0() { return cLiteralsEnumLiteralRuleParserRuleCall_6_1_0; }
 		
 		//')'
-		public Keyword getRightParenthesisKeyword_6() { return cRightParenthesisKeyword_6; }
+		public Keyword getRightParenthesisKeyword_7() { return cRightParenthesisKeyword_7; }
 		
 		//';'
-		public Keyword getSemicolonKeyword_7() { return cSemicolonKeyword_7; }
+		public Keyword getSemicolonKeyword_8() { return cSemicolonKeyword_8; }
 	}
-	public class ConstantDefinitionRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ConstantDefinitionRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Keyword cConstKeyword_0 = (Keyword)cGroup.eContents().get(0);
-		private final Assignment cTypeAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cTypeTypeRuleParserRuleCall_1_0 = (RuleCall)cTypeAssignment_1.eContents().get(0);
-		private final Assignment cNameAssignment_2 = (Assignment)cGroup.eContents().get(2);
-		private final RuleCall cNameStringOrIdParserRuleCall_2_0 = (RuleCall)cNameAssignment_2.eContents().get(0);
-		private final Keyword cColonEqualsSignKeyword_3 = (Keyword)cGroup.eContents().get(3);
-		private final Assignment cValueAssignment_4 = (Assignment)cGroup.eContents().get(4);
-		private final RuleCall cValueExpressionRuleParserRuleCall_4_0 = (RuleCall)cValueAssignment_4.eContents().get(0);
-		private final Keyword cSemicolonKeyword_5 = (Keyword)cGroup.eContents().get(5);
+	public class EnumLiteralRuleElements extends AbstractParserRuleElementFinder {
+		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.EnumLiteralRule");
+		private final Assignment cNameAssignment = (Assignment)rule.eContents().get(1);
+		private final RuleCall cNameStringOrIdParserRuleCall_0 = (RuleCall)cNameAssignment.eContents().get(0);
 		
-		//ConstantDefinitionRule returns ConstantDefinition:
-		//    'const' type = TypeRule name = StringOrId ':=' value = ExpressionRule ';'
+		//EnumLiteralRule returns EnumLiteralDefinition:
+		//    name = StringOrId
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//'const' type = TypeRule name = StringOrId ':=' value = ExpressionRule ';'
-		public Group getGroup() { return cGroup; }
-		
-		//'const'
-		public Keyword getConstKeyword_0() { return cConstKeyword_0; }
-		
-		//type = TypeRule
-		public Assignment getTypeAssignment_1() { return cTypeAssignment_1; }
-		
-		//TypeRule
-		public RuleCall getTypeTypeRuleParserRuleCall_1_0() { return cTypeTypeRuleParserRuleCall_1_0; }
-		
 		//name = StringOrId
-		public Assignment getNameAssignment_2() { return cNameAssignment_2; }
+		public Assignment getNameAssignment() { return cNameAssignment; }
 		
 		//StringOrId
-		public RuleCall getNameStringOrIdParserRuleCall_2_0() { return cNameStringOrIdParserRuleCall_2_0; }
-		
-		//':='
-		public Keyword getColonEqualsSignKeyword_3() { return cColonEqualsSignKeyword_3; }
-		
-		//value = ExpressionRule
-		public Assignment getValueAssignment_4() { return cValueAssignment_4; }
-		
-		//ExpressionRule
-		public RuleCall getValueExpressionRuleParserRuleCall_4_0() { return cValueExpressionRuleParserRuleCall_4_0; }
-		
-		//';'
-		public Keyword getSemicolonKeyword_5() { return cSemicolonKeyword_5; }
-	}
-	public class ParameterRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ParameterRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cConstraintsAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cConstraintsConstraintRuleParserRuleCall_0_0 = (RuleCall)cConstraintsAssignment_0.eContents().get(0);
-		private final Assignment cTypeAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cTypeTypeRuleParserRuleCall_1_0 = (RuleCall)cTypeAssignment_1.eContents().get(0);
-		private final Assignment cNameAssignment_2 = (Assignment)cGroup.eContents().get(2);
-		private final RuleCall cNameStringOrIdParserRuleCall_2_0 = (RuleCall)cNameAssignment_2.eContents().get(0);
-		
-		//ParameterRule returns Parameter:
-		//    (constraints += ConstraintRule)*
-		//    type = TypeRule name = StringOrId
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//(constraints += ConstraintRule)*
-		//type = TypeRule name = StringOrId
-		public Group getGroup() { return cGroup; }
-		
-		//(constraints += ConstraintRule)*
-		public Assignment getConstraintsAssignment_0() { return cConstraintsAssignment_0; }
-		
-		//ConstraintRule
-		public RuleCall getConstraintsConstraintRuleParserRuleCall_0_0() { return cConstraintsConstraintRuleParserRuleCall_0_0; }
-		
-		//type = TypeRule
-		public Assignment getTypeAssignment_1() { return cTypeAssignment_1; }
-		
-		//TypeRule
-		public RuleCall getTypeTypeRuleParserRuleCall_1_0() { return cTypeTypeRuleParserRuleCall_1_0; }
-		
-		//name = StringOrId
-		public Assignment getNameAssignment_2() { return cNameAssignment_2; }
-		
-		//StringOrId
-		public RuleCall getNameStringOrIdParserRuleCall_2_0() { return cNameStringOrIdParserRuleCall_2_0; }
+		public RuleCall getNameStringOrIdParserRuleCall_0() { return cNameStringOrIdParserRuleCall_0; }
 	}
 	public class ImportRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ImportRule");
@@ -1993,6 +1455,56 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//'%'
 		public Keyword getModuloPercentSignKeyword_2_0() { return cModuloPercentSignKeyword_2_0; }
 	}
+	public class ScaleTypeElements extends AbstractElementFinder.AbstractEnumRuleElementFinder {
+		private final EnumRule rule = (EnumRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ScaleType");
+		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
+		private final EnumLiteralDeclaration cNominalEnumLiteralDeclaration_0 = (EnumLiteralDeclaration)cAlternatives.eContents().get(0);
+		private final Keyword cNominalNominalKeyword_0_0 = (Keyword)cNominalEnumLiteralDeclaration_0.eContents().get(0);
+		private final EnumLiteralDeclaration cOrdinalEnumLiteralDeclaration_1 = (EnumLiteralDeclaration)cAlternatives.eContents().get(1);
+		private final Keyword cOrdinalOrdinalKeyword_1_0 = (Keyword)cOrdinalEnumLiteralDeclaration_1.eContents().get(0);
+		private final EnumLiteralDeclaration cCardinalEnumLiteralDeclaration_2 = (EnumLiteralDeclaration)cAlternatives.eContents().get(2);
+		private final Keyword cCardinalCardinalKeyword_2_0 = (Keyword)cCardinalEnumLiteralDeclaration_2.eContents().get(0);
+		private final EnumLiteralDeclaration cQuotientEnumLiteralDeclaration_3 = (EnumLiteralDeclaration)cAlternatives.eContents().get(3);
+		private final Keyword cQuotientQuotientKeyword_3_0 = (Keyword)cQuotientEnumLiteralDeclaration_3.eContents().get(0);
+		
+		//enum ScaleType returns ScaleType:
+		//    Nominal = 'nominal' |
+		//    Ordinal = 'ordinal' |
+		//    Cardinal = 'cardinal' |
+		//    Quotient = 'quotient'
+		//;
+		public EnumRule getRule() { return rule; }
+		
+		//Nominal = 'nominal' |
+		//Ordinal = 'ordinal' |
+		//Cardinal = 'cardinal' |
+		//Quotient = 'quotient'
+		public Alternatives getAlternatives() { return cAlternatives; }
+		
+		//Nominal = 'nominal'
+		public EnumLiteralDeclaration getNominalEnumLiteralDeclaration_0() { return cNominalEnumLiteralDeclaration_0; }
+		
+		//'nominal'
+		public Keyword getNominalNominalKeyword_0_0() { return cNominalNominalKeyword_0_0; }
+		
+		//Ordinal = 'ordinal'
+		public EnumLiteralDeclaration getOrdinalEnumLiteralDeclaration_1() { return cOrdinalEnumLiteralDeclaration_1; }
+		
+		//'ordinal'
+		public Keyword getOrdinalOrdinalKeyword_1_0() { return cOrdinalOrdinalKeyword_1_0; }
+		
+		//Cardinal = 'cardinal'
+		public EnumLiteralDeclaration getCardinalEnumLiteralDeclaration_2() { return cCardinalEnumLiteralDeclaration_2; }
+		
+		//'cardinal'
+		public Keyword getCardinalCardinalKeyword_2_0() { return cCardinalCardinalKeyword_2_0; }
+		
+		//Quotient = 'quotient'
+		public EnumLiteralDeclaration getQuotientEnumLiteralDeclaration_3() { return cQuotientEnumLiteralDeclaration_3; }
+		
+		//'quotient'
+		public Keyword getQuotientQuotientKeyword_3_0() { return cQuotientQuotientKeyword_3_0; }
+	}
 	
 	private final ExpressionRuleElements pExpressionRule;
 	private final OrExpressionRuleElements pOrExpressionRule;
@@ -2008,14 +1520,13 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	private final MultiplyDivideModuloOperatorRuleElements eMultiplyDivideModuloOperatorRule;
 	private final PowerOfExpressionRuleElements pPowerOfExpressionRule;
 	private final UnaryAddOrSubtractExpressionRuleElements pUnaryAddOrSubtractExpressionRule;
-	private final ReadExpressionRuleElements pReadExpressionRule;
+	private final PrimaryExpressionRuleElements pPrimaryExpressionRule;
 	private final ArrayRuleElements pArrayRule;
-	private final ParenthesesRuleElements pParenthesesRule;
 	private final PathExpressionRuleElements pPathExpressionRule;
 	private final CallRuleElements pCallRule;
 	private final ReferenceRuleElements pReferenceRule;
 	private final AttributeReferenceRuleElements pAttributeReferenceRule;
-	private final ValuelDefinitionReferenceRuleElements pValuelDefinitionReferenceRule;
+	private final ValueDefinitionReferenceRuleElements pValueDefinitionReferenceRule;
 	private final TypeDefinitionReferenceRuleElements pTypeDefinitionReferenceRule;
 	private final BaseDataReferenceRuleElements pBaseDataReferenceRule;
 	private final StructuredDataDescriptionReferenceRuleElements pStructuredDataDescriptionReferenceRule;
@@ -2028,31 +1539,16 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	private final StringLiteralRuleElements pStringLiteralRule;
 	private final SiPrefixRuleElements pSiPrefixRule;
 	private final BooleanLiteralRuleElements pBooleanLiteralRule;
-	private final ClassDefinitionRuleElements pClassDefinitionRule;
 	private final ConstraintRuleElements pConstraintRule;
-	private final AttributeDefinitionRuleElements pAttributeDefinitionRule;
-	private final TypeRuleElements pTypeRule;
-	private final BaseTypeRuleElements pBaseTypeRule;
-	private final EnumReferenceRuleElements pEnumReferenceRule;
-	private final TypeReferenceRuleElements pTypeReferenceRule;
-	private final LiteralTypeRuleElements pLiteralTypeRule;
-	private final DataTypeRuleElements pDataTypeRule;
-	private final PathTypeRuleElements pPathTypeRule;
-	private final StringTypeRuleElements pStringTypeRule;
-	private final ExpressionTypeRuleElements pExpressionTypeRule;
-	private final IntTypeRuleElements pIntTypeRule;
-	private final RealTypeRuleElements pRealTypeRule;
-	private final BooleanTypeRuleElements pBooleanTypeRule;
-	private final VoidTypeRuleElements pVoidTypeRule;
-	private final ArrayTypeRuleElements pArrayTypeRule;
-	private final FunctionDefinitionRuleElements pFunctionDefinitionRule;
-	private final ConstantDefinitionRuleElements pConstantDefinitionRule;
-	private final ParameterRuleElements pParameterRule;
+	private final EnumTypeDefinitionRuleElements pEnumTypeDefinitionRule;
+	private final EnumLiteralRuleElements pEnumLiteralRule;
+	private final ScaleTypeElements eScaleType;
 	private final ImportRuleElements pImportRule;
 	private final QualifiedNameElements pQualifiedName;
 	private final StringOrIdElements pStringOrId;
 	private final TerminalRule tDIGIT;
 	private final TerminalRule tEXPONENT;
+	private final TerminalRule tID;
 	private final TerminalRule tINT;
 	private final TerminalRule tDOUBLE;
 	private final TerminalRule tSTRING;
@@ -2081,14 +1577,13 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		this.eMultiplyDivideModuloOperatorRule = new MultiplyDivideModuloOperatorRuleElements();
 		this.pPowerOfExpressionRule = new PowerOfExpressionRuleElements();
 		this.pUnaryAddOrSubtractExpressionRule = new UnaryAddOrSubtractExpressionRuleElements();
-		this.pReadExpressionRule = new ReadExpressionRuleElements();
+		this.pPrimaryExpressionRule = new PrimaryExpressionRuleElements();
 		this.pArrayRule = new ArrayRuleElements();
-		this.pParenthesesRule = new ParenthesesRuleElements();
 		this.pPathExpressionRule = new PathExpressionRuleElements();
 		this.pCallRule = new CallRuleElements();
 		this.pReferenceRule = new ReferenceRuleElements();
 		this.pAttributeReferenceRule = new AttributeReferenceRuleElements();
-		this.pValuelDefinitionReferenceRule = new ValuelDefinitionReferenceRuleElements();
+		this.pValueDefinitionReferenceRule = new ValueDefinitionReferenceRuleElements();
 		this.pTypeDefinitionReferenceRule = new TypeDefinitionReferenceRuleElements();
 		this.pBaseDataReferenceRule = new BaseDataReferenceRuleElements();
 		this.pStructuredDataDescriptionReferenceRule = new StructuredDataDescriptionReferenceRuleElements();
@@ -2101,31 +1596,16 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		this.pStringLiteralRule = new StringLiteralRuleElements();
 		this.pSiPrefixRule = new SiPrefixRuleElements();
 		this.pBooleanLiteralRule = new BooleanLiteralRuleElements();
-		this.pClassDefinitionRule = new ClassDefinitionRuleElements();
 		this.pConstraintRule = new ConstraintRuleElements();
-		this.pAttributeDefinitionRule = new AttributeDefinitionRuleElements();
-		this.pTypeRule = new TypeRuleElements();
-		this.pBaseTypeRule = new BaseTypeRuleElements();
-		this.pEnumReferenceRule = new EnumReferenceRuleElements();
-		this.pTypeReferenceRule = new TypeReferenceRuleElements();
-		this.pLiteralTypeRule = new LiteralTypeRuleElements();
-		this.pDataTypeRule = new DataTypeRuleElements();
-		this.pPathTypeRule = new PathTypeRuleElements();
-		this.pStringTypeRule = new StringTypeRuleElements();
-		this.pExpressionTypeRule = new ExpressionTypeRuleElements();
-		this.pIntTypeRule = new IntTypeRuleElements();
-		this.pRealTypeRule = new RealTypeRuleElements();
-		this.pBooleanTypeRule = new BooleanTypeRuleElements();
-		this.pVoidTypeRule = new VoidTypeRuleElements();
-		this.pArrayTypeRule = new ArrayTypeRuleElements();
-		this.pFunctionDefinitionRule = new FunctionDefinitionRuleElements();
-		this.pConstantDefinitionRule = new ConstantDefinitionRuleElements();
-		this.pParameterRule = new ParameterRuleElements();
+		this.pEnumTypeDefinitionRule = new EnumTypeDefinitionRuleElements();
+		this.pEnumLiteralRule = new EnumLiteralRuleElements();
+		this.eScaleType = new ScaleTypeElements();
 		this.pImportRule = new ImportRuleElements();
 		this.pQualifiedName = new QualifiedNameElements();
 		this.pStringOrId = new StringOrIdElements();
 		this.tDIGIT = (TerminalRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.DIGIT");
 		this.tEXPONENT = (TerminalRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.EXPONENT");
+		this.tID = (TerminalRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ID");
 		this.tINT = (TerminalRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.INT");
 		this.tDOUBLE = (TerminalRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.DOUBLE");
 		this.tSTRING = (TerminalRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.STRING");
@@ -2159,6 +1639,11 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	}
 
 	
+	///*
+	// * The expressions, from the lowest to the highest precedence. An object of a level exists only if
+	// * its operator occurs: '3' is an IntegerLiteral, and '1 + 2 + 3' is one AddOrSubtractExpression.
+	// * Parentheses have no object of their own.
+	// */
 	//ExpressionRule returns Expression:
 	//    OrExpressionRule
 	//;
@@ -2170,8 +1655,9 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getExpressionRuleAccess().getRule();
 	}
 	
-	//OrExpressionRule returns OrExpression:
-	//    subExpressions += XorExpressionRule ( "OR" subExpressions += XorExpressionRule )*
+	//OrExpressionRule returns Expression:
+	//    XorExpressionRule
+	//    ({OrExpression.subExpressions += current} ("OR" subExpressions += XorExpressionRule)+)?
 	//;
 	public OrExpressionRuleElements getOrExpressionRuleAccess() {
 		return pOrExpressionRule;
@@ -2181,8 +1667,9 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getOrExpressionRuleAccess().getRule();
 	}
 	
-	//XorExpressionRule returns XorExpression:
-	//    subExpressions += AndExpressionRule ( "XOR" subExpressions += AndExpressionRule )*
+	//XorExpressionRule returns Expression:
+	//    AndExpressionRule
+	//    ({XorExpression.subExpressions += current} ("XOR" subExpressions += AndExpressionRule)+)?
 	//;
 	public XorExpressionRuleElements getXorExpressionRuleAccess() {
 		return pXorExpressionRule;
@@ -2192,8 +1679,9 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getXorExpressionRuleAccess().getRule();
 	}
 	
-	//AndExpressionRule returns AndExpression:
-	//    subExpressions += NotExpressionRule ( "AND" subExpressions += NotExpressionRule )*
+	//AndExpressionRule returns Expression:
+	//    NotExpressionRule
+	//    ({AndExpression.subExpressions += current} ("AND" subExpressions += NotExpressionRule)+)?
 	//;
 	public AndExpressionRuleElements getAndExpressionRuleAccess() {
 		return pAndExpressionRule;
@@ -2203,8 +1691,9 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getAndExpressionRuleAccess().getRule();
 	}
 	
-	//NotExpressionRule returns NotExpression:
-	//    ( negated ?= "!")? operand = ComparisonExpressionRule
+	//NotExpressionRule returns Expression:
+	//    ComparisonExpressionRule
+	//    | {NotExpression} "!" operand = ComparisonExpressionRule
 	//;
 	public NotExpressionRuleElements getNotExpressionRuleAccess() {
 		return pNotExpressionRule;
@@ -2214,8 +1703,9 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getNotExpressionRuleAccess().getRule();
 	}
 	
-	//ComparisonExpressionRule returns ComparisonExpression:
-	//    leftOperand = AddOrSubtractExpressionRule ( comparison += PartialComparisonExpressionRule )*
+	//ComparisonExpressionRule returns Expression:
+	//    AddOrSubtractExpressionRule
+	//    ({ComparisonExpression.leftOperand = current} (comparison += PartialComparisonExpressionRule)+)?
 	//;
 	public ComparisonExpressionRuleElements getComparisonExpressionRuleAccess() {
 		return pComparisonExpressionRule;
@@ -2252,8 +1742,10 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getComparisonOperatorRuleAccess().getRule();
 	}
 	
-	//AddOrSubtractExpressionRule returns AddOrSubtractExpression:
-	//    leftOperand = MultiplyDivideModuloExpressionRule (operators+=AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)*
+	//AddOrSubtractExpressionRule returns Expression:
+	//    MultiplyDivideModuloExpressionRule
+	//    ({AddOrSubtractExpression.leftOperand = current}
+	//     (operators += AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)+)?
 	//;
 	public AddOrSubtractExpressionRuleElements getAddOrSubtractExpressionRuleAccess() {
 		return pAddOrSubtractExpressionRule;
@@ -2274,8 +1766,10 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getAddOrSubtractOperatorRuleAccess().getRule();
 	}
 	
-	//MultiplyDivideModuloExpressionRule returns MultiplyDivideModuloExpression :
-	//    leftOperand = PowerOfExpressionRule (operators+= MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)*
+	//MultiplyDivideModuloExpressionRule returns Expression:
+	//    PowerOfExpressionRule
+	//    ({MultiplyDivideModuloExpression.leftOperand = current}
+	//     (operators += MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)+)?
 	//;
 	public MultiplyDivideModuloExpressionRuleElements getMultiplyDivideModuloExpressionRuleAccess() {
 		return pMultiplyDivideModuloExpressionRule;
@@ -2296,8 +1790,9 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getMultiplyDivideModuloOperatorRuleAccess().getRule();
 	}
 	
-	//PowerOfExpressionRule returns PowerOfExpression :
-	//    leftOperand = UnaryAddOrSubtractExpressionRule ('^' rightOperand = PowerOfExpressionRule)?
+	//PowerOfExpressionRule returns Expression:
+	//    UnaryAddOrSubtractExpressionRule
+	//    ({PowerOfExpression.leftOperand = current} '^' rightOperand = PowerOfExpressionRule)?
 	//;
 	public PowerOfExpressionRuleElements getPowerOfExpressionRuleAccess() {
 		return pPowerOfExpressionRule;
@@ -2307,8 +1802,9 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getPowerOfExpressionRuleAccess().getRule();
 	}
 	
-	//UnaryAddOrSubtractExpressionRule returns UnaryAddOrSubtractExpression :
-	//    ( operators+=AddOrSubtractOperatorRule )* subExpression = ReadExpressionRule
+	//UnaryAddOrSubtractExpressionRule returns Expression:
+	//    PrimaryExpressionRule
+	//    | {UnaryAddOrSubtractExpression} (operators += AddOrSubtractOperatorRule)+ subExpression = PrimaryExpressionRule
 	//;
 	public UnaryAddOrSubtractExpressionRuleElements getUnaryAddOrSubtractExpressionRuleAccess() {
 		return pUnaryAddOrSubtractExpressionRule;
@@ -2318,28 +1814,28 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getUnaryAddOrSubtractExpressionRuleAccess().getRule();
 	}
 	
-	//ReadExpressionRule returns ReadExpression:
+	//PrimaryExpressionRule returns Expression:
 	//    ArrayRule
 	//    | CallRule
 	//    | LiteralRule
-	//    | ParenthesesRule
+	//    | '(' ExpressionRule ')'
 	//    | PathExpressionRule
-	//    | ReferenceRule;
-	public ReadExpressionRuleElements getReadExpressionRuleAccess() {
-		return pReadExpressionRule;
+	//    | ReferenceRule
+	//;
+	public PrimaryExpressionRuleElements getPrimaryExpressionRuleAccess() {
+		return pPrimaryExpressionRule;
 	}
 	
-	public ParserRule getReadExpressionRuleRule() {
-		return getReadExpressionRuleAccess().getRule();
+	public ParserRule getPrimaryExpressionRuleRule() {
+		return getPrimaryExpressionRuleAccess().getRule();
 	}
 	
 	///**
-	// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']). The elements use
-	// * OrExpressionRule, the expression rule whose type fits Array.values (ReadExpression).
+	// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']).
 	// */
 	//ArrayRule returns Array:
 	//    {Array}
-	//    '[' (values += OrExpressionRule (',' values += OrExpressionRule)* )? ']'
+	//    '[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 	//;
 	public ArrayRuleElements getArrayRuleAccess() {
 		return pArrayRule;
@@ -2347,17 +1843,6 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	
 	public ParserRule getArrayRuleRule() {
 		return getArrayRuleAccess().getRule();
-	}
-	
-	//ParenthesesRule returns Parentheses:
-	//    '(' subExpression = ExpressionRule ')'
-	//;
-	public ParenthesesRuleElements getParenthesesRuleAccess() {
-		return pParenthesesRule;
-	}
-	
-	public ParserRule getParenthesesRuleRule() {
-		return getParenthesesRuleAccess().getRule();
 	}
 	
 	///**
@@ -2386,8 +1871,8 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getCallRuleAccess().getRule();
 	}
 	
-	//ReferenceRule returns ReadExpression:
-	//    ValuelDefinitionReferenceRule
+	//ReferenceRule returns Expression:
+	//    ValueDefinitionReferenceRule
 	//    | TypeDefinitionReferenceRule
 	//    | AttributeReferenceRule
 	//;
@@ -2417,17 +1902,18 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	}
 	
 	///**
-	// * Allows us to reference an enum literal.
+	// * A named value: a constant, an enum literal, an attribute of the type that an annotation is on,
+	// * a loop variable or a pipeline.
 	// */
-	//ValuelDefinitionReferenceRule returns ValueDefinitionReference:
+	//ValueDefinitionReferenceRule returns ValueDefinitionReference:
 	//    definition = [ValueDefinition|QualifiedName]
 	//;
-	public ValuelDefinitionReferenceRuleElements getValuelDefinitionReferenceRuleAccess() {
-		return pValuelDefinitionReferenceRule;
+	public ValueDefinitionReferenceRuleElements getValueDefinitionReferenceRuleAccess() {
+		return pValueDefinitionReferenceRule;
 	}
 	
-	public ParserRule getValuelDefinitionReferenceRuleRule() {
-		return getValuelDefinitionReferenceRuleAccess().getRule();
+	public ParserRule getValueDefinitionReferenceRuleRule() {
+		return getValueDefinitionReferenceRuleAccess().getRule();
 	}
 	
 	//TypeDefinitionReferenceRule returns TypeDefinitionReference:
@@ -2573,20 +2059,6 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getBooleanLiteralRuleAccess().getRule();
 	}
 	
-	//ClassDefinitionRule returns ClassDefinition:
-	//    (constraints += ConstraintRule)*
-	//    (abstract?='abstract')? 'type' name = StringOrId ('extends' superType = [ClassDefinition|QualifiedName])? '{'
-	//        attributes += AttributeDefinitionRule*
-	//    '}'
-	//;
-	public ClassDefinitionRuleElements getClassDefinitionRuleAccess() {
-		return pClassDefinitionRule;
-	}
-	
-	public ParserRule getClassDefinitionRuleRule() {
-		return getClassDefinitionRuleAccess().getRule();
-	}
-	
 	//ConstraintRule returns Instance:
 	//    '@' InstanceLiteralRule
 	//;
@@ -2598,224 +2070,43 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getConstraintRuleAccess().getRule();
 	}
 	
-	//AttributeDefinitionRule returns AttributeDefinition:
+	//EnumTypeDefinitionRule returns EnumDefinition:
 	//    (constraints += ConstraintRule)*
-	//    name = StringOrId ':' (optional ?= 'optional')? type = TypeRule (':=' initialisation = ExpressionRule)? ';'
+	//    scale = ScaleType
+	//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
+	//    ';'
 	//;
-	public AttributeDefinitionRuleElements getAttributeDefinitionRuleAccess() {
-		return pAttributeDefinitionRule;
+	public EnumTypeDefinitionRuleElements getEnumTypeDefinitionRuleAccess() {
+		return pEnumTypeDefinitionRule;
 	}
 	
-	public ParserRule getAttributeDefinitionRuleRule() {
-		return getAttributeDefinitionRuleAccess().getRule();
+	public ParserRule getEnumTypeDefinitionRuleRule() {
+		return getEnumTypeDefinitionRuleAccess().getRule();
 	}
 	
-	//TypeRule returns types::Type:
-	//    ArrayTypeRule
-	//    | BaseTypeRule
-	//    | TypeReferenceRule
-	//    | EnumReferenceRule
-	//    | ExpressionTypeRule
-	//    | LiteralTypeRule
-	//    | DataTypeRule
-	//    | PathTypeRule
+	//EnumLiteralRule returns EnumLiteralDefinition:
+	//    name = StringOrId
 	//;
-	public TypeRuleElements getTypeRuleAccess() {
-		return pTypeRule;
+	public EnumLiteralRuleElements getEnumLiteralRuleAccess() {
+		return pEnumLiteralRule;
 	}
 	
-	public ParserRule getTypeRuleRule() {
-		return getTypeRuleAccess().getRule();
+	public ParserRule getEnumLiteralRuleRule() {
+		return getEnumLiteralRuleAccess().getRule();
 	}
 	
-	//BaseTypeRule returns types::BaseType:
-	//    StringTypeRule
-	//    | IntTypeRule
-	//    | RealTypeRule
-	//    | BooleanTypeRule
-	//    | VoidTypeRule
+	//enum ScaleType returns ScaleType:
+	//    Nominal = 'nominal' |
+	//    Ordinal = 'ordinal' |
+	//    Cardinal = 'cardinal' |
+	//    Quotient = 'quotient'
 	//;
-	public BaseTypeRuleElements getBaseTypeRuleAccess() {
-		return pBaseTypeRule;
+	public ScaleTypeElements getScaleTypeAccess() {
+		return eScaleType;
 	}
 	
-	public ParserRule getBaseTypeRuleRule() {
-		return getBaseTypeRuleAccess().getRule();
-	}
-	
-	//EnumReferenceRule returns  types::EnumDefinitionReference:
-	//    'enum' definition = [EnumDefinition|QualifiedName]
-	//;
-	public EnumReferenceRuleElements getEnumReferenceRuleAccess() {
-		return pEnumReferenceRule;
-	}
-	
-	public ParserRule getEnumReferenceRuleRule() {
-		return getEnumReferenceRuleAccess().getRule();
-	}
-	
-	//TypeReferenceRule returns types::ClassDefinitionReference:
-	//    'instance' definition = [ClassDefinition|QualifiedName]
-	//;
-	public TypeReferenceRuleElements getTypeReferenceRuleAccess() {
-		return pTypeReferenceRule;
-	}
-	
-	public ParserRule getTypeReferenceRuleRule() {
-		return getTypeReferenceRuleAccess().getRule();
-	}
-	
-	//LiteralTypeRule returns types::LiteralType:
-	//    {types::LiteralType} 'literal'
-	//;
-	public LiteralTypeRuleElements getLiteralTypeRuleAccess() {
-		return pLiteralTypeRule;
-	}
-	
-	public ParserRule getLiteralTypeRuleRule() {
-		return getLiteralTypeRuleAccess().getRule();
-	}
-	
-	//DataTypeRule returns types::DataType:
-	//    {types::DataType}
-	//    'data'
-	//;
-	public DataTypeRuleElements getDataTypeRuleAccess() {
-		return pDataTypeRule;
-	}
-	
-	public ParserRule getDataTypeRuleRule() {
-		return getDataTypeRuleAccess().getRule();
-	}
-	
-	//PathTypeRule returns types::PathType:
-	//    {types::PathType}
-	//    'path'
-	//;
-	public PathTypeRuleElements getPathTypeRuleAccess() {
-		return pPathTypeRule;
-	}
-	
-	public ParserRule getPathTypeRuleRule() {
-		return getPathTypeRuleAccess().getRule();
-	}
-	
-	//StringTypeRule returns types::StringType:
-	//    {types::StringType}
-	//    'string'
-	//;
-	public StringTypeRuleElements getStringTypeRuleAccess() {
-		return pStringTypeRule;
-	}
-	
-	public ParserRule getStringTypeRuleRule() {
-		return getStringTypeRuleAccess().getRule();
-	}
-	
-	//ExpressionTypeRule returns types::ExpressionType:
-	//    {types::ExpressionType}
-	//    'expression'
-	//;
-	public ExpressionTypeRuleElements getExpressionTypeRuleAccess() {
-		return pExpressionTypeRule;
-	}
-	
-	public ParserRule getExpressionTypeRuleRule() {
-		return getExpressionTypeRuleAccess().getRule();
-	}
-	
-	//IntTypeRule returns types::IntType:
-	//    {types::IntType}
-	//    'int'
-	//;
-	public IntTypeRuleElements getIntTypeRuleAccess() {
-		return pIntTypeRule;
-	}
-	
-	public ParserRule getIntTypeRuleRule() {
-		return getIntTypeRuleAccess().getRule();
-	}
-	
-	//RealTypeRule returns types::RealType:
-	//    {types::RealType}
-	//    'real'
-	//;
-	public RealTypeRuleElements getRealTypeRuleAccess() {
-		return pRealTypeRule;
-	}
-	
-	public ParserRule getRealTypeRuleRule() {
-		return getRealTypeRuleAccess().getRule();
-	}
-	
-	//BooleanTypeRule returns types::BooleanType:
-	//    {types::BooleanType}
-	//    'boolean'
-	//;
-	public BooleanTypeRuleElements getBooleanTypeRuleAccess() {
-		return pBooleanTypeRule;
-	}
-	
-	public ParserRule getBooleanTypeRuleRule() {
-		return getBooleanTypeRuleAccess().getRule();
-	}
-	
-	//VoidTypeRule returns types::VoidType:
-	//    {types::VoidType}
-	//    'void'
-	//;
-	public VoidTypeRuleElements getVoidTypeRuleAccess() {
-		return pVoidTypeRule;
-	}
-	
-	public ParserRule getVoidTypeRuleRule() {
-		return getVoidTypeRuleAccess().getRule();
-	}
-	
-	//ArrayTypeRule returns types::ArrayType:
-	//    'array'     elements = TypeRule
-	//;
-	public ArrayTypeRuleElements getArrayTypeRuleAccess() {
-		return pArrayTypeRule;
-	}
-	
-	public ParserRule getArrayTypeRuleRule() {
-		return getArrayTypeRuleAccess().getRule();
-	}
-	
-	//FunctionDefinitionRule returns FunctionDefinition:
-	//    (constraints += ConstraintRule)*
-	//    'def' type = TypeRule name = StringOrId '(' (parameters+=ParameterRule (',' parameters+=ParameterRule)*)? ')' ';'
-	//;
-	public FunctionDefinitionRuleElements getFunctionDefinitionRuleAccess() {
-		return pFunctionDefinitionRule;
-	}
-	
-	public ParserRule getFunctionDefinitionRuleRule() {
-		return getFunctionDefinitionRuleAccess().getRule();
-	}
-	
-	//ConstantDefinitionRule returns ConstantDefinition:
-	//    'const' type = TypeRule name = StringOrId ':=' value = ExpressionRule ';'
-	//;
-	public ConstantDefinitionRuleElements getConstantDefinitionRuleAccess() {
-		return pConstantDefinitionRule;
-	}
-	
-	public ParserRule getConstantDefinitionRuleRule() {
-		return getConstantDefinitionRuleAccess().getRule();
-	}
-	
-	//ParameterRule returns Parameter:
-	//    (constraints += ConstraintRule)*
-	//    type = TypeRule name = StringOrId
-	//;
-	public ParameterRuleElements getParameterRuleAccess() {
-		return pParameterRule;
-	}
-	
-	public ParserRule getParameterRuleRule() {
-		return getParameterRuleAccess().getRule();
+	public EnumRule getScaleTypeRule() {
+		return getScaleTypeAccess().getRule();
 	}
 	
 	//ImportRule returns Import:
@@ -2861,6 +2152,16 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	}
 	
 	///*
+	// * A name. Unlike the ID of Xtext, it has no escape '^', which is the operator of powers: a keyword
+	// * as a name is written in quotes, e.g. 'data'.
+	// */
+	//@Override
+	//terminal ID: ('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
+	public TerminalRule getIDRule() {
+		return tID;
+	}
+	
+	///*
 	// * Numbers have no sign: a negative number is a unary minus applied to the number, so that
 	// * '4-1' is a subtraction.
 	// */
@@ -2886,11 +2187,6 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	//    "'" ( '\\' . /* 'b'|'t'|'n'|'f'|'r'|'u'|'"'|"'"|'\\' */ | !('\\'|"'") )* "'";
 	public TerminalRule getQUOTED_IDRule() {
 		return tQUOTED_ID;
-	}
-	
-	//terminal ID: '^'?('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
-	public TerminalRule getIDRule() {
-		return gaTerminals.getIDRule();
 	}
 	
 	//terminal ML_COMMENT : '/*' -> '*/';

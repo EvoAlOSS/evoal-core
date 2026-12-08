@@ -20,9 +20,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.ExpressionText;
-import de.evoal.core.api.languages.base.DataReferenceSwitch;
-import de.evoal.core.api.languages.base.NumberSwitch;
-import de.evoal.core.api.languages.base.StringSwitch;
+import de.evoal.core.api.languages.ParameterEvaluator;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.Expression;
@@ -253,18 +251,14 @@ public class ConstraintCompiler {
                 continue;
             }
 
-            requireParameters(call, 2);
-
-            final Expression dataParameter = call.getParameters().get(0);
-            final Expression deviationParameter = call.getParameters().get(1);
-            final DataDescription description = new DataReferenceSwitch().doSwitch(dataParameter);
-            final double deviation = new NumberSwitch().doSwitch(deviationParameter).doubleValue();
-
+            final Deviation deviation = toDeviation(call);
+            final DataDescription description = deviation.description();
             final EStructuralFeature searchFeature = searchByData.get(description);
             final EStructuralFeature objective = objectivesByData.get(description);
             final EStructuralFeature feature = searchFeature != null ? searchFeature : objective;
             if(feature != null) {
-                deviations.put(feature, deviation);
+                final double value = deviation.value();
+                deviations.put(feature, value);
             }
         }
 
@@ -292,8 +286,16 @@ public class ConstraintCompiler {
 
         final Expression comparison = call.getParameters().get(0);
         final Expression groupParameter = call.getParameters().get(1);
-        final String group = new StringSwitch().doSwitch(groupParameter);
         final String text = ExpressionText.of(comparison);
+        final String group;
+        try {
+            group = ParameterEvaluator.evaluate(groupParameter, String.class, "string");
+        } catch(final IllegalArgumentException e) {
+            final String reason = e.getMessage();
+
+            throw new IllegalArgumentException("The group of the constraint '" + text + "' cannot be used: " + reason,
+                                               e);
+        }
 
         try {
             final ConditionCompiler compiler = new ConditionCompiler(searchByData, objectivesByData);
@@ -308,6 +310,32 @@ public class ConstraintCompiler {
     }
 
     /**
+     * @return The standard deviation of the call.
+     * @throws IllegalArgumentException if a parameter is missing or of the wrong kind, with the
+     *   call in the message.
+     */
+    private static Deviation toDeviation(final Call call) {
+        requireParameters(call, 2);
+
+        final Expression dataParameter = call.getParameters().get(0);
+        final Expression deviationParameter = call.getParameters().get(1);
+
+        try {
+            final DataDescription description = ParameterEvaluator.evaluate(dataParameter, DataDescription.class,
+                                                                            "data");
+            final Number value = ParameterEvaluator.evaluate(deviationParameter, Number.class, "number");
+            final double deviation = value.doubleValue();
+
+            return new Deviation(description, deviation);
+        } catch(final IllegalArgumentException e) {
+            final String text = ExpressionText.of(call);
+            final String reason = e.getMessage();
+
+            throw new IllegalArgumentException("The standard deviation '" + text + "' cannot be used: " + reason, e);
+        }
+    }
+
+    /**
      * The calls of the {@code constraints} sections of the DDL modules of a problem.
      *
      * @param calls The calls, in the order of the modules and of the DDL.
@@ -317,5 +345,14 @@ public class ConstraintCompiler {
     record DdlCalls(List<Call> calls,
                     Map<DataDescription, EStructuralFeature> searchByData,
                     Map<DataDescription, EStructuralFeature> objectivesByData) {
+    }
+
+    /**
+     * The standard deviation of a feature.
+     *
+     * @param description The data description of the feature.
+     * @param value The standard deviation.
+     */
+    private record Deviation(DataDescription description, double value) {
     }
 }

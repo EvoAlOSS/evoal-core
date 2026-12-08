@@ -3,8 +3,8 @@
  */
 package de.evoal.languages.v202704.base.expressions.impl;
 
-import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.ComparisonOperator;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 
@@ -15,6 +15,7 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.InternalEObject;
 
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
+import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 
 /**
  * <!-- begin-user-doc -->
@@ -30,7 +31,7 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class PartialComparisonExpressionImpl extends ReadExpressionImpl implements PartialComparisonExpression
+public class PartialComparisonExpressionImpl extends MinimalEObjectImpl.Container implements PartialComparisonExpression
 {
 	/**
 	 * The default value of the '{@link #getOperator() <em>Operator</em>}' attribute.
@@ -60,7 +61,7 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 * @ordered
 	 */
-	protected AddOrSubtractExpression subExpression;
+	protected Expression subExpression;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -114,7 +115,7 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	public AddOrSubtractExpression getSubExpression()
+	public Expression getSubExpression()
 	{
 		return subExpression;
 	}
@@ -124,9 +125,9 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetSubExpression(AddOrSubtractExpression newSubExpression, NotificationChain msgs)
+	public NotificationChain basicSetSubExpression(Expression newSubExpression, NotificationChain msgs)
 	{
-		AddOrSubtractExpression oldSubExpression = subExpression;
+		Expression oldSubExpression = subExpression;
 		subExpression = newSubExpression;
 		if (eNotificationRequired())
 		{
@@ -142,7 +143,7 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 	 * @generated
 	 */
 	@Override
-	public void setSubExpression(AddOrSubtractExpression newSubExpression)
+	public void setSubExpression(Expression newSubExpression)
 	{
 		if (newSubExpression != subExpression)
 		{
@@ -206,7 +207,7 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 				setOperator((ComparisonOperator)newValue);
 				return;
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION__SUB_EXPRESSION:
-				setSubExpression((AddOrSubtractExpression)newValue);
+				setSubExpression((Expression)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -226,7 +227,7 @@ public class PartialComparisonExpressionImpl extends ReadExpressionImpl implemen
 				setOperator(OPERATOR_EDEFAULT);
 				return;
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION__SUB_EXPRESSION:
-				setSubExpression((AddOrSubtractExpression)null);
+				setSubExpression((Expression)null);
 				return;
 		}
 		super.eUnset(featureID);

@@ -1,0 +1,6 @@
+module 'de.evoal.pipeline.test.probe' {
+    /**
+     * A function whose arguments the tests record.
+     */
+    def void probe(expression 'first', expression 'second');
+}

@@ -14,6 +14,6 @@ package de.evoal.languages.v202704.base.expressions;
  * @model
  * @generated
  */
-public interface ValueReference extends ConstantExpression
+public interface ValueReference extends Expression
 {
 } // ValueReference

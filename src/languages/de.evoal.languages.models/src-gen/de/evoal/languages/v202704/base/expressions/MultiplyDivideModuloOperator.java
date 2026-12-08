@@ -28,7 +28,7 @@ public enum MultiplyDivideModuloOperator implements Enumerator
 	 * @generated
 	 * @ordered
 	 */
-	MULTIPLY(0, "Multiply", "Multiply"),
+	MULTIPLY(0, "Multiply", "*"),
 
 	/**
 	 * The '<em><b>Divide</b></em>' literal object.
@@ -38,7 +38,7 @@ public enum MultiplyDivideModuloOperator implements Enumerator
 	 * @generated
 	 * @ordered
 	 */
-	DIVIDE(1, "Divide", "Divide"),
+	DIVIDE(1, "Divide", "/"),
 
 	/**
 	 * The '<em><b>Modulo</b></em>' literal object.
@@ -48,14 +48,14 @@ public enum MultiplyDivideModuloOperator implements Enumerator
 	 * @generated
 	 * @ordered
 	 */
-	MODULO(2, "Modulo", "Modulo");
+	MODULO(2, "Modulo", "%");
 
 	/**
 	 * The '<em><b>Multiply</b></em>' literal value.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @see #MULTIPLY
-	 * @model name="Multiply"
+	 * @model name="Multiply" literal="*"
 	 * @generated
 	 * @ordered
 	 */
@@ -66,7 +66,7 @@ public enum MultiplyDivideModuloOperator implements Enumerator
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @see #DIVIDE
-	 * @model name="Divide"
+	 * @model name="Divide" literal="/"
 	 * @generated
 	 * @ordered
 	 */
@@ -77,7 +77,7 @@ public enum MultiplyDivideModuloOperator implements Enumerator
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @see #MODULO
-	 * @model name="Modulo"
+	 * @model name="Modulo" literal="%"
 	 * @generated
 	 * @ordered
 	 */

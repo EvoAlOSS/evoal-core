@@ -54,7 +54,7 @@ public interface ModelFunction extends Function
 
 	/**
 	 * Returns the value of the '<em><b>Variables</b></em>' containment reference list.
-	 * The list contents are of type {@link de.evoal.languages.v202704.execution.Variable}.
+	 * The list contents are of type {@link de.evoal.languages.v202704.execution.NamedVariable}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
@@ -67,7 +67,7 @@ public interface ModelFunction extends Function
 	 * @model containment="true"
 	 * @generated
 	 */
-	EList<Variable> getVariables();
+	EList<NamedVariable> getVariables();
 
 	/**
 	 * Returns the value of the '<em><b>Body</b></em>' containment reference.

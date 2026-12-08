@@ -4,8 +4,8 @@
 package de.evoal.languages.v202704.base.expressions.impl;
 
 import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
 
 import java.util.Collection;
 
@@ -32,7 +32,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ArrayImpl extends ReadExpressionImpl implements Array
+public class ArrayImpl extends ExpressionImpl implements Array
 {
 	/**
 	 * The cached value of the '{@link #getValues() <em>Values</em>}' containment reference list.
@@ -42,7 +42,7 @@ public class ArrayImpl extends ReadExpressionImpl implements Array
 	 * @generated
 	 * @ordered
 	 */
-	protected EList<ReadExpression> values;
+	protected EList<Expression> values;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -71,11 +71,11 @@ public class ArrayImpl extends ReadExpressionImpl implements Array
 	 * @generated
 	 */
 	@Override
-	public EList<ReadExpression> getValues()
+	public EList<Expression> getValues()
 	{
 		if (values == null)
 		{
-			values = new EObjectContainmentEList<ReadExpression>(ReadExpression.class, this, ExpressionsPackage.ARRAY__VALUES);
+			values = new EObjectContainmentEList<Expression>(Expression.class, this, ExpressionsPackage.ARRAY__VALUES);
 		}
 		return values;
 	}
@@ -125,7 +125,7 @@ public class ArrayImpl extends ReadExpressionImpl implements Array
 		{
 			case ExpressionsPackage.ARRAY__VALUES:
 				getValues().clear();
-				getValues().addAll((Collection<? extends ReadExpression>)newValue);
+				getValues().addAll((Collection<? extends Expression>)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);

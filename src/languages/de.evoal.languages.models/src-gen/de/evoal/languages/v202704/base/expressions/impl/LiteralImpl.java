@@ -15,7 +15,7 @@ import org.eclipse.emf.ecore.EClass;
  *
  * @generated
  */
-public abstract class LiteralImpl extends ConstantExpressionImpl implements Literal
+public abstract class LiteralImpl extends ExpressionImpl implements Literal
 {
 	/**
 	 * <!-- begin-user-doc -->

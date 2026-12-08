@@ -199,7 +199,7 @@ public class NumberLiteralParsingTest {
     @DisplayName("given a name after a number that is no SI prefix")
     class NoPrefix {
         @ParameterizedTest
-        @ValueSource(strings = { "2E", "1.5E", "2^k", "2^x", "100 kg", "2 None", "2 NONE", "2 Kilo", "2 K" })
+        @ValueSource(strings = { "2E", "1.5E", "100 kg", "2 None", "2 NONE", "2 Kilo", "2 K" })
         public void theNumberIsASyntaxError(final String expression) {
             // given
             final Resource resource = ddl(expression);
@@ -226,21 +226,7 @@ public class NumberLiteralParsingTest {
         }
 
         @Test
-        public void theErrorOfAnEscapedNameSuggestsAPower() {
-            // given
-            final Resource resource = ddl("2^x");
-
-            // when
-            final List<String> errors = syntaxErrorsOf(resource);
-
-            // then
-            final boolean hinted = errors.stream()
-                                         .anyMatch(message -> message.contains("For a power, write a space"));
-            Assertions.assertTrue(hinted, errors::toString);
-        }
-
-        @Test
-        public void theErrorOfAnotherNameAsksForAMissingSemicolon() {
+        public void theErrorAsksForAMissingSemicolon() {
             // given
             final Resource resource = ddl("100 kg");
 

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -47,20 +46,17 @@ import de.evoal.languages.v202704.base.expressions.Literal;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.ValueReference;
 import de.evoal.languages.v202704.base.expressions.XorExpression;
 import de.evoal.languages.v202704.base.expressions.util.ExpressionsSwitch;
+import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.models.core.ecore.Space;
-
-import de.evoal.core.api.languages.base.ElementSwitch;
 
 /**
  * Converts the expressions of a configuration into the values of the runtime model. The
@@ -131,14 +127,11 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     }
 
     /**
-     * @return The path expression the expression consists of.
+     * @return The expression as a path expression.
      * @throws IllegalArgumentException if the expression is no path expression.
      */
     private PathExpression toPathExpression(final EObject expression) {
-        final Optional<ReadExpression> element = expression instanceof Expression value
-                                                 ? ElementSwitch.elementOf(value)
-                                                 : Optional.empty();
-        if(element.isPresent() && element.get() instanceof PathExpression path) {
+        if(expression instanceof PathExpression path) {
             return path;
         }
 
@@ -226,11 +219,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     }
 
     @Override
-    public Object caseAndExpression(AndExpression object) {
-        if (object.getSubExpressions().size() == 1) {
-            return doSwitch(object.getSubExpressions().get(0));
-        }
-
+    public Object caseAndExpression(final AndExpression object) {
         return LogicalOperations.and(object.getSubExpressions(), this::doSwitch);
     }
 
@@ -426,58 +415,39 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
     @Override
     public Object caseNotExpression(final NotExpression object) {
-        final Object subResult = doSwitch(object.getOperand());
+        final Object operand = doSwitch(object.getOperand());
 
-        if (object.isNegated()) {
-            return LogicalOperations.not(subResult);
-        }
-
-        return subResult;
+        return LogicalOperations.not(operand);
     }
 
     @Override
     public Object caseOrExpression(final OrExpression object) {
-        if (object.getSubExpressions().size() == 1) {
-            return doSwitch(object.getSubExpressions().get(0));
-        }
-
         return LogicalOperations.or(object.getSubExpressions(), this::doSwitch);
     }
 
     @Override
-    public Object caseParentheses(final Parentheses object) {
-        return doSwitch(object.getSubExpression());
-    }
+    public Object casePowerOfExpression(final PowerOfExpression object) {
+        final Object base = doSwitch(object.getLeftOperand());
+        final Object exponent = doSwitch(object.getRightOperand());
 
-    @Override
-    public Object casePowerOfExpression(PowerOfExpression object) {
-        Object result = doSwitch(object.getLeftOperand());
-
-        if (object.getRightOperand() != null) {
-            final Object rOp = doSwitch(object.getRightOperand());
-            result = ArithmeticNumberOperations.pow(result, rOp);
-        }
-
-        return result;
+        return ArithmeticNumberOperations.pow(base, exponent);
     }
 
     @Override
     public Object caseUnaryAddOrSubtractExpression(final UnaryAddOrSubtractExpression object) {
         Object result = doSwitch(object.getSubExpression());
 
-        if (!object.getOperators().isEmpty()) {
-            if (!(result instanceof Number)) {
-                throw new IllegalStateException("Cannot apply unary add/subtract to value " + result);
-            }
+        if(!(result instanceof Number)) {
+            throw new IllegalStateException("Cannot apply unary add/subtract to value " + result);
+        }
 
-            for (final AddOrSubtractOperator op : object.getOperators()) {
-                result = switch (op) {
-                    case ADD:
-                        yield result;
-                    case SUBTRACT:
-                        yield ArithmeticNumberOperations.multiply(result, -1);
-                };
-            }
+        for(final AddOrSubtractOperator op : object.getOperators()) {
+            result = switch(op) {
+                case ADD:
+                    yield result;
+                case SUBTRACT:
+                    yield ArithmeticNumberOperations.multiply(result, -1);
+            };
         }
 
         return result;
@@ -488,6 +458,12 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
         if (object instanceof ValueDefinitionReference reference) {
             if (reference.getDefinition() instanceof ConstantDefinition constant) {
                 return doSwitch(constant.getValue());
+            }
+
+            if(reference.getDefinition() instanceof NamedVariable variable) {
+                throw new IllegalArgumentException("The variable '" + variable.getName() + "' has no value here. "
+                                                   + "Variables and pipelines can only be used in statements, not "
+                                                   + "in the attributes of their steps.");
             }
 
             return reference.getDefinition();
@@ -502,11 +478,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     }
 
     @Override
-    public Object caseXorExpression(XorExpression object) {
-        if (object.getSubExpressions().size() == 1) {
-            return doSwitch(object.getSubExpressions().get(0));
-        }
-
+    public Object caseXorExpression(final XorExpression object) {
         return LogicalOperations.xor(object.getSubExpressions(), this::doSwitch);
     }
 

@@ -4,8 +4,8 @@
 package de.evoal.languages.v202704.base.expressions.impl;
 
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
 import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
 
 import java.util.Collection;
@@ -36,7 +36,7 @@ import org.eclipse.emf.ecore.util.EDataTypeEList;
  *
  * @generated
  */
-public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl implements UnaryAddOrSubtractExpression
+public class UnaryAddOrSubtractExpressionImpl extends ExpressionImpl implements UnaryAddOrSubtractExpression
 {
 	/**
 	 * The cached value of the '{@link #getOperators() <em>Operators</em>}' attribute list.
@@ -56,7 +56,7 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * @generated
 	 * @ordered
 	 */
-	protected ReadExpression subExpression;
+	protected Expression subExpression;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -100,7 +100,7 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * @generated
 	 */
 	@Override
-	public ReadExpression getSubExpression()
+	public Expression getSubExpression()
 	{
 		return subExpression;
 	}
@@ -110,9 +110,9 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetSubExpression(ReadExpression newSubExpression, NotificationChain msgs)
+	public NotificationChain basicSetSubExpression(Expression newSubExpression, NotificationChain msgs)
 	{
-		ReadExpression oldSubExpression = subExpression;
+		Expression oldSubExpression = subExpression;
 		subExpression = newSubExpression;
 		if (eNotificationRequired())
 		{
@@ -128,7 +128,7 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 	 * @generated
 	 */
 	@Override
-	public void setSubExpression(ReadExpression newSubExpression)
+	public void setSubExpression(Expression newSubExpression)
 	{
 		if (newSubExpression != subExpression)
 		{
@@ -194,7 +194,7 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 				getOperators().addAll((Collection<? extends AddOrSubtractOperator>)newValue);
 				return;
 			case ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION__SUB_EXPRESSION:
-				setSubExpression((ReadExpression)newValue);
+				setSubExpression((Expression)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -214,7 +214,7 @@ public class UnaryAddOrSubtractExpressionImpl extends ReadExpressionImpl impleme
 				getOperators().clear();
 				return;
 			case ExpressionsPackage.UNARY_ADD_OR_SUBTRACT_EXPRESSION__SUB_EXPRESSION:
-				setSubExpression((ReadExpression)null);
+				setSubExpression((Expression)null);
 				return;
 		}
 		super.eUnset(featureID);

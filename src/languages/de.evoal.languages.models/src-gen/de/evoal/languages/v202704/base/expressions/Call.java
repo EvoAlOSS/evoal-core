@@ -24,7 +24,7 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface Call extends ReadExpression
+public interface Call extends Expression
 {
 	/**
 	 * Returns the value of the '<em><b>Function</b></em>' reference.

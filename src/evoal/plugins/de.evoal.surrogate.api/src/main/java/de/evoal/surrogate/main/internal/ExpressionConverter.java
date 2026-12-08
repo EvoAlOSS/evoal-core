@@ -3,6 +3,7 @@ package de.evoal.surrogate.main.internal;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.util.ExpressionsSwitch;
+import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.languages.v202704.generator.Step;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
@@ -11,11 +12,14 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
+import java.util.Map;
+
 /**
  * A copy converter for expressions. The implementation is similar to {@link org.eclipse.emf.ecore.util.EcoreUtil#copy}
- *   with the exception that it converts {@link Step} using the {@link MLLModelConverter}. It
- *   also copies the elements of an expression that are no expressions themselves, e.g. the
- *   attributes of an instance passed to a function.
+ *   with the exception that it converts {@link Step} using the {@link MLLModelConverter} and that
+ *   the copies refer to the variables of the program (loop variables and pipelines). It also copies the elements
+ *   of an expression that are no expressions themselves, e.g. the attributes of an instance passed
+ *   to a function.
  */
 @Slf4j
 public class ExpressionConverter extends ExpressionsSwitch<Expression> {
@@ -29,8 +33,15 @@ public class ExpressionConverter extends ExpressionsSwitch<Expression> {
      */
     private final MLLModelConverter mllConverter;
 
-    public ExpressionConverter(final @NonNull MLLModelConverter converter) {
+    /**
+     * The variables of the program by those of the module.
+     */
+    private final Map<NamedVariable, NamedVariable> variables;
+
+    public ExpressionConverter(final @NonNull MLLModelConverter converter,
+                               final @NonNull Map<NamedVariable, NamedVariable> variables) {
         mllConverter = converter;
+        this.variables = variables;
     }
 
     @Override
@@ -77,6 +88,8 @@ public class ExpressionConverter extends ExpressionsSwitch<Expression> {
             return doSwitch(expression);
         } else if(value instanceof EObject eValue && !isCrossReference) {
             return copyElement(eValue);
+        } else if(value instanceof NamedVariable variable) {
+            return variables.getOrDefault(variable, variable);
         } else {
             return value;
         }

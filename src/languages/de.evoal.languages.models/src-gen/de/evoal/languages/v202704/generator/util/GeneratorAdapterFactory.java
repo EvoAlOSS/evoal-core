@@ -3,14 +3,15 @@
  */
 package de.evoal.languages.v202704.generator.util;
 
-import de.evoal.languages.v202704.base.expressions.ConstantExpression;
+import de.evoal.languages.v202704.base.definitions.Constrained;
+import de.evoal.languages.v202704.base.definitions.Definition;
+import de.evoal.languages.v202704.base.definitions.ValueDefinition;
+
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Literal;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
 
 import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.languages.v202704.execution.Statement;
-import de.evoal.languages.v202704.execution.Variable;
 
 import de.evoal.languages.v202704.generator.*;
 
@@ -120,9 +121,19 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl
 				return createModuleAdapter();
 			}
 			@Override
-			public Adapter caseVariable(Variable object)
+			public Adapter caseConstrained(Constrained object)
 			{
-				return createVariableAdapter();
+				return createConstrainedAdapter();
+			}
+			@Override
+			public Adapter caseDefinition(Definition object)
+			{
+				return createDefinitionAdapter();
+			}
+			@Override
+			public Adapter caseValueDefinition(ValueDefinition object)
+			{
+				return createValueDefinitionAdapter();
 			}
 			@Override
 			public Adapter caseNamedVariable(NamedVariable object)
@@ -133,16 +144,6 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl
 			public Adapter caseExpression(Expression object)
 			{
 				return createExpressionAdapter();
-			}
-			@Override
-			public Adapter caseReadExpression(ReadExpression object)
-			{
-				return createReadExpressionAdapter();
-			}
-			@Override
-			public Adapter caseConstantExpression(ConstantExpression object)
-			{
-				return createConstantExpressionAdapter();
 			}
 			@Override
 			public Adapter caseLiteral(Literal object)
@@ -282,16 +283,46 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.execution.Variable <em>Variable</em>}'.
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.definitions.Constrained <em>Constrained</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.execution.Variable
+	 * @see de.evoal.languages.v202704.base.definitions.Constrained
 	 * @generated
 	 */
-	public Adapter createVariableAdapter()
+	public Adapter createConstrainedAdapter()
+	{
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.definitions.Definition <em>Definition</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see de.evoal.languages.v202704.base.definitions.Definition
+	 * @generated
+	 */
+	public Adapter createDefinitionAdapter()
+	{
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.definitions.ValueDefinition <em>Value Definition</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see de.evoal.languages.v202704.base.definitions.ValueDefinition
+	 * @generated
+	 */
+	public Adapter createValueDefinitionAdapter()
 	{
 		return null;
 	}
@@ -322,36 +353,6 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl
 	 * @generated
 	 */
 	public Adapter createExpressionAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.ReadExpression <em>Read Expression</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.ReadExpression
-	 * @generated
-	 */
-	public Adapter createReadExpressionAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.ConstantExpression <em>Constant Expression</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.ConstantExpression
-	 * @generated
-	 */
-	public Adapter createConstantExpressionAdapter()
 	{
 		return null;
 	}

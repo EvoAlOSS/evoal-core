@@ -22,7 +22,7 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface UnaryAddOrSubtractExpression extends ReadExpression
+public interface UnaryAddOrSubtractExpression extends Expression
 {
 	/**
 	 * Returns the value of the '<em><b>Operators</b></em>' attribute list.
@@ -33,7 +33,7 @@ public interface UnaryAddOrSubtractExpression extends ReadExpression
 	 * @return the value of the '<em>Operators</em>' attribute list.
 	 * @see de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator
 	 * @see de.evoal.languages.v202704.base.expressions.ExpressionsPackage#getUnaryAddOrSubtractExpression_Operators()
-	 * @model unique="false"
+	 * @model unique="false" required="true"
 	 *        annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
 	 * @generated
 	 */
@@ -44,12 +44,12 @@ public interface UnaryAddOrSubtractExpression extends ReadExpression
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>Sub Expression</em>' containment reference.
-	 * @see #setSubExpression(ReadExpression)
+	 * @see #setSubExpression(Expression)
 	 * @see de.evoal.languages.v202704.base.expressions.ExpressionsPackage#getUnaryAddOrSubtractExpression_SubExpression()
 	 * @model containment="true" required="true"
 	 * @generated
 	 */
-	ReadExpression getSubExpression();
+	Expression getSubExpression();
 
 	/**
 	 * Sets the value of the '{@link de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression#getSubExpression <em>Sub Expression</em>}' containment reference.
@@ -59,6 +59,6 @@ public interface UnaryAddOrSubtractExpression extends ReadExpression
 	 * @see #getSubExpression()
 	 * @generated
 	 */
-	void setSubExpression(ReadExpression value);
+	void setSubExpression(Expression value);
 
 } // UnaryAddOrSubtractExpression

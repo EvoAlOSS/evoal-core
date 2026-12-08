@@ -11,4 +11,9 @@ module 'de.evoal.surrogate.main.internal.model' {
 	 * A preparation step that cannot be undone, for testing @InvertibleOnOutputs.
 	 */
 	type 'test-preparation' extends 'preparation-step' {}
+
+	/**
+	 * The name of a pipeline, which 'execute' does not accept in an MLL file.
+	 */
+	const string 'pipeline-name' := "validation";
 }

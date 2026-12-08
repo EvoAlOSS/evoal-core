@@ -46,7 +46,7 @@ BodyRule returns execution::Block:
 ;
 
 StatementRule returns execution::Statement:
-	ForStatementRule | ApplyStatementRule | CallBuiltInFunctionRule
+	ForStatementRule | ApplyStatementRule | CallStatementRule
 ;
 
 ForStatementRule returns execution::ForStatement:
@@ -63,32 +63,37 @@ RangeRule returns execution::Range:
 ;
 
 LiteralRangeRule returns execution::ValueRange:
-	'[' elements += OrExpressionRule (',' elements += OrExpressionRule)* ']'
+	'[' elements += ExpressionRule (',' elements += ExpressionRule)* ']'
 ;
 
 CounterRangeRule returns execution::CounterRange:
-	'[' start = OrExpressionRule 'to' end = OrExpressionRule 'increment' 'by' increment = OrExpressionRule ']'
+	'[' start = ExpressionRule 'to' end = ExpressionRule 'increment' 'by' increment = ExpressionRule ']'
 ;
 
 ApplyStatementRule returns ApplyStatement:
-	'write' file = STRING 'with' (all ?= 'all' | count = LiteralRule) 'samples' 'from' 'executing' '[' pipelines += VariableReferenceRule (',' pipelines += VariableReferenceRule)* ']' ';'
+	'write' file = STRING 'with' (all ?= 'all' | count = LiteralRule) 'samples' 'from' 'executing'
+	'[' pipelines += [PipelineDefinition|StringOrId] (',' pipelines += [PipelineDefinition|StringOrId])* ']' ';'
 ;
 
-@Override
-ReferenceRule returns expressions::ConstantExpression:
-	ValuelDefinitionReferenceRule
-	| TypeDefinitionReferenceRule
-	| VariableReferenceRule
+CallStatementRule returns execution::CallStatement:
+	call = StatementCallRule ';'
 ;
 
-VariableReferenceRule returns execution::VariableReference:
-	variable = [execution::NamedVariable|StringOrId]
+StatementCallRule returns expressions::Call:
+	function = [defs::FunctionDefinition|QualifiedName]
+	'(' (parameters += ArgumentRule (',' parameters += ArgumentRule)*)? ')'
 ;
 
-CallBuiltInFunctionRule returns execution::CallBuiltinFunction:
-	definition = [defs::FunctionDefinition|QualifiedName] '('
-	(parameters+= ExpressionRule (',' parameters+= ExpressionRule)*)?
-	')' ';'
+/**
+ * An argument of a call statement. Only here, an array may contain steps, e.g.
+ * execute([step { component 'reader' { ... } }]).
+ */
+ArgumentRule returns expressions::Expression:
+	StepArrayRule | ExpressionRule
+;
+
+StepArrayRule returns expressions::Array:
+	'[' values += StepRule (',' values += StepRule)* ']'
 ;
 
 

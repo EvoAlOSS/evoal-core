@@ -2,6 +2,8 @@ package de.evoal.core.api.languages.paths;
 
 import java.util.List;
 
+import org.eclipse.emf.ecore.EObject;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -11,12 +13,15 @@ import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
+import de.evoal.languages.v202704.execution.CallStatement;
 import de.evoal.languages.v202704.ol.AlgorithmInstance;
 import de.evoal.languages.v202704.ol.OptimisationModule;
 
-import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.main.validation.constraints.MultiVariateChecker;
 
@@ -38,16 +43,13 @@ public class PathEvaluatorTest {
     private final Instance mover = attribute(algorithm, "mover");
 
     private static Instance attribute(final Instance instance, final String name) {
-        final Expression value = instance.findAttribute(name).getValue();
-
-        return (Instance) ElementSwitch.elementOf(value).orElseThrow();
+        return (Instance) instance.findAttribute(name).getValue();
     }
 
     private Instance decrease(final int index) {
-        final Expression value = algorithm.findAttribute("decreases").getValue();
-        final Array decreases = (Array) ElementSwitch.elementOf(value).orElseThrow();
+        final Array decreases = (Array) algorithm.findAttribute("decreases").getValue();
 
-        return (Instance) ElementSwitch.elementOf(decreases.getValues().get(index)).orElseThrow();
+        return (Instance) decreases.getValues().get(index);
     }
 
     private List<Object> evaluate(final String path) {
@@ -245,14 +247,96 @@ public class PathEvaluatorTest {
     }
 
     @Nested
+    @DisplayName("given statements that call functions with instances")
+    public class GivenCallStatements {
+        private final EObject generator = LanguageHelper.parse("test.generator", """
+                import "definitions" from 'de.evoal.core.test.parameters.functions';
+                import "definitions" from 'de.evoal.core.test.paths.types';
+
+                module test {
+                    begin
+                        for i in [1] begin
+                            group('basic-mover' {});
+                        end
+                        group('swarm' { 'size' := 3; });
+                        group(['decrease' { 'iterations' := 1; }, 'decrease' { 'iterations' := 2; }]);
+                        group(group('special-mover' {}));
+                    end
+                }
+                """);
+
+        @Test
+        public void anArgumentIsADescendantUnlessItsCallIsInAnExpression() {
+            // when
+            final List<Object> movers = PathEvaluator.evaluate("//[mover]", generator);
+            final List<Object> decreases = PathEvaluator.evaluate("//[decrease]", generator);
+
+            // then
+            Assertions.assertEquals(List.of("basic-mover"), namesOf(movers));
+            Assertions.assertEquals(List.of("decrease", "decrease"), namesOf(decreases));
+        }
+
+        @Test
+        public void theParametersAreThoseOfTheStatement() {
+            // when
+            final List<Object> arguments = PathEvaluator.evaluate("/body/statements/parameters", generator);
+            final List<Object> values = PathEvaluator.evaluate("/body/statements/parameters/size", generator);
+
+            // then
+            Assertions.assertEquals(List.of("swarm", "decrease", "decrease"), namesOf(arguments));
+            Assertions.assertEquals(List.of(3), values);
+        }
+
+        @Test
+        public void theParentOfAnArgumentIsItsStatement() {
+            // given
+            final List<Object> swarms = PathEvaluator.evaluate("//[swarm]", generator);
+            final Instance swarm = (Instance) swarms.getFirst();
+
+            // when
+            final List<Object> parents = PathEvaluator.evaluate("..", swarm);
+            final List<Object> siblings = PathEvaluator.evaluate("../parameters", swarm);
+
+            // then
+            Assertions.assertEquals(1, parents.size());
+            Assertions.assertInstanceOf(CallStatement.class, parents.getFirst());
+            Assertions.assertEquals(List.of(swarm), siblings);
+        }
+    }
+
+    @Nested
+    @DisplayName("given an instance that is the right operand of a comparison")
+    public class GivenAnInstanceInAComparison {
+        @Test
+        public void itsParentIsTheInstanceWithTheAttribute() {
+            // given
+            final ExpressionsFactory factory = ExpressionsFactory.eINSTANCE;
+            final Instance operand = factory.createInstance();
+            operand.setDefinition(mover.getDefinition());
+
+            final PartialComparisonExpression partial = factory.createPartialComparisonExpression();
+            partial.setSubExpression(operand);
+            final ComparisonExpression comparison = factory.createComparisonExpression();
+            comparison.setLeftOperand(factory.createIntegerLiteral());
+            comparison.getComparison().add(partial);
+            algorithm.findAttribute("mover").setValue(comparison);
+
+            // when
+            final List<Object> selection = PathEvaluator.evaluate("..", operand);
+
+            // then
+            Assertions.assertEquals(List.of(algorithm), selection);
+        }
+    }
+
+    @Nested
     @DisplayName("given the DL type of the decreases whose constraint uses a path")
     public class GivenAConstraintWithAPath {
         @Test
         public void theConstraintUsesTheSelectionsOfItsPaths() {
             // given
             final ClassDefinition type = decrease(0).getDefinition();
-            final Expression constraint = type.getConstraints().getFirst();
-            final Instance annotation = (Instance) ElementSwitch.elementOf(constraint).orElseThrow();
+            final Instance annotation = (Instance) type.getConstraints().getFirst();
             final Expression expression = annotation.findAttribute("expression").getValue();
             final MultiVariateChecker checker = new MultiVariateChecker(expression);
 

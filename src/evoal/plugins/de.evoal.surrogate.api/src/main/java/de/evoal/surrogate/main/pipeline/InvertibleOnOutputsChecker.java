@@ -1,6 +1,5 @@
 package de.evoal.surrogate.main.pipeline;
 
-import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
@@ -87,15 +86,12 @@ public class InvertibleOnOutputsChecker implements ConstraintCheckerComponent {
      */
     private static List<TypeDefinitionReference> featuresOf(final Instance instance) {
         final Attribute attribute = instance.findAttribute("features");
-        if(attribute == null
-                || !(ElementSwitch.elementOf(attribute.getValue()).orElse(null) instanceof Array array)) {
+        if(attribute == null || !(attribute.getValue() instanceof Array array)) {
             return List.of();
         }
 
         return array.getValues()
                     .stream()
-                    .map(ElementSwitch::elementOf)
-                    .flatMap(Optional::stream)
                     .filter(TypeDefinitionReference.class::isInstance)
                     .map(TypeDefinitionReference.class::cast)
                     .toList();

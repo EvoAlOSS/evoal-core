@@ -30,7 +30,6 @@ import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
@@ -154,9 +153,6 @@ public class DefinitionLanguageSemanticSequencer extends BaseLanguageSemanticSeq
 			case ExpressionsPackage.OR_EXPRESSION:
 				sequence_OrExpressionRule(context, (OrExpression) semanticObject); 
 				return; 
-			case ExpressionsPackage.PARENTHESES:
-				sequence_ParenthesesRule(context, (Parentheses) semanticObject); 
-				return; 
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION:
 				sequence_PartialComparisonExpressionRule(context, (PartialComparisonExpression) semanticObject); 
 				return; 
@@ -173,7 +169,24 @@ public class DefinitionLanguageSemanticSequencer extends BaseLanguageSemanticSeq
 				sequence_StringLiteralRule(context, (StringLiteral) semanticObject); 
 				return; 
 			case ExpressionsPackage.TYPE_DEFINITION_REFERENCE:
-				if (rule == grammarAccess.getReadExpressionRuleRule()
+				if (rule == grammarAccess.getExpressionRuleRule()
+						|| rule == grammarAccess.getOrExpressionRuleRule()
+						|| action == grammarAccess.getOrExpressionRuleAccess().getOrExpressionSubExpressionsAction_1_0()
+						|| rule == grammarAccess.getXorExpressionRuleRule()
+						|| action == grammarAccess.getXorExpressionRuleAccess().getXorExpressionSubExpressionsAction_1_0()
+						|| rule == grammarAccess.getAndExpressionRuleRule()
+						|| action == grammarAccess.getAndExpressionRuleAccess().getAndExpressionSubExpressionsAction_1_0()
+						|| rule == grammarAccess.getNotExpressionRuleRule()
+						|| rule == grammarAccess.getComparisonExpressionRuleRule()
+						|| action == grammarAccess.getComparisonExpressionRuleAccess().getComparisonExpressionLeftOperandAction_1_0()
+						|| rule == grammarAccess.getAddOrSubtractExpressionRuleRule()
+						|| action == grammarAccess.getAddOrSubtractExpressionRuleAccess().getAddOrSubtractExpressionLeftOperandAction_1_0()
+						|| rule == grammarAccess.getMultiplyDivideModuloExpressionRuleRule()
+						|| action == grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getMultiplyDivideModuloExpressionLeftOperandAction_1_0()
+						|| rule == grammarAccess.getPowerOfExpressionRuleRule()
+						|| action == grammarAccess.getPowerOfExpressionRuleAccess().getPowerOfExpressionLeftOperandAction_1_0()
+						|| rule == grammarAccess.getUnaryAddOrSubtractExpressionRuleRule()
+						|| rule == grammarAccess.getPrimaryExpressionRuleRule()
 						|| rule == grammarAccess.getReferenceRuleRule()
 						|| rule == grammarAccess.getTypeDefinitionReferenceRuleRule()) {
 					sequence_BaseDataReferenceRule_StructuredDataDescriptionReferenceRule(context, (TypeDefinitionReference) semanticObject); 
@@ -192,7 +205,7 @@ public class DefinitionLanguageSemanticSequencer extends BaseLanguageSemanticSeq
 				sequence_UnaryAddOrSubtractExpressionRule(context, (UnaryAddOrSubtractExpression) semanticObject); 
 				return; 
 			case ExpressionsPackage.VALUE_DEFINITION_REFERENCE:
-				sequence_ValuelDefinitionReferenceRule(context, (ValueDefinitionReference) semanticObject); 
+				sequence_ValueDefinitionReferenceRule(context, (ValueDefinitionReference) semanticObject); 
 				return; 
 			case ExpressionsPackage.XOR_EXPRESSION:
 				sequence_XorExpressionRule(context, (XorExpression) semanticObject); 
@@ -244,6 +257,118 @@ public class DefinitionLanguageSemanticSequencer extends BaseLanguageSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
+	 *     TypeRule returns ArrayType
+	 *     ArrayTypeRule returns ArrayType
+	 *
+	 * Constraint:
+	 *     elements=TypeRule
+	 * </pre>
+	 */
+	protected void sequence_ArrayTypeRule(ISerializationContext context, ArrayType semanticObject) {
+		if (errorAcceptor != null) {
+			if (transientValues.isValueTransient(semanticObject, TypesPackage.Literals.ARRAY_TYPE__ELEMENTS) == ValueTransient.YES)
+				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, TypesPackage.Literals.ARRAY_TYPE__ELEMENTS));
+		}
+		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
+		feeder.accept(grammarAccess.getArrayTypeRuleAccess().getElementsTypeRuleParserRuleCall_1_0(), semanticObject.getElements());
+		feeder.finish();
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     AttributeDefinitionRule returns AttributeDefinition
+	 *
+	 * Constraint:
+	 *     (constraints+=ConstraintRule* name=StringOrId optional?='optional'? type=TypeRule initialisation=ExpressionRule?)
+	 * </pre>
+	 */
+	protected void sequence_AttributeDefinitionRule(ISerializationContext context, AttributeDefinition semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     TypeRule returns BooleanType
+	 *     BaseTypeRule returns BooleanType
+	 *     BooleanTypeRule returns BooleanType
+	 *
+	 * Constraint:
+	 *     {BooleanType}
+	 * </pre>
+	 */
+	protected void sequence_BooleanTypeRule(ISerializationContext context, BooleanType semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     ClassDefinitionRule returns ClassDefinition
+	 *
+	 * Constraint:
+	 *     (
+	 *         constraints+=ConstraintRule* 
+	 *         abstract?='abstract'? 
+	 *         name=StringOrId 
+	 *         superType=[ClassDefinition|QualifiedName]? 
+	 *         attributes+=AttributeDefinitionRule*
+	 *     )
+	 * </pre>
+	 */
+	protected void sequence_ClassDefinitionRule(ISerializationContext context, ClassDefinition semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     ConstantDefinitionRule returns ConstantDefinition
+	 *
+	 * Constraint:
+	 *     (type=TypeRule name=StringOrId value=ExpressionRule)
+	 * </pre>
+	 */
+	protected void sequence_ConstantDefinitionRule(ISerializationContext context, ConstantDefinition semanticObject) {
+		if (errorAcceptor != null) {
+			if (transientValues.isValueTransient(semanticObject, DefinitionsPackage.Literals.CONSTANT_DEFINITION__TYPE) == ValueTransient.YES)
+				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, DefinitionsPackage.Literals.CONSTANT_DEFINITION__TYPE));
+			if (transientValues.isValueTransient(semanticObject, DefinitionsPackage.Literals.DEFINITION__NAME) == ValueTransient.YES)
+				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, DefinitionsPackage.Literals.DEFINITION__NAME));
+			if (transientValues.isValueTransient(semanticObject, DefinitionsPackage.Literals.CONSTANT_DEFINITION__VALUE) == ValueTransient.YES)
+				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, DefinitionsPackage.Literals.CONSTANT_DEFINITION__VALUE));
+		}
+		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
+		feeder.accept(grammarAccess.getConstantDefinitionRuleAccess().getTypeTypeRuleParserRuleCall_1_0(), semanticObject.getType());
+		feeder.accept(grammarAccess.getConstantDefinitionRuleAccess().getNameStringOrIdParserRuleCall_2_0(), semanticObject.getName());
+		feeder.accept(grammarAccess.getConstantDefinitionRuleAccess().getValueExpressionRuleParserRuleCall_4_0(), semanticObject.getValue());
+		feeder.finish();
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     TypeRule returns DataType
+	 *     DataTypeRule returns DataType
+	 *
+	 * Constraint:
+	 *     {DataType}
+	 * </pre>
+	 */
+	protected void sequence_DataTypeRule(ISerializationContext context, DataType semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
 	 *     DefinitionModelRule returns DefinitionModule
 	 *
 	 * Constraint:
@@ -262,19 +387,20 @@ public class DefinitionLanguageSemanticSequencer extends BaseLanguageSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     EnumLiteralRule returns EnumLiteralDefinition
+	 *     TypeRule returns EnumDefinitionReference
+	 *     EnumReferenceRule returns EnumDefinitionReference
 	 *
 	 * Constraint:
-	 *     name=StringOrId
+	 *     definition=[EnumDefinition|QualifiedName]
 	 * </pre>
 	 */
-	protected void sequence_EnumLiteralRule(ISerializationContext context, EnumLiteralDefinition semanticObject) {
+	protected void sequence_EnumReferenceRule(ISerializationContext context, EnumDefinitionReference semanticObject) {
 		if (errorAcceptor != null) {
-			if (transientValues.isValueTransient(semanticObject, DefinitionsPackage.Literals.DEFINITION__NAME) == ValueTransient.YES)
-				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, DefinitionsPackage.Literals.DEFINITION__NAME));
+			if (transientValues.isValueTransient(semanticObject, TypesPackage.Literals.ENUM_DEFINITION_REFERENCE__DEFINITION) == ValueTransient.YES)
+				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, TypesPackage.Literals.ENUM_DEFINITION_REFERENCE__DEFINITION));
 		}
 		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
-		feeder.accept(grammarAccess.getEnumLiteralRuleAccess().getNameStringOrIdParserRuleCall_0(), semanticObject.getName());
+		feeder.accept(grammarAccess.getEnumReferenceRuleAccess().getDefinitionEnumDefinitionQualifiedNameParserRuleCall_1_0_1(), semanticObject.eGet(TypesPackage.Literals.ENUM_DEFINITION_REFERENCE__DEFINITION, false));
 		feeder.finish();
 	}
 	
@@ -282,13 +408,157 @@ public class DefinitionLanguageSemanticSequencer extends BaseLanguageSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     EnumTypeDefinitionRule returns EnumDefinition
+	 *     TypeRule returns ExpressionType
+	 *     ExpressionTypeRule returns ExpressionType
 	 *
 	 * Constraint:
-	 *     (constraints+=ConstraintRule* scale=ScaleType name=StringOrId literals+=EnumLiteralRule literals+=EnumLiteralRule*)
+	 *     {ExpressionType}
 	 * </pre>
 	 */
-	protected void sequence_EnumTypeDefinitionRule(ISerializationContext context, EnumDefinition semanticObject) {
+	protected void sequence_ExpressionTypeRule(ISerializationContext context, ExpressionType semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     FunctionDefinitionRule returns FunctionDefinition
+	 *
+	 * Constraint:
+	 *     (constraints+=ConstraintRule* type=TypeRule name=StringOrId (parameters+=ParameterRule parameters+=ParameterRule*)?)
+	 * </pre>
+	 */
+	protected void sequence_FunctionDefinitionRule(ISerializationContext context, FunctionDefinition semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     TypeRule returns IntType
+	 *     BaseTypeRule returns IntType
+	 *     IntTypeRule returns IntType
+	 *
+	 * Constraint:
+	 *     {IntType}
+	 * </pre>
+	 */
+	protected void sequence_IntTypeRule(ISerializationContext context, IntType semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     TypeRule returns LiteralType
+	 *     LiteralTypeRule returns LiteralType
+	 *
+	 * Constraint:
+	 *     {LiteralType}
+	 * </pre>
+	 */
+	protected void sequence_LiteralTypeRule(ISerializationContext context, LiteralType semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     ParameterRule returns Parameter
+	 *
+	 * Constraint:
+	 *     (constraints+=ConstraintRule* type=TypeRule name=StringOrId)
+	 * </pre>
+	 */
+	protected void sequence_ParameterRule(ISerializationContext context, de.evoal.languages.v202704.base.definitions.Parameter semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     TypeRule returns PathType
+	 *     PathTypeRule returns PathType
+	 *
+	 * Constraint:
+	 *     {PathType}
+	 * </pre>
+	 */
+	protected void sequence_PathTypeRule(ISerializationContext context, PathType semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     TypeRule returns RealType
+	 *     BaseTypeRule returns RealType
+	 *     RealTypeRule returns RealType
+	 *
+	 * Constraint:
+	 *     {RealType}
+	 * </pre>
+	 */
+	protected void sequence_RealTypeRule(ISerializationContext context, RealType semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     TypeRule returns StringType
+	 *     BaseTypeRule returns StringType
+	 *     StringTypeRule returns StringType
+	 *
+	 * Constraint:
+	 *     {StringType}
+	 * </pre>
+	 */
+	protected void sequence_StringTypeRule(ISerializationContext context, StringType semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     TypeRule returns ClassDefinitionReference
+	 *     TypeReferenceRule returns ClassDefinitionReference
+	 *
+	 * Constraint:
+	 *     definition=[ClassDefinition|QualifiedName]
+	 * </pre>
+	 */
+	protected void sequence_TypeReferenceRule(ISerializationContext context, ClassDefinitionReference semanticObject) {
+		if (errorAcceptor != null) {
+			if (transientValues.isValueTransient(semanticObject, TypesPackage.Literals.CLASS_DEFINITION_REFERENCE__DEFINITION) == ValueTransient.YES)
+				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, TypesPackage.Literals.CLASS_DEFINITION_REFERENCE__DEFINITION));
+		}
+		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
+		feeder.accept(grammarAccess.getTypeReferenceRuleAccess().getDefinitionClassDefinitionQualifiedNameParserRuleCall_1_0_1(), semanticObject.eGet(TypesPackage.Literals.CLASS_DEFINITION_REFERENCE__DEFINITION, false));
+		feeder.finish();
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     TypeRule returns VoidType
+	 *     BaseTypeRule returns VoidType
+	 *     VoidTypeRule returns VoidType
+	 *
+	 * Constraint:
+	 *     {VoidType}
+	 * </pre>
+	 */
+	protected void sequence_VoidTypeRule(ISerializationContext context, VoidType semanticObject) {
 		genericSequencer.createSequence(context, semanticObject);
 	}
 	

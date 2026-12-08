@@ -1,10 +1,9 @@
 package de.evoal.surrogate.main.internal;
 
-import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.*;
 import de.evoal.languages.v202704.execution.Block;
-import de.evoal.languages.v202704.execution.CallBuiltinFunction;
+import de.evoal.languages.v202704.execution.CallStatement;
 import de.evoal.languages.v202704.execution.Statement;
 import de.evoal.languages.v202704.generator.ConcreteStep;
 import de.evoal.languages.v202704.generator.PipelineDefinition;
@@ -14,7 +13,6 @@ import de.evoal.languages.v202704.mll.MachineLearningModule;
 import org.eclipse.emf.ecore.EObject;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -65,8 +63,9 @@ class UseCasePrinter {
     }
 
     private void statement(final int depth, final Statement statement) {
-        if(statement instanceof CallBuiltinFunction call) {
-            line(depth, name(call.getDefinition().getName()) + "(" + list(depth, call.getParameters()) + ");");
+        if(statement instanceof CallStatement callStatement) {
+            final Call call = callStatement.getCall();
+            line(depth, name(call.getFunction().getName()) + "(" + list(depth, call.getParameters()) + ");");
         } else if(statement instanceof Block block) {
             line(depth, "begin");
             block.getStatements().forEach(s -> statement(depth + 1, s));
@@ -98,8 +97,6 @@ class UseCasePrinter {
         } else if(expression instanceof Array array) {
             final boolean withSteps = array.getValues()
                                            .stream()
-                                           .map(ElementSwitch::elementOf)
-                                           .flatMap(Optional::stream)
                                            .anyMatch(Step.class::isInstance);
             if(withSteps) {
                 final String indent = INDENT.repeat(depth + 1);
@@ -114,6 +111,8 @@ class UseCasePrinter {
             return "[" + list(depth, array.getValues()) + "]";
         } else if(expression instanceof TypeDefinitionReference reference) {
             return (reference.getDefinition() instanceof DataDescription ? "data " : "") + name(reference.getDefinition().getName());
+        } else if(expression instanceof ValueDefinitionReference reference) {
+            return name(reference.getDefinition().getName());
         } else if(expression instanceof StringLiteral literal) {
             return "\"" + literal.getLiteral() + "\"";
         } else if(expression instanceof IntegerLiteral literal) {
@@ -122,11 +121,6 @@ class UseCasePrinter {
             return Double.toString(literal.getLiteral()) + prefix(literal.getPrefix());
         } else if(expression instanceof BooleanLiteral literal) {
             return Boolean.toString(literal.isLiteral());
-        } else if(expression instanceof Expression wrapped) {
-            final Optional<ReadExpression> element = ElementSwitch.elementOf(wrapped);
-            if(element.isPresent() && element.get() != expression) {
-                return expression(depth, element.get());
-            }
         }
 
         return unknown(expression);

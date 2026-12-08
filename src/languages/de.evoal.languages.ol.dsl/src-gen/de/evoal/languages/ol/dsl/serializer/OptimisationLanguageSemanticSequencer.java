@@ -9,11 +9,9 @@ import de.evoal.languages.base.dsl.serializer.BaseLanguageSemanticSequencer;
 import de.evoal.languages.ol.dsl.services.OptimisationLanguageGrammarAccess;
 import de.evoal.languages.v202704.base.BasePackage;
 import de.evoal.languages.v202704.base.Import;
-import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
-import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
 import de.evoal.languages.v202704.base.definitions.DefinitionsPackage;
-import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
+import de.evoal.languages.v202704.base.definitions.EnumDefinition;
+import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AndExpression;
 import de.evoal.languages.v202704.base.expressions.Array;
@@ -28,7 +26,6 @@ import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
@@ -38,19 +35,6 @@ import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.XorExpression;
-import de.evoal.languages.v202704.base.types.ArrayType;
-import de.evoal.languages.v202704.base.types.BooleanType;
-import de.evoal.languages.v202704.base.types.ClassDefinitionReference;
-import de.evoal.languages.v202704.base.types.DataType;
-import de.evoal.languages.v202704.base.types.EnumDefinitionReference;
-import de.evoal.languages.v202704.base.types.ExpressionType;
-import de.evoal.languages.v202704.base.types.IntType;
-import de.evoal.languages.v202704.base.types.LiteralType;
-import de.evoal.languages.v202704.base.types.PathType;
-import de.evoal.languages.v202704.base.types.RealType;
-import de.evoal.languages.v202704.base.types.StringType;
-import de.evoal.languages.v202704.base.types.TypesPackage;
-import de.evoal.languages.v202704.base.types.VoidType;
 import de.evoal.languages.v202704.ol.AlgorithmInstance;
 import de.evoal.languages.v202704.ol.MaximiseGoal;
 import de.evoal.languages.v202704.ol.MinimiseGoal;
@@ -88,20 +72,11 @@ public class OptimisationLanguageSemanticSequencer extends BaseLanguageSemanticS
 			}
 		else if (epackage == DefinitionsPackage.eINSTANCE)
 			switch (semanticObject.eClass().getClassifierID()) {
-			case DefinitionsPackage.ATTRIBUTE_DEFINITION:
-				sequence_AttributeDefinitionRule(context, (AttributeDefinition) semanticObject); 
+			case DefinitionsPackage.ENUM_DEFINITION:
+				sequence_EnumTypeDefinitionRule(context, (EnumDefinition) semanticObject); 
 				return; 
-			case DefinitionsPackage.CLASS_DEFINITION:
-				sequence_ClassDefinitionRule(context, (ClassDefinition) semanticObject); 
-				return; 
-			case DefinitionsPackage.CONSTANT_DEFINITION:
-				sequence_ConstantDefinitionRule(context, (ConstantDefinition) semanticObject); 
-				return; 
-			case DefinitionsPackage.FUNCTION_DEFINITION:
-				sequence_FunctionDefinitionRule(context, (FunctionDefinition) semanticObject); 
-				return; 
-			case DefinitionsPackage.PARAMETER:
-				sequence_ParameterRule(context, (de.evoal.languages.v202704.base.definitions.Parameter) semanticObject); 
+			case DefinitionsPackage.ENUM_LITERAL_DEFINITION:
+				sequence_EnumLiteralRule(context, (EnumLiteralDefinition) semanticObject); 
 				return; 
 			}
 		else if (epackage == ExpressionsPackage.eINSTANCE)
@@ -145,9 +120,6 @@ public class OptimisationLanguageSemanticSequencer extends BaseLanguageSemanticS
 			case ExpressionsPackage.OR_EXPRESSION:
 				sequence_OrExpressionRule(context, (OrExpression) semanticObject); 
 				return; 
-			case ExpressionsPackage.PARENTHESES:
-				sequence_ParenthesesRule(context, (Parentheses) semanticObject); 
-				return; 
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION:
 				sequence_PartialComparisonExpressionRule(context, (PartialComparisonExpression) semanticObject); 
 				return; 
@@ -164,7 +136,24 @@ public class OptimisationLanguageSemanticSequencer extends BaseLanguageSemanticS
 				sequence_StringLiteralRule(context, (StringLiteral) semanticObject); 
 				return; 
 			case ExpressionsPackage.TYPE_DEFINITION_REFERENCE:
-				if (rule == grammarAccess.getReadExpressionRuleRule()
+				if (rule == grammarAccess.getExpressionRuleRule()
+						|| rule == grammarAccess.getOrExpressionRuleRule()
+						|| action == grammarAccess.getOrExpressionRuleAccess().getOrExpressionSubExpressionsAction_1_0()
+						|| rule == grammarAccess.getXorExpressionRuleRule()
+						|| action == grammarAccess.getXorExpressionRuleAccess().getXorExpressionSubExpressionsAction_1_0()
+						|| rule == grammarAccess.getAndExpressionRuleRule()
+						|| action == grammarAccess.getAndExpressionRuleAccess().getAndExpressionSubExpressionsAction_1_0()
+						|| rule == grammarAccess.getNotExpressionRuleRule()
+						|| rule == grammarAccess.getComparisonExpressionRuleRule()
+						|| action == grammarAccess.getComparisonExpressionRuleAccess().getComparisonExpressionLeftOperandAction_1_0()
+						|| rule == grammarAccess.getAddOrSubtractExpressionRuleRule()
+						|| action == grammarAccess.getAddOrSubtractExpressionRuleAccess().getAddOrSubtractExpressionLeftOperandAction_1_0()
+						|| rule == grammarAccess.getMultiplyDivideModuloExpressionRuleRule()
+						|| action == grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getMultiplyDivideModuloExpressionLeftOperandAction_1_0()
+						|| rule == grammarAccess.getPowerOfExpressionRuleRule()
+						|| action == grammarAccess.getPowerOfExpressionRuleAccess().getPowerOfExpressionLeftOperandAction_1_0()
+						|| rule == grammarAccess.getUnaryAddOrSubtractExpressionRuleRule()
+						|| rule == grammarAccess.getPrimaryExpressionRuleRule()
 						|| rule == grammarAccess.getReferenceRuleRule()
 						|| rule == grammarAccess.getTypeDefinitionReferenceRuleRule()) {
 					sequence_BaseDataReferenceRule_StructuredDataDescriptionReferenceRule(context, (TypeDefinitionReference) semanticObject); 
@@ -183,7 +172,7 @@ public class OptimisationLanguageSemanticSequencer extends BaseLanguageSemanticS
 				sequence_UnaryAddOrSubtractExpressionRule(context, (UnaryAddOrSubtractExpression) semanticObject); 
 				return; 
 			case ExpressionsPackage.VALUE_DEFINITION_REFERENCE:
-				sequence_ValuelDefinitionReferenceRule(context, (ValueDefinitionReference) semanticObject); 
+				sequence_ValueDefinitionReferenceRule(context, (ValueDefinitionReference) semanticObject); 
 				return; 
 			case ExpressionsPackage.XOR_EXPRESSION:
 				sequence_XorExpressionRule(context, (XorExpression) semanticObject); 
@@ -208,45 +197,6 @@ public class OptimisationLanguageSemanticSequencer extends BaseLanguageSemanticS
 				return; 
 			case OLPackage.TARGET_GOAL:
 				sequence_TargetGoalRule(context, (TargetGoal) semanticObject); 
-				return; 
-			}
-		else if (epackage == TypesPackage.eINSTANCE)
-			switch (semanticObject.eClass().getClassifierID()) {
-			case TypesPackage.ARRAY_TYPE:
-				sequence_ArrayTypeRule(context, (ArrayType) semanticObject); 
-				return; 
-			case TypesPackage.BOOLEAN_TYPE:
-				sequence_BooleanTypeRule(context, (BooleanType) semanticObject); 
-				return; 
-			case TypesPackage.CLASS_DEFINITION_REFERENCE:
-				sequence_TypeReferenceRule(context, (ClassDefinitionReference) semanticObject); 
-				return; 
-			case TypesPackage.DATA_TYPE:
-				sequence_DataTypeRule(context, (DataType) semanticObject); 
-				return; 
-			case TypesPackage.ENUM_DEFINITION_REFERENCE:
-				sequence_EnumReferenceRule(context, (EnumDefinitionReference) semanticObject); 
-				return; 
-			case TypesPackage.EXPRESSION_TYPE:
-				sequence_ExpressionTypeRule(context, (ExpressionType) semanticObject); 
-				return; 
-			case TypesPackage.INT_TYPE:
-				sequence_IntTypeRule(context, (IntType) semanticObject); 
-				return; 
-			case TypesPackage.LITERAL_TYPE:
-				sequence_LiteralTypeRule(context, (LiteralType) semanticObject); 
-				return; 
-			case TypesPackage.PATH_TYPE:
-				sequence_PathTypeRule(context, (PathType) semanticObject); 
-				return; 
-			case TypesPackage.REAL_TYPE:
-				sequence_RealTypeRule(context, (RealType) semanticObject); 
-				return; 
-			case TypesPackage.STRING_TYPE:
-				sequence_StringTypeRule(context, (StringType) semanticObject); 
-				return; 
-			case TypesPackage.VOID_TYPE:
-				sequence_VoidTypeRule(context, (VoidType) semanticObject); 
 				return; 
 			}
 		if (errorAcceptor != null)

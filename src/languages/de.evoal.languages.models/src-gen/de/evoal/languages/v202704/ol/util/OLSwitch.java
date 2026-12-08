@@ -3,11 +3,9 @@
  */
 package de.evoal.languages.v202704.ol.util;
 
-import de.evoal.languages.v202704.base.expressions.ConstantExpression;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.Literal;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
 
 import de.evoal.languages.v202704.ol.*;
 
@@ -93,8 +91,6 @@ public class OLSwitch<T> extends Switch<T>
 				T result = caseProblemInstance(problemInstance);
 				if (result == null) result = caseInstance(problemInstance);
 				if (result == null) result = caseLiteral(problemInstance);
-				if (result == null) result = caseConstantExpression(problemInstance);
-				if (result == null) result = caseReadExpression(problemInstance);
 				if (result == null) result = caseExpression(problemInstance);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
@@ -136,8 +132,6 @@ public class OLSwitch<T> extends Switch<T>
 				T result = caseAlgorithmInstance(algorithmInstance);
 				if (result == null) result = caseInstance(algorithmInstance);
 				if (result == null) result = caseLiteral(algorithmInstance);
-				if (result == null) result = caseConstantExpression(algorithmInstance);
-				if (result == null) result = caseReadExpression(algorithmInstance);
 				if (result == null) result = caseExpression(algorithmInstance);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
@@ -286,38 +280,6 @@ public class OLSwitch<T> extends Switch<T>
 	 * @generated
 	 */
 	public T caseExpression(Expression object)
-	{
-		return null;
-	}
-
-	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Read Expression</em>'.
-	 * <!-- begin-user-doc -->
-	 * This implementation returns null;
-	 * returning a non-null result will terminate the switch.
-	 * <!-- end-user-doc -->
-	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Read Expression</em>'.
-	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
-	 * @generated
-	 */
-	public T caseReadExpression(ReadExpression object)
-	{
-		return null;
-	}
-
-	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Constant Expression</em>'.
-	 * <!-- begin-user-doc -->
-	 * This implementation returns null;
-	 * returning a non-null result will terminate the switch.
-	 * <!-- end-user-doc -->
-	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Constant Expression</em>'.
-	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
-	 * @generated
-	 */
-	public T caseConstantExpression(ConstantExpression object)
 	{
 		return null;
 	}

@@ -119,6 +119,15 @@ public interface PipelinePackage extends EPackage
 	int PIPELINE_DEFINITION = 1;
 
 	/**
+	 * The feature id for the '<em><b>Constraints</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PIPELINE_DEFINITION__CONSTRAINTS = ExecutionPackage.NAMED_VARIABLE__CONSTRAINTS;
+
+	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -126,6 +135,15 @@ public interface PipelinePackage extends EPackage
 	 * @ordered
 	 */
 	int PIPELINE_DEFINITION__NAME = ExecutionPackage.NAMED_VARIABLE__NAME;
+
+	/**
+	 * The feature id for the '<em><b>EAnnotations</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PIPELINE_DEFINITION__EANNOTATIONS = ExecutionPackage.NAMED_VARIABLE__EANNOTATIONS;
 
 	/**
 	 * The feature id for the '<em><b>Steps</b></em>' containment reference list.

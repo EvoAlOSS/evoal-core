@@ -4,6 +4,7 @@
 package de.evoal.languages.generator.dsl;
 
 import org.eclipse.xtext.conversion.IValueConverterService;
+import org.eclipse.xtext.naming.IQualifiedNameProvider;
 import org.eclipse.xtext.scoping.IGlobalScopeProvider;
 import org.eclipse.xtext.scoping.impl.AbstractDeclarativeScopeProvider;
 import org.eclipse.xtext.scoping.impl.DefaultGlobalScopeProvider;
@@ -13,6 +14,7 @@ import de.evoal.languages.generator.dsl.scoping.GeneratorDSLLocalScopeProvider;
 import de.evoal.languages.utils.converter.ValueConverterService;
 import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider;
 import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider.CustomUriResolver;
+import de.evoal.languages.utils.scoping.VariableNameProvider;
 
 /**
  * Use this class to register components to be used at runtime / without the Equinox extension registry.
@@ -44,6 +46,11 @@ public class GeneratorDSLRuntimeModule extends AbstractGeneratorDSLRuntimeModule
 		}
 	}
 	
+	@Override
+	public Class<? extends IQualifiedNameProvider> bindIQualifiedNameProvider() {
+		return VariableNameProvider.class;
+	}
+
 	public Class<? extends ImportUriResolver> bindImportUriResolver() {
 		return CustomUriResolver.class;
 	}

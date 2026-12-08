@@ -51,6 +51,15 @@ public interface ExecutionFactory extends EFactory
 	Statement createStatement();
 
 	/**
+	 * Returns a new object of class '<em>Call Statement</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Call Statement</em>'.
+	 * @generated
+	 */
+	CallStatement createCallStatement();
+
+	/**
 	 * Returns a new object of class '<em>Call Model Function</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -58,15 +67,6 @@ public interface ExecutionFactory extends EFactory
 	 * @generated
 	 */
 	CallModelFunction createCallModelFunction();
-
-	/**
-	 * Returns a new object of class '<em>Call Builtin Function</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Call Builtin Function</em>'.
-	 * @generated
-	 */
-	CallBuiltinFunction createCallBuiltinFunction();
 
 	/**
 	 * Returns a new object of class '<em>Block</em>'.
@@ -112,24 +112,6 @@ public interface ExecutionFactory extends EFactory
 	 * @generated
 	 */
 	ValueRange createValueRange();
-
-	/**
-	 * Returns a new object of class '<em>Variable Reference</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Variable Reference</em>'.
-	 * @generated
-	 */
-	VariableReference createVariableReference();
-
-	/**
-	 * Returns a new object of class '<em>Variable</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Variable</em>'.
-	 * @generated
-	 */
-	Variable createVariable();
 
 	/**
 	 * Returns a new object of class '<em>Named Variable</em>'.

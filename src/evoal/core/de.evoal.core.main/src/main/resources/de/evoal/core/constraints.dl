@@ -69,10 +69,11 @@ module 'de.evoal.core.constraints' {
      *   {@code @MultiVariateConstraint { 'expression' := self.'lower' < self.'upper'; }}. The
      *   annotation belongs on a type, and {@code self} is the instance of the type that is checked:
      *   {@code self.'a'} is its attribute {@code 'a'}, also an inherited one, and
-     *   {@code self.'a'.'b'} is the attribute {@code 'b'} of the instance in {@code 'a'}. The
-     *   condition can also select objects of the configuration tree with path expressions
-     *   ({@code path "…"}, evaluated from the instance) and the functions {@code count},
-     *   {@code exists}, {@code min} and {@code max} on their selections.
+     *   {@code self.'a'.'b'} is the attribute {@code 'b'} of the instance in {@code 'a'}. An
+     *   attribute of the instance itself can also be written without {@code self}, as {@code 'a'},
+     *   which hides a constant of the same name. The condition can also select objects of the
+     *   configuration tree with path expressions ({@code path "…"}, evaluated from the instance) and
+     *   the functions {@code count}, {@code exists}, {@code min} and {@code max} on their selections.
      */
     type MultiVariateConstraint extends Constraint {
         'expression' : expression;

@@ -13,7 +13,6 @@ package de.evoal.languages.v202704.base.expressions;
  * The following features are supported:
  * </p>
  * <ul>
- *   <li>{@link de.evoal.languages.v202704.base.expressions.NotExpression#isNegated <em>Negated</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.base.expressions.NotExpression#getOperand <em>Operand</em>}</li>
  * </ul>
  *
@@ -21,42 +20,19 @@ package de.evoal.languages.v202704.base.expressions;
  * @model
  * @generated
  */
-public interface NotExpression extends ReadExpression
+public interface NotExpression extends Expression
 {
-	/**
-	 * Returns the value of the '<em><b>Negated</b></em>' attribute.
-	 * The default value is <code>"false"</code>.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the value of the '<em>Negated</em>' attribute.
-	 * @see #setNegated(boolean)
-	 * @see de.evoal.languages.v202704.base.expressions.ExpressionsPackage#getNotExpression_Negated()
-	 * @model default="false" required="true"
-	 * @generated
-	 */
-	boolean isNegated();
-
-	/**
-	 * Sets the value of the '{@link de.evoal.languages.v202704.base.expressions.NotExpression#isNegated <em>Negated</em>}' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @param value the new value of the '<em>Negated</em>' attribute.
-	 * @see #isNegated()
-	 * @generated
-	 */
-	void setNegated(boolean value);
-
 	/**
 	 * Returns the value of the '<em><b>Operand</b></em>' containment reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>Operand</em>' containment reference.
-	 * @see #setOperand(ComparisonExpression)
+	 * @see #setOperand(Expression)
 	 * @see de.evoal.languages.v202704.base.expressions.ExpressionsPackage#getNotExpression_Operand()
 	 * @model containment="true" required="true"
 	 * @generated
 	 */
-	ComparisonExpression getOperand();
+	Expression getOperand();
 
 	/**
 	 * Sets the value of the '{@link de.evoal.languages.v202704.base.expressions.NotExpression#getOperand <em>Operand</em>}' containment reference.
@@ -66,6 +42,6 @@ public interface NotExpression extends ReadExpression
 	 * @see #getOperand()
 	 * @generated
 	 */
-	void setOperand(ComparisonExpression value);
+	void setOperand(Expression value);
 
 } // NotExpression

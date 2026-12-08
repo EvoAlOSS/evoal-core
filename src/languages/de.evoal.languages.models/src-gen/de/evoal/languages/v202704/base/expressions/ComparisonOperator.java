@@ -28,7 +28,7 @@ public enum ComparisonOperator implements Enumerator
 	 * @generated
 	 * @ordered
 	 */
-	GREATER_THAN(0, "GreaterThan", "GreaterThan"),
+	GREATER_THAN(0, "GreaterThan", ">"),
 
 	/**
 	 * The '<em><b>Greater Equal</b></em>' literal object.
@@ -38,7 +38,7 @@ public enum ComparisonOperator implements Enumerator
 	 * @generated
 	 * @ordered
 	 */
-	GREATER_EQUAL(1, "GreaterEqual", "GreaterEqual"),
+	GREATER_EQUAL(1, "GreaterEqual", ">="),
 
 	/**
 	 * The '<em><b>Equal</b></em>' literal object.
@@ -48,7 +48,7 @@ public enum ComparisonOperator implements Enumerator
 	 * @generated
 	 * @ordered
 	 */
-	EQUAL(2, "Equal", "Equal"),
+	EQUAL(2, "Equal", "="),
 
 	/**
 	 * The '<em><b>Unequal</b></em>' literal object.
@@ -58,7 +58,7 @@ public enum ComparisonOperator implements Enumerator
 	 * @generated
 	 * @ordered
 	 */
-	UNEQUAL(3, "Unequal", "Unequal"),
+	UNEQUAL(3, "Unequal", "!="),
 
 	/**
 	 * The '<em><b>Less Equal</b></em>' literal object.
@@ -68,7 +68,7 @@ public enum ComparisonOperator implements Enumerator
 	 * @generated
 	 * @ordered
 	 */
-	LESS_EQUAL(4, "LessEqual", "LessEqual"),
+	LESS_EQUAL(4, "LessEqual", "<="),
 
 	/**
 	 * The '<em><b>Less Than</b></em>' literal object.
@@ -78,14 +78,14 @@ public enum ComparisonOperator implements Enumerator
 	 * @generated
 	 * @ordered
 	 */
-	LESS_THAN(5, "LessThan", "LessThan");
+	LESS_THAN(5, "LessThan", "<");
 
 	/**
 	 * The '<em><b>Greater Than</b></em>' literal value.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @see #GREATER_THAN
-	 * @model name="GreaterThan"
+	 * @model name="GreaterThan" literal="&gt;"
 	 * @generated
 	 * @ordered
 	 */
@@ -96,7 +96,7 @@ public enum ComparisonOperator implements Enumerator
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @see #GREATER_EQUAL
-	 * @model name="GreaterEqual"
+	 * @model name="GreaterEqual" literal="&gt;="
 	 * @generated
 	 * @ordered
 	 */
@@ -107,7 +107,7 @@ public enum ComparisonOperator implements Enumerator
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @see #EQUAL
-	 * @model name="Equal"
+	 * @model name="Equal" literal="="
 	 * @generated
 	 * @ordered
 	 */
@@ -118,7 +118,7 @@ public enum ComparisonOperator implements Enumerator
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @see #UNEQUAL
-	 * @model name="Unequal"
+	 * @model name="Unequal" literal="!="
 	 * @generated
 	 * @ordered
 	 */
@@ -129,7 +129,7 @@ public enum ComparisonOperator implements Enumerator
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @see #LESS_EQUAL
-	 * @model name="LessEqual"
+	 * @model name="LessEqual" literal="&lt;="
 	 * @generated
 	 * @ordered
 	 */
@@ -140,7 +140,7 @@ public enum ComparisonOperator implements Enumerator
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @see #LESS_THAN
-	 * @model name="LessThan"
+	 * @model name="LessThan" literal="&lt;"
 	 * @generated
 	 * @ordered
 	 */

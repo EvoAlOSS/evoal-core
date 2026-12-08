@@ -9,9 +9,9 @@ import java.util.Set;
 import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.xtext.nodemodel.INode;
-import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
+import de.evoal.core.api.languages.ExpressionText;
 import de.evoal.core.api.languages.paths.PathEvaluator;
 import de.evoal.core.api.languages.paths.PathException;
 import de.evoal.core.api.languages.paths.PathParser;
@@ -80,17 +80,21 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
         try {
             result = new InstanceEvaluator(instance).doSwitch(expression);
         } catch(final PathException | NonBooleanOperandException e) {
-            return ConstraintCheck.violated("has an invalid constraint '" + text(expression) + "': " + e.getMessage());
+            final String text = ExpressionText.of(expression);
+
+            return ConstraintCheck.violated("has an invalid constraint '" + text + "': " + e.getMessage());
         } catch(final RuntimeException e) {
-            return ConstraintCheck.notCheckable("'" + text(expression) + "' cannot be computed before the run ("
-                                                + e.getMessage() + ")");
+            final String text = ExpressionText.of(expression);
+
+            return ConstraintCheck.notCheckable("'" + text + "' cannot be computed before the run (" + e.getMessage()
+                                                + ")");
         }
 
         if(Boolean.TRUE.equals(result)) {
             return ConstraintCheck.satisfied();
         }
 
-        return ConstraintCheck.violated("violates '" + text(expression) + "'");
+        return ConstraintCheck.violated("violates '" + ExpressionText.of(expression) + "'");
     }
 
     /**
@@ -100,7 +104,8 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
      * @throws InitializationException for the first invalid path.
      */
     private static void requireValidPaths(final Expression condition) throws InitializationException {
-        final TreeIterator<EObject> contents = condition.eAllContents();
+        // the condition itself can be a path, too
+        final TreeIterator<Object> contents = EcoreUtil.getAllContents(Set.of(condition));
         while(contents.hasNext()) {
             if(!(contents.next() instanceof PathExpression path)) {
                 continue;
@@ -112,14 +117,6 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
                 throw new InitializationException(e.getMessage(), e);
             }
         }
-    }
-
-    /**
-     * @return The source text of the expression, or a placeholder if it was not parsed.
-     */
-    static String text(final EObject expression) {
-        final INode node = NodeModelUtils.findActualNodeFor(expression);
-        return node == null ? "<expression>" : NodeModelUtils.getTokenText(node);
     }
 
     /**
@@ -216,7 +213,7 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
         public Object caseAttributeReference(final AttributeReference reference) {
             final Object target = reference.getTarget() == null ? self : doSwitch(reference.getTarget());
             if(!(target instanceof Instance instance)) {
-                throw new IllegalStateException("cannot follow '" + text(reference) + "'");
+                throw new IllegalStateException("cannot follow '" + ExpressionText.of(reference) + "'");
             }
 
             return valueOf(instance, reference.getAttribute());

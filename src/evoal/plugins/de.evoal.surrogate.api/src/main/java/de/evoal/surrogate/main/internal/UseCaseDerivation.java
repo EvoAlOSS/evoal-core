@@ -1,6 +1,5 @@
 package de.evoal.surrogate.main.internal;
 
-import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
@@ -9,7 +8,7 @@ import de.evoal.languages.v202704.base.definitions.TypeDefinition;
 import de.evoal.languages.v202704.base.expressions.*;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.languages.v202704.execution.Block;
-import de.evoal.languages.v202704.execution.CallBuiltinFunction;
+import de.evoal.languages.v202704.execution.CallStatement;
 import de.evoal.languages.v202704.execution.ExecutionFactory;
 import de.evoal.languages.v202704.generator.ConcreteStep;
 import de.evoal.languages.v202704.generator.GeneratorFactory;
@@ -30,7 +29,6 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -307,9 +305,9 @@ public class UseCaseDerivation {
         block.eAllContents().forEachRemaining(elements::add);
 
         return elements.stream()
-                       .anyMatch(element -> element instanceof CallBuiltinFunction call
-                                            && call.getDefinition() != null
-                                            && GOF_CALCULATOR.equals(call.getDefinition().getName()));
+                       .anyMatch(element -> element instanceof Call call
+                                            && call.getFunction() != null
+                                            && GOF_CALCULATOR.equals(call.getFunction().getName()));
     }
 
     /**
@@ -328,10 +326,8 @@ public class UseCaseDerivation {
                 return true;
             }
 
-            if(current instanceof PipelineStep step
-                    && step.getDefinition() != null
-                    && visited.add(step.getDefinition())
-                    && recordsTrainingRows(step.getDefinition(), visited)) {
+            final PipelineDefinition pipeline = pipelineOf(current);
+            if(pipeline != null && visited.add(pipeline) && recordsTrainingRows(pipeline, visited)) {
                 return true;
             }
         }
@@ -340,23 +336,37 @@ public class UseCaseDerivation {
     }
 
     /**
+     * @return The pipeline that the element runs, e.g. of the step {@code pipeline 'validation'} or
+     *   the argument of {@code 'execute'('validation')}, or {@code null}.
+     */
+    private static PipelineDefinition pipelineOf(final EObject element) {
+        if(element instanceof PipelineStep step) {
+            return step.getDefinition();
+        }
+
+        if(element instanceof ValueDefinitionReference reference
+                && reference.getDefinition() instanceof PipelineDefinition pipeline) {
+            return pipeline;
+        }
+
+        return null;
+    }
+
+    /**
      * @return The value of the attribute if it is a string literal, otherwise {@code null}.
      */
     private static String stringOf(final Attribute attribute) {
-        if(attribute == null) {
+        if(attribute == null || !(attribute.getValue() instanceof StringLiteral literal)) {
             return null;
         }
 
-        return ElementSwitch.elementOf(attribute.getValue())
-                            .filter(StringLiteral.class::isInstance)
-                            .map(literal -> ((StringLiteral) literal).getLiteral())
-                            .orElse(null);
+        return literal.getLiteral();
     }
 
     /**
      * Builds {@code 'execute'([steps]); 'gof-calculator'(); 'store-model'();}.
      */
-    private Block useCase(final MachineLearningModule module, final ReadExpression... steps) {
+    private Block useCase(final MachineLearningModule module, final Expression... steps) {
         final DefinitionModule pipelineBase = findDefinitionModule(module, PIPELINE_BASE);
         final DefinitionModule surrogatePipeline = findDefinitionModule(module, SURROGATE_PIPELINE);
 
@@ -548,8 +558,6 @@ public class UseCaseDerivation {
         }
 
         return values.stream()
-                    .map(ElementSwitch::elementOf)
-                    .flatMap(Optional::stream)
                     .filter(TypeDefinitionReference.class::isInstance)
                     .map(TypeDefinitionReference.class::cast)
                     .map(TypeDefinitionReference::getDefinition)
@@ -557,18 +565,15 @@ public class UseCaseDerivation {
     }
 
     /**
-     * @return The array that the value of the attribute consists of, or {@code null} if there
-     *   is no attribute or its value is not an array.
+     * @return The array that is the value of the attribute, or {@code null} if there is no
+     *   attribute or its value is not an array.
      */
     private static Array arrayOf(final Attribute attribute) {
-        if(attribute == null) {
+        if(attribute == null || !(attribute.getValue() instanceof Array array)) {
             return null;
         }
 
-        return ElementSwitch.elementOf(attribute.getValue())
-                            .filter(Array.class::isInstance)
-                            .map(Array.class::cast)
-                            .orElse(null);
+        return array;
     }
 
     /**
@@ -673,12 +678,15 @@ public class UseCaseDerivation {
         return step;
     }
 
-    private static CallBuiltinFunction call(final FunctionDefinition function, final Expression... parameters) {
-        final CallBuiltinFunction call = ExecutionFactory.eINSTANCE.createCallBuiltinFunction();
-        call.setDefinition(function);
+    private static CallStatement call(final FunctionDefinition function, final Expression... parameters) {
+        final Call call = exprFactory.createCall();
+        call.setFunction(function);
         call.getParameters().addAll(List.of(parameters));
 
-        return call;
+        final CallStatement statement = ExecutionFactory.eINSTANCE.createCallStatement();
+        statement.setCall(call);
+
+        return statement;
     }
 
     /**

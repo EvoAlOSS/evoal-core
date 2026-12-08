@@ -3,10 +3,10 @@
  */
 package de.evoal.languages.v202704.base.expressions.impl;
 
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
-import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 
 import java.util.Collection;
 
@@ -39,7 +39,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class MultiplyDivideModuloExpressionImpl extends ReadExpressionImpl implements MultiplyDivideModuloExpression
+public class MultiplyDivideModuloExpressionImpl extends ExpressionImpl implements MultiplyDivideModuloExpression
 {
 	/**
 	 * The cached value of the '{@link #getLeftOperand() <em>Left Operand</em>}' containment reference.
@@ -49,7 +49,7 @@ public class MultiplyDivideModuloExpressionImpl extends ReadExpressionImpl imple
 	 * @generated
 	 * @ordered
 	 */
-	protected PowerOfExpression leftOperand;
+	protected Expression leftOperand;
 
 	/**
 	 * The cached value of the '{@link #getOperators() <em>Operators</em>}' attribute list.
@@ -69,7 +69,7 @@ public class MultiplyDivideModuloExpressionImpl extends ReadExpressionImpl imple
 	 * @generated
 	 * @ordered
 	 */
-	protected EList<PowerOfExpression> operands;
+	protected EList<Expression> operands;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -98,7 +98,7 @@ public class MultiplyDivideModuloExpressionImpl extends ReadExpressionImpl imple
 	 * @generated
 	 */
 	@Override
-	public PowerOfExpression getLeftOperand()
+	public Expression getLeftOperand()
 	{
 		return leftOperand;
 	}
@@ -108,9 +108,9 @@ public class MultiplyDivideModuloExpressionImpl extends ReadExpressionImpl imple
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetLeftOperand(PowerOfExpression newLeftOperand, NotificationChain msgs)
+	public NotificationChain basicSetLeftOperand(Expression newLeftOperand, NotificationChain msgs)
 	{
-		PowerOfExpression oldLeftOperand = leftOperand;
+		Expression oldLeftOperand = leftOperand;
 		leftOperand = newLeftOperand;
 		if (eNotificationRequired())
 		{
@@ -126,7 +126,7 @@ public class MultiplyDivideModuloExpressionImpl extends ReadExpressionImpl imple
 	 * @generated
 	 */
 	@Override
-	public void setLeftOperand(PowerOfExpression newLeftOperand)
+	public void setLeftOperand(Expression newLeftOperand)
 	{
 		if (newLeftOperand != leftOperand)
 		{
@@ -163,11 +163,11 @@ public class MultiplyDivideModuloExpressionImpl extends ReadExpressionImpl imple
 	 * @generated
 	 */
 	@Override
-	public EList<PowerOfExpression> getOperands()
+	public EList<Expression> getOperands()
 	{
 		if (operands == null)
 		{
-			operands = new EObjectContainmentEList<PowerOfExpression>(PowerOfExpression.class, this, ExpressionsPackage.MULTIPLY_DIVIDE_MODULO_EXPRESSION__OPERANDS);
+			operands = new EObjectContainmentEList<Expression>(Expression.class, this, ExpressionsPackage.MULTIPLY_DIVIDE_MODULO_EXPRESSION__OPERANDS);
 		}
 		return operands;
 	}
@@ -222,7 +222,7 @@ public class MultiplyDivideModuloExpressionImpl extends ReadExpressionImpl imple
 		switch (featureID)
 		{
 			case ExpressionsPackage.MULTIPLY_DIVIDE_MODULO_EXPRESSION__LEFT_OPERAND:
-				setLeftOperand((PowerOfExpression)newValue);
+				setLeftOperand((Expression)newValue);
 				return;
 			case ExpressionsPackage.MULTIPLY_DIVIDE_MODULO_EXPRESSION__OPERATORS:
 				getOperators().clear();
@@ -230,7 +230,7 @@ public class MultiplyDivideModuloExpressionImpl extends ReadExpressionImpl imple
 				return;
 			case ExpressionsPackage.MULTIPLY_DIVIDE_MODULO_EXPRESSION__OPERANDS:
 				getOperands().clear();
-				getOperands().addAll((Collection<? extends PowerOfExpression>)newValue);
+				getOperands().addAll((Collection<? extends Expression>)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -247,7 +247,7 @@ public class MultiplyDivideModuloExpressionImpl extends ReadExpressionImpl imple
 		switch (featureID)
 		{
 			case ExpressionsPackage.MULTIPLY_DIVIDE_MODULO_EXPRESSION__LEFT_OPERAND:
-				setLeftOperand((PowerOfExpression)null);
+				setLeftOperand((Expression)null);
 				return;
 			case ExpressionsPackage.MULTIPLY_DIVIDE_MODULO_EXPRESSION__OPERATORS:
 				getOperators().clear();

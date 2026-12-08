@@ -76,831 +76,6 @@ finally {
 	restoreStackSize(stackSize);
 }
 
-// Entry rule entryRuleEnumLiteralRule
-entryRuleEnumLiteralRule
-:
-{ before(grammarAccess.getEnumLiteralRuleRule()); }
-	 ruleEnumLiteralRule
-{ after(grammarAccess.getEnumLiteralRuleRule()); } 
-	 EOF 
-;
-
-// Rule EnumLiteralRule
-ruleEnumLiteralRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getEnumLiteralRuleAccess().getNameAssignment()); }
-		(rule__EnumLiteralRule__NameAssignment)
-		{ after(grammarAccess.getEnumLiteralRuleAccess().getNameAssignment()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleEnumTypeDefinitionRule
-entryRuleEnumTypeDefinitionRule
-:
-{ before(grammarAccess.getEnumTypeDefinitionRuleRule()); }
-	 ruleEnumTypeDefinitionRule
-{ after(grammarAccess.getEnumTypeDefinitionRuleRule()); } 
-	 EOF 
-;
-
-// Rule EnumTypeDefinitionRule
-ruleEnumTypeDefinitionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getGroup()); }
-		(rule__EnumTypeDefinitionRule__Group__0)
-		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleExpressionRule
-entryRuleExpressionRule
-:
-{ before(grammarAccess.getExpressionRuleRule()); }
-	 ruleExpressionRule
-{ after(grammarAccess.getExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule ExpressionRule
-ruleExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getExpressionRuleAccess().getOrExpressionRuleParserRuleCall()); }
-		ruleOrExpressionRule
-		{ after(grammarAccess.getExpressionRuleAccess().getOrExpressionRuleParserRuleCall()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleOrExpressionRule
-entryRuleOrExpressionRule
-:
-{ before(grammarAccess.getOrExpressionRuleRule()); }
-	 ruleOrExpressionRule
-{ after(grammarAccess.getOrExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule OrExpressionRule
-ruleOrExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getOrExpressionRuleAccess().getGroup()); }
-		(rule__OrExpressionRule__Group__0)
-		{ after(grammarAccess.getOrExpressionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleXorExpressionRule
-entryRuleXorExpressionRule
-:
-{ before(grammarAccess.getXorExpressionRuleRule()); }
-	 ruleXorExpressionRule
-{ after(grammarAccess.getXorExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule XorExpressionRule
-ruleXorExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getXorExpressionRuleAccess().getGroup()); }
-		(rule__XorExpressionRule__Group__0)
-		{ after(grammarAccess.getXorExpressionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleAndExpressionRule
-entryRuleAndExpressionRule
-:
-{ before(grammarAccess.getAndExpressionRuleRule()); }
-	 ruleAndExpressionRule
-{ after(grammarAccess.getAndExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule AndExpressionRule
-ruleAndExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getAndExpressionRuleAccess().getGroup()); }
-		(rule__AndExpressionRule__Group__0)
-		{ after(grammarAccess.getAndExpressionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleNotExpressionRule
-entryRuleNotExpressionRule
-:
-{ before(grammarAccess.getNotExpressionRuleRule()); }
-	 ruleNotExpressionRule
-{ after(grammarAccess.getNotExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule NotExpressionRule
-ruleNotExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getNotExpressionRuleAccess().getGroup()); }
-		(rule__NotExpressionRule__Group__0)
-		{ after(grammarAccess.getNotExpressionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleComparisonExpressionRule
-entryRuleComparisonExpressionRule
-:
-{ before(grammarAccess.getComparisonExpressionRuleRule()); }
-	 ruleComparisonExpressionRule
-{ after(grammarAccess.getComparisonExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule ComparisonExpressionRule
-ruleComparisonExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getComparisonExpressionRuleAccess().getGroup()); }
-		(rule__ComparisonExpressionRule__Group__0)
-		{ after(grammarAccess.getComparisonExpressionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRulePartialComparisonExpressionRule
-entryRulePartialComparisonExpressionRule
-:
-{ before(grammarAccess.getPartialComparisonExpressionRuleRule()); }
-	 rulePartialComparisonExpressionRule
-{ after(grammarAccess.getPartialComparisonExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule PartialComparisonExpressionRule
-rulePartialComparisonExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getPartialComparisonExpressionRuleAccess().getGroup()); }
-		(rule__PartialComparisonExpressionRule__Group__0)
-		{ after(grammarAccess.getPartialComparisonExpressionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleAddOrSubtractExpressionRule
-entryRuleAddOrSubtractExpressionRule
-:
-{ before(grammarAccess.getAddOrSubtractExpressionRuleRule()); }
-	 ruleAddOrSubtractExpressionRule
-{ after(grammarAccess.getAddOrSubtractExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule AddOrSubtractExpressionRule
-ruleAddOrSubtractExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup()); }
-		(rule__AddOrSubtractExpressionRule__Group__0)
-		{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleMultiplyDivideModuloExpressionRule
-entryRuleMultiplyDivideModuloExpressionRule
-:
-{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleRule()); }
-	 ruleMultiplyDivideModuloExpressionRule
-{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule MultiplyDivideModuloExpressionRule
-ruleMultiplyDivideModuloExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup()); }
-		(rule__MultiplyDivideModuloExpressionRule__Group__0)
-		{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRulePowerOfExpressionRule
-entryRulePowerOfExpressionRule
-:
-{ before(grammarAccess.getPowerOfExpressionRuleRule()); }
-	 rulePowerOfExpressionRule
-{ after(grammarAccess.getPowerOfExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule PowerOfExpressionRule
-rulePowerOfExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getPowerOfExpressionRuleAccess().getGroup()); }
-		(rule__PowerOfExpressionRule__Group__0)
-		{ after(grammarAccess.getPowerOfExpressionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleUnaryAddOrSubtractExpressionRule
-entryRuleUnaryAddOrSubtractExpressionRule
-:
-{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleRule()); }
-	 ruleUnaryAddOrSubtractExpressionRule
-{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule UnaryAddOrSubtractExpressionRule
-ruleUnaryAddOrSubtractExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getGroup()); }
-		(rule__UnaryAddOrSubtractExpressionRule__Group__0)
-		{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleReadExpressionRule
-entryRuleReadExpressionRule
-:
-{ before(grammarAccess.getReadExpressionRuleRule()); }
-	 ruleReadExpressionRule
-{ after(grammarAccess.getReadExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule ReadExpressionRule
-ruleReadExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getReadExpressionRuleAccess().getAlternatives()); }
-		(rule__ReadExpressionRule__Alternatives)
-		{ after(grammarAccess.getReadExpressionRuleAccess().getAlternatives()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleArrayRule
-entryRuleArrayRule
-:
-{ before(grammarAccess.getArrayRuleRule()); }
-	 ruleArrayRule
-{ after(grammarAccess.getArrayRuleRule()); } 
-	 EOF 
-;
-
-// Rule ArrayRule
-ruleArrayRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getArrayRuleAccess().getGroup()); }
-		(rule__ArrayRule__Group__0)
-		{ after(grammarAccess.getArrayRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleParenthesesRule
-entryRuleParenthesesRule
-:
-{ before(grammarAccess.getParenthesesRuleRule()); }
-	 ruleParenthesesRule
-{ after(grammarAccess.getParenthesesRuleRule()); } 
-	 EOF 
-;
-
-// Rule ParenthesesRule
-ruleParenthesesRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getParenthesesRuleAccess().getGroup()); }
-		(rule__ParenthesesRule__Group__0)
-		{ after(grammarAccess.getParenthesesRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRulePathExpressionRule
-entryRulePathExpressionRule
-:
-{ before(grammarAccess.getPathExpressionRuleRule()); }
-	 rulePathExpressionRule
-{ after(grammarAccess.getPathExpressionRuleRule()); } 
-	 EOF 
-;
-
-// Rule PathExpressionRule
-rulePathExpressionRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getPathExpressionRuleAccess().getGroup()); }
-		(rule__PathExpressionRule__Group__0)
-		{ after(grammarAccess.getPathExpressionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleCallRule
-entryRuleCallRule
-:
-{ before(grammarAccess.getCallRuleRule()); }
-	 ruleCallRule
-{ after(grammarAccess.getCallRuleRule()); } 
-	 EOF 
-;
-
-// Rule CallRule
-ruleCallRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getCallRuleAccess().getGroup()); }
-		(rule__CallRule__Group__0)
-		{ after(grammarAccess.getCallRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleReferenceRule
-entryRuleReferenceRule
-:
-{ before(grammarAccess.getReferenceRuleRule()); }
-	 ruleReferenceRule
-{ after(grammarAccess.getReferenceRuleRule()); } 
-	 EOF 
-;
-
-// Rule ReferenceRule
-ruleReferenceRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getReferenceRuleAccess().getAlternatives()); }
-		(rule__ReferenceRule__Alternatives)
-		{ after(grammarAccess.getReferenceRuleAccess().getAlternatives()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleAttributeReferenceRule
-entryRuleAttributeReferenceRule
-:
-{ before(grammarAccess.getAttributeReferenceRuleRule()); }
-	 ruleAttributeReferenceRule
-{ after(grammarAccess.getAttributeReferenceRuleRule()); } 
-	 EOF 
-;
-
-// Rule AttributeReferenceRule
-ruleAttributeReferenceRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getAttributeReferenceRuleAccess().getGroup()); }
-		(rule__AttributeReferenceRule__Group__0)
-		{ after(grammarAccess.getAttributeReferenceRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleValuelDefinitionReferenceRule
-entryRuleValuelDefinitionReferenceRule
-:
-{ before(grammarAccess.getValuelDefinitionReferenceRuleRule()); }
-	 ruleValuelDefinitionReferenceRule
-{ after(grammarAccess.getValuelDefinitionReferenceRuleRule()); } 
-	 EOF 
-;
-
-// Rule ValuelDefinitionReferenceRule
-ruleValuelDefinitionReferenceRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getValuelDefinitionReferenceRuleAccess().getDefinitionAssignment()); }
-		(rule__ValuelDefinitionReferenceRule__DefinitionAssignment)
-		{ after(grammarAccess.getValuelDefinitionReferenceRuleAccess().getDefinitionAssignment()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleTypeDefinitionReferenceRule
-entryRuleTypeDefinitionReferenceRule
-:
-{ before(grammarAccess.getTypeDefinitionReferenceRuleRule()); }
-	 ruleTypeDefinitionReferenceRule
-{ after(grammarAccess.getTypeDefinitionReferenceRuleRule()); } 
-	 EOF 
-;
-
-// Rule TypeDefinitionReferenceRule
-ruleTypeDefinitionReferenceRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getTypeDefinitionReferenceRuleAccess().getAlternatives()); }
-		(rule__TypeDefinitionReferenceRule__Alternatives)
-		{ after(grammarAccess.getTypeDefinitionReferenceRuleAccess().getAlternatives()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleBaseDataReferenceRule
-entryRuleBaseDataReferenceRule
-:
-{ before(grammarAccess.getBaseDataReferenceRuleRule()); }
-	 ruleBaseDataReferenceRule
-{ after(grammarAccess.getBaseDataReferenceRuleRule()); } 
-	 EOF 
-;
-
-// Rule BaseDataReferenceRule
-ruleBaseDataReferenceRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getBaseDataReferenceRuleAccess().getGroup()); }
-		(rule__BaseDataReferenceRule__Group__0)
-		{ after(grammarAccess.getBaseDataReferenceRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleStructuredDataDescriptionReferenceRule
-entryRuleStructuredDataDescriptionReferenceRule
-:
-{ before(grammarAccess.getStructuredDataDescriptionReferenceRuleRule()); }
-	 ruleStructuredDataDescriptionReferenceRule
-{ after(grammarAccess.getStructuredDataDescriptionReferenceRuleRule()); } 
-	 EOF 
-;
-
-// Rule StructuredDataDescriptionReferenceRule
-ruleStructuredDataDescriptionReferenceRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getGroup()); }
-		(rule__StructuredDataDescriptionReferenceRule__Group__0)
-		{ after(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleLiteralRule
-entryRuleLiteralRule
-:
-{ before(grammarAccess.getLiteralRuleRule()); }
-	 ruleLiteralRule
-{ after(grammarAccess.getLiteralRuleRule()); } 
-	 EOF 
-;
-
-// Rule LiteralRule
-ruleLiteralRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getLiteralRuleAccess().getAlternatives()); }
-		(rule__LiteralRule__Alternatives)
-		{ after(grammarAccess.getLiteralRuleAccess().getAlternatives()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleInstanceLiteralRule
-entryRuleInstanceLiteralRule
-:
-{ before(grammarAccess.getInstanceLiteralRuleRule()); }
-	 ruleInstanceLiteralRule
-{ after(grammarAccess.getInstanceLiteralRuleRule()); } 
-	 EOF 
-;
-
-// Rule InstanceLiteralRule
-ruleInstanceLiteralRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getInstanceLiteralRuleAccess().getGroup()); }
-		(rule__InstanceLiteralRule__Group__0)
-		{ after(grammarAccess.getInstanceLiteralRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleAttributeRule
-entryRuleAttributeRule
-:
-{ before(grammarAccess.getAttributeRuleRule()); }
-	 ruleAttributeRule
-{ after(grammarAccess.getAttributeRuleRule()); } 
-	 EOF 
-;
-
-// Rule AttributeRule
-ruleAttributeRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getAttributeRuleAccess().getGroup()); }
-		(rule__AttributeRule__Group__0)
-		{ after(grammarAccess.getAttributeRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleNumberLiteralRule
-entryRuleNumberLiteralRule
-:
-{ before(grammarAccess.getNumberLiteralRuleRule()); }
-	 ruleNumberLiteralRule
-{ after(grammarAccess.getNumberLiteralRuleRule()); } 
-	 EOF 
-;
-
-// Rule NumberLiteralRule
-ruleNumberLiteralRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getNumberLiteralRuleAccess().getAlternatives()); }
-		(rule__NumberLiteralRule__Alternatives)
-		{ after(grammarAccess.getNumberLiteralRuleAccess().getAlternatives()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleRealLiteralRule
-entryRuleRealLiteralRule
-:
-{ before(grammarAccess.getRealLiteralRuleRule()); }
-	 ruleRealLiteralRule
-{ after(grammarAccess.getRealLiteralRuleRule()); } 
-	 EOF 
-;
-
-// Rule RealLiteralRule
-ruleRealLiteralRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getRealLiteralRuleAccess().getGroup()); }
-		(rule__RealLiteralRule__Group__0)
-		{ after(grammarAccess.getRealLiteralRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleIntegerLiteralRule
-entryRuleIntegerLiteralRule
-:
-{ before(grammarAccess.getIntegerLiteralRuleRule()); }
-	 ruleIntegerLiteralRule
-{ after(grammarAccess.getIntegerLiteralRuleRule()); } 
-	 EOF 
-;
-
-// Rule IntegerLiteralRule
-ruleIntegerLiteralRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getIntegerLiteralRuleAccess().getGroup()); }
-		(rule__IntegerLiteralRule__Group__0)
-		{ after(grammarAccess.getIntegerLiteralRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleStringLiteralRule
-entryRuleStringLiteralRule
-:
-{ before(grammarAccess.getStringLiteralRuleRule()); }
-	 ruleStringLiteralRule
-{ after(grammarAccess.getStringLiteralRuleRule()); } 
-	 EOF 
-;
-
-// Rule StringLiteralRule
-ruleStringLiteralRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getStringLiteralRuleAccess().getLiteralAssignment()); }
-		(rule__StringLiteralRule__LiteralAssignment)
-		{ after(grammarAccess.getStringLiteralRuleAccess().getLiteralAssignment()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleSiPrefixRule
-entryRuleSiPrefixRule
-:
-{ before(grammarAccess.getSiPrefixRuleRule()); }
-	 ruleSiPrefixRule
-{ after(grammarAccess.getSiPrefixRuleRule()); } 
-	 EOF 
-;
-
-// Rule SiPrefixRule
-ruleSiPrefixRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getSiPrefixRuleAccess().getAlternatives()); }
-		(rule__SiPrefixRule__Alternatives)
-		{ after(grammarAccess.getSiPrefixRuleAccess().getAlternatives()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleBooleanLiteralRule
-entryRuleBooleanLiteralRule
-:
-{ before(grammarAccess.getBooleanLiteralRuleRule()); }
-	 ruleBooleanLiteralRule
-{ after(grammarAccess.getBooleanLiteralRuleRule()); } 
-	 EOF 
-;
-
-// Rule BooleanLiteralRule
-ruleBooleanLiteralRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getBooleanLiteralRuleAccess().getGroup()); }
-		(rule__BooleanLiteralRule__Group__0)
-		{ after(grammarAccess.getBooleanLiteralRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
 // Entry rule entryRuleClassDefinitionRule
 entryRuleClassDefinitionRule
 :
@@ -920,31 +95,6 @@ ruleClassDefinitionRule
 		{ before(grammarAccess.getClassDefinitionRuleAccess().getGroup()); }
 		(rule__ClassDefinitionRule__Group__0)
 		{ after(grammarAccess.getClassDefinitionRuleAccess().getGroup()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-// Entry rule entryRuleConstraintRule
-entryRuleConstraintRule
-:
-{ before(grammarAccess.getConstraintRuleRule()); }
-	 ruleConstraintRule
-{ after(grammarAccess.getConstraintRuleRule()); } 
-	 EOF 
-;
-
-// Rule ConstraintRule
-ruleConstraintRule 
-	@init {
-		int stackSize = keepStackSize();
-	}
-	:
-	(
-		{ before(grammarAccess.getConstraintRuleAccess().getGroup()); }
-		(rule__ConstraintRule__Group__0)
-		{ after(grammarAccess.getConstraintRuleAccess().getGroup()); }
 	)
 ;
 finally {
@@ -1401,6 +551,831 @@ finally {
 	restoreStackSize(stackSize);
 }
 
+// Entry rule entryRuleExpressionRule
+entryRuleExpressionRule
+:
+{ before(grammarAccess.getExpressionRuleRule()); }
+	 ruleExpressionRule
+{ after(grammarAccess.getExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule ExpressionRule
+ruleExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getExpressionRuleAccess().getOrExpressionRuleParserRuleCall()); }
+		ruleOrExpressionRule
+		{ after(grammarAccess.getExpressionRuleAccess().getOrExpressionRuleParserRuleCall()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleOrExpressionRule
+entryRuleOrExpressionRule
+:
+{ before(grammarAccess.getOrExpressionRuleRule()); }
+	 ruleOrExpressionRule
+{ after(grammarAccess.getOrExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule OrExpressionRule
+ruleOrExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getOrExpressionRuleAccess().getGroup()); }
+		(rule__OrExpressionRule__Group__0)
+		{ after(grammarAccess.getOrExpressionRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleXorExpressionRule
+entryRuleXorExpressionRule
+:
+{ before(grammarAccess.getXorExpressionRuleRule()); }
+	 ruleXorExpressionRule
+{ after(grammarAccess.getXorExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule XorExpressionRule
+ruleXorExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getXorExpressionRuleAccess().getGroup()); }
+		(rule__XorExpressionRule__Group__0)
+		{ after(grammarAccess.getXorExpressionRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleAndExpressionRule
+entryRuleAndExpressionRule
+:
+{ before(grammarAccess.getAndExpressionRuleRule()); }
+	 ruleAndExpressionRule
+{ after(grammarAccess.getAndExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule AndExpressionRule
+ruleAndExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getAndExpressionRuleAccess().getGroup()); }
+		(rule__AndExpressionRule__Group__0)
+		{ after(grammarAccess.getAndExpressionRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleNotExpressionRule
+entryRuleNotExpressionRule
+:
+{ before(grammarAccess.getNotExpressionRuleRule()); }
+	 ruleNotExpressionRule
+{ after(grammarAccess.getNotExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule NotExpressionRule
+ruleNotExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getNotExpressionRuleAccess().getAlternatives()); }
+		(rule__NotExpressionRule__Alternatives)
+		{ after(grammarAccess.getNotExpressionRuleAccess().getAlternatives()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleComparisonExpressionRule
+entryRuleComparisonExpressionRule
+:
+{ before(grammarAccess.getComparisonExpressionRuleRule()); }
+	 ruleComparisonExpressionRule
+{ after(grammarAccess.getComparisonExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule ComparisonExpressionRule
+ruleComparisonExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getComparisonExpressionRuleAccess().getGroup()); }
+		(rule__ComparisonExpressionRule__Group__0)
+		{ after(grammarAccess.getComparisonExpressionRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRulePartialComparisonExpressionRule
+entryRulePartialComparisonExpressionRule
+:
+{ before(grammarAccess.getPartialComparisonExpressionRuleRule()); }
+	 rulePartialComparisonExpressionRule
+{ after(grammarAccess.getPartialComparisonExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule PartialComparisonExpressionRule
+rulePartialComparisonExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getPartialComparisonExpressionRuleAccess().getGroup()); }
+		(rule__PartialComparisonExpressionRule__Group__0)
+		{ after(grammarAccess.getPartialComparisonExpressionRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleAddOrSubtractExpressionRule
+entryRuleAddOrSubtractExpressionRule
+:
+{ before(grammarAccess.getAddOrSubtractExpressionRuleRule()); }
+	 ruleAddOrSubtractExpressionRule
+{ after(grammarAccess.getAddOrSubtractExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule AddOrSubtractExpressionRule
+ruleAddOrSubtractExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup()); }
+		(rule__AddOrSubtractExpressionRule__Group__0)
+		{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleMultiplyDivideModuloExpressionRule
+entryRuleMultiplyDivideModuloExpressionRule
+:
+{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleRule()); }
+	 ruleMultiplyDivideModuloExpressionRule
+{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule MultiplyDivideModuloExpressionRule
+ruleMultiplyDivideModuloExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup()); }
+		(rule__MultiplyDivideModuloExpressionRule__Group__0)
+		{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRulePowerOfExpressionRule
+entryRulePowerOfExpressionRule
+:
+{ before(grammarAccess.getPowerOfExpressionRuleRule()); }
+	 rulePowerOfExpressionRule
+{ after(grammarAccess.getPowerOfExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule PowerOfExpressionRule
+rulePowerOfExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getPowerOfExpressionRuleAccess().getGroup()); }
+		(rule__PowerOfExpressionRule__Group__0)
+		{ after(grammarAccess.getPowerOfExpressionRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleUnaryAddOrSubtractExpressionRule
+entryRuleUnaryAddOrSubtractExpressionRule
+:
+{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleRule()); }
+	 ruleUnaryAddOrSubtractExpressionRule
+{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule UnaryAddOrSubtractExpressionRule
+ruleUnaryAddOrSubtractExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getAlternatives()); }
+		(rule__UnaryAddOrSubtractExpressionRule__Alternatives)
+		{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getAlternatives()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRulePrimaryExpressionRule
+entryRulePrimaryExpressionRule
+:
+{ before(grammarAccess.getPrimaryExpressionRuleRule()); }
+	 rulePrimaryExpressionRule
+{ after(grammarAccess.getPrimaryExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule PrimaryExpressionRule
+rulePrimaryExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getPrimaryExpressionRuleAccess().getAlternatives()); }
+		(rule__PrimaryExpressionRule__Alternatives)
+		{ after(grammarAccess.getPrimaryExpressionRuleAccess().getAlternatives()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleArrayRule
+entryRuleArrayRule
+:
+{ before(grammarAccess.getArrayRuleRule()); }
+	 ruleArrayRule
+{ after(grammarAccess.getArrayRuleRule()); } 
+	 EOF 
+;
+
+// Rule ArrayRule
+ruleArrayRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getArrayRuleAccess().getGroup()); }
+		(rule__ArrayRule__Group__0)
+		{ after(grammarAccess.getArrayRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRulePathExpressionRule
+entryRulePathExpressionRule
+:
+{ before(grammarAccess.getPathExpressionRuleRule()); }
+	 rulePathExpressionRule
+{ after(grammarAccess.getPathExpressionRuleRule()); } 
+	 EOF 
+;
+
+// Rule PathExpressionRule
+rulePathExpressionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getPathExpressionRuleAccess().getGroup()); }
+		(rule__PathExpressionRule__Group__0)
+		{ after(grammarAccess.getPathExpressionRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleCallRule
+entryRuleCallRule
+:
+{ before(grammarAccess.getCallRuleRule()); }
+	 ruleCallRule
+{ after(grammarAccess.getCallRuleRule()); } 
+	 EOF 
+;
+
+// Rule CallRule
+ruleCallRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getCallRuleAccess().getGroup()); }
+		(rule__CallRule__Group__0)
+		{ after(grammarAccess.getCallRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleReferenceRule
+entryRuleReferenceRule
+:
+{ before(grammarAccess.getReferenceRuleRule()); }
+	 ruleReferenceRule
+{ after(grammarAccess.getReferenceRuleRule()); } 
+	 EOF 
+;
+
+// Rule ReferenceRule
+ruleReferenceRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getReferenceRuleAccess().getAlternatives()); }
+		(rule__ReferenceRule__Alternatives)
+		{ after(grammarAccess.getReferenceRuleAccess().getAlternatives()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleAttributeReferenceRule
+entryRuleAttributeReferenceRule
+:
+{ before(grammarAccess.getAttributeReferenceRuleRule()); }
+	 ruleAttributeReferenceRule
+{ after(grammarAccess.getAttributeReferenceRuleRule()); } 
+	 EOF 
+;
+
+// Rule AttributeReferenceRule
+ruleAttributeReferenceRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getAttributeReferenceRuleAccess().getGroup()); }
+		(rule__AttributeReferenceRule__Group__0)
+		{ after(grammarAccess.getAttributeReferenceRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleValueDefinitionReferenceRule
+entryRuleValueDefinitionReferenceRule
+:
+{ before(grammarAccess.getValueDefinitionReferenceRuleRule()); }
+	 ruleValueDefinitionReferenceRule
+{ after(grammarAccess.getValueDefinitionReferenceRuleRule()); } 
+	 EOF 
+;
+
+// Rule ValueDefinitionReferenceRule
+ruleValueDefinitionReferenceRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getValueDefinitionReferenceRuleAccess().getDefinitionAssignment()); }
+		(rule__ValueDefinitionReferenceRule__DefinitionAssignment)
+		{ after(grammarAccess.getValueDefinitionReferenceRuleAccess().getDefinitionAssignment()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleTypeDefinitionReferenceRule
+entryRuleTypeDefinitionReferenceRule
+:
+{ before(grammarAccess.getTypeDefinitionReferenceRuleRule()); }
+	 ruleTypeDefinitionReferenceRule
+{ after(grammarAccess.getTypeDefinitionReferenceRuleRule()); } 
+	 EOF 
+;
+
+// Rule TypeDefinitionReferenceRule
+ruleTypeDefinitionReferenceRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getTypeDefinitionReferenceRuleAccess().getAlternatives()); }
+		(rule__TypeDefinitionReferenceRule__Alternatives)
+		{ after(grammarAccess.getTypeDefinitionReferenceRuleAccess().getAlternatives()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleBaseDataReferenceRule
+entryRuleBaseDataReferenceRule
+:
+{ before(grammarAccess.getBaseDataReferenceRuleRule()); }
+	 ruleBaseDataReferenceRule
+{ after(grammarAccess.getBaseDataReferenceRuleRule()); } 
+	 EOF 
+;
+
+// Rule BaseDataReferenceRule
+ruleBaseDataReferenceRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getBaseDataReferenceRuleAccess().getGroup()); }
+		(rule__BaseDataReferenceRule__Group__0)
+		{ after(grammarAccess.getBaseDataReferenceRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleStructuredDataDescriptionReferenceRule
+entryRuleStructuredDataDescriptionReferenceRule
+:
+{ before(grammarAccess.getStructuredDataDescriptionReferenceRuleRule()); }
+	 ruleStructuredDataDescriptionReferenceRule
+{ after(grammarAccess.getStructuredDataDescriptionReferenceRuleRule()); } 
+	 EOF 
+;
+
+// Rule StructuredDataDescriptionReferenceRule
+ruleStructuredDataDescriptionReferenceRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getGroup()); }
+		(rule__StructuredDataDescriptionReferenceRule__Group__0)
+		{ after(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleLiteralRule
+entryRuleLiteralRule
+:
+{ before(grammarAccess.getLiteralRuleRule()); }
+	 ruleLiteralRule
+{ after(grammarAccess.getLiteralRuleRule()); } 
+	 EOF 
+;
+
+// Rule LiteralRule
+ruleLiteralRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getLiteralRuleAccess().getAlternatives()); }
+		(rule__LiteralRule__Alternatives)
+		{ after(grammarAccess.getLiteralRuleAccess().getAlternatives()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleInstanceLiteralRule
+entryRuleInstanceLiteralRule
+:
+{ before(grammarAccess.getInstanceLiteralRuleRule()); }
+	 ruleInstanceLiteralRule
+{ after(grammarAccess.getInstanceLiteralRuleRule()); } 
+	 EOF 
+;
+
+// Rule InstanceLiteralRule
+ruleInstanceLiteralRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getInstanceLiteralRuleAccess().getGroup()); }
+		(rule__InstanceLiteralRule__Group__0)
+		{ after(grammarAccess.getInstanceLiteralRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleAttributeRule
+entryRuleAttributeRule
+:
+{ before(grammarAccess.getAttributeRuleRule()); }
+	 ruleAttributeRule
+{ after(grammarAccess.getAttributeRuleRule()); } 
+	 EOF 
+;
+
+// Rule AttributeRule
+ruleAttributeRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getAttributeRuleAccess().getGroup()); }
+		(rule__AttributeRule__Group__0)
+		{ after(grammarAccess.getAttributeRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleNumberLiteralRule
+entryRuleNumberLiteralRule
+:
+{ before(grammarAccess.getNumberLiteralRuleRule()); }
+	 ruleNumberLiteralRule
+{ after(grammarAccess.getNumberLiteralRuleRule()); } 
+	 EOF 
+;
+
+// Rule NumberLiteralRule
+ruleNumberLiteralRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getNumberLiteralRuleAccess().getAlternatives()); }
+		(rule__NumberLiteralRule__Alternatives)
+		{ after(grammarAccess.getNumberLiteralRuleAccess().getAlternatives()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleRealLiteralRule
+entryRuleRealLiteralRule
+:
+{ before(grammarAccess.getRealLiteralRuleRule()); }
+	 ruleRealLiteralRule
+{ after(grammarAccess.getRealLiteralRuleRule()); } 
+	 EOF 
+;
+
+// Rule RealLiteralRule
+ruleRealLiteralRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getRealLiteralRuleAccess().getGroup()); }
+		(rule__RealLiteralRule__Group__0)
+		{ after(grammarAccess.getRealLiteralRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleIntegerLiteralRule
+entryRuleIntegerLiteralRule
+:
+{ before(grammarAccess.getIntegerLiteralRuleRule()); }
+	 ruleIntegerLiteralRule
+{ after(grammarAccess.getIntegerLiteralRuleRule()); } 
+	 EOF 
+;
+
+// Rule IntegerLiteralRule
+ruleIntegerLiteralRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getIntegerLiteralRuleAccess().getGroup()); }
+		(rule__IntegerLiteralRule__Group__0)
+		{ after(grammarAccess.getIntegerLiteralRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleStringLiteralRule
+entryRuleStringLiteralRule
+:
+{ before(grammarAccess.getStringLiteralRuleRule()); }
+	 ruleStringLiteralRule
+{ after(grammarAccess.getStringLiteralRuleRule()); } 
+	 EOF 
+;
+
+// Rule StringLiteralRule
+ruleStringLiteralRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getStringLiteralRuleAccess().getLiteralAssignment()); }
+		(rule__StringLiteralRule__LiteralAssignment)
+		{ after(grammarAccess.getStringLiteralRuleAccess().getLiteralAssignment()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleSiPrefixRule
+entryRuleSiPrefixRule
+:
+{ before(grammarAccess.getSiPrefixRuleRule()); }
+	 ruleSiPrefixRule
+{ after(grammarAccess.getSiPrefixRuleRule()); } 
+	 EOF 
+;
+
+// Rule SiPrefixRule
+ruleSiPrefixRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getSiPrefixRuleAccess().getAlternatives()); }
+		(rule__SiPrefixRule__Alternatives)
+		{ after(grammarAccess.getSiPrefixRuleAccess().getAlternatives()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleBooleanLiteralRule
+entryRuleBooleanLiteralRule
+:
+{ before(grammarAccess.getBooleanLiteralRuleRule()); }
+	 ruleBooleanLiteralRule
+{ after(grammarAccess.getBooleanLiteralRuleRule()); } 
+	 EOF 
+;
+
+// Rule BooleanLiteralRule
+ruleBooleanLiteralRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getBooleanLiteralRuleAccess().getGroup()); }
+		(rule__BooleanLiteralRule__Group__0)
+		{ after(grammarAccess.getBooleanLiteralRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleConstraintRule
+entryRuleConstraintRule
+:
+{ before(grammarAccess.getConstraintRuleRule()); }
+	 ruleConstraintRule
+{ after(grammarAccess.getConstraintRuleRule()); } 
+	 EOF 
+;
+
+// Rule ConstraintRule
+ruleConstraintRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getConstraintRuleAccess().getGroup()); }
+		(rule__ConstraintRule__Group__0)
+		{ after(grammarAccess.getConstraintRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleEnumTypeDefinitionRule
+entryRuleEnumTypeDefinitionRule
+:
+{ before(grammarAccess.getEnumTypeDefinitionRuleRule()); }
+	 ruleEnumTypeDefinitionRule
+{ after(grammarAccess.getEnumTypeDefinitionRuleRule()); } 
+	 EOF 
+;
+
+// Rule EnumTypeDefinitionRule
+ruleEnumTypeDefinitionRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getGroup()); }
+		(rule__EnumTypeDefinitionRule__Group__0)
+		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getGroup()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+// Entry rule entryRuleEnumLiteralRule
+entryRuleEnumLiteralRule
+:
+{ before(grammarAccess.getEnumLiteralRuleRule()); }
+	 ruleEnumLiteralRule
+{ after(grammarAccess.getEnumLiteralRuleRule()); } 
+	 EOF 
+;
+
+// Rule EnumLiteralRule
+ruleEnumLiteralRule 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getEnumLiteralRuleAccess().getNameAssignment()); }
+		(rule__EnumLiteralRule__NameAssignment)
+		{ after(grammarAccess.getEnumLiteralRuleAccess().getNameAssignment()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
 // Entry rule entryRuleImportRule
 entryRuleImportRule
 :
@@ -1476,22 +1451,6 @@ finally {
 	restoreStackSize(stackSize);
 }
 
-// Rule ScaleType
-ruleScaleType
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getScaleTypeAccess().getAlternatives()); }
-		(rule__ScaleType__Alternatives)
-		{ after(grammarAccess.getScaleTypeAccess().getAlternatives()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
 // Rule ComparisonOperatorRule
 ruleComparisonOperatorRule
 	@init {
@@ -1540,6 +1499,22 @@ finally {
 	restoreStackSize(stackSize);
 }
 
+// Rule ScaleType
+ruleScaleType
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getScaleTypeAccess().getAlternatives()); }
+		(rule__ScaleType__Alternatives)
+		{ after(grammarAccess.getScaleTypeAccess().getAlternatives()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
 rule__DefinitionModelRule__Alternatives_4
 	@init {
 		int stackSize = keepStackSize();
@@ -1573,45 +1548,183 @@ finally {
 	restoreStackSize(stackSize);
 }
 
-rule__ReadExpressionRule__Alternatives
+rule__TypeRule__Alternatives
 	@init {
 		int stackSize = keepStackSize();
 	}
 :
 	(
-		{ before(grammarAccess.getReadExpressionRuleAccess().getArrayRuleParserRuleCall_0()); }
+		{ before(grammarAccess.getTypeRuleAccess().getArrayTypeRuleParserRuleCall_0()); }
+		ruleArrayTypeRule
+		{ after(grammarAccess.getTypeRuleAccess().getArrayTypeRuleParserRuleCall_0()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getTypeRuleAccess().getBaseTypeRuleParserRuleCall_1()); }
+		ruleBaseTypeRule
+		{ after(grammarAccess.getTypeRuleAccess().getBaseTypeRuleParserRuleCall_1()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getTypeRuleAccess().getTypeReferenceRuleParserRuleCall_2()); }
+		ruleTypeReferenceRule
+		{ after(grammarAccess.getTypeRuleAccess().getTypeReferenceRuleParserRuleCall_2()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getTypeRuleAccess().getEnumReferenceRuleParserRuleCall_3()); }
+		ruleEnumReferenceRule
+		{ after(grammarAccess.getTypeRuleAccess().getEnumReferenceRuleParserRuleCall_3()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getTypeRuleAccess().getExpressionTypeRuleParserRuleCall_4()); }
+		ruleExpressionTypeRule
+		{ after(grammarAccess.getTypeRuleAccess().getExpressionTypeRuleParserRuleCall_4()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getTypeRuleAccess().getLiteralTypeRuleParserRuleCall_5()); }
+		ruleLiteralTypeRule
+		{ after(grammarAccess.getTypeRuleAccess().getLiteralTypeRuleParserRuleCall_5()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getTypeRuleAccess().getDataTypeRuleParserRuleCall_6()); }
+		ruleDataTypeRule
+		{ after(grammarAccess.getTypeRuleAccess().getDataTypeRuleParserRuleCall_6()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getTypeRuleAccess().getPathTypeRuleParserRuleCall_7()); }
+		rulePathTypeRule
+		{ after(grammarAccess.getTypeRuleAccess().getPathTypeRuleParserRuleCall_7()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__BaseTypeRule__Alternatives
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getBaseTypeRuleAccess().getStringTypeRuleParserRuleCall_0()); }
+		ruleStringTypeRule
+		{ after(grammarAccess.getBaseTypeRuleAccess().getStringTypeRuleParserRuleCall_0()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getBaseTypeRuleAccess().getIntTypeRuleParserRuleCall_1()); }
+		ruleIntTypeRule
+		{ after(grammarAccess.getBaseTypeRuleAccess().getIntTypeRuleParserRuleCall_1()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getBaseTypeRuleAccess().getRealTypeRuleParserRuleCall_2()); }
+		ruleRealTypeRule
+		{ after(grammarAccess.getBaseTypeRuleAccess().getRealTypeRuleParserRuleCall_2()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getBaseTypeRuleAccess().getBooleanTypeRuleParserRuleCall_3()); }
+		ruleBooleanTypeRule
+		{ after(grammarAccess.getBaseTypeRuleAccess().getBooleanTypeRuleParserRuleCall_3()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getBaseTypeRuleAccess().getVoidTypeRuleParserRuleCall_4()); }
+		ruleVoidTypeRule
+		{ after(grammarAccess.getBaseTypeRuleAccess().getVoidTypeRuleParserRuleCall_4()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__NotExpressionRule__Alternatives
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getNotExpressionRuleAccess().getComparisonExpressionRuleParserRuleCall_0()); }
+		ruleComparisonExpressionRule
+		{ after(grammarAccess.getNotExpressionRuleAccess().getComparisonExpressionRuleParserRuleCall_0()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getNotExpressionRuleAccess().getGroup_1()); }
+		(rule__NotExpressionRule__Group_1__0)
+		{ after(grammarAccess.getNotExpressionRuleAccess().getGroup_1()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__UnaryAddOrSubtractExpressionRule__Alternatives
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getPrimaryExpressionRuleParserRuleCall_0()); }
+		rulePrimaryExpressionRule
+		{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getPrimaryExpressionRuleParserRuleCall_0()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getGroup_1()); }
+		(rule__UnaryAddOrSubtractExpressionRule__Group_1__0)
+		{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getGroup_1()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PrimaryExpressionRule__Alternatives
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getPrimaryExpressionRuleAccess().getArrayRuleParserRuleCall_0()); }
 		ruleArrayRule
-		{ after(grammarAccess.getReadExpressionRuleAccess().getArrayRuleParserRuleCall_0()); }
+		{ after(grammarAccess.getPrimaryExpressionRuleAccess().getArrayRuleParserRuleCall_0()); }
 	)
 	|
 	(
-		{ before(grammarAccess.getReadExpressionRuleAccess().getCallRuleParserRuleCall_1()); }
+		{ before(grammarAccess.getPrimaryExpressionRuleAccess().getCallRuleParserRuleCall_1()); }
 		ruleCallRule
-		{ after(grammarAccess.getReadExpressionRuleAccess().getCallRuleParserRuleCall_1()); }
+		{ after(grammarAccess.getPrimaryExpressionRuleAccess().getCallRuleParserRuleCall_1()); }
 	)
 	|
 	(
-		{ before(grammarAccess.getReadExpressionRuleAccess().getLiteralRuleParserRuleCall_2()); }
+		{ before(grammarAccess.getPrimaryExpressionRuleAccess().getLiteralRuleParserRuleCall_2()); }
 		ruleLiteralRule
-		{ after(grammarAccess.getReadExpressionRuleAccess().getLiteralRuleParserRuleCall_2()); }
+		{ after(grammarAccess.getPrimaryExpressionRuleAccess().getLiteralRuleParserRuleCall_2()); }
 	)
 	|
 	(
-		{ before(grammarAccess.getReadExpressionRuleAccess().getParenthesesRuleParserRuleCall_3()); }
-		ruleParenthesesRule
-		{ after(grammarAccess.getReadExpressionRuleAccess().getParenthesesRuleParserRuleCall_3()); }
+		{ before(grammarAccess.getPrimaryExpressionRuleAccess().getGroup_3()); }
+		(rule__PrimaryExpressionRule__Group_3__0)
+		{ after(grammarAccess.getPrimaryExpressionRuleAccess().getGroup_3()); }
 	)
 	|
 	(
-		{ before(grammarAccess.getReadExpressionRuleAccess().getPathExpressionRuleParserRuleCall_4()); }
+		{ before(grammarAccess.getPrimaryExpressionRuleAccess().getPathExpressionRuleParserRuleCall_4()); }
 		rulePathExpressionRule
-		{ after(grammarAccess.getReadExpressionRuleAccess().getPathExpressionRuleParserRuleCall_4()); }
+		{ after(grammarAccess.getPrimaryExpressionRuleAccess().getPathExpressionRuleParserRuleCall_4()); }
 	)
 	|
 	(
-		{ before(grammarAccess.getReadExpressionRuleAccess().getReferenceRuleParserRuleCall_5()); }
+		{ before(grammarAccess.getPrimaryExpressionRuleAccess().getReferenceRuleParserRuleCall_5()); }
 		ruleReferenceRule
-		{ after(grammarAccess.getReadExpressionRuleAccess().getReferenceRuleParserRuleCall_5()); }
+		{ after(grammarAccess.getPrimaryExpressionRuleAccess().getReferenceRuleParserRuleCall_5()); }
 	)
 ;
 finally {
@@ -1624,9 +1737,9 @@ rule__ReferenceRule__Alternatives
 	}
 :
 	(
-		{ before(grammarAccess.getReferenceRuleAccess().getValuelDefinitionReferenceRuleParserRuleCall_0()); }
-		ruleValuelDefinitionReferenceRule
-		{ after(grammarAccess.getReferenceRuleAccess().getValuelDefinitionReferenceRuleParserRuleCall_0()); }
+		{ before(grammarAccess.getReferenceRuleAccess().getValueDefinitionReferenceRuleParserRuleCall_0()); }
+		ruleValueDefinitionReferenceRule
+		{ after(grammarAccess.getReferenceRuleAccess().getValueDefinitionReferenceRuleParserRuleCall_0()); }
 	)
 	|
 	(
@@ -1768,102 +1881,6 @@ finally {
 	restoreStackSize(stackSize);
 }
 
-rule__TypeRule__Alternatives
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getTypeRuleAccess().getArrayTypeRuleParserRuleCall_0()); }
-		ruleArrayTypeRule
-		{ after(grammarAccess.getTypeRuleAccess().getArrayTypeRuleParserRuleCall_0()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getTypeRuleAccess().getBaseTypeRuleParserRuleCall_1()); }
-		ruleBaseTypeRule
-		{ after(grammarAccess.getTypeRuleAccess().getBaseTypeRuleParserRuleCall_1()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getTypeRuleAccess().getTypeReferenceRuleParserRuleCall_2()); }
-		ruleTypeReferenceRule
-		{ after(grammarAccess.getTypeRuleAccess().getTypeReferenceRuleParserRuleCall_2()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getTypeRuleAccess().getEnumReferenceRuleParserRuleCall_3()); }
-		ruleEnumReferenceRule
-		{ after(grammarAccess.getTypeRuleAccess().getEnumReferenceRuleParserRuleCall_3()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getTypeRuleAccess().getExpressionTypeRuleParserRuleCall_4()); }
-		ruleExpressionTypeRule
-		{ after(grammarAccess.getTypeRuleAccess().getExpressionTypeRuleParserRuleCall_4()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getTypeRuleAccess().getLiteralTypeRuleParserRuleCall_5()); }
-		ruleLiteralTypeRule
-		{ after(grammarAccess.getTypeRuleAccess().getLiteralTypeRuleParserRuleCall_5()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getTypeRuleAccess().getDataTypeRuleParserRuleCall_6()); }
-		ruleDataTypeRule
-		{ after(grammarAccess.getTypeRuleAccess().getDataTypeRuleParserRuleCall_6()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getTypeRuleAccess().getPathTypeRuleParserRuleCall_7()); }
-		rulePathTypeRule
-		{ after(grammarAccess.getTypeRuleAccess().getPathTypeRuleParserRuleCall_7()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__BaseTypeRule__Alternatives
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getBaseTypeRuleAccess().getStringTypeRuleParserRuleCall_0()); }
-		ruleStringTypeRule
-		{ after(grammarAccess.getBaseTypeRuleAccess().getStringTypeRuleParserRuleCall_0()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getBaseTypeRuleAccess().getIntTypeRuleParserRuleCall_1()); }
-		ruleIntTypeRule
-		{ after(grammarAccess.getBaseTypeRuleAccess().getIntTypeRuleParserRuleCall_1()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getBaseTypeRuleAccess().getRealTypeRuleParserRuleCall_2()); }
-		ruleRealTypeRule
-		{ after(grammarAccess.getBaseTypeRuleAccess().getRealTypeRuleParserRuleCall_2()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getBaseTypeRuleAccess().getBooleanTypeRuleParserRuleCall_3()); }
-		ruleBooleanTypeRule
-		{ after(grammarAccess.getBaseTypeRuleAccess().getBooleanTypeRuleParserRuleCall_3()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getBaseTypeRuleAccess().getVoidTypeRuleParserRuleCall_4()); }
-		ruleVoidTypeRule
-		{ after(grammarAccess.getBaseTypeRuleAccess().getVoidTypeRuleParserRuleCall_4()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
 rule__StringOrId__Alternatives
 	@init {
 		int stackSize = keepStackSize();
@@ -1879,39 +1896,6 @@ rule__StringOrId__Alternatives
 		{ before(grammarAccess.getStringOrIdAccess().getIDTerminalRuleCall_1()); }
 		RULE_ID
 		{ after(grammarAccess.getStringOrIdAccess().getIDTerminalRuleCall_1()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ScaleType__Alternatives
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0()); }
-		('nominal')
-		{ after(grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1()); }
-		('ordinal')
-		{ after(grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2()); }
-		('cardinal')
-		{ after(grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3()); }
-		('quotient')
-		{ after(grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3()); }
 	)
 ;
 finally {
@@ -2005,6 +1989,39 @@ rule__MultiplyDivideModuloOperatorRule__Alternatives
 		{ before(grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getModuloEnumLiteralDeclaration_2()); }
 		('%')
 		{ after(grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getModuloEnumLiteralDeclaration_2()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ScaleType__Alternatives
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0()); }
+		('nominal')
+		{ after(grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1()); }
+		('ordinal')
+		{ after(grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2()); }
+		('cardinal')
+		{ after(grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3()); }
+		('quotient')
+		{ after(grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3()); }
 	)
 ;
 finally {
@@ -2166,2409 +2183,6 @@ rule__DefinitionModelRule__Group__5__Impl
 	{ before(grammarAccess.getDefinitionModelRuleAccess().getRightCurlyBracketKeyword_5()); }
 	'}'
 	{ after(grammarAccess.getDefinitionModelRuleAccess().getRightCurlyBracketKeyword_5()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__EnumTypeDefinitionRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__EnumTypeDefinitionRule__Group__0__Impl
-	rule__EnumTypeDefinitionRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getConstraintsAssignment_0()); }
-	(rule__EnumTypeDefinitionRule__ConstraintsAssignment_0)*
-	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getConstraintsAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__EnumTypeDefinitionRule__Group__1__Impl
-	rule__EnumTypeDefinitionRule__Group__2
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleAssignment_1()); }
-	(rule__EnumTypeDefinitionRule__ScaleAssignment_1)
-	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleAssignment_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__2
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__EnumTypeDefinitionRule__Group__2__Impl
-	rule__EnumTypeDefinitionRule__Group__3
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__2__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getEnumKeyword_2()); }
-	'enum'
-	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getEnumKeyword_2()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__3
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__EnumTypeDefinitionRule__Group__3__Impl
-	rule__EnumTypeDefinitionRule__Group__4
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__3__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getNameAssignment_3()); }
-	(rule__EnumTypeDefinitionRule__NameAssignment_3)
-	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getNameAssignment_3()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__4
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__EnumTypeDefinitionRule__Group__4__Impl
-	rule__EnumTypeDefinitionRule__Group__5
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__4__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getLeftParenthesisKeyword_4()); }
-	'('
-	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getLeftParenthesisKeyword_4()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__5
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__EnumTypeDefinitionRule__Group__5__Impl
-	rule__EnumTypeDefinitionRule__Group__6
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__5__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsAssignment_5()); }
-	(rule__EnumTypeDefinitionRule__LiteralsAssignment_5)
-	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsAssignment_5()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__6
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__EnumTypeDefinitionRule__Group__6__Impl
-	rule__EnumTypeDefinitionRule__Group__7
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__6__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getGroup_6()); }
-	(rule__EnumTypeDefinitionRule__Group_6__0)*
-	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getGroup_6()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__7
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__EnumTypeDefinitionRule__Group__7__Impl
-	rule__EnumTypeDefinitionRule__Group__8
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__7__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getRightParenthesisKeyword_7()); }
-	')'
-	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getRightParenthesisKeyword_7()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__8
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__EnumTypeDefinitionRule__Group__8__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group__8__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getSemicolonKeyword_8()); }
-	';'
-	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getSemicolonKeyword_8()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__EnumTypeDefinitionRule__Group_6__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__EnumTypeDefinitionRule__Group_6__0__Impl
-	rule__EnumTypeDefinitionRule__Group_6__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group_6__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getCommaKeyword_6_0()); }
-	','
-	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getCommaKeyword_6_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group_6__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__EnumTypeDefinitionRule__Group_6__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__Group_6__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsAssignment_6_1()); }
-	(rule__EnumTypeDefinitionRule__LiteralsAssignment_6_1)
-	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsAssignment_6_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__OrExpressionRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__OrExpressionRule__Group__0__Impl
-	rule__OrExpressionRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__OrExpressionRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsAssignment_0()); }
-	(rule__OrExpressionRule__SubExpressionsAssignment_0)
-	{ after(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__OrExpressionRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__OrExpressionRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__OrExpressionRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getOrExpressionRuleAccess().getGroup_1()); }
-	(rule__OrExpressionRule__Group_1__0)*
-	{ after(grammarAccess.getOrExpressionRuleAccess().getGroup_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__OrExpressionRule__Group_1__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__OrExpressionRule__Group_1__0__Impl
-	rule__OrExpressionRule__Group_1__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__OrExpressionRule__Group_1__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getOrExpressionRuleAccess().getORKeyword_1_0()); }
-	'OR'
-	{ after(grammarAccess.getOrExpressionRuleAccess().getORKeyword_1_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__OrExpressionRule__Group_1__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__OrExpressionRule__Group_1__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__OrExpressionRule__Group_1__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsAssignment_1_1()); }
-	(rule__OrExpressionRule__SubExpressionsAssignment_1_1)
-	{ after(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsAssignment_1_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__XorExpressionRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__XorExpressionRule__Group__0__Impl
-	rule__XorExpressionRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__XorExpressionRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAssignment_0()); }
-	(rule__XorExpressionRule__SubExpressionsAssignment_0)
-	{ after(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__XorExpressionRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__XorExpressionRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__XorExpressionRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getXorExpressionRuleAccess().getGroup_1()); }
-	(rule__XorExpressionRule__Group_1__0)*
-	{ after(grammarAccess.getXorExpressionRuleAccess().getGroup_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__XorExpressionRule__Group_1__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__XorExpressionRule__Group_1__0__Impl
-	rule__XorExpressionRule__Group_1__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__XorExpressionRule__Group_1__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getXorExpressionRuleAccess().getXORKeyword_1_0()); }
-	'XOR'
-	{ after(grammarAccess.getXorExpressionRuleAccess().getXORKeyword_1_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__XorExpressionRule__Group_1__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__XorExpressionRule__Group_1__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__XorExpressionRule__Group_1__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAssignment_1_1()); }
-	(rule__XorExpressionRule__SubExpressionsAssignment_1_1)
-	{ after(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAssignment_1_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__AndExpressionRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AndExpressionRule__Group__0__Impl
-	rule__AndExpressionRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AndExpressionRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsAssignment_0()); }
-	(rule__AndExpressionRule__SubExpressionsAssignment_0)
-	{ after(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AndExpressionRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AndExpressionRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AndExpressionRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAndExpressionRuleAccess().getGroup_1()); }
-	(rule__AndExpressionRule__Group_1__0)*
-	{ after(grammarAccess.getAndExpressionRuleAccess().getGroup_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__AndExpressionRule__Group_1__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AndExpressionRule__Group_1__0__Impl
-	rule__AndExpressionRule__Group_1__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AndExpressionRule__Group_1__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAndExpressionRuleAccess().getANDKeyword_1_0()); }
-	'AND'
-	{ after(grammarAccess.getAndExpressionRuleAccess().getANDKeyword_1_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AndExpressionRule__Group_1__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AndExpressionRule__Group_1__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AndExpressionRule__Group_1__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsAssignment_1_1()); }
-	(rule__AndExpressionRule__SubExpressionsAssignment_1_1)
-	{ after(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsAssignment_1_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__NotExpressionRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__NotExpressionRule__Group__0__Impl
-	rule__NotExpressionRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__NotExpressionRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getNotExpressionRuleAccess().getNegatedAssignment_0()); }
-	(rule__NotExpressionRule__NegatedAssignment_0)?
-	{ after(grammarAccess.getNotExpressionRuleAccess().getNegatedAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__NotExpressionRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__NotExpressionRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__NotExpressionRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getNotExpressionRuleAccess().getOperandAssignment_1()); }
-	(rule__NotExpressionRule__OperandAssignment_1)
-	{ after(grammarAccess.getNotExpressionRuleAccess().getOperandAssignment_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__ComparisonExpressionRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ComparisonExpressionRule__Group__0__Impl
-	rule__ComparisonExpressionRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ComparisonExpressionRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getComparisonExpressionRuleAccess().getLeftOperandAssignment_0()); }
-	(rule__ComparisonExpressionRule__LeftOperandAssignment_0)
-	{ after(grammarAccess.getComparisonExpressionRuleAccess().getLeftOperandAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ComparisonExpressionRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ComparisonExpressionRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ComparisonExpressionRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getComparisonExpressionRuleAccess().getComparisonAssignment_1()); }
-	(rule__ComparisonExpressionRule__ComparisonAssignment_1)*
-	{ after(grammarAccess.getComparisonExpressionRuleAccess().getComparisonAssignment_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__PartialComparisonExpressionRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__PartialComparisonExpressionRule__Group__0__Impl
-	rule__PartialComparisonExpressionRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PartialComparisonExpressionRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getPartialComparisonExpressionRuleAccess().getOperatorAssignment_0()); }
-	(rule__PartialComparisonExpressionRule__OperatorAssignment_0)
-	{ after(grammarAccess.getPartialComparisonExpressionRuleAccess().getOperatorAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PartialComparisonExpressionRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__PartialComparisonExpressionRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PartialComparisonExpressionRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getPartialComparisonExpressionRuleAccess().getSubExpressionAssignment_1()); }
-	(rule__PartialComparisonExpressionRule__SubExpressionAssignment_1)
-	{ after(grammarAccess.getPartialComparisonExpressionRuleAccess().getSubExpressionAssignment_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__AddOrSubtractExpressionRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AddOrSubtractExpressionRule__Group__0__Impl
-	rule__AddOrSubtractExpressionRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AddOrSubtractExpressionRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getLeftOperandAssignment_0()); }
-	(rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0)
-	{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getLeftOperandAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AddOrSubtractExpressionRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AddOrSubtractExpressionRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AddOrSubtractExpressionRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup_1()); }
-	(rule__AddOrSubtractExpressionRule__Group_1__0)*
-	{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__AddOrSubtractExpressionRule__Group_1__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AddOrSubtractExpressionRule__Group_1__0__Impl
-	rule__AddOrSubtractExpressionRule__Group_1__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AddOrSubtractExpressionRule__Group_1__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperatorsAssignment_1_0()); }
-	(rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0)
-	{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperatorsAssignment_1_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AddOrSubtractExpressionRule__Group_1__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AddOrSubtractExpressionRule__Group_1__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AddOrSubtractExpressionRule__Group_1__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperandsAssignment_1_1()); }
-	(rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1)
-	{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperandsAssignment_1_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__MultiplyDivideModuloExpressionRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__MultiplyDivideModuloExpressionRule__Group__0__Impl
-	rule__MultiplyDivideModuloExpressionRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__MultiplyDivideModuloExpressionRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getLeftOperandAssignment_0()); }
-	(rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0)
-	{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getLeftOperandAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__MultiplyDivideModuloExpressionRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__MultiplyDivideModuloExpressionRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__MultiplyDivideModuloExpressionRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup_1()); }
-	(rule__MultiplyDivideModuloExpressionRule__Group_1__0)*
-	{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__MultiplyDivideModuloExpressionRule__Group_1__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl
-	rule__MultiplyDivideModuloExpressionRule__Group_1__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperatorsAssignment_1_0()); }
-	(rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0)
-	{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperatorsAssignment_1_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__MultiplyDivideModuloExpressionRule__Group_1__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperandsAssignment_1_1()); }
-	(rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1)
-	{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperandsAssignment_1_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__PowerOfExpressionRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__PowerOfExpressionRule__Group__0__Impl
-	rule__PowerOfExpressionRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PowerOfExpressionRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getPowerOfExpressionRuleAccess().getLeftOperandAssignment_0()); }
-	(rule__PowerOfExpressionRule__LeftOperandAssignment_0)
-	{ after(grammarAccess.getPowerOfExpressionRuleAccess().getLeftOperandAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PowerOfExpressionRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__PowerOfExpressionRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PowerOfExpressionRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getPowerOfExpressionRuleAccess().getGroup_1()); }
-	(rule__PowerOfExpressionRule__Group_1__0)?
-	{ after(grammarAccess.getPowerOfExpressionRuleAccess().getGroup_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__PowerOfExpressionRule__Group_1__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__PowerOfExpressionRule__Group_1__0__Impl
-	rule__PowerOfExpressionRule__Group_1__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PowerOfExpressionRule__Group_1__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getPowerOfExpressionRuleAccess().getCircumflexAccentKeyword_1_0()); }
-	'^'
-	{ after(grammarAccess.getPowerOfExpressionRuleAccess().getCircumflexAccentKeyword_1_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PowerOfExpressionRule__Group_1__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__PowerOfExpressionRule__Group_1__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PowerOfExpressionRule__Group_1__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandAssignment_1_1()); }
-	(rule__PowerOfExpressionRule__RightOperandAssignment_1_1)
-	{ after(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandAssignment_1_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__UnaryAddOrSubtractExpressionRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl
-	rule__UnaryAddOrSubtractExpressionRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__UnaryAddOrSubtractExpressionRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAssignment_0()); }
-	(rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0)*
-	{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__UnaryAddOrSubtractExpressionRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__UnaryAddOrSubtractExpressionRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionAssignment_1()); }
-	(rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1)
-	{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionAssignment_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__ArrayRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ArrayRule__Group__0__Impl
-	rule__ArrayRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getArrayRuleAccess().getArrayAction_0()); }
-	()
-	{ after(grammarAccess.getArrayRuleAccess().getArrayAction_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ArrayRule__Group__1__Impl
-	rule__ArrayRule__Group__2
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getArrayRuleAccess().getLeftSquareBracketKeyword_1()); }
-	'['
-	{ after(grammarAccess.getArrayRuleAccess().getLeftSquareBracketKeyword_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group__2
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ArrayRule__Group__2__Impl
-	rule__ArrayRule__Group__3
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group__2__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getArrayRuleAccess().getGroup_2()); }
-	(rule__ArrayRule__Group_2__0)?
-	{ after(grammarAccess.getArrayRuleAccess().getGroup_2()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group__3
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ArrayRule__Group__3__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group__3__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getArrayRuleAccess().getRightSquareBracketKeyword_3()); }
-	']'
-	{ after(grammarAccess.getArrayRuleAccess().getRightSquareBracketKeyword_3()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__ArrayRule__Group_2__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ArrayRule__Group_2__0__Impl
-	rule__ArrayRule__Group_2__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group_2__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getArrayRuleAccess().getValuesAssignment_2_0()); }
-	(rule__ArrayRule__ValuesAssignment_2_0)
-	{ after(grammarAccess.getArrayRuleAccess().getValuesAssignment_2_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group_2__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ArrayRule__Group_2__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group_2__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getArrayRuleAccess().getGroup_2_1()); }
-	(rule__ArrayRule__Group_2_1__0)*
-	{ after(grammarAccess.getArrayRuleAccess().getGroup_2_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__ArrayRule__Group_2_1__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ArrayRule__Group_2_1__0__Impl
-	rule__ArrayRule__Group_2_1__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group_2_1__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getArrayRuleAccess().getCommaKeyword_2_1_0()); }
-	','
-	{ after(grammarAccess.getArrayRuleAccess().getCommaKeyword_2_1_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group_2_1__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ArrayRule__Group_2_1__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__Group_2_1__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getArrayRuleAccess().getValuesAssignment_2_1_1()); }
-	(rule__ArrayRule__ValuesAssignment_2_1_1)
-	{ after(grammarAccess.getArrayRuleAccess().getValuesAssignment_2_1_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__ParenthesesRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ParenthesesRule__Group__0__Impl
-	rule__ParenthesesRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ParenthesesRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getParenthesesRuleAccess().getLeftParenthesisKeyword_0()); }
-	'('
-	{ after(grammarAccess.getParenthesesRuleAccess().getLeftParenthesisKeyword_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ParenthesesRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ParenthesesRule__Group__1__Impl
-	rule__ParenthesesRule__Group__2
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ParenthesesRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getParenthesesRuleAccess().getSubExpressionAssignment_1()); }
-	(rule__ParenthesesRule__SubExpressionAssignment_1)
-	{ after(grammarAccess.getParenthesesRuleAccess().getSubExpressionAssignment_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ParenthesesRule__Group__2
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ParenthesesRule__Group__2__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ParenthesesRule__Group__2__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getParenthesesRuleAccess().getRightParenthesisKeyword_2()); }
-	')'
-	{ after(grammarAccess.getParenthesesRuleAccess().getRightParenthesisKeyword_2()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__PathExpressionRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__PathExpressionRule__Group__0__Impl
-	rule__PathExpressionRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PathExpressionRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getPathExpressionRuleAccess().getPathKeyword_0()); }
-	'path'
-	{ after(grammarAccess.getPathExpressionRuleAccess().getPathKeyword_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PathExpressionRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__PathExpressionRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PathExpressionRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getPathExpressionRuleAccess().getPathAssignment_1()); }
-	(rule__PathExpressionRule__PathAssignment_1)
-	{ after(grammarAccess.getPathExpressionRuleAccess().getPathAssignment_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__CallRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__CallRule__Group__0__Impl
-	rule__CallRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getCallRuleAccess().getFunctionAssignment_0()); }
-	(rule__CallRule__FunctionAssignment_0)
-	{ after(grammarAccess.getCallRuleAccess().getFunctionAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__CallRule__Group__1__Impl
-	rule__CallRule__Group__2
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getCallRuleAccess().getLeftParenthesisKeyword_1()); }
-	'('
-	{ after(grammarAccess.getCallRuleAccess().getLeftParenthesisKeyword_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group__2
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__CallRule__Group__2__Impl
-	rule__CallRule__Group__3
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group__2__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getCallRuleAccess().getGroup_2()); }
-	(rule__CallRule__Group_2__0)?
-	{ after(grammarAccess.getCallRuleAccess().getGroup_2()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group__3
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__CallRule__Group__3__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group__3__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getCallRuleAccess().getRightParenthesisKeyword_3()); }
-	')'
-	{ after(grammarAccess.getCallRuleAccess().getRightParenthesisKeyword_3()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__CallRule__Group_2__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__CallRule__Group_2__0__Impl
-	rule__CallRule__Group_2__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group_2__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getCallRuleAccess().getParametersAssignment_2_0()); }
-	(rule__CallRule__ParametersAssignment_2_0)
-	{ after(grammarAccess.getCallRuleAccess().getParametersAssignment_2_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group_2__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__CallRule__Group_2__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group_2__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getCallRuleAccess().getGroup_2_1()); }
-	(rule__CallRule__Group_2_1__0)*
-	{ after(grammarAccess.getCallRuleAccess().getGroup_2_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__CallRule__Group_2_1__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__CallRule__Group_2_1__0__Impl
-	rule__CallRule__Group_2_1__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group_2_1__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getCallRuleAccess().getCommaKeyword_2_1_0()); }
-	','
-	{ after(grammarAccess.getCallRuleAccess().getCommaKeyword_2_1_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group_2_1__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__CallRule__Group_2_1__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__Group_2_1__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getCallRuleAccess().getParametersAssignment_2_1_1()); }
-	(rule__CallRule__ParametersAssignment_2_1_1)
-	{ after(grammarAccess.getCallRuleAccess().getParametersAssignment_2_1_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__AttributeReferenceRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AttributeReferenceRule__Group__0__Impl
-	rule__AttributeReferenceRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAttributeReferenceRuleAccess().getSelfKeyword_0()); }
-	'self'
-	{ after(grammarAccess.getAttributeReferenceRuleAccess().getSelfKeyword_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AttributeReferenceRule__Group__1__Impl
-	rule__AttributeReferenceRule__Group__2
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_1()); }
-	'.'
-	{ after(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__Group__2
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AttributeReferenceRule__Group__2__Impl
-	rule__AttributeReferenceRule__Group__3
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__Group__2__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAssignment_2()); }
-	(rule__AttributeReferenceRule__AttributeAssignment_2)
-	{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAssignment_2()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__Group__3
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AttributeReferenceRule__Group__3__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__Group__3__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAttributeReferenceRuleAccess().getGroup_3()); }
-	(rule__AttributeReferenceRule__Group_3__0)*
-	{ after(grammarAccess.getAttributeReferenceRuleAccess().getGroup_3()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__AttributeReferenceRule__Group_3__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AttributeReferenceRule__Group_3__0__Impl
-	rule__AttributeReferenceRule__Group_3__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__Group_3__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeReferenceTargetAction_3_0()); }
-	()
-	{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeReferenceTargetAction_3_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__Group_3__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AttributeReferenceRule__Group_3__1__Impl
-	rule__AttributeReferenceRule__Group_3__2
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__Group_3__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_3_1()); }
-	'.'
-	{ after(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_3_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__Group_3__2
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AttributeReferenceRule__Group_3__2__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__Group_3__2__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAssignment_3_2()); }
-	(rule__AttributeReferenceRule__AttributeAssignment_3_2)
-	{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAssignment_3_2()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__BaseDataReferenceRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__BaseDataReferenceRule__Group__0__Impl
-	rule__BaseDataReferenceRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__BaseDataReferenceRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getBaseDataReferenceRuleAccess().getDataKeyword_0()); }
-	'data'
-	{ after(grammarAccess.getBaseDataReferenceRuleAccess().getDataKeyword_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__BaseDataReferenceRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__BaseDataReferenceRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__BaseDataReferenceRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionAssignment_1()); }
-	(rule__BaseDataReferenceRule__DefinitionAssignment_1)
-	{ after(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionAssignment_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__StructuredDataDescriptionReferenceRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__StructuredDataDescriptionReferenceRule__Group__0__Impl
-	rule__StructuredDataDescriptionReferenceRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__StructuredDataDescriptionReferenceRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getInstanceKeyword_0()); }
-	'instance'
-	{ after(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getInstanceKeyword_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__StructuredDataDescriptionReferenceRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__StructuredDataDescriptionReferenceRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__StructuredDataDescriptionReferenceRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionAssignment_1()); }
-	(rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1)
-	{ after(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionAssignment_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__InstanceLiteralRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__InstanceLiteralRule__Group__0__Impl
-	rule__InstanceLiteralRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__InstanceLiteralRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionAssignment_0()); }
-	(rule__InstanceLiteralRule__DefinitionAssignment_0)
-	{ after(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__InstanceLiteralRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__InstanceLiteralRule__Group__1__Impl
-	rule__InstanceLiteralRule__Group__2
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__InstanceLiteralRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getInstanceLiteralRuleAccess().getLeftCurlyBracketKeyword_1()); }
-	'{'
-	{ after(grammarAccess.getInstanceLiteralRuleAccess().getLeftCurlyBracketKeyword_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__InstanceLiteralRule__Group__2
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__InstanceLiteralRule__Group__2__Impl
-	rule__InstanceLiteralRule__Group__3
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__InstanceLiteralRule__Group__2__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getInstanceLiteralRuleAccess().getAttributesAssignment_2()); }
-	(rule__InstanceLiteralRule__AttributesAssignment_2)*
-	{ after(grammarAccess.getInstanceLiteralRuleAccess().getAttributesAssignment_2()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__InstanceLiteralRule__Group__3
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__InstanceLiteralRule__Group__3__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__InstanceLiteralRule__Group__3__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getInstanceLiteralRuleAccess().getRightCurlyBracketKeyword_3()); }
-	'}'
-	{ after(grammarAccess.getInstanceLiteralRuleAccess().getRightCurlyBracketKeyword_3()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__AttributeRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AttributeRule__Group__0__Impl
-	rule__AttributeRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAttributeRuleAccess().getDefinitionAssignment_0()); }
-	(rule__AttributeRule__DefinitionAssignment_0)
-	{ after(grammarAccess.getAttributeRuleAccess().getDefinitionAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AttributeRule__Group__1__Impl
-	rule__AttributeRule__Group__2
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAttributeRuleAccess().getColonEqualsSignKeyword_1()); }
-	':='
-	{ after(grammarAccess.getAttributeRuleAccess().getColonEqualsSignKeyword_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeRule__Group__2
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AttributeRule__Group__2__Impl
-	rule__AttributeRule__Group__3
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeRule__Group__2__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAttributeRuleAccess().getValueAssignment_2()); }
-	(rule__AttributeRule__ValueAssignment_2)
-	{ after(grammarAccess.getAttributeRuleAccess().getValueAssignment_2()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeRule__Group__3
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__AttributeRule__Group__3__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeRule__Group__3__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getAttributeRuleAccess().getSemicolonKeyword_3()); }
-	';'
-	{ after(grammarAccess.getAttributeRuleAccess().getSemicolonKeyword_3()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__RealLiteralRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__RealLiteralRule__Group__0__Impl
-	rule__RealLiteralRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__RealLiteralRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getRealLiteralRuleAccess().getLiteralAssignment_0()); }
-	(rule__RealLiteralRule__LiteralAssignment_0)
-	{ after(grammarAccess.getRealLiteralRuleAccess().getLiteralAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__RealLiteralRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__RealLiteralRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__RealLiteralRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getRealLiteralRuleAccess().getPrefixAssignment_1()); }
-	(rule__RealLiteralRule__PrefixAssignment_1)?
-	{ after(grammarAccess.getRealLiteralRuleAccess().getPrefixAssignment_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__IntegerLiteralRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__IntegerLiteralRule__Group__0__Impl
-	rule__IntegerLiteralRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__IntegerLiteralRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getIntegerLiteralRuleAccess().getLiteralAssignment_0()); }
-	(rule__IntegerLiteralRule__LiteralAssignment_0)
-	{ after(grammarAccess.getIntegerLiteralRuleAccess().getLiteralAssignment_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__IntegerLiteralRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__IntegerLiteralRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__IntegerLiteralRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getIntegerLiteralRuleAccess().getPrefixAssignment_1()); }
-	(rule__IntegerLiteralRule__PrefixAssignment_1)?
-	{ after(grammarAccess.getIntegerLiteralRuleAccess().getPrefixAssignment_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__BooleanLiteralRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__BooleanLiteralRule__Group__0__Impl
-	rule__BooleanLiteralRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__BooleanLiteralRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getBooleanLiteralRuleAccess().getBooleanLiteralAction_0()); }
-	()
-	{ after(grammarAccess.getBooleanLiteralRuleAccess().getBooleanLiteralAction_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__BooleanLiteralRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__BooleanLiteralRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__BooleanLiteralRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getBooleanLiteralRuleAccess().getAlternatives_1()); }
-	(rule__BooleanLiteralRule__Alternatives_1)
-	{ after(grammarAccess.getBooleanLiteralRuleAccess().getAlternatives_1()); }
 )
 ;
 finally {
@@ -4839,60 +2453,6 @@ rule__ClassDefinitionRule__Group_4__1__Impl
 	{ before(grammarAccess.getClassDefinitionRuleAccess().getSuperTypeAssignment_4_1()); }
 	(rule__ClassDefinitionRule__SuperTypeAssignment_4_1)
 	{ after(grammarAccess.getClassDefinitionRuleAccess().getSuperTypeAssignment_4_1()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-
-rule__ConstraintRule__Group__0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ConstraintRule__Group__0__Impl
-	rule__ConstraintRule__Group__1
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ConstraintRule__Group__0__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getConstraintRuleAccess().getCommercialAtKeyword_0()); }
-	'@'
-	{ after(grammarAccess.getConstraintRuleAccess().getCommercialAtKeyword_0()); }
-)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ConstraintRule__Group__1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	rule__ConstraintRule__Group__1__Impl
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ConstraintRule__Group__1__Impl
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-(
-	{ before(grammarAccess.getConstraintRuleAccess().getInstanceLiteralRuleParserRuleCall_1()); }
-	ruleInstanceLiteralRule
-	{ after(grammarAccess.getConstraintRuleAccess().getInstanceLiteralRuleParserRuleCall_1()); }
 )
 ;
 finally {
@@ -6358,6 +3918,2917 @@ finally {
 }
 
 
+rule__OrExpressionRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__OrExpressionRule__Group__0__Impl
+	rule__OrExpressionRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__OrExpressionRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getOrExpressionRuleAccess().getXorExpressionRuleParserRuleCall_0()); }
+	ruleXorExpressionRule
+	{ after(grammarAccess.getOrExpressionRuleAccess().getXorExpressionRuleParserRuleCall_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__OrExpressionRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__OrExpressionRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__OrExpressionRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getOrExpressionRuleAccess().getGroup_1()); }
+	(rule__OrExpressionRule__Group_1__0)?
+	{ after(grammarAccess.getOrExpressionRuleAccess().getGroup_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__OrExpressionRule__Group_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__OrExpressionRule__Group_1__0__Impl
+	rule__OrExpressionRule__Group_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__OrExpressionRule__Group_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getOrExpressionRuleAccess().getOrExpressionSubExpressionsAction_1_0()); }
+	()
+	{ after(grammarAccess.getOrExpressionRuleAccess().getOrExpressionSubExpressionsAction_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__OrExpressionRule__Group_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__OrExpressionRule__Group_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__OrExpressionRule__Group_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	(
+		{ before(grammarAccess.getOrExpressionRuleAccess().getGroup_1_1()); }
+		(rule__OrExpressionRule__Group_1_1__0)
+		{ after(grammarAccess.getOrExpressionRuleAccess().getGroup_1_1()); }
+	)
+	(
+		{ before(grammarAccess.getOrExpressionRuleAccess().getGroup_1_1()); }
+		(rule__OrExpressionRule__Group_1_1__0)*
+		{ after(grammarAccess.getOrExpressionRuleAccess().getGroup_1_1()); }
+	)
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__OrExpressionRule__Group_1_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__OrExpressionRule__Group_1_1__0__Impl
+	rule__OrExpressionRule__Group_1_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__OrExpressionRule__Group_1_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getOrExpressionRuleAccess().getORKeyword_1_1_0()); }
+	'OR'
+	{ after(grammarAccess.getOrExpressionRuleAccess().getORKeyword_1_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__OrExpressionRule__Group_1_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__OrExpressionRule__Group_1_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__OrExpressionRule__Group_1_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsAssignment_1_1_1()); }
+	(rule__OrExpressionRule__SubExpressionsAssignment_1_1_1)
+	{ after(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsAssignment_1_1_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__XorExpressionRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__XorExpressionRule__Group__0__Impl
+	rule__XorExpressionRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__XorExpressionRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getXorExpressionRuleAccess().getAndExpressionRuleParserRuleCall_0()); }
+	ruleAndExpressionRule
+	{ after(grammarAccess.getXorExpressionRuleAccess().getAndExpressionRuleParserRuleCall_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__XorExpressionRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__XorExpressionRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__XorExpressionRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getXorExpressionRuleAccess().getGroup_1()); }
+	(rule__XorExpressionRule__Group_1__0)?
+	{ after(grammarAccess.getXorExpressionRuleAccess().getGroup_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__XorExpressionRule__Group_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__XorExpressionRule__Group_1__0__Impl
+	rule__XorExpressionRule__Group_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__XorExpressionRule__Group_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getXorExpressionRuleAccess().getXorExpressionSubExpressionsAction_1_0()); }
+	()
+	{ after(grammarAccess.getXorExpressionRuleAccess().getXorExpressionSubExpressionsAction_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__XorExpressionRule__Group_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__XorExpressionRule__Group_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__XorExpressionRule__Group_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	(
+		{ before(grammarAccess.getXorExpressionRuleAccess().getGroup_1_1()); }
+		(rule__XorExpressionRule__Group_1_1__0)
+		{ after(grammarAccess.getXorExpressionRuleAccess().getGroup_1_1()); }
+	)
+	(
+		{ before(grammarAccess.getXorExpressionRuleAccess().getGroup_1_1()); }
+		(rule__XorExpressionRule__Group_1_1__0)*
+		{ after(grammarAccess.getXorExpressionRuleAccess().getGroup_1_1()); }
+	)
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__XorExpressionRule__Group_1_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__XorExpressionRule__Group_1_1__0__Impl
+	rule__XorExpressionRule__Group_1_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__XorExpressionRule__Group_1_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getXorExpressionRuleAccess().getXORKeyword_1_1_0()); }
+	'XOR'
+	{ after(grammarAccess.getXorExpressionRuleAccess().getXORKeyword_1_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__XorExpressionRule__Group_1_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__XorExpressionRule__Group_1_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__XorExpressionRule__Group_1_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAssignment_1_1_1()); }
+	(rule__XorExpressionRule__SubExpressionsAssignment_1_1_1)
+	{ after(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAssignment_1_1_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__AndExpressionRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AndExpressionRule__Group__0__Impl
+	rule__AndExpressionRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AndExpressionRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAndExpressionRuleAccess().getNotExpressionRuleParserRuleCall_0()); }
+	ruleNotExpressionRule
+	{ after(grammarAccess.getAndExpressionRuleAccess().getNotExpressionRuleParserRuleCall_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AndExpressionRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AndExpressionRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AndExpressionRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAndExpressionRuleAccess().getGroup_1()); }
+	(rule__AndExpressionRule__Group_1__0)?
+	{ after(grammarAccess.getAndExpressionRuleAccess().getGroup_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__AndExpressionRule__Group_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AndExpressionRule__Group_1__0__Impl
+	rule__AndExpressionRule__Group_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AndExpressionRule__Group_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAndExpressionRuleAccess().getAndExpressionSubExpressionsAction_1_0()); }
+	()
+	{ after(grammarAccess.getAndExpressionRuleAccess().getAndExpressionSubExpressionsAction_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AndExpressionRule__Group_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AndExpressionRule__Group_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AndExpressionRule__Group_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	(
+		{ before(grammarAccess.getAndExpressionRuleAccess().getGroup_1_1()); }
+		(rule__AndExpressionRule__Group_1_1__0)
+		{ after(grammarAccess.getAndExpressionRuleAccess().getGroup_1_1()); }
+	)
+	(
+		{ before(grammarAccess.getAndExpressionRuleAccess().getGroup_1_1()); }
+		(rule__AndExpressionRule__Group_1_1__0)*
+		{ after(grammarAccess.getAndExpressionRuleAccess().getGroup_1_1()); }
+	)
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__AndExpressionRule__Group_1_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AndExpressionRule__Group_1_1__0__Impl
+	rule__AndExpressionRule__Group_1_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AndExpressionRule__Group_1_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAndExpressionRuleAccess().getANDKeyword_1_1_0()); }
+	'AND'
+	{ after(grammarAccess.getAndExpressionRuleAccess().getANDKeyword_1_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AndExpressionRule__Group_1_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AndExpressionRule__Group_1_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AndExpressionRule__Group_1_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsAssignment_1_1_1()); }
+	(rule__AndExpressionRule__SubExpressionsAssignment_1_1_1)
+	{ after(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsAssignment_1_1_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__NotExpressionRule__Group_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__NotExpressionRule__Group_1__0__Impl
+	rule__NotExpressionRule__Group_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__NotExpressionRule__Group_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getNotExpressionRuleAccess().getNotExpressionAction_1_0()); }
+	()
+	{ after(grammarAccess.getNotExpressionRuleAccess().getNotExpressionAction_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__NotExpressionRule__Group_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__NotExpressionRule__Group_1__1__Impl
+	rule__NotExpressionRule__Group_1__2
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__NotExpressionRule__Group_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getNotExpressionRuleAccess().getExclamationMarkKeyword_1_1()); }
+	'!'
+	{ after(grammarAccess.getNotExpressionRuleAccess().getExclamationMarkKeyword_1_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__NotExpressionRule__Group_1__2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__NotExpressionRule__Group_1__2__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__NotExpressionRule__Group_1__2__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getNotExpressionRuleAccess().getOperandAssignment_1_2()); }
+	(rule__NotExpressionRule__OperandAssignment_1_2)
+	{ after(grammarAccess.getNotExpressionRuleAccess().getOperandAssignment_1_2()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__ComparisonExpressionRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ComparisonExpressionRule__Group__0__Impl
+	rule__ComparisonExpressionRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ComparisonExpressionRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getComparisonExpressionRuleAccess().getAddOrSubtractExpressionRuleParserRuleCall_0()); }
+	ruleAddOrSubtractExpressionRule
+	{ after(grammarAccess.getComparisonExpressionRuleAccess().getAddOrSubtractExpressionRuleParserRuleCall_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ComparisonExpressionRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ComparisonExpressionRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ComparisonExpressionRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getComparisonExpressionRuleAccess().getGroup_1()); }
+	(rule__ComparisonExpressionRule__Group_1__0)?
+	{ after(grammarAccess.getComparisonExpressionRuleAccess().getGroup_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__ComparisonExpressionRule__Group_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ComparisonExpressionRule__Group_1__0__Impl
+	rule__ComparisonExpressionRule__Group_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ComparisonExpressionRule__Group_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getComparisonExpressionRuleAccess().getComparisonExpressionLeftOperandAction_1_0()); }
+	()
+	{ after(grammarAccess.getComparisonExpressionRuleAccess().getComparisonExpressionLeftOperandAction_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ComparisonExpressionRule__Group_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ComparisonExpressionRule__Group_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ComparisonExpressionRule__Group_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	(
+		{ before(grammarAccess.getComparisonExpressionRuleAccess().getComparisonAssignment_1_1()); }
+		(rule__ComparisonExpressionRule__ComparisonAssignment_1_1)
+		{ after(grammarAccess.getComparisonExpressionRuleAccess().getComparisonAssignment_1_1()); }
+	)
+	(
+		{ before(grammarAccess.getComparisonExpressionRuleAccess().getComparisonAssignment_1_1()); }
+		(rule__ComparisonExpressionRule__ComparisonAssignment_1_1)*
+		{ after(grammarAccess.getComparisonExpressionRuleAccess().getComparisonAssignment_1_1()); }
+	)
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__PartialComparisonExpressionRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__PartialComparisonExpressionRule__Group__0__Impl
+	rule__PartialComparisonExpressionRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PartialComparisonExpressionRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getPartialComparisonExpressionRuleAccess().getOperatorAssignment_0()); }
+	(rule__PartialComparisonExpressionRule__OperatorAssignment_0)
+	{ after(grammarAccess.getPartialComparisonExpressionRuleAccess().getOperatorAssignment_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PartialComparisonExpressionRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__PartialComparisonExpressionRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PartialComparisonExpressionRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getPartialComparisonExpressionRuleAccess().getSubExpressionAssignment_1()); }
+	(rule__PartialComparisonExpressionRule__SubExpressionAssignment_1)
+	{ after(grammarAccess.getPartialComparisonExpressionRuleAccess().getSubExpressionAssignment_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__AddOrSubtractExpressionRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AddOrSubtractExpressionRule__Group__0__Impl
+	rule__AddOrSubtractExpressionRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AddOrSubtractExpressionRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getMultiplyDivideModuloExpressionRuleParserRuleCall_0()); }
+	ruleMultiplyDivideModuloExpressionRule
+	{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getMultiplyDivideModuloExpressionRuleParserRuleCall_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AddOrSubtractExpressionRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AddOrSubtractExpressionRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AddOrSubtractExpressionRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup_1()); }
+	(rule__AddOrSubtractExpressionRule__Group_1__0)?
+	{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__AddOrSubtractExpressionRule__Group_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AddOrSubtractExpressionRule__Group_1__0__Impl
+	rule__AddOrSubtractExpressionRule__Group_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AddOrSubtractExpressionRule__Group_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getAddOrSubtractExpressionLeftOperandAction_1_0()); }
+	()
+	{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getAddOrSubtractExpressionLeftOperandAction_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AddOrSubtractExpressionRule__Group_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AddOrSubtractExpressionRule__Group_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AddOrSubtractExpressionRule__Group_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	(
+		{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup_1_1()); }
+		(rule__AddOrSubtractExpressionRule__Group_1_1__0)
+		{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup_1_1()); }
+	)
+	(
+		{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup_1_1()); }
+		(rule__AddOrSubtractExpressionRule__Group_1_1__0)*
+		{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getGroup_1_1()); }
+	)
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__AddOrSubtractExpressionRule__Group_1_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AddOrSubtractExpressionRule__Group_1_1__0__Impl
+	rule__AddOrSubtractExpressionRule__Group_1_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AddOrSubtractExpressionRule__Group_1_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperatorsAssignment_1_1_0()); }
+	(rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_1_0)
+	{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperatorsAssignment_1_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AddOrSubtractExpressionRule__Group_1_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AddOrSubtractExpressionRule__Group_1_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AddOrSubtractExpressionRule__Group_1_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperandsAssignment_1_1_1()); }
+	(rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1_1)
+	{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperandsAssignment_1_1_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__MultiplyDivideModuloExpressionRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__MultiplyDivideModuloExpressionRule__Group__0__Impl
+	rule__MultiplyDivideModuloExpressionRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__MultiplyDivideModuloExpressionRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getPowerOfExpressionRuleParserRuleCall_0()); }
+	rulePowerOfExpressionRule
+	{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getPowerOfExpressionRuleParserRuleCall_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__MultiplyDivideModuloExpressionRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__MultiplyDivideModuloExpressionRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__MultiplyDivideModuloExpressionRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup_1()); }
+	(rule__MultiplyDivideModuloExpressionRule__Group_1__0)?
+	{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__MultiplyDivideModuloExpressionRule__Group_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl
+	rule__MultiplyDivideModuloExpressionRule__Group_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getMultiplyDivideModuloExpressionLeftOperandAction_1_0()); }
+	()
+	{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getMultiplyDivideModuloExpressionLeftOperandAction_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__MultiplyDivideModuloExpressionRule__Group_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__MultiplyDivideModuloExpressionRule__Group_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	(
+		{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup_1_1()); }
+		(rule__MultiplyDivideModuloExpressionRule__Group_1_1__0)
+		{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup_1_1()); }
+	)
+	(
+		{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup_1_1()); }
+		(rule__MultiplyDivideModuloExpressionRule__Group_1_1__0)*
+		{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getGroup_1_1()); }
+	)
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__MultiplyDivideModuloExpressionRule__Group_1_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__MultiplyDivideModuloExpressionRule__Group_1_1__0__Impl
+	rule__MultiplyDivideModuloExpressionRule__Group_1_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__MultiplyDivideModuloExpressionRule__Group_1_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperatorsAssignment_1_1_0()); }
+	(rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_1_0)
+	{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperatorsAssignment_1_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__MultiplyDivideModuloExpressionRule__Group_1_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__MultiplyDivideModuloExpressionRule__Group_1_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__MultiplyDivideModuloExpressionRule__Group_1_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperandsAssignment_1_1_1()); }
+	(rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1_1)
+	{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperandsAssignment_1_1_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__PowerOfExpressionRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__PowerOfExpressionRule__Group__0__Impl
+	rule__PowerOfExpressionRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PowerOfExpressionRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getPowerOfExpressionRuleAccess().getUnaryAddOrSubtractExpressionRuleParserRuleCall_0()); }
+	ruleUnaryAddOrSubtractExpressionRule
+	{ after(grammarAccess.getPowerOfExpressionRuleAccess().getUnaryAddOrSubtractExpressionRuleParserRuleCall_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PowerOfExpressionRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__PowerOfExpressionRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PowerOfExpressionRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getPowerOfExpressionRuleAccess().getGroup_1()); }
+	(rule__PowerOfExpressionRule__Group_1__0)?
+	{ after(grammarAccess.getPowerOfExpressionRuleAccess().getGroup_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__PowerOfExpressionRule__Group_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__PowerOfExpressionRule__Group_1__0__Impl
+	rule__PowerOfExpressionRule__Group_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PowerOfExpressionRule__Group_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getPowerOfExpressionRuleAccess().getPowerOfExpressionLeftOperandAction_1_0()); }
+	()
+	{ after(grammarAccess.getPowerOfExpressionRuleAccess().getPowerOfExpressionLeftOperandAction_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PowerOfExpressionRule__Group_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__PowerOfExpressionRule__Group_1__1__Impl
+	rule__PowerOfExpressionRule__Group_1__2
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PowerOfExpressionRule__Group_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getPowerOfExpressionRuleAccess().getCircumflexAccentKeyword_1_1()); }
+	'^'
+	{ after(grammarAccess.getPowerOfExpressionRuleAccess().getCircumflexAccentKeyword_1_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PowerOfExpressionRule__Group_1__2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__PowerOfExpressionRule__Group_1__2__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PowerOfExpressionRule__Group_1__2__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandAssignment_1_2()); }
+	(rule__PowerOfExpressionRule__RightOperandAssignment_1_2)
+	{ after(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandAssignment_1_2()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__UnaryAddOrSubtractExpressionRule__Group_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__UnaryAddOrSubtractExpressionRule__Group_1__0__Impl
+	rule__UnaryAddOrSubtractExpressionRule__Group_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__UnaryAddOrSubtractExpressionRule__Group_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getUnaryAddOrSubtractExpressionAction_1_0()); }
+	()
+	{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getUnaryAddOrSubtractExpressionAction_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__UnaryAddOrSubtractExpressionRule__Group_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__UnaryAddOrSubtractExpressionRule__Group_1__1__Impl
+	rule__UnaryAddOrSubtractExpressionRule__Group_1__2
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__UnaryAddOrSubtractExpressionRule__Group_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	(
+		{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAssignment_1_1()); }
+		(rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_1_1)
+		{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAssignment_1_1()); }
+	)
+	(
+		{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAssignment_1_1()); }
+		(rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_1_1)*
+		{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAssignment_1_1()); }
+	)
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__UnaryAddOrSubtractExpressionRule__Group_1__2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__UnaryAddOrSubtractExpressionRule__Group_1__2__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__UnaryAddOrSubtractExpressionRule__Group_1__2__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionAssignment_1_2()); }
+	(rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1_2)
+	{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionAssignment_1_2()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__PrimaryExpressionRule__Group_3__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__PrimaryExpressionRule__Group_3__0__Impl
+	rule__PrimaryExpressionRule__Group_3__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PrimaryExpressionRule__Group_3__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getPrimaryExpressionRuleAccess().getLeftParenthesisKeyword_3_0()); }
+	'('
+	{ after(grammarAccess.getPrimaryExpressionRuleAccess().getLeftParenthesisKeyword_3_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PrimaryExpressionRule__Group_3__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__PrimaryExpressionRule__Group_3__1__Impl
+	rule__PrimaryExpressionRule__Group_3__2
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PrimaryExpressionRule__Group_3__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getPrimaryExpressionRuleAccess().getExpressionRuleParserRuleCall_3_1()); }
+	ruleExpressionRule
+	{ after(grammarAccess.getPrimaryExpressionRuleAccess().getExpressionRuleParserRuleCall_3_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PrimaryExpressionRule__Group_3__2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__PrimaryExpressionRule__Group_3__2__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PrimaryExpressionRule__Group_3__2__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getPrimaryExpressionRuleAccess().getRightParenthesisKeyword_3_2()); }
+	')'
+	{ after(grammarAccess.getPrimaryExpressionRuleAccess().getRightParenthesisKeyword_3_2()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__ArrayRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ArrayRule__Group__0__Impl
+	rule__ArrayRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getArrayRuleAccess().getArrayAction_0()); }
+	()
+	{ after(grammarAccess.getArrayRuleAccess().getArrayAction_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ArrayRule__Group__1__Impl
+	rule__ArrayRule__Group__2
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getArrayRuleAccess().getLeftSquareBracketKeyword_1()); }
+	'['
+	{ after(grammarAccess.getArrayRuleAccess().getLeftSquareBracketKeyword_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group__2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ArrayRule__Group__2__Impl
+	rule__ArrayRule__Group__3
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group__2__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getArrayRuleAccess().getGroup_2()); }
+	(rule__ArrayRule__Group_2__0)?
+	{ after(grammarAccess.getArrayRuleAccess().getGroup_2()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group__3
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ArrayRule__Group__3__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group__3__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getArrayRuleAccess().getRightSquareBracketKeyword_3()); }
+	']'
+	{ after(grammarAccess.getArrayRuleAccess().getRightSquareBracketKeyword_3()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__ArrayRule__Group_2__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ArrayRule__Group_2__0__Impl
+	rule__ArrayRule__Group_2__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group_2__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getArrayRuleAccess().getValuesAssignment_2_0()); }
+	(rule__ArrayRule__ValuesAssignment_2_0)
+	{ after(grammarAccess.getArrayRuleAccess().getValuesAssignment_2_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group_2__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ArrayRule__Group_2__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group_2__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getArrayRuleAccess().getGroup_2_1()); }
+	(rule__ArrayRule__Group_2_1__0)*
+	{ after(grammarAccess.getArrayRuleAccess().getGroup_2_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__ArrayRule__Group_2_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ArrayRule__Group_2_1__0__Impl
+	rule__ArrayRule__Group_2_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group_2_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getArrayRuleAccess().getCommaKeyword_2_1_0()); }
+	','
+	{ after(grammarAccess.getArrayRuleAccess().getCommaKeyword_2_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group_2_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ArrayRule__Group_2_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__Group_2_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getArrayRuleAccess().getValuesAssignment_2_1_1()); }
+	(rule__ArrayRule__ValuesAssignment_2_1_1)
+	{ after(grammarAccess.getArrayRuleAccess().getValuesAssignment_2_1_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__PathExpressionRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__PathExpressionRule__Group__0__Impl
+	rule__PathExpressionRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PathExpressionRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getPathExpressionRuleAccess().getPathKeyword_0()); }
+	'path'
+	{ after(grammarAccess.getPathExpressionRuleAccess().getPathKeyword_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PathExpressionRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__PathExpressionRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PathExpressionRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getPathExpressionRuleAccess().getPathAssignment_1()); }
+	(rule__PathExpressionRule__PathAssignment_1)
+	{ after(grammarAccess.getPathExpressionRuleAccess().getPathAssignment_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__CallRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__CallRule__Group__0__Impl
+	rule__CallRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getCallRuleAccess().getFunctionAssignment_0()); }
+	(rule__CallRule__FunctionAssignment_0)
+	{ after(grammarAccess.getCallRuleAccess().getFunctionAssignment_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__CallRule__Group__1__Impl
+	rule__CallRule__Group__2
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getCallRuleAccess().getLeftParenthesisKeyword_1()); }
+	'('
+	{ after(grammarAccess.getCallRuleAccess().getLeftParenthesisKeyword_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group__2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__CallRule__Group__2__Impl
+	rule__CallRule__Group__3
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group__2__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getCallRuleAccess().getGroup_2()); }
+	(rule__CallRule__Group_2__0)?
+	{ after(grammarAccess.getCallRuleAccess().getGroup_2()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group__3
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__CallRule__Group__3__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group__3__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getCallRuleAccess().getRightParenthesisKeyword_3()); }
+	')'
+	{ after(grammarAccess.getCallRuleAccess().getRightParenthesisKeyword_3()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__CallRule__Group_2__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__CallRule__Group_2__0__Impl
+	rule__CallRule__Group_2__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group_2__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getCallRuleAccess().getParametersAssignment_2_0()); }
+	(rule__CallRule__ParametersAssignment_2_0)
+	{ after(grammarAccess.getCallRuleAccess().getParametersAssignment_2_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group_2__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__CallRule__Group_2__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group_2__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getCallRuleAccess().getGroup_2_1()); }
+	(rule__CallRule__Group_2_1__0)*
+	{ after(grammarAccess.getCallRuleAccess().getGroup_2_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__CallRule__Group_2_1__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__CallRule__Group_2_1__0__Impl
+	rule__CallRule__Group_2_1__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group_2_1__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getCallRuleAccess().getCommaKeyword_2_1_0()); }
+	','
+	{ after(grammarAccess.getCallRuleAccess().getCommaKeyword_2_1_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group_2_1__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__CallRule__Group_2_1__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__Group_2_1__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getCallRuleAccess().getParametersAssignment_2_1_1()); }
+	(rule__CallRule__ParametersAssignment_2_1_1)
+	{ after(grammarAccess.getCallRuleAccess().getParametersAssignment_2_1_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__AttributeReferenceRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AttributeReferenceRule__Group__0__Impl
+	rule__AttributeReferenceRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAttributeReferenceRuleAccess().getSelfKeyword_0()); }
+	'self'
+	{ after(grammarAccess.getAttributeReferenceRuleAccess().getSelfKeyword_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AttributeReferenceRule__Group__1__Impl
+	rule__AttributeReferenceRule__Group__2
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_1()); }
+	'.'
+	{ after(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__Group__2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AttributeReferenceRule__Group__2__Impl
+	rule__AttributeReferenceRule__Group__3
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__Group__2__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAssignment_2()); }
+	(rule__AttributeReferenceRule__AttributeAssignment_2)
+	{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAssignment_2()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__Group__3
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AttributeReferenceRule__Group__3__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__Group__3__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAttributeReferenceRuleAccess().getGroup_3()); }
+	(rule__AttributeReferenceRule__Group_3__0)*
+	{ after(grammarAccess.getAttributeReferenceRuleAccess().getGroup_3()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__AttributeReferenceRule__Group_3__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AttributeReferenceRule__Group_3__0__Impl
+	rule__AttributeReferenceRule__Group_3__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__Group_3__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeReferenceTargetAction_3_0()); }
+	()
+	{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeReferenceTargetAction_3_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__Group_3__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AttributeReferenceRule__Group_3__1__Impl
+	rule__AttributeReferenceRule__Group_3__2
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__Group_3__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_3_1()); }
+	'.'
+	{ after(grammarAccess.getAttributeReferenceRuleAccess().getFullStopKeyword_3_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__Group_3__2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AttributeReferenceRule__Group_3__2__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__Group_3__2__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAssignment_3_2()); }
+	(rule__AttributeReferenceRule__AttributeAssignment_3_2)
+	{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAssignment_3_2()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__BaseDataReferenceRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__BaseDataReferenceRule__Group__0__Impl
+	rule__BaseDataReferenceRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__BaseDataReferenceRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getBaseDataReferenceRuleAccess().getDataKeyword_0()); }
+	'data'
+	{ after(grammarAccess.getBaseDataReferenceRuleAccess().getDataKeyword_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__BaseDataReferenceRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__BaseDataReferenceRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__BaseDataReferenceRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionAssignment_1()); }
+	(rule__BaseDataReferenceRule__DefinitionAssignment_1)
+	{ after(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionAssignment_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__StructuredDataDescriptionReferenceRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__StructuredDataDescriptionReferenceRule__Group__0__Impl
+	rule__StructuredDataDescriptionReferenceRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__StructuredDataDescriptionReferenceRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getInstanceKeyword_0()); }
+	'instance'
+	{ after(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getInstanceKeyword_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__StructuredDataDescriptionReferenceRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__StructuredDataDescriptionReferenceRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__StructuredDataDescriptionReferenceRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionAssignment_1()); }
+	(rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1)
+	{ after(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionAssignment_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__InstanceLiteralRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__InstanceLiteralRule__Group__0__Impl
+	rule__InstanceLiteralRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__InstanceLiteralRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionAssignment_0()); }
+	(rule__InstanceLiteralRule__DefinitionAssignment_0)
+	{ after(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionAssignment_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__InstanceLiteralRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__InstanceLiteralRule__Group__1__Impl
+	rule__InstanceLiteralRule__Group__2
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__InstanceLiteralRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getInstanceLiteralRuleAccess().getLeftCurlyBracketKeyword_1()); }
+	'{'
+	{ after(grammarAccess.getInstanceLiteralRuleAccess().getLeftCurlyBracketKeyword_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__InstanceLiteralRule__Group__2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__InstanceLiteralRule__Group__2__Impl
+	rule__InstanceLiteralRule__Group__3
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__InstanceLiteralRule__Group__2__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getInstanceLiteralRuleAccess().getAttributesAssignment_2()); }
+	(rule__InstanceLiteralRule__AttributesAssignment_2)*
+	{ after(grammarAccess.getInstanceLiteralRuleAccess().getAttributesAssignment_2()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__InstanceLiteralRule__Group__3
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__InstanceLiteralRule__Group__3__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__InstanceLiteralRule__Group__3__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getInstanceLiteralRuleAccess().getRightCurlyBracketKeyword_3()); }
+	'}'
+	{ after(grammarAccess.getInstanceLiteralRuleAccess().getRightCurlyBracketKeyword_3()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__AttributeRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AttributeRule__Group__0__Impl
+	rule__AttributeRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAttributeRuleAccess().getDefinitionAssignment_0()); }
+	(rule__AttributeRule__DefinitionAssignment_0)
+	{ after(grammarAccess.getAttributeRuleAccess().getDefinitionAssignment_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AttributeRule__Group__1__Impl
+	rule__AttributeRule__Group__2
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAttributeRuleAccess().getColonEqualsSignKeyword_1()); }
+	':='
+	{ after(grammarAccess.getAttributeRuleAccess().getColonEqualsSignKeyword_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeRule__Group__2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AttributeRule__Group__2__Impl
+	rule__AttributeRule__Group__3
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeRule__Group__2__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAttributeRuleAccess().getValueAssignment_2()); }
+	(rule__AttributeRule__ValueAssignment_2)
+	{ after(grammarAccess.getAttributeRuleAccess().getValueAssignment_2()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeRule__Group__3
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__AttributeRule__Group__3__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeRule__Group__3__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getAttributeRuleAccess().getSemicolonKeyword_3()); }
+	';'
+	{ after(grammarAccess.getAttributeRuleAccess().getSemicolonKeyword_3()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__RealLiteralRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__RealLiteralRule__Group__0__Impl
+	rule__RealLiteralRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__RealLiteralRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getRealLiteralRuleAccess().getLiteralAssignment_0()); }
+	(rule__RealLiteralRule__LiteralAssignment_0)
+	{ after(grammarAccess.getRealLiteralRuleAccess().getLiteralAssignment_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__RealLiteralRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__RealLiteralRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__RealLiteralRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getRealLiteralRuleAccess().getPrefixAssignment_1()); }
+	(rule__RealLiteralRule__PrefixAssignment_1)?
+	{ after(grammarAccess.getRealLiteralRuleAccess().getPrefixAssignment_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__IntegerLiteralRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__IntegerLiteralRule__Group__0__Impl
+	rule__IntegerLiteralRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__IntegerLiteralRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getIntegerLiteralRuleAccess().getLiteralAssignment_0()); }
+	(rule__IntegerLiteralRule__LiteralAssignment_0)
+	{ after(grammarAccess.getIntegerLiteralRuleAccess().getLiteralAssignment_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__IntegerLiteralRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__IntegerLiteralRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__IntegerLiteralRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getIntegerLiteralRuleAccess().getPrefixAssignment_1()); }
+	(rule__IntegerLiteralRule__PrefixAssignment_1)?
+	{ after(grammarAccess.getIntegerLiteralRuleAccess().getPrefixAssignment_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__BooleanLiteralRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__BooleanLiteralRule__Group__0__Impl
+	rule__BooleanLiteralRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__BooleanLiteralRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getBooleanLiteralRuleAccess().getBooleanLiteralAction_0()); }
+	()
+	{ after(grammarAccess.getBooleanLiteralRuleAccess().getBooleanLiteralAction_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__BooleanLiteralRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__BooleanLiteralRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__BooleanLiteralRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getBooleanLiteralRuleAccess().getAlternatives_1()); }
+	(rule__BooleanLiteralRule__Alternatives_1)
+	{ after(grammarAccess.getBooleanLiteralRuleAccess().getAlternatives_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__ConstraintRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ConstraintRule__Group__0__Impl
+	rule__ConstraintRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ConstraintRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getConstraintRuleAccess().getCommercialAtKeyword_0()); }
+	'@'
+	{ after(grammarAccess.getConstraintRuleAccess().getCommercialAtKeyword_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ConstraintRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__ConstraintRule__Group__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ConstraintRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getConstraintRuleAccess().getInstanceLiteralRuleParserRuleCall_1()); }
+	ruleInstanceLiteralRule
+	{ after(grammarAccess.getConstraintRuleAccess().getInstanceLiteralRuleParserRuleCall_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__EnumTypeDefinitionRule__Group__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__EnumTypeDefinitionRule__Group__0__Impl
+	rule__EnumTypeDefinitionRule__Group__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getConstraintsAssignment_0()); }
+	(rule__EnumTypeDefinitionRule__ConstraintsAssignment_0)*
+	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getConstraintsAssignment_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__EnumTypeDefinitionRule__Group__1__Impl
+	rule__EnumTypeDefinitionRule__Group__2
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleAssignment_1()); }
+	(rule__EnumTypeDefinitionRule__ScaleAssignment_1)
+	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleAssignment_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__EnumTypeDefinitionRule__Group__2__Impl
+	rule__EnumTypeDefinitionRule__Group__3
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__2__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getEnumKeyword_2()); }
+	'enum'
+	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getEnumKeyword_2()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__3
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__EnumTypeDefinitionRule__Group__3__Impl
+	rule__EnumTypeDefinitionRule__Group__4
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__3__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getNameAssignment_3()); }
+	(rule__EnumTypeDefinitionRule__NameAssignment_3)
+	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getNameAssignment_3()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__4
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__EnumTypeDefinitionRule__Group__4__Impl
+	rule__EnumTypeDefinitionRule__Group__5
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__4__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getLeftParenthesisKeyword_4()); }
+	'('
+	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getLeftParenthesisKeyword_4()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__5
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__EnumTypeDefinitionRule__Group__5__Impl
+	rule__EnumTypeDefinitionRule__Group__6
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__5__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsAssignment_5()); }
+	(rule__EnumTypeDefinitionRule__LiteralsAssignment_5)
+	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsAssignment_5()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__6
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__EnumTypeDefinitionRule__Group__6__Impl
+	rule__EnumTypeDefinitionRule__Group__7
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__6__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getGroup_6()); }
+	(rule__EnumTypeDefinitionRule__Group_6__0)*
+	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getGroup_6()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__7
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__EnumTypeDefinitionRule__Group__7__Impl
+	rule__EnumTypeDefinitionRule__Group__8
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__7__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getRightParenthesisKeyword_7()); }
+	')'
+	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getRightParenthesisKeyword_7()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__8
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__EnumTypeDefinitionRule__Group__8__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group__8__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getSemicolonKeyword_8()); }
+	';'
+	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getSemicolonKeyword_8()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
+rule__EnumTypeDefinitionRule__Group_6__0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__EnumTypeDefinitionRule__Group_6__0__Impl
+	rule__EnumTypeDefinitionRule__Group_6__1
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group_6__0__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getCommaKeyword_6_0()); }
+	','
+	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getCommaKeyword_6_0()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group_6__1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	rule__EnumTypeDefinitionRule__Group_6__1__Impl
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__Group_6__1__Impl
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+(
+	{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsAssignment_6_1()); }
+	(rule__EnumTypeDefinitionRule__LiteralsAssignment_6_1)
+	{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsAssignment_6_1()); }
+)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+
 rule__ImportRule__Group__0
 	@init {
 		int stackSize = keepStackSize();
@@ -6685,796 +7156,6 @@ rule__DefinitionModelRule__ConstantsAssignment_4_3
 		{ before(grammarAccess.getDefinitionModelRuleAccess().getConstantsConstantDefinitionRuleParserRuleCall_4_3_0()); }
 		ruleConstantDefinitionRule
 		{ after(grammarAccess.getDefinitionModelRuleAccess().getConstantsConstantDefinitionRuleParserRuleCall_4_3_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumLiteralRule__NameAssignment
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getEnumLiteralRuleAccess().getNameStringOrIdParserRuleCall_0()); }
-		ruleStringOrId
-		{ after(grammarAccess.getEnumLiteralRuleAccess().getNameStringOrIdParserRuleCall_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__ConstraintsAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getConstraintsConstraintRuleParserRuleCall_0_0()); }
-		ruleConstraintRule
-		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getConstraintsConstraintRuleParserRuleCall_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__ScaleAssignment_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleScaleTypeEnumRuleCall_1_0()); }
-		ruleScaleType
-		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleScaleTypeEnumRuleCall_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__NameAssignment_3
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getNameStringOrIdParserRuleCall_3_0()); }
-		ruleStringOrId
-		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getNameStringOrIdParserRuleCall_3_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__LiteralsAssignment_5
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsEnumLiteralRuleParserRuleCall_5_0()); }
-		ruleEnumLiteralRule
-		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsEnumLiteralRuleParserRuleCall_5_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__EnumTypeDefinitionRule__LiteralsAssignment_6_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsEnumLiteralRuleParserRuleCall_6_1_0()); }
-		ruleEnumLiteralRule
-		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsEnumLiteralRuleParserRuleCall_6_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__OrExpressionRule__SubExpressionsAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsXorExpressionRuleParserRuleCall_0_0()); }
-		ruleXorExpressionRule
-		{ after(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsXorExpressionRuleParserRuleCall_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__OrExpressionRule__SubExpressionsAssignment_1_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsXorExpressionRuleParserRuleCall_1_1_0()); }
-		ruleXorExpressionRule
-		{ after(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsXorExpressionRuleParserRuleCall_1_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__XorExpressionRule__SubExpressionsAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAndExpressionRuleParserRuleCall_0_0()); }
-		ruleAndExpressionRule
-		{ after(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAndExpressionRuleParserRuleCall_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__XorExpressionRule__SubExpressionsAssignment_1_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAndExpressionRuleParserRuleCall_1_1_0()); }
-		ruleAndExpressionRule
-		{ after(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAndExpressionRuleParserRuleCall_1_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AndExpressionRule__SubExpressionsAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsNotExpressionRuleParserRuleCall_0_0()); }
-		ruleNotExpressionRule
-		{ after(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsNotExpressionRuleParserRuleCall_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AndExpressionRule__SubExpressionsAssignment_1_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsNotExpressionRuleParserRuleCall_1_1_0()); }
-		ruleNotExpressionRule
-		{ after(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsNotExpressionRuleParserRuleCall_1_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__NotExpressionRule__NegatedAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getNotExpressionRuleAccess().getNegatedExclamationMarkKeyword_0_0()); }
-		(
-			{ before(grammarAccess.getNotExpressionRuleAccess().getNegatedExclamationMarkKeyword_0_0()); }
-			'!'
-			{ after(grammarAccess.getNotExpressionRuleAccess().getNegatedExclamationMarkKeyword_0_0()); }
-		)
-		{ after(grammarAccess.getNotExpressionRuleAccess().getNegatedExclamationMarkKeyword_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__NotExpressionRule__OperandAssignment_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getNotExpressionRuleAccess().getOperandComparisonExpressionRuleParserRuleCall_1_0()); }
-		ruleComparisonExpressionRule
-		{ after(grammarAccess.getNotExpressionRuleAccess().getOperandComparisonExpressionRuleParserRuleCall_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ComparisonExpressionRule__LeftOperandAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getComparisonExpressionRuleAccess().getLeftOperandAddOrSubtractExpressionRuleParserRuleCall_0_0()); }
-		ruleAddOrSubtractExpressionRule
-		{ after(grammarAccess.getComparisonExpressionRuleAccess().getLeftOperandAddOrSubtractExpressionRuleParserRuleCall_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ComparisonExpressionRule__ComparisonAssignment_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getComparisonExpressionRuleAccess().getComparisonPartialComparisonExpressionRuleParserRuleCall_1_0()); }
-		rulePartialComparisonExpressionRule
-		{ after(grammarAccess.getComparisonExpressionRuleAccess().getComparisonPartialComparisonExpressionRuleParserRuleCall_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PartialComparisonExpressionRule__OperatorAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getPartialComparisonExpressionRuleAccess().getOperatorComparisonOperatorRuleEnumRuleCall_0_0()); }
-		ruleComparisonOperatorRule
-		{ after(grammarAccess.getPartialComparisonExpressionRuleAccess().getOperatorComparisonOperatorRuleEnumRuleCall_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PartialComparisonExpressionRule__SubExpressionAssignment_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getPartialComparisonExpressionRuleAccess().getSubExpressionAddOrSubtractExpressionRuleParserRuleCall_1_0()); }
-		ruleAddOrSubtractExpressionRule
-		{ after(grammarAccess.getPartialComparisonExpressionRuleAccess().getSubExpressionAddOrSubtractExpressionRuleParserRuleCall_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AddOrSubtractExpressionRule__LeftOperandAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getLeftOperandMultiplyDivideModuloExpressionRuleParserRuleCall_0_0()); }
-		ruleMultiplyDivideModuloExpressionRule
-		{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getLeftOperandMultiplyDivideModuloExpressionRuleParserRuleCall_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_0_0()); }
-		ruleAddOrSubtractOperatorRule
-		{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_0()); }
-		ruleMultiplyDivideModuloExpressionRule
-		{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__MultiplyDivideModuloExpressionRule__LeftOperandAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getLeftOperandPowerOfExpressionRuleParserRuleCall_0_0()); }
-		rulePowerOfExpressionRule
-		{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getLeftOperandPowerOfExpressionRuleParserRuleCall_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_0_0()); }
-		ruleMultiplyDivideModuloOperatorRule
-		{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperandsPowerOfExpressionRuleParserRuleCall_1_1_0()); }
-		rulePowerOfExpressionRule
-		{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperandsPowerOfExpressionRuleParserRuleCall_1_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PowerOfExpressionRule__LeftOperandAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getPowerOfExpressionRuleAccess().getLeftOperandUnaryAddOrSubtractExpressionRuleParserRuleCall_0_0()); }
-		ruleUnaryAddOrSubtractExpressionRule
-		{ after(grammarAccess.getPowerOfExpressionRuleAccess().getLeftOperandUnaryAddOrSubtractExpressionRuleParserRuleCall_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PowerOfExpressionRule__RightOperandAssignment_1_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandPowerOfExpressionRuleParserRuleCall_1_1_0()); }
-		rulePowerOfExpressionRule
-		{ after(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandPowerOfExpressionRuleParserRuleCall_1_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_0_0()); }
-		ruleAddOrSubtractOperatorRule
-		{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionReadExpressionRuleParserRuleCall_1_0()); }
-		ruleReadExpressionRule
-		{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionReadExpressionRuleParserRuleCall_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__ValuesAssignment_2_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getArrayRuleAccess().getValuesOrExpressionRuleParserRuleCall_2_0_0()); }
-		ruleOrExpressionRule
-		{ after(grammarAccess.getArrayRuleAccess().getValuesOrExpressionRuleParserRuleCall_2_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ArrayRule__ValuesAssignment_2_1_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getArrayRuleAccess().getValuesOrExpressionRuleParserRuleCall_2_1_1_0()); }
-		ruleOrExpressionRule
-		{ after(grammarAccess.getArrayRuleAccess().getValuesOrExpressionRuleParserRuleCall_2_1_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ParenthesesRule__SubExpressionAssignment_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getParenthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0()); }
-		ruleExpressionRule
-		{ after(grammarAccess.getParenthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__PathExpressionRule__PathAssignment_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getPathExpressionRuleAccess().getPathSTRINGTerminalRuleCall_1_0()); }
-		RULE_STRING
-		{ after(grammarAccess.getPathExpressionRuleAccess().getPathSTRINGTerminalRuleCall_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__FunctionAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getCallRuleAccess().getFunctionFunctionDefinitionCrossReference_0_0()); }
-		(
-			{ before(grammarAccess.getCallRuleAccess().getFunctionFunctionDefinitionQualifiedNameParserRuleCall_0_0_1()); }
-			ruleQualifiedName
-			{ after(grammarAccess.getCallRuleAccess().getFunctionFunctionDefinitionQualifiedNameParserRuleCall_0_0_1()); }
-		)
-		{ after(grammarAccess.getCallRuleAccess().getFunctionFunctionDefinitionCrossReference_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__ParametersAssignment_2_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getCallRuleAccess().getParametersExpressionRuleParserRuleCall_2_0_0()); }
-		ruleExpressionRule
-		{ after(grammarAccess.getCallRuleAccess().getParametersExpressionRuleParserRuleCall_2_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__CallRule__ParametersAssignment_2_1_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getCallRuleAccess().getParametersExpressionRuleParserRuleCall_2_1_1_0()); }
-		ruleExpressionRule
-		{ after(grammarAccess.getCallRuleAccess().getParametersExpressionRuleParserRuleCall_2_1_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__AttributeAssignment_2
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_2_0()); }
-		(
-			{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionStringOrIdParserRuleCall_2_0_1()); }
-			ruleStringOrId
-			{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionStringOrIdParserRuleCall_2_0_1()); }
-		)
-		{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_2_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeReferenceRule__AttributeAssignment_3_2
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_3_2_0()); }
-		(
-			{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionStringOrIdParserRuleCall_3_2_0_1()); }
-			ruleStringOrId
-			{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionStringOrIdParserRuleCall_3_2_0_1()); }
-		)
-		{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_3_2_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__ValuelDefinitionReferenceRule__DefinitionAssignment
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getValuelDefinitionReferenceRuleAccess().getDefinitionValueDefinitionCrossReference_0()); }
-		(
-			{ before(grammarAccess.getValuelDefinitionReferenceRuleAccess().getDefinitionValueDefinitionQualifiedNameParserRuleCall_0_1()); }
-			ruleQualifiedName
-			{ after(grammarAccess.getValuelDefinitionReferenceRuleAccess().getDefinitionValueDefinitionQualifiedNameParserRuleCall_0_1()); }
-		)
-		{ after(grammarAccess.getValuelDefinitionReferenceRuleAccess().getDefinitionValueDefinitionCrossReference_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__BaseDataReferenceRule__DefinitionAssignment_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionBaseDataDescriptionCrossReference_1_0()); }
-		(
-			{ before(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionBaseDataDescriptionQualifiedNameParserRuleCall_1_0_1()); }
-			ruleQualifiedName
-			{ after(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionBaseDataDescriptionQualifiedNameParserRuleCall_1_0_1()); }
-		)
-		{ after(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionBaseDataDescriptionCrossReference_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionStructuredDataDescriptionCrossReference_1_0()); }
-		(
-			{ before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionStructuredDataDescriptionQualifiedNameParserRuleCall_1_0_1()); }
-			ruleQualifiedName
-			{ after(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionStructuredDataDescriptionQualifiedNameParserRuleCall_1_0_1()); }
-		)
-		{ after(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionStructuredDataDescriptionCrossReference_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__InstanceLiteralRule__DefinitionAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionClassDefinitionCrossReference_0_0()); }
-		(
-			{ before(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionClassDefinitionQualifiedNameParserRuleCall_0_0_1()); }
-			ruleQualifiedName
-			{ after(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionClassDefinitionQualifiedNameParserRuleCall_0_0_1()); }
-		)
-		{ after(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionClassDefinitionCrossReference_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__InstanceLiteralRule__AttributesAssignment_2
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getInstanceLiteralRuleAccess().getAttributesAttributeRuleParserRuleCall_2_0()); }
-		ruleAttributeRule
-		{ after(grammarAccess.getInstanceLiteralRuleAccess().getAttributesAttributeRuleParserRuleCall_2_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeRule__DefinitionAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getAttributeRuleAccess().getDefinitionAttributeDefinitionCrossReference_0_0()); }
-		(
-			{ before(grammarAccess.getAttributeRuleAccess().getDefinitionAttributeDefinitionStringOrIdParserRuleCall_0_0_1()); }
-			ruleStringOrId
-			{ after(grammarAccess.getAttributeRuleAccess().getDefinitionAttributeDefinitionStringOrIdParserRuleCall_0_0_1()); }
-		)
-		{ after(grammarAccess.getAttributeRuleAccess().getDefinitionAttributeDefinitionCrossReference_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__AttributeRule__ValueAssignment_2
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getAttributeRuleAccess().getValueExpressionRuleParserRuleCall_2_0()); }
-		ruleExpressionRule
-		{ after(grammarAccess.getAttributeRuleAccess().getValueExpressionRuleParserRuleCall_2_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__RealLiteralRule__LiteralAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getRealLiteralRuleAccess().getLiteralDOUBLETerminalRuleCall_0_0()); }
-		RULE_DOUBLE
-		{ after(grammarAccess.getRealLiteralRuleAccess().getLiteralDOUBLETerminalRuleCall_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__RealLiteralRule__PrefixAssignment_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getRealLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); }
-		ruleSiPrefixRule
-		{ after(grammarAccess.getRealLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__IntegerLiteralRule__LiteralAssignment_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getIntegerLiteralRuleAccess().getLiteralINTTerminalRuleCall_0_0()); }
-		RULE_INT
-		{ after(grammarAccess.getIntegerLiteralRuleAccess().getLiteralINTTerminalRuleCall_0_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__IntegerLiteralRule__PrefixAssignment_1
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getIntegerLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); }
-		ruleSiPrefixRule
-		{ after(grammarAccess.getIntegerLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__StringLiteralRule__LiteralAssignment
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getStringLiteralRuleAccess().getLiteralSTRINGTerminalRuleCall_0()); }
-		RULE_STRING
-		{ after(grammarAccess.getStringLiteralRuleAccess().getLiteralSTRINGTerminalRuleCall_0()); }
-	)
-;
-finally {
-	restoreStackSize(stackSize);
-}
-
-rule__BooleanLiteralRule__LiteralAssignment_1_0
-	@init {
-		int stackSize = keepStackSize();
-	}
-:
-	(
-		{ before(grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0()); }
-		(
-			{ before(grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0()); }
-			'true'
-			{ after(grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0()); }
-		)
-		{ after(grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0()); }
 	)
 ;
 finally {
@@ -7861,6 +7542,657 @@ finally {
 	restoreStackSize(stackSize);
 }
 
+rule__OrExpressionRule__SubExpressionsAssignment_1_1_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsXorExpressionRuleParserRuleCall_1_1_1_0()); }
+		ruleXorExpressionRule
+		{ after(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsXorExpressionRuleParserRuleCall_1_1_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__XorExpressionRule__SubExpressionsAssignment_1_1_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAndExpressionRuleParserRuleCall_1_1_1_0()); }
+		ruleAndExpressionRule
+		{ after(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAndExpressionRuleParserRuleCall_1_1_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AndExpressionRule__SubExpressionsAssignment_1_1_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsNotExpressionRuleParserRuleCall_1_1_1_0()); }
+		ruleNotExpressionRule
+		{ after(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsNotExpressionRuleParserRuleCall_1_1_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__NotExpressionRule__OperandAssignment_1_2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getNotExpressionRuleAccess().getOperandComparisonExpressionRuleParserRuleCall_1_2_0()); }
+		ruleComparisonExpressionRule
+		{ after(grammarAccess.getNotExpressionRuleAccess().getOperandComparisonExpressionRuleParserRuleCall_1_2_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ComparisonExpressionRule__ComparisonAssignment_1_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getComparisonExpressionRuleAccess().getComparisonPartialComparisonExpressionRuleParserRuleCall_1_1_0()); }
+		rulePartialComparisonExpressionRule
+		{ after(grammarAccess.getComparisonExpressionRuleAccess().getComparisonPartialComparisonExpressionRuleParserRuleCall_1_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PartialComparisonExpressionRule__OperatorAssignment_0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getPartialComparisonExpressionRuleAccess().getOperatorComparisonOperatorRuleEnumRuleCall_0_0()); }
+		ruleComparisonOperatorRule
+		{ after(grammarAccess.getPartialComparisonExpressionRuleAccess().getOperatorComparisonOperatorRuleEnumRuleCall_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PartialComparisonExpressionRule__SubExpressionAssignment_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getPartialComparisonExpressionRuleAccess().getSubExpressionAddOrSubtractExpressionRuleParserRuleCall_1_0()); }
+		ruleAddOrSubtractExpressionRule
+		{ after(grammarAccess.getPartialComparisonExpressionRuleAccess().getSubExpressionAddOrSubtractExpressionRuleParserRuleCall_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AddOrSubtractExpressionRule__OperatorsAssignment_1_1_0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_1_0_0()); }
+		ruleAddOrSubtractOperatorRule
+		{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_1_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AddOrSubtractExpressionRule__OperandsAssignment_1_1_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_1_0()); }
+		ruleMultiplyDivideModuloExpressionRule
+		{ after(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__MultiplyDivideModuloExpressionRule__OperatorsAssignment_1_1_0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_1_0_0()); }
+		ruleMultiplyDivideModuloOperatorRule
+		{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_1_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__MultiplyDivideModuloExpressionRule__OperandsAssignment_1_1_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperandsPowerOfExpressionRuleParserRuleCall_1_1_1_0()); }
+		rulePowerOfExpressionRule
+		{ after(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperandsPowerOfExpressionRuleParserRuleCall_1_1_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PowerOfExpressionRule__RightOperandAssignment_1_2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandPowerOfExpressionRuleParserRuleCall_1_2_0()); }
+		rulePowerOfExpressionRule
+		{ after(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandPowerOfExpressionRuleParserRuleCall_1_2_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_1_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_1_0()); }
+		ruleAddOrSubtractOperatorRule
+		{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__UnaryAddOrSubtractExpressionRule__SubExpressionAssignment_1_2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionPrimaryExpressionRuleParserRuleCall_1_2_0()); }
+		rulePrimaryExpressionRule
+		{ after(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionPrimaryExpressionRuleParserRuleCall_1_2_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__ValuesAssignment_2_0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getArrayRuleAccess().getValuesExpressionRuleParserRuleCall_2_0_0()); }
+		ruleExpressionRule
+		{ after(grammarAccess.getArrayRuleAccess().getValuesExpressionRuleParserRuleCall_2_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ArrayRule__ValuesAssignment_2_1_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getArrayRuleAccess().getValuesExpressionRuleParserRuleCall_2_1_1_0()); }
+		ruleExpressionRule
+		{ after(grammarAccess.getArrayRuleAccess().getValuesExpressionRuleParserRuleCall_2_1_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__PathExpressionRule__PathAssignment_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getPathExpressionRuleAccess().getPathSTRINGTerminalRuleCall_1_0()); }
+		RULE_STRING
+		{ after(grammarAccess.getPathExpressionRuleAccess().getPathSTRINGTerminalRuleCall_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__FunctionAssignment_0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getCallRuleAccess().getFunctionFunctionDefinitionCrossReference_0_0()); }
+		(
+			{ before(grammarAccess.getCallRuleAccess().getFunctionFunctionDefinitionQualifiedNameParserRuleCall_0_0_1()); }
+			ruleQualifiedName
+			{ after(grammarAccess.getCallRuleAccess().getFunctionFunctionDefinitionQualifiedNameParserRuleCall_0_0_1()); }
+		)
+		{ after(grammarAccess.getCallRuleAccess().getFunctionFunctionDefinitionCrossReference_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__ParametersAssignment_2_0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getCallRuleAccess().getParametersExpressionRuleParserRuleCall_2_0_0()); }
+		ruleExpressionRule
+		{ after(grammarAccess.getCallRuleAccess().getParametersExpressionRuleParserRuleCall_2_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__CallRule__ParametersAssignment_2_1_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getCallRuleAccess().getParametersExpressionRuleParserRuleCall_2_1_1_0()); }
+		ruleExpressionRule
+		{ after(grammarAccess.getCallRuleAccess().getParametersExpressionRuleParserRuleCall_2_1_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__AttributeAssignment_2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_2_0()); }
+		(
+			{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionStringOrIdParserRuleCall_2_0_1()); }
+			ruleStringOrId
+			{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionStringOrIdParserRuleCall_2_0_1()); }
+		)
+		{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_2_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeReferenceRule__AttributeAssignment_3_2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_3_2_0()); }
+		(
+			{ before(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionStringOrIdParserRuleCall_3_2_0_1()); }
+			ruleStringOrId
+			{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionStringOrIdParserRuleCall_3_2_0_1()); }
+		)
+		{ after(grammarAccess.getAttributeReferenceRuleAccess().getAttributeAttributeDefinitionCrossReference_3_2_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__ValueDefinitionReferenceRule__DefinitionAssignment
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getValueDefinitionReferenceRuleAccess().getDefinitionValueDefinitionCrossReference_0()); }
+		(
+			{ before(grammarAccess.getValueDefinitionReferenceRuleAccess().getDefinitionValueDefinitionQualifiedNameParserRuleCall_0_1()); }
+			ruleQualifiedName
+			{ after(grammarAccess.getValueDefinitionReferenceRuleAccess().getDefinitionValueDefinitionQualifiedNameParserRuleCall_0_1()); }
+		)
+		{ after(grammarAccess.getValueDefinitionReferenceRuleAccess().getDefinitionValueDefinitionCrossReference_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__BaseDataReferenceRule__DefinitionAssignment_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionBaseDataDescriptionCrossReference_1_0()); }
+		(
+			{ before(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionBaseDataDescriptionQualifiedNameParserRuleCall_1_0_1()); }
+			ruleQualifiedName
+			{ after(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionBaseDataDescriptionQualifiedNameParserRuleCall_1_0_1()); }
+		)
+		{ after(grammarAccess.getBaseDataReferenceRuleAccess().getDefinitionBaseDataDescriptionCrossReference_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__StructuredDataDescriptionReferenceRule__DefinitionAssignment_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionStructuredDataDescriptionCrossReference_1_0()); }
+		(
+			{ before(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionStructuredDataDescriptionQualifiedNameParserRuleCall_1_0_1()); }
+			ruleQualifiedName
+			{ after(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionStructuredDataDescriptionQualifiedNameParserRuleCall_1_0_1()); }
+		)
+		{ after(grammarAccess.getStructuredDataDescriptionReferenceRuleAccess().getDefinitionStructuredDataDescriptionCrossReference_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__InstanceLiteralRule__DefinitionAssignment_0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionClassDefinitionCrossReference_0_0()); }
+		(
+			{ before(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionClassDefinitionQualifiedNameParserRuleCall_0_0_1()); }
+			ruleQualifiedName
+			{ after(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionClassDefinitionQualifiedNameParserRuleCall_0_0_1()); }
+		)
+		{ after(grammarAccess.getInstanceLiteralRuleAccess().getDefinitionClassDefinitionCrossReference_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__InstanceLiteralRule__AttributesAssignment_2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getInstanceLiteralRuleAccess().getAttributesAttributeRuleParserRuleCall_2_0()); }
+		ruleAttributeRule
+		{ after(grammarAccess.getInstanceLiteralRuleAccess().getAttributesAttributeRuleParserRuleCall_2_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeRule__DefinitionAssignment_0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getAttributeRuleAccess().getDefinitionAttributeDefinitionCrossReference_0_0()); }
+		(
+			{ before(grammarAccess.getAttributeRuleAccess().getDefinitionAttributeDefinitionStringOrIdParserRuleCall_0_0_1()); }
+			ruleStringOrId
+			{ after(grammarAccess.getAttributeRuleAccess().getDefinitionAttributeDefinitionStringOrIdParserRuleCall_0_0_1()); }
+		)
+		{ after(grammarAccess.getAttributeRuleAccess().getDefinitionAttributeDefinitionCrossReference_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__AttributeRule__ValueAssignment_2
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getAttributeRuleAccess().getValueExpressionRuleParserRuleCall_2_0()); }
+		ruleExpressionRule
+		{ after(grammarAccess.getAttributeRuleAccess().getValueExpressionRuleParserRuleCall_2_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__RealLiteralRule__LiteralAssignment_0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getRealLiteralRuleAccess().getLiteralDOUBLETerminalRuleCall_0_0()); }
+		RULE_DOUBLE
+		{ after(grammarAccess.getRealLiteralRuleAccess().getLiteralDOUBLETerminalRuleCall_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__RealLiteralRule__PrefixAssignment_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getRealLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); }
+		ruleSiPrefixRule
+		{ after(grammarAccess.getRealLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__IntegerLiteralRule__LiteralAssignment_0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getIntegerLiteralRuleAccess().getLiteralINTTerminalRuleCall_0_0()); }
+		RULE_INT
+		{ after(grammarAccess.getIntegerLiteralRuleAccess().getLiteralINTTerminalRuleCall_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__IntegerLiteralRule__PrefixAssignment_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getIntegerLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); }
+		ruleSiPrefixRule
+		{ after(grammarAccess.getIntegerLiteralRuleAccess().getPrefixSiPrefixRuleParserRuleCall_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__StringLiteralRule__LiteralAssignment
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getStringLiteralRuleAccess().getLiteralSTRINGTerminalRuleCall_0()); }
+		RULE_STRING
+		{ after(grammarAccess.getStringLiteralRuleAccess().getLiteralSTRINGTerminalRuleCall_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__BooleanLiteralRule__LiteralAssignment_1_0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0()); }
+		(
+			{ before(grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0()); }
+			'true'
+			{ after(grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0()); }
+		)
+		{ after(grammarAccess.getBooleanLiteralRuleAccess().getLiteralTrueKeyword_1_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__ConstraintsAssignment_0
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getConstraintsConstraintRuleParserRuleCall_0_0()); }
+		ruleConstraintRule
+		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getConstraintsConstraintRuleParserRuleCall_0_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__ScaleAssignment_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleScaleTypeEnumRuleCall_1_0()); }
+		ruleScaleType
+		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleScaleTypeEnumRuleCall_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__NameAssignment_3
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getNameStringOrIdParserRuleCall_3_0()); }
+		ruleStringOrId
+		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getNameStringOrIdParserRuleCall_3_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__LiteralsAssignment_5
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsEnumLiteralRuleParserRuleCall_5_0()); }
+		ruleEnumLiteralRule
+		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsEnumLiteralRuleParserRuleCall_5_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumTypeDefinitionRule__LiteralsAssignment_6_1
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsEnumLiteralRuleParserRuleCall_6_1_0()); }
+		ruleEnumLiteralRule
+		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getLiteralsEnumLiteralRuleParserRuleCall_6_1_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
+rule__EnumLiteralRule__NameAssignment
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getEnumLiteralRuleAccess().getNameStringOrIdParserRuleCall_0()); }
+		ruleStringOrId
+		{ after(grammarAccess.getEnumLiteralRuleAccess().getNameStringOrIdParserRuleCall_0()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
 rule__ImportRule__LanguageAssignment_1
 	@init {
 		int stackSize = keepStackSize();
@@ -7895,6 +8227,8 @@ fragment RULE_DIGIT : '0'..'9';
 
 fragment RULE_EXPONENT : ('e'|'E') ('+'|'-')? RULE_DIGIT+;
 
+RULE_ID : ('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
+
 RULE_INT : RULE_DIGIT+;
 
 RULE_DOUBLE : (RULE_DIGIT+ RULE_EXPONENT|RULE_DIGIT+ '.' RULE_DIGIT* RULE_EXPONENT?);
@@ -7902,8 +8236,6 @@ RULE_DOUBLE : (RULE_DIGIT+ RULE_EXPONENT|RULE_DIGIT+ '.' RULE_DIGIT* RULE_EXPONE
 RULE_STRING : '"' ('\\' .|~(('\\'|'"')))* '"';
 
 RULE_QUOTED_ID : '\'' ('\\' .|~(('\\'|'\'')))* '\'';
-
-RULE_ID : '^'? ('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
 
 RULE_ML_COMMENT : '/*' ( options {greedy=false;} : . )*'*/';
 

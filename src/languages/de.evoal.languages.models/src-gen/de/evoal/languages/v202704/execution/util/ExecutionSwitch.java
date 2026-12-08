@@ -3,10 +3,9 @@
  */
 package de.evoal.languages.v202704.execution.util;
 
-import de.evoal.languages.v202704.base.expressions.ConstantExpression;
-import de.evoal.languages.v202704.base.expressions.Expression;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
-import de.evoal.languages.v202704.base.expressions.ValueReference;
+import de.evoal.languages.v202704.base.definitions.Constrained;
+import de.evoal.languages.v202704.base.definitions.Definition;
+import de.evoal.languages.v202704.base.definitions.ValueDefinition;
 
 import de.evoal.languages.v202704.execution.*;
 
@@ -119,17 +118,7 @@ public class ExecutionSwitch<T> extends Switch<T>
 			{
 				CallModelFunction callModelFunction = (CallModelFunction)theEObject;
 				T result = caseCallModelFunction(callModelFunction);
-				if (result == null) result = caseCallStatement(callModelFunction);
 				if (result == null) result = caseStatement(callModelFunction);
-				if (result == null) result = defaultCase(theEObject);
-				return result;
-			}
-			case ExecutionPackage.CALL_BUILTIN_FUNCTION:
-			{
-				CallBuiltinFunction callBuiltinFunction = (CallBuiltinFunction)theEObject;
-				T result = caseCallBuiltinFunction(callBuiltinFunction);
-				if (result == null) result = caseCallStatement(callBuiltinFunction);
-				if (result == null) result = caseStatement(callBuiltinFunction);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
@@ -172,29 +161,13 @@ public class ExecutionSwitch<T> extends Switch<T>
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExecutionPackage.VARIABLE_REFERENCE:
-			{
-				VariableReference variableReference = (VariableReference)theEObject;
-				T result = caseVariableReference(variableReference);
-				if (result == null) result = caseValueReference(variableReference);
-				if (result == null) result = caseConstantExpression(variableReference);
-				if (result == null) result = caseReadExpression(variableReference);
-				if (result == null) result = caseExpression(variableReference);
-				if (result == null) result = defaultCase(theEObject);
-				return result;
-			}
-			case ExecutionPackage.VARIABLE:
-			{
-				Variable variable = (Variable)theEObject;
-				T result = caseVariable(variable);
-				if (result == null) result = defaultCase(theEObject);
-				return result;
-			}
 			case ExecutionPackage.NAMED_VARIABLE:
 			{
 				NamedVariable namedVariable = (NamedVariable)theEObject;
 				T result = caseNamedVariable(namedVariable);
-				if (result == null) result = caseVariable(namedVariable);
+				if (result == null) result = caseValueDefinition(namedVariable);
+				if (result == null) result = caseDefinition(namedVariable);
+				if (result == null) result = caseConstrained(namedVariable);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
@@ -299,22 +272,6 @@ public class ExecutionSwitch<T> extends Switch<T>
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Call Builtin Function</em>'.
-	 * <!-- begin-user-doc -->
-	 * This implementation returns null;
-	 * returning a non-null result will terminate the switch.
-	 * <!-- end-user-doc -->
-	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Call Builtin Function</em>'.
-	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
-	 * @generated
-	 */
-	public T caseCallBuiltinFunction(CallBuiltinFunction object)
-	{
-		return null;
-	}
-
-	/**
 	 * Returns the result of interpreting the object as an instance of '<em>Block</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
@@ -395,38 +352,6 @@ public class ExecutionSwitch<T> extends Switch<T>
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Variable Reference</em>'.
-	 * <!-- begin-user-doc -->
-	 * This implementation returns null;
-	 * returning a non-null result will terminate the switch.
-	 * <!-- end-user-doc -->
-	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Variable Reference</em>'.
-	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
-	 * @generated
-	 */
-	public T caseVariableReference(VariableReference object)
-	{
-		return null;
-	}
-
-	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Variable</em>'.
-	 * <!-- begin-user-doc -->
-	 * This implementation returns null;
-	 * returning a non-null result will terminate the switch.
-	 * <!-- end-user-doc -->
-	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Variable</em>'.
-	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
-	 * @generated
-	 */
-	public T caseVariable(Variable object)
-	{
-		return null;
-	}
-
-	/**
 	 * Returns the result of interpreting the object as an instance of '<em>Named Variable</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
@@ -443,65 +368,49 @@ public class ExecutionSwitch<T> extends Switch<T>
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Expression</em>'.
+	 * Returns the result of interpreting the object as an instance of '<em>Constrained</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
 	 * returning a non-null result will terminate the switch.
 	 * <!-- end-user-doc -->
 	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Expression</em>'.
+	 * @return the result of interpreting the object as an instance of '<em>Constrained</em>'.
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseExpression(Expression object)
+	public T caseConstrained(Constrained object)
 	{
 		return null;
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Read Expression</em>'.
+	 * Returns the result of interpreting the object as an instance of '<em>Definition</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
 	 * returning a non-null result will terminate the switch.
 	 * <!-- end-user-doc -->
 	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Read Expression</em>'.
+	 * @return the result of interpreting the object as an instance of '<em>Definition</em>'.
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseReadExpression(ReadExpression object)
+	public T caseDefinition(Definition object)
 	{
 		return null;
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Constant Expression</em>'.
+	 * Returns the result of interpreting the object as an instance of '<em>Value Definition</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
 	 * returning a non-null result will terminate the switch.
 	 * <!-- end-user-doc -->
 	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Constant Expression</em>'.
+	 * @return the result of interpreting the object as an instance of '<em>Value Definition</em>'.
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseConstantExpression(ConstantExpression object)
-	{
-		return null;
-	}
-
-	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Value Reference</em>'.
-	 * <!-- begin-user-doc -->
-	 * This implementation returns null;
-	 * returning a non-null result will terminate the switch.
-	 * <!-- end-user-doc -->
-	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Value Reference</em>'.
-	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
-	 * @generated
-	 */
-	public T caseValueReference(ValueReference object)
+	public T caseValueDefinition(ValueDefinition object)
 	{
 		return null;
 	}

@@ -74,7 +74,7 @@ public class MLLModelConverter extends GeneratorSwitch<Object> {
     /**
      * The variable mapping from the input model to the output model.
      */
-    private final Map<Variable, Variable> variableMapping = new HashMap<>();
+    private final Map<NamedVariable, NamedVariable> variableMapping = new HashMap<>();
 
     /**
      * The space definition of the pipeline.
@@ -92,7 +92,7 @@ public class MLLModelConverter extends GeneratorSwitch<Object> {
         this.space = space;
         this.useCases = useCaseAttributes;
         this.transformer = transformer;
-        this.exprConverter = new ExpressionConverter(this);
+        this.exprConverter = new ExpressionConverter(this, variableMapping);
         this.execConverter = new ExecutionModelConverter(variableMapping, exprConverter);
     }
 
@@ -116,7 +116,7 @@ public class MLLModelConverter extends GeneratorSwitch<Object> {
                 .map(this::caseImport)
                 .forEachOrdered(outputModule.getImports()::add);
 
-        final List<Variable> variables = new ArrayList<>();
+        final List<NamedVariable> variables = new ArrayList<>();
 
         // convert pre-defined pipelines
         Stream.of(

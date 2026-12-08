@@ -9,7 +9,6 @@ import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
 import de.evoal.languages.v202704.base.expressions.*;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.languages.v202704.execution.*;
-import de.evoal.languages.v202704.execution.VariableReference;
 import de.evoal.languages.v202704.generator.*;
 import de.evoal.languages.v202704.generator.util.GeneratorSwitch;
 import de.evoal.models.v202704.pipeline.PipelineFactory;
@@ -49,7 +48,11 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
     public static final String LIMIT_PIPELINE = "limit-count";
 
     private final Map<String, EStructuralFeature> features = new HashMap<>();
-    private final Map<Variable, Variable> pipelines = new HashMap<>();
+
+    /**
+     * The variables of the program by those of the module: pipelines and loop variables.
+     */
+    private final Map<NamedVariable, NamedVariable> variables = new HashMap<>();
 
     /**
      * The data space of the generator.
@@ -61,7 +64,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
      */
     private final ModelTransformer transformer;
 
-    private final ExecutionDSLConverter converter = new ExecutionDSLConverter(this, pipelines);
+    private final ExecutionDSLConverter converter = new ExecutionDSLConverter(this, variables);
     private PipelineModule module;
 
     /**
@@ -133,7 +136,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
             result.getSteps().add((de.evoal.models.v202704.pipeline.Step) doSwitch(step));
         }
 
-        pipelines.put(obj, result);
+        variables.put(obj, result);
 
         return result;
     }
@@ -168,7 +171,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
         final de.evoal.models.v202704.pipeline.PipelineStep result = pipeFactory.createPipelineStep();
 
         final de.evoal.models.v202704.pipeline.PipelineDefinition definition =
-                (de.evoal.models.v202704.pipeline.PipelineDefinition) pipelines.get(obj.getDefinition());
+                (de.evoal.models.v202704.pipeline.PipelineDefinition) variables.get(obj.getDefinition());
 
         result.setDefinition(definition);
 
@@ -192,26 +195,25 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
                 .findFirst()
                 .get();
 
-        final de.evoal.languages.v202704.execution.CallBuiltinFunction result = execFactory.createCallBuiltinFunction();
-        result.setDefinition(generateFunction);
+        final Call call = exprFactory.createCall();
+        call.setFunction(generateFunction);
 
         // the file name may contain ${variables}, it is resolved by the generate function
         final StringLiteral filename = exprFactory.createStringLiteral();
         filename.setLiteral(obj.getFile());
 
-        result.getParameters().add(filename);
+        call.getParameters().add(filename);
 
         if(!obj.isAll()) {
             final Literal count = EcoreUtil.copy(obj.getCount());
-            result.getParameters().add(count);
+            call.getParameters().add(count);
         }
 
         final Array pipelines = exprFactory.createArray();
         pipelines.getValues().add(referenceTo(createPipeline(EMPTY_PIPELINE, type("io.dl", "empty"), Map.of())));
         obj.getPipelines()
                 .stream()
-                .map(VariableReference::getVariable)
-                .map(this.pipelines::get)
+                .map(variables::get)
                 .map(this::referenceTo)
                 .forEach(pipelines.getValues()::add);
 
@@ -223,7 +225,10 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
         ((de.evoal.models.v202704.pipeline.ConcreteStep) writer.getSteps().get(0)).getReads().addAll(space);
         pipelines.getValues().add(referenceTo(writer));
 
-        result.getParameters().add(pipelines);
+        call.getParameters().add(pipelines);
+
+        final CallStatement result = execFactory.createCallStatement();
+        result.setCall(call);
 
         return result;
     }
@@ -250,9 +255,9 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
         return definition;
     }
 
-    private VariableReference referenceTo(final Variable variable) {
-        final VariableReference reference = execFactory.createVariableReference();
-        reference.setVariable(variable);
+    private ValueDefinitionReference referenceTo(final NamedVariable variable) {
+        final ValueDefinitionReference reference = exprFactory.createValueDefinitionReference();
+        reference.setDefinition(variable);
         return reference;
     }
 
@@ -261,8 +266,8 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
      * @return A reference to the converted pipeline.
      * @throws IllegalArgumentException if the module defines no pipeline of this name.
      */
-    VariableReference referenceToPipeline(final String name) {
-        return pipelines.entrySet()
+    ValueDefinitionReference referenceToPipeline(final String name) {
+        return variables.entrySet()
                         .stream()
                         .filter(e -> e.getKey() instanceof PipelineDefinition definition && name.equals(definition.getName()))
                         .map(Map.Entry::getValue)
@@ -270,7 +275,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
                         .map(this::referenceTo)
                         .orElseThrow(() -> new IllegalArgumentException(
                                 "The module defines no pipeline '" + name + "'; its pipelines are "
-                                + pipelines.keySet()
+                                + variables.keySet()
                                            .stream()
                                            .filter(PipelineDefinition.class::isInstance)
                                            .map(p -> "'" + ((PipelineDefinition) p).getName() + "'")

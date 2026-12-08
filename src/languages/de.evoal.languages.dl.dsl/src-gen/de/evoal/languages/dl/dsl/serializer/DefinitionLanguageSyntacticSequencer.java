@@ -12,6 +12,8 @@ import org.eclipse.xtext.IGrammarAccess;
 import org.eclipse.xtext.RuleCall;
 import org.eclipse.xtext.nodemodel.INode;
 import org.eclipse.xtext.serializer.analysis.GrammarAlias.AbstractElementAlias;
+import org.eclipse.xtext.serializer.analysis.GrammarAlias.TokenAlias;
+import org.eclipse.xtext.serializer.analysis.ISyntacticSequencerPDAProvider.ISynNavigable;
 import org.eclipse.xtext.serializer.analysis.ISyntacticSequencerPDAProvider.ISynTransition;
 import org.eclipse.xtext.serializer.sequencer.AbstractSyntacticSequencer;
 
@@ -19,10 +21,14 @@ import org.eclipse.xtext.serializer.sequencer.AbstractSyntacticSequencer;
 public class DefinitionLanguageSyntacticSequencer extends AbstractSyntacticSequencer {
 
 	protected DefinitionLanguageGrammarAccess grammarAccess;
+	protected AbstractElementAlias match_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_a;
+	protected AbstractElementAlias match_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_p;
 	
 	@Inject
 	protected void init(IGrammarAccess access) {
 		grammarAccess = (DefinitionLanguageGrammarAccess) access;
+		match_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_a = new TokenAlias(true, true, grammarAccess.getPrimaryExpressionRuleAccess().getLeftParenthesisKeyword_3_0());
+		match_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_p = new TokenAlias(true, false, grammarAccess.getPrimaryExpressionRuleAccess().getLeftParenthesisKeyword_3_0());
 	}
 	
 	@Override
@@ -37,8 +43,71 @@ public class DefinitionLanguageSyntacticSequencer extends AbstractSyntacticSeque
 		List<INode> transitionNodes = collectNodes(fromNode, toNode);
 		for (AbstractElementAlias syntax : transition.getAmbiguousSyntaxes()) {
 			List<INode> syntaxNodes = getNodesFor(transitionNodes, syntax);
-			acceptNodes(getLastNavigableState(), syntaxNodes);
+			if (match_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_a.equals(syntax))
+				emit_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_a(semanticObject, getLastNavigableState(), syntaxNodes);
+			else if (match_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_p.equals(syntax))
+				emit_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_p(semanticObject, getLastNavigableState(), syntaxNodes);
+			else acceptNodes(getLastNavigableState(), syntaxNodes);
 		}
 	}
 
+	/**
+	 * <pre>
+	 * Ambiguous syntax:
+	 *     '('*
+	 *
+	 * This ambiguous syntax occurs at:
+	 *     (rule start) (ambiguity) '!' operand=ComparisonExpressionRule
+	 *     (rule start) (ambiguity) '[' ']' (rule start)
+	 *     (rule start) (ambiguity) '[' values+=ExpressionRule
+	 *     (rule start) (ambiguity) 'data' definition=[BaseDataDescription|QualifiedName]
+	 *     (rule start) (ambiguity) 'false' (rule start)
+	 *     (rule start) (ambiguity) 'instance' definition=[StructuredDataDescription|QualifiedName]
+	 *     (rule start) (ambiguity) 'path' path=STRING
+	 *     (rule start) (ambiguity) 'self' '.' attribute=[AttributeDefinition|StringOrId]
+	 *     (rule start) (ambiguity) definition=[ClassDefinition|QualifiedName]
+	 *     (rule start) (ambiguity) definition=[ValueDefinition|QualifiedName]
+	 *     (rule start) (ambiguity) function=[FunctionDefinition|QualifiedName]
+	 *     (rule start) (ambiguity) literal=DOUBLE
+	 *     (rule start) (ambiguity) literal=INT
+	 *     (rule start) (ambiguity) literal=STRING
+	 *     (rule start) (ambiguity) literal?='true'
+	 *     (rule start) (ambiguity) operators+=AddOrSubtractOperatorRule
+	 *     (rule start) (ambiguity) {AddOrSubtractExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {AndExpression.subExpressions+=}
+	 *     (rule start) (ambiguity) {AttributeReference.target=}
+	 *     (rule start) (ambiguity) {ComparisonExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {MultiplyDivideModuloExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {OrExpression.subExpressions+=}
+	 *     (rule start) (ambiguity) {PowerOfExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {XorExpression.subExpressions+=}
+	 
+	 * </pre>
+	 */
+	protected void emit_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_a(EObject semanticObject, ISynNavigable transition, List<INode> nodes) {
+		acceptNodes(transition, nodes);
+	}
+	
+	/**
+	 * <pre>
+	 * Ambiguous syntax:
+	 *     '('+
+	 *
+	 * This ambiguous syntax occurs at:
+	 *     (rule start) (ambiguity) '!' operand=ComparisonExpressionRule
+	 *     (rule start) (ambiguity) operators+=AddOrSubtractOperatorRule
+	 *     (rule start) (ambiguity) {AddOrSubtractExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {AndExpression.subExpressions+=}
+	 *     (rule start) (ambiguity) {ComparisonExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {MultiplyDivideModuloExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {OrExpression.subExpressions+=}
+	 *     (rule start) (ambiguity) {PowerOfExpression.leftOperand=}
+	 *     (rule start) (ambiguity) {XorExpression.subExpressions+=}
+	 
+	 * </pre>
+	 */
+	protected void emit_PrimaryExpressionRule_LeftParenthesisKeyword_3_0_p(EObject semanticObject, ISynNavigable transition, List<INode> nodes) {
+		acceptNodes(transition, nodes);
+	}
+	
 }

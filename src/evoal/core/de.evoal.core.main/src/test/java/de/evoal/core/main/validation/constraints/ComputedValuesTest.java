@@ -19,7 +19,6 @@ import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import static de.evoal.core.main.validation.constraints.Expressions.integer;
 import static de.evoal.core.main.validation.constraints.Expressions.product;
 import static de.evoal.core.main.validation.constraints.Expressions.real;
-import static de.evoal.core.main.validation.constraints.Expressions.term;
 import static de.evoal.core.main.validation.constraints.Expressions.unary;
 
 /**
@@ -73,7 +72,7 @@ public class ComputedValuesTest {
         public void aNegatedValueKeepsItsSign() {
             // given
             // - 0.5 (the former checker read 0.5)
-            final Expression negative = term(unary(real(0.5), AddOrSubtractOperator.SUBTRACT));
+            final Expression negative = unary(real(0.5), AddOrSubtractOperator.SUBTRACT);
             final LowerBoundaryChecker nonNegative = new LowerBoundaryChecker(0.0, true);
 
             // when
@@ -106,12 +105,12 @@ public class ComputedValuesTest {
             // given
             final ConstantDefinition constant = DefinitionsFactory.eINSTANCE.createConstantDefinition();
             constant.setName("rate");
-            constant.setValue(term(real(1.5)));
+            constant.setValue(real(1.5));
 
             final ValueDefinitionReference reference = ExpressionsFactory.eINSTANCE.createValueDefinitionReference();
             reference.setDefinition(constant);
 
-            final Expression value = term(reference);
+            final Expression value = reference;
             final UpperBoundaryChecker atMostOne = new UpperBoundaryChecker(1.0, true);
 
             // when

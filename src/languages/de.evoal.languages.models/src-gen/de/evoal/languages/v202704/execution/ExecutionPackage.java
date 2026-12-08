@@ -3,7 +3,7 @@
  */
 package de.evoal.languages.v202704.execution;
 
-import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
+import de.evoal.languages.v202704.base.definitions.DefinitionsPackage;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -200,13 +200,22 @@ public interface ExecutionPackage extends EPackage
 	int CALL_STATEMENT = 4;
 
 	/**
+	 * The feature id for the '<em><b>Call</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CALL_STATEMENT__CALL = STATEMENT_FEATURE_COUNT + 0;
+
+	/**
 	 * The number of structural features of the '<em>Call Statement</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CALL_STATEMENT_FEATURE_COUNT = STATEMENT_FEATURE_COUNT + 0;
+	int CALL_STATEMENT_FEATURE_COUNT = STATEMENT_FEATURE_COUNT + 1;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.execution.impl.CallModelFunctionImpl <em>Call Model Function</em>}' class.
@@ -225,7 +234,7 @@ public interface ExecutionPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int CALL_MODEL_FUNCTION__FUNCTION = CALL_STATEMENT_FEATURE_COUNT + 0;
+	int CALL_MODEL_FUNCTION__FUNCTION = STATEMENT_FEATURE_COUNT + 0;
 
 	/**
 	 * The number of structural features of the '<em>Call Model Function</em>' class.
@@ -234,44 +243,7 @@ public interface ExecutionPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int CALL_MODEL_FUNCTION_FEATURE_COUNT = CALL_STATEMENT_FEATURE_COUNT + 1;
-
-	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.execution.impl.CallBuiltinFunctionImpl <em>Call Builtin Function</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.execution.impl.CallBuiltinFunctionImpl
-	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getCallBuiltinFunction()
-	 * @generated
-	 */
-	int CALL_BUILTIN_FUNCTION = 6;
-
-	/**
-	 * The feature id for the '<em><b>Definition</b></em>' reference.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CALL_BUILTIN_FUNCTION__DEFINITION = CALL_STATEMENT_FEATURE_COUNT + 0;
-
-	/**
-	 * The feature id for the '<em><b>Parameters</b></em>' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CALL_BUILTIN_FUNCTION__PARAMETERS = CALL_STATEMENT_FEATURE_COUNT + 1;
-
-	/**
-	 * The number of structural features of the '<em>Call Builtin Function</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CALL_BUILTIN_FUNCTION_FEATURE_COUNT = CALL_STATEMENT_FEATURE_COUNT + 2;
+	int CALL_MODEL_FUNCTION_FEATURE_COUNT = STATEMENT_FEATURE_COUNT + 1;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.execution.impl.BlockImpl <em>Block</em>}' class.
@@ -281,7 +253,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getBlock()
 	 * @generated
 	 */
-	int BLOCK = 7;
+	int BLOCK = 6;
 
 	/**
 	 * The feature id for the '<em><b>Statements</b></em>' containment reference list.
@@ -309,7 +281,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getForStatement()
 	 * @generated
 	 */
-	int FOR_STATEMENT = 8;
+	int FOR_STATEMENT = 7;
 
 	/**
 	 * The feature id for the '<em><b>Var</b></em>' containment reference.
@@ -355,7 +327,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getRange()
 	 * @generated
 	 */
-	int RANGE = 9;
+	int RANGE = 8;
 
 	/**
 	 * The number of structural features of the '<em>Range</em>' class.
@@ -374,7 +346,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getCounterRange()
 	 * @generated
 	 */
-	int COUNTER_RANGE = 10;
+	int COUNTER_RANGE = 9;
 
 	/**
 	 * The feature id for the '<em><b>Start</b></em>' containment reference.
@@ -420,7 +392,7 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getValueRange()
 	 * @generated
 	 */
-	int VALUE_RANGE = 11;
+	int VALUE_RANGE = 10;
 
 	/**
 	 * The feature id for the '<em><b>Elements</b></em>' containment reference list.
@@ -441,53 +413,6 @@ public interface ExecutionPackage extends EPackage
 	int VALUE_RANGE_FEATURE_COUNT = RANGE_FEATURE_COUNT + 1;
 
 	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.execution.impl.VariableReferenceImpl <em>Variable Reference</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.execution.impl.VariableReferenceImpl
-	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getVariableReference()
-	 * @generated
-	 */
-	int VARIABLE_REFERENCE = 12;
-
-	/**
-	 * The feature id for the '<em><b>Variable</b></em>' reference.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int VARIABLE_REFERENCE__VARIABLE = ExpressionsPackage.VALUE_REFERENCE_FEATURE_COUNT + 0;
-
-	/**
-	 * The number of structural features of the '<em>Variable Reference</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int VARIABLE_REFERENCE_FEATURE_COUNT = ExpressionsPackage.VALUE_REFERENCE_FEATURE_COUNT + 1;
-
-	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.execution.impl.VariableImpl <em>Variable</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.execution.impl.VariableImpl
-	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getVariable()
-	 * @generated
-	 */
-	int VARIABLE = 13;
-
-	/**
-	 * The number of structural features of the '<em>Variable</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int VARIABLE_FEATURE_COUNT = 0;
-
-	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.execution.impl.NamedVariableImpl <em>Named Variable</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -495,7 +420,16 @@ public interface ExecutionPackage extends EPackage
 	 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getNamedVariable()
 	 * @generated
 	 */
-	int NAMED_VARIABLE = 14;
+	int NAMED_VARIABLE = 11;
+
+	/**
+	 * The feature id for the '<em><b>Constraints</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NAMED_VARIABLE__CONSTRAINTS = DefinitionsPackage.VALUE_DEFINITION__CONSTRAINTS;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -504,7 +438,16 @@ public interface ExecutionPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int NAMED_VARIABLE__NAME = VARIABLE_FEATURE_COUNT + 0;
+	int NAMED_VARIABLE__NAME = DefinitionsPackage.VALUE_DEFINITION__NAME;
+
+	/**
+	 * The feature id for the '<em><b>EAnnotations</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NAMED_VARIABLE__EANNOTATIONS = DefinitionsPackage.VALUE_DEFINITION__EANNOTATIONS;
 
 	/**
 	 * The number of structural features of the '<em>Named Variable</em>' class.
@@ -513,7 +456,7 @@ public interface ExecutionPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int NAMED_VARIABLE_FEATURE_COUNT = VARIABLE_FEATURE_COUNT + 1;
+	int NAMED_VARIABLE_FEATURE_COUNT = DefinitionsPackage.VALUE_DEFINITION_FEATURE_COUNT + 0;
 
 
 	/**
@@ -633,6 +576,17 @@ public interface ExecutionPackage extends EPackage
 	EClass getCallStatement();
 
 	/**
+	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.execution.CallStatement#getCall <em>Call</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Call</em>'.
+	 * @see de.evoal.languages.v202704.execution.CallStatement#getCall()
+	 * @see #getCallStatement()
+	 * @generated
+	 */
+	EReference getCallStatement_Call();
+
+	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.execution.CallModelFunction <em>Call Model Function</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -652,38 +606,6 @@ public interface ExecutionPackage extends EPackage
 	 * @generated
 	 */
 	EReference getCallModelFunction_Function();
-
-	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.execution.CallBuiltinFunction <em>Call Builtin Function</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Call Builtin Function</em>'.
-	 * @see de.evoal.languages.v202704.execution.CallBuiltinFunction
-	 * @generated
-	 */
-	EClass getCallBuiltinFunction();
-
-	/**
-	 * Returns the meta object for the reference '{@link de.evoal.languages.v202704.execution.CallBuiltinFunction#getDefinition <em>Definition</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the reference '<em>Definition</em>'.
-	 * @see de.evoal.languages.v202704.execution.CallBuiltinFunction#getDefinition()
-	 * @see #getCallBuiltinFunction()
-	 * @generated
-	 */
-	EReference getCallBuiltinFunction_Definition();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link de.evoal.languages.v202704.execution.CallBuiltinFunction#getParameters <em>Parameters</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Parameters</em>'.
-	 * @see de.evoal.languages.v202704.execution.CallBuiltinFunction#getParameters()
-	 * @see #getCallBuiltinFunction()
-	 * @generated
-	 */
-	EReference getCallBuiltinFunction_Parameters();
 
 	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.execution.Block <em>Block</em>}'.
@@ -824,37 +746,6 @@ public interface ExecutionPackage extends EPackage
 	EReference getValueRange_Elements();
 
 	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.execution.VariableReference <em>Variable Reference</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Variable Reference</em>'.
-	 * @see de.evoal.languages.v202704.execution.VariableReference
-	 * @generated
-	 */
-	EClass getVariableReference();
-
-	/**
-	 * Returns the meta object for the reference '{@link de.evoal.languages.v202704.execution.VariableReference#getVariable <em>Variable</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the reference '<em>Variable</em>'.
-	 * @see de.evoal.languages.v202704.execution.VariableReference#getVariable()
-	 * @see #getVariableReference()
-	 * @generated
-	 */
-	EReference getVariableReference_Variable();
-
-	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.execution.Variable <em>Variable</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Variable</em>'.
-	 * @see de.evoal.languages.v202704.execution.Variable
-	 * @generated
-	 */
-	EClass getVariable();
-
-	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.execution.NamedVariable <em>Named Variable</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -863,17 +754,6 @@ public interface ExecutionPackage extends EPackage
 	 * @generated
 	 */
 	EClass getNamedVariable();
-
-	/**
-	 * Returns the meta object for the attribute '{@link de.evoal.languages.v202704.execution.NamedVariable#getName <em>Name</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Name</em>'.
-	 * @see de.evoal.languages.v202704.execution.NamedVariable#getName()
-	 * @see #getNamedVariable()
-	 * @generated
-	 */
-	EAttribute getNamedVariable_Name();
 
 	/**
 	 * Returns the factory that creates the instances of the model.
@@ -997,6 +877,14 @@ public interface ExecutionPackage extends EPackage
 		EClass CALL_STATEMENT = eINSTANCE.getCallStatement();
 
 		/**
+		 * The meta object literal for the '<em><b>Call</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CALL_STATEMENT__CALL = eINSTANCE.getCallStatement_Call();
+
+		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.execution.impl.CallModelFunctionImpl <em>Call Model Function</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -1013,32 +901,6 @@ public interface ExecutionPackage extends EPackage
 		 * @generated
 		 */
 		EReference CALL_MODEL_FUNCTION__FUNCTION = eINSTANCE.getCallModelFunction_Function();
-
-		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.execution.impl.CallBuiltinFunctionImpl <em>Call Builtin Function</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.execution.impl.CallBuiltinFunctionImpl
-		 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getCallBuiltinFunction()
-		 * @generated
-		 */
-		EClass CALL_BUILTIN_FUNCTION = eINSTANCE.getCallBuiltinFunction();
-
-		/**
-		 * The meta object literal for the '<em><b>Definition</b></em>' reference feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference CALL_BUILTIN_FUNCTION__DEFINITION = eINSTANCE.getCallBuiltinFunction_Definition();
-
-		/**
-		 * The meta object literal for the '<em><b>Parameters</b></em>' containment reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference CALL_BUILTIN_FUNCTION__PARAMETERS = eINSTANCE.getCallBuiltinFunction_Parameters();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.execution.impl.BlockImpl <em>Block</em>}' class.
@@ -1155,34 +1017,6 @@ public interface ExecutionPackage extends EPackage
 		EReference VALUE_RANGE__ELEMENTS = eINSTANCE.getValueRange_Elements();
 
 		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.execution.impl.VariableReferenceImpl <em>Variable Reference</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.execution.impl.VariableReferenceImpl
-		 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getVariableReference()
-		 * @generated
-		 */
-		EClass VARIABLE_REFERENCE = eINSTANCE.getVariableReference();
-
-		/**
-		 * The meta object literal for the '<em><b>Variable</b></em>' reference feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference VARIABLE_REFERENCE__VARIABLE = eINSTANCE.getVariableReference_Variable();
-
-		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.execution.impl.VariableImpl <em>Variable</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.execution.impl.VariableImpl
-		 * @see de.evoal.languages.v202704.execution.impl.ExecutionPackageImpl#getVariable()
-		 * @generated
-		 */
-		EClass VARIABLE = eINSTANCE.getVariable();
-
-		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.execution.impl.NamedVariableImpl <em>Named Variable</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -1191,14 +1025,6 @@ public interface ExecutionPackage extends EPackage
 		 * @generated
 		 */
 		EClass NAMED_VARIABLE = eINSTANCE.getNamedVariable();
-
-		/**
-		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute NAMED_VARIABLE__NAME = eINSTANCE.getNamedVariable_Name();
 
 	}
 

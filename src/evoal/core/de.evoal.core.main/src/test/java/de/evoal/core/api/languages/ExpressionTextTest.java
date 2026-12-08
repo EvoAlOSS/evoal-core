@@ -10,11 +10,35 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
+import de.evoal.languages.v202704.base.expressions.AndExpression;
+import de.evoal.languages.v202704.base.expressions.Array;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
 public class ExpressionTextTest {
+    /**
+     * @return The value of an attribute in a DDL text. Unresolved references do not matter here.
+     */
+    private static <T extends Expression> T valueOf(final String value, final Class<T> type) {
+        final String text = """
+                module test {
+                    data:
+                        @A { 'a' := %s; }
+                        quotient real data 'x';
+                }
+                """.formatted(value);
+        final Instance annotation = (Instance) firstExpressionOf(text);
+        final Expression expression = annotation.getAttributes()
+                                                .getFirst()
+                                                .getValue();
+
+        return Assertions.assertInstanceOf(type, expression);
+    }
+
     /**
      * @return The first (outermost) expression of the parsed DDL text, e.g., an annotation.
      */
@@ -50,7 +74,76 @@ public class ExpressionTextTest {
             final String text = ExpressionText.of(expression);
 
             // then
-            Assertions.assertEquals("Boundary { 'boundary' := 2.5 * 2.0; }", text);
+            Assertions.assertEquals("@Boundary { 'boundary' := 2.5 * 2.0; }", text);
+        }
+    }
+
+    @Nested
+    @DisplayName("given an expression with operators")
+    public class GivenOperators {
+        @Test
+        public void theTextOfAConditionContainsAllItsOperators() {
+            // given
+            final Expression condition = valueOf("1 + 2 < 3 AND !(a = b)", AndExpression.class);
+
+            // when
+            final String text = ExpressionText.of(condition);
+
+            // then
+            Assertions.assertEquals("1 + 2 < 3 AND !(a = b)", text);
+        }
+
+        @Test
+        public void theTextOfAnArrayElementIsTheElement() {
+            // given
+            final Array array = valueOf("[1 + 2, 3]", Array.class);
+            final Expression sum = array.getValues().get(0);
+            final Expression literal = array.getValues().get(1);
+
+            // when
+            final String textOfSum = ExpressionText.of(sum);
+            final String textOfLiteral = ExpressionText.of(literal);
+
+            // then
+            Assertions.assertEquals("1 + 2", textOfSum);
+            Assertions.assertEquals("3", textOfLiteral);
+        }
+
+        @Test
+        public void theTextOfAnOperandInParenthesesHasThem() {
+            // given
+            final MultiplyDivideModuloExpression product = valueOf("(1 + 2) * (3 - 4)",
+                                                                   MultiplyDivideModuloExpression.class);
+            final Expression left = product.getLeftOperand();
+            final Expression right = product.getOperands().getFirst();
+
+            // when
+            final String textOfProduct = ExpressionText.of(product);
+            final String textOfLeft = ExpressionText.of(left);
+            final String textOfRight = ExpressionText.of(right);
+
+            // then
+            Assertions.assertEquals("(1 + 2) * (3 - 4)", textOfProduct);
+            Assertions.assertEquals("(1 + 2)", textOfLeft);
+            Assertions.assertEquals("(3 - 4)", textOfRight);
+        }
+
+        @Test
+        public void theTextsOfTheOperandsDoNotContainTheOperator() {
+            // given
+            final AddOrSubtractExpression sum = valueOf("2 * 3 + 4 ^ 5", AddOrSubtractExpression.class);
+            final Expression left = sum.getLeftOperand();
+            final Expression right = sum.getOperands().getFirst();
+
+            // when
+            final String textOfSum = ExpressionText.of(sum);
+            final String textOfLeft = ExpressionText.of(left);
+            final String textOfRight = ExpressionText.of(right);
+
+            // then
+            Assertions.assertEquals("2 * 3 + 4 ^ 5", textOfSum);
+            Assertions.assertEquals("2 * 3", textOfLeft);
+            Assertions.assertEquals("4 ^ 5", textOfRight);
         }
     }
 

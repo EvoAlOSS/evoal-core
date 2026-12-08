@@ -5,8 +5,8 @@ package de.evoal.languages.v202704.base.expressions.impl;
 
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
-import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 
 import java.util.Collection;
 
@@ -39,7 +39,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class AddOrSubtractExpressionImpl extends ReadExpressionImpl implements AddOrSubtractExpression
+public class AddOrSubtractExpressionImpl extends ExpressionImpl implements AddOrSubtractExpression
 {
 	/**
 	 * The cached value of the '{@link #getLeftOperand() <em>Left Operand</em>}' containment reference.
@@ -49,7 +49,7 @@ public class AddOrSubtractExpressionImpl extends ReadExpressionImpl implements A
 	 * @generated
 	 * @ordered
 	 */
-	protected MultiplyDivideModuloExpression leftOperand;
+	protected Expression leftOperand;
 
 	/**
 	 * The cached value of the '{@link #getOperators() <em>Operators</em>}' attribute list.
@@ -69,7 +69,7 @@ public class AddOrSubtractExpressionImpl extends ReadExpressionImpl implements A
 	 * @generated
 	 * @ordered
 	 */
-	protected EList<MultiplyDivideModuloExpression> operands;
+	protected EList<Expression> operands;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -98,7 +98,7 @@ public class AddOrSubtractExpressionImpl extends ReadExpressionImpl implements A
 	 * @generated
 	 */
 	@Override
-	public MultiplyDivideModuloExpression getLeftOperand()
+	public Expression getLeftOperand()
 	{
 		return leftOperand;
 	}
@@ -108,9 +108,9 @@ public class AddOrSubtractExpressionImpl extends ReadExpressionImpl implements A
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetLeftOperand(MultiplyDivideModuloExpression newLeftOperand, NotificationChain msgs)
+	public NotificationChain basicSetLeftOperand(Expression newLeftOperand, NotificationChain msgs)
 	{
-		MultiplyDivideModuloExpression oldLeftOperand = leftOperand;
+		Expression oldLeftOperand = leftOperand;
 		leftOperand = newLeftOperand;
 		if (eNotificationRequired())
 		{
@@ -126,7 +126,7 @@ public class AddOrSubtractExpressionImpl extends ReadExpressionImpl implements A
 	 * @generated
 	 */
 	@Override
-	public void setLeftOperand(MultiplyDivideModuloExpression newLeftOperand)
+	public void setLeftOperand(Expression newLeftOperand)
 	{
 		if (newLeftOperand != leftOperand)
 		{
@@ -163,11 +163,11 @@ public class AddOrSubtractExpressionImpl extends ReadExpressionImpl implements A
 	 * @generated
 	 */
 	@Override
-	public EList<MultiplyDivideModuloExpression> getOperands()
+	public EList<Expression> getOperands()
 	{
 		if (operands == null)
 		{
-			operands = new EObjectContainmentEList<MultiplyDivideModuloExpression>(MultiplyDivideModuloExpression.class, this, ExpressionsPackage.ADD_OR_SUBTRACT_EXPRESSION__OPERANDS);
+			operands = new EObjectContainmentEList<Expression>(Expression.class, this, ExpressionsPackage.ADD_OR_SUBTRACT_EXPRESSION__OPERANDS);
 		}
 		return operands;
 	}
@@ -222,7 +222,7 @@ public class AddOrSubtractExpressionImpl extends ReadExpressionImpl implements A
 		switch (featureID)
 		{
 			case ExpressionsPackage.ADD_OR_SUBTRACT_EXPRESSION__LEFT_OPERAND:
-				setLeftOperand((MultiplyDivideModuloExpression)newValue);
+				setLeftOperand((Expression)newValue);
 				return;
 			case ExpressionsPackage.ADD_OR_SUBTRACT_EXPRESSION__OPERATORS:
 				getOperators().clear();
@@ -230,7 +230,7 @@ public class AddOrSubtractExpressionImpl extends ReadExpressionImpl implements A
 				return;
 			case ExpressionsPackage.ADD_OR_SUBTRACT_EXPRESSION__OPERANDS:
 				getOperands().clear();
-				getOperands().addAll((Collection<? extends MultiplyDivideModuloExpression>)newValue);
+				getOperands().addAll((Collection<? extends Expression>)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -247,7 +247,7 @@ public class AddOrSubtractExpressionImpl extends ReadExpressionImpl implements A
 		switch (featureID)
 		{
 			case ExpressionsPackage.ADD_OR_SUBTRACT_EXPRESSION__LEFT_OPERAND:
-				setLeftOperand((MultiplyDivideModuloExpression)null);
+				setLeftOperand((Expression)null);
 				return;
 			case ExpressionsPackage.ADD_OR_SUBTRACT_EXPRESSION__OPERATORS:
 				getOperators().clear();

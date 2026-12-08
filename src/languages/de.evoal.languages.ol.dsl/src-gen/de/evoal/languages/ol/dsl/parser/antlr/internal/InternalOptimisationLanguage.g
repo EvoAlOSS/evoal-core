@@ -812,50 +812,54 @@ ruleOrExpressionRule returns [EObject current=null]
 	leaveRule();
 }:
 	(
+		{
+			/* */
+		}
+		{
+			newCompositeNode(grammarAccess.getOrExpressionRuleAccess().getXorExpressionRuleParserRuleCall_0());
+		}
+		this_XorExpressionRule_0=ruleXorExpressionRule
+		{
+			$current = $this_XorExpressionRule_0.current;
+			afterParserOrEnumRuleCall();
+		}
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsXorExpressionRuleParserRuleCall_0_0());
+					/* */
 				}
-				lv_subExpressions_0_0=ruleXorExpressionRule
 				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getOrExpressionRuleRule());
-					}
-					add(
-						$current,
-						"subExpressions",
-						lv_subExpressions_0_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.XorExpressionRule");
-					afterParserOrEnumRuleCall();
+					$current = forceCreateModelElementAndAdd(
+						grammarAccess.getOrExpressionRuleAccess().getOrExpressionSubExpressionsAction_1_0(),
+						$current);
 				}
 			)
-		)
-		(
-			otherlv_1='OR'
-			{
-				newLeafNode(otherlv_1, grammarAccess.getOrExpressionRuleAccess().getORKeyword_1_0());
-			}
 			(
+				otherlv_2='OR'
+				{
+					newLeafNode(otherlv_2, grammarAccess.getOrExpressionRuleAccess().getORKeyword_1_1_0());
+				}
 				(
-					{
-						newCompositeNode(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsXorExpressionRuleParserRuleCall_1_1_0());
-					}
-					lv_subExpressions_2_0=ruleXorExpressionRule
-					{
-						if ($current==null) {
-							$current = createModelElementForParent(grammarAccess.getOrExpressionRuleRule());
+					(
+						{
+							newCompositeNode(grammarAccess.getOrExpressionRuleAccess().getSubExpressionsXorExpressionRuleParserRuleCall_1_1_1_0());
 						}
-						add(
-							$current,
-							"subExpressions",
-							lv_subExpressions_2_0,
-							"de.evoal.languages.base.dsl.BaseLanguage.XorExpressionRule");
-						afterParserOrEnumRuleCall();
-					}
+						lv_subExpressions_3_0=ruleXorExpressionRule
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getOrExpressionRuleRule());
+							}
+							add(
+								$current,
+								"subExpressions",
+								lv_subExpressions_3_0,
+								"de.evoal.languages.base.dsl.BaseLanguage.XorExpressionRule");
+							afterParserOrEnumRuleCall();
+						}
+					)
 				)
-			)
-		)*
+			)+
+		)?
 	)
 ;
 
@@ -875,50 +879,54 @@ ruleXorExpressionRule returns [EObject current=null]
 	leaveRule();
 }:
 	(
+		{
+			/* */
+		}
+		{
+			newCompositeNode(grammarAccess.getXorExpressionRuleAccess().getAndExpressionRuleParserRuleCall_0());
+		}
+		this_AndExpressionRule_0=ruleAndExpressionRule
+		{
+			$current = $this_AndExpressionRule_0.current;
+			afterParserOrEnumRuleCall();
+		}
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAndExpressionRuleParserRuleCall_0_0());
+					/* */
 				}
-				lv_subExpressions_0_0=ruleAndExpressionRule
 				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getXorExpressionRuleRule());
-					}
-					add(
-						$current,
-						"subExpressions",
-						lv_subExpressions_0_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.AndExpressionRule");
-					afterParserOrEnumRuleCall();
+					$current = forceCreateModelElementAndAdd(
+						grammarAccess.getXorExpressionRuleAccess().getXorExpressionSubExpressionsAction_1_0(),
+						$current);
 				}
 			)
-		)
-		(
-			otherlv_1='XOR'
-			{
-				newLeafNode(otherlv_1, grammarAccess.getXorExpressionRuleAccess().getXORKeyword_1_0());
-			}
 			(
+				otherlv_2='XOR'
+				{
+					newLeafNode(otherlv_2, grammarAccess.getXorExpressionRuleAccess().getXORKeyword_1_1_0());
+				}
 				(
-					{
-						newCompositeNode(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAndExpressionRuleParserRuleCall_1_1_0());
-					}
-					lv_subExpressions_2_0=ruleAndExpressionRule
-					{
-						if ($current==null) {
-							$current = createModelElementForParent(grammarAccess.getXorExpressionRuleRule());
+					(
+						{
+							newCompositeNode(grammarAccess.getXorExpressionRuleAccess().getSubExpressionsAndExpressionRuleParserRuleCall_1_1_1_0());
 						}
-						add(
-							$current,
-							"subExpressions",
-							lv_subExpressions_2_0,
-							"de.evoal.languages.base.dsl.BaseLanguage.AndExpressionRule");
-						afterParserOrEnumRuleCall();
-					}
+						lv_subExpressions_3_0=ruleAndExpressionRule
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getXorExpressionRuleRule());
+							}
+							add(
+								$current,
+								"subExpressions",
+								lv_subExpressions_3_0,
+								"de.evoal.languages.base.dsl.BaseLanguage.AndExpressionRule");
+							afterParserOrEnumRuleCall();
+						}
+					)
 				)
-			)
-		)*
+			)+
+		)?
 	)
 ;
 
@@ -938,50 +946,54 @@ ruleAndExpressionRule returns [EObject current=null]
 	leaveRule();
 }:
 	(
+		{
+			/* */
+		}
+		{
+			newCompositeNode(grammarAccess.getAndExpressionRuleAccess().getNotExpressionRuleParserRuleCall_0());
+		}
+		this_NotExpressionRule_0=ruleNotExpressionRule
+		{
+			$current = $this_NotExpressionRule_0.current;
+			afterParserOrEnumRuleCall();
+		}
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsNotExpressionRuleParserRuleCall_0_0());
+					/* */
 				}
-				lv_subExpressions_0_0=ruleNotExpressionRule
 				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getAndExpressionRuleRule());
-					}
-					add(
-						$current,
-						"subExpressions",
-						lv_subExpressions_0_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.NotExpressionRule");
-					afterParserOrEnumRuleCall();
+					$current = forceCreateModelElementAndAdd(
+						grammarAccess.getAndExpressionRuleAccess().getAndExpressionSubExpressionsAction_1_0(),
+						$current);
 				}
 			)
-		)
-		(
-			otherlv_1='AND'
-			{
-				newLeafNode(otherlv_1, grammarAccess.getAndExpressionRuleAccess().getANDKeyword_1_0());
-			}
 			(
+				otherlv_2='AND'
+				{
+					newLeafNode(otherlv_2, grammarAccess.getAndExpressionRuleAccess().getANDKeyword_1_1_0());
+				}
 				(
-					{
-						newCompositeNode(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsNotExpressionRuleParserRuleCall_1_1_0());
-					}
-					lv_subExpressions_2_0=ruleNotExpressionRule
-					{
-						if ($current==null) {
-							$current = createModelElementForParent(grammarAccess.getAndExpressionRuleRule());
+					(
+						{
+							newCompositeNode(grammarAccess.getAndExpressionRuleAccess().getSubExpressionsNotExpressionRuleParserRuleCall_1_1_1_0());
 						}
-						add(
-							$current,
-							"subExpressions",
-							lv_subExpressions_2_0,
-							"de.evoal.languages.base.dsl.BaseLanguage.NotExpressionRule");
-						afterParserOrEnumRuleCall();
-					}
+						lv_subExpressions_3_0=ruleNotExpressionRule
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getAndExpressionRuleRule());
+							}
+							add(
+								$current,
+								"subExpressions",
+								lv_subExpressions_3_0,
+								"de.evoal.languages.base.dsl.BaseLanguage.NotExpressionRule");
+							afterParserOrEnumRuleCall();
+						}
+					)
 				)
-			)
-		)*
+			)+
+		)?
 	)
 ;
 
@@ -1001,37 +1013,51 @@ ruleNotExpressionRule returns [EObject current=null]
 	leaveRule();
 }:
 	(
+		{
+			/* */
+		}
+		{
+			newCompositeNode(grammarAccess.getNotExpressionRuleAccess().getComparisonExpressionRuleParserRuleCall_0());
+		}
+		this_ComparisonExpressionRule_0=ruleComparisonExpressionRule
+		{
+			$current = $this_ComparisonExpressionRule_0.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
 		(
 			(
-				lv_negated_0_0='!'
 				{
-					newLeafNode(lv_negated_0_0, grammarAccess.getNotExpressionRuleAccess().getNegatedExclamationMarkKeyword_0_0());
+					/* */
 				}
 				{
-					if ($current==null) {
-						$current = createModelElement(grammarAccess.getNotExpressionRuleRule());
-					}
-					setWithLastConsumed($current, "negated", lv_negated_0_0 != null, "!");
+					$current = forceCreateModelElement(
+						grammarAccess.getNotExpressionRuleAccess().getNotExpressionAction_1_0(),
+						$current);
 				}
 			)
-		)?
-		(
+			otherlv_2='!'
+			{
+				newLeafNode(otherlv_2, grammarAccess.getNotExpressionRuleAccess().getExclamationMarkKeyword_1_1());
+			}
 			(
-				{
-					newCompositeNode(grammarAccess.getNotExpressionRuleAccess().getOperandComparisonExpressionRuleParserRuleCall_1_0());
-				}
-				lv_operand_1_0=ruleComparisonExpressionRule
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getNotExpressionRuleRule());
+				(
+					{
+						newCompositeNode(grammarAccess.getNotExpressionRuleAccess().getOperandComparisonExpressionRuleParserRuleCall_1_2_0());
 					}
-					set(
-						$current,
-						"operand",
-						lv_operand_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.ComparisonExpressionRule");
-					afterParserOrEnumRuleCall();
-				}
+					lv_operand_3_0=ruleComparisonExpressionRule
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getNotExpressionRuleRule());
+						}
+						set(
+							$current,
+							"operand",
+							lv_operand_3_0,
+							"de.evoal.languages.base.dsl.BaseLanguage.ComparisonExpressionRule");
+						afterParserOrEnumRuleCall();
+					}
+				)
 			)
 		)
 	)
@@ -1053,44 +1079,48 @@ ruleComparisonExpressionRule returns [EObject current=null]
 	leaveRule();
 }:
 	(
+		{
+			/* */
+		}
+		{
+			newCompositeNode(grammarAccess.getComparisonExpressionRuleAccess().getAddOrSubtractExpressionRuleParserRuleCall_0());
+		}
+		this_AddOrSubtractExpressionRule_0=ruleAddOrSubtractExpressionRule
+		{
+			$current = $this_AddOrSubtractExpressionRule_0.current;
+			afterParserOrEnumRuleCall();
+		}
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getComparisonExpressionRuleAccess().getLeftOperandAddOrSubtractExpressionRuleParserRuleCall_0_0());
+					/* */
 				}
-				lv_leftOperand_0_0=ruleAddOrSubtractExpressionRule
 				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getComparisonExpressionRuleRule());
-					}
-					set(
-						$current,
-						"leftOperand",
-						lv_leftOperand_0_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.AddOrSubtractExpressionRule");
-					afterParserOrEnumRuleCall();
+					$current = forceCreateModelElementAndSet(
+						grammarAccess.getComparisonExpressionRuleAccess().getComparisonExpressionLeftOperandAction_1_0(),
+						$current);
 				}
 			)
-		)
-		(
 			(
-				{
-					newCompositeNode(grammarAccess.getComparisonExpressionRuleAccess().getComparisonPartialComparisonExpressionRuleParserRuleCall_1_0());
-				}
-				lv_comparison_1_0=rulePartialComparisonExpressionRule
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getComparisonExpressionRuleRule());
+				(
+					{
+						newCompositeNode(grammarAccess.getComparisonExpressionRuleAccess().getComparisonPartialComparisonExpressionRuleParserRuleCall_1_1_0());
 					}
-					add(
-						$current,
-						"comparison",
-						lv_comparison_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.PartialComparisonExpressionRule");
-					afterParserOrEnumRuleCall();
-				}
-			)
-		)*
+					lv_comparison_2_0=rulePartialComparisonExpressionRule
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getComparisonExpressionRuleRule());
+						}
+						add(
+							$current,
+							"comparison",
+							lv_comparison_2_0,
+							"de.evoal.languages.base.dsl.BaseLanguage.PartialComparisonExpressionRule");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)+
+		)?
 	)
 ;
 
@@ -1167,65 +1197,69 @@ ruleAddOrSubtractExpressionRule returns [EObject current=null]
 	leaveRule();
 }:
 	(
+		{
+			/* */
+		}
+		{
+			newCompositeNode(grammarAccess.getAddOrSubtractExpressionRuleAccess().getMultiplyDivideModuloExpressionRuleParserRuleCall_0());
+		}
+		this_MultiplyDivideModuloExpressionRule_0=ruleMultiplyDivideModuloExpressionRule
+		{
+			$current = $this_MultiplyDivideModuloExpressionRule_0.current;
+			afterParserOrEnumRuleCall();
+		}
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getAddOrSubtractExpressionRuleAccess().getLeftOperandMultiplyDivideModuloExpressionRuleParserRuleCall_0_0());
+					/* */
 				}
-				lv_leftOperand_0_0=ruleMultiplyDivideModuloExpressionRule
 				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getAddOrSubtractExpressionRuleRule());
-					}
-					set(
-						$current,
-						"leftOperand",
-						lv_leftOperand_0_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.MultiplyDivideModuloExpressionRule");
-					afterParserOrEnumRuleCall();
+					$current = forceCreateModelElementAndSet(
+						grammarAccess.getAddOrSubtractExpressionRuleAccess().getAddOrSubtractExpressionLeftOperandAction_1_0(),
+						$current);
 				}
 			)
-		)
-		(
 			(
 				(
-					{
-						newCompositeNode(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_0_0());
-					}
-					lv_operators_1_0=ruleAddOrSubtractOperatorRule
-					{
-						if ($current==null) {
-							$current = createModelElementForParent(grammarAccess.getAddOrSubtractExpressionRuleRule());
+					(
+						{
+							newCompositeNode(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_1_0_0());
 						}
-						add(
-							$current,
-							"operators",
-							lv_operators_1_0,
-							"de.evoal.languages.base.dsl.BaseLanguage.AddOrSubtractOperatorRule");
-						afterParserOrEnumRuleCall();
-					}
+						lv_operators_2_0=ruleAddOrSubtractOperatorRule
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getAddOrSubtractExpressionRuleRule());
+							}
+							add(
+								$current,
+								"operators",
+								lv_operators_2_0,
+								"de.evoal.languages.base.dsl.BaseLanguage.AddOrSubtractOperatorRule");
+							afterParserOrEnumRuleCall();
+						}
+					)
 				)
-			)
-			(
 				(
-					{
-						newCompositeNode(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_0());
-					}
-					lv_operands_2_0=ruleMultiplyDivideModuloExpressionRule
-					{
-						if ($current==null) {
-							$current = createModelElementForParent(grammarAccess.getAddOrSubtractExpressionRuleRule());
+					(
+						{
+							newCompositeNode(grammarAccess.getAddOrSubtractExpressionRuleAccess().getOperandsMultiplyDivideModuloExpressionRuleParserRuleCall_1_1_1_0());
 						}
-						add(
-							$current,
-							"operands",
-							lv_operands_2_0,
-							"de.evoal.languages.base.dsl.BaseLanguage.MultiplyDivideModuloExpressionRule");
-						afterParserOrEnumRuleCall();
-					}
+						lv_operands_3_0=ruleMultiplyDivideModuloExpressionRule
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getAddOrSubtractExpressionRuleRule());
+							}
+							add(
+								$current,
+								"operands",
+								lv_operands_3_0,
+								"de.evoal.languages.base.dsl.BaseLanguage.MultiplyDivideModuloExpressionRule");
+							afterParserOrEnumRuleCall();
+						}
+					)
 				)
-			)
-		)*
+			)+
+		)?
 	)
 ;
 
@@ -1245,65 +1279,69 @@ ruleMultiplyDivideModuloExpressionRule returns [EObject current=null]
 	leaveRule();
 }:
 	(
+		{
+			/* */
+		}
+		{
+			newCompositeNode(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getPowerOfExpressionRuleParserRuleCall_0());
+		}
+		this_PowerOfExpressionRule_0=rulePowerOfExpressionRule
+		{
+			$current = $this_PowerOfExpressionRule_0.current;
+			afterParserOrEnumRuleCall();
+		}
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getLeftOperandPowerOfExpressionRuleParserRuleCall_0_0());
+					/* */
 				}
-				lv_leftOperand_0_0=rulePowerOfExpressionRule
 				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getMultiplyDivideModuloExpressionRuleRule());
-					}
-					set(
-						$current,
-						"leftOperand",
-						lv_leftOperand_0_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.PowerOfExpressionRule");
-					afterParserOrEnumRuleCall();
+					$current = forceCreateModelElementAndSet(
+						grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getMultiplyDivideModuloExpressionLeftOperandAction_1_0(),
+						$current);
 				}
 			)
-		)
-		(
 			(
 				(
-					{
-						newCompositeNode(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_0_0());
-					}
-					lv_operators_1_0=ruleMultiplyDivideModuloOperatorRule
-					{
-						if ($current==null) {
-							$current = createModelElementForParent(grammarAccess.getMultiplyDivideModuloExpressionRuleRule());
+					(
+						{
+							newCompositeNode(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperatorsMultiplyDivideModuloOperatorRuleEnumRuleCall_1_1_0_0());
 						}
-						add(
-							$current,
-							"operators",
-							lv_operators_1_0,
-							"de.evoal.languages.base.dsl.BaseLanguage.MultiplyDivideModuloOperatorRule");
-						afterParserOrEnumRuleCall();
-					}
+						lv_operators_2_0=ruleMultiplyDivideModuloOperatorRule
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getMultiplyDivideModuloExpressionRuleRule());
+							}
+							add(
+								$current,
+								"operators",
+								lv_operators_2_0,
+								"de.evoal.languages.base.dsl.BaseLanguage.MultiplyDivideModuloOperatorRule");
+							afterParserOrEnumRuleCall();
+						}
+					)
 				)
-			)
-			(
 				(
-					{
-						newCompositeNode(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperandsPowerOfExpressionRuleParserRuleCall_1_1_0());
-					}
-					lv_operands_2_0=rulePowerOfExpressionRule
-					{
-						if ($current==null) {
-							$current = createModelElementForParent(grammarAccess.getMultiplyDivideModuloExpressionRuleRule());
+					(
+						{
+							newCompositeNode(grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getOperandsPowerOfExpressionRuleParserRuleCall_1_1_1_0());
 						}
-						add(
-							$current,
-							"operands",
-							lv_operands_2_0,
-							"de.evoal.languages.base.dsl.BaseLanguage.PowerOfExpressionRule");
-						afterParserOrEnumRuleCall();
-					}
+						lv_operands_3_0=rulePowerOfExpressionRule
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getMultiplyDivideModuloExpressionRuleRule());
+							}
+							add(
+								$current,
+								"operands",
+								lv_operands_3_0,
+								"de.evoal.languages.base.dsl.BaseLanguage.PowerOfExpressionRule");
+							afterParserOrEnumRuleCall();
+						}
+					)
 				)
-			)
-		)*
+			)+
+		)?
 	)
 ;
 
@@ -1323,36 +1361,38 @@ rulePowerOfExpressionRule returns [EObject current=null]
 	leaveRule();
 }:
 	(
+		{
+			/* */
+		}
+		{
+			newCompositeNode(grammarAccess.getPowerOfExpressionRuleAccess().getUnaryAddOrSubtractExpressionRuleParserRuleCall_0());
+		}
+		this_UnaryAddOrSubtractExpressionRule_0=ruleUnaryAddOrSubtractExpressionRule
+		{
+			$current = $this_UnaryAddOrSubtractExpressionRule_0.current;
+			afterParserOrEnumRuleCall();
+		}
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getPowerOfExpressionRuleAccess().getLeftOperandUnaryAddOrSubtractExpressionRuleParserRuleCall_0_0());
+					/* */
 				}
-				lv_leftOperand_0_0=ruleUnaryAddOrSubtractExpressionRule
 				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getPowerOfExpressionRuleRule());
-					}
-					set(
-						$current,
-						"leftOperand",
-						lv_leftOperand_0_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.UnaryAddOrSubtractExpressionRule");
-					afterParserOrEnumRuleCall();
+					$current = forceCreateModelElementAndSet(
+						grammarAccess.getPowerOfExpressionRuleAccess().getPowerOfExpressionLeftOperandAction_1_0(),
+						$current);
 				}
 			)
-		)
-		(
-			otherlv_1='^'
+			otherlv_2='^'
 			{
-				newLeafNode(otherlv_1, grammarAccess.getPowerOfExpressionRuleAccess().getCircumflexAccentKeyword_1_0());
+				newLeafNode(otherlv_2, grammarAccess.getPowerOfExpressionRuleAccess().getCircumflexAccentKeyword_1_1());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandPowerOfExpressionRuleParserRuleCall_1_1_0());
+						newCompositeNode(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandPowerOfExpressionRuleParserRuleCall_1_2_0());
 					}
-					lv_rightOperand_2_0=rulePowerOfExpressionRule
+					lv_rightOperand_3_0=rulePowerOfExpressionRule
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getPowerOfExpressionRuleRule());
@@ -1360,7 +1400,7 @@ rulePowerOfExpressionRule returns [EObject current=null]
 						set(
 							$current,
 							"rightOperand",
-							lv_rightOperand_2_0,
+							lv_rightOperand_3_0,
 							"de.evoal.languages.base.dsl.BaseLanguage.PowerOfExpressionRule");
 						afterParserOrEnumRuleCall();
 					}
@@ -1386,56 +1426,80 @@ ruleUnaryAddOrSubtractExpressionRule returns [EObject current=null]
 	leaveRule();
 }:
 	(
+		{
+			/* */
+		}
+		{
+			newCompositeNode(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getPrimaryExpressionRuleParserRuleCall_0());
+		}
+		this_PrimaryExpressionRule_0=rulePrimaryExpressionRule
+		{
+			$current = $this_PrimaryExpressionRule_0.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_0_0());
+					/* */
 				}
-				lv_operators_0_0=ruleAddOrSubtractOperatorRule
 				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getUnaryAddOrSubtractExpressionRuleRule());
-					}
-					add(
-						$current,
-						"operators",
-						lv_operators_0_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.AddOrSubtractOperatorRule");
-					afterParserOrEnumRuleCall();
+					$current = forceCreateModelElement(
+						grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getUnaryAddOrSubtractExpressionAction_1_0(),
+						$current);
 				}
 			)
-		)*
-		(
 			(
-				{
-					newCompositeNode(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionReadExpressionRuleParserRuleCall_1_0());
-				}
-				lv_subExpression_1_0=ruleReadExpressionRule
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getUnaryAddOrSubtractExpressionRuleRule());
+				(
+					{
+						newCompositeNode(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getOperatorsAddOrSubtractOperatorRuleEnumRuleCall_1_1_0());
 					}
-					set(
-						$current,
-						"subExpression",
-						lv_subExpression_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.ReadExpressionRule");
-					afterParserOrEnumRuleCall();
-				}
+					lv_operators_2_0=ruleAddOrSubtractOperatorRule
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getUnaryAddOrSubtractExpressionRuleRule());
+						}
+						add(
+							$current,
+							"operators",
+							lv_operators_2_0,
+							"de.evoal.languages.base.dsl.BaseLanguage.AddOrSubtractOperatorRule");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)+
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getSubExpressionPrimaryExpressionRuleParserRuleCall_1_2_0());
+					}
+					lv_subExpression_3_0=rulePrimaryExpressionRule
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getUnaryAddOrSubtractExpressionRuleRule());
+						}
+						set(
+							$current,
+							"subExpression",
+							lv_subExpression_3_0,
+							"de.evoal.languages.base.dsl.BaseLanguage.PrimaryExpressionRule");
+						afterParserOrEnumRuleCall();
+					}
+				)
 			)
 		)
 	)
 ;
 
-// Entry rule entryRuleReadExpressionRule
-entryRuleReadExpressionRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getReadExpressionRuleRule()); }
-	iv_ruleReadExpressionRule=ruleReadExpressionRule
-	{ $current=$iv_ruleReadExpressionRule.current; }
+// Entry rule entryRulePrimaryExpressionRule
+entryRulePrimaryExpressionRule returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getPrimaryExpressionRuleRule()); }
+	iv_rulePrimaryExpressionRule=rulePrimaryExpressionRule
+	{ $current=$iv_rulePrimaryExpressionRule.current; }
 	EOF;
 
-// Rule ReadExpressionRule
-ruleReadExpressionRule returns [EObject current=null]
+// Rule PrimaryExpressionRule
+rulePrimaryExpressionRule returns [EObject current=null]
 @init {
 	enterRule();
 }
@@ -1447,7 +1511,7 @@ ruleReadExpressionRule returns [EObject current=null]
 			/* */
 		}
 		{
-			newCompositeNode(grammarAccess.getReadExpressionRuleAccess().getArrayRuleParserRuleCall_0());
+			newCompositeNode(grammarAccess.getPrimaryExpressionRuleAccess().getArrayRuleParserRuleCall_0());
 		}
 		this_ArrayRule_0=ruleArrayRule
 		{
@@ -1459,7 +1523,7 @@ ruleReadExpressionRule returns [EObject current=null]
 			/* */
 		}
 		{
-			newCompositeNode(grammarAccess.getReadExpressionRuleAccess().getCallRuleParserRuleCall_1());
+			newCompositeNode(grammarAccess.getPrimaryExpressionRuleAccess().getCallRuleParserRuleCall_1());
 		}
 		this_CallRule_1=ruleCallRule
 		{
@@ -1471,7 +1535,7 @@ ruleReadExpressionRule returns [EObject current=null]
 			/* */
 		}
 		{
-			newCompositeNode(grammarAccess.getReadExpressionRuleAccess().getLiteralRuleParserRuleCall_2());
+			newCompositeNode(grammarAccess.getPrimaryExpressionRuleAccess().getLiteralRuleParserRuleCall_2());
 		}
 		this_LiteralRule_2=ruleLiteralRule
 		{
@@ -1479,15 +1543,37 @@ ruleReadExpressionRule returns [EObject current=null]
 			afterParserOrEnumRuleCall();
 		}
 		    |
+		(
+			otherlv_3='('
+			{
+				newLeafNode(otherlv_3, grammarAccess.getPrimaryExpressionRuleAccess().getLeftParenthesisKeyword_3_0());
+			}
+			{
+				/* */
+			}
+			{
+				newCompositeNode(grammarAccess.getPrimaryExpressionRuleAccess().getExpressionRuleParserRuleCall_3_1());
+			}
+			this_ExpressionRule_4=ruleExpressionRule
+			{
+				$current = $this_ExpressionRule_4.current;
+				afterParserOrEnumRuleCall();
+			}
+			otherlv_5=')'
+			{
+				newLeafNode(otherlv_5, grammarAccess.getPrimaryExpressionRuleAccess().getRightParenthesisKeyword_3_2());
+			}
+		)
+		    |
 		{
 			/* */
 		}
 		{
-			newCompositeNode(grammarAccess.getReadExpressionRuleAccess().getParenthesesRuleParserRuleCall_3());
+			newCompositeNode(grammarAccess.getPrimaryExpressionRuleAccess().getPathExpressionRuleParserRuleCall_4());
 		}
-		this_ParenthesesRule_3=ruleParenthesesRule
+		this_PathExpressionRule_6=rulePathExpressionRule
 		{
-			$current = $this_ParenthesesRule_3.current;
+			$current = $this_PathExpressionRule_6.current;
 			afterParserOrEnumRuleCall();
 		}
 		    |
@@ -1495,23 +1581,11 @@ ruleReadExpressionRule returns [EObject current=null]
 			/* */
 		}
 		{
-			newCompositeNode(grammarAccess.getReadExpressionRuleAccess().getPathExpressionRuleParserRuleCall_4());
+			newCompositeNode(grammarAccess.getPrimaryExpressionRuleAccess().getReferenceRuleParserRuleCall_5());
 		}
-		this_PathExpressionRule_4=rulePathExpressionRule
+		this_ReferenceRule_7=ruleReferenceRule
 		{
-			$current = $this_PathExpressionRule_4.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getReadExpressionRuleAccess().getReferenceRuleParserRuleCall_5());
-		}
-		this_ReferenceRule_5=ruleReferenceRule
-		{
-			$current = $this_ReferenceRule_5.current;
+			$current = $this_ReferenceRule_7.current;
 			afterParserOrEnumRuleCall();
 		}
 	)
@@ -1551,9 +1625,9 @@ ruleArrayRule returns [EObject current=null]
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getArrayRuleAccess().getValuesOrExpressionRuleParserRuleCall_2_0_0());
+						newCompositeNode(grammarAccess.getArrayRuleAccess().getValuesExpressionRuleParserRuleCall_2_0_0());
 					}
-					lv_values_2_0=ruleOrExpressionRule
+					lv_values_2_0=ruleExpressionRule
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getArrayRuleRule());
@@ -1562,7 +1636,7 @@ ruleArrayRule returns [EObject current=null]
 							$current,
 							"values",
 							lv_values_2_0,
-							"de.evoal.languages.base.dsl.BaseLanguage.OrExpressionRule");
+							"de.evoal.languages.base.dsl.BaseLanguage.ExpressionRule");
 						afterParserOrEnumRuleCall();
 					}
 				)
@@ -1575,9 +1649,9 @@ ruleArrayRule returns [EObject current=null]
 				(
 					(
 						{
-							newCompositeNode(grammarAccess.getArrayRuleAccess().getValuesOrExpressionRuleParserRuleCall_2_1_1_0());
+							newCompositeNode(grammarAccess.getArrayRuleAccess().getValuesExpressionRuleParserRuleCall_2_1_1_0());
 						}
-						lv_values_4_0=ruleOrExpressionRule
+						lv_values_4_0=ruleExpressionRule
 						{
 							if ($current==null) {
 								$current = createModelElementForParent(grammarAccess.getArrayRuleRule());
@@ -1586,7 +1660,7 @@ ruleArrayRule returns [EObject current=null]
 								$current,
 								"values",
 								lv_values_4_0,
-								"de.evoal.languages.base.dsl.BaseLanguage.OrExpressionRule");
+								"de.evoal.languages.base.dsl.BaseLanguage.ExpressionRule");
 							afterParserOrEnumRuleCall();
 						}
 					)
@@ -1596,52 +1670,6 @@ ruleArrayRule returns [EObject current=null]
 		otherlv_5=']'
 		{
 			newLeafNode(otherlv_5, grammarAccess.getArrayRuleAccess().getRightSquareBracketKeyword_3());
-		}
-	)
-;
-
-// Entry rule entryRuleParenthesesRule
-entryRuleParenthesesRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getParenthesesRuleRule()); }
-	iv_ruleParenthesesRule=ruleParenthesesRule
-	{ $current=$iv_ruleParenthesesRule.current; }
-	EOF;
-
-// Rule ParenthesesRule
-ruleParenthesesRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		otherlv_0='('
-		{
-			newLeafNode(otherlv_0, grammarAccess.getParenthesesRuleAccess().getLeftParenthesisKeyword_0());
-		}
-		(
-			(
-				{
-					newCompositeNode(grammarAccess.getParenthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0());
-				}
-				lv_subExpression_1_0=ruleExpressionRule
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getParenthesesRuleRule());
-					}
-					set(
-						$current,
-						"subExpression",
-						lv_subExpression_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.ExpressionRule");
-					afterParserOrEnumRuleCall();
-				}
-			)
-		)
-		otherlv_2=')'
-		{
-			newLeafNode(otherlv_2, grammarAccess.getParenthesesRuleAccess().getRightParenthesisKeyword_2());
 		}
 	)
 ;
@@ -1799,11 +1827,11 @@ ruleReferenceRule returns [EObject current=null]
 			/* */
 		}
 		{
-			newCompositeNode(grammarAccess.getReferenceRuleAccess().getValuelDefinitionReferenceRuleParserRuleCall_0());
+			newCompositeNode(grammarAccess.getReferenceRuleAccess().getValueDefinitionReferenceRuleParserRuleCall_0());
 		}
-		this_ValuelDefinitionReferenceRule_0=ruleValuelDefinitionReferenceRule
+		this_ValueDefinitionReferenceRule_0=ruleValueDefinitionReferenceRule
 		{
-			$current = $this_ValuelDefinitionReferenceRule_0.current;
+			$current = $this_ValueDefinitionReferenceRule_0.current;
 			afterParserOrEnumRuleCall();
 		}
 		    |
@@ -1914,15 +1942,15 @@ ruleAttributeReferenceRule returns [EObject current=null]
 	)
 ;
 
-// Entry rule entryRuleValuelDefinitionReferenceRule
-entryRuleValuelDefinitionReferenceRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getValuelDefinitionReferenceRuleRule()); }
-	iv_ruleValuelDefinitionReferenceRule=ruleValuelDefinitionReferenceRule
-	{ $current=$iv_ruleValuelDefinitionReferenceRule.current; }
+// Entry rule entryRuleValueDefinitionReferenceRule
+entryRuleValueDefinitionReferenceRule returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getValueDefinitionReferenceRuleRule()); }
+	iv_ruleValueDefinitionReferenceRule=ruleValueDefinitionReferenceRule
+	{ $current=$iv_ruleValueDefinitionReferenceRule.current; }
 	EOF;
 
-// Rule ValuelDefinitionReferenceRule
-ruleValuelDefinitionReferenceRule returns [EObject current=null]
+// Rule ValueDefinitionReferenceRule
+ruleValueDefinitionReferenceRule returns [EObject current=null]
 @init {
 	enterRule();
 }
@@ -1936,11 +1964,11 @@ ruleValuelDefinitionReferenceRule returns [EObject current=null]
 			}
 			{
 				if ($current==null) {
-					$current = createModelElement(grammarAccess.getValuelDefinitionReferenceRuleRule());
+					$current = createModelElement(grammarAccess.getValueDefinitionReferenceRuleRule());
 				}
 			}
 			{
-				newCompositeNode(grammarAccess.getValuelDefinitionReferenceRuleAccess().getDefinitionValueDefinitionCrossReference_0());
+				newCompositeNode(grammarAccess.getValueDefinitionReferenceRuleAccess().getDefinitionValueDefinitionCrossReference_0());
 			}
 			ruleQualifiedName
 			{
@@ -2549,854 +2577,6 @@ ruleBooleanLiteralRule returns [EObject current=null]
 	)
 ;
 
-// Entry rule entryRuleConstraintRule
-entryRuleConstraintRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getConstraintRuleRule()); }
-	iv_ruleConstraintRule=ruleConstraintRule
-	{ $current=$iv_ruleConstraintRule.current; }
-	EOF;
-
-// Rule ConstraintRule
-ruleConstraintRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		otherlv_0='@'
-		{
-			newLeafNode(otherlv_0, grammarAccess.getConstraintRuleAccess().getCommercialAtKeyword_0());
-		}
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getConstraintRuleAccess().getInstanceLiteralRuleParserRuleCall_1());
-		}
-		this_InstanceLiteralRule_1=ruleInstanceLiteralRule
-		{
-			$current = $this_InstanceLiteralRule_1.current;
-			afterParserOrEnumRuleCall();
-		}
-	)
-;
-
-// Entry rule entryRuleAttributeDefinitionRule
-entryRuleAttributeDefinitionRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getAttributeDefinitionRuleRule()); }
-	iv_ruleAttributeDefinitionRule=ruleAttributeDefinitionRule
-	{ $current=$iv_ruleAttributeDefinitionRule.current; }
-	EOF;
-
-// Rule AttributeDefinitionRule
-ruleAttributeDefinitionRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		(
-			(
-				{
-					newCompositeNode(grammarAccess.getAttributeDefinitionRuleAccess().getConstraintsConstraintRuleParserRuleCall_0_0());
-				}
-				lv_constraints_0_0=ruleConstraintRule
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getAttributeDefinitionRuleRule());
-					}
-					add(
-						$current,
-						"constraints",
-						lv_constraints_0_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.ConstraintRule");
-					afterParserOrEnumRuleCall();
-				}
-			)
-		)*
-		(
-			(
-				{
-					newCompositeNode(grammarAccess.getAttributeDefinitionRuleAccess().getNameStringOrIdParserRuleCall_1_0());
-				}
-				lv_name_1_0=ruleStringOrId
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getAttributeDefinitionRuleRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.StringOrId");
-					afterParserOrEnumRuleCall();
-				}
-			)
-		)
-		otherlv_2=':'
-		{
-			newLeafNode(otherlv_2, grammarAccess.getAttributeDefinitionRuleAccess().getColonKeyword_2());
-		}
-		(
-			(
-				lv_optional_3_0='optional'
-				{
-					newLeafNode(lv_optional_3_0, grammarAccess.getAttributeDefinitionRuleAccess().getOptionalOptionalKeyword_3_0());
-				}
-				{
-					if ($current==null) {
-						$current = createModelElement(grammarAccess.getAttributeDefinitionRuleRule());
-					}
-					setWithLastConsumed($current, "optional", lv_optional_3_0 != null, "optional");
-				}
-			)
-		)?
-		(
-			(
-				{
-					newCompositeNode(grammarAccess.getAttributeDefinitionRuleAccess().getTypeTypeRuleParserRuleCall_4_0());
-				}
-				lv_type_4_0=ruleTypeRule
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getAttributeDefinitionRuleRule());
-					}
-					set(
-						$current,
-						"type",
-						lv_type_4_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.TypeRule");
-					afterParserOrEnumRuleCall();
-				}
-			)
-		)
-		(
-			otherlv_5=':='
-			{
-				newLeafNode(otherlv_5, grammarAccess.getAttributeDefinitionRuleAccess().getColonEqualsSignKeyword_5_0());
-			}
-			(
-				(
-					{
-						newCompositeNode(grammarAccess.getAttributeDefinitionRuleAccess().getInitialisationExpressionRuleParserRuleCall_5_1_0());
-					}
-					lv_initialisation_6_0=ruleExpressionRule
-					{
-						if ($current==null) {
-							$current = createModelElementForParent(grammarAccess.getAttributeDefinitionRuleRule());
-						}
-						set(
-							$current,
-							"initialisation",
-							lv_initialisation_6_0,
-							"de.evoal.languages.base.dsl.BaseLanguage.ExpressionRule");
-						afterParserOrEnumRuleCall();
-					}
-				)
-			)
-		)?
-		otherlv_7=';'
-		{
-			newLeafNode(otherlv_7, grammarAccess.getAttributeDefinitionRuleAccess().getSemicolonKeyword_6());
-		}
-	)
-;
-
-// Entry rule entryRuleTypeRule
-entryRuleTypeRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getTypeRuleRule()); }
-	iv_ruleTypeRule=ruleTypeRule
-	{ $current=$iv_ruleTypeRule.current; }
-	EOF;
-
-// Rule TypeRule
-ruleTypeRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getTypeRuleAccess().getArrayTypeRuleParserRuleCall_0());
-		}
-		this_ArrayTypeRule_0=ruleArrayTypeRule
-		{
-			$current = $this_ArrayTypeRule_0.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getTypeRuleAccess().getBaseTypeRuleParserRuleCall_1());
-		}
-		this_BaseTypeRule_1=ruleBaseTypeRule
-		{
-			$current = $this_BaseTypeRule_1.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getTypeRuleAccess().getTypeReferenceRuleParserRuleCall_2());
-		}
-		this_TypeReferenceRule_2=ruleTypeReferenceRule
-		{
-			$current = $this_TypeReferenceRule_2.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getTypeRuleAccess().getEnumReferenceRuleParserRuleCall_3());
-		}
-		this_EnumReferenceRule_3=ruleEnumReferenceRule
-		{
-			$current = $this_EnumReferenceRule_3.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getTypeRuleAccess().getExpressionTypeRuleParserRuleCall_4());
-		}
-		this_ExpressionTypeRule_4=ruleExpressionTypeRule
-		{
-			$current = $this_ExpressionTypeRule_4.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getTypeRuleAccess().getLiteralTypeRuleParserRuleCall_5());
-		}
-		this_LiteralTypeRule_5=ruleLiteralTypeRule
-		{
-			$current = $this_LiteralTypeRule_5.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getTypeRuleAccess().getDataTypeRuleParserRuleCall_6());
-		}
-		this_DataTypeRule_6=ruleDataTypeRule
-		{
-			$current = $this_DataTypeRule_6.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getTypeRuleAccess().getPathTypeRuleParserRuleCall_7());
-		}
-		this_PathTypeRule_7=rulePathTypeRule
-		{
-			$current = $this_PathTypeRule_7.current;
-			afterParserOrEnumRuleCall();
-		}
-	)
-;
-
-// Entry rule entryRuleBaseTypeRule
-entryRuleBaseTypeRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getBaseTypeRuleRule()); }
-	iv_ruleBaseTypeRule=ruleBaseTypeRule
-	{ $current=$iv_ruleBaseTypeRule.current; }
-	EOF;
-
-// Rule BaseTypeRule
-ruleBaseTypeRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getBaseTypeRuleAccess().getStringTypeRuleParserRuleCall_0());
-		}
-		this_StringTypeRule_0=ruleStringTypeRule
-		{
-			$current = $this_StringTypeRule_0.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getBaseTypeRuleAccess().getIntTypeRuleParserRuleCall_1());
-		}
-		this_IntTypeRule_1=ruleIntTypeRule
-		{
-			$current = $this_IntTypeRule_1.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getBaseTypeRuleAccess().getRealTypeRuleParserRuleCall_2());
-		}
-		this_RealTypeRule_2=ruleRealTypeRule
-		{
-			$current = $this_RealTypeRule_2.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getBaseTypeRuleAccess().getBooleanTypeRuleParserRuleCall_3());
-		}
-		this_BooleanTypeRule_3=ruleBooleanTypeRule
-		{
-			$current = $this_BooleanTypeRule_3.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			/* */
-		}
-		{
-			newCompositeNode(grammarAccess.getBaseTypeRuleAccess().getVoidTypeRuleParserRuleCall_4());
-		}
-		this_VoidTypeRule_4=ruleVoidTypeRule
-		{
-			$current = $this_VoidTypeRule_4.current;
-			afterParserOrEnumRuleCall();
-		}
-	)
-;
-
-// Entry rule entryRuleEnumReferenceRule
-entryRuleEnumReferenceRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getEnumReferenceRuleRule()); }
-	iv_ruleEnumReferenceRule=ruleEnumReferenceRule
-	{ $current=$iv_ruleEnumReferenceRule.current; }
-	EOF;
-
-// Rule EnumReferenceRule
-ruleEnumReferenceRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		otherlv_0='enum'
-		{
-			newLeafNode(otherlv_0, grammarAccess.getEnumReferenceRuleAccess().getEnumKeyword_0());
-		}
-		(
-			(
-				{
-					/* */
-				}
-				{
-					if ($current==null) {
-						$current = createModelElement(grammarAccess.getEnumReferenceRuleRule());
-					}
-				}
-				{
-					newCompositeNode(grammarAccess.getEnumReferenceRuleAccess().getDefinitionEnumDefinitionCrossReference_1_0());
-				}
-				ruleQualifiedName
-				{
-					afterParserOrEnumRuleCall();
-				}
-			)
-		)
-	)
-;
-
-// Entry rule entryRuleTypeReferenceRule
-entryRuleTypeReferenceRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getTypeReferenceRuleRule()); }
-	iv_ruleTypeReferenceRule=ruleTypeReferenceRule
-	{ $current=$iv_ruleTypeReferenceRule.current; }
-	EOF;
-
-// Rule TypeReferenceRule
-ruleTypeReferenceRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		otherlv_0='instance'
-		{
-			newLeafNode(otherlv_0, grammarAccess.getTypeReferenceRuleAccess().getInstanceKeyword_0());
-		}
-		(
-			(
-				{
-					/* */
-				}
-				{
-					if ($current==null) {
-						$current = createModelElement(grammarAccess.getTypeReferenceRuleRule());
-					}
-				}
-				{
-					newCompositeNode(grammarAccess.getTypeReferenceRuleAccess().getDefinitionClassDefinitionCrossReference_1_0());
-				}
-				ruleQualifiedName
-				{
-					afterParserOrEnumRuleCall();
-				}
-			)
-		)
-	)
-;
-
-// Entry rule entryRuleLiteralTypeRule
-entryRuleLiteralTypeRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getLiteralTypeRuleRule()); }
-	iv_ruleLiteralTypeRule=ruleLiteralTypeRule
-	{ $current=$iv_ruleLiteralTypeRule.current; }
-	EOF;
-
-// Rule LiteralTypeRule
-ruleLiteralTypeRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		(
-			{
-				/* */
-			}
-			{
-				$current = forceCreateModelElement(
-					grammarAccess.getLiteralTypeRuleAccess().getLiteralTypeAction_0(),
-					$current);
-			}
-		)
-		otherlv_1='literal'
-		{
-			newLeafNode(otherlv_1, grammarAccess.getLiteralTypeRuleAccess().getLiteralKeyword_1());
-		}
-	)
-;
-
-// Entry rule entryRuleDataTypeRule
-entryRuleDataTypeRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getDataTypeRuleRule()); }
-	iv_ruleDataTypeRule=ruleDataTypeRule
-	{ $current=$iv_ruleDataTypeRule.current; }
-	EOF;
-
-// Rule DataTypeRule
-ruleDataTypeRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		(
-			{
-				/* */
-			}
-			{
-				$current = forceCreateModelElement(
-					grammarAccess.getDataTypeRuleAccess().getDataTypeAction_0(),
-					$current);
-			}
-		)
-		otherlv_1='data'
-		{
-			newLeafNode(otherlv_1, grammarAccess.getDataTypeRuleAccess().getDataKeyword_1());
-		}
-	)
-;
-
-// Entry rule entryRulePathTypeRule
-entryRulePathTypeRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getPathTypeRuleRule()); }
-	iv_rulePathTypeRule=rulePathTypeRule
-	{ $current=$iv_rulePathTypeRule.current; }
-	EOF;
-
-// Rule PathTypeRule
-rulePathTypeRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		(
-			{
-				/* */
-			}
-			{
-				$current = forceCreateModelElement(
-					grammarAccess.getPathTypeRuleAccess().getPathTypeAction_0(),
-					$current);
-			}
-		)
-		otherlv_1='path'
-		{
-			newLeafNode(otherlv_1, grammarAccess.getPathTypeRuleAccess().getPathKeyword_1());
-		}
-	)
-;
-
-// Entry rule entryRuleStringTypeRule
-entryRuleStringTypeRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getStringTypeRuleRule()); }
-	iv_ruleStringTypeRule=ruleStringTypeRule
-	{ $current=$iv_ruleStringTypeRule.current; }
-	EOF;
-
-// Rule StringTypeRule
-ruleStringTypeRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		(
-			{
-				/* */
-			}
-			{
-				$current = forceCreateModelElement(
-					grammarAccess.getStringTypeRuleAccess().getStringTypeAction_0(),
-					$current);
-			}
-		)
-		otherlv_1='string'
-		{
-			newLeafNode(otherlv_1, grammarAccess.getStringTypeRuleAccess().getStringKeyword_1());
-		}
-	)
-;
-
-// Entry rule entryRuleExpressionTypeRule
-entryRuleExpressionTypeRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getExpressionTypeRuleRule()); }
-	iv_ruleExpressionTypeRule=ruleExpressionTypeRule
-	{ $current=$iv_ruleExpressionTypeRule.current; }
-	EOF;
-
-// Rule ExpressionTypeRule
-ruleExpressionTypeRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		(
-			{
-				/* */
-			}
-			{
-				$current = forceCreateModelElement(
-					grammarAccess.getExpressionTypeRuleAccess().getExpressionTypeAction_0(),
-					$current);
-			}
-		)
-		otherlv_1='expression'
-		{
-			newLeafNode(otherlv_1, grammarAccess.getExpressionTypeRuleAccess().getExpressionKeyword_1());
-		}
-	)
-;
-
-// Entry rule entryRuleIntTypeRule
-entryRuleIntTypeRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getIntTypeRuleRule()); }
-	iv_ruleIntTypeRule=ruleIntTypeRule
-	{ $current=$iv_ruleIntTypeRule.current; }
-	EOF;
-
-// Rule IntTypeRule
-ruleIntTypeRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		(
-			{
-				/* */
-			}
-			{
-				$current = forceCreateModelElement(
-					grammarAccess.getIntTypeRuleAccess().getIntTypeAction_0(),
-					$current);
-			}
-		)
-		otherlv_1='int'
-		{
-			newLeafNode(otherlv_1, grammarAccess.getIntTypeRuleAccess().getIntKeyword_1());
-		}
-	)
-;
-
-// Entry rule entryRuleRealTypeRule
-entryRuleRealTypeRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getRealTypeRuleRule()); }
-	iv_ruleRealTypeRule=ruleRealTypeRule
-	{ $current=$iv_ruleRealTypeRule.current; }
-	EOF;
-
-// Rule RealTypeRule
-ruleRealTypeRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		(
-			{
-				/* */
-			}
-			{
-				$current = forceCreateModelElement(
-					grammarAccess.getRealTypeRuleAccess().getRealTypeAction_0(),
-					$current);
-			}
-		)
-		otherlv_1='real'
-		{
-			newLeafNode(otherlv_1, grammarAccess.getRealTypeRuleAccess().getRealKeyword_1());
-		}
-	)
-;
-
-// Entry rule entryRuleBooleanTypeRule
-entryRuleBooleanTypeRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getBooleanTypeRuleRule()); }
-	iv_ruleBooleanTypeRule=ruleBooleanTypeRule
-	{ $current=$iv_ruleBooleanTypeRule.current; }
-	EOF;
-
-// Rule BooleanTypeRule
-ruleBooleanTypeRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		(
-			{
-				/* */
-			}
-			{
-				$current = forceCreateModelElement(
-					grammarAccess.getBooleanTypeRuleAccess().getBooleanTypeAction_0(),
-					$current);
-			}
-		)
-		otherlv_1='boolean'
-		{
-			newLeafNode(otherlv_1, grammarAccess.getBooleanTypeRuleAccess().getBooleanKeyword_1());
-		}
-	)
-;
-
-// Entry rule entryRuleVoidTypeRule
-entryRuleVoidTypeRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getVoidTypeRuleRule()); }
-	iv_ruleVoidTypeRule=ruleVoidTypeRule
-	{ $current=$iv_ruleVoidTypeRule.current; }
-	EOF;
-
-// Rule VoidTypeRule
-ruleVoidTypeRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		(
-			{
-				/* */
-			}
-			{
-				$current = forceCreateModelElement(
-					grammarAccess.getVoidTypeRuleAccess().getVoidTypeAction_0(),
-					$current);
-			}
-		)
-		otherlv_1='void'
-		{
-			newLeafNode(otherlv_1, grammarAccess.getVoidTypeRuleAccess().getVoidKeyword_1());
-		}
-	)
-;
-
-// Entry rule entryRuleArrayTypeRule
-entryRuleArrayTypeRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getArrayTypeRuleRule()); }
-	iv_ruleArrayTypeRule=ruleArrayTypeRule
-	{ $current=$iv_ruleArrayTypeRule.current; }
-	EOF;
-
-// Rule ArrayTypeRule
-ruleArrayTypeRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		otherlv_0='array'
-		{
-			newLeafNode(otherlv_0, grammarAccess.getArrayTypeRuleAccess().getArrayKeyword_0());
-		}
-		(
-			(
-				{
-					newCompositeNode(grammarAccess.getArrayTypeRuleAccess().getElementsTypeRuleParserRuleCall_1_0());
-				}
-				lv_elements_1_0=ruleTypeRule
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getArrayTypeRuleRule());
-					}
-					set(
-						$current,
-						"elements",
-						lv_elements_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.TypeRule");
-					afterParserOrEnumRuleCall();
-				}
-			)
-		)
-	)
-;
-
-// Entry rule entryRuleParameterRule
-entryRuleParameterRule returns [EObject current=null]:
-	{ newCompositeNode(grammarAccess.getParameterRuleRule()); }
-	iv_ruleParameterRule=ruleParameterRule
-	{ $current=$iv_ruleParameterRule.current; }
-	EOF;
-
-// Rule ParameterRule
-ruleParameterRule returns [EObject current=null]
-@init {
-	enterRule();
-}
-@after {
-	leaveRule();
-}:
-	(
-		(
-			(
-				{
-					newCompositeNode(grammarAccess.getParameterRuleAccess().getConstraintsConstraintRuleParserRuleCall_0_0());
-				}
-				lv_constraints_0_0=ruleConstraintRule
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getParameterRuleRule());
-					}
-					add(
-						$current,
-						"constraints",
-						lv_constraints_0_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.ConstraintRule");
-					afterParserOrEnumRuleCall();
-				}
-			)
-		)*
-		(
-			(
-				{
-					newCompositeNode(grammarAccess.getParameterRuleAccess().getTypeTypeRuleParserRuleCall_1_0());
-				}
-				lv_type_1_0=ruleTypeRule
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getParameterRuleRule());
-					}
-					set(
-						$current,
-						"type",
-						lv_type_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.TypeRule");
-					afterParserOrEnumRuleCall();
-				}
-			)
-		)
-		(
-			(
-				{
-					newCompositeNode(grammarAccess.getParameterRuleAccess().getNameStringOrIdParserRuleCall_2_0());
-				}
-				lv_name_2_0=ruleStringOrId
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getParameterRuleRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_2_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.StringOrId");
-					afterParserOrEnumRuleCall();
-				}
-			)
-		)
-	)
-;
-
 // Entry rule entryRuleImportRule
 entryRuleImportRule returns [EObject current=null]:
 	{ newCompositeNode(grammarAccess.getImportRuleRule()); }
@@ -3670,6 +2850,8 @@ fragment RULE_DIGIT : '0'..'9';
 
 fragment RULE_EXPONENT : ('e'|'E') ('+'|'-')? RULE_DIGIT+;
 
+RULE_ID : ('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
+
 RULE_INT : RULE_DIGIT+;
 
 RULE_DOUBLE : (RULE_DIGIT+ RULE_EXPONENT|RULE_DIGIT+ '.' RULE_DIGIT* RULE_EXPONENT?);
@@ -3677,8 +2859,6 @@ RULE_DOUBLE : (RULE_DIGIT+ RULE_EXPONENT|RULE_DIGIT+ '.' RULE_DIGIT* RULE_EXPONE
 RULE_STRING : '"' ('\\' .|~(('\\'|'"')))* '"';
 
 RULE_QUOTED_ID : '\'' ('\\' .|~(('\\'|'\'')))* '\'';
-
-RULE_ID : '^'? ('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
 
 RULE_ML_COMMENT : '/*' ( options {greedy=false;} : . )*'*/';
 

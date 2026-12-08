@@ -14,10 +14,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.ExpressionText;
-import de.evoal.core.api.languages.base.CallSwitch;
-import de.evoal.core.api.languages.base.DataReferenceSwitch;
-import de.evoal.core.api.languages.base.NumberSwitch;
-import de.evoal.languages.interpreter.ConstantEvaluator;
+import de.evoal.core.api.languages.ParameterEvaluator;
 import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
@@ -56,6 +53,11 @@ import de.evoal.optimisation.api.correlations.LinkageGroup;
 @ApplicationScoped
 @Slf4j
 public class CorrelationCompiler {
+    /**
+     * What the parameter of a building block has to be.
+     */
+    private static final String ARRAY_OF_DATA = "array of data, e.g. [data 'x:0', data 'x:1']";
+
     /**
      * The name of the DDL function that declares a building block.
      */
@@ -192,40 +194,18 @@ public class CorrelationCompiler {
         }
     }
 
-    /**
-     * @return The data description the parameter refers to, {@code null} if it is no data
-     *   reference.
-     */
-    private static DataDescription dataOf(final Expression parameter) {
-        try {
-            return new DataReferenceSwitch().doSwitch(parameter);
-        } catch(final IllegalStateException e) {
-            // the switch rejects literals with an exception
-            return null;
-        }
-    }
-
     private EStructuralFeature featureOf(final Expression parameter,
                                          final Map<DataDescription, EStructuralFeature> searchByData,
                                          final String declarations) {
-        final DataDescription description = dataOf(parameter);
-        if(description == null) {
-            final String text = ExpressionText.of(parameter);
-
-            throw new IllegalArgumentException("'" + text + "' is no data.");
-        }
+        final DataDescription description = ParameterEvaluator.evaluate(parameter, DataDescription.class, "data");
 
         return searchFeatureOf(description, searchByData, declarations);
     }
 
     /**
-     * @return Whether the call is {@code range(lower, upper)}, {@code false} for no call.
+     * @return Whether the call is {@code range(lower, upper)}.
      */
     private static boolean isRange(final Call call) {
-        if(call == null) {
-            return false;
-        }
-
         final String function = call.getFunction()
                                     .getName();
 
@@ -243,12 +223,7 @@ public class CorrelationCompiler {
     }
 
     private static double numberOf(final Expression parameter) {
-        final Number number = new NumberSwitch().doSwitch(parameter);
-        if(number == null) {
-            final String text = ExpressionText.of(parameter);
-
-            throw new IllegalArgumentException("'" + text + "' is no number.");
-        }
+        final Number number = ParameterEvaluator.evaluate(parameter, Number.class, "number");
 
         return number.doubleValue();
     }
@@ -263,8 +238,7 @@ public class CorrelationCompiler {
     }
 
     private static CorrelationRange rangeOf(final Expression parameter) {
-        final Call call = new CallSwitch().doSwitch(parameter);
-        if(!isRange(call)) {
+        if(!(parameter instanceof Call call) || !isRange(call)) {
             final String text = ExpressionText.of(parameter);
 
             throw new IllegalArgumentException("'" + text + "' is no range(lower, upper).");
@@ -310,25 +284,15 @@ public class CorrelationCompiler {
 
         final Expression parameter = call.getParameters()
                                          .getFirst();
-        final String text = ExpressionText.of(parameter);
-        final String rejection = "'" + text + "' is no array of data, e.g. [data 'x:0', data 'x:1'].";
-
-        // the interpreter evaluates an array to a list and a data reference to its description
-        final Object value;
-        try {
-            value = new ConstantEvaluator().doSwitch(parameter);
-        } catch(final IllegalStateException e) {
-            // the interpreter rejects expressions it cannot evaluate with an exception
-            throw new IllegalArgumentException(rejection, e);
-        }
-        if(!(value instanceof List<?> elements)) {
-            throw new IllegalArgumentException(rejection);
-        }
+        // an array evaluates to a list and a data reference to its description
+        final List<?> elements = ParameterEvaluator.evaluate(parameter, List.class, ARRAY_OF_DATA);
 
         final List<EStructuralFeature> features = new ArrayList<>();
         for(final Object element : elements) {
             if(!(element instanceof DataDescription description)) {
-                throw new IllegalArgumentException(rejection);
+                final String text = ExpressionText.of(parameter);
+
+                throw new IllegalArgumentException("'" + text + "' is no " + ARRAY_OF_DATA + ".");
             }
 
             final EStructuralFeature feature = searchFeatureOf(description, searchByData, "building blocks");

@@ -8,7 +8,6 @@ import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.Instance;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
 
 /**
  * Builds the parts of a parsed model that the validators walk through.
@@ -59,7 +58,7 @@ final class ValidationModels {
         return attribute;
     }
 
-    static Array array(final ReadExpression... values) {
+    static Array array(final Expression... values) {
         final Array array = ExpressionsFactory.eINSTANCE.createArray();
         array.getValues().addAll(java.util.List.of(values));
         return array;

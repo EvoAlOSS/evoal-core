@@ -129,6 +129,15 @@ public interface GeneratorPackage extends EPackage
 	int PIPELINE_DEFINITION = 1;
 
 	/**
+	 * The feature id for the '<em><b>Constraints</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PIPELINE_DEFINITION__CONSTRAINTS = ExecutionPackage.NAMED_VARIABLE__CONSTRAINTS;
+
+	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -136,6 +145,15 @@ public interface GeneratorPackage extends EPackage
 	 * @ordered
 	 */
 	int PIPELINE_DEFINITION__NAME = ExecutionPackage.NAMED_VARIABLE__NAME;
+
+	/**
+	 * The feature id for the '<em><b>EAnnotations</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PIPELINE_DEFINITION__EANNOTATIONS = ExecutionPackage.NAMED_VARIABLE__EANNOTATIONS;
 
 	/**
 	 * The feature id for the '<em><b>Steps</b></em>' containment reference list.
@@ -286,7 +304,7 @@ public interface GeneratorPackage extends EPackage
 	int APPLY_STATEMENT__ALL = ExecutionPackage.STATEMENT_FEATURE_COUNT + 2;
 
 	/**
-	 * The feature id for the '<em><b>Pipelines</b></em>' containment reference list.
+	 * The feature id for the '<em><b>Pipelines</b></em>' reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
@@ -475,10 +493,10 @@ public interface GeneratorPackage extends EPackage
 	EAttribute getApplyStatement_All();
 
 	/**
-	 * Returns the meta object for the containment reference list '{@link de.evoal.languages.v202704.generator.ApplyStatement#getPipelines <em>Pipelines</em>}'.
+	 * Returns the meta object for the reference list '{@link de.evoal.languages.v202704.generator.ApplyStatement#getPipelines <em>Pipelines</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Pipelines</em>'.
+	 * @return the meta object for the reference list '<em>Pipelines</em>'.
 	 * @see de.evoal.languages.v202704.generator.ApplyStatement#getPipelines()
 	 * @see #getApplyStatement()
 	 * @generated
@@ -649,7 +667,7 @@ public interface GeneratorPackage extends EPackage
 		EAttribute APPLY_STATEMENT__ALL = eINSTANCE.getApplyStatement_All();
 
 		/**
-		 * The meta object literal for the '<em><b>Pipelines</b></em>' containment reference list feature.
+		 * The meta object literal for the '<em><b>Pipelines</b></em>' reference list feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
 		 * @generated

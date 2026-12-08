@@ -3,7 +3,7 @@
  */
 package de.evoal.languages.v202704.execution;
 
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
+import de.evoal.languages.v202704.base.expressions.Expression;
 
 import org.eclipse.emf.common.util.EList;
 
@@ -33,7 +33,7 @@ public interface ValueRange extends Range
 {
 	/**
 	 * Returns the value of the '<em><b>Elements</b></em>' containment reference list.
-	 * The list contents are of type {@link de.evoal.languages.v202704.base.expressions.ReadExpression}.
+	 * The list contents are of type {@link de.evoal.languages.v202704.base.expressions.Expression}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
@@ -47,6 +47,6 @@ public interface ValueRange extends Range
 	 *        annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
 	 * @generated
 	 */
-	EList<ReadExpression> getElements();
+	EList<Expression> getElements();
 
 } // ValueRange

@@ -68,15 +68,13 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 			case ExecutionPackage.PROGRAM: return createProgram();
 			case ExecutionPackage.MODEL_FUNCTION: return createModelFunction();
 			case ExecutionPackage.STATEMENT: return createStatement();
+			case ExecutionPackage.CALL_STATEMENT: return createCallStatement();
 			case ExecutionPackage.CALL_MODEL_FUNCTION: return createCallModelFunction();
-			case ExecutionPackage.CALL_BUILTIN_FUNCTION: return createCallBuiltinFunction();
 			case ExecutionPackage.BLOCK: return createBlock();
 			case ExecutionPackage.FOR_STATEMENT: return createForStatement();
 			case ExecutionPackage.RANGE: return createRange();
 			case ExecutionPackage.COUNTER_RANGE: return createCounterRange();
 			case ExecutionPackage.VALUE_RANGE: return createValueRange();
-			case ExecutionPackage.VARIABLE_REFERENCE: return createVariableReference();
-			case ExecutionPackage.VARIABLE: return createVariable();
 			case ExecutionPackage.NAMED_VARIABLE: return createNamedVariable();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
@@ -125,10 +123,10 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public CallModelFunction createCallModelFunction()
+	public CallStatement createCallStatement()
 	{
-		CallModelFunctionImpl callModelFunction = new CallModelFunctionImpl();
-		return callModelFunction;
+		CallStatementImpl callStatement = new CallStatementImpl();
+		return callStatement;
 	}
 
 	/**
@@ -137,10 +135,10 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	 * @generated
 	 */
 	@Override
-	public CallBuiltinFunction createCallBuiltinFunction()
+	public CallModelFunction createCallModelFunction()
 	{
-		CallBuiltinFunctionImpl callBuiltinFunction = new CallBuiltinFunctionImpl();
-		return callBuiltinFunction;
+		CallModelFunctionImpl callModelFunction = new CallModelFunctionImpl();
+		return callModelFunction;
 	}
 
 	/**
@@ -201,30 +199,6 @@ public class ExecutionFactoryImpl extends EFactoryImpl implements ExecutionFacto
 	{
 		ValueRangeImpl valueRange = new ValueRangeImpl();
 		return valueRange;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public VariableReference createVariableReference()
-	{
-		VariableReferenceImpl variableReference = new VariableReferenceImpl();
-		return variableReference;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public Variable createVariable()
-	{
-		VariableImpl variable = new VariableImpl();
-		return variable;
 	}
 
 	/**

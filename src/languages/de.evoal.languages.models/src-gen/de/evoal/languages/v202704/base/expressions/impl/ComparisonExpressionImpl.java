@@ -3,8 +3,8 @@
  */
 package de.evoal.languages.v202704.base.expressions.impl;
 
-import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 
@@ -37,7 +37,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class ComparisonExpressionImpl extends ReadExpressionImpl implements ComparisonExpression
+public class ComparisonExpressionImpl extends ExpressionImpl implements ComparisonExpression
 {
 	/**
 	 * The cached value of the '{@link #getLeftOperand() <em>Left Operand</em>}' containment reference.
@@ -47,7 +47,7 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * @generated
 	 * @ordered
 	 */
-	protected AddOrSubtractExpression leftOperand;
+	protected Expression leftOperand;
 
 	/**
 	 * The cached value of the '{@link #getComparison() <em>Comparison</em>}' containment reference list.
@@ -86,7 +86,7 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * @generated
 	 */
 	@Override
-	public AddOrSubtractExpression getLeftOperand()
+	public Expression getLeftOperand()
 	{
 		return leftOperand;
 	}
@@ -96,9 +96,9 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetLeftOperand(AddOrSubtractExpression newLeftOperand, NotificationChain msgs)
+	public NotificationChain basicSetLeftOperand(Expression newLeftOperand, NotificationChain msgs)
 	{
-		AddOrSubtractExpression oldLeftOperand = leftOperand;
+		Expression oldLeftOperand = leftOperand;
 		leftOperand = newLeftOperand;
 		if (eNotificationRequired())
 		{
@@ -114,7 +114,7 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 	 * @generated
 	 */
 	@Override
-	public void setLeftOperand(AddOrSubtractExpression newLeftOperand)
+	public void setLeftOperand(Expression newLeftOperand)
 	{
 		if (newLeftOperand != leftOperand)
 		{
@@ -193,7 +193,7 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 		switch (featureID)
 		{
 			case ExpressionsPackage.COMPARISON_EXPRESSION__LEFT_OPERAND:
-				setLeftOperand((AddOrSubtractExpression)newValue);
+				setLeftOperand((Expression)newValue);
 				return;
 			case ExpressionsPackage.COMPARISON_EXPRESSION__COMPARISON:
 				getComparison().clear();
@@ -214,7 +214,7 @@ public class ComparisonExpressionImpl extends ReadExpressionImpl implements Comp
 		switch (featureID)
 		{
 			case ExpressionsPackage.COMPARISON_EXPRESSION__LEFT_OPERAND:
-				setLeftOperand((AddOrSubtractExpression)null);
+				setLeftOperand((Expression)null);
 				return;
 			case ExpressionsPackage.COMPARISON_EXPRESSION__COMPARISON:
 				getComparison().clear();

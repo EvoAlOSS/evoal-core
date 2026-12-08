@@ -3,7 +3,7 @@
  */
 package de.evoal.languages.v202704.execution;
 
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
+import de.evoal.languages.v202704.base.expressions.Expression;
 
 /**
  * <!-- begin-user-doc -->
@@ -41,12 +41,12 @@ public interface CounterRange extends Range
 	 * 
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Start</em>' containment reference.
-	 * @see #setStart(ReadExpression)
+	 * @see #setStart(Expression)
 	 * @see de.evoal.languages.v202704.execution.ExecutionPackage#getCounterRange_Start()
 	 * @model containment="true" required="true"
 	 * @generated
 	 */
-	ReadExpression getStart();
+	Expression getStart();
 
 	/**
 	 * Sets the value of the '{@link de.evoal.languages.v202704.execution.CounterRange#getStart <em>Start</em>}' containment reference.
@@ -56,7 +56,7 @@ public interface CounterRange extends Range
 	 * @see #getStart()
 	 * @generated
 	 */
-	void setStart(ReadExpression value);
+	void setStart(Expression value);
 
 	/**
 	 * Returns the value of the '<em><b>End</b></em>' containment reference.
@@ -68,12 +68,12 @@ public interface CounterRange extends Range
 	 * 
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>End</em>' containment reference.
-	 * @see #setEnd(ReadExpression)
+	 * @see #setEnd(Expression)
 	 * @see de.evoal.languages.v202704.execution.ExecutionPackage#getCounterRange_End()
 	 * @model containment="true" required="true"
 	 * @generated
 	 */
-	ReadExpression getEnd();
+	Expression getEnd();
 
 	/**
 	 * Sets the value of the '{@link de.evoal.languages.v202704.execution.CounterRange#getEnd <em>End</em>}' containment reference.
@@ -83,7 +83,7 @@ public interface CounterRange extends Range
 	 * @see #getEnd()
 	 * @generated
 	 */
-	void setEnd(ReadExpression value);
+	void setEnd(Expression value);
 
 	/**
 	 * Returns the value of the '<em><b>Increment</b></em>' containment reference.
@@ -95,12 +95,12 @@ public interface CounterRange extends Range
 	 * 
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Increment</em>' containment reference.
-	 * @see #setIncrement(ReadExpression)
+	 * @see #setIncrement(Expression)
 	 * @see de.evoal.languages.v202704.execution.ExecutionPackage#getCounterRange_Increment()
 	 * @model containment="true" required="true"
 	 * @generated
 	 */
-	ReadExpression getIncrement();
+	Expression getIncrement();
 
 	/**
 	 * Sets the value of the '{@link de.evoal.languages.v202704.execution.CounterRange#getIncrement <em>Increment</em>}' containment reference.
@@ -110,6 +110,6 @@ public interface CounterRange extends Range
 	 * @see #getIncrement()
 	 * @generated
 	 */
-	void setIncrement(ReadExpression value);
+	void setIncrement(Expression value);
 
 } // CounterRange

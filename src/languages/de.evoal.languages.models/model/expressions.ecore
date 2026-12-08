@@ -6,121 +6,116 @@
     <details key="documentation" value="Package for all expression-like model elements.&#xA;"/>
   </eAnnotations>
   <eClassifiers xsi:type="ecore:EClass" name="Expression" abstract="true"/>
-  <eClassifiers xsi:type="ecore:EClass" name="ReadExpression" abstract="true" eSuperTypes="#//Expression"/>
-  <eClassifiers xsi:type="ecore:EClass" name="ConstantExpression" abstract="true"
-      eSuperTypes="#//ReadExpression"/>
-  <eClassifiers xsi:type="ecore:EClass" name="OrExpression" eSuperTypes="#//ReadExpression">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="subExpressions" lowerBound="1"
-        upperBound="-1" eType="#//XorExpression" containment="true">
+  <eClassifiers xsi:type="ecore:EClass" name="OrExpression" eSuperTypes="#//Expression">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="subExpressions" lowerBound="2"
+        upperBound="-1" eType="#//Expression" containment="true">
       <eAnnotations source="http://www.eclipse.org/OCL/Collection">
         <details key="nullFree" value="false"/>
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="XorExpression" eSuperTypes="#//ReadExpression">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="subExpressions" lowerBound="1"
-        upperBound="-1" eType="#//AndExpression" containment="true">
+  <eClassifiers xsi:type="ecore:EClass" name="XorExpression" eSuperTypes="#//Expression">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="subExpressions" lowerBound="2"
+        upperBound="-1" eType="#//Expression" containment="true">
       <eAnnotations source="http://www.eclipse.org/OCL/Collection">
         <details key="nullFree" value="false"/>
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="AndExpression" eSuperTypes="#//ReadExpression">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="subExpressions" lowerBound="1"
-        upperBound="-1" eType="#//NotExpression" containment="true">
+  <eClassifiers xsi:type="ecore:EClass" name="AndExpression" eSuperTypes="#//Expression">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="subExpressions" lowerBound="2"
+        upperBound="-1" eType="#//Expression" containment="true">
       <eAnnotations source="http://www.eclipse.org/OCL/Collection">
         <details key="nullFree" value="false"/>
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="NotExpression" eSuperTypes="#//ReadExpression">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="negated" lowerBound="1"
-        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean" defaultValueLiteral="false"/>
+  <eClassifiers xsi:type="ecore:EClass" name="NotExpression" eSuperTypes="#//Expression">
     <eStructuralFeatures xsi:type="ecore:EReference" name="operand" lowerBound="1"
-        eType="#//ComparisonExpression" containment="true"/>
+        eType="#//Expression" containment="true"/>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="ComparisonExpression" eSuperTypes="#//ReadExpression">
+  <eClassifiers xsi:type="ecore:EClass" name="ComparisonExpression" eSuperTypes="#//Expression">
     <eStructuralFeatures xsi:type="ecore:EReference" name="leftOperand" lowerBound="1"
-        eType="#//AddOrSubtractExpression" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="comparison" upperBound="-1"
+        eType="#//Expression" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="comparison" lowerBound="1" upperBound="-1"
         eType="#//PartialComparisonExpression" containment="true">
       <eAnnotations source="http://www.eclipse.org/OCL/Collection">
         <details key="nullFree" value="false"/>
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="PartialComparisonExpression" eSuperTypes="#//ReadExpression">
+  <eClassifiers xsi:type="ecore:EClass" name="PartialComparisonExpression">
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="operator" lowerBound="1"
         eType="#//ComparisonOperator"/>
     <eStructuralFeatures xsi:type="ecore:EReference" name="subExpression" lowerBound="1"
-        eType="#//AddOrSubtractExpression" containment="true"/>
+        eType="#//Expression" containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EEnum" name="ComparisonOperator">
-    <eLiterals name="GreaterThan"/>
-    <eLiterals name="GreaterEqual" value="1"/>
-    <eLiterals name="Equal" value="2"/>
-    <eLiterals name="Unequal" value="3"/>
-    <eLiterals name="LessEqual" value="4"/>
-    <eLiterals name="LessThan" value="5"/>
+    <eLiterals name="GreaterThan" literal=">"/>
+    <eLiterals name="GreaterEqual" value="1" literal=">="/>
+    <eLiterals name="Equal" value="2" literal="="/>
+    <eLiterals name="Unequal" value="3" literal="!="/>
+    <eLiterals name="LessEqual" value="4" literal="&lt;="/>
+    <eLiterals name="LessThan" value="5" literal="&lt;"/>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="AddOrSubtractExpression" eSuperTypes="#//ReadExpression">
+  <eClassifiers xsi:type="ecore:EClass" name="AddOrSubtractExpression" eSuperTypes="#//Expression">
     <eStructuralFeatures xsi:type="ecore:EReference" name="leftOperand" lowerBound="1"
-        eType="#//MultiplyDivideModuloExpression" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operators" unique="false" upperBound="-1"
+        eType="#//Expression" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operators" unique="false" lowerBound="1" upperBound="-1"
         eType="#//AddOrSubtractOperator">
       <eAnnotations source="http://www.eclipse.org/OCL/Collection">
         <details key="nullFree" value="false"/>
       </eAnnotations>
     </eStructuralFeatures>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="operands" upperBound="-1"
-        eType="#//MultiplyDivideModuloExpression" containment="true">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="operands" lowerBound="1" upperBound="-1"
+        eType="#//Expression" containment="true">
       <eAnnotations source="http://www.eclipse.org/OCL/Collection">
         <details key="nullFree" value="false"/>
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EEnum" name="AddOrSubtractOperator">
-    <eLiterals name="Add" value="1"/>
-    <eLiterals name="Subtract" value="-1"/>
+    <eLiterals name="Add" value="1" literal="+"/>
+    <eLiterals name="Subtract" value="-1" literal="-"/>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="MultiplyDivideModuloExpression" eSuperTypes="#//ReadExpression">
+  <eClassifiers xsi:type="ecore:EClass" name="MultiplyDivideModuloExpression" eSuperTypes="#//Expression">
     <eStructuralFeatures xsi:type="ecore:EReference" name="leftOperand" lowerBound="1"
-        eType="#//PowerOfExpression" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operators" unique="false" upperBound="-1"
+        eType="#//Expression" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operators" unique="false" lowerBound="1" upperBound="-1"
         eType="#//MultiplyDivideModuloOperator">
       <eAnnotations source="http://www.eclipse.org/OCL/Collection">
         <details key="nullFree" value="false"/>
       </eAnnotations>
     </eStructuralFeatures>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="operands" upperBound="-1"
-        eType="#//PowerOfExpression" containment="true">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="operands" lowerBound="1" upperBound="-1"
+        eType="#//Expression" containment="true">
       <eAnnotations source="http://www.eclipse.org/OCL/Collection">
         <details key="nullFree" value="false"/>
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EEnum" name="MultiplyDivideModuloOperator">
-    <eLiterals name="Multiply"/>
-    <eLiterals name="Divide" value="1"/>
-    <eLiterals name="Modulo" value="2"/>
+    <eLiterals name="Multiply" literal="*"/>
+    <eLiterals name="Divide" value="1" literal="/"/>
+    <eLiterals name="Modulo" value="2" literal="%"/>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="PowerOfExpression" eSuperTypes="#//ReadExpression">
+  <eClassifiers xsi:type="ecore:EClass" name="PowerOfExpression" eSuperTypes="#//Expression">
     <eStructuralFeatures xsi:type="ecore:EReference" name="leftOperand" lowerBound="1"
-        eType="#//UnaryAddOrSubtractExpression" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="rightOperand" eType="#//PowerOfExpression"
-        containment="true"/>
+        eType="#//Expression" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="rightOperand" lowerBound="1"
+        eType="#//Expression" containment="true"/>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="UnaryAddOrSubtractExpression" eSuperTypes="#//ReadExpression">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operators" unique="false" upperBound="-1"
+  <eClassifiers xsi:type="ecore:EClass" name="UnaryAddOrSubtractExpression" eSuperTypes="#//Expression">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operators" unique="false" lowerBound="1" upperBound="-1"
         eType="#//AddOrSubtractOperator">
       <eAnnotations source="http://www.eclipse.org/OCL/Collection">
         <details key="nullFree" value="false"/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EReference" name="subExpression" lowerBound="1"
-        eType="#//ReadExpression" containment="true"/>
+        eType="#//Expression" containment="true"/>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="Literal" abstract="true" eSuperTypes="#//ConstantExpression">
+  <eClassifiers xsi:type="ecore:EClass" name="Literal" abstract="true" eSuperTypes="#//Expression">
     <eOperations name="getValue" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EJavaObject"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EDataType" name="Number" instanceClassName="java.lang.Number"
@@ -212,8 +207,8 @@
     <eStructuralFeatures xsi:type="ecore:EReference" name="value" eType="#//Expression"
         containment="true"/>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="ValueReference" eSuperTypes="#//ConstantExpression"/>
-  <eClassifiers xsi:type="ecore:EClass" name="AttributeReference" eSuperTypes="#//ReadExpression">
+  <eClassifiers xsi:type="ecore:EClass" name="ValueReference" eSuperTypes="#//Expression"/>
+  <eClassifiers xsi:type="ecore:EClass" name="AttributeReference" eSuperTypes="#//Expression">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
       <details key="documentation" value="Reads an attribute of the object that a constraint checks, e.g. self.'lower', or of an object in one of its attributes, e.g. self.'range'.'lower'."/>
     </eAnnotations>
@@ -251,7 +246,7 @@
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="literal" lowerBound="1"
         eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean"/>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="Call" eSuperTypes="#//ReadExpression">
+  <eClassifiers xsi:type="ecore:EClass" name="Call" eSuperTypes="#//Expression">
     <eStructuralFeatures xsi:type="ecore:EReference" name="function" eType="ecore:EClass definitions.ecore#//FunctionDefinition"/>
     <eStructuralFeatures xsi:type="ecore:EReference" name="parameters" upperBound="-1"
         eType="#//Expression" containment="true">
@@ -260,7 +255,7 @@
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="PathExpression" eSuperTypes="#//ReadExpression">
+  <eClassifiers xsi:type="ecore:EClass" name="PathExpression" eSuperTypes="#//Expression">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
       <details key="documentation" value="A path expression, e.g. path &quot;../mover[arpso-mover]&quot;: selects objects of the configuration tree, starting at the object the expression is evaluated for."/>
     </eAnnotations>
@@ -270,12 +265,8 @@
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="Parentheses" eSuperTypes="#//ReadExpression">
-    <eStructuralFeatures xsi:type="ecore:EReference" name="subExpression" lowerBound="1"
-        eType="#//Expression" containment="true"/>
-  </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="Array" eSuperTypes="#//ReadExpression">
+  <eClassifiers xsi:type="ecore:EClass" name="Array" eSuperTypes="#//Expression">
     <eStructuralFeatures xsi:type="ecore:EReference" name="values" upperBound="-1"
-        eType="#//ReadExpression" containment="true"/>
+        eType="#//Expression" containment="true"/>
   </eClassifiers>
 </ecore:EPackage>

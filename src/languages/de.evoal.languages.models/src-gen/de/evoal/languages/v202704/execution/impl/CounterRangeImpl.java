@@ -3,7 +3,7 @@
  */
 package de.evoal.languages.v202704.execution.impl;
 
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
+import de.evoal.languages.v202704.base.expressions.Expression;
 
 import de.evoal.languages.v202704.execution.CounterRange;
 import de.evoal.languages.v202704.execution.ExecutionPackage;
@@ -41,7 +41,7 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 	 * @generated
 	 * @ordered
 	 */
-	protected ReadExpression start;
+	protected Expression start;
 
 	/**
 	 * The cached value of the '{@link #getEnd() <em>End</em>}' containment reference.
@@ -51,7 +51,7 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 	 * @generated
 	 * @ordered
 	 */
-	protected ReadExpression end;
+	protected Expression end;
 
 	/**
 	 * The cached value of the '{@link #getIncrement() <em>Increment</em>}' containment reference.
@@ -61,7 +61,7 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 	 * @generated
 	 * @ordered
 	 */
-	protected ReadExpression increment;
+	protected Expression increment;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -90,7 +90,7 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 	 * @generated
 	 */
 	@Override
-	public ReadExpression getStart()
+	public Expression getStart()
 	{
 		return start;
 	}
@@ -100,9 +100,9 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetStart(ReadExpression newStart, NotificationChain msgs)
+	public NotificationChain basicSetStart(Expression newStart, NotificationChain msgs)
 	{
-		ReadExpression oldStart = start;
+		Expression oldStart = start;
 		start = newStart;
 		if (eNotificationRequired())
 		{
@@ -118,7 +118,7 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 	 * @generated
 	 */
 	@Override
-	public void setStart(ReadExpression newStart)
+	public void setStart(Expression newStart)
 	{
 		if (newStart != start)
 		{
@@ -140,7 +140,7 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 	 * @generated
 	 */
 	@Override
-	public ReadExpression getEnd()
+	public Expression getEnd()
 	{
 		return end;
 	}
@@ -150,9 +150,9 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetEnd(ReadExpression newEnd, NotificationChain msgs)
+	public NotificationChain basicSetEnd(Expression newEnd, NotificationChain msgs)
 	{
-		ReadExpression oldEnd = end;
+		Expression oldEnd = end;
 		end = newEnd;
 		if (eNotificationRequired())
 		{
@@ -168,7 +168,7 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 	 * @generated
 	 */
 	@Override
-	public void setEnd(ReadExpression newEnd)
+	public void setEnd(Expression newEnd)
 	{
 		if (newEnd != end)
 		{
@@ -190,7 +190,7 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 	 * @generated
 	 */
 	@Override
-	public ReadExpression getIncrement()
+	public Expression getIncrement()
 	{
 		return increment;
 	}
@@ -200,9 +200,9 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetIncrement(ReadExpression newIncrement, NotificationChain msgs)
+	public NotificationChain basicSetIncrement(Expression newIncrement, NotificationChain msgs)
 	{
-		ReadExpression oldIncrement = increment;
+		Expression oldIncrement = increment;
 		increment = newIncrement;
 		if (eNotificationRequired())
 		{
@@ -218,7 +218,7 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 	 * @generated
 	 */
 	@Override
-	public void setIncrement(ReadExpression newIncrement)
+	public void setIncrement(Expression newIncrement)
 	{
 		if (newIncrement != increment)
 		{
@@ -285,13 +285,13 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 		switch (featureID)
 		{
 			case ExecutionPackage.COUNTER_RANGE__START:
-				setStart((ReadExpression)newValue);
+				setStart((Expression)newValue);
 				return;
 			case ExecutionPackage.COUNTER_RANGE__END:
-				setEnd((ReadExpression)newValue);
+				setEnd((Expression)newValue);
 				return;
 			case ExecutionPackage.COUNTER_RANGE__INCREMENT:
-				setIncrement((ReadExpression)newValue);
+				setIncrement((Expression)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -308,13 +308,13 @@ public class CounterRangeImpl extends RangeImpl implements CounterRange
 		switch (featureID)
 		{
 			case ExecutionPackage.COUNTER_RANGE__START:
-				setStart((ReadExpression)null);
+				setStart((Expression)null);
 				return;
 			case ExecutionPackage.COUNTER_RANGE__END:
-				setEnd((ReadExpression)null);
+				setEnd((Expression)null);
 				return;
 			case ExecutionPackage.COUNTER_RANGE__INCREMENT:
-				setIncrement((ReadExpression)null);
+				setIncrement((Expression)null);
 				return;
 		}
 		super.eUnset(featureID);

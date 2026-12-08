@@ -5,12 +5,11 @@ package de.evoal.languages.v202704.generator.impl;
 
 import de.evoal.languages.v202704.base.expressions.Literal;
 
-import de.evoal.languages.v202704.execution.VariableReference;
-
 import de.evoal.languages.v202704.execution.impl.StatementImpl;
 
 import de.evoal.languages.v202704.generator.ApplyStatement;
 import de.evoal.languages.v202704.generator.GeneratorPackage;
+import de.evoal.languages.v202704.generator.PipelineDefinition;
 
 import java.util.Collection;
 
@@ -24,8 +23,7 @@ import org.eclipse.emf.ecore.InternalEObject;
 
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 
-import org.eclipse.emf.ecore.util.EObjectContainmentEList;
-import org.eclipse.emf.ecore.util.InternalEList;
+import org.eclipse.emf.ecore.util.EObjectResolvingEList;
 
 /**
  * <!-- begin-user-doc -->
@@ -96,14 +94,14 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement
 	protected boolean all = ALL_EDEFAULT;
 
 	/**
-	 * The cached value of the '{@link #getPipelines() <em>Pipelines</em>}' containment reference list.
+	 * The cached value of the '{@link #getPipelines() <em>Pipelines</em>}' reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @see #getPipelines()
 	 * @generated
 	 * @ordered
 	 */
-	protected EList<VariableReference> pipelines;
+	protected EList<PipelineDefinition> pipelines;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -232,11 +230,11 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement
 	 * @generated
 	 */
 	@Override
-	public EList<VariableReference> getPipelines()
+	public EList<PipelineDefinition> getPipelines()
 	{
 		if (pipelines == null)
 		{
-			pipelines = new EObjectContainmentEList<VariableReference>(VariableReference.class, this, GeneratorPackage.APPLY_STATEMENT__PIPELINES);
+			pipelines = new EObjectResolvingEList<PipelineDefinition>(PipelineDefinition.class, this, GeneratorPackage.APPLY_STATEMENT__PIPELINES);
 		}
 		return pipelines;
 	}
@@ -253,8 +251,6 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement
 		{
 			case GeneratorPackage.APPLY_STATEMENT__COUNT:
 				return basicSetCount(null, msgs);
-			case GeneratorPackage.APPLY_STATEMENT__PIPELINES:
-				return ((InternalEList<?>)getPipelines()).basicRemove(otherEnd, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -303,7 +299,7 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement
 				return;
 			case GeneratorPackage.APPLY_STATEMENT__PIPELINES:
 				getPipelines().clear();
-				getPipelines().addAll((Collection<? extends VariableReference>)newValue);
+				getPipelines().addAll((Collection<? extends PipelineDefinition>)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);

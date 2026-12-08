@@ -6,12 +6,10 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.languages.v202704.base.expressions.Attribute;
-import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.ol.AlgorithmInstance;
 import de.evoal.languages.v202704.ol.OptimisationModule;
 
-import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.junit.dsl.LanguageHelper;
 
@@ -39,9 +37,8 @@ public class SelectionCheckersTest {
     private static Instance instanceAssignedTo(final OptimisationModule module, final String attributeName) {
         final AlgorithmInstance algorithm = module.getAlgorithm();
         final Attribute attribute = algorithm.findAttribute(attributeName);
-        final Expression value = attribute.getValue();
 
-        return (Instance) ElementSwitch.elementOf(value).orElseThrow();
+        return (Instance) attribute.getValue();
     }
 
     @Nested

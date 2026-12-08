@@ -147,8 +147,6 @@
     </genEnums>
     <genDataTypes ecoreDataType="expressions.ecore#//Number"/>
     <genClasses image="false" ecoreClass="expressions.ecore#//Expression"/>
-    <genClasses image="false" ecoreClass="expressions.ecore#//ReadExpression"/>
-    <genClasses image="false" ecoreClass="expressions.ecore#//ConstantExpression"/>
     <genClasses ecoreClass="expressions.ecore#//OrExpression">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//OrExpression/subExpressions"/>
     </genClasses>
@@ -159,7 +157,6 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//AndExpression/subExpressions"/>
     </genClasses>
     <genClasses ecoreClass="expressions.ecore#//NotExpression">
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//NotExpression/negated"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//NotExpression/operand"/>
     </genClasses>
     <genClasses ecoreClass="expressions.ecore#//ComparisonExpression">
@@ -247,9 +244,6 @@
     </genClasses>
     <genClasses ecoreClass="expressions.ecore#//PathExpression">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//PathExpression/path"/>
-    </genClasses>
-    <genClasses ecoreClass="expressions.ecore#//Parentheses">
-      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//Parentheses/subExpression"/>
     </genClasses>
     <genClasses ecoreClass="expressions.ecore#//Array">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//Array/values"/>
@@ -346,13 +340,11 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//ModelFunction/body"/>
     </genClasses>
     <genClasses ecoreClass="execution.ecore#//Statement"/>
-    <genClasses image="false" ecoreClass="execution.ecore#//CallStatement"/>
+    <genClasses ecoreClass="execution.ecore#//CallStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//CallStatement/call"/>
+    </genClasses>
     <genClasses ecoreClass="execution.ecore#//CallModelFunction">
       <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference execution.ecore#//CallModelFunction/function"/>
-    </genClasses>
-    <genClasses ecoreClass="execution.ecore#//CallBuiltinFunction">
-      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference execution.ecore#//CallBuiltinFunction/definition"/>
-      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//CallBuiltinFunction/parameters"/>
     </genClasses>
     <genClasses ecoreClass="execution.ecore#//Block">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//Block/statements"/>
@@ -371,13 +363,7 @@
     <genClasses ecoreClass="execution.ecore#//ValueRange">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference execution.ecore#//ValueRange/elements"/>
     </genClasses>
-    <genClasses ecoreClass="execution.ecore#//VariableReference">
-      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference execution.ecore#//VariableReference/variable"/>
-    </genClasses>
-    <genClasses ecoreClass="execution.ecore#//Variable"/>
-    <genClasses ecoreClass="execution.ecore#//NamedVariable">
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute execution.ecore#//NamedVariable/name"/>
-    </genClasses>
+    <genClasses ecoreClass="execution.ecore#//NamedVariable"/>
   </genPackages>
   <genPackages prefix="Generator" basePackage="de.evoal.languages.v202704" ecorePackage="generator.ecore#/">
     <genClasses ecoreClass="generator.ecore#//GeneratorModule">
@@ -402,7 +388,7 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute generator.ecore#//ApplyStatement/file"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EReference generator.ecore#//ApplyStatement/count"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute generator.ecore#//ApplyStatement/all"/>
-      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference generator.ecore#//ApplyStatement/pipelines"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference generator.ecore#//ApplyStatement/pipelines"/>
     </genClasses>
   </genPackages>
   <genPackages prefix="Mll" basePackage="de.evoal.languages.v202704" ecorePackage="mll.ecore#/">

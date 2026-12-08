@@ -6,7 +6,6 @@ import "https://evoal.de/v202704/languages/base" as base
 import "https://evoal.de/v202704/languages/base/definitions" as defs
 import "https://evoal.de/v202704/languages/execution" as execution
 import "https://evoal.de/v202704/languages/generator" as generator
-import "https://evoal.de/v202704/languages/base/expressions" as expressions
 
 MachineLearningModuleRule returns MachineLearningModule:
 	(imports += ImportRule)*
@@ -94,13 +93,4 @@ PredictionUseCaseRule returns generator::PipelineDefinition:
 	'specify' name = 'predicting' 'begin'
 	   steps += StepRule*
 	'end'
-;
-
-@Override
-LiteralRule returns expressions::Literal:
-	NumberLiteralRule
-		| StringLiteralRule
-		| BooleanLiteralRule
-		| InstanceLiteralRule
-		| StepRule	
 ;

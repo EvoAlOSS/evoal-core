@@ -9,13 +9,14 @@ describes the language.
 
 ## Running pipelines
 
-The `begin`/`end` block of a generator file runs pipelines with two statements:
+The `begin`/`end` block of a generator file runs pipelines with `write` and `execute`:
 
 | Statement | What happens |
 |---|---|
 | `write "file" with n samples from executing ['p', …];` | an endless source of empty rows, the pipelines, a limit of n rows and a writer of all data to the file (format by its extension); the limit counts the rows that passed the filters (built-in `generate`). If a finite component (e.g. `'reader'`) has no more rows before, the run stops with a message that names it and both counts |
 | `write "file" with all samples from executing ['p', …];` | the same without the limit (built-in `'generate-all'`): it writes until a finite component has no more rows. A pipeline without one is rejected before the file is created, so the write cannot run forever |
-| `execute("p");` | the pipeline `p` once: its first step is the source (e.g. `'reader'`), the pipeline ends when the source has no more data; no limit, no writer |
+| `execute('p');` | the pipeline `p` once, without a limit and a writer: its first step is the source (e.g. `'reader'`), and the pipeline ends when the source has no more data |
+| `execute([step { … }, pipeline 'p', …]);` | the same with an array of steps instead of a pipeline |
 
 A **finite component** delivers a finite number of rows. Its DL type has the annotation `@Finite`
 of `de.evoal.pipeline.base` (e.g. `reader`), and its class implements `FiniteComponent`
@@ -25,9 +26,10 @@ wins. `'generate-all'` checks the DL annotation (`FiniteSteps`) before it runs, 
 the rows written (the result of `PipelineExecutor.execute`) with n afterwards. A later design that
 needs its number of points (`'size'`) gets `@Finite` too.
 
-`execute` names the pipeline by a string, because a bare name in a generator expression links to
-a DL value, not to a pipeline. `ExecutionDSLConverter` turns the string into a reference to the
-converted pipeline, so an unknown name is rejected before the program runs.
+`execute` refers to its pipeline, `execute('p');`, or names it with a string, `execute("p");`.
+`ExecutionDSLConverter` turns the string into a reference to the converted pipeline, so an unknown
+name is rejected before the program runs. It converts the steps of an array like those of a
+pipeline.
 
 Every run records its provenance in `provenance/<generator file>/` of the execution folder
 (`RunRecord` of core, written by core's main class after the run): `environment.json`,

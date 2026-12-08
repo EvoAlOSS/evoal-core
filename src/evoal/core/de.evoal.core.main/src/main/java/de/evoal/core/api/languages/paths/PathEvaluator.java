@@ -23,11 +23,10 @@ import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.Instance;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
+import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.dl.DefinitionModule;
-
-import de.evoal.core.api.languages.base.ElementSwitch;
+import de.evoal.languages.v202704.execution.CallStatement;
 
 /**
  * Evaluates a {@link Path} on the parsed model of a file. The model is seen as one tree of
@@ -40,7 +39,8 @@ import de.evoal.core.api.languages.base.ElementSwitch;
  *   <li>any other object of the languages (a language construct, e.g. a module, a problem or a
  *     generator step) has its ecore features as children, e.g. {@code problem} of the
  *     {@code configure} block. The {@code configure} block is both: a DL attribute wins over
- *     an ecore feature of the same name.</li>
+ *     an ecore feature of the same name. The call in a {@link CallStatement} is no object of
+ *     its own: its features, e.g. {@code parameters}, are children of the statement.</li>
  *   <li>a value of an array is each of its elements, a reference to data is the data
  *     description, a constant (number, string, boolean, enum literal) is its value.</li>
  *   <li>{@code ..} is the nearest containing instance or construct (attributes and expressions
@@ -82,12 +82,13 @@ public final class PathEvaluator {
             }
         }
 
-        for(final EReference containment : object.eClass().getEAllContainments()) {
+        final EObject holder = featureHolderOf(object);
+        for(final EReference containment : holder.eClass().getEAllContainments()) {
             if(containment == ExpressionsPackage.Literals.INSTANCE__ATTRIBUTES) {
                 continue;
             }
 
-            final List<Object> values = valuesOf(object, containment);
+            final List<Object> values = valuesOf(holder, containment);
             children.addAll(values);
         }
 
@@ -146,12 +147,13 @@ public final class PathEvaluator {
             }
         }
 
-        final EStructuralFeature feature = object.eClass().getEStructuralFeature(name);
+        final EObject holder = featureHolderOf(object);
+        final EStructuralFeature feature = holder.eClass().getEStructuralFeature(name);
         if(feature == null) {
             return List.of();
         }
 
-        return valuesOf(object, feature);
+        return valuesOf(holder, feature);
     }
 
     private List<Object> constantOf(final Expression expression) {
@@ -214,6 +216,14 @@ public final class PathEvaluator {
         return evaluator.apply(path, List.of(start));
     }
 
+    /**
+     * @return The object whose ecore features are the children of the given object: the call of a
+     *   call statement, otherwise the object itself.
+     */
+    private static EObject featureHolderOf(final EObject object) {
+        return object instanceof CallStatement statement ? statement.getCall() : object;
+    }
+
     private static boolean hasType(final Instance instance, final Path.TypeFilter filter) {
         final ClassDefinition type = instance.getDefinition();
         if(filter.exactly()) {
@@ -242,8 +252,9 @@ public final class PathEvaluator {
      */
     private static boolean isNode(final EObject object) {
         final boolean isExpression = object instanceof Expression && !(object instanceof Instance);
+        final boolean isPartOfValue = object instanceof Attribute || object instanceof PartialComparisonExpression;
 
-        return !(object instanceof Attribute) && !isExpression;
+        return !isPartOfValue && !isExpression;
     }
 
     private static boolean isTypeIn(final ResourceSet resources, final String typeName) {
@@ -372,13 +383,6 @@ public final class PathEvaluator {
             return List.of();
         }
 
-        final Optional<ReadExpression> element = ElementSwitch.elementOf(expression);
-        if(element.isEmpty()) {
-            return constantOf(expression);
-        }
-
-        final ReadExpression value = element.get();
-
-        return toNodes(value);
+        return toNodes(expression);
     }
 }

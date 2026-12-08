@@ -1,15 +1,15 @@
 package de.evoal.surrogate.main.internal;
 
-import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Array;
 import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.dl.DefinitionModule;
-import de.evoal.languages.v202704.execution.CallBuiltinFunction;
+import de.evoal.languages.v202704.execution.CallStatement;
 import de.evoal.languages.v202704.execution.Statement;
 import de.evoal.languages.v202704.generator.ConcreteStep;
 import de.evoal.languages.v202704.generator.PipelineStep;
@@ -42,20 +42,17 @@ public class UseCaseDerivationTest {
     }
 
     private static String nameOf(final Statement statement) {
-        final CallBuiltinFunction call = (CallBuiltinFunction) statement;
+        final Call call = ((CallStatement) statement).getCall();
 
-        return ((DefinitionModule) call.getDefinition().eContainer()).getName() + "." + call.getDefinition().getName();
+        return ((DefinitionModule) call.getFunction().eContainer()).getName() + "." + call.getFunction().getName();
     }
 
     private static List<EObject> executedSteps(final List<Statement> statements) {
-        final CallBuiltinFunction execute = (CallBuiltinFunction) statements.get(0);
+        final Call execute = ((CallStatement) statements.get(0)).getCall();
 
-        final Array steps = (Array) ElementSwitch.elementOf(execute.getParameters().get(0)).orElseThrow();
+        final Array steps = (Array) execute.getParameters().get(0);
 
-        return steps.getValues()
-                    .stream()
-                    .map(v -> (EObject) ElementSwitch.elementOf(v).orElseThrow())
-                    .toList();
+        return List.copyOf(steps.getValues());
     }
 
     private static String describe(final EObject step) {
@@ -75,10 +72,9 @@ public class UseCaseDerivationTest {
     private static List<EObject> valuesOf(final Instance instance, final String attribute) {
         final Attribute value = instance.findAttribute(attribute);
 
-        return ((Array) ElementSwitch.elementOf(value.getValue()).orElseThrow()).getValues()
-                                                                                .stream()
-                                                                                .map(v -> (EObject) ElementSwitch.elementOf(v).orElseThrow())
-                                                                                .toList();
+        final Array array = (Array) value.getValue();
+
+        return List.copyOf(array.getValues());
     }
 
     private static List<String> featuresOf(final Instance instance, final String attribute) {
@@ -293,6 +289,19 @@ public class UseCaseDerivationTest {
         }
 
         @Test
+        public void aRecordingStepInAnExecutedPipelineCounts() {
+            // given
+            final MachineLearningModule module = load("executed-pipeline.mll");
+
+            // when
+            new UseCaseDerivation(Mockito.mock(DefinitionModuleLoader.class)).derive(module);
+
+            // then
+            final String printed = new UseCasePrinter().print(module);
+            Assertions.assertTrue(printed.contains("'execute'('validation');"), printed);
+        }
+
+        @Test
         public void withoutTheGofCalculatorNoRecordingIsNeeded() {
             // when
             final MachineLearningModule module = loadAndDerive("derived-settings.mll");
@@ -338,8 +347,12 @@ public class UseCaseDerivationTest {
 
         @Test
         public void statedParametersAreKept() {
+            // when
+            final Instance component = step(1).getInstance();
+            final Array means = (Array) component.findAttribute("μ").getValue();
+
             // then
-            Assertions.assertEquals(1, ((Array) ElementSwitch.elementOf(step(1).getInstance().findAttribute("μ").getValue()).orElseThrow()).getValues().size());
+            Assertions.assertEquals(1, means.getValues().size());
         }
 
         @Test
@@ -357,17 +370,24 @@ public class UseCaseDerivationTest {
     class ResamplingSchemes {
         private final MachineLearningModule module = loadAndDerive("resampling.mll");
 
+        private static String schemeOf(final Statement statement) {
+            final Call call = ((CallStatement) statement).getCall();
+            final Instance scheme = (Instance) call.getParameters().getFirst();
+
+            return scheme.getDefinition().getName();
+        }
+
         private List<Statement> statements() {
             return module.getResamplingUseCase().getStatements();
         }
 
         private List<String> stepsOf(final Statement statement, final int parameter) {
-            final CallBuiltinFunction call = (CallBuiltinFunction) statement;
-            final Array steps = (Array) ElementSwitch.elementOf(call.getParameters().get(parameter)).orElseThrow();
+            final Call call = ((CallStatement) statement).getCall();
+            final Array steps = (Array) call.getParameters().get(parameter);
 
             return steps.getValues()
                         .stream()
-                        .map(v -> describe((EObject) ElementSwitch.elementOf(v).orElseThrow()))
+                        .map(UseCaseDerivationTest::describe)
                         .toList();
         }
 
@@ -383,8 +403,7 @@ public class UseCaseDerivationTest {
             Assertions.assertEquals(List.of("k-fold-cross-validation", "leave-one-out-cross-validation", "bootstrap", "block-cross-validation"),
                                     statements().subList(0, 4)
                                                 .stream()
-                                                .map(s -> ((Instance) ElementSwitch.elementOf(((CallBuiltinFunction) s).getParameters().get(0)).orElseThrow())
-                                                        .getDefinition().getName())
+                                                .map(ResamplingSchemes::schemeOf)
                                                 .toList());
         }
 
@@ -398,9 +417,9 @@ public class UseCaseDerivationTest {
         @Test
         public void theLearnerOfAPartGetsTheDerivedSettings() {
             // when
-            final CallBuiltinFunction call = (CallBuiltinFunction) statements().get(0);
-            final Array steps = (Array) ElementSwitch.elementOf(call.getParameters().get(1)).orElseThrow();
-            final ConcreteStep learner = (ConcreteStep) ElementSwitch.elementOf(steps.getValues().get(2)).orElseThrow();
+            final Call call = ((CallStatement) statements().get(0)).getCall();
+            final Array steps = (Array) call.getParameters().get(1);
+            final ConcreteStep learner = (ConcreteStep) steps.getValues().get(2);
 
             // then
             Assertions.assertEquals(List.of("x:0", "x:1", "y:0"), names(learner.getReads()));

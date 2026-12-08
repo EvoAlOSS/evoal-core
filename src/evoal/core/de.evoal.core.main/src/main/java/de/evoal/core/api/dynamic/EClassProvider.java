@@ -3,6 +3,7 @@ package de.evoal.core.api.dynamic;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -27,6 +28,7 @@ import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.Diagnostician;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.xtext.EcoreUtil2;
 
 import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
@@ -35,6 +37,7 @@ import de.evoal.languages.v202704.base.definitions.ScaleType;
 import de.evoal.languages.v202704.base.definitions.StructuredDataDescription;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.execution.Block;
 import de.evoal.languages.v202704.generator.ConcreteStep;
 import de.evoal.languages.v202704.generator.GeneratorModule;
 import de.evoal.languages.v202704.generator.PipelineStep;
@@ -142,7 +145,8 @@ public class EClassProvider {
     /**
      * Returns the class for all data used by a generator module, i.e., the
      *   data read or written by the steps of all its pipelines, including the
-     *   steps of nested pipelines. The attributes follow the order of first use.
+     *   steps of nested pipelines, and by the steps in its statements, e.g. in
+     *   {@code execute([step ...])}. The attributes follow the order of first use.
      *
      * @param module The generator module.
      * @return The cached or newly created class.
@@ -157,9 +161,7 @@ public class EClassProvider {
 
         // create a set of all used data
         final Set<DataDescription> references =
-            module.getPipelines()
-                    .stream()
-                    .flatMap(p -> p.getSteps().stream())
+            stepsOf(module)
                     .flatMap(EClassProvider::toUsedDataStream)
                     .map(TypeDefinitionReference::getDefinition)
                     .filter(DataDescription.class::isInstance)
@@ -262,6 +264,23 @@ public class EClassProvider {
                  descriptions.stream().map(DataDescription::getName).toList());
 
         return eClassOf(new LinkedHashSet<>(descriptions));
+    }
+
+    /**
+     * @return The steps of the module's pipelines, then those in its statements.
+     */
+    private static Stream<Step> stepsOf(final GeneratorModule module) {
+        final Stream<Step> pipelineSteps = module.getPipelines()
+                                                 .stream()
+                                                 .flatMap(pipeline -> pipeline.getSteps().stream());
+        final Block body = module.getBody();
+        if(body == null) {
+            return pipelineSteps;
+        }
+
+        final List<Step> statementSteps = EcoreUtil2.getAllContentsOfType(body, Step.class);
+
+        return Stream.concat(pipelineSteps, statementSteps.stream());
     }
 
     private static Stream<TypeDefinitionReference> toUsedDataStream(final Step step) {

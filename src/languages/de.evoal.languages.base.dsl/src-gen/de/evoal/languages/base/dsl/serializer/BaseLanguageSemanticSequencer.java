@@ -8,11 +8,9 @@ import com.google.inject.Inject;
 import de.evoal.languages.base.dsl.services.BaseLanguageGrammarAccess;
 import de.evoal.languages.v202704.base.BasePackage;
 import de.evoal.languages.v202704.base.Import;
-import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
-import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
 import de.evoal.languages.v202704.base.definitions.DefinitionsPackage;
-import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
+import de.evoal.languages.v202704.base.definitions.EnumDefinition;
+import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AndExpression;
 import de.evoal.languages.v202704.base.expressions.Array;
@@ -27,7 +25,6 @@ import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
@@ -37,19 +34,6 @@ import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.XorExpression;
-import de.evoal.languages.v202704.base.types.ArrayType;
-import de.evoal.languages.v202704.base.types.BooleanType;
-import de.evoal.languages.v202704.base.types.ClassDefinitionReference;
-import de.evoal.languages.v202704.base.types.DataType;
-import de.evoal.languages.v202704.base.types.EnumDefinitionReference;
-import de.evoal.languages.v202704.base.types.ExpressionType;
-import de.evoal.languages.v202704.base.types.IntType;
-import de.evoal.languages.v202704.base.types.LiteralType;
-import de.evoal.languages.v202704.base.types.PathType;
-import de.evoal.languages.v202704.base.types.RealType;
-import de.evoal.languages.v202704.base.types.StringType;
-import de.evoal.languages.v202704.base.types.TypesPackage;
-import de.evoal.languages.v202704.base.types.VoidType;
 import java.util.Set;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
@@ -81,20 +65,11 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 			}
 		else if (epackage == DefinitionsPackage.eINSTANCE)
 			switch (semanticObject.eClass().getClassifierID()) {
-			case DefinitionsPackage.ATTRIBUTE_DEFINITION:
-				sequence_AttributeDefinitionRule(context, (AttributeDefinition) semanticObject); 
+			case DefinitionsPackage.ENUM_DEFINITION:
+				sequence_EnumTypeDefinitionRule(context, (EnumDefinition) semanticObject); 
 				return; 
-			case DefinitionsPackage.CLASS_DEFINITION:
-				sequence_ClassDefinitionRule(context, (ClassDefinition) semanticObject); 
-				return; 
-			case DefinitionsPackage.CONSTANT_DEFINITION:
-				sequence_ConstantDefinitionRule(context, (ConstantDefinition) semanticObject); 
-				return; 
-			case DefinitionsPackage.FUNCTION_DEFINITION:
-				sequence_FunctionDefinitionRule(context, (FunctionDefinition) semanticObject); 
-				return; 
-			case DefinitionsPackage.PARAMETER:
-				sequence_ParameterRule(context, (de.evoal.languages.v202704.base.definitions.Parameter) semanticObject); 
+			case DefinitionsPackage.ENUM_LITERAL_DEFINITION:
+				sequence_EnumLiteralRule(context, (EnumLiteralDefinition) semanticObject); 
 				return; 
 			}
 		else if (epackage == ExpressionsPackage.eINSTANCE)
@@ -138,9 +113,6 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 			case ExpressionsPackage.OR_EXPRESSION:
 				sequence_OrExpressionRule(context, (OrExpression) semanticObject); 
 				return; 
-			case ExpressionsPackage.PARENTHESES:
-				sequence_ParenthesesRule(context, (Parentheses) semanticObject); 
-				return; 
 			case ExpressionsPackage.PARTIAL_COMPARISON_EXPRESSION:
 				sequence_PartialComparisonExpressionRule(context, (PartialComparisonExpression) semanticObject); 
 				return; 
@@ -157,7 +129,24 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 				sequence_StringLiteralRule(context, (StringLiteral) semanticObject); 
 				return; 
 			case ExpressionsPackage.TYPE_DEFINITION_REFERENCE:
-				if (rule == grammarAccess.getReadExpressionRuleRule()
+				if (rule == grammarAccess.getExpressionRuleRule()
+						|| rule == grammarAccess.getOrExpressionRuleRule()
+						|| action == grammarAccess.getOrExpressionRuleAccess().getOrExpressionSubExpressionsAction_1_0()
+						|| rule == grammarAccess.getXorExpressionRuleRule()
+						|| action == grammarAccess.getXorExpressionRuleAccess().getXorExpressionSubExpressionsAction_1_0()
+						|| rule == grammarAccess.getAndExpressionRuleRule()
+						|| action == grammarAccess.getAndExpressionRuleAccess().getAndExpressionSubExpressionsAction_1_0()
+						|| rule == grammarAccess.getNotExpressionRuleRule()
+						|| rule == grammarAccess.getComparisonExpressionRuleRule()
+						|| action == grammarAccess.getComparisonExpressionRuleAccess().getComparisonExpressionLeftOperandAction_1_0()
+						|| rule == grammarAccess.getAddOrSubtractExpressionRuleRule()
+						|| action == grammarAccess.getAddOrSubtractExpressionRuleAccess().getAddOrSubtractExpressionLeftOperandAction_1_0()
+						|| rule == grammarAccess.getMultiplyDivideModuloExpressionRuleRule()
+						|| action == grammarAccess.getMultiplyDivideModuloExpressionRuleAccess().getMultiplyDivideModuloExpressionLeftOperandAction_1_0()
+						|| rule == grammarAccess.getPowerOfExpressionRuleRule()
+						|| action == grammarAccess.getPowerOfExpressionRuleAccess().getPowerOfExpressionLeftOperandAction_1_0()
+						|| rule == grammarAccess.getUnaryAddOrSubtractExpressionRuleRule()
+						|| rule == grammarAccess.getPrimaryExpressionRuleRule()
 						|| rule == grammarAccess.getReferenceRuleRule()
 						|| rule == grammarAccess.getTypeDefinitionReferenceRuleRule()) {
 					sequence_BaseDataReferenceRule_StructuredDataDescriptionReferenceRule(context, (TypeDefinitionReference) semanticObject); 
@@ -176,49 +165,10 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 				sequence_UnaryAddOrSubtractExpressionRule(context, (UnaryAddOrSubtractExpression) semanticObject); 
 				return; 
 			case ExpressionsPackage.VALUE_DEFINITION_REFERENCE:
-				sequence_ValuelDefinitionReferenceRule(context, (ValueDefinitionReference) semanticObject); 
+				sequence_ValueDefinitionReferenceRule(context, (ValueDefinitionReference) semanticObject); 
 				return; 
 			case ExpressionsPackage.XOR_EXPRESSION:
 				sequence_XorExpressionRule(context, (XorExpression) semanticObject); 
-				return; 
-			}
-		else if (epackage == TypesPackage.eINSTANCE)
-			switch (semanticObject.eClass().getClassifierID()) {
-			case TypesPackage.ARRAY_TYPE:
-				sequence_ArrayTypeRule(context, (ArrayType) semanticObject); 
-				return; 
-			case TypesPackage.BOOLEAN_TYPE:
-				sequence_BooleanTypeRule(context, (BooleanType) semanticObject); 
-				return; 
-			case TypesPackage.CLASS_DEFINITION_REFERENCE:
-				sequence_TypeReferenceRule(context, (ClassDefinitionReference) semanticObject); 
-				return; 
-			case TypesPackage.DATA_TYPE:
-				sequence_DataTypeRule(context, (DataType) semanticObject); 
-				return; 
-			case TypesPackage.ENUM_DEFINITION_REFERENCE:
-				sequence_EnumReferenceRule(context, (EnumDefinitionReference) semanticObject); 
-				return; 
-			case TypesPackage.EXPRESSION_TYPE:
-				sequence_ExpressionTypeRule(context, (ExpressionType) semanticObject); 
-				return; 
-			case TypesPackage.INT_TYPE:
-				sequence_IntTypeRule(context, (IntType) semanticObject); 
-				return; 
-			case TypesPackage.LITERAL_TYPE:
-				sequence_LiteralTypeRule(context, (LiteralType) semanticObject); 
-				return; 
-			case TypesPackage.PATH_TYPE:
-				sequence_PathTypeRule(context, (PathType) semanticObject); 
-				return; 
-			case TypesPackage.REAL_TYPE:
-				sequence_RealTypeRule(context, (RealType) semanticObject); 
-				return; 
-			case TypesPackage.STRING_TYPE:
-				sequence_StringTypeRule(context, (StringType) semanticObject); 
-				return; 
-			case TypesPackage.VOID_TYPE:
-				sequence_VoidTypeRule(context, (VoidType) semanticObject); 
 				return; 
 			}
 		if (errorAcceptor != null)
@@ -228,10 +178,30 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
+	 *     ExpressionRule returns AddOrSubtractExpression
+	 *     OrExpressionRule returns AddOrSubtractExpression
+	 *     OrExpressionRule.OrExpression_1_0 returns AddOrSubtractExpression
+	 *     XorExpressionRule returns AddOrSubtractExpression
+	 *     XorExpressionRule.XorExpression_1_0 returns AddOrSubtractExpression
+	 *     AndExpressionRule returns AddOrSubtractExpression
+	 *     AndExpressionRule.AndExpression_1_0 returns AddOrSubtractExpression
+	 *     NotExpressionRule returns AddOrSubtractExpression
+	 *     ComparisonExpressionRule returns AddOrSubtractExpression
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns AddOrSubtractExpression
 	 *     AddOrSubtractExpressionRule returns AddOrSubtractExpression
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns AddOrSubtractExpression
+	 *     MultiplyDivideModuloExpressionRule returns AddOrSubtractExpression
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns AddOrSubtractExpression
+	 *     PowerOfExpressionRule returns AddOrSubtractExpression
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns AddOrSubtractExpression
+	 *     UnaryAddOrSubtractExpressionRule returns AddOrSubtractExpression
+	 *     PrimaryExpressionRule returns AddOrSubtractExpression
 	 *
 	 * Constraint:
-	 *     (leftOperand=MultiplyDivideModuloExpressionRule (operators+=AddOrSubtractOperatorRule operands+=MultiplyDivideModuloExpressionRule)*)
+	 *     (
+	 *         leftOperand=AddOrSubtractExpressionRule_AddOrSubtractExpression_1_0 
+	 *         (operators+=AddOrSubtractOperatorRule operands+=MultiplyDivideModuloExpressionRule)+
+	 *     )
 	 * </pre>
 	 */
 	protected void sequence_AddOrSubtractExpressionRule(ISerializationContext context, AddOrSubtractExpression semanticObject) {
@@ -242,10 +212,27 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
+	 *     ExpressionRule returns AndExpression
+	 *     OrExpressionRule returns AndExpression
+	 *     OrExpressionRule.OrExpression_1_0 returns AndExpression
+	 *     XorExpressionRule returns AndExpression
+	 *     XorExpressionRule.XorExpression_1_0 returns AndExpression
 	 *     AndExpressionRule returns AndExpression
+	 *     AndExpressionRule.AndExpression_1_0 returns AndExpression
+	 *     NotExpressionRule returns AndExpression
+	 *     ComparisonExpressionRule returns AndExpression
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns AndExpression
+	 *     AddOrSubtractExpressionRule returns AndExpression
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns AndExpression
+	 *     MultiplyDivideModuloExpressionRule returns AndExpression
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns AndExpression
+	 *     PowerOfExpressionRule returns AndExpression
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns AndExpression
+	 *     UnaryAddOrSubtractExpressionRule returns AndExpression
+	 *     PrimaryExpressionRule returns AndExpression
 	 *
 	 * Constraint:
-	 *     (subExpressions+=NotExpressionRule subExpressions+=NotExpressionRule*)
+	 *     (subExpressions+=AndExpressionRule_AndExpression_1_0 subExpressions+=NotExpressionRule+)
 	 * </pre>
 	 */
 	protected void sequence_AndExpressionRule(ISerializationContext context, AndExpression semanticObject) {
@@ -256,11 +243,28 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     ReadExpressionRule returns Array
+	 *     ExpressionRule returns Array
+	 *     OrExpressionRule returns Array
+	 *     OrExpressionRule.OrExpression_1_0 returns Array
+	 *     XorExpressionRule returns Array
+	 *     XorExpressionRule.XorExpression_1_0 returns Array
+	 *     AndExpressionRule returns Array
+	 *     AndExpressionRule.AndExpression_1_0 returns Array
+	 *     NotExpressionRule returns Array
+	 *     ComparisonExpressionRule returns Array
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns Array
+	 *     AddOrSubtractExpressionRule returns Array
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns Array
+	 *     MultiplyDivideModuloExpressionRule returns Array
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns Array
+	 *     PowerOfExpressionRule returns Array
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns Array
+	 *     UnaryAddOrSubtractExpressionRule returns Array
+	 *     PrimaryExpressionRule returns Array
 	 *     ArrayRule returns Array
 	 *
 	 * Constraint:
-	 *     (values+=OrExpressionRule values+=OrExpressionRule*)?
+	 *     (values+=ExpressionRule values+=ExpressionRule*)?
 	 * </pre>
 	 */
 	protected void sequence_ArrayRule(ISerializationContext context, Array semanticObject) {
@@ -271,42 +275,24 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     TypeRule returns ArrayType
-	 *     ArrayTypeRule returns ArrayType
-	 *
-	 * Constraint:
-	 *     elements=TypeRule
-	 * </pre>
-	 */
-	protected void sequence_ArrayTypeRule(ISerializationContext context, ArrayType semanticObject) {
-		if (errorAcceptor != null) {
-			if (transientValues.isValueTransient(semanticObject, TypesPackage.Literals.ARRAY_TYPE__ELEMENTS) == ValueTransient.YES)
-				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, TypesPackage.Literals.ARRAY_TYPE__ELEMENTS));
-		}
-		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
-		feeder.accept(grammarAccess.getArrayTypeRuleAccess().getElementsTypeRuleParserRuleCall_1_0(), semanticObject.getElements());
-		feeder.finish();
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     AttributeDefinitionRule returns AttributeDefinition
-	 *
-	 * Constraint:
-	 *     (constraints+=ConstraintRule* name=StringOrId optional?='optional'? type=TypeRule initialisation=ExpressionRule?)
-	 * </pre>
-	 */
-	protected void sequence_AttributeDefinitionRule(ISerializationContext context, AttributeDefinition semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     ReadExpressionRule returns AttributeReference
+	 *     ExpressionRule returns AttributeReference
+	 *     OrExpressionRule returns AttributeReference
+	 *     OrExpressionRule.OrExpression_1_0 returns AttributeReference
+	 *     XorExpressionRule returns AttributeReference
+	 *     XorExpressionRule.XorExpression_1_0 returns AttributeReference
+	 *     AndExpressionRule returns AttributeReference
+	 *     AndExpressionRule.AndExpression_1_0 returns AttributeReference
+	 *     NotExpressionRule returns AttributeReference
+	 *     ComparisonExpressionRule returns AttributeReference
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns AttributeReference
+	 *     AddOrSubtractExpressionRule returns AttributeReference
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns AttributeReference
+	 *     MultiplyDivideModuloExpressionRule returns AttributeReference
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns AttributeReference
+	 *     PowerOfExpressionRule returns AttributeReference
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns AttributeReference
+	 *     UnaryAddOrSubtractExpressionRule returns AttributeReference
+	 *     PrimaryExpressionRule returns AttributeReference
 	 *     ReferenceRule returns AttributeReference
 	 *     AttributeReferenceRule returns AttributeReference
 	 *     AttributeReferenceRule.AttributeReference_3_0 returns AttributeReference
@@ -346,7 +332,24 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     ReadExpressionRule returns TypeDefinitionReference
+	 *     ExpressionRule returns TypeDefinitionReference
+	 *     OrExpressionRule returns TypeDefinitionReference
+	 *     OrExpressionRule.OrExpression_1_0 returns TypeDefinitionReference
+	 *     XorExpressionRule returns TypeDefinitionReference
+	 *     XorExpressionRule.XorExpression_1_0 returns TypeDefinitionReference
+	 *     AndExpressionRule returns TypeDefinitionReference
+	 *     AndExpressionRule.AndExpression_1_0 returns TypeDefinitionReference
+	 *     NotExpressionRule returns TypeDefinitionReference
+	 *     ComparisonExpressionRule returns TypeDefinitionReference
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns TypeDefinitionReference
+	 *     AddOrSubtractExpressionRule returns TypeDefinitionReference
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns TypeDefinitionReference
+	 *     MultiplyDivideModuloExpressionRule returns TypeDefinitionReference
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns TypeDefinitionReference
+	 *     PowerOfExpressionRule returns TypeDefinitionReference
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns TypeDefinitionReference
+	 *     UnaryAddOrSubtractExpressionRule returns TypeDefinitionReference
+	 *     PrimaryExpressionRule returns TypeDefinitionReference
 	 *     ReferenceRule returns TypeDefinitionReference
 	 *     TypeDefinitionReferenceRule returns TypeDefinitionReference
 	 *
@@ -382,7 +385,24 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     ReadExpressionRule returns BooleanLiteral
+	 *     ExpressionRule returns BooleanLiteral
+	 *     OrExpressionRule returns BooleanLiteral
+	 *     OrExpressionRule.OrExpression_1_0 returns BooleanLiteral
+	 *     XorExpressionRule returns BooleanLiteral
+	 *     XorExpressionRule.XorExpression_1_0 returns BooleanLiteral
+	 *     AndExpressionRule returns BooleanLiteral
+	 *     AndExpressionRule.AndExpression_1_0 returns BooleanLiteral
+	 *     NotExpressionRule returns BooleanLiteral
+	 *     ComparisonExpressionRule returns BooleanLiteral
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns BooleanLiteral
+	 *     AddOrSubtractExpressionRule returns BooleanLiteral
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns BooleanLiteral
+	 *     MultiplyDivideModuloExpressionRule returns BooleanLiteral
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns BooleanLiteral
+	 *     PowerOfExpressionRule returns BooleanLiteral
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns BooleanLiteral
+	 *     UnaryAddOrSubtractExpressionRule returns BooleanLiteral
+	 *     PrimaryExpressionRule returns BooleanLiteral
 	 *     LiteralRule returns BooleanLiteral
 	 *     BooleanLiteralRule returns BooleanLiteral
 	 *
@@ -398,23 +418,24 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     TypeRule returns BooleanType
-	 *     BaseTypeRule returns BooleanType
-	 *     BooleanTypeRule returns BooleanType
-	 *
-	 * Constraint:
-	 *     {BooleanType}
-	 * </pre>
-	 */
-	protected void sequence_BooleanTypeRule(ISerializationContext context, BooleanType semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     ReadExpressionRule returns Call
+	 *     ExpressionRule returns Call
+	 *     OrExpressionRule returns Call
+	 *     OrExpressionRule.OrExpression_1_0 returns Call
+	 *     XorExpressionRule returns Call
+	 *     XorExpressionRule.XorExpression_1_0 returns Call
+	 *     AndExpressionRule returns Call
+	 *     AndExpressionRule.AndExpression_1_0 returns Call
+	 *     NotExpressionRule returns Call
+	 *     ComparisonExpressionRule returns Call
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns Call
+	 *     AddOrSubtractExpressionRule returns Call
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns Call
+	 *     MultiplyDivideModuloExpressionRule returns Call
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns Call
+	 *     PowerOfExpressionRule returns Call
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns Call
+	 *     UnaryAddOrSubtractExpressionRule returns Call
+	 *     PrimaryExpressionRule returns Call
 	 *     CallRule returns Call
 	 *
 	 * Constraint:
@@ -429,30 +450,27 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     ClassDefinitionRule returns ClassDefinition
-	 *
-	 * Constraint:
-	 *     (
-	 *         constraints+=ConstraintRule* 
-	 *         abstract?='abstract'? 
-	 *         name=StringOrId 
-	 *         superType=[ClassDefinition|QualifiedName]? 
-	 *         attributes+=AttributeDefinitionRule*
-	 *     )
-	 * </pre>
-	 */
-	protected void sequence_ClassDefinitionRule(ISerializationContext context, ClassDefinition semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
+	 *     ExpressionRule returns ComparisonExpression
+	 *     OrExpressionRule returns ComparisonExpression
+	 *     OrExpressionRule.OrExpression_1_0 returns ComparisonExpression
+	 *     XorExpressionRule returns ComparisonExpression
+	 *     XorExpressionRule.XorExpression_1_0 returns ComparisonExpression
+	 *     AndExpressionRule returns ComparisonExpression
+	 *     AndExpressionRule.AndExpression_1_0 returns ComparisonExpression
+	 *     NotExpressionRule returns ComparisonExpression
 	 *     ComparisonExpressionRule returns ComparisonExpression
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns ComparisonExpression
+	 *     AddOrSubtractExpressionRule returns ComparisonExpression
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns ComparisonExpression
+	 *     MultiplyDivideModuloExpressionRule returns ComparisonExpression
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns ComparisonExpression
+	 *     PowerOfExpressionRule returns ComparisonExpression
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns ComparisonExpression
+	 *     UnaryAddOrSubtractExpressionRule returns ComparisonExpression
+	 *     PrimaryExpressionRule returns ComparisonExpression
 	 *
 	 * Constraint:
-	 *     (leftOperand=AddOrSubtractExpressionRule comparison+=PartialComparisonExpressionRule*)
+	 *     (leftOperand=ComparisonExpressionRule_ComparisonExpression_1_0 comparison+=PartialComparisonExpressionRule+)
 	 * </pre>
 	 */
 	protected void sequence_ComparisonExpressionRule(ISerializationContext context, ComparisonExpression semanticObject) {
@@ -463,25 +481,19 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     ConstantDefinitionRule returns ConstantDefinition
+	 *     EnumLiteralRule returns EnumLiteralDefinition
 	 *
 	 * Constraint:
-	 *     (type=TypeRule name=StringOrId value=ExpressionRule)
+	 *     name=StringOrId
 	 * </pre>
 	 */
-	protected void sequence_ConstantDefinitionRule(ISerializationContext context, ConstantDefinition semanticObject) {
+	protected void sequence_EnumLiteralRule(ISerializationContext context, EnumLiteralDefinition semanticObject) {
 		if (errorAcceptor != null) {
-			if (transientValues.isValueTransient(semanticObject, DefinitionsPackage.Literals.CONSTANT_DEFINITION__TYPE) == ValueTransient.YES)
-				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, DefinitionsPackage.Literals.CONSTANT_DEFINITION__TYPE));
 			if (transientValues.isValueTransient(semanticObject, DefinitionsPackage.Literals.DEFINITION__NAME) == ValueTransient.YES)
 				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, DefinitionsPackage.Literals.DEFINITION__NAME));
-			if (transientValues.isValueTransient(semanticObject, DefinitionsPackage.Literals.CONSTANT_DEFINITION__VALUE) == ValueTransient.YES)
-				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, DefinitionsPackage.Literals.CONSTANT_DEFINITION__VALUE));
 		}
 		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
-		feeder.accept(grammarAccess.getConstantDefinitionRuleAccess().getTypeTypeRuleParserRuleCall_1_0(), semanticObject.getType());
-		feeder.accept(grammarAccess.getConstantDefinitionRuleAccess().getNameStringOrIdParserRuleCall_2_0(), semanticObject.getName());
-		feeder.accept(grammarAccess.getConstantDefinitionRuleAccess().getValueExpressionRuleParserRuleCall_4_0(), semanticObject.getValue());
+		feeder.accept(grammarAccess.getEnumLiteralRuleAccess().getNameStringOrIdParserRuleCall_0(), semanticObject.getName());
 		feeder.finish();
 	}
 	
@@ -489,64 +501,13 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     TypeRule returns DataType
-	 *     DataTypeRule returns DataType
+	 *     EnumTypeDefinitionRule returns EnumDefinition
 	 *
 	 * Constraint:
-	 *     {DataType}
+	 *     (constraints+=ConstraintRule* scale=ScaleType name=StringOrId literals+=EnumLiteralRule literals+=EnumLiteralRule*)
 	 * </pre>
 	 */
-	protected void sequence_DataTypeRule(ISerializationContext context, DataType semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     TypeRule returns EnumDefinitionReference
-	 *     EnumReferenceRule returns EnumDefinitionReference
-	 *
-	 * Constraint:
-	 *     definition=[EnumDefinition|QualifiedName]
-	 * </pre>
-	 */
-	protected void sequence_EnumReferenceRule(ISerializationContext context, EnumDefinitionReference semanticObject) {
-		if (errorAcceptor != null) {
-			if (transientValues.isValueTransient(semanticObject, TypesPackage.Literals.ENUM_DEFINITION_REFERENCE__DEFINITION) == ValueTransient.YES)
-				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, TypesPackage.Literals.ENUM_DEFINITION_REFERENCE__DEFINITION));
-		}
-		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
-		feeder.accept(grammarAccess.getEnumReferenceRuleAccess().getDefinitionEnumDefinitionQualifiedNameParserRuleCall_1_0_1(), semanticObject.eGet(TypesPackage.Literals.ENUM_DEFINITION_REFERENCE__DEFINITION, false));
-		feeder.finish();
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     TypeRule returns ExpressionType
-	 *     ExpressionTypeRule returns ExpressionType
-	 *
-	 * Constraint:
-	 *     {ExpressionType}
-	 * </pre>
-	 */
-	protected void sequence_ExpressionTypeRule(ISerializationContext context, ExpressionType semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     FunctionDefinitionRule returns FunctionDefinition
-	 *
-	 * Constraint:
-	 *     (constraints+=ConstraintRule* type=TypeRule name=StringOrId (parameters+=ParameterRule parameters+=ParameterRule*)?)
-	 * </pre>
-	 */
-	protected void sequence_FunctionDefinitionRule(ISerializationContext context, FunctionDefinition semanticObject) {
+	protected void sequence_EnumTypeDefinitionRule(ISerializationContext context, EnumDefinition semanticObject) {
 		genericSequencer.createSequence(context, semanticObject);
 	}
 	
@@ -577,7 +538,24 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     ReadExpressionRule returns Instance
+	 *     ExpressionRule returns Instance
+	 *     OrExpressionRule returns Instance
+	 *     OrExpressionRule.OrExpression_1_0 returns Instance
+	 *     XorExpressionRule returns Instance
+	 *     XorExpressionRule.XorExpression_1_0 returns Instance
+	 *     AndExpressionRule returns Instance
+	 *     AndExpressionRule.AndExpression_1_0 returns Instance
+	 *     NotExpressionRule returns Instance
+	 *     ComparisonExpressionRule returns Instance
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns Instance
+	 *     AddOrSubtractExpressionRule returns Instance
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns Instance
+	 *     MultiplyDivideModuloExpressionRule returns Instance
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns Instance
+	 *     PowerOfExpressionRule returns Instance
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns Instance
+	 *     UnaryAddOrSubtractExpressionRule returns Instance
+	 *     PrimaryExpressionRule returns Instance
 	 *     LiteralRule returns Instance
 	 *     InstanceLiteralRule returns Instance
 	 *     ConstraintRule returns Instance
@@ -594,23 +572,24 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     TypeRule returns IntType
-	 *     BaseTypeRule returns IntType
-	 *     IntTypeRule returns IntType
-	 *
-	 * Constraint:
-	 *     {IntType}
-	 * </pre>
-	 */
-	protected void sequence_IntTypeRule(ISerializationContext context, IntType semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     ReadExpressionRule returns IntegerLiteral
+	 *     ExpressionRule returns IntegerLiteral
+	 *     OrExpressionRule returns IntegerLiteral
+	 *     OrExpressionRule.OrExpression_1_0 returns IntegerLiteral
+	 *     XorExpressionRule returns IntegerLiteral
+	 *     XorExpressionRule.XorExpression_1_0 returns IntegerLiteral
+	 *     AndExpressionRule returns IntegerLiteral
+	 *     AndExpressionRule.AndExpression_1_0 returns IntegerLiteral
+	 *     NotExpressionRule returns IntegerLiteral
+	 *     ComparisonExpressionRule returns IntegerLiteral
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns IntegerLiteral
+	 *     AddOrSubtractExpressionRule returns IntegerLiteral
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns IntegerLiteral
+	 *     MultiplyDivideModuloExpressionRule returns IntegerLiteral
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns IntegerLiteral
+	 *     PowerOfExpressionRule returns IntegerLiteral
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns IntegerLiteral
+	 *     UnaryAddOrSubtractExpressionRule returns IntegerLiteral
+	 *     PrimaryExpressionRule returns IntegerLiteral
 	 *     LiteralRule returns IntegerLiteral
 	 *     NumberLiteralRule returns IntegerLiteral
 	 *     IntegerLiteralRule returns IntegerLiteral
@@ -627,25 +606,30 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     TypeRule returns LiteralType
-	 *     LiteralTypeRule returns LiteralType
-	 *
-	 * Constraint:
-	 *     {LiteralType}
-	 * </pre>
-	 */
-	protected void sequence_LiteralTypeRule(ISerializationContext context, LiteralType semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
+	 *     ExpressionRule returns MultiplyDivideModuloExpression
+	 *     OrExpressionRule returns MultiplyDivideModuloExpression
+	 *     OrExpressionRule.OrExpression_1_0 returns MultiplyDivideModuloExpression
+	 *     XorExpressionRule returns MultiplyDivideModuloExpression
+	 *     XorExpressionRule.XorExpression_1_0 returns MultiplyDivideModuloExpression
+	 *     AndExpressionRule returns MultiplyDivideModuloExpression
+	 *     AndExpressionRule.AndExpression_1_0 returns MultiplyDivideModuloExpression
+	 *     NotExpressionRule returns MultiplyDivideModuloExpression
+	 *     ComparisonExpressionRule returns MultiplyDivideModuloExpression
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns MultiplyDivideModuloExpression
+	 *     AddOrSubtractExpressionRule returns MultiplyDivideModuloExpression
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns MultiplyDivideModuloExpression
 	 *     MultiplyDivideModuloExpressionRule returns MultiplyDivideModuloExpression
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns MultiplyDivideModuloExpression
+	 *     PowerOfExpressionRule returns MultiplyDivideModuloExpression
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns MultiplyDivideModuloExpression
+	 *     UnaryAddOrSubtractExpressionRule returns MultiplyDivideModuloExpression
+	 *     PrimaryExpressionRule returns MultiplyDivideModuloExpression
 	 *
 	 * Constraint:
-	 *     (leftOperand=PowerOfExpressionRule (operators+=MultiplyDivideModuloOperatorRule operands+=PowerOfExpressionRule)*)
+	 *     (
+	 *         leftOperand=MultiplyDivideModuloExpressionRule_MultiplyDivideModuloExpression_1_0 
+	 *         (operators+=MultiplyDivideModuloOperatorRule operands+=PowerOfExpressionRule)+
+	 *     )
 	 * </pre>
 	 */
 	protected void sequence_MultiplyDivideModuloExpressionRule(ISerializationContext context, MultiplyDivideModuloExpression semanticObject) {
@@ -656,14 +640,37 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
+	 *     ExpressionRule returns NotExpression
+	 *     OrExpressionRule returns NotExpression
+	 *     OrExpressionRule.OrExpression_1_0 returns NotExpression
+	 *     XorExpressionRule returns NotExpression
+	 *     XorExpressionRule.XorExpression_1_0 returns NotExpression
+	 *     AndExpressionRule returns NotExpression
+	 *     AndExpressionRule.AndExpression_1_0 returns NotExpression
 	 *     NotExpressionRule returns NotExpression
+	 *     ComparisonExpressionRule returns NotExpression
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns NotExpression
+	 *     AddOrSubtractExpressionRule returns NotExpression
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns NotExpression
+	 *     MultiplyDivideModuloExpressionRule returns NotExpression
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns NotExpression
+	 *     PowerOfExpressionRule returns NotExpression
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns NotExpression
+	 *     UnaryAddOrSubtractExpressionRule returns NotExpression
+	 *     PrimaryExpressionRule returns NotExpression
 	 *
 	 * Constraint:
-	 *     (negated?='!'? operand=ComparisonExpressionRule)
+	 *     operand=ComparisonExpressionRule
 	 * </pre>
 	 */
 	protected void sequence_NotExpressionRule(ISerializationContext context, NotExpression semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
+		if (errorAcceptor != null) {
+			if (transientValues.isValueTransient(semanticObject, ExpressionsPackage.Literals.NOT_EXPRESSION__OPERAND) == ValueTransient.YES)
+				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, ExpressionsPackage.Literals.NOT_EXPRESSION__OPERAND));
+		}
+		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
+		feeder.accept(grammarAccess.getNotExpressionRuleAccess().getOperandComparisonExpressionRuleParserRuleCall_1_2_0(), semanticObject.getOperand());
+		feeder.finish();
 	}
 	
 	
@@ -672,48 +679,29 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	 * Contexts:
 	 *     ExpressionRule returns OrExpression
 	 *     OrExpressionRule returns OrExpression
+	 *     OrExpressionRule.OrExpression_1_0 returns OrExpression
+	 *     XorExpressionRule returns OrExpression
+	 *     XorExpressionRule.XorExpression_1_0 returns OrExpression
+	 *     AndExpressionRule returns OrExpression
+	 *     AndExpressionRule.AndExpression_1_0 returns OrExpression
+	 *     NotExpressionRule returns OrExpression
+	 *     ComparisonExpressionRule returns OrExpression
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns OrExpression
+	 *     AddOrSubtractExpressionRule returns OrExpression
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns OrExpression
+	 *     MultiplyDivideModuloExpressionRule returns OrExpression
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns OrExpression
+	 *     PowerOfExpressionRule returns OrExpression
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns OrExpression
+	 *     UnaryAddOrSubtractExpressionRule returns OrExpression
+	 *     PrimaryExpressionRule returns OrExpression
 	 *
 	 * Constraint:
-	 *     (subExpressions+=XorExpressionRule subExpressions+=XorExpressionRule*)
+	 *     (subExpressions+=OrExpressionRule_OrExpression_1_0 subExpressions+=XorExpressionRule+)
 	 * </pre>
 	 */
 	protected void sequence_OrExpressionRule(ISerializationContext context, OrExpression semanticObject) {
 		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     ParameterRule returns Parameter
-	 *
-	 * Constraint:
-	 *     (constraints+=ConstraintRule* type=TypeRule name=StringOrId)
-	 * </pre>
-	 */
-	protected void sequence_ParameterRule(ISerializationContext context, de.evoal.languages.v202704.base.definitions.Parameter semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     ReadExpressionRule returns Parentheses
-	 *     ParenthesesRule returns Parentheses
-	 *
-	 * Constraint:
-	 *     subExpression=ExpressionRule
-	 * </pre>
-	 */
-	protected void sequence_ParenthesesRule(ISerializationContext context, Parentheses semanticObject) {
-		if (errorAcceptor != null) {
-			if (transientValues.isValueTransient(semanticObject, ExpressionsPackage.Literals.PARENTHESES__SUB_EXPRESSION) == ValueTransient.YES)
-				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, ExpressionsPackage.Literals.PARENTHESES__SUB_EXPRESSION));
-		}
-		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
-		feeder.accept(grammarAccess.getParenthesesRuleAccess().getSubExpressionExpressionRuleParserRuleCall_1_0(), semanticObject.getSubExpression());
-		feeder.finish();
 	}
 	
 	
@@ -743,7 +731,24 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     ReadExpressionRule returns PathExpression
+	 *     ExpressionRule returns PathExpression
+	 *     OrExpressionRule returns PathExpression
+	 *     OrExpressionRule.OrExpression_1_0 returns PathExpression
+	 *     XorExpressionRule returns PathExpression
+	 *     XorExpressionRule.XorExpression_1_0 returns PathExpression
+	 *     AndExpressionRule returns PathExpression
+	 *     AndExpressionRule.AndExpression_1_0 returns PathExpression
+	 *     NotExpressionRule returns PathExpression
+	 *     ComparisonExpressionRule returns PathExpression
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns PathExpression
+	 *     AddOrSubtractExpressionRule returns PathExpression
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns PathExpression
+	 *     MultiplyDivideModuloExpressionRule returns PathExpression
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns PathExpression
+	 *     PowerOfExpressionRule returns PathExpression
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns PathExpression
+	 *     UnaryAddOrSubtractExpressionRule returns PathExpression
+	 *     PrimaryExpressionRule returns PathExpression
 	 *     PathExpressionRule returns PathExpression
 	 *
 	 * Constraint:
@@ -764,36 +769,64 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     TypeRule returns PathType
-	 *     PathTypeRule returns PathType
-	 *
-	 * Constraint:
-	 *     {PathType}
-	 * </pre>
-	 */
-	protected void sequence_PathTypeRule(ISerializationContext context, PathType semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
+	 *     ExpressionRule returns PowerOfExpression
+	 *     OrExpressionRule returns PowerOfExpression
+	 *     OrExpressionRule.OrExpression_1_0 returns PowerOfExpression
+	 *     XorExpressionRule returns PowerOfExpression
+	 *     XorExpressionRule.XorExpression_1_0 returns PowerOfExpression
+	 *     AndExpressionRule returns PowerOfExpression
+	 *     AndExpressionRule.AndExpression_1_0 returns PowerOfExpression
+	 *     NotExpressionRule returns PowerOfExpression
+	 *     ComparisonExpressionRule returns PowerOfExpression
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns PowerOfExpression
+	 *     AddOrSubtractExpressionRule returns PowerOfExpression
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns PowerOfExpression
+	 *     MultiplyDivideModuloExpressionRule returns PowerOfExpression
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns PowerOfExpression
 	 *     PowerOfExpressionRule returns PowerOfExpression
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns PowerOfExpression
+	 *     UnaryAddOrSubtractExpressionRule returns PowerOfExpression
+	 *     PrimaryExpressionRule returns PowerOfExpression
 	 *
 	 * Constraint:
-	 *     (leftOperand=UnaryAddOrSubtractExpressionRule rightOperand=PowerOfExpressionRule?)
+	 *     (leftOperand=PowerOfExpressionRule_PowerOfExpression_1_0 rightOperand=PowerOfExpressionRule)
 	 * </pre>
 	 */
 	protected void sequence_PowerOfExpressionRule(ISerializationContext context, PowerOfExpression semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
+		if (errorAcceptor != null) {
+			if (transientValues.isValueTransient(semanticObject, ExpressionsPackage.Literals.POWER_OF_EXPRESSION__LEFT_OPERAND) == ValueTransient.YES)
+				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, ExpressionsPackage.Literals.POWER_OF_EXPRESSION__LEFT_OPERAND));
+			if (transientValues.isValueTransient(semanticObject, ExpressionsPackage.Literals.POWER_OF_EXPRESSION__RIGHT_OPERAND) == ValueTransient.YES)
+				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, ExpressionsPackage.Literals.POWER_OF_EXPRESSION__RIGHT_OPERAND));
+		}
+		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
+		feeder.accept(grammarAccess.getPowerOfExpressionRuleAccess().getPowerOfExpressionLeftOperandAction_1_0(), semanticObject.getLeftOperand());
+		feeder.accept(grammarAccess.getPowerOfExpressionRuleAccess().getRightOperandPowerOfExpressionRuleParserRuleCall_1_2_0(), semanticObject.getRightOperand());
+		feeder.finish();
 	}
 	
 	
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     ReadExpressionRule returns RealLiteral
+	 *     ExpressionRule returns RealLiteral
+	 *     OrExpressionRule returns RealLiteral
+	 *     OrExpressionRule.OrExpression_1_0 returns RealLiteral
+	 *     XorExpressionRule returns RealLiteral
+	 *     XorExpressionRule.XorExpression_1_0 returns RealLiteral
+	 *     AndExpressionRule returns RealLiteral
+	 *     AndExpressionRule.AndExpression_1_0 returns RealLiteral
+	 *     NotExpressionRule returns RealLiteral
+	 *     ComparisonExpressionRule returns RealLiteral
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns RealLiteral
+	 *     AddOrSubtractExpressionRule returns RealLiteral
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns RealLiteral
+	 *     MultiplyDivideModuloExpressionRule returns RealLiteral
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns RealLiteral
+	 *     PowerOfExpressionRule returns RealLiteral
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns RealLiteral
+	 *     UnaryAddOrSubtractExpressionRule returns RealLiteral
+	 *     PrimaryExpressionRule returns RealLiteral
 	 *     LiteralRule returns RealLiteral
 	 *     NumberLiteralRule returns RealLiteral
 	 *     RealLiteralRule returns RealLiteral
@@ -810,23 +843,24 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     TypeRule returns RealType
-	 *     BaseTypeRule returns RealType
-	 *     RealTypeRule returns RealType
-	 *
-	 * Constraint:
-	 *     {RealType}
-	 * </pre>
-	 */
-	protected void sequence_RealTypeRule(ISerializationContext context, RealType semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     ReadExpressionRule returns StringLiteral
+	 *     ExpressionRule returns StringLiteral
+	 *     OrExpressionRule returns StringLiteral
+	 *     OrExpressionRule.OrExpression_1_0 returns StringLiteral
+	 *     XorExpressionRule returns StringLiteral
+	 *     XorExpressionRule.XorExpression_1_0 returns StringLiteral
+	 *     AndExpressionRule returns StringLiteral
+	 *     AndExpressionRule.AndExpression_1_0 returns StringLiteral
+	 *     NotExpressionRule returns StringLiteral
+	 *     ComparisonExpressionRule returns StringLiteral
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns StringLiteral
+	 *     AddOrSubtractExpressionRule returns StringLiteral
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns StringLiteral
+	 *     MultiplyDivideModuloExpressionRule returns StringLiteral
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns StringLiteral
+	 *     PowerOfExpressionRule returns StringLiteral
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns StringLiteral
+	 *     UnaryAddOrSubtractExpressionRule returns StringLiteral
+	 *     PrimaryExpressionRule returns StringLiteral
 	 *     LiteralRule returns StringLiteral
 	 *     StringLiteralRule returns StringLiteral
 	 *
@@ -842,22 +876,6 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
 		feeder.accept(grammarAccess.getStringLiteralRuleAccess().getLiteralSTRINGTerminalRuleCall_0(), semanticObject.getLiteral());
 		feeder.finish();
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
-	 *     TypeRule returns StringType
-	 *     BaseTypeRule returns StringType
-	 *     StringTypeRule returns StringType
-	 *
-	 * Constraint:
-	 *     {StringType}
-	 * </pre>
-	 */
-	protected void sequence_StringTypeRule(ISerializationContext context, StringType semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
 	}
 	
 	
@@ -884,31 +902,27 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     TypeRule returns ClassDefinitionReference
-	 *     TypeReferenceRule returns ClassDefinitionReference
-	 *
-	 * Constraint:
-	 *     definition=[ClassDefinition|QualifiedName]
-	 * </pre>
-	 */
-	protected void sequence_TypeReferenceRule(ISerializationContext context, ClassDefinitionReference semanticObject) {
-		if (errorAcceptor != null) {
-			if (transientValues.isValueTransient(semanticObject, TypesPackage.Literals.CLASS_DEFINITION_REFERENCE__DEFINITION) == ValueTransient.YES)
-				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, TypesPackage.Literals.CLASS_DEFINITION_REFERENCE__DEFINITION));
-		}
-		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
-		feeder.accept(grammarAccess.getTypeReferenceRuleAccess().getDefinitionClassDefinitionQualifiedNameParserRuleCall_1_0_1(), semanticObject.eGet(TypesPackage.Literals.CLASS_DEFINITION_REFERENCE__DEFINITION, false));
-		feeder.finish();
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
+	 *     ExpressionRule returns UnaryAddOrSubtractExpression
+	 *     OrExpressionRule returns UnaryAddOrSubtractExpression
+	 *     OrExpressionRule.OrExpression_1_0 returns UnaryAddOrSubtractExpression
+	 *     XorExpressionRule returns UnaryAddOrSubtractExpression
+	 *     XorExpressionRule.XorExpression_1_0 returns UnaryAddOrSubtractExpression
+	 *     AndExpressionRule returns UnaryAddOrSubtractExpression
+	 *     AndExpressionRule.AndExpression_1_0 returns UnaryAddOrSubtractExpression
+	 *     NotExpressionRule returns UnaryAddOrSubtractExpression
+	 *     ComparisonExpressionRule returns UnaryAddOrSubtractExpression
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns UnaryAddOrSubtractExpression
+	 *     AddOrSubtractExpressionRule returns UnaryAddOrSubtractExpression
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns UnaryAddOrSubtractExpression
+	 *     MultiplyDivideModuloExpressionRule returns UnaryAddOrSubtractExpression
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns UnaryAddOrSubtractExpression
+	 *     PowerOfExpressionRule returns UnaryAddOrSubtractExpression
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns UnaryAddOrSubtractExpression
 	 *     UnaryAddOrSubtractExpressionRule returns UnaryAddOrSubtractExpression
+	 *     PrimaryExpressionRule returns UnaryAddOrSubtractExpression
 	 *
 	 * Constraint:
-	 *     (operators+=AddOrSubtractOperatorRule* subExpression=ReadExpressionRule)
+	 *     (operators+=AddOrSubtractOperatorRule+ subExpression=PrimaryExpressionRule)
 	 * </pre>
 	 */
 	protected void sequence_UnaryAddOrSubtractExpressionRule(ISerializationContext context, UnaryAddOrSubtractExpression semanticObject) {
@@ -919,21 +933,38 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     ReadExpressionRule returns ValueDefinitionReference
+	 *     ExpressionRule returns ValueDefinitionReference
+	 *     OrExpressionRule returns ValueDefinitionReference
+	 *     OrExpressionRule.OrExpression_1_0 returns ValueDefinitionReference
+	 *     XorExpressionRule returns ValueDefinitionReference
+	 *     XorExpressionRule.XorExpression_1_0 returns ValueDefinitionReference
+	 *     AndExpressionRule returns ValueDefinitionReference
+	 *     AndExpressionRule.AndExpression_1_0 returns ValueDefinitionReference
+	 *     NotExpressionRule returns ValueDefinitionReference
+	 *     ComparisonExpressionRule returns ValueDefinitionReference
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns ValueDefinitionReference
+	 *     AddOrSubtractExpressionRule returns ValueDefinitionReference
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns ValueDefinitionReference
+	 *     MultiplyDivideModuloExpressionRule returns ValueDefinitionReference
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns ValueDefinitionReference
+	 *     PowerOfExpressionRule returns ValueDefinitionReference
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns ValueDefinitionReference
+	 *     UnaryAddOrSubtractExpressionRule returns ValueDefinitionReference
+	 *     PrimaryExpressionRule returns ValueDefinitionReference
 	 *     ReferenceRule returns ValueDefinitionReference
-	 *     ValuelDefinitionReferenceRule returns ValueDefinitionReference
+	 *     ValueDefinitionReferenceRule returns ValueDefinitionReference
 	 *
 	 * Constraint:
 	 *     definition=[ValueDefinition|QualifiedName]
 	 * </pre>
 	 */
-	protected void sequence_ValuelDefinitionReferenceRule(ISerializationContext context, ValueDefinitionReference semanticObject) {
+	protected void sequence_ValueDefinitionReferenceRule(ISerializationContext context, ValueDefinitionReference semanticObject) {
 		if (errorAcceptor != null) {
 			if (transientValues.isValueTransient(semanticObject, ExpressionsPackage.Literals.VALUE_DEFINITION_REFERENCE__DEFINITION) == ValueTransient.YES)
 				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, ExpressionsPackage.Literals.VALUE_DEFINITION_REFERENCE__DEFINITION));
 		}
 		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
-		feeder.accept(grammarAccess.getValuelDefinitionReferenceRuleAccess().getDefinitionValueDefinitionQualifiedNameParserRuleCall_0_1(), semanticObject.eGet(ExpressionsPackage.Literals.VALUE_DEFINITION_REFERENCE__DEFINITION, false));
+		feeder.accept(grammarAccess.getValueDefinitionReferenceRuleAccess().getDefinitionValueDefinitionQualifiedNameParserRuleCall_0_1(), semanticObject.eGet(ExpressionsPackage.Literals.VALUE_DEFINITION_REFERENCE__DEFINITION, false));
 		feeder.finish();
 	}
 	
@@ -941,26 +972,27 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     TypeRule returns VoidType
-	 *     BaseTypeRule returns VoidType
-	 *     VoidTypeRule returns VoidType
-	 *
-	 * Constraint:
-	 *     {VoidType}
-	 * </pre>
-	 */
-	protected void sequence_VoidTypeRule(ISerializationContext context, VoidType semanticObject) {
-		genericSequencer.createSequence(context, semanticObject);
-	}
-	
-	
-	/**
-	 * <pre>
-	 * Contexts:
+	 *     ExpressionRule returns XorExpression
+	 *     OrExpressionRule returns XorExpression
+	 *     OrExpressionRule.OrExpression_1_0 returns XorExpression
 	 *     XorExpressionRule returns XorExpression
+	 *     XorExpressionRule.XorExpression_1_0 returns XorExpression
+	 *     AndExpressionRule returns XorExpression
+	 *     AndExpressionRule.AndExpression_1_0 returns XorExpression
+	 *     NotExpressionRule returns XorExpression
+	 *     ComparisonExpressionRule returns XorExpression
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns XorExpression
+	 *     AddOrSubtractExpressionRule returns XorExpression
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns XorExpression
+	 *     MultiplyDivideModuloExpressionRule returns XorExpression
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns XorExpression
+	 *     PowerOfExpressionRule returns XorExpression
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns XorExpression
+	 *     UnaryAddOrSubtractExpressionRule returns XorExpression
+	 *     PrimaryExpressionRule returns XorExpression
 	 *
 	 * Constraint:
-	 *     (subExpressions+=AndExpressionRule subExpressions+=AndExpressionRule*)
+	 *     (subExpressions+=XorExpressionRule_XorExpression_1_0 subExpressions+=AndExpressionRule+)
 	 * </pre>
 	 */
 	protected void sequence_XorExpressionRule(ISerializationContext context, XorExpression semanticObject) {

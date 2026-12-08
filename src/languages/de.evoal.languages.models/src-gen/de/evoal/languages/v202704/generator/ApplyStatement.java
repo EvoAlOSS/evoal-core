@@ -6,7 +6,6 @@ package de.evoal.languages.v202704.generator;
 import de.evoal.languages.v202704.base.expressions.Literal;
 
 import de.evoal.languages.v202704.execution.Statement;
-import de.evoal.languages.v202704.execution.VariableReference;
 
 import org.eclipse.emf.common.util.EList;
 
@@ -98,16 +97,20 @@ public interface ApplyStatement extends Statement
 	void setAll(boolean value);
 
 	/**
-	 * Returns the value of the '<em><b>Pipelines</b></em>' containment reference list.
-	 * The list contents are of type {@link de.evoal.languages.v202704.execution.VariableReference}.
+	 * Returns the value of the '<em><b>Pipelines</b></em>' reference list.
+	 * The list contents are of type {@link de.evoal.languages.v202704.generator.PipelineDefinition}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the value of the '<em>Pipelines</em>' containment reference list.
+	 * <!-- begin-model-doc -->
+	 * 
+	 * The pipelines to execute, in this order. A pipeline may occur more than once.
+	 * 
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Pipelines</em>' reference list.
 	 * @see de.evoal.languages.v202704.generator.GeneratorPackage#getApplyStatement_Pipelines()
-	 * @model containment="true"
-	 *        annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
+	 * @model annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
 	 * @generated
 	 */
-	EList<VariableReference> getPipelines();
+	EList<PipelineDefinition> getPipelines();
 
 } // ApplyStatement

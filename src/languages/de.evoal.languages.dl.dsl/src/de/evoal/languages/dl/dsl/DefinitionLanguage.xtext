@@ -13,20 +13,104 @@ DefinitionModelRule returns DefinitionModule:
 	'}'
 ;
 
-EnumLiteralRule returns definitions::EnumLiteralDefinition:
-	name = StringOrId
+ClassDefinitionRule returns definitions::ClassDefinition:
+	(constraints += ConstraintRule)*
+	(abstract?='abstract')? 'type' name = StringOrId ('extends' superType = [definitions::ClassDefinition|QualifiedName])? '{'
+		attributes += AttributeDefinitionRule*
+	'}'
 ;
 
-EnumTypeDefinitionRule returns definitions::EnumDefinition:
-	(constraints += BaseLanguage::ConstraintRule)*
-	scale = ScaleType 
-	'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
-';'
+AttributeDefinitionRule returns definitions::AttributeDefinition:
+	(constraints += ConstraintRule)*
+	name = StringOrId ':' (optional ?= 'optional')? type = TypeRule (':=' initialisation = ExpressionRule)? ';'
 ;
 
-enum ScaleType returns definitions::ScaleType:
-	Nominal = 'nominal' |
-	Ordinal = 'ordinal' |
-	Cardinal = 'cardinal' |
-	Quotient = 'quotient'
+TypeRule returns types::Type:
+	ArrayTypeRule
+	| BaseTypeRule
+	| TypeReferenceRule
+	| EnumReferenceRule
+	| ExpressionTypeRule
+	| LiteralTypeRule
+	| DataTypeRule
+	| PathTypeRule
+;
+
+BaseTypeRule returns types::BaseType:
+	StringTypeRule
+	| IntTypeRule
+	| RealTypeRule
+	| BooleanTypeRule
+	| VoidTypeRule	
+;
+
+EnumReferenceRule returns  types::EnumDefinitionReference:
+	'enum' definition = [definitions::EnumDefinition|QualifiedName]
+;
+
+TypeReferenceRule returns types::ClassDefinitionReference:
+	'instance' definition = [definitions::ClassDefinition|QualifiedName]
+;
+
+LiteralTypeRule returns types::LiteralType:
+	{types::LiteralType} 'literal'
+;
+
+DataTypeRule returns types::DataType:
+	{types::DataType}
+	'data'
+;
+
+PathTypeRule returns types::PathType:
+	{types::PathType}
+	'path'
+;
+
+StringTypeRule returns types::StringType:
+	{types::StringType}
+	'string'
+;
+
+ExpressionTypeRule returns types::ExpressionType:
+	{types::ExpressionType}
+	'expression'
+;
+
+IntTypeRule returns types::IntType:
+	{types::IntType}
+	'int'
+;
+
+RealTypeRule returns types::RealType:
+	{types::RealType}
+	'real'
+;
+
+BooleanTypeRule returns types::BooleanType:
+	{types::BooleanType}
+	'boolean'
+;
+
+
+VoidTypeRule returns types::VoidType:
+	{types::VoidType}
+	'void'
+;
+
+ArrayTypeRule returns types::ArrayType:
+	'array'	 elements = TypeRule
+;
+
+FunctionDefinitionRule returns definitions::FunctionDefinition:
+	(constraints += ConstraintRule)*
+	'def' type = TypeRule name = StringOrId '(' (parameters+=ParameterRule (',' parameters+=ParameterRule)*)? ')' ';'
+;
+
+ConstantDefinitionRule returns definitions::ConstantDefinition:
+	'const' type = TypeRule name = StringOrId ':=' value = ExpressionRule ';'
+;
+
+ParameterRule returns definitions::Parameter:
+	(constraints += ConstraintRule)*
+	type = TypeRule name = StringOrId
 ;

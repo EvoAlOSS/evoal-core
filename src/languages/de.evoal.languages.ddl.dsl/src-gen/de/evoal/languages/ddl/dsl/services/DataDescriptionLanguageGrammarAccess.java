@@ -56,27 +56,27 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		private final Keyword cRightCurlyBracketKeyword_7 = (Keyword)cGroup.eContents().get(7);
 		
 		//DataDescriptionModelRule returns DataDescriptionModule:
-		//    (imports += BaseLanguage::ImportRule)*
+		//    (imports += ImportRule)*
 		//    'module' name = QualifiedName '{'
 		//        ('types' ':' (types += DataTypeDefinitionRule)* )?
 		//        ('data' ':' (descriptions += DataDescriptionRule)* )?
-		//        ('constraints' ':' (constraints += BaseLanguage::CallRule ';')*)?
+		//        ('constraints' ':' (constraints += CallRule ';')*)?
 		//    '}'
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//(imports += BaseLanguage::ImportRule)*
+		//(imports += ImportRule)*
 		//'module' name = QualifiedName '{'
 		//    ('types' ':' (types += DataTypeDefinitionRule)* )?
 		//    ('data' ':' (descriptions += DataDescriptionRule)* )?
-		//    ('constraints' ':' (constraints += BaseLanguage::CallRule ';')*)?
+		//    ('constraints' ':' (constraints += CallRule ';')*)?
 		//'}'
 		public Group getGroup() { return cGroup; }
 		
-		//(imports += BaseLanguage::ImportRule)*
+		//(imports += ImportRule)*
 		public Assignment getImportsAssignment_0() { return cImportsAssignment_0; }
 		
-		//BaseLanguage::ImportRule
+		//ImportRule
 		public RuleCall getImportsImportRuleParserRuleCall_0_0() { return cImportsImportRuleParserRuleCall_0_0; }
 		
 		//'module'
@@ -121,7 +121,7 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		//DataDescriptionRule
 		public RuleCall getDescriptionsDataDescriptionRuleParserRuleCall_5_2_0() { return cDescriptionsDataDescriptionRuleParserRuleCall_5_2_0; }
 		
-		//('constraints' ':' (constraints += BaseLanguage::CallRule ';')*)?
+		//('constraints' ':' (constraints += CallRule ';')*)?
 		public Group getGroup_6() { return cGroup_6; }
 		
 		//'constraints'
@@ -130,13 +130,13 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		//':'
 		public Keyword getColonKeyword_6_1() { return cColonKeyword_6_1; }
 		
-		//(constraints += BaseLanguage::CallRule ';')*
+		//(constraints += CallRule ';')*
 		public Group getGroup_6_2() { return cGroup_6_2; }
 		
-		//constraints += BaseLanguage::CallRule
+		//constraints += CallRule
 		public Assignment getConstraintsAssignment_6_2_0() { return cConstraintsAssignment_6_2_0; }
 		
-		//BaseLanguage::CallRule
+		//CallRule
 		public RuleCall getConstraintsCallRuleParserRuleCall_6_2_0_0() { return cConstraintsCallRuleParserRuleCall_6_2_0_0; }
 		
 		//';'
@@ -178,23 +178,23 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		private final Keyword cSemicolonKeyword_4 = (Keyword)cGroup.eContents().get(4);
 		
 		//BaseDataTypeTypeDefinitionRule returns definitions::DataTypeTypeDefinition:
-		//    (constraints += BaseLanguage::ConstraintRule)*
+		//    (constraints += ConstraintRule)*
 		//    scale = ScaleType
 		//    'type' name = StringOrId
 		//';'
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//    (constraints += BaseLanguage::ConstraintRule)*
+		//    (constraints += ConstraintRule)*
 		//    scale = ScaleType
 		//    'type' name = StringOrId
 		//';'
 		public Group getGroup() { return cGroup; }
 		
-		//(constraints += BaseLanguage::ConstraintRule)*
+		//(constraints += ConstraintRule)*
 		public Assignment getConstraintsAssignment_0() { return cConstraintsAssignment_0; }
 		
-		//BaseLanguage::ConstraintRule
+		//ConstraintRule
 		public RuleCall getConstraintsConstraintRuleParserRuleCall_0_0() { return cConstraintsConstraintRuleParserRuleCall_0_0; }
 		
 		//scale = ScaleType
@@ -214,104 +214,6 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		
 		//';'
 		public Keyword getSemicolonKeyword_4() { return cSemicolonKeyword_4; }
-	}
-	public class EnumLiteralRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.ddl.dsl.DataDescriptionLanguage.EnumLiteralRule");
-		private final Assignment cNameAssignment = (Assignment)rule.eContents().get(1);
-		private final RuleCall cNameStringOrIdParserRuleCall_0 = (RuleCall)cNameAssignment.eContents().get(0);
-		
-		//EnumLiteralRule returns definitions::EnumLiteralDefinition:
-		//    name = StringOrId
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//name = StringOrId
-		public Assignment getNameAssignment() { return cNameAssignment; }
-		
-		//StringOrId
-		public RuleCall getNameStringOrIdParserRuleCall_0() { return cNameStringOrIdParserRuleCall_0; }
-	}
-	public class EnumTypeDefinitionRuleElements extends AbstractParserRuleElementFinder {
-		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.ddl.dsl.DataDescriptionLanguage.EnumTypeDefinitionRule");
-		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Assignment cConstraintsAssignment_0 = (Assignment)cGroup.eContents().get(0);
-		private final RuleCall cConstraintsConstraintRuleParserRuleCall_0_0 = (RuleCall)cConstraintsAssignment_0.eContents().get(0);
-		private final Assignment cScaleAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cScaleScaleTypeEnumRuleCall_1_0 = (RuleCall)cScaleAssignment_1.eContents().get(0);
-		private final Keyword cEnumKeyword_2 = (Keyword)cGroup.eContents().get(2);
-		private final Assignment cNameAssignment_3 = (Assignment)cGroup.eContents().get(3);
-		private final RuleCall cNameStringOrIdParserRuleCall_3_0 = (RuleCall)cNameAssignment_3.eContents().get(0);
-		private final Keyword cLeftParenthesisKeyword_4 = (Keyword)cGroup.eContents().get(4);
-		private final Assignment cLiteralsAssignment_5 = (Assignment)cGroup.eContents().get(5);
-		private final RuleCall cLiteralsEnumLiteralRuleParserRuleCall_5_0 = (RuleCall)cLiteralsAssignment_5.eContents().get(0);
-		private final Group cGroup_6 = (Group)cGroup.eContents().get(6);
-		private final Keyword cCommaKeyword_6_0 = (Keyword)cGroup_6.eContents().get(0);
-		private final Assignment cLiteralsAssignment_6_1 = (Assignment)cGroup_6.eContents().get(1);
-		private final RuleCall cLiteralsEnumLiteralRuleParserRuleCall_6_1_0 = (RuleCall)cLiteralsAssignment_6_1.eContents().get(0);
-		private final Keyword cRightParenthesisKeyword_7 = (Keyword)cGroup.eContents().get(7);
-		private final Keyword cSemicolonKeyword_8 = (Keyword)cGroup.eContents().get(8);
-		
-		//EnumTypeDefinitionRule returns definitions::EnumDefinition:
-		//    (constraints += BaseLanguage::ConstraintRule)*
-		//    scale = ScaleType
-		//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
-		//';'
-		//;
-		@Override public ParserRule getRule() { return rule; }
-		
-		//    (constraints += BaseLanguage::ConstraintRule)*
-		//    scale = ScaleType
-		//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
-		//';'
-		public Group getGroup() { return cGroup; }
-		
-		//(constraints += BaseLanguage::ConstraintRule)*
-		public Assignment getConstraintsAssignment_0() { return cConstraintsAssignment_0; }
-		
-		//BaseLanguage::ConstraintRule
-		public RuleCall getConstraintsConstraintRuleParserRuleCall_0_0() { return cConstraintsConstraintRuleParserRuleCall_0_0; }
-		
-		//scale = ScaleType
-		public Assignment getScaleAssignment_1() { return cScaleAssignment_1; }
-		
-		//ScaleType
-		public RuleCall getScaleScaleTypeEnumRuleCall_1_0() { return cScaleScaleTypeEnumRuleCall_1_0; }
-		
-		//'enum'
-		public Keyword getEnumKeyword_2() { return cEnumKeyword_2; }
-		
-		//name = StringOrId
-		public Assignment getNameAssignment_3() { return cNameAssignment_3; }
-		
-		//StringOrId
-		public RuleCall getNameStringOrIdParserRuleCall_3_0() { return cNameStringOrIdParserRuleCall_3_0; }
-		
-		//'('
-		public Keyword getLeftParenthesisKeyword_4() { return cLeftParenthesisKeyword_4; }
-		
-		//literals += EnumLiteralRule
-		public Assignment getLiteralsAssignment_5() { return cLiteralsAssignment_5; }
-		
-		//EnumLiteralRule
-		public RuleCall getLiteralsEnumLiteralRuleParserRuleCall_5_0() { return cLiteralsEnumLiteralRuleParserRuleCall_5_0; }
-		
-		//(',' literals += EnumLiteralRule)*
-		public Group getGroup_6() { return cGroup_6; }
-		
-		//','
-		public Keyword getCommaKeyword_6_0() { return cCommaKeyword_6_0; }
-		
-		//literals += EnumLiteralRule
-		public Assignment getLiteralsAssignment_6_1() { return cLiteralsAssignment_6_1; }
-		
-		//EnumLiteralRule
-		public RuleCall getLiteralsEnumLiteralRuleParserRuleCall_6_1_0() { return cLiteralsEnumLiteralRuleParserRuleCall_6_1_0; }
-		
-		//')'
-		public Keyword getRightParenthesisKeyword_7() { return cRightParenthesisKeyword_7; }
-		
-		//';'
-		public Keyword getSemicolonKeyword_8() { return cSemicolonKeyword_8; }
 	}
 	public class DataDescriptionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.ddl.dsl.DataDescriptionLanguage.DataDescriptionRule");
@@ -362,7 +264,7 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		private final Keyword cSemicolonKeyword_6 = (Keyword)cGroup.eContents().get(6);
 		
 		//TypedBaseDataDescriptionRule returns definitions::TypedBaseDataDescription:
-		//    (constraints += BaseLanguage::ConstraintRule)*
+		//    (constraints += ConstraintRule)*
 		//    representation=RepresentationType 'data' name = StringOrId 'of'
 		//    (
 		//        ('type' type = [definitions::DataTypeTypeDefinition|QualifiedName])|
@@ -372,7 +274,7 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//(constraints += BaseLanguage::ConstraintRule)*
+		//(constraints += ConstraintRule)*
 		//representation=RepresentationType 'data' name = StringOrId 'of'
 		//(
 		//    ('type' type = [definitions::DataTypeTypeDefinition|QualifiedName])|
@@ -381,10 +283,10 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		//';'
 		public Group getGroup() { return cGroup; }
 		
-		//(constraints += BaseLanguage::ConstraintRule)*
+		//(constraints += ConstraintRule)*
 		public Assignment getConstraintsAssignment_0() { return cConstraintsAssignment_0; }
 		
-		//BaseLanguage::ConstraintRule
+		//ConstraintRule
 		public RuleCall getConstraintsConstraintRuleParserRuleCall_0_0() { return cConstraintsConstraintRuleParserRuleCall_0_0; }
 		
 		//representation=RepresentationType
@@ -462,21 +364,21 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		// * A
 		// */
 		//UntypedBaseDataDescriptionRule returns definitions::UntypedBaseDataDescription:
-		//    (constraints += BaseLanguage::ConstraintRule)*
+		//    (constraints += ConstraintRule)*
 		// (scale = ScaleType)? representation=RepresentationType 'data' name = StringOrId
 		// ';'
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//   (constraints += BaseLanguage::ConstraintRule)*
+		//   (constraints += ConstraintRule)*
 		//(scale = ScaleType)? representation=RepresentationType 'data' name = StringOrId
 		//';'
 		public Group getGroup() { return cGroup; }
 		
-		//(constraints += BaseLanguage::ConstraintRule)*
+		//(constraints += ConstraintRule)*
 		public Assignment getConstraintsAssignment_0() { return cConstraintsAssignment_0; }
 		
-		//BaseLanguage::ConstraintRule
+		//ConstraintRule
 		public RuleCall getConstraintsConstraintRuleParserRuleCall_0_0() { return cConstraintsConstraintRuleParserRuleCall_0_0; }
 		
 		//(scale = ScaleType)?
@@ -519,19 +421,19 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		private final Keyword cSemicolonKeyword_6 = (Keyword)cGroup.eContents().get(6);
 		
 		//StructuredDataDescriptionRule returns definitions::StructuredDataDescription:
-		//    (constraints += BaseLanguage::ConstraintRule)*
+		//    (constraints += ConstraintRule)*
 		//    'data' name = StringOrId 'of' 'instance'  type = [definitions::ClassDefinition|QualifiedName] ';'
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//(constraints += BaseLanguage::ConstraintRule)*
+		//(constraints += ConstraintRule)*
 		//'data' name = StringOrId 'of' 'instance'  type = [definitions::ClassDefinition|QualifiedName] ';'
 		public Group getGroup() { return cGroup; }
 		
-		//(constraints += BaseLanguage::ConstraintRule)*
+		//(constraints += ConstraintRule)*
 		public Assignment getConstraintsAssignment_0() { return cConstraintsAssignment_0; }
 		
-		//BaseLanguage::ConstraintRule
+		//ConstraintRule
 		public RuleCall getConstraintsConstraintRuleParserRuleCall_0_0() { return cConstraintsConstraintRuleParserRuleCall_0_0; }
 		
 		//'data'
@@ -562,56 +464,6 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		public Keyword getSemicolonKeyword_6() { return cSemicolonKeyword_6; }
 	}
 	
-	public class ScaleTypeElements extends AbstractElementFinder.AbstractEnumRuleElementFinder {
-		private final EnumRule rule = (EnumRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.ddl.dsl.DataDescriptionLanguage.ScaleType");
-		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
-		private final EnumLiteralDeclaration cNominalEnumLiteralDeclaration_0 = (EnumLiteralDeclaration)cAlternatives.eContents().get(0);
-		private final Keyword cNominalNominalKeyword_0_0 = (Keyword)cNominalEnumLiteralDeclaration_0.eContents().get(0);
-		private final EnumLiteralDeclaration cOrdinalEnumLiteralDeclaration_1 = (EnumLiteralDeclaration)cAlternatives.eContents().get(1);
-		private final Keyword cOrdinalOrdinalKeyword_1_0 = (Keyword)cOrdinalEnumLiteralDeclaration_1.eContents().get(0);
-		private final EnumLiteralDeclaration cCardinalEnumLiteralDeclaration_2 = (EnumLiteralDeclaration)cAlternatives.eContents().get(2);
-		private final Keyword cCardinalCardinalKeyword_2_0 = (Keyword)cCardinalEnumLiteralDeclaration_2.eContents().get(0);
-		private final EnumLiteralDeclaration cQuotientEnumLiteralDeclaration_3 = (EnumLiteralDeclaration)cAlternatives.eContents().get(3);
-		private final Keyword cQuotientQuotientKeyword_3_0 = (Keyword)cQuotientEnumLiteralDeclaration_3.eContents().get(0);
-		
-		//enum ScaleType returns definitions::ScaleType:
-		//    Nominal = 'nominal' |
-		//    Ordinal = 'ordinal' |
-		//    Cardinal = 'cardinal' |
-		//    Quotient = 'quotient'
-		//;
-		public EnumRule getRule() { return rule; }
-		
-		//Nominal = 'nominal' |
-		//Ordinal = 'ordinal' |
-		//Cardinal = 'cardinal' |
-		//Quotient = 'quotient'
-		public Alternatives getAlternatives() { return cAlternatives; }
-		
-		//Nominal = 'nominal'
-		public EnumLiteralDeclaration getNominalEnumLiteralDeclaration_0() { return cNominalEnumLiteralDeclaration_0; }
-		
-		//'nominal'
-		public Keyword getNominalNominalKeyword_0_0() { return cNominalNominalKeyword_0_0; }
-		
-		//Ordinal = 'ordinal'
-		public EnumLiteralDeclaration getOrdinalEnumLiteralDeclaration_1() { return cOrdinalEnumLiteralDeclaration_1; }
-		
-		//'ordinal'
-		public Keyword getOrdinalOrdinalKeyword_1_0() { return cOrdinalOrdinalKeyword_1_0; }
-		
-		//Cardinal = 'cardinal'
-		public EnumLiteralDeclaration getCardinalEnumLiteralDeclaration_2() { return cCardinalEnumLiteralDeclaration_2; }
-		
-		//'cardinal'
-		public Keyword getCardinalCardinalKeyword_2_0() { return cCardinalCardinalKeyword_2_0; }
-		
-		//Quotient = 'quotient'
-		public EnumLiteralDeclaration getQuotientEnumLiteralDeclaration_3() { return cQuotientEnumLiteralDeclaration_3; }
-		
-		//'quotient'
-		public Keyword getQuotientQuotientKeyword_3_0() { return cQuotientQuotientKeyword_3_0; }
-	}
 	public class RepresentationTypeElements extends AbstractElementFinder.AbstractEnumRuleElementFinder {
 		private final EnumRule rule = (EnumRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.ddl.dsl.DataDescriptionLanguage.RepresentationType");
 		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
@@ -663,12 +515,9 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	private final DataDescriptionModelRuleElements pDataDescriptionModelRule;
-	private final ScaleTypeElements eScaleType;
 	private final RepresentationTypeElements eRepresentationType;
 	private final DataTypeDefinitionRuleElements pDataTypeDefinitionRule;
 	private final BaseDataTypeTypeDefinitionRuleElements pBaseDataTypeTypeDefinitionRule;
-	private final EnumLiteralRuleElements pEnumLiteralRule;
-	private final EnumTypeDefinitionRuleElements pEnumTypeDefinitionRule;
 	private final DataDescriptionRuleElements pDataDescriptionRule;
 	private final TypedBaseDataDescriptionRuleElements pTypedBaseDataDescriptionRule;
 	private final UntypedBaseDataDescriptionRuleElements pUntypedBaseDataDescriptionRule;
@@ -688,12 +537,9 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		this.gaBaseLanguage = gaBaseLanguage;
 		this.gaTerminals = gaTerminals;
 		this.pDataDescriptionModelRule = new DataDescriptionModelRuleElements();
-		this.eScaleType = new ScaleTypeElements();
 		this.eRepresentationType = new RepresentationTypeElements();
 		this.pDataTypeDefinitionRule = new DataTypeDefinitionRuleElements();
 		this.pBaseDataTypeTypeDefinitionRule = new BaseDataTypeTypeDefinitionRuleElements();
-		this.pEnumLiteralRule = new EnumLiteralRuleElements();
-		this.pEnumTypeDefinitionRule = new EnumTypeDefinitionRuleElements();
 		this.pDataDescriptionRule = new DataDescriptionRuleElements();
 		this.pTypedBaseDataDescriptionRule = new TypedBaseDataDescriptionRuleElements();
 		this.pUntypedBaseDataDescriptionRule = new UntypedBaseDataDescriptionRuleElements();
@@ -732,11 +578,11 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 
 	
 	//DataDescriptionModelRule returns DataDescriptionModule:
-	//    (imports += BaseLanguage::ImportRule)*
+	//    (imports += ImportRule)*
 	//    'module' name = QualifiedName '{'
 	//        ('types' ':' (types += DataTypeDefinitionRule)* )?
 	//        ('data' ':' (descriptions += DataDescriptionRule)* )?
-	//        ('constraints' ':' (constraints += BaseLanguage::CallRule ';')*)?
+	//        ('constraints' ':' (constraints += CallRule ';')*)?
 	//    '}'
 	//;
 	public DataDescriptionModelRuleElements getDataDescriptionModelRuleAccess() {
@@ -745,20 +591,6 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	
 	public ParserRule getDataDescriptionModelRuleRule() {
 		return getDataDescriptionModelRuleAccess().getRule();
-	}
-	
-	//enum ScaleType returns definitions::ScaleType:
-	//    Nominal = 'nominal' |
-	//    Ordinal = 'ordinal' |
-	//    Cardinal = 'cardinal' |
-	//    Quotient = 'quotient'
-	//;
-	public ScaleTypeElements getScaleTypeAccess() {
-		return eScaleType;
-	}
-	
-	public EnumRule getScaleTypeRule() {
-		return getScaleTypeAccess().getRule();
 	}
 	
 	//enum RepresentationType returns definitions::RepresentationType:
@@ -786,7 +618,7 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	//BaseDataTypeTypeDefinitionRule returns definitions::DataTypeTypeDefinition:
-	//    (constraints += BaseLanguage::ConstraintRule)*
+	//    (constraints += ConstraintRule)*
 	//    scale = ScaleType
 	//    'type' name = StringOrId
 	//';'
@@ -797,31 +629,6 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	
 	public ParserRule getBaseDataTypeTypeDefinitionRuleRule() {
 		return getBaseDataTypeTypeDefinitionRuleAccess().getRule();
-	}
-	
-	//EnumLiteralRule returns definitions::EnumLiteralDefinition:
-	//    name = StringOrId
-	//;
-	public EnumLiteralRuleElements getEnumLiteralRuleAccess() {
-		return pEnumLiteralRule;
-	}
-	
-	public ParserRule getEnumLiteralRuleRule() {
-		return getEnumLiteralRuleAccess().getRule();
-	}
-	
-	//EnumTypeDefinitionRule returns definitions::EnumDefinition:
-	//    (constraints += BaseLanguage::ConstraintRule)*
-	//    scale = ScaleType
-	//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
-	//';'
-	//;
-	public EnumTypeDefinitionRuleElements getEnumTypeDefinitionRuleAccess() {
-		return pEnumTypeDefinitionRule;
-	}
-	
-	public ParserRule getEnumTypeDefinitionRuleRule() {
-		return getEnumTypeDefinitionRuleAccess().getRule();
 	}
 	
 	//DataDescriptionRule returns definitions::DataDescription:
@@ -836,7 +643,7 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	//TypedBaseDataDescriptionRule returns definitions::TypedBaseDataDescription:
-	//    (constraints += BaseLanguage::ConstraintRule)*
+	//    (constraints += ConstraintRule)*
 	//    representation=RepresentationType 'data' name = StringOrId 'of'
 	//    (
 	//        ('type' type = [definitions::DataTypeTypeDefinition|QualifiedName])|
@@ -856,7 +663,7 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	// * A
 	// */
 	//UntypedBaseDataDescriptionRule returns definitions::UntypedBaseDataDescription:
-	//    (constraints += BaseLanguage::ConstraintRule)*
+	//    (constraints += ConstraintRule)*
 	// (scale = ScaleType)? representation=RepresentationType 'data' name = StringOrId
 	// ';'
 	//;
@@ -869,7 +676,7 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	//StructuredDataDescriptionRule returns definitions::StructuredDataDescription:
-	//    (constraints += BaseLanguage::ConstraintRule)*
+	//    (constraints += ConstraintRule)*
 	//    'data' name = StringOrId 'of' 'instance'  type = [definitions::ClassDefinition|QualifiedName] ';'
 	//;
 	public StructuredDataDescriptionRuleElements getStructuredDataDescriptionRuleAccess() {
@@ -880,6 +687,11 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getStructuredDataDescriptionRuleAccess().getRule();
 	}
 	
+	///*
+	// * The expressions, from the lowest to the highest precedence. An object of a level exists only if
+	// * its operator occurs: '3' is an IntegerLiteral, and '1 + 2 + 3' is one AddOrSubtractExpression.
+	// * Parentheses have no object of their own.
+	// */
 	//ExpressionRule returns Expression:
 	//    OrExpressionRule
 	//;
@@ -891,8 +703,9 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getExpressionRuleAccess().getRule();
 	}
 	
-	//OrExpressionRule returns OrExpression:
-	//    subExpressions += XorExpressionRule ( "OR" subExpressions += XorExpressionRule )*
+	//OrExpressionRule returns Expression:
+	//    XorExpressionRule
+	//    ({OrExpression.subExpressions += current} ("OR" subExpressions += XorExpressionRule)+)?
 	//;
 	public BaseLanguageGrammarAccess.OrExpressionRuleElements getOrExpressionRuleAccess() {
 		return gaBaseLanguage.getOrExpressionRuleAccess();
@@ -902,8 +715,9 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getOrExpressionRuleAccess().getRule();
 	}
 	
-	//XorExpressionRule returns XorExpression:
-	//    subExpressions += AndExpressionRule ( "XOR" subExpressions += AndExpressionRule )*
+	//XorExpressionRule returns Expression:
+	//    AndExpressionRule
+	//    ({XorExpression.subExpressions += current} ("XOR" subExpressions += AndExpressionRule)+)?
 	//;
 	public BaseLanguageGrammarAccess.XorExpressionRuleElements getXorExpressionRuleAccess() {
 		return gaBaseLanguage.getXorExpressionRuleAccess();
@@ -913,8 +727,9 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getXorExpressionRuleAccess().getRule();
 	}
 	
-	//AndExpressionRule returns AndExpression:
-	//    subExpressions += NotExpressionRule ( "AND" subExpressions += NotExpressionRule )*
+	//AndExpressionRule returns Expression:
+	//    NotExpressionRule
+	//    ({AndExpression.subExpressions += current} ("AND" subExpressions += NotExpressionRule)+)?
 	//;
 	public BaseLanguageGrammarAccess.AndExpressionRuleElements getAndExpressionRuleAccess() {
 		return gaBaseLanguage.getAndExpressionRuleAccess();
@@ -924,8 +739,9 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getAndExpressionRuleAccess().getRule();
 	}
 	
-	//NotExpressionRule returns NotExpression:
-	//    ( negated ?= "!")? operand = ComparisonExpressionRule
+	//NotExpressionRule returns Expression:
+	//    ComparisonExpressionRule
+	//    | {NotExpression} "!" operand = ComparisonExpressionRule
 	//;
 	public BaseLanguageGrammarAccess.NotExpressionRuleElements getNotExpressionRuleAccess() {
 		return gaBaseLanguage.getNotExpressionRuleAccess();
@@ -935,8 +751,9 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getNotExpressionRuleAccess().getRule();
 	}
 	
-	//ComparisonExpressionRule returns ComparisonExpression:
-	//    leftOperand = AddOrSubtractExpressionRule ( comparison += PartialComparisonExpressionRule )*
+	//ComparisonExpressionRule returns Expression:
+	//    AddOrSubtractExpressionRule
+	//    ({ComparisonExpression.leftOperand = current} (comparison += PartialComparisonExpressionRule)+)?
 	//;
 	public BaseLanguageGrammarAccess.ComparisonExpressionRuleElements getComparisonExpressionRuleAccess() {
 		return gaBaseLanguage.getComparisonExpressionRuleAccess();
@@ -973,8 +790,10 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getComparisonOperatorRuleAccess().getRule();
 	}
 	
-	//AddOrSubtractExpressionRule returns AddOrSubtractExpression:
-	//    leftOperand = MultiplyDivideModuloExpressionRule (operators+=AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)*
+	//AddOrSubtractExpressionRule returns Expression:
+	//    MultiplyDivideModuloExpressionRule
+	//    ({AddOrSubtractExpression.leftOperand = current}
+	//     (operators += AddOrSubtractOperatorRule operands += MultiplyDivideModuloExpressionRule)+)?
 	//;
 	public BaseLanguageGrammarAccess.AddOrSubtractExpressionRuleElements getAddOrSubtractExpressionRuleAccess() {
 		return gaBaseLanguage.getAddOrSubtractExpressionRuleAccess();
@@ -995,8 +814,10 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getAddOrSubtractOperatorRuleAccess().getRule();
 	}
 	
-	//MultiplyDivideModuloExpressionRule returns MultiplyDivideModuloExpression :
-	//    leftOperand = PowerOfExpressionRule (operators+= MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)*
+	//MultiplyDivideModuloExpressionRule returns Expression:
+	//    PowerOfExpressionRule
+	//    ({MultiplyDivideModuloExpression.leftOperand = current}
+	//     (operators += MultiplyDivideModuloOperatorRule operands += PowerOfExpressionRule)+)?
 	//;
 	public BaseLanguageGrammarAccess.MultiplyDivideModuloExpressionRuleElements getMultiplyDivideModuloExpressionRuleAccess() {
 		return gaBaseLanguage.getMultiplyDivideModuloExpressionRuleAccess();
@@ -1017,8 +838,9 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getMultiplyDivideModuloOperatorRuleAccess().getRule();
 	}
 	
-	//PowerOfExpressionRule returns PowerOfExpression :
-	//    leftOperand = UnaryAddOrSubtractExpressionRule ('^' rightOperand = PowerOfExpressionRule)?
+	//PowerOfExpressionRule returns Expression:
+	//    UnaryAddOrSubtractExpressionRule
+	//    ({PowerOfExpression.leftOperand = current} '^' rightOperand = PowerOfExpressionRule)?
 	//;
 	public BaseLanguageGrammarAccess.PowerOfExpressionRuleElements getPowerOfExpressionRuleAccess() {
 		return gaBaseLanguage.getPowerOfExpressionRuleAccess();
@@ -1028,8 +850,9 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getPowerOfExpressionRuleAccess().getRule();
 	}
 	
-	//UnaryAddOrSubtractExpressionRule returns UnaryAddOrSubtractExpression :
-	//    ( operators+=AddOrSubtractOperatorRule )* subExpression = ReadExpressionRule
+	//UnaryAddOrSubtractExpressionRule returns Expression:
+	//    PrimaryExpressionRule
+	//    | {UnaryAddOrSubtractExpression} (operators += AddOrSubtractOperatorRule)+ subExpression = PrimaryExpressionRule
 	//;
 	public BaseLanguageGrammarAccess.UnaryAddOrSubtractExpressionRuleElements getUnaryAddOrSubtractExpressionRuleAccess() {
 		return gaBaseLanguage.getUnaryAddOrSubtractExpressionRuleAccess();
@@ -1039,28 +862,28 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getUnaryAddOrSubtractExpressionRuleAccess().getRule();
 	}
 	
-	//ReadExpressionRule returns ReadExpression:
+	//PrimaryExpressionRule returns Expression:
 	//    ArrayRule
 	//    | CallRule
 	//    | LiteralRule
-	//    | ParenthesesRule
+	//    | '(' ExpressionRule ')'
 	//    | PathExpressionRule
-	//    | ReferenceRule;
-	public BaseLanguageGrammarAccess.ReadExpressionRuleElements getReadExpressionRuleAccess() {
-		return gaBaseLanguage.getReadExpressionRuleAccess();
+	//    | ReferenceRule
+	//;
+	public BaseLanguageGrammarAccess.PrimaryExpressionRuleElements getPrimaryExpressionRuleAccess() {
+		return gaBaseLanguage.getPrimaryExpressionRuleAccess();
 	}
 	
-	public ParserRule getReadExpressionRuleRule() {
-		return getReadExpressionRuleAccess().getRule();
+	public ParserRule getPrimaryExpressionRuleRule() {
+		return getPrimaryExpressionRuleAccess().getRule();
 	}
 	
 	///**
-	// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']). The elements use
-	// * OrExpressionRule, the expression rule whose type fits Array.values (ReadExpression).
+	// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']).
 	// */
 	//ArrayRule returns Array:
 	//    {Array}
-	//    '[' (values += OrExpressionRule (',' values += OrExpressionRule)* )? ']'
+	//    '[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 	//;
 	public BaseLanguageGrammarAccess.ArrayRuleElements getArrayRuleAccess() {
 		return gaBaseLanguage.getArrayRuleAccess();
@@ -1068,17 +891,6 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	
 	public ParserRule getArrayRuleRule() {
 		return getArrayRuleAccess().getRule();
-	}
-	
-	//ParenthesesRule returns Parentheses:
-	//    '(' subExpression = ExpressionRule ')'
-	//;
-	public BaseLanguageGrammarAccess.ParenthesesRuleElements getParenthesesRuleAccess() {
-		return gaBaseLanguage.getParenthesesRuleAccess();
-	}
-	
-	public ParserRule getParenthesesRuleRule() {
-		return getParenthesesRuleAccess().getRule();
 	}
 	
 	///**
@@ -1107,8 +919,8 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getCallRuleAccess().getRule();
 	}
 	
-	//ReferenceRule returns ReadExpression:
-	//    ValuelDefinitionReferenceRule
+	//ReferenceRule returns Expression:
+	//    ValueDefinitionReferenceRule
 	//    | TypeDefinitionReferenceRule
 	//    | AttributeReferenceRule
 	//;
@@ -1138,17 +950,18 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	///**
-	// * Allows us to reference an enum literal.
+	// * A named value: a constant, an enum literal, an attribute of the type that an annotation is on,
+	// * a loop variable or a pipeline.
 	// */
-	//ValuelDefinitionReferenceRule returns ValueDefinitionReference:
+	//ValueDefinitionReferenceRule returns ValueDefinitionReference:
 	//    definition = [ValueDefinition|QualifiedName]
 	//;
-	public BaseLanguageGrammarAccess.ValuelDefinitionReferenceRuleElements getValuelDefinitionReferenceRuleAccess() {
-		return gaBaseLanguage.getValuelDefinitionReferenceRuleAccess();
+	public BaseLanguageGrammarAccess.ValueDefinitionReferenceRuleElements getValueDefinitionReferenceRuleAccess() {
+		return gaBaseLanguage.getValueDefinitionReferenceRuleAccess();
 	}
 	
-	public ParserRule getValuelDefinitionReferenceRuleRule() {
-		return getValuelDefinitionReferenceRuleAccess().getRule();
+	public ParserRule getValueDefinitionReferenceRuleRule() {
+		return getValueDefinitionReferenceRuleAccess().getRule();
 	}
 	
 	//TypeDefinitionReferenceRule returns TypeDefinitionReference:
@@ -1294,20 +1107,6 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getBooleanLiteralRuleAccess().getRule();
 	}
 	
-	//ClassDefinitionRule returns ClassDefinition:
-	//    (constraints += ConstraintRule)*
-	//    (abstract?='abstract')? 'type' name = StringOrId ('extends' superType = [ClassDefinition|QualifiedName])? '{'
-	//        attributes += AttributeDefinitionRule*
-	//    '}'
-	//;
-	public BaseLanguageGrammarAccess.ClassDefinitionRuleElements getClassDefinitionRuleAccess() {
-		return gaBaseLanguage.getClassDefinitionRuleAccess();
-	}
-	
-	public ParserRule getClassDefinitionRuleRule() {
-		return getClassDefinitionRuleAccess().getRule();
-	}
-	
 	//ConstraintRule returns Instance:
 	//    '@' InstanceLiteralRule
 	//;
@@ -1319,224 +1118,43 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getConstraintRuleAccess().getRule();
 	}
 	
-	//AttributeDefinitionRule returns AttributeDefinition:
+	//EnumTypeDefinitionRule returns EnumDefinition:
 	//    (constraints += ConstraintRule)*
-	//    name = StringOrId ':' (optional ?= 'optional')? type = TypeRule (':=' initialisation = ExpressionRule)? ';'
+	//    scale = ScaleType
+	//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
+	//    ';'
 	//;
-	public BaseLanguageGrammarAccess.AttributeDefinitionRuleElements getAttributeDefinitionRuleAccess() {
-		return gaBaseLanguage.getAttributeDefinitionRuleAccess();
+	public BaseLanguageGrammarAccess.EnumTypeDefinitionRuleElements getEnumTypeDefinitionRuleAccess() {
+		return gaBaseLanguage.getEnumTypeDefinitionRuleAccess();
 	}
 	
-	public ParserRule getAttributeDefinitionRuleRule() {
-		return getAttributeDefinitionRuleAccess().getRule();
+	public ParserRule getEnumTypeDefinitionRuleRule() {
+		return getEnumTypeDefinitionRuleAccess().getRule();
 	}
 	
-	//TypeRule returns types::Type:
-	//    ArrayTypeRule
-	//    | BaseTypeRule
-	//    | TypeReferenceRule
-	//    | EnumReferenceRule
-	//    | ExpressionTypeRule
-	//    | LiteralTypeRule
-	//    | DataTypeRule
-	//    | PathTypeRule
+	//EnumLiteralRule returns EnumLiteralDefinition:
+	//    name = StringOrId
 	//;
-	public BaseLanguageGrammarAccess.TypeRuleElements getTypeRuleAccess() {
-		return gaBaseLanguage.getTypeRuleAccess();
+	public BaseLanguageGrammarAccess.EnumLiteralRuleElements getEnumLiteralRuleAccess() {
+		return gaBaseLanguage.getEnumLiteralRuleAccess();
 	}
 	
-	public ParserRule getTypeRuleRule() {
-		return getTypeRuleAccess().getRule();
+	public ParserRule getEnumLiteralRuleRule() {
+		return getEnumLiteralRuleAccess().getRule();
 	}
 	
-	//BaseTypeRule returns types::BaseType:
-	//    StringTypeRule
-	//    | IntTypeRule
-	//    | RealTypeRule
-	//    | BooleanTypeRule
-	//    | VoidTypeRule
+	//enum ScaleType returns ScaleType:
+	//    Nominal = 'nominal' |
+	//    Ordinal = 'ordinal' |
+	//    Cardinal = 'cardinal' |
+	//    Quotient = 'quotient'
 	//;
-	public BaseLanguageGrammarAccess.BaseTypeRuleElements getBaseTypeRuleAccess() {
-		return gaBaseLanguage.getBaseTypeRuleAccess();
+	public BaseLanguageGrammarAccess.ScaleTypeElements getScaleTypeAccess() {
+		return gaBaseLanguage.getScaleTypeAccess();
 	}
 	
-	public ParserRule getBaseTypeRuleRule() {
-		return getBaseTypeRuleAccess().getRule();
-	}
-	
-	//EnumReferenceRule returns  types::EnumDefinitionReference:
-	//    'enum' definition = [EnumDefinition|QualifiedName]
-	//;
-	public BaseLanguageGrammarAccess.EnumReferenceRuleElements getEnumReferenceRuleAccess() {
-		return gaBaseLanguage.getEnumReferenceRuleAccess();
-	}
-	
-	public ParserRule getEnumReferenceRuleRule() {
-		return getEnumReferenceRuleAccess().getRule();
-	}
-	
-	//TypeReferenceRule returns types::ClassDefinitionReference:
-	//    'instance' definition = [ClassDefinition|QualifiedName]
-	//;
-	public BaseLanguageGrammarAccess.TypeReferenceRuleElements getTypeReferenceRuleAccess() {
-		return gaBaseLanguage.getTypeReferenceRuleAccess();
-	}
-	
-	public ParserRule getTypeReferenceRuleRule() {
-		return getTypeReferenceRuleAccess().getRule();
-	}
-	
-	//LiteralTypeRule returns types::LiteralType:
-	//    {types::LiteralType} 'literal'
-	//;
-	public BaseLanguageGrammarAccess.LiteralTypeRuleElements getLiteralTypeRuleAccess() {
-		return gaBaseLanguage.getLiteralTypeRuleAccess();
-	}
-	
-	public ParserRule getLiteralTypeRuleRule() {
-		return getLiteralTypeRuleAccess().getRule();
-	}
-	
-	//DataTypeRule returns types::DataType:
-	//    {types::DataType}
-	//    'data'
-	//;
-	public BaseLanguageGrammarAccess.DataTypeRuleElements getDataTypeRuleAccess() {
-		return gaBaseLanguage.getDataTypeRuleAccess();
-	}
-	
-	public ParserRule getDataTypeRuleRule() {
-		return getDataTypeRuleAccess().getRule();
-	}
-	
-	//PathTypeRule returns types::PathType:
-	//    {types::PathType}
-	//    'path'
-	//;
-	public BaseLanguageGrammarAccess.PathTypeRuleElements getPathTypeRuleAccess() {
-		return gaBaseLanguage.getPathTypeRuleAccess();
-	}
-	
-	public ParserRule getPathTypeRuleRule() {
-		return getPathTypeRuleAccess().getRule();
-	}
-	
-	//StringTypeRule returns types::StringType:
-	//    {types::StringType}
-	//    'string'
-	//;
-	public BaseLanguageGrammarAccess.StringTypeRuleElements getStringTypeRuleAccess() {
-		return gaBaseLanguage.getStringTypeRuleAccess();
-	}
-	
-	public ParserRule getStringTypeRuleRule() {
-		return getStringTypeRuleAccess().getRule();
-	}
-	
-	//ExpressionTypeRule returns types::ExpressionType:
-	//    {types::ExpressionType}
-	//    'expression'
-	//;
-	public BaseLanguageGrammarAccess.ExpressionTypeRuleElements getExpressionTypeRuleAccess() {
-		return gaBaseLanguage.getExpressionTypeRuleAccess();
-	}
-	
-	public ParserRule getExpressionTypeRuleRule() {
-		return getExpressionTypeRuleAccess().getRule();
-	}
-	
-	//IntTypeRule returns types::IntType:
-	//    {types::IntType}
-	//    'int'
-	//;
-	public BaseLanguageGrammarAccess.IntTypeRuleElements getIntTypeRuleAccess() {
-		return gaBaseLanguage.getIntTypeRuleAccess();
-	}
-	
-	public ParserRule getIntTypeRuleRule() {
-		return getIntTypeRuleAccess().getRule();
-	}
-	
-	//RealTypeRule returns types::RealType:
-	//    {types::RealType}
-	//    'real'
-	//;
-	public BaseLanguageGrammarAccess.RealTypeRuleElements getRealTypeRuleAccess() {
-		return gaBaseLanguage.getRealTypeRuleAccess();
-	}
-	
-	public ParserRule getRealTypeRuleRule() {
-		return getRealTypeRuleAccess().getRule();
-	}
-	
-	//BooleanTypeRule returns types::BooleanType:
-	//    {types::BooleanType}
-	//    'boolean'
-	//;
-	public BaseLanguageGrammarAccess.BooleanTypeRuleElements getBooleanTypeRuleAccess() {
-		return gaBaseLanguage.getBooleanTypeRuleAccess();
-	}
-	
-	public ParserRule getBooleanTypeRuleRule() {
-		return getBooleanTypeRuleAccess().getRule();
-	}
-	
-	//VoidTypeRule returns types::VoidType:
-	//    {types::VoidType}
-	//    'void'
-	//;
-	public BaseLanguageGrammarAccess.VoidTypeRuleElements getVoidTypeRuleAccess() {
-		return gaBaseLanguage.getVoidTypeRuleAccess();
-	}
-	
-	public ParserRule getVoidTypeRuleRule() {
-		return getVoidTypeRuleAccess().getRule();
-	}
-	
-	//ArrayTypeRule returns types::ArrayType:
-	//    'array'     elements = TypeRule
-	//;
-	public BaseLanguageGrammarAccess.ArrayTypeRuleElements getArrayTypeRuleAccess() {
-		return gaBaseLanguage.getArrayTypeRuleAccess();
-	}
-	
-	public ParserRule getArrayTypeRuleRule() {
-		return getArrayTypeRuleAccess().getRule();
-	}
-	
-	//FunctionDefinitionRule returns FunctionDefinition:
-	//    (constraints += ConstraintRule)*
-	//    'def' type = TypeRule name = StringOrId '(' (parameters+=ParameterRule (',' parameters+=ParameterRule)*)? ')' ';'
-	//;
-	public BaseLanguageGrammarAccess.FunctionDefinitionRuleElements getFunctionDefinitionRuleAccess() {
-		return gaBaseLanguage.getFunctionDefinitionRuleAccess();
-	}
-	
-	public ParserRule getFunctionDefinitionRuleRule() {
-		return getFunctionDefinitionRuleAccess().getRule();
-	}
-	
-	//ConstantDefinitionRule returns ConstantDefinition:
-	//    'const' type = TypeRule name = StringOrId ':=' value = ExpressionRule ';'
-	//;
-	public BaseLanguageGrammarAccess.ConstantDefinitionRuleElements getConstantDefinitionRuleAccess() {
-		return gaBaseLanguage.getConstantDefinitionRuleAccess();
-	}
-	
-	public ParserRule getConstantDefinitionRuleRule() {
-		return getConstantDefinitionRuleAccess().getRule();
-	}
-	
-	//ParameterRule returns Parameter:
-	//    (constraints += ConstraintRule)*
-	//    type = TypeRule name = StringOrId
-	//;
-	public BaseLanguageGrammarAccess.ParameterRuleElements getParameterRuleAccess() {
-		return gaBaseLanguage.getParameterRuleAccess();
-	}
-	
-	public ParserRule getParameterRuleRule() {
-		return getParameterRuleAccess().getRule();
+	public EnumRule getScaleTypeRule() {
+		return getScaleTypeAccess().getRule();
 	}
 	
 	//ImportRule returns Import:
@@ -1582,6 +1200,16 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	///*
+	// * A name. Unlike the ID of Xtext, it has no escape '^', which is the operator of powers: a keyword
+	// * as a name is written in quotes, e.g. 'data'.
+	// */
+	//@Override
+	//terminal ID: ('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
+	public TerminalRule getIDRule() {
+		return gaBaseLanguage.getIDRule();
+	}
+	
+	///*
 	// * Numbers have no sign: a negative number is a unary minus applied to the number, so that
 	// * '4-1' is a subtraction.
 	// */
@@ -1607,11 +1235,6 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	//    "'" ( '\\' . /* 'b'|'t'|'n'|'f'|'r'|'u'|'"'|"'"|'\\' */ | !('\\'|"'") )* "'";
 	public TerminalRule getQUOTED_IDRule() {
 		return gaBaseLanguage.getQUOTED_IDRule();
-	}
-	
-	//terminal ID: '^'?('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
-	public TerminalRule getIDRule() {
-		return gaTerminals.getIDRule();
 	}
 	
 	//terminal ML_COMMENT : '/*' -> '*/';

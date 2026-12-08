@@ -28,7 +28,7 @@ public enum AddOrSubtractOperator implements Enumerator
 	 * @generated
 	 * @ordered
 	 */
-	ADD(1, "Add", "Add"),
+	ADD(1, "Add", "+"),
 
 	/**
 	 * The '<em><b>Subtract</b></em>' literal object.
@@ -38,14 +38,14 @@ public enum AddOrSubtractOperator implements Enumerator
 	 * @generated
 	 * @ordered
 	 */
-	SUBTRACT(-1, "Subtract", "Subtract");
+	SUBTRACT(-1, "Subtract", "-");
 
 	/**
 	 * The '<em><b>Add</b></em>' literal value.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @see #ADD
-	 * @model name="Add"
+	 * @model name="Add" literal="+"
 	 * @generated
 	 * @ordered
 	 */
@@ -56,7 +56,7 @@ public enum AddOrSubtractOperator implements Enumerator
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @see #SUBTRACT
-	 * @model name="Subtract"
+	 * @model name="Subtract" literal="-"
 	 * @generated
 	 * @ordered
 	 */

@@ -27,7 +27,7 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class CallModelFunctionImpl extends CallStatementImpl implements CallModelFunction
+public class CallModelFunctionImpl extends StatementImpl implements CallModelFunction
 {
 	/**
 	 * The cached value of the '{@link #getFunction() <em>Function</em>}' reference.

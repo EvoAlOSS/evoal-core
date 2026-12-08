@@ -5,6 +5,7 @@
 package de.evoal.languages.mll.dsl;
 
 import org.eclipse.xtext.conversion.IValueConverterService;
+import org.eclipse.xtext.naming.IQualifiedNameProvider;
 import org.eclipse.xtext.resource.IDefaultResourceDescriptionStrategy;
 import org.eclipse.xtext.scoping.IGlobalScopeProvider;
 import org.eclipse.xtext.scoping.impl.AbstractDeclarativeScopeProvider;
@@ -16,6 +17,7 @@ import de.evoal.languages.mll.dsl.scoping.MachineLearningLanguageResourceDescrip
 import de.evoal.languages.utils.converter.ValueConverterService;
 import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider;
 import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider.CustomUriResolver;
+import de.evoal.languages.utils.scoping.VariableNameProvider;
 
 /**
  * Use this class to register components to be used at runtime / without the Equinox extension registry.
@@ -41,6 +43,11 @@ public class MachineLearningLanguageRuntimeModule extends AbstractMachineLearnin
 				.to(MachineLearningLanguageLocalScopeProvider.class);
 	}
 	
+	@Override
+	public Class<? extends IQualifiedNameProvider> bindIQualifiedNameProvider() {
+		return VariableNameProvider.class;
+	}
+
 	public Class<? extends ImportUriResolver> bindImportUriResolver() {
 		return CustomUriResolver.class;
 	}

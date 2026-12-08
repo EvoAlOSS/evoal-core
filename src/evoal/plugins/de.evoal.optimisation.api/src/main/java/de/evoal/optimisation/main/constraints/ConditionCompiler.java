@@ -26,7 +26,6 @@ import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
 import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.NumberLiteral;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.Parentheses;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
@@ -114,30 +113,23 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
 
     @Override
     public Term caseAndExpression(final AndExpression object) {
-        final List<? extends Expression> subExpressions = object.getSubExpressions();
-        requireSingle(subExpressions, "'and'");
-
-        final Expression subExpression = subExpressions.get(0);
-
-        return doSwitch(subExpression);
+        throw new IllegalArgumentException("'and' is not supported.");
     }
 
     @Override
     public Term caseComparisonExpression(final ComparisonExpression object) {
         final List<PartialComparisonExpression> comparisons = object.getComparison();
-
-        final Expression leftOperand = object.getLeftOperand();
-        if(comparisons.isEmpty()) {
-            return doSwitch(leftOperand);
+        if(comparisons.size() != 1) {
+            throw new IllegalArgumentException("a chain of comparisons is not supported.");
         }
 
-        requireSingle(comparisons, "a chain of comparisons");
         if(kind != null) {
             throw new IllegalArgumentException("a constraint contains exactly one comparison.");
         }
 
         final PartialComparisonExpression comparison = comparisons.get(0);
         final ComparisonOperator operator = comparison.getOperator();
+        final Expression leftOperand = object.getLeftOperand();
         final Expression rightOperand = comparison.getSubExpression();
         final Term left = doSwitch(leftOperand);
         final Term right = doSwitch(rightOperand);
@@ -176,13 +168,7 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
 
     @Override
     public Term caseNotExpression(final NotExpression object) {
-        if(object.isNegated()) {
-            throw new IllegalArgumentException("'!' is not supported.");
-        }
-
-        final Expression operand = object.getOperand();
-
-        return doSwitch(operand);
+        throw new IllegalArgumentException("'!' is not supported.");
     }
 
     @Override
@@ -195,19 +181,7 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
 
     @Override
     public Term caseOrExpression(final OrExpression object) {
-        final List<? extends Expression> subExpressions = object.getSubExpressions();
-        requireSingle(subExpressions, "'or'");
-
-        final Expression subExpression = subExpressions.get(0);
-
-        return doSwitch(subExpression);
-    }
-
-    @Override
-    public Term caseParentheses(final Parentheses object) {
-        final Expression subExpression = object.getSubExpression();
-
-        return doSwitch(subExpression);
+        throw new IllegalArgumentException("'or' is not supported.");
     }
 
     @Override
@@ -216,10 +190,6 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
         final Term base = doSwitch(baseExpression);
 
         final Expression exponentExpression = object.getRightOperand();
-        if(exponentExpression == null) {
-            return base;
-        }
-
         final Term exponent = doSwitch(exponentExpression);
 
         return base.power(exponent);
@@ -269,12 +239,7 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
 
     @Override
     public Term caseXorExpression(final XorExpression object) {
-        final List<? extends Expression> subExpressions = object.getSubExpressions();
-        requireSingle(subExpressions, "'xor'");
-
-        final Expression subExpression = subExpressions.get(0);
-
-        return doSwitch(subExpression);
+        throw new IllegalArgumentException("'xor' is not supported.");
     }
 
     /**
@@ -343,12 +308,6 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
         final String text = ExpressionText.of(object);
 
         throw new IllegalArgumentException("'" + text + "' (" + element + ") is not supported.");
-    }
-
-    private static void requireSingle(final List<?> elements, final String construct) {
-        if(elements.size() != 1) {
-            throw new IllegalArgumentException(construct + " is not supported.");
-        }
     }
 
     /**

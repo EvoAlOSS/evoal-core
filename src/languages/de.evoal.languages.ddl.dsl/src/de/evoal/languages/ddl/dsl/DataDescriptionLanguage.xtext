@@ -9,19 +9,12 @@ import "https://evoal.de/v202704/languages/base/definitions" as definitions
 
 
 DataDescriptionModelRule returns DataDescriptionModule: 
-	(imports += BaseLanguage::ImportRule)*
+	(imports += ImportRule)*
 	'module' name = QualifiedName '{'
 		('types' ':' (types += DataTypeDefinitionRule)* )?
 		('data' ':' (descriptions += DataDescriptionRule)* )?
-		('constraints' ':' (constraints += BaseLanguage::CallRule ';')*)?
+		('constraints' ':' (constraints += CallRule ';')*)?
 	'}'
-;
-
-enum ScaleType returns definitions::ScaleType:
-	Nominal = 'nominal' |
-	Ordinal = 'ordinal' |
-	Cardinal = 'cardinal' |
-	Quotient = 'quotient'
 ;
 
 enum RepresentationType returns definitions::RepresentationType:
@@ -35,30 +28,18 @@ DataTypeDefinitionRule returns definitions::Definition:
 ;
 
 BaseDataTypeTypeDefinitionRule returns definitions::DataTypeTypeDefinition:
-	(constraints += BaseLanguage::ConstraintRule)*
+	(constraints += ConstraintRule)*
 	scale = ScaleType 
 	'type' name = StringOrId
 ';'
 ;
-
-EnumLiteralRule returns definitions::EnumLiteralDefinition:
-	name = StringOrId
-;
-
-EnumTypeDefinitionRule returns definitions::EnumDefinition:
-	(constraints += BaseLanguage::ConstraintRule)*
-	scale = ScaleType 
-	'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
-';'
-;
-
 
 DataDescriptionRule returns definitions::DataDescription:
 	TypedBaseDataDescriptionRule | UntypedBaseDataDescriptionRule | StructuredDataDescriptionRule
 ;
 
 TypedBaseDataDescriptionRule returns definitions::TypedBaseDataDescription:
-	(constraints += BaseLanguage::ConstraintRule)*
+	(constraints += ConstraintRule)*
 	representation=RepresentationType 'data' name = StringOrId 'of'
 	(
 		('type' type = [definitions::DataTypeTypeDefinition|QualifiedName])|
@@ -71,13 +52,13 @@ TypedBaseDataDescriptionRule returns definitions::TypedBaseDataDescription:
  * A
  */
 UntypedBaseDataDescriptionRule returns definitions::UntypedBaseDataDescription:
-	(constraints += BaseLanguage::ConstraintRule)*
+	(constraints += ConstraintRule)*
  (scale = ScaleType)? representation=RepresentationType 'data' name = StringOrId
  ';'
 ;
 
 StructuredDataDescriptionRule returns definitions::StructuredDataDescription:
-	(constraints += BaseLanguage::ConstraintRule)*
+	(constraints += ConstraintRule)*
 	'data' name = StringOrId 'of' 'instance'  type = [definitions::ClassDefinition|QualifiedName] ';'
 ;
 

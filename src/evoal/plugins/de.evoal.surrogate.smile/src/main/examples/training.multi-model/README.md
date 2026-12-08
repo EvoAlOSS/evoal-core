@@ -50,9 +50,9 @@ the search to `output/search/`.
 - `output/search/best-candidate-per-iteration.csv`: the first front of every generation, as the
   model predicts it. Join it with `reference-values-per-individual.csv` by `individual-id` and
   `generation` to get ZDT1 at the same candidates. The final front lies close to the true front
-  1 − √f:1 (median distance about 0.02), although the prediction of `f:2` on the front is less
-  accurate (median error about 0.1) than on the test data: the front lies at the border
-  `x:1 = 0` of the training data.
+  1 − √f:1 (median distance in `f:2` about 0.03). The model predicts `f:2` too high at most
+  points of the front (median error about 0.06), while on the test data it errs in both
+  directions: the front lies at the border `x:1 = 0` of the training data.
 
 ## Try next
 

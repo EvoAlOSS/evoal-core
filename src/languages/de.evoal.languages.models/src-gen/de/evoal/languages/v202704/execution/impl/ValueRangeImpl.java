@@ -3,7 +3,7 @@
  */
 package de.evoal.languages.v202704.execution.impl;
 
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
+import de.evoal.languages.v202704.base.expressions.Expression;
 
 import de.evoal.languages.v202704.execution.ExecutionPackage;
 import de.evoal.languages.v202704.execution.ValueRange;
@@ -43,7 +43,7 @@ public class ValueRangeImpl extends RangeImpl implements ValueRange
 	 * @generated
 	 * @ordered
 	 */
-	protected EList<ReadExpression> elements;
+	protected EList<Expression> elements;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -72,11 +72,11 @@ public class ValueRangeImpl extends RangeImpl implements ValueRange
 	 * @generated
 	 */
 	@Override
-	public EList<ReadExpression> getElements()
+	public EList<Expression> getElements()
 	{
 		if (elements == null)
 		{
-			elements = new EObjectContainmentEList<ReadExpression>(ReadExpression.class, this, ExecutionPackage.VALUE_RANGE__ELEMENTS);
+			elements = new EObjectContainmentEList<Expression>(Expression.class, this, ExecutionPackage.VALUE_RANGE__ELEMENTS);
 		}
 		return elements;
 	}
@@ -126,7 +126,7 @@ public class ValueRangeImpl extends RangeImpl implements ValueRange
 		{
 			case ExecutionPackage.VALUE_RANGE__ELEMENTS:
 				getElements().clear();
-				getElements().addAll((Collection<? extends ReadExpression>)newValue);
+				getElements().addAll((Collection<? extends Expression>)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);

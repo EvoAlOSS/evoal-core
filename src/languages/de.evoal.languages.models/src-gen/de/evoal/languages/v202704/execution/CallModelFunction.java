@@ -26,7 +26,7 @@ package de.evoal.languages.v202704.execution;
  * @model
  * @generated
  */
-public interface CallModelFunction extends CallStatement
+public interface CallModelFunction extends Statement
 {
 	/**
 	 * Returns the value of the '<em><b>Function</b></em>' reference.

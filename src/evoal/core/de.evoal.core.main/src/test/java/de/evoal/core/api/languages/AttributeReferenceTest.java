@@ -351,17 +351,95 @@ public class AttributeReferenceTest {
             Assertions.assertInstanceOf(ConstraintCheck.Satisfied.class, check);
         }
 
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"'stranger'.'secret' = 3.0", "'stranger'.'seed' = 7.0", "'stranger'.'seed' = 42.0"})
-        public void anAttributeOfAnotherTypeIsNotRead(final String condition) {
+        @Test
+        public void anAttributeHidesAConstantWithTheSameName() {
             // when
-            final ConstraintCheck check = check(condition, "'sampler' {}");
+            final ConstraintCheck check = check("'samples' = 10.0", "'sampler' {}");
 
             // then
-            final ConstraintCheck.NotCheckable notCheckable =
-                    Assertions.assertInstanceOf(ConstraintCheck.NotCheckable.class, check);
-            Assertions.assertTrue(notCheckable.reason().contains("is an attribute of another type"),
-                                  notCheckable.reason());
+            Assertions.assertInstanceOf(ConstraintCheck.Satisfied.class, check);
+        }
+
+        @Test
+        public void anInheritedAttributeIsFound() {
+            // when
+            final ConstraintCheck byDefault = check("'seed' = 42.0", "'sampler' {}");
+            final ConstraintCheck set = check("'seed' = 5.0", "'sampler' { 'seed' := 5.0; }");
+
+            // then
+            Assertions.assertInstanceOf(ConstraintCheck.Satisfied.class, byDefault);
+            Assertions.assertInstanceOf(ConstraintCheck.Satisfied.class, set);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {
+                "'secret' = 3.0",
+                "'stranger'.'secret' = 3.0",
+                "'stranger'.'seed' = 7.0",
+                "'sampler'.'samples' = 10.0",
+                "'range'.'upper' = 1.0",
+                "'test'.'sampler'.'samples' = 10.0"
+        })
+        public void anyOtherNameOfAnAttributeIsALinkingError(final String condition) {
+            // when
+            final List<String> errors = errorsOfCondition(condition);
+
+            // then
+            Assertions.assertEquals(1, errors.size(), errors::toString);
+            Assertions.assertTrue(errors.getFirst().contains("ValueDefinition"), errors::toString);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {
+                "type 't' { 'x' : real; @LowerBoundary { boundary := 'x'; } 'y' : real; }",
+                "type 't' { 'x' : real; 'y' : real := 'x'; }",
+                "type 't' { 'x' : real; } const real 'c' := 't'.'x';"
+        })
+        public void anAttributeOutsideOfAnAnnotationOnATypeIsALinkingError(final String definitions) {
+            // given
+            final String text = """
+                    import "definitions" from 'de.evoal.core.constraints';
+
+                    module test {
+                        %s
+                    }
+                    """.formatted(definitions);
+
+            // when
+            final List<String> errors = errorsOf(text);
+
+            // then
+            Assertions.assertEquals(1, errors.size(), errors::toString);
+            Assertions.assertTrue(errors.getFirst().contains("ValueDefinition"), errors::toString);
+        }
+
+        @Test
+        public void aConstantWithTheNameOfAnAttributeIsFoundOutsideOfAnAnnotationOnAType() {
+            // when
+            final DefinitionModule module = LanguageHelper.parse("test.dl", """
+                    import "definitions" from 'de.evoal.core.constraints';
+
+                    module test {
+                        const real 'x' := 2.0;
+
+                        type 't' {
+                            'x' : real;
+                            @LowerBoundary { boundary := 'x'; }
+                            'y' : real := 'x';
+                        }
+                    }
+                    """);
+
+            // then
+            final AttributeDefinition attribute = module.getTypes()
+                                                        .getFirst()
+                                                        .findAttribute("y");
+            final Instance annotation = attribute.getConstraints()
+                                                 .getFirst();
+            final Expression boundary = annotation.findAttribute("boundary")
+                                                  .getValue();
+            Assertions.assertEquals(2.0, new ConstantEvaluator().doSwitch(attribute.getInitialisation()));
+            Assertions.assertEquals(2.0, new ConstantEvaluator().doSwitch(boundary));
         }
 
         @Test

@@ -15,11 +15,12 @@ public final class ExpressionText {
 
     /**
      * @param element A parsed element, e.g., an expression.
-     * @return The element as written in its file, without comments, or its {@code toString()}
-     *   if the element was not parsed from a file (no node model).
+     * @return The element as written in its file, without comments and with the parentheses
+     *   around it, or its {@code toString()} if the element was not parsed from a file (no node
+     *   model).
      */
     public static String of(final @NonNull EObject element) {
-        final ICompositeNode node = NodeModelUtils.getNode(element);
+        final ICompositeNode node = NodeModelUtils.findActualNodeFor(element);
         if(node == null) {
             return element.toString();
         }

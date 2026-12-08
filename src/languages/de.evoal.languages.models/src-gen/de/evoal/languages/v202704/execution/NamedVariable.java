@@ -3,6 +3,7 @@
  */
 package de.evoal.languages.v202704.execution;
 
+import de.evoal.languages.v202704.base.definitions.ValueDefinition;
 
 /**
  * <!-- begin-user-doc -->
@@ -11,48 +12,16 @@ package de.evoal.languages.v202704.execution;
  *
  * <!-- begin-model-doc -->
  * 
- * A variable with a name.
+ * A variable with a name, e.g. the variable of a loop or a pipeline. An expression refers
+ *   to it as to any other value.
  * 
  * <!-- end-model-doc -->
  *
- * <p>
- * The following features are supported:
- * </p>
- * <ul>
- *   <li>{@link de.evoal.languages.v202704.execution.NamedVariable#getName <em>Name</em>}</li>
- * </ul>
  *
  * @see de.evoal.languages.v202704.execution.ExecutionPackage#getNamedVariable()
  * @model
  * @generated
  */
-public interface NamedVariable extends Variable
+public interface NamedVariable extends ValueDefinition
 {
-	/**
-	 * Returns the value of the '<em><b>Name</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * <!-- begin-model-doc -->
-	 * 
-	 * Name of the variable.
-	 * 
-	 * <!-- end-model-doc -->
-	 * @return the value of the '<em>Name</em>' attribute.
-	 * @see #setName(String)
-	 * @see de.evoal.languages.v202704.execution.ExecutionPackage#getNamedVariable_Name()
-	 * @model required="true"
-	 * @generated
-	 */
-	String getName();
-
-	/**
-	 * Sets the value of the '{@link de.evoal.languages.v202704.execution.NamedVariable#getName <em>Name</em>}' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @param value the new value of the '<em>Name</em>' attribute.
-	 * @see #getName()
-	 * @generated
-	 */
-	void setName(String value);
-
 } // NamedVariable

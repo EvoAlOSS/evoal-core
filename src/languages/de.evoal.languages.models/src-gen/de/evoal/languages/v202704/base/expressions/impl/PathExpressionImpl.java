@@ -25,7 +25,7 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *
  * @generated
  */
-public class PathExpressionImpl extends ReadExpressionImpl implements PathExpression
+public class PathExpressionImpl extends ExpressionImpl implements PathExpression
 {
 	/**
 	 * The default value of the '{@link #getPath() <em>Path</em>}' attribute.

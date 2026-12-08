@@ -3,9 +3,9 @@
  */
 package de.evoal.languages.v202704.base.expressions.impl;
 
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.OrExpression;
-import de.evoal.languages.v202704.base.expressions.XorExpression;
 
 import java.util.Collection;
 
@@ -32,7 +32,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *
  * @generated
  */
-public class OrExpressionImpl extends ReadExpressionImpl implements OrExpression
+public class OrExpressionImpl extends ExpressionImpl implements OrExpression
 {
 	/**
 	 * The cached value of the '{@link #getSubExpressions() <em>Sub Expressions</em>}' containment reference list.
@@ -42,7 +42,7 @@ public class OrExpressionImpl extends ReadExpressionImpl implements OrExpression
 	 * @generated
 	 * @ordered
 	 */
-	protected EList<XorExpression> subExpressions;
+	protected EList<Expression> subExpressions;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -71,11 +71,11 @@ public class OrExpressionImpl extends ReadExpressionImpl implements OrExpression
 	 * @generated
 	 */
 	@Override
-	public EList<XorExpression> getSubExpressions()
+	public EList<Expression> getSubExpressions()
 	{
 		if (subExpressions == null)
 		{
-			subExpressions = new EObjectContainmentEList<XorExpression>(XorExpression.class, this, ExpressionsPackage.OR_EXPRESSION__SUB_EXPRESSIONS);
+			subExpressions = new EObjectContainmentEList<Expression>(Expression.class, this, ExpressionsPackage.OR_EXPRESSION__SUB_EXPRESSIONS);
 		}
 		return subExpressions;
 	}
@@ -125,7 +125,7 @@ public class OrExpressionImpl extends ReadExpressionImpl implements OrExpression
 		{
 			case ExpressionsPackage.OR_EXPRESSION__SUB_EXPRESSIONS:
 				getSubExpressions().clear();
-				getSubExpressions().addAll((Collection<? extends XorExpression>)newValue);
+				getSubExpressions().addAll((Collection<? extends Expression>)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);

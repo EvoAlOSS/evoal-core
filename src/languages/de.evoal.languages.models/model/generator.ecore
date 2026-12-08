@@ -62,8 +62,11 @@
     <eStructuralFeatures xsi:type="ecore:EReference" name="count" eType="ecore:EClass expressions.ecore#//Literal"
         containment="true"/>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="all" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="pipelines" upperBound="-1"
-        eType="ecore:EClass execution.ecore#//VariableReference" containment="true">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="pipelines" unique="false"
+        upperBound="-1" eType="#//PipelineDefinition">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="&#xA;The pipelines to execute, in this order. A pipeline may occur more than once.&#xA;"/>
+      </eAnnotations>
       <eAnnotations source="http://www.eclipse.org/OCL/Collection">
         <details key="nullFree" value="false"/>
       </eAnnotations>

@@ -2,7 +2,6 @@ package de.evoal.optimisation.main.search;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -16,12 +15,10 @@ import org.apache.commons.math3.util.Pair;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ModelTransformer;
-import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Array;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
 import de.evoal.languages.v202704.ol.AlgorithmInstance;
 import de.evoal.languages.v202704.ol.Direction;
 import de.evoal.languages.v202704.ol.OptimisationGoal;
@@ -199,9 +196,7 @@ public class OptimisationModelTransformer extends ModelTransformer {
         }
 
         for(final Expression writer : documentation.getValues()) {
-            // each element is an expression, and a writer is an expression that is just an instance
-            final Optional<ReadExpression> element = ElementSwitch.elementOf(writer);
-            if(!(element.orElse(null) instanceof Instance instance)) {
+            if(!(writer instanceof Instance instance)) {
                 final String message = "The documentation of " + owner + " may only contain instances, but contains '"
                         + writer + "'.";
                 throw new IllegalArgumentException(message);

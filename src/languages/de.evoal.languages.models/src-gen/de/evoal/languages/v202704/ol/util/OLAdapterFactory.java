@@ -3,11 +3,9 @@
  */
 package de.evoal.languages.v202704.ol.util;
 
-import de.evoal.languages.v202704.base.expressions.ConstantExpression;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.Literal;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
 
 import de.evoal.languages.v202704.ol.*;
 
@@ -125,16 +123,6 @@ public class OLAdapterFactory extends AdapterFactoryImpl
 			public Adapter caseExpression(Expression object)
 			{
 				return createExpressionAdapter();
-			}
-			@Override
-			public Adapter caseReadExpression(ReadExpression object)
-			{
-				return createReadExpressionAdapter();
-			}
-			@Override
-			public Adapter caseConstantExpression(ConstantExpression object)
-			{
-				return createConstantExpressionAdapter();
 			}
 			@Override
 			public Adapter caseLiteral(Literal object)
@@ -299,36 +287,6 @@ public class OLAdapterFactory extends AdapterFactoryImpl
 	 * @generated
 	 */
 	public Adapter createExpressionAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.ReadExpression <em>Read Expression</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.ReadExpression
-	 * @generated
-	 */
-	public Adapter createReadExpressionAdapter()
-	{
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.ConstantExpression <em>Constant Expression</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.ConstantExpression
-	 * @generated
-	 */
-	public Adapter createConstantExpressionAdapter()
 	{
 		return null;
 	}

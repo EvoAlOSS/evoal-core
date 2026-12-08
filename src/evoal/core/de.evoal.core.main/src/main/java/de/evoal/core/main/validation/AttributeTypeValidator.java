@@ -13,7 +13,6 @@ import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 
-import de.evoal.core.api.languages.base.ElementSwitch;
 import de.evoal.core.api.validation.context.EObjectContext;
 import de.evoal.core.api.validation.context.ResourceContext;
 import de.evoal.core.api.validation.model.Diagnostics;
@@ -30,7 +29,6 @@ import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.NumberLiteral;
-import de.evoal.languages.v202704.base.expressions.ReadExpression;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.types.ArrayType;
@@ -96,16 +94,15 @@ public class AttributeTypeValidator implements MetaValidator {
      * @param value The value.
      */
     private void check(final ResourceContext resourceContext, final AttributeDefinition attribute, final Type type, final Expression value) {
-        final Optional<ReadExpression> element = ElementSwitch.elementOf(value);
-        if(type == null || element.isEmpty()) {
+        if(type == null) {
             return;
         }
 
         final Optional<String> mismatch = switch(type) {
-            case ClassDefinitionReference reference -> instanceMismatch(reference.getDefinition(), element.get());
-            case EnumDefinitionReference reference -> enumMismatch(reference.getDefinition(), element.get());
+            case ClassDefinitionReference reference -> instanceMismatch(reference.getDefinition(), value);
+            case EnumDefinitionReference reference -> enumMismatch(reference.getDefinition(), value);
             case ArrayType arrayType -> {
-                if(element.get() instanceof Array array) {
+                if(value instanceof Array array) {
                     array.getValues().forEach(v -> check(resourceContext, attribute, arrayType.getElements(), v));
                 }
                 yield Optional.empty();
@@ -114,7 +111,7 @@ public class AttributeTypeValidator implements MetaValidator {
         };
 
         mismatch.ifPresent(m -> {
-            final EObjectContext context = new EObjectContext(resourceContext, OlPath.of(element.get()), element.get());
+            final EObjectContext context = new EObjectContext(resourceContext, OlPath.of(value), value);
             events.fire(new Diagnostics(Diagnostics.Level.Error, context, "'" + attribute.getName() + "' " + m + "."));
         });
     }
@@ -123,7 +120,7 @@ public class AttributeTypeValidator implements MetaValidator {
      * @return Why the value is no instance of the expected type, or nothing if it is one or
      *   its type is not known without evaluating it.
      */
-    private static Optional<String> instanceMismatch(final ClassDefinition expected, final ReadExpression value) {
+    private static Optional<String> instanceMismatch(final ClassDefinition expected, final Expression value) {
         final String expectation = "expects an instance of '" + expected.getName() + "'";
 
         if(value instanceof Instance instance) {
@@ -142,7 +139,7 @@ public class AttributeTypeValidator implements MetaValidator {
      * @return Why the value is no literal of the expected enum, or nothing if it is one or its
      *   type is not known without evaluating it.
      */
-    private static Optional<String> enumMismatch(final EnumDefinition expected, final ReadExpression value) {
+    private static Optional<String> enumMismatch(final EnumDefinition expected, final Expression value) {
         final String expectation = "expects a literal of the enum '" + expected.getName() + "'";
 
         if(value instanceof ValueDefinitionReference reference && reference.getDefinition() instanceof EnumLiteralDefinition literal) {
@@ -164,7 +161,7 @@ public class AttributeTypeValidator implements MetaValidator {
      * @return The kind of a string, number, boolean or array value, for the message, or
      *   nothing for other values.
      */
-    private static Optional<String> kindOfLiteral(final ReadExpression value) {
+    private static Optional<String> kindOfLiteral(final Expression value) {
         return switch(value) {
             case StringLiteral string -> Optional.of("the string \"" + string.getLiteral() + "\"");
             case NumberLiteral number -> Optional.of("a number");

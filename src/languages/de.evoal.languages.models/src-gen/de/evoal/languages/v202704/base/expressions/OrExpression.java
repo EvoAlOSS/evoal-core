@@ -21,19 +21,19 @@ import org.eclipse.emf.common.util.EList;
  * @model
  * @generated
  */
-public interface OrExpression extends ReadExpression
+public interface OrExpression extends Expression
 {
 	/**
 	 * Returns the value of the '<em><b>Sub Expressions</b></em>' containment reference list.
-	 * The list contents are of type {@link de.evoal.languages.v202704.base.expressions.XorExpression}.
+	 * The list contents are of type {@link de.evoal.languages.v202704.base.expressions.Expression}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>Sub Expressions</em>' containment reference list.
 	 * @see de.evoal.languages.v202704.base.expressions.ExpressionsPackage#getOrExpression_SubExpressions()
-	 * @model containment="true" required="true"
+	 * @model containment="true" lower="2"
 	 *        annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
 	 * @generated
 	 */
-	EList<XorExpression> getSubExpressions();
+	EList<Expression> getSubExpressions();
 
 } // OrExpression

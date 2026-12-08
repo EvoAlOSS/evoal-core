@@ -75,11 +75,14 @@ module 'de.evoal.pipeline.base' {
     def void 'generate-all'(string filename, array literal pipelines);
 
     /**
-     * Executes a pipeline once: its first step is the source (e.g. 'reader'), and the
+     * Executes a pipeline or an array of steps once: its first step is the source (e.g. 'reader'), and the
      *   pipeline ends when the source has no more data. Sinks (e.g. 'correlation-estimation',
      *   'template', 'csv-writer') act when the stream has ended.
      *
-     * @param pipeline The name of a pipeline of the module, e.g. execute("main");.
+     * @param pipeline A pipeline of the module, e.g. execute('main');, or an array of steps, e.g.
+     *   execute([pipeline 'main', step { component 'csv-writer' { ... } }]);. In a generator file,
+     *   the name of a pipeline as a string is possible as well, e.g. execute("main");. A loop
+     *   variable and an array of pipelines are not possible.
      */
-    def void execute(string 'pipeline');
+    def void execute(expression 'pipeline');
 }
