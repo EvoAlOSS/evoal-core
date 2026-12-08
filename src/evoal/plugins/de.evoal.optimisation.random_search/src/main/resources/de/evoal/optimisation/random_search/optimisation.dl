@@ -1,30 +1,33 @@
 import "definitions" from 'de.evoal.core.constraints';
-
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from 'de.evoal.core.base';
+import "definitions" from 'de.evoal.optimisation.core';
 
 module de.evoal.optimisation.random_search.optimisation {
-	/**
-	 * Random search samples candidates independently of each other and keeps the best one
-	 *   found so far. It is the simplest search and a baseline for other algorithms: an
-	 *   algorithm that is not better than random search with the same number of
-	 *   evaluations does not use the structure of the problem.
-	 *
-	 * Iteration 0 and every further iteration take the next candidates from the
-	 *   'initialisation' (e.g. 'random-population') and evaluate them. The candidates of an
-	 *   iteration are its population; they have no predecessors. The best candidate so far
-	 *   is recorded in the memory model ('best-candidate-so-far').
-	 *
-	 * The 'candidate-checks' may check new candidates, before their evaluation. The reaction
-	 *   'resample' takes the next candidate of the 'initialisation'. A candidate that still fails
-	 *   after 'maximum-attempts' is kept and can become the best one. 'replace' and 'repair'
-	 *   change the distribution of the samples.
-	 */
-	type 'random-search' extends 'algorithm' {
-		/**
-		 * The number of candidates sampled and evaluated per iteration.
-		 */
-		@LowerBoundary { boundary := 1; }
-		'samples-per-iteration' : int;
-	}
+    /**
+     * Random search takes its candidates from the 'initialisation' and keeps the best one found
+     *   so far. With independent random samples, usually uniform in the search space, it is the
+     *   pure random search of the literature (Brooks 1958, Auger and Ros 2009). It is a baseline
+     *   for other algorithms, which should find better candidates with the same number of
+     *   evaluations.
+     *
+     * Iteration 0 and every further iteration take the next candidates and evaluate them. The
+     *   candidates of an iteration are its population and have no predecessors.
+     *
+     * The 'candidate-checks' may check new candidates, before their evaluation. The reaction
+     *   'resample' takes the next candidate of the 'initialisation'. A candidate that still fails
+     *   after 'maximum-attempts' is kept and can become the best one. 'replace' and 'repair'
+     *   change the distribution of the samples.
+     *
+     * Given candidates ('specify-candidates', 'candidates-from-file') with 'random' := false are
+     *   taken one after the other, again from the start after the last one. The search then
+     *   evaluates a list and is not random.
+     */
+    @Literature { keys := ["brooks1958discussion", "auger2009benchmarking"]; }
+    type 'random-search' extends 'algorithm' {
+        /**
+         * The number of candidates per iteration. It groups the evaluations into iterations.
+         *   Without 'candidate-checks', it does not change which candidates are sampled.
+         */
+        @LowerBoundary { boundary := 1; }
+        'samples-per-iteration' : int;
+    }
 }

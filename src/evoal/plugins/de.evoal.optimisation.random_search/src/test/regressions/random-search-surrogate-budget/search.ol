@@ -3,13 +3,13 @@
 //   The search has no real evaluations, so a budget of real evaluations would never stop it.
 // model.pson is the Gaussian process of the example training.gaussianprocess (Forrester
 // function).
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.optimisation.random_search.optimisation;
-import "definitions" from de.evoal.surrogate.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.random_search.optimisation';
+import "definitions" from 'de.evoal.surrogate.optimisation';
 
-import "data" from surrogate;
+import "data" from 'surrogate';
 
 module 'search' {
     specify problem 'regression' {

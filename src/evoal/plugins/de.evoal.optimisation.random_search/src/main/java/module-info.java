@@ -4,16 +4,12 @@ module de.evoal.optimisation.random_search {
     requires de.evoal.languages.models;
     requires de.evoal.optimisation.api;
 
-    // CDI related dependencies
-    requires jakarta.inject;
-    requires jakarta.cdi;
-
-    // logging
-    requires org.slf4j;
-    requires static lombok;
+    // declare dependencies to EMF
     requires org.eclipse.emf.ecore;
 
-    exports de.evoal.optimisation.random_search.main;
+    // CDI related dependencies
+    requires jakarta.cdi;
+    requires jakarta.inject;
 
     // Opening packages to CDI
     opens de.evoal.optimisation.random_search;

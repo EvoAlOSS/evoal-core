@@ -1,13 +1,13 @@
 // Regression: random search on a Rastrigin function with multiplicative noise and resampling:
 // every candidate is evaluated 3 times and its objective is the median of the samples. The cut-off budget of 100
 // evaluations covers 3 iterations of 10 candidates and 3 whole candidates of the fourth.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.pipeline.base;
-import "definitions" from de.evoal.pipeline.benchmarks;
-import "definitions" from de.evoal.pipeline.optimisation;
-import "definitions" from de.evoal.optimisation.random_search.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.optimisation';
+import "definitions" from 'de.evoal.optimisation.random_search.optimisation';
 
 import "data" from 'search';
 

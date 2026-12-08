@@ -84,7 +84,7 @@
       "steps" : true
     }
   } ],
-  "citations" : [ "berger2024evoal", "huang2023quantitative", "liang2006problem", "rastrigin1974systems" ],
+  "citations" : [ "berger2024evoal", "brooks1958discussion", "auger2009benchmarking", "huang2023quantitative", "liang2006problem", "rastrigin1974systems" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

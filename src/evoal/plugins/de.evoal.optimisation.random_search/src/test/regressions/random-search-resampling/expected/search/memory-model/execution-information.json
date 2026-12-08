@@ -97,7 +97,7 @@
       "steps" : false
     }
   } ],
-  "citations" : [ "berger2024evoal", "jin2005evolutionary", "rastrigin1974systems" ],
+  "citations" : [ "berger2024evoal", "brooks1958discussion", "auger2009benchmarking", "jin2005evolutionary", "rastrigin1974systems" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

@@ -3,10 +3,9 @@
 ## What it shows
 
 Random search samples candidates uniformly from the search space, independently
-of each other, and keeps the best one found so far. It uses no information
-about the problem. That makes it the baseline for every other algorithm: an
-algorithm that is not better than random search with the same number of
-evaluations does not exploit the structure of the problem.
+of each other, and keeps the best one found so far (pure random search). It uses
+no information about the problem. That makes it a baseline for other algorithms,
+which should find better candidates with the same number of evaluations.
 
 Here, every iteration samples 20 candidates, in the iterations 0 to 100. These
 are 2020 evaluations, as many as the particle swarm of the example `pso-basic`
@@ -24,7 +23,7 @@ minima, and its global minimum 0 at (0, 0).
   random search (`configure 'random-search'`):
   - `'samples-per-iteration' := 20`: the number of candidates per iteration.
   - `'initialisation' := 'random-population' {}`: where the candidates come
-    from; here, uniformly random points of the search space.
+    from, here uniformly random points of the search space.
   - `'stopping-criteria'`: the run stops after 100 iterations (`'iteration-count'`)
     or as soon as the best candidate so far is below 0.01 (`'target-value'`), i.e.,
     close to the global minimum 0. `pso-basic` uses the same criteria.

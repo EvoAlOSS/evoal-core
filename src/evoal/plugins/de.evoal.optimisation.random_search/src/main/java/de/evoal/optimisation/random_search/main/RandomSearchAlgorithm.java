@@ -44,9 +44,15 @@ public class RandomSearchAlgorithm extends TemplateAlgorithm {
     @Inject
     private Evaluator evaluator;
 
+    /**
+     * Reads the configuration.
+     */
     @Inject
     private AttributeHelper helper;
 
+    /**
+     * Provides the candidates of the {@code 'initialisation'}.
+     */
     @Inject @Named("initial")
     private InitialCandidatesProvider provider;
 
