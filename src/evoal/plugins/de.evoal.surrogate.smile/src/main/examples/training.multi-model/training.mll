@@ -19,10 +19,6 @@ module 'training' {
 		serialise to "model/multi-model.pson" and "output/gof.json"
 	}
 
-	specify validation steps []
-
-	specify preparation steps []
-
 	// one part per objective: f:1 = x:0 depends on x:0 only and is learned by a Gaussian
 	// process, f:2 depends on both variables and is learned by gradient boosting
 	specify model 'multi-model' {

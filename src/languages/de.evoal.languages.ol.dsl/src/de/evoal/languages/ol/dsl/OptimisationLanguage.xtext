@@ -44,7 +44,7 @@ MinimiseGoalRule returns MinimiseGoal:
 
 TargetGoalRule returns TargetGoal:
 	'optimise' data=TypeDefinitionReferenceRule
-	'towards' (fromEvaluation?='target' | value=LiteralRule)
+	'towards' (fromEvaluation ?= 'target' | value = ExpressionRule)
 	'with' distance=InstanceLiteralRule
 ;
 

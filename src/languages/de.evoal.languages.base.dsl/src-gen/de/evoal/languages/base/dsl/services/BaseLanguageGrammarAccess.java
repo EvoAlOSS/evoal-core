@@ -1141,7 +1141,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		private final Assignment cConstraintsAssignment_0 = (Assignment)cGroup.eContents().get(0);
 		private final RuleCall cConstraintsConstraintRuleParserRuleCall_0_0 = (RuleCall)cConstraintsAssignment_0.eContents().get(0);
 		private final Assignment cScaleAssignment_1 = (Assignment)cGroup.eContents().get(1);
-		private final RuleCall cScaleScaleTypeEnumRuleCall_1_0 = (RuleCall)cScaleAssignment_1.eContents().get(0);
+		private final RuleCall cScaleEnumScaleEnumRuleCall_1_0 = (RuleCall)cScaleAssignment_1.eContents().get(0);
 		private final Keyword cEnumKeyword_2 = (Keyword)cGroup.eContents().get(2);
 		private final Assignment cNameAssignment_3 = (Assignment)cGroup.eContents().get(3);
 		private final RuleCall cNameStringOrIdParserRuleCall_3_0 = (RuleCall)cNameAssignment_3.eContents().get(0);
@@ -1157,14 +1157,14 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		
 		//EnumTypeDefinitionRule returns EnumDefinition:
 		//    (constraints += ConstraintRule)*
-		//    scale = ScaleType
+		//    scale = EnumScale
 		//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
 		//    ';'
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
 		//(constraints += ConstraintRule)*
-		//scale = ScaleType
+		//scale = EnumScale
 		//'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
 		//';'
 		public Group getGroup() { return cGroup; }
@@ -1175,11 +1175,11 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//ConstraintRule
 		public RuleCall getConstraintsConstraintRuleParserRuleCall_0_0() { return cConstraintsConstraintRuleParserRuleCall_0_0; }
 		
-		//scale = ScaleType
+		//scale = EnumScale
 		public Assignment getScaleAssignment_1() { return cScaleAssignment_1; }
 		
-		//ScaleType
-		public RuleCall getScaleScaleTypeEnumRuleCall_1_0() { return cScaleScaleTypeEnumRuleCall_1_0; }
+		//EnumScale
+		public RuleCall getScaleEnumScaleEnumRuleCall_1_0() { return cScaleEnumScaleEnumRuleCall_1_0; }
 		
 		//'enum'
 		public Keyword getEnumKeyword_2() { return cEnumKeyword_2; }
@@ -1455,30 +1455,20 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//'%'
 		public Keyword getModuloPercentSignKeyword_2_0() { return cModuloPercentSignKeyword_2_0; }
 	}
-	public class ScaleTypeElements extends AbstractElementFinder.AbstractEnumRuleElementFinder {
-		private final EnumRule rule = (EnumRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ScaleType");
+	public class EnumScaleElements extends AbstractElementFinder.AbstractEnumRuleElementFinder {
+		private final EnumRule rule = (EnumRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.EnumScale");
 		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
 		private final EnumLiteralDeclaration cNominalEnumLiteralDeclaration_0 = (EnumLiteralDeclaration)cAlternatives.eContents().get(0);
 		private final Keyword cNominalNominalKeyword_0_0 = (Keyword)cNominalEnumLiteralDeclaration_0.eContents().get(0);
 		private final EnumLiteralDeclaration cOrdinalEnumLiteralDeclaration_1 = (EnumLiteralDeclaration)cAlternatives.eContents().get(1);
 		private final Keyword cOrdinalOrdinalKeyword_1_0 = (Keyword)cOrdinalEnumLiteralDeclaration_1.eContents().get(0);
-		private final EnumLiteralDeclaration cCardinalEnumLiteralDeclaration_2 = (EnumLiteralDeclaration)cAlternatives.eContents().get(2);
-		private final Keyword cCardinalCardinalKeyword_2_0 = (Keyword)cCardinalEnumLiteralDeclaration_2.eContents().get(0);
-		private final EnumLiteralDeclaration cQuotientEnumLiteralDeclaration_3 = (EnumLiteralDeclaration)cAlternatives.eContents().get(3);
-		private final Keyword cQuotientQuotientKeyword_3_0 = (Keyword)cQuotientEnumLiteralDeclaration_3.eContents().get(0);
 		
-		//enum ScaleType returns ScaleType:
-		//    Nominal = 'nominal' |
-		//    Ordinal = 'ordinal' |
-		//    Cardinal = 'cardinal' |
-		//    Quotient = 'quotient'
+		//enum EnumScale returns ScaleType:
+		//    Nominal = 'nominal' | Ordinal = 'ordinal'
 		//;
 		public EnumRule getRule() { return rule; }
 		
-		//Nominal = 'nominal' |
-		//Ordinal = 'ordinal' |
-		//Cardinal = 'cardinal' |
-		//Quotient = 'quotient'
+		//Nominal = 'nominal' | Ordinal = 'ordinal'
 		public Alternatives getAlternatives() { return cAlternatives; }
 		
 		//Nominal = 'nominal'
@@ -1492,18 +1482,6 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		
 		//'ordinal'
 		public Keyword getOrdinalOrdinalKeyword_1_0() { return cOrdinalOrdinalKeyword_1_0; }
-		
-		//Cardinal = 'cardinal'
-		public EnumLiteralDeclaration getCardinalEnumLiteralDeclaration_2() { return cCardinalEnumLiteralDeclaration_2; }
-		
-		//'cardinal'
-		public Keyword getCardinalCardinalKeyword_2_0() { return cCardinalCardinalKeyword_2_0; }
-		
-		//Quotient = 'quotient'
-		public EnumLiteralDeclaration getQuotientEnumLiteralDeclaration_3() { return cQuotientEnumLiteralDeclaration_3; }
-		
-		//'quotient'
-		public Keyword getQuotientQuotientKeyword_3_0() { return cQuotientQuotientKeyword_3_0; }
 	}
 	
 	private final ExpressionRuleElements pExpressionRule;
@@ -1542,7 +1520,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	private final ConstraintRuleElements pConstraintRule;
 	private final EnumTypeDefinitionRuleElements pEnumTypeDefinitionRule;
 	private final EnumLiteralRuleElements pEnumLiteralRule;
-	private final ScaleTypeElements eScaleType;
+	private final EnumScaleElements eEnumScale;
 	private final ImportRuleElements pImportRule;
 	private final QualifiedNameElements pQualifiedName;
 	private final StringOrIdElements pStringOrId;
@@ -1599,7 +1577,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		this.pConstraintRule = new ConstraintRuleElements();
 		this.pEnumTypeDefinitionRule = new EnumTypeDefinitionRuleElements();
 		this.pEnumLiteralRule = new EnumLiteralRuleElements();
-		this.eScaleType = new ScaleTypeElements();
+		this.eEnumScale = new EnumScaleElements();
 		this.pImportRule = new ImportRuleElements();
 		this.pQualifiedName = new QualifiedNameElements();
 		this.pStringOrId = new StringOrIdElements();
@@ -2072,7 +2050,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	
 	//EnumTypeDefinitionRule returns EnumDefinition:
 	//    (constraints += ConstraintRule)*
-	//    scale = ScaleType
+	//    scale = EnumScale
 	//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
 	//    ';'
 	//;
@@ -2095,18 +2073,15 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getEnumLiteralRuleAccess().getRule();
 	}
 	
-	//enum ScaleType returns ScaleType:
-	//    Nominal = 'nominal' |
-	//    Ordinal = 'ordinal' |
-	//    Cardinal = 'cardinal' |
-	//    Quotient = 'quotient'
+	//enum EnumScale returns ScaleType:
+	//    Nominal = 'nominal' | Ordinal = 'ordinal'
 	//;
-	public ScaleTypeElements getScaleTypeAccess() {
-		return eScaleType;
+	public EnumScaleElements getEnumScaleAccess() {
+		return eEnumScale;
 	}
 	
-	public EnumRule getScaleTypeRule() {
-		return getScaleTypeAccess().getRule();
+	public EnumRule getEnumScaleRule() {
+		return getEnumScaleAccess().getRule();
 	}
 	
 	//ImportRule returns Import:

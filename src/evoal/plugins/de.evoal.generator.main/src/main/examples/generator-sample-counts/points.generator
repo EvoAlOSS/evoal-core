@@ -1,0 +1,40 @@
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.distributions';
+
+import "data" from 'points';
+
+module 'points' {
+    /**
+     * Draws x uniformly from [0, 1) and computes the Forrester function.
+     */
+    pipeline 'main-pipeline' [
+        step {
+            component 'distribution-based-data' {
+                distributions := [
+                    'uniform-distribution' {
+                        'lower' := 0.0;
+                        'upper' := 1.0;
+                    }
+                ];
+            }
+
+            writes [data 'x'];
+        }
+        step {
+            component 'forrester' {}
+
+            reads [data 'x'];
+            writes [data 'y'];
+        }
+    ]
+
+    begin
+        // every write draws its own points, so the test points differ from the training points
+        for n in [20, 40, 80]
+        begin
+            write "output/training-${n}.csv" with n samples from executing ['main-pipeline'];
+            write "output/test-${n}.csv" with n / 4 samples from executing ['main-pipeline'];
+        end
+    end
+}

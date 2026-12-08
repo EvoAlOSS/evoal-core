@@ -1,0 +1,256 @@
+package de.evoal.pipeline.impl.components.functions;
+
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import de.evoal.core.api.interpreter.ExpressionInterpreter;
+import de.evoal.core.api.interpreter.InterpreterState;
+import de.evoal.core.api.interpreter.ProgramExecutionSwitch;
+import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.v202704.execution.CallStatement;
+import de.evoal.languages.v202704.generator.GeneratorModule;
+import de.evoal.models.v202704.pipeline.ConcreteStep;
+import de.evoal.models.v202704.pipeline.PipelineDefinition;
+import de.evoal.models.v202704.pipeline.PipelineModule;
+
+import de.evoal.pipeline.impl.internal.WriteConversionTest;
+
+/**
+ * The number of samples of {@code write ... with n samples} is an expression (#399): it is
+ *   evaluated whenever the statement runs, and an invalid value stops the run before the file is
+ *   created.
+ */
+public class SampleCountTest {
+    private static final String MODULE = """
+            import "definitions" from 'de.evoal.pipeline.base';
+            import "definitions" from 'de.evoal.pipeline.misc';
+            import "definitions" from 'de.evoal.pipeline.test.constants';
+            import "definitions" from 'de.evoal.pipeline.test.probe';
+            import "data" from 'de.evoal.pipeline.test.data';
+
+            module test {
+                pipeline 'main' [
+                ]
+
+                pipeline 'limit-count' [
+                    step { component 'limit' { count := 2; } }
+                ]
+
+                begin
+                    %s
+                end
+            }
+            """;
+
+    /**
+     * The counts of the limits that a file is written with, in the order of the pipelines. The
+     *   limit of the write statement is the last one. A file that is not created is missing.
+     */
+    private final Map<String, List<Integer>> limitsOfFiles = new TreeMap<>();
+
+    /**
+     * The number of rows that the pipelines deliver.
+     */
+    private int rows = Integer.MAX_VALUE;
+
+    private static Integer countOf(final EObject limit) {
+        final EStructuralFeature feature = limit.eClass()
+                                                .getEStructuralFeature("count");
+
+        return (Integer) limit.eGet(feature);
+    }
+
+    private static List<Integer> limitsOf(final List<PipelineDefinition> pipelines) {
+        return pipelines.stream()
+                        .map(PipelineDefinition::getSteps)
+                        .flatMap(List::stream)
+                        .map(ConcreteStep.class::cast)
+                        .map(ConcreteStep::getConfiguration)
+                        .filter(configuration -> "limit".equals(configuration.eClass().getName()))
+                        .map(SampleCountTest::countOf)
+                        .toList();
+    }
+
+    private void run(final String statements) {
+        final String text = MODULE.formatted(statements);
+        final GeneratorModule module = LanguageHelper.parse("test.generator", text);
+        final PipelineModule converted = WriteConversionTest.convert(module);
+        final GenerateFunction function = new RecordingFunction();
+        final InterpreterState state = new InterpreterState();
+        final ProgramExecutionSwitch interpreter = new ProgramExecutionSwitch(state) {
+            @Override
+            public Object caseCallStatement(final CallStatement statement) {
+                final ExpressionInterpreter expressions = new ExpressionInterpreter(context);
+                final Object[] arguments = statement.getCall()
+                                                    .getParameters()
+                                                    .stream()
+                                                    .map(expressions::execute)
+                                                    .toArray();
+
+                return function.call(context, arguments);
+            }
+        };
+
+        interpreter.doSwitch(converted.getProgram());
+    }
+
+    private void write(final String count) {
+        run("write \"data.csv\" with " + count + " samples from executing ['main'];");
+    }
+
+    @Nested
+    @DisplayName("given a whole number")
+    public class GivenAWholeNumber {
+        @ParameterizedTest(name = "{0}")
+        @CsvSource({"0, 0", "5, 5", "1e3, 1000", "0.8 * 1000, 800", "29 * 100 / 100, 29", "2 * 3 + 1, 7", "i, 42"})
+        public void itLimitsTheRows(final String count, final int expected) {
+            // when
+            write(count);
+
+            // then
+            Assertions.assertEquals(Map.of("data.csv", List.of(expected)), limitsOfFiles);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a loop variable")
+    public class GivenALoopVariable {
+        @Test
+        public void everyRunHasItsOwnLimit() {
+            // when
+            run("""
+                for n in [4, 2, 6] begin
+                    write "data-${n}.csv" with n samples from executing ['main'];
+                end
+                """);
+
+            // then
+            Assertions.assertEquals(Map.of("data-4.csv", List.of(4), "data-2.csv", List.of(2),
+                                           "data-6.csv", List.of(6)),
+                                    limitsOfFiles);
+        }
+
+        @Test
+        public void nestedLoopsHaveTheirOwnLimits() {
+            // when
+            run("""
+                for n in [1, 2] begin
+                    for k in [n to 2 increment by 1] begin
+                        write "data-${n}-${k}.csv" with 10 * n + k samples from executing ['main'];
+                    end
+                    write "data-${n}.csv" with n samples from executing ['main'];
+                end
+                """);
+
+            // then
+            Assertions.assertEquals(Map.of("data-1-1.csv", List.of(11), "data-1-2.csv", List.of(12),
+                                           "data-1.csv", List.of(1), "data-2-2.csv", List.of(22),
+                                           "data-2.csv", List.of(2)),
+                                    limitsOfFiles);
+        }
+    }
+
+    @Nested
+    @DisplayName("given anything else")
+    public class GivenAnythingElse {
+        @Test
+        public void aCallIsRejectedByTheInterpreter() {
+            // when
+            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
+                                                                    () -> write("probe(1, 2)"));
+
+            // then
+            Assertions.assertEquals("Not yet implemented", e.getMessage());
+            Assertions.assertEquals(Map.of(), limitsOfFiles);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {"'main'", "'limit-count'"})
+        public void aPipelineIsRejectedBeforeTheFileIsCreated(final String count) {
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> write(count));
+
+            // then
+            Assertions.assertTrue(e.getMessage().startsWith("The number of samples of 'write \"data.csv\"'"),
+                                  e.getMessage());
+            Assertions.assertEquals(Map.of(), limitsOfFiles);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource({"'\"x\"', x", "2.5, 2.5", "-1, -1", "1e10, 1.0E10", "0.29 * 100, 28.999999999999996", "true, true",
+                    "1 / 0, Infinity"})
+        public void itIsRejectedBeforeTheFileIsCreated(final String count, final String value) {
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> write(count));
+
+            // then
+            Assertions.assertEquals("The number of samples of 'write \"data.csv\"' has to be a whole number from 0 to "
+                                    + "2147483647, but it is '" + value + "'.", e.getMessage());
+            Assertions.assertEquals(Map.of(), limitsOfFiles);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a pipeline with the name of the limit")
+    public class GivenThePipelineLimitCount {
+        @Test
+        public void itKeepsItsOwnCount() {
+            // when
+            run("write \"data.csv\" with 5 samples from executing ['limit-count', 'main'];");
+
+            // then
+            Assertions.assertEquals(Map.of("data.csv", List.of(2, 5)), limitsOfFiles);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a finite component with fewer rows")
+    public class GivenTooFewRows {
+        @Test
+        public void theMessageNamesTheEvaluatedNumber() {
+            // given
+            rows = 3;
+
+            // when
+            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class, () -> run("""
+                    for n in [2, 4] begin
+                        write "data-${n}.csv" with n + 1 samples from executing ['main'];
+                    end
+                    """));
+
+            // then
+            Assertions.assertTrue(e.getMessage().startsWith("'write \"data-4.csv\" with 5 samples' wrote only 3 rows"),
+                                  e.getMessage());
+        }
+    }
+
+    /**
+     * Records the limits instead of running the pipelines.
+     */
+    private final class RecordingFunction extends GenerateFunction {
+        @Override
+        protected Result run(final InterpreterState context, final String filename,
+                             final List<PipelineDefinition> pipelines) {
+            final List<Integer> limits = limitsOf(pipelines);
+            limitsOfFiles.put(filename, limits);
+
+            final int written = Math.min(rows, limits.getLast());
+
+            return new Result(written, List.of("the file 'rows.csv' (3 rows)"));
+        }
+    }
+}

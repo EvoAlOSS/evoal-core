@@ -13,7 +13,7 @@ The `begin`/`end` block of a generator file runs pipelines with `write` and `exe
 
 | Statement | What happens |
 |---|---|
-| `write "file" with n samples from executing ['p', …];` | an endless source of empty rows, the pipelines, a limit of n rows and a writer of all data to the file (format by its extension); the limit counts the rows that passed the filters (built-in `generate`). If a finite component (e.g. `'reader'`) has no more rows before, the run stops with a message that names it and both counts |
+| `write "file" with n samples from executing ['p', …];` | an endless source of empty rows, the pipelines, a limit of n rows and a writer of all data to the file (format by its extension); the limit counts the rows that passed the filters (built-in `generate`). n is an expression. If a finite component (e.g. `'reader'`) has no more rows before, the run stops with a message that names it and both counts |
 | `write "file" with all samples from executing ['p', …];` | the same without the limit (built-in `'generate-all'`): it writes until a finite component has no more rows. A pipeline without one is rejected before the file is created, so the write cannot run forever |
 | `execute('p');` | the pipeline `p` once, without a limit and a writer: its first step is the source (e.g. `'reader'`), and the pipeline ends when the source has no more data |
 | `execute([step { … }, pipeline 'p', …]);` | the same with an array of steps instead of a pipeline |
@@ -26,10 +26,19 @@ wins. `'generate-all'` checks the DL annotation (`FiniteSteps`) before it runs, 
 the rows written (the result of `PipelineExecutor.execute`) with n afterwards. A later design that
 needs its number of points (`'size'`) gets `@Finite` too.
 
+The number of samples is an expression, e.g. a loop variable, a constant or a calculation such as
+`n / 4`. `GeneratorDSLConverter` passes it to `generate` as a parameter, which the interpreter
+evaluates whenever the statement runs, and `GenerateFunction` writes the value into the
+configuration of the limit. The value has to be a whole number from 0 to 2147483647. Any other value
+stops the run before the file is created, with the file name and the value in the message. An
+expression without a value, e.g. a call or `5 % 0`, stops it with the message of the interpreter. Every
+`write` creates its components anew and draws its own rows, also in a loop.
+
 `execute` refers to its pipeline, `execute('p');`, or names it with a string, `execute("p");`.
 `ExecutionDSLConverter` turns the string into a reference to the converted pipeline, so an unknown
 name is rejected before the program runs. It converts the steps of an array like those of a
-pipeline.
+pipeline. `execute` does nothing for an empty pipeline, and an array that starts with empty pipelines starts
+with the first component behind them.
 
 Every run records its provenance in `provenance/<generator file>/` of the execution folder
 (`RunRecord` of core, written by core's main class after the run): `environment.json`,
@@ -254,6 +263,7 @@ nested values are rejected; an empty list writes an empty file.
 | `generator-pipeline` | reading and recalculating all rows of a file (`with all samples`) |
 | `generator-timeseries` | sequences |
 | `generator-constraints` | keeping the samples that satisfy the DDL constraints (`'constraint-validation'`) |
+| `generator-sample-counts` | training and test data of several sizes with a loop over the sample count |
 | `generator-rejection-sampling` | data with the density 2x by rejection sampling (`'rejection-sampling'`) |
 | `generator-sobol-sequence` | evenly covering data from a randomly shifted Sobol' sequence, compared with uniform data |
 | `generator-gaussian-copula` | a normal and a log-normal variable coupled by a Gaussian copula on Sobol' points; Pearson vs. Spearman |

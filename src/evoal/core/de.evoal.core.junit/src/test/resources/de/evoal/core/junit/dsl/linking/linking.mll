@@ -11,9 +11,5 @@ module 'de.evoal.core.junit.dsl.linking.linking' {
         serialise to "model.pson"
     }
 
-    specify validation steps []
-
-    specify preparation steps []
-
     specify model 'unknown' {}
 }

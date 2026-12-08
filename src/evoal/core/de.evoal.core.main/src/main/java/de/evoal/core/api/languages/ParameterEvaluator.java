@@ -6,10 +6,15 @@ import de.evoal.languages.interpreter.ConstantEvaluator;
 import de.evoal.languages.v202704.base.expressions.Expression;
 
 /**
- * Evaluates the parameters of calls that EvoAl reads before a run, e.g. of the declarations in
- *   the {@code constraints} section of a DDL module.
+ * Evaluates the parameters that EvoAl reads before a run, e.g. of the declarations in the
+ *   {@code constraints} section of a DDL module, or the target of an optimisation goal.
  */
 public final class ParameterEvaluator {
+    /**
+     * What the value of {@link #evaluateFiniteNumber(Expression)} has to be.
+     */
+    private static final String FINITE_NUMBER = "finite number";
+
     private ParameterEvaluator() {
     }
 
@@ -41,6 +46,25 @@ public final class ParameterEvaluator {
         }
 
         return type.cast(value);
+    }
+
+    /**
+     * @param parameter The parameter, an expression without context ({@link ConstantEvaluator}).
+     * @return The value of the parameter.
+     * @throws IllegalArgumentException if the parameter cannot be evaluated or is no finite
+     *   number, with the parameter in the message.
+     */
+    public static Number evaluateFiniteNumber(final @NonNull Expression parameter) {
+        final Number number = evaluate(parameter, Number.class, FINITE_NUMBER);
+        final double value = number.doubleValue();
+
+        if(!Double.isFinite(value)) {
+            final String message = rejection(parameter, FINITE_NUMBER);
+
+            throw new IllegalArgumentException(message);
+        }
+
+        return number;
     }
 
     private static String rejection(final Expression parameter, final String kind) {

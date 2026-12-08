@@ -1573,7 +1573,7 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 	
 	//EnumTypeDefinitionRule returns EnumDefinition:
 	//    (constraints += ConstraintRule)*
-	//    scale = ScaleType
+	//    scale = EnumScale
 	//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
 	//    ';'
 	//;
@@ -1596,18 +1596,15 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 		return getEnumLiteralRuleAccess().getRule();
 	}
 	
-	//enum ScaleType returns ScaleType:
-	//    Nominal = 'nominal' |
-	//    Ordinal = 'ordinal' |
-	//    Cardinal = 'cardinal' |
-	//    Quotient = 'quotient'
+	//enum EnumScale returns ScaleType:
+	//    Nominal = 'nominal' | Ordinal = 'ordinal'
 	//;
-	public BaseLanguageGrammarAccess.ScaleTypeElements getScaleTypeAccess() {
-		return gaBaseLanguage.getScaleTypeAccess();
+	public BaseLanguageGrammarAccess.EnumScaleElements getEnumScaleAccess() {
+		return gaBaseLanguage.getEnumScaleAccess();
 	}
 	
-	public EnumRule getScaleTypeRule() {
-		return getScaleTypeAccess().getRule();
+	public EnumRule getEnumScaleRule() {
+		return getEnumScaleAccess().getRule();
 	}
 	
 	//ImportRule returns Import:

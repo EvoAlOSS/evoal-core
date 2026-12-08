@@ -13,8 +13,6 @@ module 'preparation' {
 		serialise to "output/model.pson"
 	}
 
-	specify validation steps []
-
 	specify preparation steps [
 		step {
 			component 'min-max-normalisation' {

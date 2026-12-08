@@ -321,7 +321,7 @@ ruleBaseDataTypeTypeDefinitionRule returns [EObject current=null]
 						$current,
 						"scale",
 						lv_scale_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.ScaleType");
+						"de.evoal.languages.ddl.dsl.DataDescriptionLanguage.ScaleType");
 					afterParserOrEnumRuleCall();
 				}
 			)
@@ -600,7 +600,7 @@ ruleUntypedBaseDataDescriptionRule returns [EObject current=null]
 						$current,
 						"scale",
 						lv_scale_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.ScaleType");
+						"de.evoal.languages.ddl.dsl.DataDescriptionLanguage.ScaleType");
 					afterParserOrEnumRuleCall();
 				}
 			)
@@ -2627,9 +2627,9 @@ ruleEnumTypeDefinitionRule returns [EObject current=null]
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleScaleTypeEnumRuleCall_1_0());
+					newCompositeNode(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleEnumScaleEnumRuleCall_1_0());
 				}
-				lv_scale_1_0=ruleScaleType
+				lv_scale_1_0=ruleEnumScale
 				{
 					if ($current==null) {
 						$current = createModelElementForParent(grammarAccess.getEnumTypeDefinitionRuleRule());
@@ -2638,7 +2638,7 @@ ruleEnumTypeDefinitionRule returns [EObject current=null]
 						$current,
 						"scale",
 						lv_scale_1_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.ScaleType");
+						"de.evoal.languages.base.dsl.BaseLanguage.EnumScale");
 					afterParserOrEnumRuleCall();
 				}
 			)
@@ -2952,6 +2952,49 @@ ruleRepresentationType returns [Enumerator current=null]
 	)
 ;
 
+// Rule ScaleType
+ruleScaleType returns [Enumerator current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		(
+			enumLiteral_0='nominal'
+			{
+				$current = grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
+				newLeafNode(enumLiteral_0, grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0());
+			}
+		)
+		    |
+		(
+			enumLiteral_1='ordinal'
+			{
+				$current = grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
+				newLeafNode(enumLiteral_1, grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1());
+			}
+		)
+		    |
+		(
+			enumLiteral_2='cardinal'
+			{
+				$current = grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2().getEnumLiteral().getInstance();
+				newLeafNode(enumLiteral_2, grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2());
+			}
+		)
+		    |
+		(
+			enumLiteral_3='quotient'
+			{
+				$current = grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3().getEnumLiteral().getInstance();
+				newLeafNode(enumLiteral_3, grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3());
+			}
+		)
+	)
+;
+
 // Rule ComparisonOperatorRule
 ruleComparisonOperatorRule returns [Enumerator current=null]
 @init {
@@ -3073,8 +3116,8 @@ ruleMultiplyDivideModuloOperatorRule returns [Enumerator current=null]
 	)
 ;
 
-// Rule ScaleType
-ruleScaleType returns [Enumerator current=null]
+// Rule EnumScale
+ruleEnumScale returns [Enumerator current=null]
 @init {
 	enterRule();
 }
@@ -3085,32 +3128,16 @@ ruleScaleType returns [Enumerator current=null]
 		(
 			enumLiteral_0='nominal'
 			{
-				$current = grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
-				newLeafNode(enumLiteral_0, grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0());
+				$current = grammarAccess.getEnumScaleAccess().getNominalEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
+				newLeafNode(enumLiteral_0, grammarAccess.getEnumScaleAccess().getNominalEnumLiteralDeclaration_0());
 			}
 		)
 		    |
 		(
 			enumLiteral_1='ordinal'
 			{
-				$current = grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
-				newLeafNode(enumLiteral_1, grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1());
-			}
-		)
-		    |
-		(
-			enumLiteral_2='cardinal'
-			{
-				$current = grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2().getEnumLiteral().getInstance();
-				newLeafNode(enumLiteral_2, grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2());
-			}
-		)
-		    |
-		(
-			enumLiteral_3='quotient'
-			{
-				$current = grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3().getEnumLiteral().getInstance();
-				newLeafNode(enumLiteral_3, grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3());
+				$current = grammarAccess.getEnumScaleAccess().getOrdinalEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
+				newLeafNode(enumLiteral_1, grammarAccess.getEnumScaleAccess().getOrdinalEnumLiteralDeclaration_1());
 			}
 		)
 	)

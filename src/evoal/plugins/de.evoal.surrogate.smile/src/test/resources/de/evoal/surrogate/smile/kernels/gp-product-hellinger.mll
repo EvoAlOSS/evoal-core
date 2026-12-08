@@ -14,10 +14,6 @@ module 'gp-product-hellinger' {
         serialise to "output/model.pson"
     }
 
-    specify validation steps []
-
-    specify preparation steps []
-
     specify model 'gaussian-process' {
         'kernel' := product { 'kernel-1' := hellinger {}; 'kernel-2' := gaussian { 'σ' := 0.2; }; };
         'noise' := 0.01;

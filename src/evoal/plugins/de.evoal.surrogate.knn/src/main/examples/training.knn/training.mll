@@ -14,10 +14,6 @@ module training {
 		serialise to "output/knn.pson"
 	}
 	
-	specify validation steps []
-	
-	specify preparation steps []
-	
 	specify model 'knn' {
 		'k' := 5;
 		'tie-breaking' := 'by-indices' {};

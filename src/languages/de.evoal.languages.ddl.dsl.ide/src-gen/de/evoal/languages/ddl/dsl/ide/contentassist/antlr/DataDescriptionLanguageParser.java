@@ -46,10 +46,11 @@ public class DataDescriptionLanguageParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getBooleanLiteralRuleAccess().getAlternatives_1(), "rule__BooleanLiteralRule__Alternatives_1");
 			builder.put(grammarAccess.getStringOrIdAccess().getAlternatives(), "rule__StringOrId__Alternatives");
 			builder.put(grammarAccess.getRepresentationTypeAccess().getAlternatives(), "rule__RepresentationType__Alternatives");
+			builder.put(grammarAccess.getScaleTypeAccess().getAlternatives(), "rule__ScaleType__Alternatives");
 			builder.put(grammarAccess.getComparisonOperatorRuleAccess().getAlternatives(), "rule__ComparisonOperatorRule__Alternatives");
 			builder.put(grammarAccess.getAddOrSubtractOperatorRuleAccess().getAlternatives(), "rule__AddOrSubtractOperatorRule__Alternatives");
 			builder.put(grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getAlternatives(), "rule__MultiplyDivideModuloOperatorRule__Alternatives");
-			builder.put(grammarAccess.getScaleTypeAccess().getAlternatives(), "rule__ScaleType__Alternatives");
+			builder.put(grammarAccess.getEnumScaleAccess().getAlternatives(), "rule__EnumScale__Alternatives");
 			builder.put(grammarAccess.getDataDescriptionModelRuleAccess().getGroup(), "rule__DataDescriptionModelRule__Group__0");
 			builder.put(grammarAccess.getDataDescriptionModelRuleAccess().getGroup_4(), "rule__DataDescriptionModelRule__Group_4__0");
 			builder.put(grammarAccess.getDataDescriptionModelRuleAccess().getGroup_5(), "rule__DataDescriptionModelRule__Group_5__0");

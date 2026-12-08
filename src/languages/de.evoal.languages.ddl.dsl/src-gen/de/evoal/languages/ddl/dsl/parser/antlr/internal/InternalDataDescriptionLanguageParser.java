@@ -23,7 +23,7 @@ import java.util.HashMap;
 @SuppressWarnings("all")
 public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlrParser {
     public static final String[] tokenNames = new String[] {
-        "<invalid>", "<EOR>", "<DOWN>", "<UP>", "RULE_STRING", "RULE_DOUBLE", "RULE_INT", "RULE_ID", "RULE_QUOTED_ID", "RULE_DIGIT", "RULE_EXPONENT", "RULE_ML_COMMENT", "RULE_SL_COMMENT", "RULE_WS", "RULE_ANY_OTHER", "'module'", "'{'", "'types'", "':'", "'data'", "'constraints'", "';'", "'}'", "'type'", "'of'", "'enum'", "'instance'", "'OR'", "'XOR'", "'AND'", "'!'", "'^'", "'('", "')'", "'['", "','", "']'", "'path'", "'self'", "'.'", "':='", "'\\u00B5'", "'\\u03BC'", "'true'", "'false'", "'@'", "'import'", "'from'", "'real'", "'integer'", "'boolean'", "'string'", "'>'", "'>='", "'='", "'!='", "'<='", "'<'", "'+'", "'-'", "'*'", "'/'", "'%'", "'nominal'", "'ordinal'", "'cardinal'", "'quotient'"
+        "<invalid>", "<EOR>", "<DOWN>", "<UP>", "RULE_STRING", "RULE_DOUBLE", "RULE_INT", "RULE_ID", "RULE_QUOTED_ID", "RULE_DIGIT", "RULE_EXPONENT", "RULE_ML_COMMENT", "RULE_SL_COMMENT", "RULE_WS", "RULE_ANY_OTHER", "'module'", "'{'", "'types'", "':'", "'data'", "'constraints'", "';'", "'}'", "'type'", "'of'", "'enum'", "'instance'", "'OR'", "'XOR'", "'AND'", "'!'", "'^'", "'('", "')'", "'['", "','", "']'", "'path'", "'self'", "'.'", "':='", "'\\u00B5'", "'\\u03BC'", "'true'", "'false'", "'@'", "'import'", "'from'", "'real'", "'integer'", "'boolean'", "'string'", "'nominal'", "'ordinal'", "'cardinal'", "'quotient'", "'>'", "'>='", "'='", "'!='", "'<='", "'<'", "'+'", "'-'", "'*'", "'/'", "'%'"
     };
     public static final int T__50=50;
     public static final int T__19=19;
@@ -339,7 +339,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                         int alt2=2;
                         int LA2_0 = input.LA(1);
 
-                        if ( (LA2_0==45||(LA2_0>=63 && LA2_0<=66)) ) {
+                        if ( (LA2_0==45||(LA2_0>=52 && LA2_0<=55)) ) {
                             alt2=1;
                         }
 
@@ -421,7 +421,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                         int alt4=2;
                         int LA4_0 = input.LA(1);
 
-                        if ( (LA4_0==19||LA4_0==45||(LA4_0>=48 && LA4_0<=51)||(LA4_0>=63 && LA4_0<=66)) ) {
+                        if ( (LA4_0==19||LA4_0==45||(LA4_0>=48 && LA4_0<=55)) ) {
                             alt4=1;
                         }
 
@@ -677,7 +677,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                 }
                 }
                 break;
-            case 63:
+            case 52:
                 {
                 int LA8_2 = input.LA(2);
 
@@ -696,7 +696,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                 }
                 }
                 break;
-            case 64:
+            case 53:
                 {
                 int LA8_3 = input.LA(2);
 
@@ -715,42 +715,10 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                 }
                 }
                 break;
-            case 65:
+            case 54:
+            case 55:
                 {
-                int LA8_4 = input.LA(2);
-
-                if ( (synpred8_InternalDataDescriptionLanguage()) ) {
-                    alt8=1;
-                }
-                else if ( (true) ) {
-                    alt8=2;
-                }
-                else {
-                    if (state.backtracking>0) {state.failed=true; return current;}
-                    NoViableAltException nvae =
-                        new NoViableAltException("", 8, 4, input);
-
-                    throw nvae;
-                }
-                }
-                break;
-            case 66:
-                {
-                int LA8_5 = input.LA(2);
-
-                if ( (synpred8_InternalDataDescriptionLanguage()) ) {
-                    alt8=1;
-                }
-                else if ( (true) ) {
-                    alt8=2;
-                }
-                else {
-                    if (state.backtracking>0) {state.failed=true; return current;}
-                    NoViableAltException nvae =
-                        new NoViableAltException("", 8, 5, input);
-
-                    throw nvae;
-                }
+                alt8=1;
                 }
                 break;
             default:
@@ -982,7 +950,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
               						current,
               						"scale",
               						lv_scale_1_0,
-              						"de.evoal.languages.base.dsl.BaseLanguage.ScaleType");
+              						"de.evoal.languages.ddl.dsl.DataDescriptionLanguage.ScaleType");
               					afterParserOrEnumRuleCall();
               				
             }
@@ -1721,7 +1689,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
             int alt14=2;
             int LA14_0 = input.LA(1);
 
-            if ( ((LA14_0>=63 && LA14_0<=66)) ) {
+            if ( ((LA14_0>=52 && LA14_0<=55)) ) {
                 alt14=1;
             }
             switch (alt14) {
@@ -1750,7 +1718,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                       						current,
                       						"scale",
                       						lv_scale_1_0,
-                      						"de.evoal.languages.base.dsl.BaseLanguage.ScaleType");
+                      						"de.evoal.languages.ddl.dsl.DataDescriptionLanguage.ScaleType");
                       					afterParserOrEnumRuleCall();
                       				
                     }
@@ -2903,7 +2871,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
             int alt22=2;
             int LA22_0 = input.LA(1);
 
-            if ( ((LA22_0>=RULE_STRING && LA22_0<=RULE_QUOTED_ID)||LA22_0==19||LA22_0==26||LA22_0==32||LA22_0==34||(LA22_0>=37 && LA22_0<=38)||(LA22_0>=43 && LA22_0<=44)||(LA22_0>=58 && LA22_0<=59)) ) {
+            if ( ((LA22_0>=RULE_STRING && LA22_0<=RULE_QUOTED_ID)||LA22_0==19||LA22_0==26||LA22_0==32||LA22_0==34||(LA22_0>=37 && LA22_0<=38)||(LA22_0>=43 && LA22_0<=44)||(LA22_0>=62 && LA22_0<=63)) ) {
                 alt22=1;
             }
             else if ( (LA22_0==30) ) {
@@ -3124,7 +3092,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
             int alt24=2;
             int LA24_0 = input.LA(1);
 
-            if ( ((LA24_0>=52 && LA24_0<=57)) ) {
+            if ( ((LA24_0>=56 && LA24_0<=61)) ) {
                 alt24=1;
             }
             switch (alt24) {
@@ -3156,7 +3124,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                         int alt23=2;
                         int LA23_0 = input.LA(1);
 
-                        if ( ((LA23_0>=52 && LA23_0<=57)) ) {
+                        if ( ((LA23_0>=56 && LA23_0<=61)) ) {
                             alt23=1;
                         }
 
@@ -3479,7 +3447,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
             int alt26=2;
             int LA26_0 = input.LA(1);
 
-            if ( ((LA26_0>=58 && LA26_0<=59)) ) {
+            if ( ((LA26_0>=62 && LA26_0<=63)) ) {
                 alt26=1;
             }
             switch (alt26) {
@@ -3511,7 +3479,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                         int alt25=2;
                         int LA25_0 = input.LA(1);
 
-                        if ( ((LA25_0>=58 && LA25_0<=59)) ) {
+                        if ( ((LA25_0>=62 && LA25_0<=63)) ) {
                             alt25=1;
                         }
 
@@ -3721,7 +3689,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
             int alt28=2;
             int LA28_0 = input.LA(1);
 
-            if ( ((LA28_0>=60 && LA28_0<=62)) ) {
+            if ( ((LA28_0>=64 && LA28_0<=66)) ) {
                 alt28=1;
             }
             switch (alt28) {
@@ -3753,7 +3721,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                         int alt27=2;
                         int LA27_0 = input.LA(1);
 
-                        if ( ((LA27_0>=60 && LA27_0<=62)) ) {
+                        if ( ((LA27_0>=64 && LA27_0<=66)) ) {
                             alt27=1;
                         }
 
@@ -4124,7 +4092,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
             if ( ((LA31_0>=RULE_STRING && LA31_0<=RULE_QUOTED_ID)||LA31_0==19||LA31_0==26||LA31_0==32||LA31_0==34||(LA31_0>=37 && LA31_0<=38)||(LA31_0>=43 && LA31_0<=44)) ) {
                 alt31=1;
             }
-            else if ( ((LA31_0>=58 && LA31_0<=59)) ) {
+            else if ( ((LA31_0>=62 && LA31_0<=63)) ) {
                 alt31=2;
             }
             else {
@@ -4193,7 +4161,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                         int alt30=2;
                         int LA30_0 = input.LA(1);
 
-                        if ( ((LA30_0>=58 && LA30_0<=59)) ) {
+                        if ( ((LA30_0>=62 && LA30_0<=63)) ) {
                             alt30=1;
                         }
 
@@ -4676,7 +4644,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
             int alt34=2;
             int LA34_0 = input.LA(1);
 
-            if ( ((LA34_0>=RULE_STRING && LA34_0<=RULE_QUOTED_ID)||LA34_0==19||LA34_0==26||LA34_0==30||LA34_0==32||LA34_0==34||(LA34_0>=37 && LA34_0<=38)||(LA34_0>=43 && LA34_0<=44)||(LA34_0>=58 && LA34_0<=59)) ) {
+            if ( ((LA34_0>=RULE_STRING && LA34_0<=RULE_QUOTED_ID)||LA34_0==19||LA34_0==26||LA34_0==30||LA34_0==32||LA34_0==34||(LA34_0>=37 && LA34_0<=38)||(LA34_0>=43 && LA34_0<=44)||(LA34_0>=62 && LA34_0<=63)) ) {
                 alt34=1;
             }
             switch (alt34) {
@@ -5049,7 +5017,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
             int alt36=2;
             int LA36_0 = input.LA(1);
 
-            if ( ((LA36_0>=RULE_STRING && LA36_0<=RULE_QUOTED_ID)||LA36_0==19||LA36_0==26||LA36_0==30||LA36_0==32||LA36_0==34||(LA36_0>=37 && LA36_0<=38)||(LA36_0>=43 && LA36_0<=44)||(LA36_0>=58 && LA36_0<=59)) ) {
+            if ( ((LA36_0>=RULE_STRING && LA36_0<=RULE_QUOTED_ID)||LA36_0==19||LA36_0==26||LA36_0==30||LA36_0==32||LA36_0==34||(LA36_0>=37 && LA36_0<=38)||(LA36_0>=43 && LA36_0<=44)||(LA36_0>=62 && LA36_0<=63)) ) {
                 alt36=1;
             }
             switch (alt36) {
@@ -7750,7 +7718,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
 
 
     // $ANTLR start "ruleEnumTypeDefinitionRule"
-    // InternalDataDescriptionLanguage.g:2600:1: ruleEnumTypeDefinitionRule returns [EObject current=null] : ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_scale_1_0= ruleScaleType ) ) otherlv_2= 'enum' ( (lv_name_3_0= ruleStringOrId ) ) otherlv_4= '(' ( (lv_literals_5_0= ruleEnumLiteralRule ) ) (otherlv_6= ',' ( (lv_literals_7_0= ruleEnumLiteralRule ) ) )* otherlv_8= ')' otherlv_9= ';' ) ;
+    // InternalDataDescriptionLanguage.g:2600:1: ruleEnumTypeDefinitionRule returns [EObject current=null] : ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_scale_1_0= ruleEnumScale ) ) otherlv_2= 'enum' ( (lv_name_3_0= ruleStringOrId ) ) otherlv_4= '(' ( (lv_literals_5_0= ruleEnumLiteralRule ) ) (otherlv_6= ',' ( (lv_literals_7_0= ruleEnumLiteralRule ) ) )* otherlv_8= ')' otherlv_9= ';' ) ;
     public final EObject ruleEnumTypeDefinitionRule() throws RecognitionException {
         EObject current = null;
 
@@ -7774,11 +7742,11 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
         	enterRule();
 
         try {
-            // InternalDataDescriptionLanguage.g:2606:2: ( ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_scale_1_0= ruleScaleType ) ) otherlv_2= 'enum' ( (lv_name_3_0= ruleStringOrId ) ) otherlv_4= '(' ( (lv_literals_5_0= ruleEnumLiteralRule ) ) (otherlv_6= ',' ( (lv_literals_7_0= ruleEnumLiteralRule ) ) )* otherlv_8= ')' otherlv_9= ';' ) )
-            // InternalDataDescriptionLanguage.g:2607:2: ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_scale_1_0= ruleScaleType ) ) otherlv_2= 'enum' ( (lv_name_3_0= ruleStringOrId ) ) otherlv_4= '(' ( (lv_literals_5_0= ruleEnumLiteralRule ) ) (otherlv_6= ',' ( (lv_literals_7_0= ruleEnumLiteralRule ) ) )* otherlv_8= ')' otherlv_9= ';' )
+            // InternalDataDescriptionLanguage.g:2606:2: ( ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_scale_1_0= ruleEnumScale ) ) otherlv_2= 'enum' ( (lv_name_3_0= ruleStringOrId ) ) otherlv_4= '(' ( (lv_literals_5_0= ruleEnumLiteralRule ) ) (otherlv_6= ',' ( (lv_literals_7_0= ruleEnumLiteralRule ) ) )* otherlv_8= ')' otherlv_9= ';' ) )
+            // InternalDataDescriptionLanguage.g:2607:2: ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_scale_1_0= ruleEnumScale ) ) otherlv_2= 'enum' ( (lv_name_3_0= ruleStringOrId ) ) otherlv_4= '(' ( (lv_literals_5_0= ruleEnumLiteralRule ) ) (otherlv_6= ',' ( (lv_literals_7_0= ruleEnumLiteralRule ) ) )* otherlv_8= ')' otherlv_9= ';' )
             {
-            // InternalDataDescriptionLanguage.g:2607:2: ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_scale_1_0= ruleScaleType ) ) otherlv_2= 'enum' ( (lv_name_3_0= ruleStringOrId ) ) otherlv_4= '(' ( (lv_literals_5_0= ruleEnumLiteralRule ) ) (otherlv_6= ',' ( (lv_literals_7_0= ruleEnumLiteralRule ) ) )* otherlv_8= ')' otherlv_9= ';' )
-            // InternalDataDescriptionLanguage.g:2608:3: ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_scale_1_0= ruleScaleType ) ) otherlv_2= 'enum' ( (lv_name_3_0= ruleStringOrId ) ) otherlv_4= '(' ( (lv_literals_5_0= ruleEnumLiteralRule ) ) (otherlv_6= ',' ( (lv_literals_7_0= ruleEnumLiteralRule ) ) )* otherlv_8= ')' otherlv_9= ';'
+            // InternalDataDescriptionLanguage.g:2607:2: ( ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_scale_1_0= ruleEnumScale ) ) otherlv_2= 'enum' ( (lv_name_3_0= ruleStringOrId ) ) otherlv_4= '(' ( (lv_literals_5_0= ruleEnumLiteralRule ) ) (otherlv_6= ',' ( (lv_literals_7_0= ruleEnumLiteralRule ) ) )* otherlv_8= ')' otherlv_9= ';' )
+            // InternalDataDescriptionLanguage.g:2608:3: ( (lv_constraints_0_0= ruleConstraintRule ) )* ( (lv_scale_1_0= ruleEnumScale ) ) otherlv_2= 'enum' ( (lv_name_3_0= ruleStringOrId ) ) otherlv_4= '(' ( (lv_literals_5_0= ruleEnumLiteralRule ) ) (otherlv_6= ',' ( (lv_literals_7_0= ruleEnumLiteralRule ) ) )* otherlv_8= ')' otherlv_9= ';'
             {
             // InternalDataDescriptionLanguage.g:2608:3: ( (lv_constraints_0_0= ruleConstraintRule ) )*
             loop47:
@@ -7833,19 +7801,19 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                 }
             } while (true);
 
-            // InternalDataDescriptionLanguage.g:2627:3: ( (lv_scale_1_0= ruleScaleType ) )
-            // InternalDataDescriptionLanguage.g:2628:4: (lv_scale_1_0= ruleScaleType )
+            // InternalDataDescriptionLanguage.g:2627:3: ( (lv_scale_1_0= ruleEnumScale ) )
+            // InternalDataDescriptionLanguage.g:2628:4: (lv_scale_1_0= ruleEnumScale )
             {
-            // InternalDataDescriptionLanguage.g:2628:4: (lv_scale_1_0= ruleScaleType )
-            // InternalDataDescriptionLanguage.g:2629:5: lv_scale_1_0= ruleScaleType
+            // InternalDataDescriptionLanguage.g:2628:4: (lv_scale_1_0= ruleEnumScale )
+            // InternalDataDescriptionLanguage.g:2629:5: lv_scale_1_0= ruleEnumScale
             {
             if ( state.backtracking==0 ) {
 
-              					newCompositeNode(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleScaleTypeEnumRuleCall_1_0());
+              					newCompositeNode(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleEnumScaleEnumRuleCall_1_0());
               				
             }
             pushFollow(FOLLOW_42);
-            lv_scale_1_0=ruleScaleType();
+            lv_scale_1_0=ruleEnumScale();
 
             state._fsp--;
             if (state.failed) return current;
@@ -7858,7 +7826,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
               						current,
               						"scale",
               						lv_scale_1_0,
-              						"de.evoal.languages.base.dsl.BaseLanguage.ScaleType");
+              						"de.evoal.languages.base.dsl.BaseLanguage.EnumScale");
               					afterParserOrEnumRuleCall();
               				
             }
@@ -8767,27 +8735,25 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
     // $ANTLR end "ruleRepresentationType"
 
 
-    // $ANTLR start "ruleComparisonOperatorRule"
-    // InternalDataDescriptionLanguage.g:2956:1: ruleComparisonOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) ) ;
-    public final Enumerator ruleComparisonOperatorRule() throws RecognitionException {
+    // $ANTLR start "ruleScaleType"
+    // InternalDataDescriptionLanguage.g:2956:1: ruleScaleType returns [Enumerator current=null] : ( (enumLiteral_0= 'nominal' ) | (enumLiteral_1= 'ordinal' ) | (enumLiteral_2= 'cardinal' ) | (enumLiteral_3= 'quotient' ) ) ;
+    public final Enumerator ruleScaleType() throws RecognitionException {
         Enumerator current = null;
 
         Token enumLiteral_0=null;
         Token enumLiteral_1=null;
         Token enumLiteral_2=null;
         Token enumLiteral_3=null;
-        Token enumLiteral_4=null;
-        Token enumLiteral_5=null;
 
 
         	enterRule();
 
         try {
-            // InternalDataDescriptionLanguage.g:2962:2: ( ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) ) )
-            // InternalDataDescriptionLanguage.g:2963:2: ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) )
+            // InternalDataDescriptionLanguage.g:2962:2: ( ( (enumLiteral_0= 'nominal' ) | (enumLiteral_1= 'ordinal' ) | (enumLiteral_2= 'cardinal' ) | (enumLiteral_3= 'quotient' ) ) )
+            // InternalDataDescriptionLanguage.g:2963:2: ( (enumLiteral_0= 'nominal' ) | (enumLiteral_1= 'ordinal' ) | (enumLiteral_2= 'cardinal' ) | (enumLiteral_3= 'quotient' ) )
             {
-            // InternalDataDescriptionLanguage.g:2963:2: ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) )
-            int alt52=6;
+            // InternalDataDescriptionLanguage.g:2963:2: ( (enumLiteral_0= 'nominal' ) | (enumLiteral_1= 'ordinal' ) | (enumLiteral_2= 'cardinal' ) | (enumLiteral_3= 'quotient' ) )
+            int alt52=4;
             switch ( input.LA(1) ) {
             case 52:
                 {
@@ -8809,16 +8775,6 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                 alt52=4;
                 }
                 break;
-            case 56:
-                {
-                alt52=5;
-                }
-                break;
-            case 57:
-                {
-                alt52=6;
-                }
-                break;
             default:
                 if (state.backtracking>0) {state.failed=true; return current;}
                 NoViableAltException nvae =
@@ -8829,12 +8785,173 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
 
             switch (alt52) {
                 case 1 :
-                    // InternalDataDescriptionLanguage.g:2964:3: (enumLiteral_0= '>' )
+                    // InternalDataDescriptionLanguage.g:2964:3: (enumLiteral_0= 'nominal' )
                     {
-                    // InternalDataDescriptionLanguage.g:2964:3: (enumLiteral_0= '>' )
-                    // InternalDataDescriptionLanguage.g:2965:4: enumLiteral_0= '>'
+                    // InternalDataDescriptionLanguage.g:2964:3: (enumLiteral_0= 'nominal' )
+                    // InternalDataDescriptionLanguage.g:2965:4: enumLiteral_0= 'nominal'
                     {
                     enumLiteral_0=(Token)match(input,52,FOLLOW_2); if (state.failed) return current;
+                    if ( state.backtracking==0 ) {
+
+                      				current = grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
+                      				newLeafNode(enumLiteral_0, grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0());
+                      			
+                    }
+
+                    }
+
+
+                    }
+                    break;
+                case 2 :
+                    // InternalDataDescriptionLanguage.g:2972:3: (enumLiteral_1= 'ordinal' )
+                    {
+                    // InternalDataDescriptionLanguage.g:2972:3: (enumLiteral_1= 'ordinal' )
+                    // InternalDataDescriptionLanguage.g:2973:4: enumLiteral_1= 'ordinal'
+                    {
+                    enumLiteral_1=(Token)match(input,53,FOLLOW_2); if (state.failed) return current;
+                    if ( state.backtracking==0 ) {
+
+                      				current = grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
+                      				newLeafNode(enumLiteral_1, grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1());
+                      			
+                    }
+
+                    }
+
+
+                    }
+                    break;
+                case 3 :
+                    // InternalDataDescriptionLanguage.g:2980:3: (enumLiteral_2= 'cardinal' )
+                    {
+                    // InternalDataDescriptionLanguage.g:2980:3: (enumLiteral_2= 'cardinal' )
+                    // InternalDataDescriptionLanguage.g:2981:4: enumLiteral_2= 'cardinal'
+                    {
+                    enumLiteral_2=(Token)match(input,54,FOLLOW_2); if (state.failed) return current;
+                    if ( state.backtracking==0 ) {
+
+                      				current = grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2().getEnumLiteral().getInstance();
+                      				newLeafNode(enumLiteral_2, grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2());
+                      			
+                    }
+
+                    }
+
+
+                    }
+                    break;
+                case 4 :
+                    // InternalDataDescriptionLanguage.g:2988:3: (enumLiteral_3= 'quotient' )
+                    {
+                    // InternalDataDescriptionLanguage.g:2988:3: (enumLiteral_3= 'quotient' )
+                    // InternalDataDescriptionLanguage.g:2989:4: enumLiteral_3= 'quotient'
+                    {
+                    enumLiteral_3=(Token)match(input,55,FOLLOW_2); if (state.failed) return current;
+                    if ( state.backtracking==0 ) {
+
+                      				current = grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3().getEnumLiteral().getInstance();
+                      				newLeafNode(enumLiteral_3, grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3());
+                      			
+                    }
+
+                    }
+
+
+                    }
+                    break;
+
+            }
+
+
+            }
+
+            if ( state.backtracking==0 ) {
+
+              	leaveRule();
+
+            }
+        }
+
+            catch (RecognitionException re) {
+                recover(input,re);
+                appendSkippedTokens();
+            }
+        finally {
+        }
+        return current;
+    }
+    // $ANTLR end "ruleScaleType"
+
+
+    // $ANTLR start "ruleComparisonOperatorRule"
+    // InternalDataDescriptionLanguage.g:2999:1: ruleComparisonOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) ) ;
+    public final Enumerator ruleComparisonOperatorRule() throws RecognitionException {
+        Enumerator current = null;
+
+        Token enumLiteral_0=null;
+        Token enumLiteral_1=null;
+        Token enumLiteral_2=null;
+        Token enumLiteral_3=null;
+        Token enumLiteral_4=null;
+        Token enumLiteral_5=null;
+
+
+        	enterRule();
+
+        try {
+            // InternalDataDescriptionLanguage.g:3005:2: ( ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) ) )
+            // InternalDataDescriptionLanguage.g:3006:2: ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) )
+            {
+            // InternalDataDescriptionLanguage.g:3006:2: ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) )
+            int alt53=6;
+            switch ( input.LA(1) ) {
+            case 56:
+                {
+                alt53=1;
+                }
+                break;
+            case 57:
+                {
+                alt53=2;
+                }
+                break;
+            case 58:
+                {
+                alt53=3;
+                }
+                break;
+            case 59:
+                {
+                alt53=4;
+                }
+                break;
+            case 60:
+                {
+                alt53=5;
+                }
+                break;
+            case 61:
+                {
+                alt53=6;
+                }
+                break;
+            default:
+                if (state.backtracking>0) {state.failed=true; return current;}
+                NoViableAltException nvae =
+                    new NoViableAltException("", 53, 0, input);
+
+                throw nvae;
+            }
+
+            switch (alt53) {
+                case 1 :
+                    // InternalDataDescriptionLanguage.g:3007:3: (enumLiteral_0= '>' )
+                    {
+                    // InternalDataDescriptionLanguage.g:3007:3: (enumLiteral_0= '>' )
+                    // InternalDataDescriptionLanguage.g:3008:4: enumLiteral_0= '>'
+                    {
+                    enumLiteral_0=(Token)match(input,56,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getComparisonOperatorRuleAccess().getGreaterThanEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
@@ -8848,12 +8965,12 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                     }
                     break;
                 case 2 :
-                    // InternalDataDescriptionLanguage.g:2972:3: (enumLiteral_1= '>=' )
+                    // InternalDataDescriptionLanguage.g:3015:3: (enumLiteral_1= '>=' )
                     {
-                    // InternalDataDescriptionLanguage.g:2972:3: (enumLiteral_1= '>=' )
-                    // InternalDataDescriptionLanguage.g:2973:4: enumLiteral_1= '>='
+                    // InternalDataDescriptionLanguage.g:3015:3: (enumLiteral_1= '>=' )
+                    // InternalDataDescriptionLanguage.g:3016:4: enumLiteral_1= '>='
                     {
-                    enumLiteral_1=(Token)match(input,53,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_1=(Token)match(input,57,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getComparisonOperatorRuleAccess().getGreaterEqualEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
@@ -8867,12 +8984,12 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                     }
                     break;
                 case 3 :
-                    // InternalDataDescriptionLanguage.g:2980:3: (enumLiteral_2= '=' )
+                    // InternalDataDescriptionLanguage.g:3023:3: (enumLiteral_2= '=' )
                     {
-                    // InternalDataDescriptionLanguage.g:2980:3: (enumLiteral_2= '=' )
-                    // InternalDataDescriptionLanguage.g:2981:4: enumLiteral_2= '='
+                    // InternalDataDescriptionLanguage.g:3023:3: (enumLiteral_2= '=' )
+                    // InternalDataDescriptionLanguage.g:3024:4: enumLiteral_2= '='
                     {
-                    enumLiteral_2=(Token)match(input,54,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_2=(Token)match(input,58,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getComparisonOperatorRuleAccess().getEqualEnumLiteralDeclaration_2().getEnumLiteral().getInstance();
@@ -8886,12 +9003,12 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                     }
                     break;
                 case 4 :
-                    // InternalDataDescriptionLanguage.g:2988:3: (enumLiteral_3= '!=' )
+                    // InternalDataDescriptionLanguage.g:3031:3: (enumLiteral_3= '!=' )
                     {
-                    // InternalDataDescriptionLanguage.g:2988:3: (enumLiteral_3= '!=' )
-                    // InternalDataDescriptionLanguage.g:2989:4: enumLiteral_3= '!='
+                    // InternalDataDescriptionLanguage.g:3031:3: (enumLiteral_3= '!=' )
+                    // InternalDataDescriptionLanguage.g:3032:4: enumLiteral_3= '!='
                     {
-                    enumLiteral_3=(Token)match(input,55,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_3=(Token)match(input,59,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getComparisonOperatorRuleAccess().getUnequalEnumLiteralDeclaration_3().getEnumLiteral().getInstance();
@@ -8905,12 +9022,12 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                     }
                     break;
                 case 5 :
-                    // InternalDataDescriptionLanguage.g:2996:3: (enumLiteral_4= '<=' )
+                    // InternalDataDescriptionLanguage.g:3039:3: (enumLiteral_4= '<=' )
                     {
-                    // InternalDataDescriptionLanguage.g:2996:3: (enumLiteral_4= '<=' )
-                    // InternalDataDescriptionLanguage.g:2997:4: enumLiteral_4= '<='
+                    // InternalDataDescriptionLanguage.g:3039:3: (enumLiteral_4= '<=' )
+                    // InternalDataDescriptionLanguage.g:3040:4: enumLiteral_4= '<='
                     {
-                    enumLiteral_4=(Token)match(input,56,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_4=(Token)match(input,60,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getComparisonOperatorRuleAccess().getLessEqualEnumLiteralDeclaration_4().getEnumLiteral().getInstance();
@@ -8924,12 +9041,12 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                     }
                     break;
                 case 6 :
-                    // InternalDataDescriptionLanguage.g:3004:3: (enumLiteral_5= '<' )
+                    // InternalDataDescriptionLanguage.g:3047:3: (enumLiteral_5= '<' )
                     {
-                    // InternalDataDescriptionLanguage.g:3004:3: (enumLiteral_5= '<' )
-                    // InternalDataDescriptionLanguage.g:3005:4: enumLiteral_5= '<'
+                    // InternalDataDescriptionLanguage.g:3047:3: (enumLiteral_5= '<' )
+                    // InternalDataDescriptionLanguage.g:3048:4: enumLiteral_5= '<'
                     {
-                    enumLiteral_5=(Token)match(input,57,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_5=(Token)match(input,61,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getComparisonOperatorRuleAccess().getLessThanEnumLiteralDeclaration_5().getEnumLiteral().getInstance();
@@ -8967,7 +9084,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
 
 
     // $ANTLR start "ruleAddOrSubtractOperatorRule"
-    // InternalDataDescriptionLanguage.g:3015:1: ruleAddOrSubtractOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) ) ;
+    // InternalDataDescriptionLanguage.g:3058:1: ruleAddOrSubtractOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) ) ;
     public final Enumerator ruleAddOrSubtractOperatorRule() throws RecognitionException {
         Enumerator current = null;
 
@@ -8978,34 +9095,34 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
         	enterRule();
 
         try {
-            // InternalDataDescriptionLanguage.g:3021:2: ( ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) ) )
-            // InternalDataDescriptionLanguage.g:3022:2: ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) )
+            // InternalDataDescriptionLanguage.g:3064:2: ( ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) ) )
+            // InternalDataDescriptionLanguage.g:3065:2: ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) )
             {
-            // InternalDataDescriptionLanguage.g:3022:2: ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) )
-            int alt53=2;
-            int LA53_0 = input.LA(1);
+            // InternalDataDescriptionLanguage.g:3065:2: ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) )
+            int alt54=2;
+            int LA54_0 = input.LA(1);
 
-            if ( (LA53_0==58) ) {
-                alt53=1;
+            if ( (LA54_0==62) ) {
+                alt54=1;
             }
-            else if ( (LA53_0==59) ) {
-                alt53=2;
+            else if ( (LA54_0==63) ) {
+                alt54=2;
             }
             else {
                 if (state.backtracking>0) {state.failed=true; return current;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 53, 0, input);
+                    new NoViableAltException("", 54, 0, input);
 
                 throw nvae;
             }
-            switch (alt53) {
+            switch (alt54) {
                 case 1 :
-                    // InternalDataDescriptionLanguage.g:3023:3: (enumLiteral_0= '+' )
+                    // InternalDataDescriptionLanguage.g:3066:3: (enumLiteral_0= '+' )
                     {
-                    // InternalDataDescriptionLanguage.g:3023:3: (enumLiteral_0= '+' )
-                    // InternalDataDescriptionLanguage.g:3024:4: enumLiteral_0= '+'
+                    // InternalDataDescriptionLanguage.g:3066:3: (enumLiteral_0= '+' )
+                    // InternalDataDescriptionLanguage.g:3067:4: enumLiteral_0= '+'
                     {
-                    enumLiteral_0=(Token)match(input,58,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_0=(Token)match(input,62,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getAddOrSubtractOperatorRuleAccess().getAddEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
@@ -9019,12 +9136,12 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                     }
                     break;
                 case 2 :
-                    // InternalDataDescriptionLanguage.g:3031:3: (enumLiteral_1= '-' )
+                    // InternalDataDescriptionLanguage.g:3074:3: (enumLiteral_1= '-' )
                     {
-                    // InternalDataDescriptionLanguage.g:3031:3: (enumLiteral_1= '-' )
-                    // InternalDataDescriptionLanguage.g:3032:4: enumLiteral_1= '-'
+                    // InternalDataDescriptionLanguage.g:3074:3: (enumLiteral_1= '-' )
+                    // InternalDataDescriptionLanguage.g:3075:4: enumLiteral_1= '-'
                     {
-                    enumLiteral_1=(Token)match(input,59,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_1=(Token)match(input,63,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getAddOrSubtractOperatorRuleAccess().getSubtractEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
@@ -9062,7 +9179,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
 
 
     // $ANTLR start "ruleMultiplyDivideModuloOperatorRule"
-    // InternalDataDescriptionLanguage.g:3042:1: ruleMultiplyDivideModuloOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) ) ;
+    // InternalDataDescriptionLanguage.g:3085:1: ruleMultiplyDivideModuloOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) ) ;
     public final Enumerator ruleMultiplyDivideModuloOperatorRule() throws RecognitionException {
         Enumerator current = null;
 
@@ -9074,43 +9191,43 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
         	enterRule();
 
         try {
-            // InternalDataDescriptionLanguage.g:3048:2: ( ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) ) )
-            // InternalDataDescriptionLanguage.g:3049:2: ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) )
+            // InternalDataDescriptionLanguage.g:3091:2: ( ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) ) )
+            // InternalDataDescriptionLanguage.g:3092:2: ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) )
             {
-            // InternalDataDescriptionLanguage.g:3049:2: ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) )
-            int alt54=3;
+            // InternalDataDescriptionLanguage.g:3092:2: ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) )
+            int alt55=3;
             switch ( input.LA(1) ) {
-            case 60:
+            case 64:
                 {
-                alt54=1;
+                alt55=1;
                 }
                 break;
-            case 61:
+            case 65:
                 {
-                alt54=2;
+                alt55=2;
                 }
                 break;
-            case 62:
+            case 66:
                 {
-                alt54=3;
+                alt55=3;
                 }
                 break;
             default:
                 if (state.backtracking>0) {state.failed=true; return current;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 54, 0, input);
+                    new NoViableAltException("", 55, 0, input);
 
                 throw nvae;
             }
 
-            switch (alt54) {
+            switch (alt55) {
                 case 1 :
-                    // InternalDataDescriptionLanguage.g:3050:3: (enumLiteral_0= '*' )
+                    // InternalDataDescriptionLanguage.g:3093:3: (enumLiteral_0= '*' )
                     {
-                    // InternalDataDescriptionLanguage.g:3050:3: (enumLiteral_0= '*' )
-                    // InternalDataDescriptionLanguage.g:3051:4: enumLiteral_0= '*'
+                    // InternalDataDescriptionLanguage.g:3093:3: (enumLiteral_0= '*' )
+                    // InternalDataDescriptionLanguage.g:3094:4: enumLiteral_0= '*'
                     {
-                    enumLiteral_0=(Token)match(input,60,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_0=(Token)match(input,64,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getMultiplyEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
@@ -9124,12 +9241,12 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                     }
                     break;
                 case 2 :
-                    // InternalDataDescriptionLanguage.g:3058:3: (enumLiteral_1= '/' )
+                    // InternalDataDescriptionLanguage.g:3101:3: (enumLiteral_1= '/' )
                     {
-                    // InternalDataDescriptionLanguage.g:3058:3: (enumLiteral_1= '/' )
-                    // InternalDataDescriptionLanguage.g:3059:4: enumLiteral_1= '/'
+                    // InternalDataDescriptionLanguage.g:3101:3: (enumLiteral_1= '/' )
+                    // InternalDataDescriptionLanguage.g:3102:4: enumLiteral_1= '/'
                     {
-                    enumLiteral_1=(Token)match(input,61,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_1=(Token)match(input,65,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getDivideEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
@@ -9143,12 +9260,12 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                     }
                     break;
                 case 3 :
-                    // InternalDataDescriptionLanguage.g:3066:3: (enumLiteral_2= '%' )
+                    // InternalDataDescriptionLanguage.g:3109:3: (enumLiteral_2= '%' )
                     {
-                    // InternalDataDescriptionLanguage.g:3066:3: (enumLiteral_2= '%' )
-                    // InternalDataDescriptionLanguage.g:3067:4: enumLiteral_2= '%'
+                    // InternalDataDescriptionLanguage.g:3109:3: (enumLiteral_2= '%' )
+                    // InternalDataDescriptionLanguage.g:3110:4: enumLiteral_2= '%'
                     {
-                    enumLiteral_2=(Token)match(input,62,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_2=(Token)match(input,66,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
                       				current = grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getModuloEnumLiteralDeclaration_2().getEnumLiteral().getInstance();
@@ -9185,66 +9302,50 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
     // $ANTLR end "ruleMultiplyDivideModuloOperatorRule"
 
 
-    // $ANTLR start "ruleScaleType"
-    // InternalDataDescriptionLanguage.g:3077:1: ruleScaleType returns [Enumerator current=null] : ( (enumLiteral_0= 'nominal' ) | (enumLiteral_1= 'ordinal' ) | (enumLiteral_2= 'cardinal' ) | (enumLiteral_3= 'quotient' ) ) ;
-    public final Enumerator ruleScaleType() throws RecognitionException {
+    // $ANTLR start "ruleEnumScale"
+    // InternalDataDescriptionLanguage.g:3120:1: ruleEnumScale returns [Enumerator current=null] : ( (enumLiteral_0= 'nominal' ) | (enumLiteral_1= 'ordinal' ) ) ;
+    public final Enumerator ruleEnumScale() throws RecognitionException {
         Enumerator current = null;
 
         Token enumLiteral_0=null;
         Token enumLiteral_1=null;
-        Token enumLiteral_2=null;
-        Token enumLiteral_3=null;
 
 
         	enterRule();
 
         try {
-            // InternalDataDescriptionLanguage.g:3083:2: ( ( (enumLiteral_0= 'nominal' ) | (enumLiteral_1= 'ordinal' ) | (enumLiteral_2= 'cardinal' ) | (enumLiteral_3= 'quotient' ) ) )
-            // InternalDataDescriptionLanguage.g:3084:2: ( (enumLiteral_0= 'nominal' ) | (enumLiteral_1= 'ordinal' ) | (enumLiteral_2= 'cardinal' ) | (enumLiteral_3= 'quotient' ) )
+            // InternalDataDescriptionLanguage.g:3126:2: ( ( (enumLiteral_0= 'nominal' ) | (enumLiteral_1= 'ordinal' ) ) )
+            // InternalDataDescriptionLanguage.g:3127:2: ( (enumLiteral_0= 'nominal' ) | (enumLiteral_1= 'ordinal' ) )
             {
-            // InternalDataDescriptionLanguage.g:3084:2: ( (enumLiteral_0= 'nominal' ) | (enumLiteral_1= 'ordinal' ) | (enumLiteral_2= 'cardinal' ) | (enumLiteral_3= 'quotient' ) )
-            int alt55=4;
-            switch ( input.LA(1) ) {
-            case 63:
-                {
-                alt55=1;
-                }
-                break;
-            case 64:
-                {
-                alt55=2;
-                }
-                break;
-            case 65:
-                {
-                alt55=3;
-                }
-                break;
-            case 66:
-                {
-                alt55=4;
-                }
-                break;
-            default:
+            // InternalDataDescriptionLanguage.g:3127:2: ( (enumLiteral_0= 'nominal' ) | (enumLiteral_1= 'ordinal' ) )
+            int alt56=2;
+            int LA56_0 = input.LA(1);
+
+            if ( (LA56_0==52) ) {
+                alt56=1;
+            }
+            else if ( (LA56_0==53) ) {
+                alt56=2;
+            }
+            else {
                 if (state.backtracking>0) {state.failed=true; return current;}
                 NoViableAltException nvae =
-                    new NoViableAltException("", 55, 0, input);
+                    new NoViableAltException("", 56, 0, input);
 
                 throw nvae;
             }
-
-            switch (alt55) {
+            switch (alt56) {
                 case 1 :
-                    // InternalDataDescriptionLanguage.g:3085:3: (enumLiteral_0= 'nominal' )
+                    // InternalDataDescriptionLanguage.g:3128:3: (enumLiteral_0= 'nominal' )
                     {
-                    // InternalDataDescriptionLanguage.g:3085:3: (enumLiteral_0= 'nominal' )
-                    // InternalDataDescriptionLanguage.g:3086:4: enumLiteral_0= 'nominal'
+                    // InternalDataDescriptionLanguage.g:3128:3: (enumLiteral_0= 'nominal' )
+                    // InternalDataDescriptionLanguage.g:3129:4: enumLiteral_0= 'nominal'
                     {
-                    enumLiteral_0=(Token)match(input,63,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_0=(Token)match(input,52,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
-                      				current = grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_0, grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0());
+                      				current = grammarAccess.getEnumScaleAccess().getNominalEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
+                      				newLeafNode(enumLiteral_0, grammarAccess.getEnumScaleAccess().getNominalEnumLiteralDeclaration_0());
                       			
                     }
 
@@ -9254,54 +9355,16 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
                     }
                     break;
                 case 2 :
-                    // InternalDataDescriptionLanguage.g:3093:3: (enumLiteral_1= 'ordinal' )
+                    // InternalDataDescriptionLanguage.g:3136:3: (enumLiteral_1= 'ordinal' )
                     {
-                    // InternalDataDescriptionLanguage.g:3093:3: (enumLiteral_1= 'ordinal' )
-                    // InternalDataDescriptionLanguage.g:3094:4: enumLiteral_1= 'ordinal'
+                    // InternalDataDescriptionLanguage.g:3136:3: (enumLiteral_1= 'ordinal' )
+                    // InternalDataDescriptionLanguage.g:3137:4: enumLiteral_1= 'ordinal'
                     {
-                    enumLiteral_1=(Token)match(input,64,FOLLOW_2); if (state.failed) return current;
+                    enumLiteral_1=(Token)match(input,53,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
 
-                      				current = grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_1, grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 3 :
-                    // InternalDataDescriptionLanguage.g:3101:3: (enumLiteral_2= 'cardinal' )
-                    {
-                    // InternalDataDescriptionLanguage.g:3101:3: (enumLiteral_2= 'cardinal' )
-                    // InternalDataDescriptionLanguage.g:3102:4: enumLiteral_2= 'cardinal'
-                    {
-                    enumLiteral_2=(Token)match(input,65,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_2, grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2());
-                      			
-                    }
-
-                    }
-
-
-                    }
-                    break;
-                case 4 :
-                    // InternalDataDescriptionLanguage.g:3109:3: (enumLiteral_3= 'quotient' )
-                    {
-                    // InternalDataDescriptionLanguage.g:3109:3: (enumLiteral_3= 'quotient' )
-                    // InternalDataDescriptionLanguage.g:3110:4: enumLiteral_3= 'quotient'
-                    {
-                    enumLiteral_3=(Token)match(input,66,FOLLOW_2); if (state.failed) return current;
-                    if ( state.backtracking==0 ) {
-
-                      				current = grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3().getEnumLiteral().getInstance();
-                      				newLeafNode(enumLiteral_3, grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3());
+                      				current = grammarAccess.getEnumScaleAccess().getOrdinalEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
+                      				newLeafNode(enumLiteral_1, grammarAccess.getEnumScaleAccess().getOrdinalEnumLiteralDeclaration_1());
                       			
                     }
 
@@ -9331,7 +9394,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
         }
         return current;
     }
-    // $ANTLR end "ruleScaleType"
+    // $ANTLR end "ruleEnumScale"
 
     // $ANTLR start synpred8_InternalDataDescriptionLanguage
     public final void synpred8_InternalDataDescriptionLanguage_fragment() throws RecognitionException {   
@@ -9452,11 +9515,11 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
     protected DFA32 dfa32 = new DFA32(this);
     static final String dfa_1s = "\14\uffff";
     static final String dfa_2s = "\1\23\5\0\6\uffff";
-    static final String dfa_3s = "\1\102\5\0\6\uffff";
+    static final String dfa_3s = "\1\67\5\0\6\uffff";
     static final String dfa_4s = "\6\uffff\1\2\3\uffff\1\3\1\1";
     static final String dfa_5s = "\1\uffff\1\0\1\1\1\2\1\3\1\4\6\uffff}>";
     static final String[] dfa_6s = {
-            "\1\12\31\uffff\1\1\2\uffff\1\2\1\3\1\4\1\5\13\uffff\4\6",
+            "\1\12\31\uffff\1\1\2\uffff\1\2\1\3\1\4\1\5\4\6",
             "\1\uffff",
             "\1\uffff",
             "\1\uffff",
@@ -9584,22 +9647,22 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
     }
     static final String dfa_7s = "\2\uffff\2\7\6\uffff\2\7";
     static final String dfa_8s = "\1\4\1\uffff\2\20\4\uffff\1\7\1\uffff\2\20";
-    static final String dfa_9s = "\1\54\1\uffff\2\76\4\uffff\1\10\1\uffff\2\76";
+    static final String dfa_9s = "\1\54\1\uffff\2\102\4\uffff\1\10\1\uffff\2\102";
     static final String dfa_10s = "\1\uffff\1\1\2\uffff\1\3\1\4\1\5\1\6\1\uffff\1\2\2\uffff";
     static final String dfa_11s = "\14\uffff}>";
     static final String[] dfa_12s = {
             "\3\4\1\3\1\2\12\uffff\1\7\6\uffff\1\7\5\uffff\1\5\1\uffff\1\1\2\uffff\1\6\1\7\4\uffff\2\4",
             "",
-            "\1\4\4\uffff\1\7\5\uffff\3\7\1\uffff\1\7\1\11\1\7\1\uffff\2\7\2\uffff\1\10\14\uffff\13\7",
-            "\1\4\4\uffff\1\7\5\uffff\3\7\1\uffff\1\7\1\11\1\7\1\uffff\2\7\2\uffff\1\10\14\uffff\13\7",
+            "\1\4\4\uffff\1\7\5\uffff\3\7\1\uffff\1\7\1\11\1\7\1\uffff\2\7\2\uffff\1\10\20\uffff\13\7",
+            "\1\4\4\uffff\1\7\5\uffff\3\7\1\uffff\1\7\1\11\1\7\1\uffff\2\7\2\uffff\1\10\20\uffff\13\7",
             "",
             "",
             "",
             "",
             "\1\13\1\12",
             "",
-            "\1\4\4\uffff\1\7\5\uffff\3\7\1\uffff\1\7\1\11\1\7\1\uffff\2\7\2\uffff\1\10\14\uffff\13\7",
-            "\1\4\4\uffff\1\7\5\uffff\3\7\1\uffff\1\7\1\11\1\7\1\uffff\2\7\2\uffff\1\10\14\uffff\13\7"
+            "\1\4\4\uffff\1\7\5\uffff\3\7\1\uffff\1\7\1\11\1\7\1\uffff\2\7\2\uffff\1\10\20\uffff\13\7",
+            "\1\4\4\uffff\1\7\5\uffff\3\7\1\uffff\1\7\1\11\1\7\1\uffff\2\7\2\uffff\1\10\20\uffff\13\7"
     };
     static final short[] dfa_7 = DFA.unpackEncodedString(dfa_7s);
     static final char[] dfa_8 = DFA.unpackEncodedStringToUnsignedChars(dfa_8s);
@@ -9634,34 +9697,34 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalAntlr
     public static final BitSet FOLLOW_5 = new BitSet(new long[]{0x0000000000010000L});
     public static final BitSet FOLLOW_6 = new BitSet(new long[]{0x00000000005A0000L});
     public static final BitSet FOLLOW_7 = new BitSet(new long[]{0x0000000000040000L});
-    public static final BitSet FOLLOW_8 = new BitSet(new long[]{0x8000200000580000L,0x0000000000000007L});
-    public static final BitSet FOLLOW_9 = new BitSet(new long[]{0x800F200000580000L,0x0000000000000007L});
+    public static final BitSet FOLLOW_8 = new BitSet(new long[]{0x00F0200000580000L});
+    public static final BitSet FOLLOW_9 = new BitSet(new long[]{0x00FF200000580000L});
     public static final BitSet FOLLOW_10 = new BitSet(new long[]{0x0000000000400180L});
     public static final BitSet FOLLOW_11 = new BitSet(new long[]{0x0000000000200000L});
-    public static final BitSet FOLLOW_12 = new BitSet(new long[]{0x8000200000000000L,0x0000000000000007L});
+    public static final BitSet FOLLOW_12 = new BitSet(new long[]{0x00F0200000000000L});
     public static final BitSet FOLLOW_13 = new BitSet(new long[]{0x0000000000800000L});
     public static final BitSet FOLLOW_14 = new BitSet(new long[]{0x000F200000000000L});
     public static final BitSet FOLLOW_15 = new BitSet(new long[]{0x0000000000080000L});
     public static final BitSet FOLLOW_16 = new BitSet(new long[]{0x0000000001000000L});
     public static final BitSet FOLLOW_17 = new BitSet(new long[]{0x0000000002800000L});
-    public static final BitSet FOLLOW_18 = new BitSet(new long[]{0x800F200000000000L,0x0000000000000007L});
+    public static final BitSet FOLLOW_18 = new BitSet(new long[]{0x00FF200000000000L});
     public static final BitSet FOLLOW_19 = new BitSet(new long[]{0x0000200000080000L});
     public static final BitSet FOLLOW_20 = new BitSet(new long[]{0x0000000004000000L});
     public static final BitSet FOLLOW_21 = new BitSet(new long[]{0x0000000008000002L});
-    public static final BitSet FOLLOW_22 = new BitSet(new long[]{0x0C001865440801F0L});
+    public static final BitSet FOLLOW_22 = new BitSet(new long[]{0xC0001865440801F0L});
     public static final BitSet FOLLOW_23 = new BitSet(new long[]{0x0000000010000002L});
     public static final BitSet FOLLOW_24 = new BitSet(new long[]{0x0000000020000002L});
-    public static final BitSet FOLLOW_25 = new BitSet(new long[]{0x0C001865040801F0L});
-    public static final BitSet FOLLOW_26 = new BitSet(new long[]{0x03F0000000000002L});
-    public static final BitSet FOLLOW_27 = new BitSet(new long[]{0x0C001865040801F2L});
-    public static final BitSet FOLLOW_28 = new BitSet(new long[]{0x7000000000000002L});
+    public static final BitSet FOLLOW_25 = new BitSet(new long[]{0xC0001865040801F0L});
+    public static final BitSet FOLLOW_26 = new BitSet(new long[]{0x3F00000000000002L});
+    public static final BitSet FOLLOW_27 = new BitSet(new long[]{0xC0001865040801F2L});
+    public static final BitSet FOLLOW_28 = new BitSet(new long[]{0x0000000000000002L,0x0000000000000007L});
     public static final BitSet FOLLOW_29 = new BitSet(new long[]{0x0000000080000002L});
     public static final BitSet FOLLOW_30 = new BitSet(new long[]{0x0000000200000000L});
-    public static final BitSet FOLLOW_31 = new BitSet(new long[]{0x0C001875440801F0L});
+    public static final BitSet FOLLOW_31 = new BitSet(new long[]{0xC0001875440801F0L});
     public static final BitSet FOLLOW_32 = new BitSet(new long[]{0x0000001800000000L});
     public static final BitSet FOLLOW_33 = new BitSet(new long[]{0x0000000000000010L});
     public static final BitSet FOLLOW_34 = new BitSet(new long[]{0x0000000100000000L});
-    public static final BitSet FOLLOW_35 = new BitSet(new long[]{0x0C001867440801F0L});
+    public static final BitSet FOLLOW_35 = new BitSet(new long[]{0xC0001867440801F0L});
     public static final BitSet FOLLOW_36 = new BitSet(new long[]{0x0000000A00000000L});
     public static final BitSet FOLLOW_37 = new BitSet(new long[]{0x0000008000000000L});
     public static final BitSet FOLLOW_38 = new BitSet(new long[]{0x0000008000000002L});

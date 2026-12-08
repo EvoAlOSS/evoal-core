@@ -29,7 +29,6 @@
 'abstract'=18
 'array'=36
 'boolean'=34
-'cardinal'=71
 'const'=41
 'data'=28
 'def'=37
@@ -47,7 +46,6 @@
 'optional'=22
 'ordinal'=70
 'path'=29
-'quotient'=72
 'real'=33
 'self'=49
 'string'=30
@@ -123,5 +121,3 @@ T__67=67
 T__68=68
 T__69=69
 T__70=70
-T__71=71
-T__72=72

@@ -600,9 +600,9 @@ ruleTargetGoalRule returns [EObject current=null]
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getTargetGoalRuleAccess().getValueLiteralRuleParserRuleCall_3_1_0());
+						newCompositeNode(grammarAccess.getTargetGoalRuleAccess().getValueExpressionRuleParserRuleCall_3_1_0());
 					}
-					lv_value_4_0=ruleLiteralRule
+					lv_value_4_0=ruleExpressionRule
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getTargetGoalRuleRule());
@@ -611,7 +611,7 @@ ruleTargetGoalRule returns [EObject current=null]
 							$current,
 							"value",
 							lv_value_4_0,
-							"de.evoal.languages.base.dsl.BaseLanguage.LiteralRule");
+							"de.evoal.languages.base.dsl.BaseLanguage.ExpressionRule");
 						afterParserOrEnumRuleCall();
 					}
 				)

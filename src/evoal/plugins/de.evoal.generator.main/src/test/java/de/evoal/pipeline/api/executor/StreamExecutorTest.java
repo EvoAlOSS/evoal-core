@@ -163,6 +163,21 @@ public class StreamExecutorTest {
     }
 
     @Test
+    public void aPipelineStartsWithTheFirstComponentBehindEmptyPipelines() {
+        // given
+        final PipelineComposite empty = pipeline();
+        final PipelineComposite nested = pipeline(empty);
+        final Recorder recorder = new Recorder(x);
+        final PipelineComposite pipeline = pipeline(nested, empty, new Counter(), new Limit(2), recorder);
+
+        // when
+        new StreamExecutor().execute(pipeline);
+
+        // then
+        Assertions.assertEquals(List.of(0.0, 1.0), recorder.values);
+    }
+
+    @Test
     public void aFilterThatDropsTooManyRowsInARowStopsTheRun() {
         final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
                 () -> new StreamExecutor().execute(pipeline(new Counter(), new Condition(3, value -> value >= 100.0), new Limit(4))));

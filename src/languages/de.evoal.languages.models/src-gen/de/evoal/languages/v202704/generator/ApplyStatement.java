@@ -3,7 +3,7 @@
  */
 package de.evoal.languages.v202704.generator;
 
-import de.evoal.languages.v202704.base.expressions.Literal;
+import de.evoal.languages.v202704.base.expressions.Expression;
 
 import de.evoal.languages.v202704.execution.Statement;
 
@@ -57,12 +57,12 @@ public interface ApplyStatement extends Statement
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>Count</em>' containment reference.
-	 * @see #setCount(Literal)
+	 * @see #setCount(Expression)
 	 * @see de.evoal.languages.v202704.generator.GeneratorPackage#getApplyStatement_Count()
 	 * @model containment="true"
 	 * @generated
 	 */
-	Literal getCount();
+	Expression getCount();
 
 	/**
 	 * Sets the value of the '{@link de.evoal.languages.v202704.generator.ApplyStatement#getCount <em>Count</em>}' containment reference.
@@ -72,7 +72,7 @@ public interface ApplyStatement extends Statement
 	 * @see #getCount()
 	 * @generated
 	 */
-	void setCount(Literal value);
+	void setCount(Expression value);
 
 	/**
 	 * Returns the value of the '<em><b>All</b></em>' attribute.

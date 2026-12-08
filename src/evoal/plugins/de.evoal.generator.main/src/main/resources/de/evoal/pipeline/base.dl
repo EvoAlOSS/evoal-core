@@ -58,7 +58,8 @@ module 'de.evoal.pipeline.base' {
      * Function for calling the pipeline-based generator: <code>write ... with n samples</code>.
      *
      * @param filename The filename to write.
-     * @param count The number of data points to write, not negative. They are counted after the
+     * @param count The number of data points to write, a whole number that is not negative. Any
+     *   other value stops the run before the file is created. The data points are counted after the
      *   filters. If a component with @Finite has no more rows before, the run stops.
      * @param pipelines The pipelines to execute for data generation.
      */

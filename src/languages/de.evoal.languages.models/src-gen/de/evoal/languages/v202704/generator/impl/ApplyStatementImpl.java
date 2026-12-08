@@ -3,7 +3,7 @@
  */
 package de.evoal.languages.v202704.generator.impl;
 
-import de.evoal.languages.v202704.base.expressions.Literal;
+import de.evoal.languages.v202704.base.expressions.Expression;
 
 import de.evoal.languages.v202704.execution.impl.StatementImpl;
 
@@ -71,7 +71,7 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement
 	 * @generated
 	 * @ordered
 	 */
-	protected Literal count;
+	protected Expression count;
 
 	/**
 	 * The default value of the '{@link #isAll() <em>All</em>}' attribute.
@@ -155,7 +155,7 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement
 	 * @generated
 	 */
 	@Override
-	public Literal getCount()
+	public Expression getCount()
 	{
 		return count;
 	}
@@ -165,9 +165,9 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetCount(Literal newCount, NotificationChain msgs)
+	public NotificationChain basicSetCount(Expression newCount, NotificationChain msgs)
 	{
-		Literal oldCount = count;
+		Expression oldCount = count;
 		count = newCount;
 		if (eNotificationRequired())
 		{
@@ -183,7 +183,7 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement
 	 * @generated
 	 */
 	@Override
-	public void setCount(Literal newCount)
+	public void setCount(Expression newCount)
 	{
 		if (newCount != count)
 		{
@@ -292,7 +292,7 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement
 				setFile((String)newValue);
 				return;
 			case GeneratorPackage.APPLY_STATEMENT__COUNT:
-				setCount((Literal)newValue);
+				setCount((Expression)newValue);
 				return;
 			case GeneratorPackage.APPLY_STATEMENT__ALL:
 				setAll((Boolean)newValue);
@@ -319,7 +319,7 @@ public class ApplyStatementImpl extends StatementImpl implements ApplyStatement
 				setFile(FILE_EDEFAULT);
 				return;
 			case GeneratorPackage.APPLY_STATEMENT__COUNT:
-				setCount((Literal)null);
+				setCount((Expression)null);
 				return;
 			case GeneratorPackage.APPLY_STATEMENT__ALL:
 				setAll(ALL_EDEFAULT);

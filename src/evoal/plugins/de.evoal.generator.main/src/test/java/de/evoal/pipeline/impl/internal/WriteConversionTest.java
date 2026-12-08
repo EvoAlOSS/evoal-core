@@ -43,7 +43,7 @@ public class WriteConversionTest {
     /**
      * Converts a module whose configurations have to be transformed, e.g. those of steps.
      */
-    static PipelineModule convert(final GeneratorModule module) {
+    public static PipelineModule convert(final GeneratorModule module) {
         final Space space = new Space(new EClassProvider().eClassFor(module));
         final GeneratorModelTransformer transformer = new GeneratorModelTransformer();
 

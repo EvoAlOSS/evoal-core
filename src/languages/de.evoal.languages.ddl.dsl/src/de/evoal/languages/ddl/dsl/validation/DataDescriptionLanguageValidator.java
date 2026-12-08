@@ -33,16 +33,4 @@ public class DataDescriptionLanguageValidator extends AbstractDataDescriptionLan
 	public void checkModule(final DataDescriptionModule module) {
 		ModuleValidator.check(module, module.getName(), "ddl", msg -> error(msg, module, BasePackage.Literals.MODULE__NAME));
 	}
-	
-	/*
-	@Check(CheckType.FAST)
-	public void checkEnumTypeDefinition(final EnumDefinition def) {
-		if(ScaleType.CARDINAL.equals(def.getScale())) {
-			error("An enum should not be cardinal.", def, DdlPackage.eINSTANCE.getDataTypeDefinition_Scale());
-		} else if(ScaleType.QUOTIENT.equals(def.getScale())) {
-			error("An enum should not be quotient.", def, DdlPackage.eINSTANCE.getDataTypeDefinition_Scale());
-		}
-
-	}
-	*/
 }

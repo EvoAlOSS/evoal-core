@@ -656,8 +656,10 @@ converted, so the configuration refers to a feature with the name and type of th
    2^53 are exact),
 2. the `DirectionStep`, derived from the goals: `minimise` keeps `v`, `maximise` gives
    `-v`, and `optimise ... towards t with d` gives the distance `d(v, t)` (DL type
-   `'target-distance'`: `distance`, `'squared-distance'`, `'relative-distance'`). With
-   `towards target`, `t` is the current target point of an evaluation,
+   `'target-distance'`: `distance`, `'squared-distance'`, `'relative-distance'`). `t` is an
+   expression, e.g. `-1.0`, `1 / 3` or a constant, which `OptimisationModelTransformer` evaluates
+   when it loads the file. It rejects a value that is no finite number. With `towards target`,
+   `t` is the current target point of an evaluation,
 3. the steps of `'fitness-pipeline'` of the algorithm, in their order, each on the result
    of the previous one.
 

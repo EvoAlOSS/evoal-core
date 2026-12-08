@@ -167,7 +167,7 @@ ruleMachineLearningModuleRule returns [EObject current=null]
 					afterParserOrEnumRuleCall();
 				}
 			)
-		)
+		)?
 		(
 			(
 				{
@@ -186,7 +186,7 @@ ruleMachineLearningModuleRule returns [EObject current=null]
 					afterParserOrEnumRuleCall();
 				}
 			)
-		)
+		)?
 		otherlv_7='specify'
 		{
 			newLeafNode(otherlv_7, grammarAccess.getMachineLearningModuleRuleAccess().getSpecifyKeyword_7());
@@ -1931,9 +1931,9 @@ ruleApplyStatementRule returns [EObject current=null]
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_1_0());
+						newCompositeNode(grammarAccess.getApplyStatementRuleAccess().getCountExpressionRuleParserRuleCall_3_1_0());
 					}
-					lv_count_4_0=ruleLiteralRule
+					lv_count_4_0=ruleExpressionRule
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getApplyStatementRuleRule());
@@ -1942,7 +1942,7 @@ ruleApplyStatementRule returns [EObject current=null]
 							$current,
 							"count",
 							lv_count_4_0,
-							"de.evoal.languages.base.dsl.BaseLanguage.LiteralRule");
+							"de.evoal.languages.base.dsl.BaseLanguage.ExpressionRule");
 						afterParserOrEnumRuleCall();
 					}
 				)

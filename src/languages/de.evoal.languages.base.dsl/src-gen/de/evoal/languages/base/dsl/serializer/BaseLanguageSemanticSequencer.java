@@ -504,7 +504,7 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	 *     EnumTypeDefinitionRule returns EnumDefinition
 	 *
 	 * Constraint:
-	 *     (constraints+=ConstraintRule* scale=ScaleType name=StringOrId literals+=EnumLiteralRule literals+=EnumLiteralRule*)
+	 *     (constraints+=ConstraintRule* scale=EnumScale name=StringOrId literals+=EnumLiteralRule literals+=EnumLiteralRule*)
 	 * </pre>
 	 */
 	protected void sequence_EnumTypeDefinitionRule(ISerializationContext context, EnumDefinition semanticObject) {

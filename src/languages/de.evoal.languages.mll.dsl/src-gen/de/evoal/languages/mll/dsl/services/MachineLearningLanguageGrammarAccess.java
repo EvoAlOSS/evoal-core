@@ -77,8 +77,8 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		//    (imports += ImportRule)*
 		//    "module" name = QualifiedName "{"
 		//        task = TaskDescriptionRule
-		//        validation=ValidationPipelineDefinitionRule
-		//        preparation=PreparationPipelineDefinitionRule
+		//        (validation = ValidationPipelineDefinitionRule)?
+		//        (preparation = PreparationPipelineDefinitionRule)?
 		//        'specify' 'model' model = InstanceLiteralRule
 		//        (
 		//            'specify' 'gof'
@@ -99,8 +99,8 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		//(imports += ImportRule)*
 		//"module" name = QualifiedName "{"
 		//    task = TaskDescriptionRule
-		//    validation=ValidationPipelineDefinitionRule
-		//    preparation=PreparationPipelineDefinitionRule
+		//    (validation = ValidationPipelineDefinitionRule)?
+		//    (preparation = PreparationPipelineDefinitionRule)?
 		//    'specify' 'model' model = InstanceLiteralRule
 		//    (
 		//        'specify' 'gof'
@@ -141,13 +141,13 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		//TaskDescriptionRule
 		public RuleCall getTaskTaskDescriptionRuleParserRuleCall_4_0() { return cTaskTaskDescriptionRuleParserRuleCall_4_0; }
 		
-		//validation=ValidationPipelineDefinitionRule
+		//(validation = ValidationPipelineDefinitionRule)?
 		public Assignment getValidationAssignment_5() { return cValidationAssignment_5; }
 		
 		//ValidationPipelineDefinitionRule
 		public RuleCall getValidationValidationPipelineDefinitionRuleParserRuleCall_5_0() { return cValidationValidationPipelineDefinitionRuleParserRuleCall_5_0; }
 		
-		//preparation=PreparationPipelineDefinitionRule
+		//(preparation = PreparationPipelineDefinitionRule)?
 		public Assignment getPreparationAssignment_6() { return cPreparationAssignment_6; }
 		
 		//PreparationPipelineDefinitionRule
@@ -912,8 +912,8 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	//    (imports += ImportRule)*
 	//    "module" name = QualifiedName "{"
 	//        task = TaskDescriptionRule
-	//        validation=ValidationPipelineDefinitionRule
-	//        preparation=PreparationPipelineDefinitionRule
+	//        (validation = ValidationPipelineDefinitionRule)?
+	//        (preparation = PreparationPipelineDefinitionRule)?
 	//        'specify' 'model' model = InstanceLiteralRule
 	//        (
 	//            'specify' 'gof'
@@ -1186,7 +1186,7 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	//ApplyStatementRule returns ApplyStatement:
-	//    'write' file = STRING 'with' (all ?= 'all' | count = LiteralRule) 'samples' 'from' 'executing'
+	//    'write' file = STRING 'with' (all ?= 'all' | count = ExpressionRule) 'samples' 'from' 'executing'
 	//    '[' pipelines += [PipelineDefinition|StringOrId] (',' pipelines += [PipelineDefinition|StringOrId])* ']' ';'
 	//;
 	public GeneratorDSLGrammarAccess.ApplyStatementRuleElements getApplyStatementRuleAccess() {
@@ -1679,7 +1679,7 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	
 	//EnumTypeDefinitionRule returns EnumDefinition:
 	//    (constraints += ConstraintRule)*
-	//    scale = ScaleType
+	//    scale = EnumScale
 	//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
 	//    ';'
 	//;
@@ -1702,18 +1702,15 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getEnumLiteralRuleAccess().getRule();
 	}
 	
-	//enum ScaleType returns ScaleType:
-	//    Nominal = 'nominal' |
-	//    Ordinal = 'ordinal' |
-	//    Cardinal = 'cardinal' |
-	//    Quotient = 'quotient'
+	//enum EnumScale returns ScaleType:
+	//    Nominal = 'nominal' | Ordinal = 'ordinal'
 	//;
-	public BaseLanguageGrammarAccess.ScaleTypeElements getScaleTypeAccess() {
-		return gaBaseLanguage.getScaleTypeAccess();
+	public BaseLanguageGrammarAccess.EnumScaleElements getEnumScaleAccess() {
+		return gaBaseLanguage.getEnumScaleAccess();
 	}
 	
-	public EnumRule getScaleTypeRule() {
-		return getScaleTypeAccess().getRule();
+	public EnumRule getEnumScaleRule() {
+		return getEnumScaleAccess().getRule();
 	}
 	
 	//ImportRule returns Import:

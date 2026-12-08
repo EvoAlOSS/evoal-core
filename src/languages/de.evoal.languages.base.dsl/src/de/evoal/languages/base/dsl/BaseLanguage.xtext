@@ -202,7 +202,7 @@ ConstraintRule returns Instance:
 
 EnumTypeDefinitionRule returns EnumDefinition:
 	(constraints += ConstraintRule)*
-	scale = ScaleType
+	scale = EnumScale
 	'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
 	';'
 ;
@@ -211,11 +211,8 @@ EnumLiteralRule returns EnumLiteralDefinition:
 	name = StringOrId
 ;
 
-enum ScaleType returns ScaleType:
-	Nominal = 'nominal' |
-	Ordinal = 'ordinal' |
-	Cardinal = 'cardinal' |
-	Quotient = 'quotient'
+enum EnumScale returns ScaleType:
+	Nominal = 'nominal' | Ordinal = 'ordinal'
 ;
 
 ImportRule returns Import:

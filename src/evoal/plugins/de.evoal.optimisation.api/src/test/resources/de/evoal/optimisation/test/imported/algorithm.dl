@@ -5,4 +5,14 @@ module de.evoal.optimisation.test.imported.algorithm {
      * An algorithm type for the tests of problems from imported OL modules.
      */
     type 'test-algorithm' extends algorithm {}
+
+    /**
+     * A target of a goal.
+     */
+    const real 'test-target' := 2.5;
+
+    /**
+     * A function, which is no target of a goal.
+     */
+    def real 'test-function'();
 }

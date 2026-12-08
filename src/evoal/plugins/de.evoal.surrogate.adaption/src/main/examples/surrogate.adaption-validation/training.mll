@@ -32,8 +32,6 @@ module 'training' {
 		}
 	]
 
-	specify preparation steps []
-
 	specify model 'linear-regression' {}
 
 	specify gof begin

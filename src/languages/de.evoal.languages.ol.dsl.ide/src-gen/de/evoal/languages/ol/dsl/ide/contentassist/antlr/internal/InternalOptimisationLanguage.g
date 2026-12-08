@@ -5959,9 +5959,9 @@ rule__TargetGoalRule__ValueAssignment_3_1
 	}
 :
 	(
-		{ before(grammarAccess.getTargetGoalRuleAccess().getValueLiteralRuleParserRuleCall_3_1_0()); }
-		ruleLiteralRule
-		{ after(grammarAccess.getTargetGoalRuleAccess().getValueLiteralRuleParserRuleCall_3_1_0()); }
+		{ before(grammarAccess.getTargetGoalRuleAccess().getValueExpressionRuleParserRuleCall_3_1_0()); }
+		ruleExpressionRule
+		{ after(grammarAccess.getTargetGoalRuleAccess().getValueExpressionRuleParserRuleCall_3_1_0()); }
 	)
 ;
 finally {

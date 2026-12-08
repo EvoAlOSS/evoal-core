@@ -71,7 +71,7 @@ CounterRangeRule returns execution::CounterRange:
 ;
 
 ApplyStatementRule returns ApplyStatement:
-	'write' file = STRING 'with' (all ?= 'all' | count = LiteralRule) 'samples' 'from' 'executing'
+	'write' file = STRING 'with' (all ?= 'all' | count = ExpressionRule) 'samples' 'from' 'executing'
 	'[' pipelines += [PipelineDefinition|StringOrId] (',' pipelines += [PipelineDefinition|StringOrId])* ']' ';'
 ;
 

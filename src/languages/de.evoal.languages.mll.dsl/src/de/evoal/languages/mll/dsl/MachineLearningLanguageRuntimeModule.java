@@ -5,6 +5,7 @@
 package de.evoal.languages.mll.dsl;
 
 import org.eclipse.xtext.conversion.IValueConverterService;
+import org.eclipse.xtext.linking.ILinker;
 import org.eclipse.xtext.naming.IQualifiedNameProvider;
 import org.eclipse.xtext.resource.IDefaultResourceDescriptionStrategy;
 import org.eclipse.xtext.scoping.IGlobalScopeProvider;
@@ -12,6 +13,7 @@ import org.eclipse.xtext.scoping.impl.AbstractDeclarativeScopeProvider;
 import org.eclipse.xtext.scoping.impl.DefaultGlobalScopeProvider;
 import org.eclipse.xtext.scoping.impl.ImportUriResolver;
 
+import de.evoal.languages.mll.dsl.linking.MachineLearningLanguageLinker;
 import de.evoal.languages.mll.dsl.scoping.MachineLearningLanguageLocalScopeProvider;
 import de.evoal.languages.mll.dsl.scoping.MachineLearningLanguageResourceDescriptionStrategy;
 import de.evoal.languages.utils.converter.ValueConverterService;
@@ -43,6 +45,11 @@ public class MachineLearningLanguageRuntimeModule extends AbstractMachineLearnin
 				.to(MachineLearningLanguageLocalScopeProvider.class);
 	}
 	
+	@Override
+	public Class<? extends ILinker> bindILinker() {
+		return MachineLearningLanguageLinker.class;
+	}
+
 	@Override
 	public Class<? extends IQualifiedNameProvider> bindIQualifiedNameProvider() {
 		return VariableNameProvider.class;

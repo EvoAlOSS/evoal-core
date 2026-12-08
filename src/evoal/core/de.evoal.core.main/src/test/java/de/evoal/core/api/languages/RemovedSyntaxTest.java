@@ -130,8 +130,8 @@ public class RemovedSyntaxTest {
                 "test.ol | value and tree | module value { specify problem tree { search for data value "
                 + "map with value { tree := 1.0; } and minimise data tree } }",
                 "test.mll | value and tree | module value { specify learning-task { input features value "
-                + "output features tree learning from [\"a\"] serialise to \"b\" } specify validation steps [ ] "
-                + "specify preparation steps [ ] specify model value { tree := 1.0; } }"
+                + "output features tree learning from [\"a\"] serialise to \"b\" } "
+                + "specify model value { tree := 1.0; } }"
         })
         public void itNeedsNoQuotes(final String fileName, final String name, final String text) {
             // when

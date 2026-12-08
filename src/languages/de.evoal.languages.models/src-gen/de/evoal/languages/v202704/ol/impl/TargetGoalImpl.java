@@ -3,8 +3,8 @@
  */
 package de.evoal.languages.v202704.ol.impl;
 
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
-import de.evoal.languages.v202704.base.expressions.Literal;
 
 import de.evoal.languages.v202704.ol.Direction;
 import de.evoal.languages.v202704.ol.OLPackage;
@@ -43,7 +43,7 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal
 	 * @generated
 	 * @ordered
 	 */
-	protected Literal value;
+	protected Expression value;
 
 	/**
 	 * The default value of the '{@link #isFromEvaluation() <em>From Evaluation</em>}' attribute.
@@ -102,7 +102,7 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal
 	 * @generated
 	 */
 	@Override
-	public Literal getValue()
+	public Expression getValue()
 	{
 		return value;
 	}
@@ -112,9 +112,9 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetValue(Literal newValue, NotificationChain msgs)
+	public NotificationChain basicSetValue(Expression newValue, NotificationChain msgs)
 	{
-		Literal oldValue = value;
+		Expression oldValue = value;
 		value = newValue;
 		if (eNotificationRequired())
 		{
@@ -130,7 +130,7 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal
 	 * @generated
 	 */
 	@Override
-	public void setValue(Literal newValue)
+	public void setValue(Expression newValue)
 	{
 		if (newValue != value)
 		{
@@ -281,7 +281,7 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal
 		switch (featureID)
 		{
 			case OLPackage.TARGET_GOAL__VALUE:
-				setValue((Literal)newValue);
+				setValue((Expression)newValue);
 				return;
 			case OLPackage.TARGET_GOAL__FROM_EVALUATION:
 				setFromEvaluation((Boolean)newValue);
@@ -304,7 +304,7 @@ public class TargetGoalImpl extends OptimisationGoalImpl implements TargetGoal
 		switch (featureID)
 		{
 			case OLPackage.TARGET_GOAL__VALUE:
-				setValue((Literal)null);
+				setValue((Expression)null);
 				return;
 			case OLPackage.TARGET_GOAL__FROM_EVALUATION:
 				setFromEvaluation(FROM_EVALUATION_EDEFAULT);

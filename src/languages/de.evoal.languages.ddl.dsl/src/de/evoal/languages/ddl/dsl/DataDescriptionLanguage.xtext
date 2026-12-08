@@ -23,6 +23,13 @@ enum RepresentationType returns definitions::RepresentationType:
 	Boolean = 'boolean' |
 	String = 'string';
 
+enum ScaleType returns definitions::ScaleType:
+	Nominal = 'nominal' |
+	Ordinal = 'ordinal' |
+	Cardinal = 'cardinal' |
+	Quotient = 'quotient'
+;
+
 DataTypeDefinitionRule returns definitions::Definition:
 	BaseDataTypeTypeDefinitionRule | EnumTypeDefinitionRule
 ;

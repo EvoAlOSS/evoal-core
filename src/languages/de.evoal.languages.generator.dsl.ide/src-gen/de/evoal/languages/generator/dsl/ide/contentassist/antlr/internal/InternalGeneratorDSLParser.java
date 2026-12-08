@@ -4846,7 +4846,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalContentAssistPar
             if ( (LA4_0==67) ) {
                 alt4=1;
             }
-            else if ( ((LA4_0>=RULE_ID && LA4_0<=RULE_INT)||LA4_0==17||LA4_0==68) ) {
+            else if ( ((LA4_0>=RULE_ID && LA4_0<=RULE_INT)||LA4_0==17||(LA4_0>=24 && LA4_0<=25)||LA4_0==33||LA4_0==53||LA4_0==58||(LA4_0>=60 && LA4_0<=61)||(LA4_0>=63 && LA4_0<=64)||LA4_0==68) ) {
                 alt4=2;
             }
             else {
@@ -24418,28 +24418,28 @@ public class InternalGeneratorDSLParser extends AbstractInternalContentAssistPar
 
 
     // $ANTLR start "rule__ApplyStatementRule__CountAssignment_3_1"
-    // InternalGeneratorDSL.g:7469:1: rule__ApplyStatementRule__CountAssignment_3_1 : ( ruleLiteralRule ) ;
+    // InternalGeneratorDSL.g:7469:1: rule__ApplyStatementRule__CountAssignment_3_1 : ( ruleExpressionRule ) ;
     public final void rule__ApplyStatementRule__CountAssignment_3_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalGeneratorDSL.g:7473:1: ( ( ruleLiteralRule ) )
-            // InternalGeneratorDSL.g:7474:2: ( ruleLiteralRule )
+            // InternalGeneratorDSL.g:7473:1: ( ( ruleExpressionRule ) )
+            // InternalGeneratorDSL.g:7474:2: ( ruleExpressionRule )
             {
-            // InternalGeneratorDSL.g:7474:2: ( ruleLiteralRule )
-            // InternalGeneratorDSL.g:7475:3: ruleLiteralRule
+            // InternalGeneratorDSL.g:7474:2: ( ruleExpressionRule )
+            // InternalGeneratorDSL.g:7475:3: ruleExpressionRule
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_1_0()); 
+               before(grammarAccess.getApplyStatementRuleAccess().getCountExpressionRuleParserRuleCall_3_1_0()); 
             }
             pushFollow(FOLLOW_2);
-            ruleLiteralRule();
+            ruleExpressionRule();
 
             state._fsp--;
             if (state.failed) return ;
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_1_0()); 
+               after(grammarAccess.getApplyStatementRuleAccess().getCountExpressionRuleParserRuleCall_3_1_0()); 
             }
 
             }
@@ -26658,16 +26658,16 @@ public class InternalGeneratorDSLParser extends AbstractInternalContentAssistPar
     static final String[] dfa_7s = {
             "\1\3\1\2\3\4\10\uffff\1\4\17\uffff\1\1\23\uffff\1\5\6\uffff\1\6\1\7\1\uffff\2\7\3\uffff\1\4",
             "",
-            "\13\7\1\uffff\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\6\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10",
-            "\13\7\1\uffff\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\6\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10",
+            "\13\7\1\uffff\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\3\uffff\1\7\2\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10",
+            "\13\7\1\uffff\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\3\uffff\1\7\2\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10",
             "",
             "",
             "",
             "",
             "\1\13\1\12",
             "",
-            "\13\7\1\uffff\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\6\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10",
-            "\13\7\1\uffff\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\6\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10"
+            "\13\7\1\uffff\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\3\uffff\1\7\2\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10",
+            "\13\7\1\uffff\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\3\uffff\1\7\2\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10"
     };
 
     static final short[] dfa_1 = DFA.unpackEncodedString(dfa_1s);
@@ -26727,7 +26727,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalContentAssistPar
     public static final BitSet FOLLOW_28 = new BitSet(new long[]{0x0000000400000000L});
     public static final BitSet FOLLOW_29 = new BitSet(new long[]{0x0000000000000040L});
     public static final BitSet FOLLOW_30 = new BitSet(new long[]{0x0002000000000000L});
-    public static final BitSet FOLLOW_31 = new BitSet(new long[]{0x00000000000201F0L,0x0000000000000018L});
+    public static final BitSet FOLLOW_31 = new BitSet(new long[]{0xB4200002030201F0L,0x0000000000000019L});
     public static final BitSet FOLLOW_32 = new BitSet(new long[]{0x0004000000000000L});
     public static final BitSet FOLLOW_33 = new BitSet(new long[]{0x0008000000000000L});
     public static final BitSet FOLLOW_34 = new BitSet(new long[]{0x0010000000000000L});

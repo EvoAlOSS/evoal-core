@@ -323,20 +323,20 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 		private final Assignment cFromEvaluationAssignment_3_0 = (Assignment)cAlternatives_3.eContents().get(0);
 		private final Keyword cFromEvaluationTargetKeyword_3_0_0 = (Keyword)cFromEvaluationAssignment_3_0.eContents().get(0);
 		private final Assignment cValueAssignment_3_1 = (Assignment)cAlternatives_3.eContents().get(1);
-		private final RuleCall cValueLiteralRuleParserRuleCall_3_1_0 = (RuleCall)cValueAssignment_3_1.eContents().get(0);
+		private final RuleCall cValueExpressionRuleParserRuleCall_3_1_0 = (RuleCall)cValueAssignment_3_1.eContents().get(0);
 		private final Keyword cWithKeyword_4 = (Keyword)cGroup.eContents().get(4);
 		private final Assignment cDistanceAssignment_5 = (Assignment)cGroup.eContents().get(5);
 		private final RuleCall cDistanceInstanceLiteralRuleParserRuleCall_5_0 = (RuleCall)cDistanceAssignment_5.eContents().get(0);
 		
 		//TargetGoalRule returns TargetGoal:
 		//    'optimise' data=TypeDefinitionReferenceRule
-		//    'towards' (fromEvaluation?='target' | value=LiteralRule)
+		//    'towards' (fromEvaluation ?= 'target' | value = ExpressionRule)
 		//    'with' distance=InstanceLiteralRule
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
 		//'optimise' data=TypeDefinitionReferenceRule
-		//'towards' (fromEvaluation?='target' | value=LiteralRule)
+		//'towards' (fromEvaluation ?= 'target' | value = ExpressionRule)
 		//'with' distance=InstanceLiteralRule
 		public Group getGroup() { return cGroup; }
 		
@@ -352,20 +352,20 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 		//'towards'
 		public Keyword getTowardsKeyword_2() { return cTowardsKeyword_2; }
 		
-		//(fromEvaluation?='target' | value=LiteralRule)
+		//(fromEvaluation ?= 'target' | value = ExpressionRule)
 		public Alternatives getAlternatives_3() { return cAlternatives_3; }
 		
-		//fromEvaluation?='target'
+		//fromEvaluation ?= 'target'
 		public Assignment getFromEvaluationAssignment_3_0() { return cFromEvaluationAssignment_3_0; }
 		
 		//'target'
 		public Keyword getFromEvaluationTargetKeyword_3_0_0() { return cFromEvaluationTargetKeyword_3_0_0; }
 		
-		//value=LiteralRule
+		//value = ExpressionRule
 		public Assignment getValueAssignment_3_1() { return cValueAssignment_3_1; }
 		
-		//LiteralRule
-		public RuleCall getValueLiteralRuleParserRuleCall_3_1_0() { return cValueLiteralRuleParserRuleCall_3_1_0; }
+		//ExpressionRule
+		public RuleCall getValueExpressionRuleParserRuleCall_3_1_0() { return cValueExpressionRuleParserRuleCall_3_1_0; }
 		
 		//'with'
 		public Keyword getWithKeyword_4() { return cWithKeyword_4; }
@@ -595,7 +595,7 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	
 	//TargetGoalRule returns TargetGoal:
 	//    'optimise' data=TypeDefinitionReferenceRule
-	//    'towards' (fromEvaluation?='target' | value=LiteralRule)
+	//    'towards' (fromEvaluation ?= 'target' | value = ExpressionRule)
 	//    'with' distance=InstanceLiteralRule
 	//;
 	public TargetGoalRuleElements getTargetGoalRuleAccess() {
@@ -1053,7 +1053,7 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	
 	//EnumTypeDefinitionRule returns EnumDefinition:
 	//    (constraints += ConstraintRule)*
-	//    scale = ScaleType
+	//    scale = EnumScale
 	//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
 	//    ';'
 	//;
@@ -1076,18 +1076,15 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 		return getEnumLiteralRuleAccess().getRule();
 	}
 	
-	//enum ScaleType returns ScaleType:
-	//    Nominal = 'nominal' |
-	//    Ordinal = 'ordinal' |
-	//    Cardinal = 'cardinal' |
-	//    Quotient = 'quotient'
+	//enum EnumScale returns ScaleType:
+	//    Nominal = 'nominal' | Ordinal = 'ordinal'
 	//;
-	public BaseLanguageGrammarAccess.ScaleTypeElements getScaleTypeAccess() {
-		return gaBaseLanguage.getScaleTypeAccess();
+	public BaseLanguageGrammarAccess.EnumScaleElements getEnumScaleAccess() {
+		return gaBaseLanguage.getEnumScaleAccess();
 	}
 	
-	public EnumRule getScaleTypeRule() {
-		return getScaleTypeAccess().getRule();
+	public EnumRule getEnumScaleRule() {
+		return getEnumScaleAccess().getRule();
 	}
 	
 	//ImportRule returns Import:

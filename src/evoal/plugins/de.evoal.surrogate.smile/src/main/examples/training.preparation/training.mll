@@ -16,8 +16,6 @@ module 'training' {
 		serialise to "output/model.pson" and "output/gof.json"
 	}
 
-	specify validation steps []
-
 	// The SVR learns on prepared data: the temperature mapped to [0, 1] and the output with
 	// mean 0 and standard deviation 1. The parameters (minimum and maximum, μ and σ) are fitted
 	// on the training data and stored in the prediction pipeline of the model file, which also

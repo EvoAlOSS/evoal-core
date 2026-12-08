@@ -100,6 +100,36 @@ public class ParameterEvaluatorTest {
     }
 
     @Nested
+    @DisplayName("given a parameter that has to be a finite number")
+    public class GivenAFiniteNumber {
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {"1 / 0", "-1 / 0", "0 / 0", "\"a\"", "5 % 0"})
+        public void anythingElseIsRejectedWithTheParameter(final String text) {
+            // given
+            final Expression parameter = parameter(text);
+
+            // when
+            final Executable evaluation = () -> ParameterEvaluator.evaluateFiniteNumber(parameter);
+
+            // then
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class, evaluation);
+            Assertions.assertEquals("'" + text + "' is no finite number.", e.getMessage());
+        }
+
+        @Test
+        public void itIsComputed() {
+            // given
+            final Expression negation = parameter("-(1 / 2)");
+
+            // when
+            final Number number = ParameterEvaluator.evaluateFiniteNumber(negation);
+
+            // then
+            Assertions.assertEquals(-0.5, number);
+        }
+    }
+
+    @Nested
     @DisplayName("given a parameter that is no number")
     public class GivenNoNumber {
         @ParameterizedTest(name = "{0}")

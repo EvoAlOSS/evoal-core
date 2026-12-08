@@ -1142,6 +1142,22 @@ finally {
 	restoreStackSize(stackSize);
 }
 
+// Rule ScaleType
+ruleScaleType
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getScaleTypeAccess().getAlternatives()); }
+		(rule__ScaleType__Alternatives)
+		{ after(grammarAccess.getScaleTypeAccess().getAlternatives()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
 // Rule ComparisonOperatorRule
 ruleComparisonOperatorRule
 	@init {
@@ -1190,16 +1206,16 @@ finally {
 	restoreStackSize(stackSize);
 }
 
-// Rule ScaleType
-ruleScaleType
+// Rule EnumScale
+ruleEnumScale
 	@init {
 		int stackSize = keepStackSize();
 	}
 :
 	(
-		{ before(grammarAccess.getScaleTypeAccess().getAlternatives()); }
-		(rule__ScaleType__Alternatives)
-		{ after(grammarAccess.getScaleTypeAccess().getAlternatives()); }
+		{ before(grammarAccess.getEnumScaleAccess().getAlternatives()); }
+		(rule__EnumScale__Alternatives)
+		{ after(grammarAccess.getEnumScaleAccess().getAlternatives()); }
 	)
 ;
 finally {
@@ -1566,6 +1582,39 @@ finally {
 	restoreStackSize(stackSize);
 }
 
+rule__ScaleType__Alternatives
+	@init {
+		int stackSize = keepStackSize();
+	}
+:
+	(
+		{ before(grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0()); }
+		('nominal')
+		{ after(grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1()); }
+		('ordinal')
+		{ after(grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2()); }
+		('cardinal')
+		{ after(grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2()); }
+	)
+	|
+	(
+		{ before(grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3()); }
+		('quotient')
+		{ after(grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
 rule__ComparisonOperatorRule__Alternatives
 	@init {
 		int stackSize = keepStackSize();
@@ -1659,33 +1708,21 @@ finally {
 	restoreStackSize(stackSize);
 }
 
-rule__ScaleType__Alternatives
+rule__EnumScale__Alternatives
 	@init {
 		int stackSize = keepStackSize();
 	}
 :
 	(
-		{ before(grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0()); }
+		{ before(grammarAccess.getEnumScaleAccess().getNominalEnumLiteralDeclaration_0()); }
 		('nominal')
-		{ after(grammarAccess.getScaleTypeAccess().getNominalEnumLiteralDeclaration_0()); }
+		{ after(grammarAccess.getEnumScaleAccess().getNominalEnumLiteralDeclaration_0()); }
 	)
 	|
 	(
-		{ before(grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1()); }
+		{ before(grammarAccess.getEnumScaleAccess().getOrdinalEnumLiteralDeclaration_1()); }
 		('ordinal')
-		{ after(grammarAccess.getScaleTypeAccess().getOrdinalEnumLiteralDeclaration_1()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2()); }
-		('cardinal')
-		{ after(grammarAccess.getScaleTypeAccess().getCardinalEnumLiteralDeclaration_2()); }
-	)
-	|
-	(
-		{ before(grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3()); }
-		('quotient')
-		{ after(grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3()); }
+		{ after(grammarAccess.getEnumScaleAccess().getOrdinalEnumLiteralDeclaration_1()); }
 	)
 ;
 finally {
@@ -7036,9 +7073,9 @@ rule__EnumTypeDefinitionRule__ScaleAssignment_1
 	}
 :
 	(
-		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleScaleTypeEnumRuleCall_1_0()); }
-		ruleScaleType
-		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleScaleTypeEnumRuleCall_1_0()); }
+		{ before(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleEnumScaleEnumRuleCall_1_0()); }
+		ruleEnumScale
+		{ after(grammarAccess.getEnumTypeDefinitionRuleAccess().getScaleEnumScaleEnumRuleCall_1_0()); }
 	)
 ;
 finally {

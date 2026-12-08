@@ -2,16 +2,26 @@ package de.evoal.pipeline.impl.components.functions;
 
 import java.util.List;
 
+import org.eclipse.emf.ecore.EClass;
+
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.core.api.utils.EvoAlEvaluationException;
+import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
+import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineFactory;
+import de.evoal.models.v202704.pipeline.PipelineStep;
 
 /**
- * The arguments that {@code execute} rejects: anything but a pipeline or an array of steps.
+ * The function {@code execute}: it rejects anything but a pipeline or an array of steps, and it
+ *   does nothing for empty pipelines.
  */
 public class ExecuteFunctionTest {
     private static EvoAlEvaluationException assertRejected(final Object... arguments) {
@@ -52,5 +62,58 @@ public class ExecuteFunctionTest {
 
         // then
         Assertions.assertTrue(e.getMessage().endsWith("but got []."), e.getMessage());
+    }
+
+    @Nested
+    @DisplayName("given an empty pipeline")
+    public class GivenAnEmptyPipeline {
+        private final PipelineDefinition empty = PipelineFactory.eINSTANCE.createPipelineDefinition();
+
+        @Test
+        public void anArrayOfItDoesNothing() {
+            // given
+            final PipelineStep step = stepOf(empty);
+
+            // when, then
+            assertDoesNothing(List.of(step));
+        }
+
+        @Test
+        public void aPipelineOfItDoesNothing() {
+            // given
+            final PipelineStep step = stepOf(empty);
+            final PipelineDefinition nested = PipelineFactory.eINSTANCE.createPipelineDefinition();
+            nested.getSteps()
+                  .add(step);
+
+            // when, then
+            assertDoesNothing(nested);
+        }
+
+        private void assertDoesNothing(final Object argument) {
+            final DataDescriptionModule data = LanguageHelper.loadFromClasspath("de/evoal/pipeline/test/data.ddl");
+            final EClass type = new EClassProvider().eClassFor(data);
+            final Space space = new Space(type);
+            final InterpreterState state = new InterpreterState();
+            state.setSpace(space);
+
+            final ExecuteFunction function = new ExecuteFunction();
+            final Object[] arguments = {argument};
+
+            Assertions.assertDoesNotThrow(() -> function.call(state, arguments));
+        }
+
+        @Test
+        public void itDoesNothing() {
+            // when, then
+            assertDoesNothing(empty);
+        }
+
+        private PipelineStep stepOf(final PipelineDefinition pipeline) {
+            final PipelineStep step = PipelineFactory.eINSTANCE.createPipelineStep();
+            step.setDefinition(pipeline);
+
+            return step;
+        }
     }
 }

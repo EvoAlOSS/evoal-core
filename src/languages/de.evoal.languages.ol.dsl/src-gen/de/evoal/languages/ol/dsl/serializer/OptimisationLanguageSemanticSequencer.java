@@ -303,7 +303,7 @@ public class OptimisationLanguageSemanticSequencer extends BaseLanguageSemanticS
 	 *     TargetGoalRule returns TargetGoal
 	 *
 	 * Constraint:
-	 *     (data=TypeDefinitionReferenceRule (fromEvaluation?='target' | value=LiteralRule) distance=InstanceLiteralRule)
+	 *     (data=TypeDefinitionReferenceRule (fromEvaluation?='target' | value=ExpressionRule) distance=InstanceLiteralRule)
 	 * </pre>
 	 */
 	protected void sequence_TargetGoalRule(ISerializationContext context, TargetGoal semanticObject) {

@@ -21,8 +21,6 @@ module 'training' {
 		serialise to "model/gradient-boosting.onnx" and "output/gof.json"
 	}
 
-	specify validation steps []
-
 	// The model learns y:0 with mean 0 and standard deviation 1; the prediction pipeline of the
 	// model file undoes it for the prediction and both bounds of the interval.
 	specify preparation steps [

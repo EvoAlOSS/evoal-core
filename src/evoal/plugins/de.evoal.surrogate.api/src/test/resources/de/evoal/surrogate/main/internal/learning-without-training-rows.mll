@@ -18,8 +18,6 @@ module 'learning-without-training-rows' {
 
 	specify validation steps []
 
-	specify preparation steps []
-
 	specify model 'test-model' {}
 
 	specify gof begin

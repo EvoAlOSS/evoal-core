@@ -2677,7 +2677,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
 
 
     // $ANTLR start "ruleApplyStatementRule"
-    // InternalGeneratorDSL.g:960:1: ruleApplyStatementRule returns [EObject current=null] : (otherlv_0= 'write' ( (lv_file_1_0= RULE_STRING ) ) otherlv_2= 'with' ( ( (lv_all_3_0= 'all' ) ) | ( (lv_count_4_0= ruleLiteralRule ) ) ) otherlv_5= 'samples' otherlv_6= 'from' otherlv_7= 'executing' otherlv_8= '[' ( ( ruleStringOrId ) ) (otherlv_10= ',' ( ( ruleStringOrId ) ) )* otherlv_12= ']' otherlv_13= ';' ) ;
+    // InternalGeneratorDSL.g:960:1: ruleApplyStatementRule returns [EObject current=null] : (otherlv_0= 'write' ( (lv_file_1_0= RULE_STRING ) ) otherlv_2= 'with' ( ( (lv_all_3_0= 'all' ) ) | ( (lv_count_4_0= ruleExpressionRule ) ) ) otherlv_5= 'samples' otherlv_6= 'from' otherlv_7= 'executing' otherlv_8= '[' ( ( ruleStringOrId ) ) (otherlv_10= ',' ( ( ruleStringOrId ) ) )* otherlv_12= ']' otherlv_13= ';' ) ;
     public final EObject ruleApplyStatementRule() throws RecognitionException {
         EObject current = null;
 
@@ -2699,11 +2699,11 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
         	enterRule();
 
         try {
-            // InternalGeneratorDSL.g:966:2: ( (otherlv_0= 'write' ( (lv_file_1_0= RULE_STRING ) ) otherlv_2= 'with' ( ( (lv_all_3_0= 'all' ) ) | ( (lv_count_4_0= ruleLiteralRule ) ) ) otherlv_5= 'samples' otherlv_6= 'from' otherlv_7= 'executing' otherlv_8= '[' ( ( ruleStringOrId ) ) (otherlv_10= ',' ( ( ruleStringOrId ) ) )* otherlv_12= ']' otherlv_13= ';' ) )
-            // InternalGeneratorDSL.g:967:2: (otherlv_0= 'write' ( (lv_file_1_0= RULE_STRING ) ) otherlv_2= 'with' ( ( (lv_all_3_0= 'all' ) ) | ( (lv_count_4_0= ruleLiteralRule ) ) ) otherlv_5= 'samples' otherlv_6= 'from' otherlv_7= 'executing' otherlv_8= '[' ( ( ruleStringOrId ) ) (otherlv_10= ',' ( ( ruleStringOrId ) ) )* otherlv_12= ']' otherlv_13= ';' )
+            // InternalGeneratorDSL.g:966:2: ( (otherlv_0= 'write' ( (lv_file_1_0= RULE_STRING ) ) otherlv_2= 'with' ( ( (lv_all_3_0= 'all' ) ) | ( (lv_count_4_0= ruleExpressionRule ) ) ) otherlv_5= 'samples' otherlv_6= 'from' otherlv_7= 'executing' otherlv_8= '[' ( ( ruleStringOrId ) ) (otherlv_10= ',' ( ( ruleStringOrId ) ) )* otherlv_12= ']' otherlv_13= ';' ) )
+            // InternalGeneratorDSL.g:967:2: (otherlv_0= 'write' ( (lv_file_1_0= RULE_STRING ) ) otherlv_2= 'with' ( ( (lv_all_3_0= 'all' ) ) | ( (lv_count_4_0= ruleExpressionRule ) ) ) otherlv_5= 'samples' otherlv_6= 'from' otherlv_7= 'executing' otherlv_8= '[' ( ( ruleStringOrId ) ) (otherlv_10= ',' ( ( ruleStringOrId ) ) )* otherlv_12= ']' otherlv_13= ';' )
             {
-            // InternalGeneratorDSL.g:967:2: (otherlv_0= 'write' ( (lv_file_1_0= RULE_STRING ) ) otherlv_2= 'with' ( ( (lv_all_3_0= 'all' ) ) | ( (lv_count_4_0= ruleLiteralRule ) ) ) otherlv_5= 'samples' otherlv_6= 'from' otherlv_7= 'executing' otherlv_8= '[' ( ( ruleStringOrId ) ) (otherlv_10= ',' ( ( ruleStringOrId ) ) )* otherlv_12= ']' otherlv_13= ';' )
-            // InternalGeneratorDSL.g:968:3: otherlv_0= 'write' ( (lv_file_1_0= RULE_STRING ) ) otherlv_2= 'with' ( ( (lv_all_3_0= 'all' ) ) | ( (lv_count_4_0= ruleLiteralRule ) ) ) otherlv_5= 'samples' otherlv_6= 'from' otherlv_7= 'executing' otherlv_8= '[' ( ( ruleStringOrId ) ) (otherlv_10= ',' ( ( ruleStringOrId ) ) )* otherlv_12= ']' otherlv_13= ';'
+            // InternalGeneratorDSL.g:967:2: (otherlv_0= 'write' ( (lv_file_1_0= RULE_STRING ) ) otherlv_2= 'with' ( ( (lv_all_3_0= 'all' ) ) | ( (lv_count_4_0= ruleExpressionRule ) ) ) otherlv_5= 'samples' otherlv_6= 'from' otherlv_7= 'executing' otherlv_8= '[' ( ( ruleStringOrId ) ) (otherlv_10= ',' ( ( ruleStringOrId ) ) )* otherlv_12= ']' otherlv_13= ';' )
+            // InternalGeneratorDSL.g:968:3: otherlv_0= 'write' ( (lv_file_1_0= RULE_STRING ) ) otherlv_2= 'with' ( ( (lv_all_3_0= 'all' ) ) | ( (lv_count_4_0= ruleExpressionRule ) ) ) otherlv_5= 'samples' otherlv_6= 'from' otherlv_7= 'executing' otherlv_8= '[' ( ( ruleStringOrId ) ) (otherlv_10= ',' ( ( ruleStringOrId ) ) )* otherlv_12= ']' otherlv_13= ';'
             {
             otherlv_0=(Token)match(input,34,FOLLOW_24); if (state.failed) return current;
             if ( state.backtracking==0 ) {
@@ -2747,14 +2747,14 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
               			newLeafNode(otherlv_2, grammarAccess.getApplyStatementRuleAccess().getWithKeyword_2());
               		
             }
-            // InternalGeneratorDSL.g:994:3: ( ( (lv_all_3_0= 'all' ) ) | ( (lv_count_4_0= ruleLiteralRule ) ) )
+            // InternalGeneratorDSL.g:994:3: ( ( (lv_all_3_0= 'all' ) ) | ( (lv_count_4_0= ruleExpressionRule ) ) )
             int alt15=2;
             int LA15_0 = input.LA(1);
 
             if ( (LA15_0==36) ) {
                 alt15=1;
             }
-            else if ( ((LA15_0>=RULE_STRING && LA15_0<=RULE_QUOTED_ID)||(LA15_0>=55 && LA15_0<=56)) ) {
+            else if ( ((LA15_0>=RULE_STRING && LA15_0<=RULE_QUOTED_ID)||LA15_0==19||LA15_0==40||LA15_0==45||(LA15_0>=47 && LA15_0<=48)||(LA15_0>=50 && LA15_0<=51)||(LA15_0>=55 && LA15_0<=56)||(LA15_0>=64 && LA15_0<=65)) ) {
                 alt15=2;
             }
             else {
@@ -2798,21 +2798,21 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                     }
                     break;
                 case 2 :
-                    // InternalGeneratorDSL.g:1010:4: ( (lv_count_4_0= ruleLiteralRule ) )
+                    // InternalGeneratorDSL.g:1010:4: ( (lv_count_4_0= ruleExpressionRule ) )
                     {
-                    // InternalGeneratorDSL.g:1010:4: ( (lv_count_4_0= ruleLiteralRule ) )
-                    // InternalGeneratorDSL.g:1011:5: (lv_count_4_0= ruleLiteralRule )
+                    // InternalGeneratorDSL.g:1010:4: ( (lv_count_4_0= ruleExpressionRule ) )
+                    // InternalGeneratorDSL.g:1011:5: (lv_count_4_0= ruleExpressionRule )
                     {
-                    // InternalGeneratorDSL.g:1011:5: (lv_count_4_0= ruleLiteralRule )
-                    // InternalGeneratorDSL.g:1012:6: lv_count_4_0= ruleLiteralRule
+                    // InternalGeneratorDSL.g:1011:5: (lv_count_4_0= ruleExpressionRule )
+                    // InternalGeneratorDSL.g:1012:6: lv_count_4_0= ruleExpressionRule
                     {
                     if ( state.backtracking==0 ) {
 
-                      						newCompositeNode(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_1_0());
+                      						newCompositeNode(grammarAccess.getApplyStatementRuleAccess().getCountExpressionRuleParserRuleCall_3_1_0());
                       					
                     }
                     pushFollow(FOLLOW_27);
-                    lv_count_4_0=ruleLiteralRule();
+                    lv_count_4_0=ruleExpressionRule();
 
                     state._fsp--;
                     if (state.failed) return current;
@@ -2825,7 +2825,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
                       							current,
                       							"count",
                       							lv_count_4_0,
-                      							"de.evoal.languages.base.dsl.BaseLanguage.LiteralRule");
+                      							"de.evoal.languages.base.dsl.BaseLanguage.ExpressionRule");
                       						afterParserOrEnumRuleCall();
                       					
                     }
@@ -10169,16 +10169,16 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
     static final String[] dfa_7s = {
             "\3\4\1\3\1\2\12\uffff\1\1\24\uffff\1\5\6\uffff\1\6\1\7\1\uffff\2\7\3\uffff\2\4",
             "",
-            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\7\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10\10\uffff\13\7",
-            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\7\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10\10\uffff\13\7",
+            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\4\uffff\1\7\2\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10\10\uffff\13\7",
+            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\4\uffff\1\7\2\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10\10\uffff\13\7",
             "",
             "",
             "",
             "",
             "\1\13\1\12",
             "",
-            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\7\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10\10\uffff\13\7",
-            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\7\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10\10\uffff\13\7"
+            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\4\uffff\1\7\2\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10\10\uffff\13\7",
+            "\1\4\3\uffff\1\7\3\uffff\2\7\5\uffff\2\7\4\uffff\1\7\2\uffff\1\11\4\7\1\uffff\1\7\2\uffff\1\10\10\uffff\13\7"
     };
 
     static final short[] dfa_1 = DFA.unpackEncodedString(dfa_1s);
@@ -10233,7 +10233,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalAntlrParser {
     public static final BitSet FOLLOW_23 = new BitSet(new long[]{0x0000000000100000L});
     public static final BitSet FOLLOW_24 = new BitSet(new long[]{0x0000000000000010L});
     public static final BitSet FOLLOW_25 = new BitSet(new long[]{0x0000000800000000L});
-    public static final BitSet FOLLOW_26 = new BitSet(new long[]{0x01800010000001F0L});
+    public static final BitSet FOLLOW_26 = new BitSet(new long[]{0x018DA110000801F0L,0x0000000000000003L});
     public static final BitSet FOLLOW_27 = new BitSet(new long[]{0x0000002000000000L});
     public static final BitSet FOLLOW_28 = new BitSet(new long[]{0x0000004000000000L});
     public static final BitSet FOLLOW_29 = new BitSet(new long[]{0x0000008000000000L});

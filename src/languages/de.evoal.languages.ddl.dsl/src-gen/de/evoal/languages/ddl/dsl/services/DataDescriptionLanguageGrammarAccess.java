@@ -513,9 +513,60 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		//'string'
 		public Keyword getStringStringKeyword_3_0() { return cStringStringKeyword_3_0; }
 	}
+	public class ScaleTypeElements extends AbstractElementFinder.AbstractEnumRuleElementFinder {
+		private final EnumRule rule = (EnumRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.ddl.dsl.DataDescriptionLanguage.ScaleType");
+		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
+		private final EnumLiteralDeclaration cNominalEnumLiteralDeclaration_0 = (EnumLiteralDeclaration)cAlternatives.eContents().get(0);
+		private final Keyword cNominalNominalKeyword_0_0 = (Keyword)cNominalEnumLiteralDeclaration_0.eContents().get(0);
+		private final EnumLiteralDeclaration cOrdinalEnumLiteralDeclaration_1 = (EnumLiteralDeclaration)cAlternatives.eContents().get(1);
+		private final Keyword cOrdinalOrdinalKeyword_1_0 = (Keyword)cOrdinalEnumLiteralDeclaration_1.eContents().get(0);
+		private final EnumLiteralDeclaration cCardinalEnumLiteralDeclaration_2 = (EnumLiteralDeclaration)cAlternatives.eContents().get(2);
+		private final Keyword cCardinalCardinalKeyword_2_0 = (Keyword)cCardinalEnumLiteralDeclaration_2.eContents().get(0);
+		private final EnumLiteralDeclaration cQuotientEnumLiteralDeclaration_3 = (EnumLiteralDeclaration)cAlternatives.eContents().get(3);
+		private final Keyword cQuotientQuotientKeyword_3_0 = (Keyword)cQuotientEnumLiteralDeclaration_3.eContents().get(0);
+		
+		//enum ScaleType returns definitions::ScaleType:
+		//    Nominal = 'nominal' |
+		//    Ordinal = 'ordinal' |
+		//    Cardinal = 'cardinal' |
+		//    Quotient = 'quotient'
+		//;
+		public EnumRule getRule() { return rule; }
+		
+		//Nominal = 'nominal' |
+		//Ordinal = 'ordinal' |
+		//Cardinal = 'cardinal' |
+		//Quotient = 'quotient'
+		public Alternatives getAlternatives() { return cAlternatives; }
+		
+		//Nominal = 'nominal'
+		public EnumLiteralDeclaration getNominalEnumLiteralDeclaration_0() { return cNominalEnumLiteralDeclaration_0; }
+		
+		//'nominal'
+		public Keyword getNominalNominalKeyword_0_0() { return cNominalNominalKeyword_0_0; }
+		
+		//Ordinal = 'ordinal'
+		public EnumLiteralDeclaration getOrdinalEnumLiteralDeclaration_1() { return cOrdinalEnumLiteralDeclaration_1; }
+		
+		//'ordinal'
+		public Keyword getOrdinalOrdinalKeyword_1_0() { return cOrdinalOrdinalKeyword_1_0; }
+		
+		//Cardinal = 'cardinal'
+		public EnumLiteralDeclaration getCardinalEnumLiteralDeclaration_2() { return cCardinalEnumLiteralDeclaration_2; }
+		
+		//'cardinal'
+		public Keyword getCardinalCardinalKeyword_2_0() { return cCardinalCardinalKeyword_2_0; }
+		
+		//Quotient = 'quotient'
+		public EnumLiteralDeclaration getQuotientEnumLiteralDeclaration_3() { return cQuotientEnumLiteralDeclaration_3; }
+		
+		//'quotient'
+		public Keyword getQuotientQuotientKeyword_3_0() { return cQuotientQuotientKeyword_3_0; }
+	}
 	
 	private final DataDescriptionModelRuleElements pDataDescriptionModelRule;
 	private final RepresentationTypeElements eRepresentationType;
+	private final ScaleTypeElements eScaleType;
 	private final DataTypeDefinitionRuleElements pDataTypeDefinitionRule;
 	private final BaseDataTypeTypeDefinitionRuleElements pBaseDataTypeTypeDefinitionRule;
 	private final DataDescriptionRuleElements pDataDescriptionRule;
@@ -538,6 +589,7 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		this.gaTerminals = gaTerminals;
 		this.pDataDescriptionModelRule = new DataDescriptionModelRuleElements();
 		this.eRepresentationType = new RepresentationTypeElements();
+		this.eScaleType = new ScaleTypeElements();
 		this.pDataTypeDefinitionRule = new DataTypeDefinitionRuleElements();
 		this.pBaseDataTypeTypeDefinitionRule = new BaseDataTypeTypeDefinitionRuleElements();
 		this.pDataDescriptionRule = new DataDescriptionRuleElements();
@@ -604,6 +656,20 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	
 	public EnumRule getRepresentationTypeRule() {
 		return getRepresentationTypeAccess().getRule();
+	}
+	
+	//enum ScaleType returns definitions::ScaleType:
+	//    Nominal = 'nominal' |
+	//    Ordinal = 'ordinal' |
+	//    Cardinal = 'cardinal' |
+	//    Quotient = 'quotient'
+	//;
+	public ScaleTypeElements getScaleTypeAccess() {
+		return eScaleType;
+	}
+	
+	public EnumRule getScaleTypeRule() {
+		return getScaleTypeAccess().getRule();
 	}
 	
 	//DataTypeDefinitionRule returns definitions::Definition:
@@ -1120,7 +1186,7 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	
 	//EnumTypeDefinitionRule returns EnumDefinition:
 	//    (constraints += ConstraintRule)*
-	//    scale = ScaleType
+	//    scale = EnumScale
 	//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
 	//    ';'
 	//;
@@ -1143,18 +1209,15 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		return getEnumLiteralRuleAccess().getRule();
 	}
 	
-	//enum ScaleType returns ScaleType:
-	//    Nominal = 'nominal' |
-	//    Ordinal = 'ordinal' |
-	//    Cardinal = 'cardinal' |
-	//    Quotient = 'quotient'
+	//enum EnumScale returns ScaleType:
+	//    Nominal = 'nominal' | Ordinal = 'ordinal'
 	//;
-	public BaseLanguageGrammarAccess.ScaleTypeElements getScaleTypeAccess() {
-		return gaBaseLanguage.getScaleTypeAccess();
+	public BaseLanguageGrammarAccess.EnumScaleElements getEnumScaleAccess() {
+		return gaBaseLanguage.getEnumScaleAccess();
 	}
 	
-	public EnumRule getScaleTypeRule() {
-		return getScaleTypeAccess().getRule();
+	public EnumRule getEnumScaleRule() {
+		return getEnumScaleAccess().getRule();
 	}
 	
 	//ImportRule returns Import:

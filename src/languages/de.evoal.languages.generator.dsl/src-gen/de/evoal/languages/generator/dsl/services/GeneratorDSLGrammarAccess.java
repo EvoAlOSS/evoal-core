@@ -578,7 +578,7 @@ public class GeneratorDSLGrammarAccess extends AbstractElementFinder.AbstractGra
 		private final Assignment cAllAssignment_3_0 = (Assignment)cAlternatives_3.eContents().get(0);
 		private final Keyword cAllAllKeyword_3_0_0 = (Keyword)cAllAssignment_3_0.eContents().get(0);
 		private final Assignment cCountAssignment_3_1 = (Assignment)cAlternatives_3.eContents().get(1);
-		private final RuleCall cCountLiteralRuleParserRuleCall_3_1_0 = (RuleCall)cCountAssignment_3_1.eContents().get(0);
+		private final RuleCall cCountExpressionRuleParserRuleCall_3_1_0 = (RuleCall)cCountAssignment_3_1.eContents().get(0);
 		private final Keyword cSamplesKeyword_4 = (Keyword)cGroup.eContents().get(4);
 		private final Keyword cFromKeyword_5 = (Keyword)cGroup.eContents().get(5);
 		private final Keyword cExecutingKeyword_6 = (Keyword)cGroup.eContents().get(6);
@@ -595,12 +595,12 @@ public class GeneratorDSLGrammarAccess extends AbstractElementFinder.AbstractGra
 		private final Keyword cSemicolonKeyword_11 = (Keyword)cGroup.eContents().get(11);
 		
 		//ApplyStatementRule returns ApplyStatement:
-		//    'write' file = STRING 'with' (all ?= 'all' | count = LiteralRule) 'samples' 'from' 'executing'
+		//    'write' file = STRING 'with' (all ?= 'all' | count = ExpressionRule) 'samples' 'from' 'executing'
 		//    '[' pipelines += [PipelineDefinition|StringOrId] (',' pipelines += [PipelineDefinition|StringOrId])* ']' ';'
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//'write' file = STRING 'with' (all ?= 'all' | count = LiteralRule) 'samples' 'from' 'executing'
+		//'write' file = STRING 'with' (all ?= 'all' | count = ExpressionRule) 'samples' 'from' 'executing'
 		//'[' pipelines += [PipelineDefinition|StringOrId] (',' pipelines += [PipelineDefinition|StringOrId])* ']' ';'
 		public Group getGroup() { return cGroup; }
 		
@@ -616,7 +616,7 @@ public class GeneratorDSLGrammarAccess extends AbstractElementFinder.AbstractGra
 		//'with'
 		public Keyword getWithKeyword_2() { return cWithKeyword_2; }
 		
-		//(all ?= 'all' | count = LiteralRule)
+		//(all ?= 'all' | count = ExpressionRule)
 		public Alternatives getAlternatives_3() { return cAlternatives_3; }
 		
 		//all ?= 'all'
@@ -625,11 +625,11 @@ public class GeneratorDSLGrammarAccess extends AbstractElementFinder.AbstractGra
 		//'all'
 		public Keyword getAllAllKeyword_3_0_0() { return cAllAllKeyword_3_0_0; }
 		
-		//count = LiteralRule
+		//count = ExpressionRule
 		public Assignment getCountAssignment_3_1() { return cCountAssignment_3_1; }
 		
-		//LiteralRule
-		public RuleCall getCountLiteralRuleParserRuleCall_3_1_0() { return cCountLiteralRuleParserRuleCall_3_1_0; }
+		//ExpressionRule
+		public RuleCall getCountExpressionRuleParserRuleCall_3_1_0() { return cCountExpressionRuleParserRuleCall_3_1_0; }
 		
 		//'samples'
 		public Keyword getSamplesKeyword_4() { return cSamplesKeyword_4; }
@@ -1057,7 +1057,7 @@ public class GeneratorDSLGrammarAccess extends AbstractElementFinder.AbstractGra
 	}
 	
 	//ApplyStatementRule returns ApplyStatement:
-	//    'write' file = STRING 'with' (all ?= 'all' | count = LiteralRule) 'samples' 'from' 'executing'
+	//    'write' file = STRING 'with' (all ?= 'all' | count = ExpressionRule) 'samples' 'from' 'executing'
 	//    '[' pipelines += [PipelineDefinition|StringOrId] (',' pipelines += [PipelineDefinition|StringOrId])* ']' ';'
 	//;
 	public ApplyStatementRuleElements getApplyStatementRuleAccess() {
@@ -1550,7 +1550,7 @@ public class GeneratorDSLGrammarAccess extends AbstractElementFinder.AbstractGra
 	
 	//EnumTypeDefinitionRule returns EnumDefinition:
 	//    (constraints += ConstraintRule)*
-	//    scale = ScaleType
+	//    scale = EnumScale
 	//    'enum' name = StringOrId '(' literals += EnumLiteralRule (',' literals += EnumLiteralRule)* ')'
 	//    ';'
 	//;
@@ -1573,18 +1573,15 @@ public class GeneratorDSLGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getEnumLiteralRuleAccess().getRule();
 	}
 	
-	//enum ScaleType returns ScaleType:
-	//    Nominal = 'nominal' |
-	//    Ordinal = 'ordinal' |
-	//    Cardinal = 'cardinal' |
-	//    Quotient = 'quotient'
+	//enum EnumScale returns ScaleType:
+	//    Nominal = 'nominal' | Ordinal = 'ordinal'
 	//;
-	public BaseLanguageGrammarAccess.ScaleTypeElements getScaleTypeAccess() {
-		return gaBaseLanguage.getScaleTypeAccess();
+	public BaseLanguageGrammarAccess.EnumScaleElements getEnumScaleAccess() {
+		return gaBaseLanguage.getEnumScaleAccess();
 	}
 	
-	public EnumRule getScaleTypeRule() {
-		return getScaleTypeAccess().getRule();
+	public EnumRule getEnumScaleRule() {
+		return getEnumScaleAccess().getRule();
 	}
 	
 	//ImportRule returns Import:

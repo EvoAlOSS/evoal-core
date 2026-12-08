@@ -16,8 +16,6 @@ module 'derived-settings' {
 
 	specify validation steps []
 
-	specify preparation steps []
-
 	specify model 'test-model' {}
 
 	specify gof begin

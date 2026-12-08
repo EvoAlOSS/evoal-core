@@ -53,8 +53,10 @@ public class PipelineInstantiator {
         final PipelineComposite result = new PipelineComposite(components);
         final Optional<PipelineComponent> firstComponent = result.first();
 
-        Requirements.requireNotNull(firstComponent, "Pipeline contains no components.");
-        Requirements.requireTrue(firstComponent.get() instanceof PipelineSource, "First pipeline component is not a valid source.");
+        // an empty pipeline has no first component
+        final boolean startsWithSource = firstComponent.map(PipelineSource.class::isInstance)
+                                                       .orElse(true);
+        Requirements.requireTrue(startsWithSource, "First pipeline component is not a valid source.");
 
         return result;
     }

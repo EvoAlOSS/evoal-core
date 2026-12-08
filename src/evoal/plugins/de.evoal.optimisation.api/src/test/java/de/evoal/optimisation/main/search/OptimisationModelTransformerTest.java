@@ -3,6 +3,7 @@ package de.evoal.optimisation.main.search;
 import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EPackage;
@@ -15,6 +16,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
@@ -256,6 +261,39 @@ public class OptimisationModelTransformerTest {
             Assertions.assertTrue(fromEvaluation);
             Assertions.assertNull(target);
             Assertions.assertEquals("de.evoal.optimisation.core.squared-distance", distanceType);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("targets")
+        public void aTargetIsEvaluated(final String target, final Number expected) {
+            // when
+            final OptimisationModule result = transform("optimise data 'y' towards " + target + " with distance {}",
+                                                        "", "");
+
+            // then
+            final List<OptimisationGoal> goals = result.getProblem()
+                                                       .getGoals();
+            final TargetGoal goal = (TargetGoal) goals.getFirst();
+            Assertions.assertEquals(expected, goal.getValue());
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {"\"x\"", "true", "distance {}", "data 'y'", "'test-function'()", "1 / 0", "5 % 0"})
+        public void aTargetThatIsNoFiniteNumberIsRejectedWithItsData(final String target) {
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> transform("optimise data 'y' towards " + target + " with distance {}", "", ""));
+
+            // then
+            Assertions.assertEquals("The target of 'y' cannot be used: '" + target + "' is no finite number.",
+                                    e.getMessage());
+        }
+
+        private static Stream<Arguments> targets() {
+            return Stream.of(Arguments.of("3", 3),
+                             Arguments.of("-1.0", -1.0),
+                             Arguments.of("1 / 3", 1.0 / 3.0),
+                             Arguments.of("'test-target'", 2.5));
         }
     }
 

@@ -7472,9 +7472,9 @@ rule__ApplyStatementRule__CountAssignment_3_1
 	}
 :
 	(
-		{ before(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_1_0()); }
-		ruleLiteralRule
-		{ after(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_1_0()); }
+		{ before(grammarAccess.getApplyStatementRuleAccess().getCountExpressionRuleParserRuleCall_3_1_0()); }
+		ruleExpressionRule
+		{ after(grammarAccess.getApplyStatementRuleAccess().getCountExpressionRuleParserRuleCall_3_1_0()); }
 	)
 ;
 finally {

@@ -3,6 +3,7 @@ package de.evoal.pipeline.impl.components.functions;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.core.api.cdi.EvoalBuiltinFunction;
 import de.evoal.core.api.interpreter.InterpreterState;
+import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.models.v202704.pipeline.ConcreteStep;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.pipeline.api.executor.PipelineExecutor;
@@ -15,6 +16,7 @@ import de.evoal.pipeline.impl.internal.GeneratorDSLConverter;
 import de.evoal.pipeline.impl.internal.PipelineInstantiator;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
@@ -52,15 +54,20 @@ public class GenerateFunction implements EvoalBuiltinFunction {
      * Executes the pipelines. The last pipeline is the writer pipeline that is created during
      *   the transformation (see {@link GeneratorDSLConverter#WRITER_PIPELINE}). Its file name
      *   may contain variables ({@code ${name}}) that are resolved using the interpreter state.
+     *   The pipeline before it limits the rows (see {@link GeneratorDSLConverter#LIMIT_PIPELINE}).
      *
+     * @throws IllegalArgumentException if the number of rows is no whole number, negative or too
+     *   large, before the file is created.
      * @throws IllegalStateException if fewer rows than requested were written because a
      *   finite component had no more rows.
      */
     @Override
     public Optional<Object> call(final InterpreterState context, final Object[] arguments) {
         final String filename = resolveFilename(context, (String) arguments[0]);
-        final Integer count = (Integer) arguments[1];
+        final int count = countOf(filename, arguments[1]);
         final List<PipelineDefinition> pipelines  = (List<PipelineDefinition>) arguments[2];
+
+        configureLimit(pipelines, count);
 
         log.info("Writing {} data points.", count);
         final Result result = run(context, filename, pipelines);
@@ -70,6 +77,30 @@ public class GenerateFunction implements EvoalBuiltinFunction {
         }
 
         return Optional.empty();
+    }
+
+    /**
+     * @param filename The resolved file name.
+     * @param value The value of the number of rows.
+     * @return The number of rows to write.
+     * @throws IllegalArgumentException if the value is no whole number, negative or too large.
+     */
+    static int countOf(final String filename, final Object value) {
+        final String message = "The number of samples of 'write \"" + filename + "\"' has to be a whole number "
+                               + "from 0 to " + Integer.MAX_VALUE + ", but it is '" + value + "'.";
+
+        final int count;
+        try {
+            count = NumericConversions.toInteger(value);
+        } catch(final IllegalArgumentException e) {
+            throw new IllegalArgumentException(message, e);
+        }
+
+        if(count < 0) {
+            throw new IllegalArgumentException(message);
+        }
+
+        return count;
     }
 
     /**
@@ -132,6 +163,26 @@ public class GenerateFunction implements EvoalBuiltinFunction {
                 result.add(finite.describe());
             }
         }
+    }
+
+    /**
+     * Sets the number of rows in the configuration of the limit pipeline. It is found by its
+     *   position, since a pipeline of the module may have the same name.
+     */
+    private static void configureLimit(final List<PipelineDefinition> pipelines, final int count) {
+        final int position = pipelines.size() - 2;
+        final PipelineDefinition limit = position < 0 ? null : pipelines.get(position);
+        if(limit == null || !GeneratorDSLConverter.LIMIT_PIPELINE.equals(limit.getName())) {
+            throw new IllegalStateException("The last but one pipeline passed to generate has to be the limit "
+                                            + "pipeline.");
+        }
+
+        final ConcreteStep step = (ConcreteStep) limit.getSteps()
+                                                      .getFirst();
+        final EObject configuration = step.getConfiguration();
+        final EStructuralFeature feature = configuration.eClass()
+                                                        .getEStructuralFeature("count");
+        configuration.eSet(feature, count);
     }
 
     /**

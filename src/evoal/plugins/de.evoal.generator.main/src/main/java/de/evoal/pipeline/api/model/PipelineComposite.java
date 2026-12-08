@@ -93,13 +93,14 @@ public final class PipelineComposite implements PipelineComponent {
 
     }
 
+    /**
+     * @return The first component behind empty composites, or empty if there is none.
+     */
     @Override
     public Optional<PipelineComponent> first() {
-        if(children.isEmpty()) {
-            return Optional.empty();
-        }
-
-        return children.get(0)
-                       .first();
+        return children.stream()
+                       .map(PipelineComponent::first)
+                       .flatMap(Optional::stream)
+                       .findFirst();
     }
 }

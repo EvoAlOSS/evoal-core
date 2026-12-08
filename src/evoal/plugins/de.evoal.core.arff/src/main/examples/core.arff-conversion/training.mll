@@ -17,10 +17,6 @@ module 'training' {
         serialise to "output/model.pson" and "output/gof.json"
     }
 
-    specify validation steps []
-
-    specify preparation steps []
-
     specify model 'linear-regression' {}
 
     specify gof begin

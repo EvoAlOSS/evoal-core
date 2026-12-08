@@ -3,8 +3,8 @@
  */
 package de.evoal.languages.v202704.ol;
 
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
-import de.evoal.languages.v202704.base.expressions.Literal;
 
 /**
  * <!-- begin-user-doc -->
@@ -42,12 +42,12 @@ public interface TargetGoal extends OptimisationGoal
 	 * 
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Value</em>' containment reference.
-	 * @see #setValue(Literal)
+	 * @see #setValue(Expression)
 	 * @see de.evoal.languages.v202704.ol.OLPackage#getTargetGoal_Value()
 	 * @model containment="true"
 	 * @generated
 	 */
-	Literal getValue();
+	Expression getValue();
 
 	/**
 	 * Sets the value of the '{@link de.evoal.languages.v202704.ol.TargetGoal#getValue <em>Value</em>}' containment reference.
@@ -57,7 +57,7 @@ public interface TargetGoal extends OptimisationGoal
 	 * @see #getValue()
 	 * @generated
 	 */
-	void setValue(Literal value);
+	void setValue(Expression value);
 
 	/**
 	 * Returns the value of the '<em><b>From Evaluation</b></em>' attribute.

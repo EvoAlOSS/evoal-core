@@ -347,8 +347,8 @@ public class MachineLearningLanguageSemanticSequencer extends GeneratorDSLSemant
 	 *         imports+=ImportRule* 
 	 *         name=QualifiedName 
 	 *         task=TaskDescriptionRule 
-	 *         validation=ValidationPipelineDefinitionRule 
-	 *         preparation=PreparationPipelineDefinitionRule 
+	 *         validation=ValidationPipelineDefinitionRule? 
+	 *         preparation=PreparationPipelineDefinitionRule? 
 	 *         model=InstanceLiteralRule 
 	 *         gof=BodyRule? 
 	 *         learningUseCase=LearningUseCaseRule? 

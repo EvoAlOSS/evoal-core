@@ -17,13 +17,13 @@
     <eStructuralFeatures xsi:type="ecore:EReference" name="validation" lowerBound="1"
         eType="ecore:EClass generator.ecore#//PipelineDefinition" containment="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="&#xA;The data validation pipeline.&#xA;"/>
+        <details key="documentation" value="&#xA;The data validation pipeline. It is empty if the module leaves the section out.&#xA;"/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EReference" name="preparation" lowerBound="1"
         eType="ecore:EClass generator.ecore#//PipelineDefinition" containment="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="&#xA;The data preparation pipeline.&#xA;"/>
+        <details key="documentation" value="&#xA;The data preparation pipeline. It is empty if the module leaves the section out.&#xA;"/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EReference" name="model" lowerBound="1" eType="ecore:EClass expressions.ecore#//Instance"
@@ -32,10 +32,10 @@
         <details key="documentation" value="&#xA;The actual model configuration to use.&#xA;"/>
       </eAnnotations>
     </eStructuralFeatures>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="gof" eType="ecore:EClass execution.ecore#//Block"
+    <eStructuralFeatures xsi:type="ecore:EReference" name="gof" lowerBound="1" eType="ecore:EClass execution.ecore#//Block"
         containment="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="&#xA;The goodness of fit pipeline.&#xA;"/>
+        <details key="documentation" value="&#xA;The goodness of fit pipeline. It is empty if the module leaves the section out.&#xA;"/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EReference" name="learningUseCase" eType="ecore:EClass execution.ecore#//Block"

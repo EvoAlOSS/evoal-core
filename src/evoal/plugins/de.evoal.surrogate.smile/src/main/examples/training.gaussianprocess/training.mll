@@ -19,10 +19,6 @@ module 'training' {
 		serialise to "output/gaussian-process.pson" and "output/gof.json"
 	}
 
-	specify validation steps []
-
-	specify preparation steps []
-
 	// the length scale σ and the noise are starting values: with 'iterations' > 0 they are
 	// fitted to the training data; the fitted values are logged and stored in the model file
 	specify model 'gaussian-process' {

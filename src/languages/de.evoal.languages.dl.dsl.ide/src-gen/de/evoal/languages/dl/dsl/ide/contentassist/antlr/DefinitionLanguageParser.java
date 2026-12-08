@@ -48,7 +48,7 @@ public class DefinitionLanguageParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getComparisonOperatorRuleAccess().getAlternatives(), "rule__ComparisonOperatorRule__Alternatives");
 			builder.put(grammarAccess.getAddOrSubtractOperatorRuleAccess().getAlternatives(), "rule__AddOrSubtractOperatorRule__Alternatives");
 			builder.put(grammarAccess.getMultiplyDivideModuloOperatorRuleAccess().getAlternatives(), "rule__MultiplyDivideModuloOperatorRule__Alternatives");
-			builder.put(grammarAccess.getScaleTypeAccess().getAlternatives(), "rule__ScaleType__Alternatives");
+			builder.put(grammarAccess.getEnumScaleAccess().getAlternatives(), "rule__EnumScale__Alternatives");
 			builder.put(grammarAccess.getDefinitionModelRuleAccess().getGroup(), "rule__DefinitionModelRule__Group__0");
 			builder.put(grammarAccess.getClassDefinitionRuleAccess().getGroup(), "rule__ClassDefinitionRule__Group__0");
 			builder.put(grammarAccess.getClassDefinitionRuleAccess().getGroup_4(), "rule__ClassDefinitionRule__Group_4__0");

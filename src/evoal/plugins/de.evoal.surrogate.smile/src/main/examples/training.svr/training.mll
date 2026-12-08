@@ -14,10 +14,6 @@ module training {
 		serialise to "output/svr.pson" 
 	}
 	
-	specify validation steps []
-	
-	specify preparation steps []
-
 	specify model 'epsilon-svr' {
 		'ε' := 1.4;
 		'soft-margin' := 0.1;

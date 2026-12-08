@@ -2115,7 +2115,7 @@ rule__MachineLearningModuleRule__Group__5__Impl
 :
 (
 	{ before(grammarAccess.getMachineLearningModuleRuleAccess().getValidationAssignment_5()); }
-	(rule__MachineLearningModuleRule__ValidationAssignment_5)
+	(rule__MachineLearningModuleRule__ValidationAssignment_5)?
 	{ after(grammarAccess.getMachineLearningModuleRuleAccess().getValidationAssignment_5()); }
 )
 ;
@@ -2142,7 +2142,7 @@ rule__MachineLearningModuleRule__Group__6__Impl
 :
 (
 	{ before(grammarAccess.getMachineLearningModuleRuleAccess().getPreparationAssignment_6()); }
-	(rule__MachineLearningModuleRule__PreparationAssignment_6)
+	(rule__MachineLearningModuleRule__PreparationAssignment_6)?
 	{ after(grammarAccess.getMachineLearningModuleRuleAccess().getPreparationAssignment_6()); }
 )
 ;
@@ -10894,9 +10894,9 @@ rule__ApplyStatementRule__CountAssignment_3_1
 	}
 :
 	(
-		{ before(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_1_0()); }
-		ruleLiteralRule
-		{ after(grammarAccess.getApplyStatementRuleAccess().getCountLiteralRuleParserRuleCall_3_1_0()); }
+		{ before(grammarAccess.getApplyStatementRuleAccess().getCountExpressionRuleParserRuleCall_3_1_0()); }
+		ruleExpressionRule
+		{ after(grammarAccess.getApplyStatementRuleAccess().getCountExpressionRuleParserRuleCall_3_1_0()); }
 	)
 ;
 finally {

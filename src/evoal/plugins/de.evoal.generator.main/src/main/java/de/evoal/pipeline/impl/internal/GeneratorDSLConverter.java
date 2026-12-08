@@ -43,7 +43,8 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
     public static final String EMPTY_PIPELINE = "generate-empty";
 
     /**
-     * Name of the pipeline with the 'limit' of {@code write ... with n samples}.
+     * Name of the pipeline with the 'limit' of {@code write ... with n samples}. It is passed to
+     *   the {@code generate} function before the writer, and the function sets its count at runtime.
      */
     public static final String LIMIT_PIPELINE = "limit-count";
 
@@ -180,7 +181,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
 
     /**
      * Converts {@code write "f" with n samples from executing [...]} into a call of
-     *   {@code generate} with the pipelines 'empty', the listed ones, 'limit' (n) and the writer,
+     *   {@code generate} with n and the pipelines 'empty', the listed ones, 'limit' and the writer,
      *   and {@code write "f" with all samples ...} into a call of {@code 'generate-all'} without
      *   the limit.
      */
@@ -205,7 +206,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
         call.getParameters().add(filename);
 
         if(!obj.isAll()) {
-            final Literal count = EcoreUtil.copy(obj.getCount());
+            final Expression count = converter.copy(obj.getCount());
             call.getParameters().add(count);
         }
 
@@ -218,7 +219,11 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
                 .forEach(pipelines.getValues()::add);
 
         if(!obj.isAll()) {
-            pipelines.getValues().add(referenceTo(createPipeline(LIMIT_PIPELINE, type("misc.dl", "limit"), Map.of("count", obj.getCount().getValue()))));
+            // the generate function sets the count, whose value may differ in every run of a loop
+            final ClassDefinition limitType = type("misc.dl", "limit");
+            final NamedVariable limit = createPipeline(LIMIT_PIPELINE, limitType, Map.of());
+            final ValueDefinitionReference limitReference = referenceTo(limit);
+            pipelines.getValues().add(limitReference);
         }
 
         final de.evoal.models.v202704.pipeline.PipelineDefinition writer = createPipeline(WRITER_PIPELINE, type("io.dl", "writer"), Map.of("filename", obj.getFile()));

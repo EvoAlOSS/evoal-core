@@ -14,10 +14,6 @@ module 'outside-features' {
 		serialise to "output/model.pson"
 	}
 
-	specify validation steps []
-
-	specify preparation steps []
-
 	specify model 'test-model' {}
 
 	specify gof begin

@@ -18,6 +18,7 @@ Require-Bundle: org.eclipse.xtext,
 Bundle-RequiredExecutionEnvironment: JavaSE-21
 Export-Package: de.evoal.languages.mll.dsl,
  de.evoal.languages.mll.dsl.generator,
+ de.evoal.languages.mll.dsl.linking,
  de.evoal.languages.mll.dsl.parser.antlr,
  de.evoal.languages.mll.dsl.serializer,
  de.evoal.languages.mll.dsl.formatting2,

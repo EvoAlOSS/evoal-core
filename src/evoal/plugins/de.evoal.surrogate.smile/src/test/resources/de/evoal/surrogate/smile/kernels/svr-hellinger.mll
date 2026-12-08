@@ -14,10 +14,6 @@ module 'svr-hellinger' {
         serialise to "output/model.pson"
     }
 
-    specify validation steps []
-
-    specify preparation steps []
-
     specify model 'epsilon-svr' {
         'soft-margin' := 1.0;
         'tolerance' := 0.001;

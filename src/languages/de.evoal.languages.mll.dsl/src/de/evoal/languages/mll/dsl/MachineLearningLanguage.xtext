@@ -13,9 +13,9 @@ MachineLearningModuleRule returns MachineLearningModule:
 	"module" name = QualifiedName "{"
 		task = TaskDescriptionRule
 		
-		validation=ValidationPipelineDefinitionRule
+		(validation = ValidationPipelineDefinitionRule)?
 
-		preparation=PreparationPipelineDefinitionRule
+		(preparation = PreparationPipelineDefinitionRule)?
 		
 		'specify' 'model' model = InstanceLiteralRule
 

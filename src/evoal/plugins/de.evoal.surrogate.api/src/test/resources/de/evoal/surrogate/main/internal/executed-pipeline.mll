@@ -26,8 +26,6 @@ module 'executed-pipeline' {
 		}
 	]
 
-	specify preparation steps []
-
 	specify model 'test-model' {}
 
 	specify gof begin

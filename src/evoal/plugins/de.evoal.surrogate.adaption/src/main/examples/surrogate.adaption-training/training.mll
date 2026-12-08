@@ -21,10 +21,6 @@ module 'training' {
 		serialise to "output/model.pson" and "output/gof.json"
 	}
 
-	specify validation steps []
-
-	specify preparation steps []
-
 	specify model 'epsilon-svr' {
 		'ε' := 0.05;
 		'soft-margin' := 100.0;

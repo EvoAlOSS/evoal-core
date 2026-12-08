@@ -72,7 +72,7 @@ public interface MachineLearningModule extends de.evoal.languages.v202704.base.M
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
 	 * 
-	 * The data validation pipeline.
+	 * The data validation pipeline. It is empty if the module leaves the section out.
 	 * 
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Validation</em>' containment reference.
@@ -99,7 +99,7 @@ public interface MachineLearningModule extends de.evoal.languages.v202704.base.M
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
 	 * 
-	 * The data preparation pipeline.
+	 * The data preparation pipeline. It is empty if the module leaves the section out.
 	 * 
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Preparation</em>' containment reference.
@@ -153,13 +153,13 @@ public interface MachineLearningModule extends de.evoal.languages.v202704.base.M
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
 	 * 
-	 * The goodness of fit pipeline.
+	 * The goodness of fit pipeline. It is empty if the module leaves the section out.
 	 * 
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Gof</em>' containment reference.
 	 * @see #setGof(Block)
 	 * @see de.evoal.languages.v202704.mll.MllPackage#getMachineLearningModule_Gof()
-	 * @model containment="true"
+	 * @model containment="true" required="true"
 	 * @generated
 	 */
 	Block getGof();

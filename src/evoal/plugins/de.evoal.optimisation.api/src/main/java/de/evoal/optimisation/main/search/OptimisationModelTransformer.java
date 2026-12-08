@@ -15,6 +15,7 @@ import org.apache.commons.math3.util.Pair;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ModelTransformer;
+import de.evoal.core.api.languages.ParameterEvaluator;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Array;
 import de.evoal.languages.v202704.base.expressions.Expression;
@@ -65,13 +66,33 @@ public class OptimisationModelTransformer extends ModelTransformer {
     }
 
     /**
+     * @return The constant target of the goal.
+     * @throws IllegalArgumentException if the target is no finite number, with the target and the
+     *   data of the goal in the message.
+     */
+    private static Number targetOf(final de.evoal.languages.v202704.ol.TargetGoal goal) {
+        final Expression target = goal.getValue();
+
+        try {
+            return ParameterEvaluator.evaluateFiniteNumber(target);
+        } catch(final IllegalArgumentException e) {
+            final String data = goal.getData()
+                                    .getDefinition()
+                                    .getName();
+            final String reason = e.getMessage();
+
+            throw new IllegalArgumentException("The target of '" + data + "' cannot be used: " + reason, e);
+        }
+    }
+
+    /**
      * Transforms a parsed OL file into the runtime model.
      *
      * @param model The parsed OL file.
      * @param space The merged search and optimisation space, used to resolve data references.
      * @return The runtime model.
      * @throws IllegalArgumentException if a {@code document} list contains something other than
-     *   instances.
+     *   instances, or the target of a goal is no finite number.
      */
     public OptimisationModule transform(final de.evoal.languages.v202704.ol.OptimisationModule model,
                                         final Space space) {
@@ -168,7 +189,7 @@ public class OptimisationModelTransformer extends ModelTransformer {
         result.setFromEvaluation(fromEvaluation);
 
         if(!goal.isFromEvaluation()) {
-            final Object target = goal.getValue().getValue();
+            final Number target = targetOf(goal);
             result.setValue(target);
         }
 

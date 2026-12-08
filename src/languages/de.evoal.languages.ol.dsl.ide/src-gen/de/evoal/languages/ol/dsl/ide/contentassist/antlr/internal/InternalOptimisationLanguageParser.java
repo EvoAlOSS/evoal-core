@@ -3804,7 +3804,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             if ( (LA2_0==63) ) {
                 alt2=1;
             }
-            else if ( ((LA2_0>=RULE_ID && LA2_0<=RULE_INT)||LA2_0==17||LA2_0==64) ) {
+            else if ( ((LA2_0>=RULE_ID && LA2_0<=RULE_INT)||LA2_0==17||(LA2_0>=24 && LA2_0<=25)||LA2_0==51||LA2_0==53||LA2_0==55||(LA2_0>=57 && LA2_0<=60)||LA2_0==64) ) {
                 alt2=2;
             }
             else {
@@ -10233,7 +10233,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3024:1: ( rule__OrExpressionRule__Group_1_1__0__Impl rule__OrExpressionRule__Group_1_1__1 )
             // InternalOptimisationLanguage.g:3025:2: rule__OrExpressionRule__Group_1_1__0__Impl rule__OrExpressionRule__Group_1_1__1
             {
-            pushFollow(FOLLOW_27);
+            pushFollow(FOLLOW_20);
             rule__OrExpressionRule__Group_1_1__0__Impl();
 
             state._fsp--;
@@ -10396,7 +10396,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3078:1: ( rule__XorExpressionRule__Group__0__Impl rule__XorExpressionRule__Group__1 )
             // InternalOptimisationLanguage.g:3079:2: rule__XorExpressionRule__Group__0__Impl rule__XorExpressionRule__Group__1
             {
-            pushFollow(FOLLOW_28);
+            pushFollow(FOLLOW_27);
             rule__XorExpressionRule__Group__0__Impl();
 
             state._fsp--;
@@ -10574,7 +10574,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3132:1: ( rule__XorExpressionRule__Group_1__0__Impl rule__XorExpressionRule__Group_1__1 )
             // InternalOptimisationLanguage.g:3133:2: rule__XorExpressionRule__Group_1__0__Impl rule__XorExpressionRule__Group_1__1
             {
-            pushFollow(FOLLOW_28);
+            pushFollow(FOLLOW_27);
             rule__XorExpressionRule__Group_1__0__Impl();
 
             state._fsp--;
@@ -10698,7 +10698,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3174:3: ( rule__XorExpressionRule__Group_1_1__0 )
             // InternalOptimisationLanguage.g:3174:4: rule__XorExpressionRule__Group_1_1__0
             {
-            pushFollow(FOLLOW_29);
+            pushFollow(FOLLOW_28);
             rule__XorExpressionRule__Group_1_1__0();
 
             state._fsp--;
@@ -10733,7 +10733,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             	case 1 :
             	    // InternalOptimisationLanguage.g:3179:4: rule__XorExpressionRule__Group_1_1__0
             	    {
-            	    pushFollow(FOLLOW_29);
+            	    pushFollow(FOLLOW_28);
             	    rule__XorExpressionRule__Group_1_1__0();
 
             	    state._fsp--;
@@ -10784,7 +10784,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3193:1: ( rule__XorExpressionRule__Group_1_1__0__Impl rule__XorExpressionRule__Group_1_1__1 )
             // InternalOptimisationLanguage.g:3194:2: rule__XorExpressionRule__Group_1_1__0__Impl rule__XorExpressionRule__Group_1_1__1
             {
-            pushFollow(FOLLOW_27);
+            pushFollow(FOLLOW_20);
             rule__XorExpressionRule__Group_1_1__0__Impl();
 
             state._fsp--;
@@ -10947,7 +10947,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3247:1: ( rule__AndExpressionRule__Group__0__Impl rule__AndExpressionRule__Group__1 )
             // InternalOptimisationLanguage.g:3248:2: rule__AndExpressionRule__Group__0__Impl rule__AndExpressionRule__Group__1
             {
-            pushFollow(FOLLOW_30);
+            pushFollow(FOLLOW_29);
             rule__AndExpressionRule__Group__0__Impl();
 
             state._fsp--;
@@ -11125,7 +11125,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3301:1: ( rule__AndExpressionRule__Group_1__0__Impl rule__AndExpressionRule__Group_1__1 )
             // InternalOptimisationLanguage.g:3302:2: rule__AndExpressionRule__Group_1__0__Impl rule__AndExpressionRule__Group_1__1
             {
-            pushFollow(FOLLOW_30);
+            pushFollow(FOLLOW_29);
             rule__AndExpressionRule__Group_1__0__Impl();
 
             state._fsp--;
@@ -11249,7 +11249,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3343:3: ( rule__AndExpressionRule__Group_1_1__0 )
             // InternalOptimisationLanguage.g:3343:4: rule__AndExpressionRule__Group_1_1__0
             {
-            pushFollow(FOLLOW_31);
+            pushFollow(FOLLOW_30);
             rule__AndExpressionRule__Group_1_1__0();
 
             state._fsp--;
@@ -11284,7 +11284,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             	case 1 :
             	    // InternalOptimisationLanguage.g:3348:4: rule__AndExpressionRule__Group_1_1__0
             	    {
-            	    pushFollow(FOLLOW_31);
+            	    pushFollow(FOLLOW_30);
             	    rule__AndExpressionRule__Group_1_1__0();
 
             	    state._fsp--;
@@ -11335,7 +11335,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3362:1: ( rule__AndExpressionRule__Group_1_1__0__Impl rule__AndExpressionRule__Group_1_1__1 )
             // InternalOptimisationLanguage.g:3363:2: rule__AndExpressionRule__Group_1_1__0__Impl rule__AndExpressionRule__Group_1_1__1
             {
-            pushFollow(FOLLOW_27);
+            pushFollow(FOLLOW_20);
             rule__AndExpressionRule__Group_1_1__0__Impl();
 
             state._fsp--;
@@ -11498,7 +11498,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3416:1: ( rule__NotExpressionRule__Group_1__0__Impl rule__NotExpressionRule__Group_1__1 )
             // InternalOptimisationLanguage.g:3417:2: rule__NotExpressionRule__Group_1__0__Impl rule__NotExpressionRule__Group_1__1
             {
-            pushFollow(FOLLOW_27);
+            pushFollow(FOLLOW_20);
             rule__NotExpressionRule__Group_1__0__Impl();
 
             state._fsp--;
@@ -11577,7 +11577,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3443:1: ( rule__NotExpressionRule__Group_1__1__Impl rule__NotExpressionRule__Group_1__2 )
             // InternalOptimisationLanguage.g:3444:2: rule__NotExpressionRule__Group_1__1__Impl rule__NotExpressionRule__Group_1__2
             {
-            pushFollow(FOLLOW_32);
+            pushFollow(FOLLOW_31);
             rule__NotExpressionRule__Group_1__1__Impl();
 
             state._fsp--;
@@ -11740,7 +11740,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3497:1: ( rule__ComparisonExpressionRule__Group__0__Impl rule__ComparisonExpressionRule__Group__1 )
             // InternalOptimisationLanguage.g:3498:2: rule__ComparisonExpressionRule__Group__0__Impl rule__ComparisonExpressionRule__Group__1
             {
-            pushFollow(FOLLOW_33);
+            pushFollow(FOLLOW_32);
             rule__ComparisonExpressionRule__Group__0__Impl();
 
             state._fsp--;
@@ -11918,7 +11918,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3551:1: ( rule__ComparisonExpressionRule__Group_1__0__Impl rule__ComparisonExpressionRule__Group_1__1 )
             // InternalOptimisationLanguage.g:3552:2: rule__ComparisonExpressionRule__Group_1__0__Impl rule__ComparisonExpressionRule__Group_1__1
             {
-            pushFollow(FOLLOW_33);
+            pushFollow(FOLLOW_32);
             rule__ComparisonExpressionRule__Group_1__0__Impl();
 
             state._fsp--;
@@ -12042,7 +12042,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3593:3: ( rule__ComparisonExpressionRule__ComparisonAssignment_1_1 )
             // InternalOptimisationLanguage.g:3593:4: rule__ComparisonExpressionRule__ComparisonAssignment_1_1
             {
-            pushFollow(FOLLOW_34);
+            pushFollow(FOLLOW_33);
             rule__ComparisonExpressionRule__ComparisonAssignment_1_1();
 
             state._fsp--;
@@ -12077,7 +12077,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             	case 1 :
             	    // InternalOptimisationLanguage.g:3598:4: rule__ComparisonExpressionRule__ComparisonAssignment_1_1
             	    {
-            	    pushFollow(FOLLOW_34);
+            	    pushFollow(FOLLOW_33);
             	    rule__ComparisonExpressionRule__ComparisonAssignment_1_1();
 
             	    state._fsp--;
@@ -12128,7 +12128,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3612:1: ( rule__PartialComparisonExpressionRule__Group__0__Impl rule__PartialComparisonExpressionRule__Group__1 )
             // InternalOptimisationLanguage.g:3613:2: rule__PartialComparisonExpressionRule__Group__0__Impl rule__PartialComparisonExpressionRule__Group__1
             {
-            pushFollow(FOLLOW_32);
+            pushFollow(FOLLOW_31);
             rule__PartialComparisonExpressionRule__Group__0__Impl();
 
             state._fsp--;
@@ -12301,7 +12301,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3666:1: ( rule__AddOrSubtractExpressionRule__Group__0__Impl rule__AddOrSubtractExpressionRule__Group__1 )
             // InternalOptimisationLanguage.g:3667:2: rule__AddOrSubtractExpressionRule__Group__0__Impl rule__AddOrSubtractExpressionRule__Group__1
             {
-            pushFollow(FOLLOW_32);
+            pushFollow(FOLLOW_31);
             rule__AddOrSubtractExpressionRule__Group__0__Impl();
 
             state._fsp--;
@@ -12479,7 +12479,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3720:1: ( rule__AddOrSubtractExpressionRule__Group_1__0__Impl rule__AddOrSubtractExpressionRule__Group_1__1 )
             // InternalOptimisationLanguage.g:3721:2: rule__AddOrSubtractExpressionRule__Group_1__0__Impl rule__AddOrSubtractExpressionRule__Group_1__1
             {
-            pushFollow(FOLLOW_32);
+            pushFollow(FOLLOW_31);
             rule__AddOrSubtractExpressionRule__Group_1__0__Impl();
 
             state._fsp--;
@@ -12603,7 +12603,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3762:3: ( rule__AddOrSubtractExpressionRule__Group_1_1__0 )
             // InternalOptimisationLanguage.g:3762:4: rule__AddOrSubtractExpressionRule__Group_1_1__0
             {
-            pushFollow(FOLLOW_35);
+            pushFollow(FOLLOW_34);
             rule__AddOrSubtractExpressionRule__Group_1_1__0();
 
             state._fsp--;
@@ -12638,7 +12638,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             	case 1 :
             	    // InternalOptimisationLanguage.g:3767:4: rule__AddOrSubtractExpressionRule__Group_1_1__0
             	    {
-            	    pushFollow(FOLLOW_35);
+            	    pushFollow(FOLLOW_34);
             	    rule__AddOrSubtractExpressionRule__Group_1_1__0();
 
             	    state._fsp--;
@@ -12689,7 +12689,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3781:1: ( rule__AddOrSubtractExpressionRule__Group_1_1__0__Impl rule__AddOrSubtractExpressionRule__Group_1_1__1 )
             // InternalOptimisationLanguage.g:3782:2: rule__AddOrSubtractExpressionRule__Group_1_1__0__Impl rule__AddOrSubtractExpressionRule__Group_1_1__1
             {
-            pushFollow(FOLLOW_32);
+            pushFollow(FOLLOW_31);
             rule__AddOrSubtractExpressionRule__Group_1_1__0__Impl();
 
             state._fsp--;
@@ -12862,7 +12862,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3835:1: ( rule__MultiplyDivideModuloExpressionRule__Group__0__Impl rule__MultiplyDivideModuloExpressionRule__Group__1 )
             // InternalOptimisationLanguage.g:3836:2: rule__MultiplyDivideModuloExpressionRule__Group__0__Impl rule__MultiplyDivideModuloExpressionRule__Group__1
             {
-            pushFollow(FOLLOW_36);
+            pushFollow(FOLLOW_35);
             rule__MultiplyDivideModuloExpressionRule__Group__0__Impl();
 
             state._fsp--;
@@ -13040,7 +13040,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3889:1: ( rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl rule__MultiplyDivideModuloExpressionRule__Group_1__1 )
             // InternalOptimisationLanguage.g:3890:2: rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl rule__MultiplyDivideModuloExpressionRule__Group_1__1
             {
-            pushFollow(FOLLOW_36);
+            pushFollow(FOLLOW_35);
             rule__MultiplyDivideModuloExpressionRule__Group_1__0__Impl();
 
             state._fsp--;
@@ -13164,7 +13164,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3931:3: ( rule__MultiplyDivideModuloExpressionRule__Group_1_1__0 )
             // InternalOptimisationLanguage.g:3931:4: rule__MultiplyDivideModuloExpressionRule__Group_1_1__0
             {
-            pushFollow(FOLLOW_37);
+            pushFollow(FOLLOW_36);
             rule__MultiplyDivideModuloExpressionRule__Group_1_1__0();
 
             state._fsp--;
@@ -13199,7 +13199,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             	case 1 :
             	    // InternalOptimisationLanguage.g:3936:4: rule__MultiplyDivideModuloExpressionRule__Group_1_1__0
             	    {
-            	    pushFollow(FOLLOW_37);
+            	    pushFollow(FOLLOW_36);
             	    rule__MultiplyDivideModuloExpressionRule__Group_1_1__0();
 
             	    state._fsp--;
@@ -13250,7 +13250,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:3950:1: ( rule__MultiplyDivideModuloExpressionRule__Group_1_1__0__Impl rule__MultiplyDivideModuloExpressionRule__Group_1_1__1 )
             // InternalOptimisationLanguage.g:3951:2: rule__MultiplyDivideModuloExpressionRule__Group_1_1__0__Impl rule__MultiplyDivideModuloExpressionRule__Group_1_1__1
             {
-            pushFollow(FOLLOW_32);
+            pushFollow(FOLLOW_31);
             rule__MultiplyDivideModuloExpressionRule__Group_1_1__0__Impl();
 
             state._fsp--;
@@ -13423,7 +13423,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4004:1: ( rule__PowerOfExpressionRule__Group__0__Impl rule__PowerOfExpressionRule__Group__1 )
             // InternalOptimisationLanguage.g:4005:2: rule__PowerOfExpressionRule__Group__0__Impl rule__PowerOfExpressionRule__Group__1
             {
-            pushFollow(FOLLOW_38);
+            pushFollow(FOLLOW_37);
             rule__PowerOfExpressionRule__Group__0__Impl();
 
             state._fsp--;
@@ -13601,7 +13601,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4058:1: ( rule__PowerOfExpressionRule__Group_1__0__Impl rule__PowerOfExpressionRule__Group_1__1 )
             // InternalOptimisationLanguage.g:4059:2: rule__PowerOfExpressionRule__Group_1__0__Impl rule__PowerOfExpressionRule__Group_1__1
             {
-            pushFollow(FOLLOW_38);
+            pushFollow(FOLLOW_37);
             rule__PowerOfExpressionRule__Group_1__0__Impl();
 
             state._fsp--;
@@ -13680,7 +13680,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4085:1: ( rule__PowerOfExpressionRule__Group_1__1__Impl rule__PowerOfExpressionRule__Group_1__2 )
             // InternalOptimisationLanguage.g:4086:2: rule__PowerOfExpressionRule__Group_1__1__Impl rule__PowerOfExpressionRule__Group_1__2
             {
-            pushFollow(FOLLOW_32);
+            pushFollow(FOLLOW_31);
             rule__PowerOfExpressionRule__Group_1__1__Impl();
 
             state._fsp--;
@@ -13843,7 +13843,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4139:1: ( rule__UnaryAddOrSubtractExpressionRule__Group_1__0__Impl rule__UnaryAddOrSubtractExpressionRule__Group_1__1 )
             // InternalOptimisationLanguage.g:4140:2: rule__UnaryAddOrSubtractExpressionRule__Group_1__0__Impl rule__UnaryAddOrSubtractExpressionRule__Group_1__1
             {
-            pushFollow(FOLLOW_32);
+            pushFollow(FOLLOW_31);
             rule__UnaryAddOrSubtractExpressionRule__Group_1__0__Impl();
 
             state._fsp--;
@@ -13922,7 +13922,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4166:1: ( rule__UnaryAddOrSubtractExpressionRule__Group_1__1__Impl rule__UnaryAddOrSubtractExpressionRule__Group_1__2 )
             // InternalOptimisationLanguage.g:4167:2: rule__UnaryAddOrSubtractExpressionRule__Group_1__1__Impl rule__UnaryAddOrSubtractExpressionRule__Group_1__2
             {
-            pushFollow(FOLLOW_39);
+            pushFollow(FOLLOW_38);
             rule__UnaryAddOrSubtractExpressionRule__Group_1__1__Impl();
 
             state._fsp--;
@@ -13972,7 +13972,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4182:3: ( rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_1_1 )
             // InternalOptimisationLanguage.g:4182:4: rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_1_1
             {
-            pushFollow(FOLLOW_35);
+            pushFollow(FOLLOW_34);
             rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_1_1();
 
             state._fsp--;
@@ -14007,7 +14007,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             	case 1 :
             	    // InternalOptimisationLanguage.g:4187:4: rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_1_1
             	    {
-            	    pushFollow(FOLLOW_35);
+            	    pushFollow(FOLLOW_34);
             	    rule__UnaryAddOrSubtractExpressionRule__OperatorsAssignment_1_1();
 
             	    state._fsp--;
@@ -14142,7 +14142,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4227:1: ( rule__PrimaryExpressionRule__Group_3__0__Impl rule__PrimaryExpressionRule__Group_3__1 )
             // InternalOptimisationLanguage.g:4228:2: rule__PrimaryExpressionRule__Group_3__0__Impl rule__PrimaryExpressionRule__Group_3__1
             {
-            pushFollow(FOLLOW_27);
+            pushFollow(FOLLOW_20);
             rule__PrimaryExpressionRule__Group_3__0__Impl();
 
             state._fsp--;
@@ -14221,7 +14221,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4254:1: ( rule__PrimaryExpressionRule__Group_3__1__Impl rule__PrimaryExpressionRule__Group_3__2 )
             // InternalOptimisationLanguage.g:4255:2: rule__PrimaryExpressionRule__Group_3__1__Impl rule__PrimaryExpressionRule__Group_3__2
             {
-            pushFollow(FOLLOW_40);
+            pushFollow(FOLLOW_39);
             rule__PrimaryExpressionRule__Group_3__1__Impl();
 
             state._fsp--;
@@ -14457,7 +14457,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4335:1: ( rule__ArrayRule__Group__1__Impl rule__ArrayRule__Group__2 )
             // InternalOptimisationLanguage.g:4336:2: rule__ArrayRule__Group__1__Impl rule__ArrayRule__Group__2
             {
-            pushFollow(FOLLOW_41);
+            pushFollow(FOLLOW_40);
             rule__ArrayRule__Group__1__Impl();
 
             state._fsp--;
@@ -14536,7 +14536,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4362:1: ( rule__ArrayRule__Group__2__Impl rule__ArrayRule__Group__3 )
             // InternalOptimisationLanguage.g:4363:2: rule__ArrayRule__Group__2__Impl rule__ArrayRule__Group__3
             {
-            pushFollow(FOLLOW_41);
+            pushFollow(FOLLOW_40);
             rule__ArrayRule__Group__2__Impl();
 
             state._fsp--;
@@ -14710,7 +14710,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4416:1: ( rule__ArrayRule__Group_2__0__Impl rule__ArrayRule__Group_2__1 )
             // InternalOptimisationLanguage.g:4417:2: rule__ArrayRule__Group_2__0__Impl rule__ArrayRule__Group_2__1
             {
-            pushFollow(FOLLOW_42);
+            pushFollow(FOLLOW_41);
             rule__ArrayRule__Group_2__0__Impl();
 
             state._fsp--;
@@ -14901,7 +14901,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4470:1: ( rule__ArrayRule__Group_2_1__0__Impl rule__ArrayRule__Group_2_1__1 )
             // InternalOptimisationLanguage.g:4471:2: rule__ArrayRule__Group_2_1__0__Impl rule__ArrayRule__Group_2_1__1
             {
-            pushFollow(FOLLOW_27);
+            pushFollow(FOLLOW_20);
             rule__ArrayRule__Group_2_1__0__Impl();
 
             state._fsp--;
@@ -15064,7 +15064,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4524:1: ( rule__PathExpressionRule__Group__0__Impl rule__PathExpressionRule__Group__1 )
             // InternalOptimisationLanguage.g:4525:2: rule__PathExpressionRule__Group__0__Impl rule__PathExpressionRule__Group__1
             {
-            pushFollow(FOLLOW_43);
+            pushFollow(FOLLOW_42);
             rule__PathExpressionRule__Group__0__Impl();
 
             state._fsp--;
@@ -15227,7 +15227,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4578:1: ( rule__CallRule__Group__0__Impl rule__CallRule__Group__1 )
             // InternalOptimisationLanguage.g:4579:2: rule__CallRule__Group__0__Impl rule__CallRule__Group__1
             {
-            pushFollow(FOLLOW_44);
+            pushFollow(FOLLOW_43);
             rule__CallRule__Group__0__Impl();
 
             state._fsp--;
@@ -15316,7 +15316,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4605:1: ( rule__CallRule__Group__1__Impl rule__CallRule__Group__2 )
             // InternalOptimisationLanguage.g:4606:2: rule__CallRule__Group__1__Impl rule__CallRule__Group__2
             {
-            pushFollow(FOLLOW_45);
+            pushFollow(FOLLOW_44);
             rule__CallRule__Group__1__Impl();
 
             state._fsp--;
@@ -15395,7 +15395,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4632:1: ( rule__CallRule__Group__2__Impl rule__CallRule__Group__3 )
             // InternalOptimisationLanguage.g:4633:2: rule__CallRule__Group__2__Impl rule__CallRule__Group__3
             {
-            pushFollow(FOLLOW_45);
+            pushFollow(FOLLOW_44);
             rule__CallRule__Group__2__Impl();
 
             state._fsp--;
@@ -15569,7 +15569,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4686:1: ( rule__CallRule__Group_2__0__Impl rule__CallRule__Group_2__1 )
             // InternalOptimisationLanguage.g:4687:2: rule__CallRule__Group_2__0__Impl rule__CallRule__Group_2__1
             {
-            pushFollow(FOLLOW_42);
+            pushFollow(FOLLOW_41);
             rule__CallRule__Group_2__0__Impl();
 
             state._fsp--;
@@ -15760,7 +15760,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:4740:1: ( rule__CallRule__Group_2_1__0__Impl rule__CallRule__Group_2_1__1 )
             // InternalOptimisationLanguage.g:4741:2: rule__CallRule__Group_2_1__0__Impl rule__CallRule__Group_2_1__1
             {
-            pushFollow(FOLLOW_27);
+            pushFollow(FOLLOW_20);
             rule__CallRule__Group_2_1__0__Impl();
 
             state._fsp--;
@@ -16224,7 +16224,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             	case 1 :
             	    // InternalOptimisationLanguage.g:4889:3: rule__AttributeReferenceRule__Group_3__0
             	    {
-            	    pushFollow(FOLLOW_46);
+            	    pushFollow(FOLLOW_45);
             	    rule__AttributeReferenceRule__Group_3__0();
 
             	    state._fsp--;
@@ -16929,7 +16929,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:5118:1: ( rule__InstanceLiteralRule__Group__1__Impl rule__InstanceLiteralRule__Group__2 )
             // InternalOptimisationLanguage.g:5119:2: rule__InstanceLiteralRule__Group__1__Impl rule__InstanceLiteralRule__Group__2
             {
-            pushFollow(FOLLOW_47);
+            pushFollow(FOLLOW_46);
             rule__InstanceLiteralRule__Group__1__Impl();
 
             state._fsp--;
@@ -17008,7 +17008,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:5145:1: ( rule__InstanceLiteralRule__Group__2__Impl rule__InstanceLiteralRule__Group__3 )
             // InternalOptimisationLanguage.g:5146:2: rule__InstanceLiteralRule__Group__2__Impl rule__InstanceLiteralRule__Group__3
             {
-            pushFollow(FOLLOW_47);
+            pushFollow(FOLLOW_46);
             rule__InstanceLiteralRule__Group__2__Impl();
 
             state._fsp--;
@@ -17278,7 +17278,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:5226:1: ( rule__AttributeRule__Group__1__Impl rule__AttributeRule__Group__2 )
             // InternalOptimisationLanguage.g:5227:2: rule__AttributeRule__Group__1__Impl rule__AttributeRule__Group__2
             {
-            pushFollow(FOLLOW_27);
+            pushFollow(FOLLOW_20);
             rule__AttributeRule__Group__1__Impl();
 
             state._fsp--;
@@ -17520,7 +17520,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:5307:1: ( rule__RealLiteralRule__Group__0__Impl rule__RealLiteralRule__Group__1 )
             // InternalOptimisationLanguage.g:5308:2: rule__RealLiteralRule__Group__0__Impl rule__RealLiteralRule__Group__1
             {
-            pushFollow(FOLLOW_48);
+            pushFollow(FOLLOW_47);
             rule__RealLiteralRule__Group__0__Impl();
 
             state._fsp--;
@@ -17704,7 +17704,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:5361:1: ( rule__IntegerLiteralRule__Group__0__Impl rule__IntegerLiteralRule__Group__1 )
             // InternalOptimisationLanguage.g:5362:2: rule__IntegerLiteralRule__Group__0__Impl rule__IntegerLiteralRule__Group__1
             {
-            pushFollow(FOLLOW_48);
+            pushFollow(FOLLOW_47);
             rule__IntegerLiteralRule__Group__0__Impl();
 
             state._fsp--;
@@ -17888,7 +17888,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:5415:1: ( rule__BooleanLiteralRule__Group__0__Impl rule__BooleanLiteralRule__Group__1 )
             // InternalOptimisationLanguage.g:5416:2: rule__BooleanLiteralRule__Group__0__Impl rule__BooleanLiteralRule__Group__1
             {
-            pushFollow(FOLLOW_49);
+            pushFollow(FOLLOW_48);
             rule__BooleanLiteralRule__Group__0__Impl();
 
             state._fsp--;
@@ -18051,7 +18051,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:5469:1: ( rule__ImportRule__Group__0__Impl rule__ImportRule__Group__1 )
             // InternalOptimisationLanguage.g:5470:2: rule__ImportRule__Group__0__Impl rule__ImportRule__Group__1
             {
-            pushFollow(FOLLOW_43);
+            pushFollow(FOLLOW_42);
             rule__ImportRule__Group__0__Impl();
 
             state._fsp--;
@@ -18130,7 +18130,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             // InternalOptimisationLanguage.g:5496:1: ( rule__ImportRule__Group__1__Impl rule__ImportRule__Group__2 )
             // InternalOptimisationLanguage.g:5497:2: rule__ImportRule__Group__1__Impl rule__ImportRule__Group__2
             {
-            pushFollow(FOLLOW_50);
+            pushFollow(FOLLOW_49);
             rule__ImportRule__Group__1__Impl();
 
             state._fsp--;
@@ -18598,7 +18598,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
             	case 1 :
             	    // InternalOptimisationLanguage.g:5645:3: rule__QualifiedName__Group_1__0
             	    {
-            	    pushFollow(FOLLOW_46);
+            	    pushFollow(FOLLOW_45);
             	    rule__QualifiedName__Group_1__0();
 
             	    state._fsp--;
@@ -19534,28 +19534,28 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
 
 
     // $ANTLR start "rule__TargetGoalRule__ValueAssignment_3_1"
-    // InternalOptimisationLanguage.g:5956:1: rule__TargetGoalRule__ValueAssignment_3_1 : ( ruleLiteralRule ) ;
+    // InternalOptimisationLanguage.g:5956:1: rule__TargetGoalRule__ValueAssignment_3_1 : ( ruleExpressionRule ) ;
     public final void rule__TargetGoalRule__ValueAssignment_3_1() throws RecognitionException {
 
         		int stackSize = keepStackSize();
         	
         try {
-            // InternalOptimisationLanguage.g:5960:1: ( ( ruleLiteralRule ) )
-            // InternalOptimisationLanguage.g:5961:2: ( ruleLiteralRule )
+            // InternalOptimisationLanguage.g:5960:1: ( ( ruleExpressionRule ) )
+            // InternalOptimisationLanguage.g:5961:2: ( ruleExpressionRule )
             {
-            // InternalOptimisationLanguage.g:5961:2: ( ruleLiteralRule )
-            // InternalOptimisationLanguage.g:5962:3: ruleLiteralRule
+            // InternalOptimisationLanguage.g:5961:2: ( ruleExpressionRule )
+            // InternalOptimisationLanguage.g:5962:3: ruleExpressionRule
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getTargetGoalRuleAccess().getValueLiteralRuleParserRuleCall_3_1_0()); 
+               before(grammarAccess.getTargetGoalRuleAccess().getValueExpressionRuleParserRuleCall_3_1_0()); 
             }
             pushFollow(FOLLOW_2);
-            ruleLiteralRule();
+            ruleExpressionRule();
 
             state._fsp--;
             if (state.failed) return ;
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getTargetGoalRuleAccess().getValueLiteralRuleParserRuleCall_3_1_0()); 
+               after(grammarAccess.getTargetGoalRuleAccess().getValueExpressionRuleParserRuleCall_3_1_0()); 
             }
 
             }
@@ -21588,16 +21588,16 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
     static final String[] dfa_7s = {
             "\1\3\1\2\3\4\10\uffff\1\4\43\uffff\1\5\1\uffff\1\1\1\uffff\1\6\3\7\3\uffff\1\4",
             "",
-            "\13\7\1\uffff\1\4\7\uffff\1\7\1\uffff\1\10\6\uffff\4\7\1\uffff\1\7\1\11\1\7\1\uffff\1\7",
-            "\13\7\1\uffff\1\4\7\uffff\1\7\1\uffff\1\10\6\uffff\4\7\1\uffff\1\7\1\11\1\7\1\uffff\1\7",
+            "\13\7\1\uffff\1\4\5\uffff\1\7\1\uffff\1\7\1\uffff\1\10\6\uffff\4\7\1\uffff\1\7\1\11\1\7\1\uffff\1\7",
+            "\13\7\1\uffff\1\4\5\uffff\1\7\1\uffff\1\7\1\uffff\1\10\6\uffff\4\7\1\uffff\1\7\1\11\1\7\1\uffff\1\7",
             "",
             "",
             "",
             "",
             "\1\13\1\12",
             "",
-            "\13\7\1\uffff\1\4\7\uffff\1\7\1\uffff\1\10\6\uffff\4\7\1\uffff\1\7\1\11\1\7\1\uffff\1\7",
-            "\13\7\1\uffff\1\4\7\uffff\1\7\1\uffff\1\10\6\uffff\4\7\1\uffff\1\7\1\11\1\7\1\uffff\1\7"
+            "\13\7\1\uffff\1\4\5\uffff\1\7\1\uffff\1\7\1\uffff\1\10\6\uffff\4\7\1\uffff\1\7\1\11\1\7\1\uffff\1\7",
+            "\13\7\1\uffff\1\4\5\uffff\1\7\1\uffff\1\7\1\uffff\1\10\6\uffff\4\7\1\uffff\1\7\1\11\1\7\1\uffff\1\7"
     };
 
     static final short[] dfa_1 = DFA.unpackEncodedString(dfa_1s);
@@ -21646,36 +21646,35 @@ public class InternalOptimisationLanguageParser extends AbstractInternalContentA
     public static final BitSet FOLLOW_17 = new BitSet(new long[]{0x0080000000000000L});
     public static final BitSet FOLLOW_18 = new BitSet(new long[]{0x0000010000000000L});
     public static final BitSet FOLLOW_19 = new BitSet(new long[]{0x0000100000000000L});
-    public static final BitSet FOLLOW_20 = new BitSet(new long[]{0x80000000000201F0L,0x0000000000000001L});
+    public static final BitSet FOLLOW_20 = new BitSet(new long[]{0x9EA80000030201F0L,0x0000000000000001L});
     public static final BitSet FOLLOW_21 = new BitSet(new long[]{0x0000008080000030L});
     public static final BitSet FOLLOW_22 = new BitSet(new long[]{0x0000000000000032L});
     public static final BitSet FOLLOW_23 = new BitSet(new long[]{0x0000400000000000L});
     public static final BitSet FOLLOW_24 = new BitSet(new long[]{0x0000800000000000L});
     public static final BitSet FOLLOW_25 = new BitSet(new long[]{0x0001000000000000L});
     public static final BitSet FOLLOW_26 = new BitSet(new long[]{0x0001000000000002L});
-    public static final BitSet FOLLOW_27 = new BitSet(new long[]{0x9EA80000030201F0L,0x0000000000000001L});
-    public static final BitSet FOLLOW_28 = new BitSet(new long[]{0x0002000000000000L});
-    public static final BitSet FOLLOW_29 = new BitSet(new long[]{0x0002000000000002L});
-    public static final BitSet FOLLOW_30 = new BitSet(new long[]{0x0004000000000000L});
-    public static final BitSet FOLLOW_31 = new BitSet(new long[]{0x0004000000000002L});
-    public static final BitSet FOLLOW_32 = new BitSet(new long[]{0x9EA00000030201F0L,0x0000000000000001L});
-    public static final BitSet FOLLOW_33 = new BitSet(new long[]{0x0000000000FC0000L});
-    public static final BitSet FOLLOW_34 = new BitSet(new long[]{0x0000000000FC0002L});
-    public static final BitSet FOLLOW_35 = new BitSet(new long[]{0x9EA00000030201F2L,0x0000000000000001L});
-    public static final BitSet FOLLOW_36 = new BitSet(new long[]{0x000000001C000000L});
-    public static final BitSet FOLLOW_37 = new BitSet(new long[]{0x000000001C000002L});
-    public static final BitSet FOLLOW_38 = new BitSet(new long[]{0x0010000000000000L});
-    public static final BitSet FOLLOW_39 = new BitSet(new long[]{0x9EA00000000201F0L,0x0000000000000001L});
-    public static final BitSet FOLLOW_40 = new BitSet(new long[]{0x0040000000000000L});
-    public static final BitSet FOLLOW_41 = new BitSet(new long[]{0x9FA80000030201F0L,0x0000000000000001L});
-    public static final BitSet FOLLOW_42 = new BitSet(new long[]{0x0000004000000000L});
-    public static final BitSet FOLLOW_43 = new BitSet(new long[]{0x0000000000000040L});
-    public static final BitSet FOLLOW_44 = new BitSet(new long[]{0x0020000000000000L});
-    public static final BitSet FOLLOW_45 = new BitSet(new long[]{0x9EE80000030201F0L,0x0000000000000001L});
-    public static final BitSet FOLLOW_46 = new BitSet(new long[]{0x0000010000000002L});
-    public static final BitSet FOLLOW_47 = new BitSet(new long[]{0x0000000080000030L});
-    public static final BitSet FOLLOW_48 = new BitSet(new long[]{0x0000000000018010L});
-    public static final BitSet FOLLOW_49 = new BitSet(new long[]{0x0000000000020000L,0x0000000000000001L});
-    public static final BitSet FOLLOW_50 = new BitSet(new long[]{0x4000000000000000L});
+    public static final BitSet FOLLOW_27 = new BitSet(new long[]{0x0002000000000000L});
+    public static final BitSet FOLLOW_28 = new BitSet(new long[]{0x0002000000000002L});
+    public static final BitSet FOLLOW_29 = new BitSet(new long[]{0x0004000000000000L});
+    public static final BitSet FOLLOW_30 = new BitSet(new long[]{0x0004000000000002L});
+    public static final BitSet FOLLOW_31 = new BitSet(new long[]{0x1EA00000030201F0L,0x0000000000000001L});
+    public static final BitSet FOLLOW_32 = new BitSet(new long[]{0x0000000000FC0000L});
+    public static final BitSet FOLLOW_33 = new BitSet(new long[]{0x0000000000FC0002L});
+    public static final BitSet FOLLOW_34 = new BitSet(new long[]{0x1EA00000030201F2L,0x0000000000000001L});
+    public static final BitSet FOLLOW_35 = new BitSet(new long[]{0x000000001C000000L});
+    public static final BitSet FOLLOW_36 = new BitSet(new long[]{0x000000001C000002L});
+    public static final BitSet FOLLOW_37 = new BitSet(new long[]{0x0010000000000000L});
+    public static final BitSet FOLLOW_38 = new BitSet(new long[]{0x1EA00000000201F0L,0x0000000000000001L});
+    public static final BitSet FOLLOW_39 = new BitSet(new long[]{0x0040000000000000L});
+    public static final BitSet FOLLOW_40 = new BitSet(new long[]{0x9FA80000030201F0L,0x0000000000000001L});
+    public static final BitSet FOLLOW_41 = new BitSet(new long[]{0x0000004000000000L});
+    public static final BitSet FOLLOW_42 = new BitSet(new long[]{0x0000000000000040L});
+    public static final BitSet FOLLOW_43 = new BitSet(new long[]{0x0020000000000000L});
+    public static final BitSet FOLLOW_44 = new BitSet(new long[]{0x9EE80000030201F0L,0x0000000000000001L});
+    public static final BitSet FOLLOW_45 = new BitSet(new long[]{0x0000010000000002L});
+    public static final BitSet FOLLOW_46 = new BitSet(new long[]{0x0000000080000030L});
+    public static final BitSet FOLLOW_47 = new BitSet(new long[]{0x0000000000018010L});
+    public static final BitSet FOLLOW_48 = new BitSet(new long[]{0x0000000000020000L,0x0000000000000001L});
+    public static final BitSet FOLLOW_49 = new BitSet(new long[]{0x4000000000000000L});
 
 }

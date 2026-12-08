@@ -198,7 +198,7 @@ public class ExecutionDSLConverter extends ExecutionSwitch<Object> {
      * @return A copy of the expression that refers to the variables of the program and contains
      *   the converted steps.
      */
-    private Expression copy(final Expression expression) {
+    Expression copy(final Expression expression) {
         final EcoreUtil.Copier copier = new EcoreUtil.Copier() {
             @Override
             public EObject copy(final EObject original) {
