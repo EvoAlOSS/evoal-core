@@ -257,7 +257,8 @@ module 'de.evoal.pipeline.distributions' {
 
 	/**
 	 * Base type for distributions of whole numbers. 'distribution-based-data' writes their
-	 *   values to integer data only. The quantile is the smallest value k with F(k) ≥ p.
+	 *   values to integer data, or literals of an enum to data of this enum. The quantile is the
+	 *   smallest value k with F(k) ≥ p.
 	 */
 	@Literature { keys := ["johnson2005univariate"]; }
 	abstract type 'discrete-distribution' extends 'univariate-distribution' {}
@@ -308,8 +309,9 @@ module 'de.evoal.pipeline.distributions' {
 
 	/**
 	 * Categorical distribution: the i-th of the values with the i-th of the probabilities, e.g.
-	 *   for variants of a design numbered 1, 2 and 3. The values name categories, so
-	 *   'distribution-based-data' writes them to nominal or ordinal integer data only.
+	 *   for variants of a design numbered 1, 2 and 3 or for the literals of an enum. The values
+	 *   name categories, so 'distribution-based-data' writes numbers to nominal or ordinal
+	 *   integer data only, and literals to data of their enum.
 	 *
 	 * The quantile follows the order of the list, not the order of the values: a copula point
 	 *   close to 0 gives the first value of the list. In a 'gaussian-copula', list the values
@@ -317,10 +319,10 @@ module 'de.evoal.pipeline.distributions' {
 	 */
 	type 'categorical-distribution' extends 'discrete-distribution' {
 		/**
-		 * The values, whole numbers.
+		 * The values, whole numbers or literals of one enum, e.g. ['colour.red', 'colour.green'].
 		 */
 		@MinimumNumberOfElements { bound := 1; }
-		'values' : array int;
+		'values' : array literal;
 
 		/**
 		 * The probability of each value: one per value, not negative, with the sum 1.
@@ -469,7 +471,8 @@ module 'de.evoal.pipeline.distributions' {
 	/**
 	 * Fills the written data of a row with samples of the distributions, in the order of the
 	 *   distributions and their values. The values of a discrete distribution go to integer
-	 *   data, all other values to real data.
+	 *   data, the literals of a 'categorical-distribution' to data of their enum, all other
+	 *   values to real data.
 	 */
 	type 'distribution-based-data' extends Processor {
 		/**
@@ -482,7 +485,8 @@ module 'de.evoal.pipeline.distributions' {
 
 	/**
 	 * Adds noise to data. For each data to noise, you can specify a
-	 *   separate distribution.
+	 *   separate distribution. A distribution of the literals of an enum stops
+	 *   the run at start-up, as does noise for the data of an enum.
 	 */
 	type 'noise-data' extends configuration {
 		/**

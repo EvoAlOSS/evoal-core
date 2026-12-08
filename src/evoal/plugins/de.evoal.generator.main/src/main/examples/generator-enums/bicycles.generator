@@ -1,0 +1,88 @@
+import "definitions" from 'de.evoal.core.math';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.distributions';
+import "definitions" from 'de.evoal.pipeline.io';
+import "definitions" from 'de.evoal.pipeline.misc';
+
+import "data" from 'bicycles';
+
+module 'bicycles' {
+    /**
+     * One row per bicycle. The material is independent, the height and the size are coupled by a
+     *   Gaussian copula with the correlation 0.9 of the normal scores.
+     */
+    pipeline 'sales' [
+        step {
+            component 'distribution-based-data' {
+                distributions := [
+                    'categorical-distribution' {
+                        'values' := ['material.steel', 'material.aluminium', 'material.carbon'];
+                        'probabilities' := [0.2, 0.5, 0.3];
+                    },
+                    'copula-distribution' {
+                        copula := 'gaussian-copula' {
+                            correlation := [
+                                [1.0, 0.9],
+                                [0.9, 1.0]
+                            ];
+                        };
+                        marginals := [
+                            'normal-distribution' {
+                                'μ' := 172.0;
+                                'σ' := 9.0;
+                            },
+                            'categorical-distribution' {
+                                // from the smallest to the largest size, so tall buyers get large frames
+                                'values' := ['frame-size.small', 'frame-size.medium',
+                                             'frame-size.large', 'frame-size.extra large'];
+                                'probabilities' := [0.2, 0.4, 0.3, 0.1];
+                            }
+                        ];
+                        points := 'sobol-sequence' {
+                            'lower' := [0.0, 0.0];
+                            'upper' := [1.0, 1.0];
+                            'randomisation' := 'random-shift' {};
+                        };
+                    }
+                ];
+            }
+
+            writes [data 'frame', data 'height', data 'size'];
+        }
+        step {
+            component 'condition-filter' {
+                'maximum-consecutive-rejections' := 100;
+                // the shop has no small carbon frames
+                'condition' := data 'frame' != 'material.carbon' OR data 'size' > 'frame-size.small';
+            }
+
+            reads [data 'frame', data 'size'];
+        }
+    ]
+
+    /**
+     * Reads the bicycles and keeps the large ones.
+     */
+    pipeline 'large-bicycles' [
+        step {
+            component reader {
+                filename := "output/bicycles.csv";
+            }
+
+            writes [data 'frame', data 'height', data 'size'];
+        }
+        step {
+            component 'condition-filter' {
+                'maximum-consecutive-rejections' := 100;
+                'condition' := data 'size' >= 'frame-size.large';
+            }
+
+            reads [data 'size'];
+        }
+    ]
+
+    begin
+        write "output/bicycles.csv" with 200 samples from executing ['sales'];
+        write "output/large.json" with all samples from executing ['large-bicycles'];
+    end
+}

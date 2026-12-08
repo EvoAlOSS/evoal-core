@@ -162,7 +162,8 @@
                 "type" : "de.evoal.optimisation.ea.optimisation.random-reset-mutation",
                 "attributes" : {
                   "probability" : 0.5,
-                  "gene-probability" : null
+                  "gene-probability" : null,
+                  "allow-same-value" : true
                 }
               }, {
                 "type" : "de.evoal.optimisation.ea.optimisation.creep-mutation",

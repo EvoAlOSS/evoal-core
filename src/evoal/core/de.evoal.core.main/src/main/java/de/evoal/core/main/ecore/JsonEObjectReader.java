@@ -13,6 +13,7 @@ import jakarta.inject.Named;
 import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import tools.jackson.core.JacksonException;
@@ -38,10 +39,10 @@ import de.evoal.core.api.utils.Requirements;
  *   number of a {@code double} feature is read as a {@code double}, a number that does not fit an
  *   {@code int}, {@code long}, {@code float} or {@code double} feature is an error. For
  *   {@code float} and {@code double} features the strings {@code "NaN"}, {@code "Infinity"} and
- *   {@code "-Infinity"} are read as the special values, as EvoAl's JSON writer writes them. A
- *   value of the wrong kind, such as another string for a number or a number for a boolean,
- *   throws an {@link IllegalArgumentException} that names the feature, the value and the number
- *   of the object in the file. The callers name the file
+ *   {@code "-Infinity"} are read as the special values, as EvoAl's JSON writer writes them. An
+ *   enum is the name of one of its literals. A value of the wrong kind, such as another string for a
+ *   number or a number for a boolean, throws an {@link IllegalArgumentException} that names the
+ *   feature, the value and the number of the object in the file. The callers name the file
  *   ({@link de.evoal.core.api.ecore.stream.FileBasedEObjectStreamSupplier}).
  */
 @Slf4j
@@ -111,8 +112,8 @@ public class JsonEObjectReader implements EObjectReader {
     /**
      * Converts a value to the type of its feature.
      *
-     * @return The value as the feature's type. Values of other types than numbers, booleans and
-     *   strings are returned unchanged.
+     * @return The value as the feature's type. Values of other types than numbers, booleans,
+     *   enums and strings are returned unchanged.
      * @throws IllegalArgumentException if the value is of the wrong kind or does not fit.
      */
     private static Object convert(final EStructuralFeature feature, final Object value) {
@@ -140,6 +141,10 @@ public class JsonEObjectReader implements EObjectReader {
             throw new IllegalArgumentException("true or false is expected");
         } else if(EClassifierHelper.isString(type) && !(value instanceof String)) {
             throw new IllegalArgumentException("a string is expected");
+        } else if(type instanceof EEnum eEnum) {
+            final String name = String.valueOf(value);
+
+            return EClassifierHelper.toNamedLiteral(eEnum, name);
         }
 
         return value;

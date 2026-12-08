@@ -11,9 +11,9 @@ module 'de.evoal.pipeline.statistics' {
 	 *
 	 * The Pearson correlation (Pearson 1896) is estimated for cardinal and quotient data, the
 	 *   Spearman rank correlation (Spearman 1904; average ranks for ties) if one of the two is
-	 *   ordinal; pairs with nominal data are skipped. Other data that is not numeric (e.g. an
-	 *   ordinal enum) is rejected. A row without a value for one of the two data is left out
-	 *   for that pair only.
+	 *   ordinal; pairs with nominal data are skipped. The value of an ordinal enum is the
+	 *   position of its literal. Other data that is not numeric is rejected. A row without a value
+	 *   for one of the two data is left out for that pair only.
 	 *
 	 * Every estimate has the number of rows, the coefficient and a confidence interval by
 	 *   Fisher's z-transformation (Fisher 1921). Each pair gets an estimate on all rows and,
@@ -55,7 +55,9 @@ module 'de.evoal.pipeline.statistics' {
 
 	/**
 	 * A range of data in which 'correlation-estimation' estimates ranged correlations. Both
-	 *   bounds belong to the range.
+	 *   bounds belong to the range. The bounds of an ordinal enum are positions of its literals,
+	 *   which start at 0. Such estimates are for reading only: the DDL's 'ranged-correlation'
+	 *   accepts no enums.
 	 */
 	type 'feature-range' extends configuration {
 		/**

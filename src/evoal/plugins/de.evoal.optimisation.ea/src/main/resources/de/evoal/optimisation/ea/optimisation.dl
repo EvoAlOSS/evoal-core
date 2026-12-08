@@ -30,8 +30,8 @@ module de.evoal.optimisation.ea.optimisation {
      *   <li>the 'candidate-checks' of the population test it.</li>
      * </ol>
      *
-     * Every search variable that is not boolean or structured needs a lower and an upper
-     *   boundary.
+     * Every search variable that is not boolean, an enum or structured needs a lower and an
+     *   upper boundary.
      */
     @RequiresBoundaries { lower := true; upper := true; features := path "/algorithm/problem/searchSpace"; }
     type 'evolutionary-algorithm' extends algorithm {
@@ -64,7 +64,8 @@ module de.evoal.optimisation.ea.optimisation {
         replacement : instance replacement;
 
         /**
-         * What happens to gene values outside the boundaries of their feature.
+         * What happens to gene values outside the boundaries of their feature. The boundaries of
+         *   an enum are its first and its last literal, which wrap joins.
          */
         'boundary-handling' : enum 'boundary-handling' := 'boundary-handling.stick';
     }
@@ -81,13 +82,13 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Abstract base type of the chromosomes. A chromosome lists its recombinations and
      *   mutations. Its type is the representation of its genes ('double-chromosome',
-     *   'integer-chromosome', 'bit-chromosome', 'gray-chromosome', 'model-chromosome'). An operator states the
-     *   chromosomes it applies to with @Requires on the type of its chromosome, e.g.
-     *   path "(..)+[double-chromosome]", and the weakest scale of the features with
-     *   @RequiresScale on path "(..)+[chromosome]/features"; an operator of a chromosome that
-     *   it does not apply to is rejected when the configuration is loaded. A chromosome with
-     *   neither recombinations nor mutations never changes, which is reported as a warning
-     *   when the algorithm starts.
+     *   'integer-chromosome', 'categorical-chromosome', 'bit-chromosome', 'gray-chromosome',
+     *   'model-chromosome'). An operator states the chromosomes it applies to with @Requires on
+     *   the type of its chromosome, e.g. path "(..)+[double-chromosome]", and the weakest scale
+     *   of the features with @RequiresScale on path "(..)+[chromosome]/features". An operator of
+     *   a chromosome that it does not apply to is rejected when the configuration is loaded. A
+     *   chromosome with neither recombinations nor mutations never changes, which is reported as
+     *   a warning when the algorithm starts.
      */
     abstract type chromosome {
         /**
@@ -120,6 +121,15 @@ module de.evoal.optimisation.ea.optimisation {
      */
     @RequiresRepresentation { representations := ['representation.integer']; features := path "features"; }
     type 'integer-chromosome' extends chromosome {}
+
+    /**
+     * Enum features, nominal or ordinal ({@code data 'c' of enum 'colour';}), one gene each. A
+     *   recombination exchanges the literals, 'random-reset-mutation' draws one of the literals,
+     *   and 'creep-mutation' moves along the order of an ordinal enum. All enums of a chromosome
+     *   with 'creep-mutation' have to be ordinal, so a nominal one needs a chromosome of its own.
+     */
+    @RequiresRepresentation { representations := ['representation.enum']; features := path "features"; }
+    type 'categorical-chromosome' extends chromosome {}
 
     /**
      * Features as bits in standard binary code: a boolean feature is one bit, a real or
@@ -324,11 +334,20 @@ module de.evoal.optimisation.ea.optimisation {
 
     /**
      * Random reset mutation: a mutated gene gets a value drawn uniformly from the
-     *   boundaries of its feature. On a 'model-chromosome' it changes every boolean, int, real
-     *   and enum attribute, drawn as by 'random-population'.
+     *   boundaries of its feature, an enum one of its literals. On a 'model-chromosome' it
+     *   changes every boolean, int, real and enum attribute, drawn as by 'random-population'.
      */
-    @Requires { selection := path "(..)+[double-chromosome] | (..)+[integer-chromosome] | (..)+[model-chromosome]"; }
-    type 'random-reset-mutation' extends mutation {}
+    @Requires { selection := path "(..)+[double-chromosome] | (..)+[integer-chromosome] | (..)+[categorical-chromosome] | (..)+[model-chromosome]"; }
+    type 'random-reset-mutation' extends mutation {
+        /**
+         * Whether a mutated gene may get the value it already has. {@code false} draws from the
+         *   other values only (Doerr, Doerr and Koetzing 2016, doi:10.1145/2908812.2908891), and
+         *   a gene with a single possible value keeps it. It applies to integers and enums, on
+         *   a 'model-chromosome' also to booleans, and has no effect on reals. The name is not
+         *   from the literature.
+         */
+        'allow-same-value' : boolean := true;
+    }
 
     /**
      * Gaussian mutation: a normally distributed value with mean 0 and the standard
@@ -372,11 +391,14 @@ module de.evoal.optimisation.ea.optimisation {
 
     /**
      * Creep mutation: a mutated gene changes by a value drawn uniformly from -step, ...,
-     *   -1, 1, ..., step. On a 'model-chromosome' it changes the int and enum attributes of at
-     *   least ordinal scale; an enum value moves by the change in the order of its literals,
-     *   and the 'boundary-handling' keeps it among them.
+     *   -1, 1, ..., step. An ordinal enum moves by the change in the order of its literals, and
+     *   the 'boundary-handling' keeps it among them (wrap joins the first and the last literal).
+     *   On a 'model-chromosome' it changes the int and enum attributes of at least ordinal
+     *   scale.
      */
-    @Requires { selection := path "(..)+[integer-chromosome] | (..)+[model-chromosome]"; }
+    @Requires {
+        selection := path "(..)+[integer-chromosome] | (..)+[categorical-chromosome] | (..)+[model-chromosome]";
+    }
     @RequiresScale { minimum := 'measurement-scale.ordinal'; features := path "(..)+[chromosome]/features"; }
     type 'creep-mutation' extends mutation {
         /**
@@ -489,11 +511,12 @@ module de.evoal.optimisation.ea.optimisation {
      *   features g correlated with it in the DDL ('correlation', 'ranged-correlation'),
      *   regardless of their chromosome and representation:
      *   change(g) = rho * change(f) / range(f) * range(g). The range of a feature is given
-     *   by its bounds in the DDL (an integer feature without bounds uses the range of its
-     *   type; a pair with an unbounded real feature is skipped). For a pair with an ordinal feature, the
-     *   shift is applied to the normalised rank; pairs with a nominal feature are skipped.
-     *   The new value is rounded for integer features and clamped to the bounds. A ranged
-     *   correlation applies only if both features lie in their ranges.
+     *   by its bounds in the DDL. An integer feature without bounds uses the range of its type,
+     *   an ordinal enum the positions of its literals. A pair with an unbounded real feature is
+     *   skipped. For a pair with an ordinal feature, the shift is applied to the normalised
+     *   rank. Pairs with a nominal feature are skipped. The new value is rounded for integer
+     *   features and enums and clamped to the bounds. A ranged correlation applies only if both
+     *   features lie in their ranges.
      *
      * The propagation is deterministic: the correlations are visited in the order of the
      *   DDL, a feature with several changed partners takes the change of the first one, and
@@ -505,11 +528,10 @@ module de.evoal.optimisation.ea.optimisation {
      *   neither.
      *
      * The default gene probability and the check of the chromosome are those of the wrapped
-     *   mutation. It applies to a 'double-chromosome', 'integer-chromosome', 'bit-chromosome'
-     *   or 'gray-chromosome', not to a 'model-chromosome'.
+     *   mutation. It applies to every chromosome but a 'model-chromosome'.
      */
     @Literature { keys := ["berger2024evoal"]; }
-    @Requires { selection := path "(..)+[double-chromosome] | (..)+[integer-chromosome] | (..)+[bit-chromosome] | (..)+[gray-chromosome]"; }
+    @Requires { selection := path "(..)+[double-chromosome] | (..)+[integer-chromosome] | (..)+[categorical-chromosome] | (..)+[bit-chromosome] | (..)+[gray-chromosome]"; }
     type 'correlation-aware-mutation' extends mutation {
         /**
          * The mutation that makes the primary change.
@@ -547,12 +569,11 @@ module de.evoal.optimisation.ea.optimisation {
      *   whose anchor comes from one parent. The relationships of the children record the
      *   property 'linked-features'.
      *
-     * The check of the chromosome is that of the wrapped crossover. It applies to a
-     *   'double-chromosome', 'integer-chromosome', 'bit-chromosome' or 'gray-chromosome', not
-     *   to a 'model-chromosome'.
+     * The check of the chromosome is that of the wrapped crossover. It applies to every
+     *   chromosome but a 'model-chromosome'.
      */
     @Literature { keys := ["berger2024evoal", "harik1997learning"]; }
-    @Requires { selection := path "(..)+[double-chromosome] | (..)+[integer-chromosome] | (..)+[bit-chromosome] | (..)+[gray-chromosome]"; }
+    @Requires { selection := path "(..)+[double-chromosome] | (..)+[integer-chromosome] | (..)+[categorical-chromosome] | (..)+[bit-chromosome] | (..)+[gray-chromosome]"; }
     type 'linkage-crossover' extends recombination {
         /**
          * The crossover that exchanges the genes: 'single-point-crossover',

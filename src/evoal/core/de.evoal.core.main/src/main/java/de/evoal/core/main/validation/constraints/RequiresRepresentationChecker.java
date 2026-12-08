@@ -17,7 +17,7 @@ import de.evoal.models.core.exceptions.InitializationException;
 
 /**
  * Checks {@code @RequiresRepresentation}: every selected data has one of the
- *   {@code representations} (real, integer, boolean or string data).
+ *   {@code representations} (real, integer, boolean, string or enum data).
  */
 @Dependent
 @Named("de.evoal.core.constraints.RequiresRepresentation")

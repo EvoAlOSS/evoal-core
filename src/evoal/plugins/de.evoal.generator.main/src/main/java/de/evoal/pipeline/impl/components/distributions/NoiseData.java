@@ -3,6 +3,7 @@ package de.evoal.pipeline.impl.components.distributions;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.pipeline.api.distribution.Distribution;
 import de.evoal.pipeline.api.distribution.DistributionFactory;
+import de.evoal.pipeline.api.model.CalculatingComponent;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.models.core.ecore.TypedEObject;
 import lombok.NonNull;
@@ -14,10 +15,12 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
 
 @Dependent
 @Named("de.evoal.pipeline.distributions.noise-data")
-public class NoiseData extends PipelineComponentImpl {
+public class NoiseData extends CalculatingComponent {
 
 	/**
 	 * The different distributions to apply.
@@ -26,14 +29,6 @@ public class NoiseData extends PipelineComponentImpl {
 
 	@Inject
 	private DistributionFactory factory;
-
-	public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
-		super.init(configuration);
-
-        distributions = factory.readDistributions(configuration, "distributions");
-
-		return this;
-	}
 
 	@Override
 	public @NonNull TypedEObject apply(@NonNull TypedEObject object) {
@@ -55,5 +50,35 @@ public class NoiseData extends PipelineComponentImpl {
 		}
 
 		return object;
+	}
+
+	/**
+	 * Sets the distributions, e.g., for tests.
+	 *
+	 * @throws InitializationException if a distribution draws the literals of an enum.
+	 */
+	void configure(final List<Distribution> distributions) throws InitializationException {
+		if(distributions.stream().anyMatch(NoiseData::drawsLiterals)) {
+			throw new InitializationException("'noise-data' adds numbers, so its distributions cannot draw the literals "
+			                                  + "of an enum.");
+		}
+
+		this.distributions = distributions;
+	}
+
+	private static boolean drawsLiterals(final Distribution distribution) {
+		return IntStream.range(0, distribution.dimension())
+						.mapToObj(distribution::enumOf)
+						.anyMatch(Optional::isPresent);
+	}
+
+	@Override
+	public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
+		super.init(configuration);
+
+		final List<Distribution> distributions = factory.readDistributions(configuration, "distributions");
+		configure(distributions);
+
+		return this;
 	}
 }

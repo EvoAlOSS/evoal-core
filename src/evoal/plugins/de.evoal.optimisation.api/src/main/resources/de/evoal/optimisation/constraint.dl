@@ -20,8 +20,9 @@ module de.evoal.optimisation.constraint {
      *   evolutionary algorithm ('correlation-aware-mutation', 'linkage-crossover') use it,
      *   and 'correlation-statistics' compares it with the population. The coefficient is
      *   the Pearson correlation (Pearson 1896) for cardinal and quotient features and the
-     *   Spearman rank correlation (Spearman 1904) if a feature is ordinal. Nominal features
-     *   have no order, so a correlation with a nominal feature is an error.
+     *   Spearman rank correlation (Spearman 1904) if a feature is ordinal. The values of an
+     *   ordinal enum are the positions of its literals. Nominal features have no order, so a
+     *   correlation with a nominal feature is an error.
      *
      * <b>Parameters:</b>
      * <ol>
@@ -42,18 +43,24 @@ module de.evoal.optimisation.constraint {
      *
      * <b>Parameters:</b>
      * <ol>
-     *   <li>The first feature, at least ordinal.</li>
+     *   <li>The first feature, at least ordinal and a number.</li>
      *   <li>Its range, {@code range(lower, upper)}, both bounds included.</li>
-     *   <li>The second feature, at least ordinal and not the first one.</li>
+     *   <li>The second feature, at least ordinal, a number and not the first one.</li>
      *   <li>Its range, {@code range(lower, upper)}.</li>
      *   <li>The correlation coefficient, in [-1, 1].</li>
      * </ol>
      */
     @Literature { keys := ["pearson1896mathematical", "spearman1904proof"]; }
     def void 'ranged-correlation'(@RequiresScale { minimum := 'measurement-scale.ordinal'; features := path "."; }
+                                  @RequiresRepresentation { representations := ['representation.real',
+                                                                                'representation.integer'];
+                                                            features := path "."; }
                                   data feature1,
                                   expression range1,
                                   @RequiresScale { minimum := 'measurement-scale.ordinal'; features := path "."; }
+                                  @RequiresRepresentation { representations := ['representation.real',
+                                                                                'representation.integer'];
+                                                            features := path "."; }
                                   data feature2,
                                   expression range2,
                                   @LowerBoundary { boundary := -1.0; inclusive := true; }
@@ -80,7 +87,8 @@ module de.evoal.optimisation.constraint {
     /**
      * Declares a constraint of the optimisation problem, a comparison of two arithmetic
      *   expressions over search features, objectives and numbers with one of the
-     *   operators {@code <}, {@code <=}, {@code >}, {@code >=} or {@code =}.
+     *   operators {@code <}, {@code <=}, {@code >}, {@code >=} or {@code =}. An enum is no
+     *   number and cannot be used.
      *
      * <b>Parameters:</b>
      * <ol>

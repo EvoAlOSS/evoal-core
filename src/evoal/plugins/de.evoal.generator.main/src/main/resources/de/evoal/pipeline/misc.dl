@@ -57,7 +57,9 @@ module 'de.evoal.pipeline.misc' {
 	type 'condition-filter' extends Filter {
 		/**
 		 * The condition, e.g. data 'x' < 0.7 OR data 'x' > 0.8. It may only use data the step
-		 *   reads.
+		 *   reads. Data of an enum is compared with the literals of this enum, e.g.
+		 *   data 'c' != 'colour.red', and only an ordinal enum has an order. If the row has no
+		 *   value for it, = is false and != is true, and a comparison of the order stops the run.
 		 */
 		'condition' : expression;
 	}

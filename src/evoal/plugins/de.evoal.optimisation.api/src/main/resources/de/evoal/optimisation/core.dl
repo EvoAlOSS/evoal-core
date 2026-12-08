@@ -54,14 +54,18 @@ module de.evoal.optimisation.core {
     /**
      * The distance of a candidate to a target point of the search space: every 'mapping' writes
      *   the absolute difference {@code abs(t - v)} between the 'target' value {@code t} of its
-     *   input and the value {@code v} of the candidate into its output. The mapped data are
-     *   numeric. Every mapped input has a value in the target, and neither the target nor the
-     *   mappings name a data twice, otherwise the run stops at start. The function is
-     *   deterministic and thread-safe, e.g. for tests of algorithms with a known optimum.
+     *   input and the value {@code v} of the candidate into its output. The inputs are numbers or
+     *   enums. The distance of a nominal enum is 0 for the target and 1 for any other literal (as
+     *   in HEOM, Wilson and Martinez 1997, doi:10.1613/jair.346), that of an ordinal enum the
+     *   difference of the positions of the literals. Every mapped input has a value in the target,
+     *   and neither the target nor the mappings name a data twice, otherwise the run stops at
+     *   start. The function is deterministic and thread-safe, e.g. for tests of algorithms with a
+     *   known optimum.
      */
     type 'search-space-distance' extends 'optimisation-function' {
         /**
-         * The target point ({@code var}: a search data, {@code val}: its target value).
+         * The target point ({@code var}: a search data, {@code val}: its target value, for an enum
+         *   one of its literals).
          */
         target : array instance variable;
 
@@ -97,15 +101,18 @@ module de.evoal.optimisation.core {
         var : data;
 
         /**
-         * The actual value.
+         * The actual value, for an enum one of its literals, e.g. {@code 'colour.red'}.
          */
         val : literal;
     }
 
 
     /**
-     * Abstract base type for optimisation algorithms.
+     * Abstract base type for optimisation algorithms. The objectives of the problem have to be
+     *   real or integer data.
      */
+    @RequiresRepresentation { representations := ['representation.real', 'representation.integer'];
+                              features := path "/algorithm/problem/optimisationSpace/data"; }
     abstract type algorithm extends configuration {
         /**
          * Source for initial candidates.
@@ -770,9 +777,9 @@ module de.evoal.optimisation.core {
      * An optimisation function that ignores the candidate and gives every optimisation data a
      *   random value within its boundaries (within the range of its type if it has none), e.g.
      *   to test an algorithm or as a baseline. A real value is drawn uniformly between the
-     *   boundaries, an integer value and a boolean uniformly among the valid values. The values
-     *   are drawn from the task stream of the evaluation, so they depend only on the seed, the
-     *   run and the index of the evaluation. The optimisation data are numeric or boolean.
+     *   boundaries, an integer value uniformly among the valid values. The values are drawn from
+     *   the task stream of the evaluation, so they depend only on the seed, the run and the
+     *   index of the evaluation.
      */
     type 'random-fitness' extends 'fitness-function' {
     }
@@ -1104,7 +1111,8 @@ module de.evoal.optimisation.core {
      *   memory model ('memory-model') writes it.
      */
     @RequiresRepresentation { representations := ['representation.real', 'representation.integer',
-                                                  'representation.boolean', 'representation.string'];
+                                                  'representation.boolean', 'representation.string',
+                                                  'representation.enum'];
                               features := path "/algorithm/problem/searchSpace"; }
     type 'best-candidate-per-iteration' extends 'statistics-writer' {
         /**
@@ -1151,7 +1159,8 @@ module de.evoal.optimisation.core {
      *   memory model ('memory-model') writes it.
      */
     @RequiresRepresentation { representations := ['representation.real', 'representation.integer',
-                                                  'representation.boolean', 'representation.string'];
+                                                  'representation.boolean', 'representation.string',
+                                                  'representation.enum'];
                               features := path "/algorithm/problem/searchSpace"; }
     type 'best-candidate-so-far' extends 'statistics-writer' {
         /**
@@ -1193,7 +1202,8 @@ module de.evoal.optimisation.core {
      *   memory model ('memory-model') writes it.
      */
     @RequiresRepresentation { representations := ['representation.real', 'representation.integer',
-                                                  'representation.boolean', 'representation.string'];
+                                                  'representation.boolean', 'representation.string',
+                                                  'representation.enum'];
                               features := path "/algorithm/problem/searchSpace"; }
     type 'candidates-per-iteration' extends 'statistics-writer' {
         /**

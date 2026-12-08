@@ -16,6 +16,7 @@ public class DataDescriptionLanguageResourceDescriptionStrategy extends Filterin
 				DefinitionsPackage.eINSTANCE.getDataDescription(),
 				DefinitionsPackage.eINSTANCE.getTypedBaseDataDescription(),
 				DefinitionsPackage.eINSTANCE.getUntypedBaseDataDescription(),
+				DefinitionsPackage.eINSTANCE.getEnumDataDescription(),
 				DefinitionsPackage.eINSTANCE.getStructuredDataDescription(),
 				DefinitionsPackage.eINSTANCE.getEnumDefinition(),
 				DefinitionsPackage.eINSTANCE.getEnumLiteralDefinition()

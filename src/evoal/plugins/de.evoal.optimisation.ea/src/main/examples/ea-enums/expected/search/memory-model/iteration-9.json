@@ -1,0 +1,195 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 9,
+  "individuals" : [ {
+    "id" : 230,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 201 ]
+    } ]
+  }, {
+    "id" : 231,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 201 ]
+    } ]
+  }, {
+    "id" : 233,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 227 ]
+    } ]
+  }, {
+    "id" : 235,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 201 ]
+    } ]
+  }, {
+    "id" : 245,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 201 ]
+    } ]
+  }, {
+    "id" : 234,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 210 ]
+    } ]
+  }, {
+    "id" : 250,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 1.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 2.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 201 ],
+      "properties" : {
+        "operators" : [ "creep-mutation" ],
+        "changed-features" : [ "size" ]
+      }
+    } ]
+  }, {
+    "id" : 232,
+    "input" : {
+      "frame" : "carbon",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 228 ]
+    } ]
+  }, {
+    "id" : 256,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 213 ]
+    } ]
+  }, {
+    "id" : 257,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 229 ]
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 230, 231, 233, 235, 245, 234 ]
+  }, {
+    "number" : 1,
+    "members" : [ 250 ]
+  }, {
+    "number" : 2,
+    "members" : [ 232, 256, 257 ]
+  } ],
+  "bestSoFar" : 196,
+  "metrics" : {
+    "evaluations.real" : 80,
+    "evaluations.surrogate" : 0
+  }
+}

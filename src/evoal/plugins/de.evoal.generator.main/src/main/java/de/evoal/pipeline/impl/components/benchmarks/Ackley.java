@@ -3,6 +3,7 @@ package de.evoal.pipeline.impl.components.benchmarks;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.math.EvoalMath;
 import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.pipeline.api.model.CalculatingComponent;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.models.core.ecore.TypedEObject;
 import lombok.NonNull;
@@ -17,7 +18,7 @@ import jakarta.inject.Named;
 @Dependent
 @Named("de.evoal.pipeline.benchmarks.ackley")
 @Slf4j
-public class Ackley extends PipelineComponentImpl {
+public class Ackley extends CalculatingComponent {
     private double a = 20;
 
     private double b = 0.2;

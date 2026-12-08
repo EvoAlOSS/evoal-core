@@ -25,6 +25,7 @@ import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.interpreter.ConstantEvaluator;
+import de.evoal.languages.interpreter.InvalidComparisonException;
 import de.evoal.languages.interpreter.NonBooleanOperandException;
 import de.evoal.languages.interpreter.numeric.BooleanNumberOperations;
 import de.evoal.languages.v202704.base.expressions.Call;
@@ -79,7 +80,7 @@ public class MultiVariateChecker implements ConstraintCheckerComponent {
         final Object result;
         try {
             result = new InstanceEvaluator(instance).doSwitch(expression);
-        } catch(final PathException | NonBooleanOperandException e) {
+        } catch(final InvalidComparisonException | NonBooleanOperandException | PathException e) {
             final String text = ExpressionText.of(expression);
 
             return ConstraintCheck.violated("has an invalid constraint '" + text + "': " + e.getMessage());

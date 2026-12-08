@@ -3,6 +3,7 @@ package de.evoal.core.api.languages;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 import org.eclipse.emf.common.util.URI;
@@ -21,7 +22,10 @@ import org.junit.jupiter.params.provider.EnumSource;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.EnumDataDescription;
 import de.evoal.languages.v202704.base.definitions.EnumDefinition;
+import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
+import de.evoal.languages.v202704.base.definitions.RepresentationType;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
 import de.evoal.languages.v202704.base.expressions.NumberLiteral;
 import de.evoal.languages.v202704.base.expressions.SiPrefix;
@@ -102,6 +106,32 @@ public class LanguageModelXmiTest {
             final EnumDefinition size = loaded.getEnums().getFirst();
             final ScaleType loadedScale = size.getScale();
             Assertions.assertEquals(ScaleType.ORDINAL, loadedScale);
+        }
+
+        @Test
+        public void theRepresentationOfItsDataAndTheOrderOfItsLiteralsAreKept() throws IOException {
+            // given
+            final DataDescriptionModule module = LanguageHelper.parse("test.ddl", """
+                    module test {
+                        types:
+                            ordinal enum 'size' ( small, medium, large );
+                        data:
+                            data 's' of enum 'size';
+                    }
+                    """);
+
+            // when
+            final DataDescriptionModule loaded = (DataDescriptionModule) roundTrip(module);
+
+            // then
+            final EnumDataDescription data = (EnumDataDescription) loaded.getDescriptions().getFirst();
+            final List<String> literals = data.getType()
+                                              .getLiterals()
+                                              .stream()
+                                              .map(EnumLiteralDefinition::getName)
+                                              .toList();
+            Assertions.assertEquals(RepresentationType.ENUM, data.getRepresentation());
+            Assertions.assertEquals(List.of("small", "medium", "large"), literals);
         }
     }
 

@@ -109,22 +109,25 @@ module de.evoal.optimisation.local_search.optimisation {
      *   1999).
      *
      * Each numeric variable (integer, real) is decreased by its step size, kept, or increased by
-     *   its step size. All combinations except the unchanged candidate are neighbours. Other
-     *   variables, e.g., boolean ones, and variables with a step size of 0 keep their value in
-     *   every neighbour. The remaining m variables give 3^m - 1 neighbours. The number grows
-     *   quickly with the size of the search space. At most 19 variables are supported, including
-     *   those that keep their value.
+     *   its step size. An ordinal enum moves by its step size in the order of its literals. All
+     *   combinations except the unchanged candidate are neighbours. Other variables, e.g., boolean
+     *   ones, and variables with a step size of 0 keep their value in every neighbour. The
+     *   remaining m variables give 3^m - 1 neighbours. The number grows quickly with the size of
+     *   the search space. At most 19 variables are supported, including those that keep their
+     *   value.
      *
-     * Neighbours outside of the boundaries of a variable (@LowerBoundary, @UpperBoundary) are
-     *   skipped. A search without any neighbour ends.
+     * Neighbours outside of the boundaries of a variable (@LowerBoundary, @UpperBoundary) or
+     *   beyond the first or the last literal of an enum are skipped. A search without any
+     *   neighbour ends.
      */
     @Literature { keys := ["zaitsev2017generalized", "lewis1999pattern"]; }
     type 'moore-neighbourhood' extends 'choosing-strategy' {
         /**
          * The step size of every variable of the search space. It has to fit the type of the
          *   variable, e.g., integer variables require integral step sizes. A variable with a
-         *   step size of 0 stays fixed. Non-numeric variables need an entry as well, its value
-         *   is not used. At most 19 variables are supported.
+         *   step size of 0 stays fixed. The step size of an ordinal enum is a number of literals,
+         *   e.g., {@code val := 1;}, and that of a nominal enum has to be 0. Other variables need
+         *   an entry as well, its value is not used. At most 19 variables are supported.
          */
         @MaximumNumberOfElements { bound := 19; }
         'step-size' : array instance variable;

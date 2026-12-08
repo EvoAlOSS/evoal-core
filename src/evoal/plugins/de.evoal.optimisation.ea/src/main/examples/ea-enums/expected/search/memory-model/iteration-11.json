@@ -1,0 +1,189 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 11,
+  "individuals" : [ {
+    "id" : 296,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 286 ]
+    } ]
+  }, {
+    "id" : 300,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 286 ]
+    } ]
+  }, {
+    "id" : 311,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 1.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 288 ],
+      "properties" : {
+        "operators" : [ "creep-mutation" ],
+        "changed-features" : [ "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 293,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 287 ]
+    } ]
+  }, {
+    "id" : 302,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 289 ]
+    } ]
+  }, {
+    "id" : 303,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 287 ]
+    } ]
+  }, {
+    "id" : 292,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 289 ]
+    } ]
+  }, {
+    "id" : 316,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 286 ]
+    } ]
+  }, {
+    "id" : 317,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 289 ]
+    } ]
+  }, {
+    "id" : 318,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 262 ]
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 296, 300, 311, 293, 302, 303, 292, 316, 317, 318 ]
+  } ],
+  "bestSoFar" : 196,
+  "metrics" : {
+    "evaluations.real" : 94,
+    "evaluations.surrogate" : 0
+  }
+}

@@ -8,7 +8,7 @@ import lombok.NonNull;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.pipeline.api.model.PipelineComponentImpl;
+import de.evoal.pipeline.api.model.CalculatingComponent;
 
 /**
  * The common part of the ZDT benchmarks (E. Zitzler, K. Deb, L. Thiele: Comparison of
@@ -23,7 +23,7 @@ import de.evoal.pipeline.api.model.PipelineComponentImpl;
  * The Pareto-optimal front is f_2 = h(f_1, 1) for f_1 in [0, 1] (all x_i = 0 for i >= 2).
  *   The reads are x_1, ..., x_n in their order, the writes f_1 and f_2.
  */
-abstract class ZdtBenchmark extends PipelineComponentImpl {
+abstract class ZdtBenchmark extends CalculatingComponent {
     /**
      * The name of the benchmark in error messages, e.g. {@code ZDT1}.
      */

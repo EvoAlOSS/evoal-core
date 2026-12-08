@@ -1,0 +1,189 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 12,
+  "individuals" : [ {
+    "id" : 345,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 316 ]
+    } ]
+  }, {
+    "id" : 324,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 1.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 311 ]
+    } ]
+  }, {
+    "id" : 335,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 1.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 311 ]
+    } ]
+  }, {
+    "id" : 321,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 316 ]
+    } ]
+  }, {
+    "id" : 328,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 318 ]
+    } ]
+  }, {
+    "id" : 339,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 12
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 303 ],
+      "properties" : {
+        "operators" : [ "creep-mutation" ],
+        "changed-features" : [ "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 346,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 1.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 311 ]
+    } ]
+  }, {
+    "id" : 347,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 1.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 311 ]
+    } ]
+  }, {
+    "id" : 348,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 318 ]
+    } ]
+  }, {
+    "id" : 319,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 303 ]
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 345, 324, 335, 321, 328, 339, 346, 347, 348, 319 ]
+  } ],
+  "bestSoFar" : 196,
+  "metrics" : {
+    "evaluations.real" : 101,
+    "evaluations.surrogate" : 0
+  }
+}

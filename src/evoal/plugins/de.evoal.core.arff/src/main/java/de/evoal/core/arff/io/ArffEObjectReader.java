@@ -15,6 +15,8 @@ import jakarta.inject.Named;
 import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import weka.core.Attribute;
@@ -34,8 +36,9 @@ import de.evoal.models.core.ecore.TypedEObject;
  * <p>
  * A numeric attribute sets a real feature ({@code double}, {@code float}) or a whole-number
  *   feature ({@code int}, {@code long}, {@code short}, {@code byte}, only with whole numbers in
- *   its range). A nominal or string attribute sets a string feature, and a nominal attribute with
- *   the values {@code false} and {@code true} a boolean feature. Weka holds every number as a
+ *   its range). A nominal or string attribute sets a string feature, or an enum feature if its
+ *   values are literals of the enum. A nominal attribute with the values {@code false} and
+ *   {@code true} sets a boolean feature. Weka holds every number as a
  *   {@code double}, so a {@code long} beyond 2^53 does not keep all its digits in an ARFF file.
  */
 @Slf4j
@@ -139,6 +142,21 @@ public class ArffEObjectReader implements EObjectReader {
     }
 
     /**
+     * @return The literal of the enum with the name.
+     * @throws IllegalArgumentException if the enum has no such literal.
+     */
+    private static EEnumLiteral literal(final String name, final EEnum type, final Attribute attribute) {
+        try {
+            return EClassifierHelper.toNamedLiteral(type, name);
+        } catch(final IllegalArgumentException e) {
+            final String attributeName = attribute.name();
+            final String reason = e.getMessage();
+            throw new IllegalArgumentException("Cannot read the value '" + name + "' of the attribute '"
+                                               + attributeName + "': " + reason + ".", e);
+        }
+    }
+
+    /**
      * @throws NoSuchElementException if there is no further row.
      */
     @Override
@@ -210,6 +228,12 @@ public class ArffEObjectReader implements EObjectReader {
             return (row, object) -> {
                 final String value = row.stringValue(index);
                 object.eSet(feature, value);
+            };
+        } else if(textual && type instanceof EEnum eEnum) {
+            return (row, object) -> {
+                final String name = row.stringValue(index);
+                final EEnumLiteral literal = literal(name, eEnum, attribute);
+                object.eSet(feature, literal);
             };
         } else if(attribute.isNominal() && EClassifierHelper.isBoolean(type)) {
             return (row, object) -> {

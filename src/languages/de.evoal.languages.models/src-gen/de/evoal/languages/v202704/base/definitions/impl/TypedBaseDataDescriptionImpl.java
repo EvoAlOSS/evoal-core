@@ -3,10 +3,9 @@
  */
 package de.evoal.languages.v202704.base.definitions.impl;
 
-import de.evoal.languages.v202704.base.definitions.Definition;
+import de.evoal.languages.v202704.base.definitions.DataTypeTypeDefinition;
 import de.evoal.languages.v202704.base.definitions.DefinitionsPackage;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
-import de.evoal.languages.v202704.base.definitions.ScaledDefinition;
 import de.evoal.languages.v202704.base.definitions.TypedBaseDataDescription;
 
 import org.eclipse.emf.common.notify.Notification;
@@ -39,7 +38,7 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * @generated
 	 * @ordered
 	 */
-	protected Definition type;
+	protected DataTypeTypeDefinition type;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -68,12 +67,12 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public Definition getType()
+	public DataTypeTypeDefinition getType()
 	{
 		if (type != null && type.eIsProxy())
 		{
 			InternalEObject oldType = (InternalEObject)type;
-			type = (Definition)eResolveProxy(oldType);
+			type = (DataTypeTypeDefinition)eResolveProxy(oldType);
 			if (type != oldType)
 			{
 				if (eNotificationRequired())
@@ -88,7 +87,7 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public Definition basicGetType()
+	public DataTypeTypeDefinition basicGetType()
 	{
 		return type;
 	}
@@ -99,9 +98,9 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	 * @generated
 	 */
 	@Override
-	public void setType(Definition newType)
+	public void setType(DataTypeTypeDefinition newType)
 	{
-		Definition oldType = type;
+		DataTypeTypeDefinition oldType = type;
 		type = newType;
 		if (eNotificationRequired())
 			eNotify(new ENotificationImpl(this, Notification.SET, DefinitionsPackage.TYPED_BASE_DATA_DESCRIPTION__TYPE, oldType, type));
@@ -115,7 +114,7 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 	@Override
 	public ScaleType getScale()
 	{
-		return getType() instanceof ScaledDefinition ? ((ScaledDefinition)getType()).getScale() : null;
+		return getType() == null ? null : getType().getScale();
 		
 	}
 
@@ -147,7 +146,7 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 		switch (featureID)
 		{
 			case DefinitionsPackage.TYPED_BASE_DATA_DESCRIPTION__TYPE:
-				setType((Definition)newValue);
+				setType((DataTypeTypeDefinition)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -164,7 +163,7 @@ public class TypedBaseDataDescriptionImpl extends BaseDataDescriptionImpl implem
 		switch (featureID)
 		{
 			case DefinitionsPackage.TYPED_BASE_DATA_DESCRIPTION__TYPE:
-				setType((Definition)null);
+				setType((DataTypeTypeDefinition)null);
 				return;
 		}
 		super.eUnset(featureID);

@@ -72,7 +72,10 @@ filter that the data never passes cannot run forever on the endless source of `w
 of the stream, every filter logs how many rows it kept (`PipelineFilterImpl`).
 
 - `'condition-filter'` keeps the rows for which its `'condition'` is true, e.g.
-  `data 'x' < 0.7 OR data 'x' > 0.8`. The condition may only use data the step reads.
+  `data 'x' < 0.7 OR data 'x' > 0.8`. The condition may only use data the step reads. Data of an
+  enum is compared with the literals of this enum (`data 'c' != 'colour.red'`), and only an ordinal
+  enum has an order. A missing enum value is unequal to every value and has no order, but a missing
+  number still counts as 0.0.
 - `'constraint-validation'` checks the rows against the data description of their read data:
   the annotations of the data and of their data types that have a checker (`@LowerBoundary`,
   `@UpperBoundary`; the checkers of the configuration checks, `ConstraintCheckers` in core), and
@@ -91,6 +94,8 @@ of the stream, every filter logs how many rows it kept (`PipelineFilterImpl`).
   the row if u < p, so the same seed keeps the same rows. The DL bounds the attribute to [0, 1]:
   a constant outside is rejected when the configuration is loaded, an expression of data is
   checked for every row and stops the run with an error.
+
+A `reader` leaves data without a value in the file unset, also if an earlier step set it.
 
 `'condition-filter'` and `'rejection-sampling'` evaluate their expression with
 `ReadDataExpression`, which also rejects expressions on data the step does not read.
@@ -143,26 +148,35 @@ quantile function F⁻¹ (`quantile`), which copulas use for their marginals.
   value as discrete (`isDiscrete`); its quantile is the smallest k with F(k) ≥ p.
   - `'bernoulli-distribution'` compares p with 1 − `p`; `'binomial-distribution'` and
     `'poisson-distribution'` use the quantiles of Commons Math (Poisson: +∞ at p = 1).
-  - `'categorical-distribution'` (`isCategorical`) searches the cumulative probabilities in the order of the
-    list. It checks at start-up what the DL cannot: one probability per value, none negative,
-    and the sum 1 (± 1e-9; it divides by the sum).
+  - `'categorical-distribution'` (`isCategorical`) searches the cumulative probabilities in the order
+    of the list. It checks at start-up what the DL cannot: values that are whole numbers or literals
+    of one enum, one probability per value, none negative, and the sum 1 (± 1e-9). It divides by the
+    sum. A sample contains the position of a literal in its enum.
 - The DL checks the parameters (`@LowerBoundary`, `@UpperBoundary`, `@MultiVariateConstraint`),
   so the classes do not repeat these checks.
 
 ### `'distribution-based-data'`
 
 Every `Distribution` states the number of values per sample (`dimension`), which of them are
-whole numbers (`isDiscrete`) and which name categories (`isCategorical`); a copula takes these
-from its marginals. `DistributionBasedData` checks at start-up (`init`, after `setFeatures`)
-that the distributions give one value per written data, that a discrete value goes to integer
-data and every other value to real data (`EClassifierHelper`), and that a categorical value goes
-to nominal or ordinal data (the scale of the data description, `EAnnotationHelper`; data without
-a scale is nominal, the default of the DDL; typed data has the scale of its type). It writes a
-discrete value as an `int`, any other as a `double`.
-`'noise-data'` adds its values to real data and has no such check.
+whole numbers (`isDiscrete`), which name categories (`isCategorical`) and which stand for the
+literals of an enum (`enumOf`). A copula takes these from its marginals. `DistributionBasedData`
+checks at start-up (`init`, after `setFeatures`) that the distributions give one value per written
+data, that a discrete value goes to integer data and every other value to real data
+(`EClassifierHelper`), and that a categorical value goes to nominal or ordinal data (the scale of the
+data description, `EAnnotationHelper`). Data without a scale is nominal, the default of the DDL, and
+typed data has the scale of its type. The literals
+of an enum go to data of the same enum. It writes a discrete value as an `int`, a literal as a
+literal, any other as a `double`.
+`'noise-data'` adds its values to real data. It only checks that no value stands for a literal.
+
 - `StandardNormal` gives Φ (Commons Math, from erfc) and Φ⁻¹ (Wichura's AS 241,
   doi:10.2307/2347330, relative error about 1e-16). Commons Math's own Φ⁻¹ computes
   erf⁻¹(2p − 1), which loses the digits of a small p.
+
+### Steps that calculate
+
+`constants`, `'sequence-generator'`, `'noise-data'` and the benchmarks extend `CalculatingComponent`,
+whose `init` rejects data of enums in `reads` and `writes` at start-up.
 
 ### Uniform point sets and low-discrepancy sequences
 
@@ -225,8 +239,8 @@ pipeline value `result`, a list with one map per estimate. It uses `CorrelationE
 the same values for the same data.
 
 - Kind by the DDL scales (`CorrelationKind.of`): Pearson for cardinal and quotient data, Spearman
-  (average ranks for ties) if one feature is ordinal; pairs with nominal data are skipped, other
-  non-numeric data (e.g. an ordinal enum) is rejected.
+  (average ranks for ties) if one feature is ordinal. Pairs with nominal data are skipped. The
+  value of an ordinal enum is the position of its literal. Other non-numeric data is rejected.
 - A row without a finite value of one feature is left out for that pair only.
 - Confidence interval by Fisher's z-transformation (R. A. Fisher, Metron 1, 1921, pp. 3-32):
   variance 1/(n−3) for Pearson; for Spearman `'confidence-interval'` selects
@@ -234,8 +248,10 @@ the same values for the same data.
   pp. 23-28; the default) or `'fieller-hartley-pearson'` 1.06/(n−3) (E. C. Fieller,
   H. O. Hartley, E. S. Pearson, Biometrika 44(3/4), 1957, pp. 470-481).
 - One estimate on all rows per pair and, with `ranges` for both features, one per combination of
-  their ranges. `'minimum-correlation'` leaves out weaker estimates; estimates without a
-  coefficient are left out with a warning.
+  their ranges. The range of an ordinal enum consists of positions, starting at 0. The estimate
+  cannot become a `'ranged-correlation'` of the DDL, which accepts no enums.
+  `'minimum-correlation'` leaves out weaker estimates. Estimates without a coefficient are left out
+  with a warning.
 - Keys: `first`, `second`, `firstLower`, `firstUpper`, `secondLower`, `secondUpper`, `ranged`,
   `kind`, `n`, `coefficient`, `absoluteCoefficient`, `confidenceLower`, `confidenceUpper`,
   `confidenceLevel`, `intervalMethod`.
@@ -268,5 +284,6 @@ nested values are rejected; an empty list writes an empty file.
 | `generator-sobol-sequence` | evenly covering data from a randomly shifted Sobol' sequence, compared with uniform data |
 | `generator-gaussian-copula` | a normal and a log-normal variable coupled by a Gaussian copula on Sobol' points; Pearson vs. Spearman |
 | `generator-distributions` | parts with properties from truncated normal, triangular, beta, Weibull, Poisson, categorical and Gaussian mixture distributions; integer and nominal data; a copula with a discrete marginal |
+| `generator-enums` | drawing the literals of enums, also in a copula, filtering by them and reading them from a file |
 | `correlation-estimation` | estimating correlations from data, rendering them into a DDL module and using them in a search |
 | `search-with-benchmark`, `search-with-benchmark-and-target`, `search-with-benchmark-and-training` | the benchmarks as optimisation function |

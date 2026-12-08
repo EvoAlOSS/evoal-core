@@ -1,0 +1,206 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 3,
+  "individuals" : [ {
+    "id" : 89,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 65 ],
+      "properties" : {
+        "operators" : [ "creep-mutation" ],
+        "changed-features" : [ "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 80,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 65 ]
+    } ]
+  }, {
+    "id" : 67,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 43 ]
+    } ]
+  }, {
+    "id" : 77,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 43 ]
+    } ]
+  }, {
+    "id" : 71,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 43 ]
+    } ]
+  }, {
+    "id" : 70,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 65 ]
+    } ]
+  }, {
+    "id" : 69,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 40 ]
+    } ]
+  }, {
+    "id" : 91,
+    "input" : {
+      "frame" : "carbon",
+      "size" : "large",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 3.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 9.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 62 ],
+      "properties" : {
+        "operators" : [ "creep-mutation" ],
+        "changed-features" : [ "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 83,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "extra small",
+      "gears" : 7
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 4.0
+    },
+    "fitness" : [ 9.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 57 ]
+    } ]
+  }, {
+    "id" : 90,
+    "input" : {
+      "frame" : "carbon",
+      "size" : "large",
+      "gears" : 9
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 3.0,
+      "gears-distance" : 2.0
+    },
+    "fitness" : [ 10.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 62 ],
+      "properties" : {
+        "operators" : [ "creep-mutation" ],
+        "changed-features" : [ "gears" ]
+      }
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 89 ]
+  }, {
+    "number" : 1,
+    "members" : [ 80, 67, 77, 71, 70, 69 ]
+  }, {
+    "number" : 2,
+    "members" : [ 91, 83 ]
+  }, {
+    "number" : 3,
+    "members" : [ 90 ]
+  } ],
+  "bestSoFar" : 89,
+  "metrics" : {
+    "evaluations.real" : 34,
+    "evaluations.surrogate" : 0
+  }
+}

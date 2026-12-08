@@ -352,9 +352,12 @@ module 'de.evoal.surrogate.pipeline' {
 	/**
 	 * The training data names the block of each row: rows with the same value of
 	 * <code>feature</code> form a block. The feature is read from the training files in
-	 * addition to the features of the learning task; it must not be an input or output
-	 * feature.
+	 * addition to the features of the learning task. It must not be an input or output
+	 * feature, and it can be neither an enum nor structured data.
 	 */
+	@RequiresRepresentation { representations := ['representation.real', 'representation.integer',
+	                                              'representation.boolean', 'representation.string'];
+	                          features := path "feature"; }
 	type 'given-blocks' extends 'block-definition' {
 		/**
 		 * The feature whose value names the block of a row.

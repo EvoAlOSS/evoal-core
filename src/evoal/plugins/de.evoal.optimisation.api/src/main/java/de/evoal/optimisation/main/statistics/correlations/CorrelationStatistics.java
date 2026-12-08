@@ -10,6 +10,7 @@ import jakarta.inject.Named;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
+import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
@@ -235,15 +236,17 @@ public class CorrelationStatistics implements StatisticsWriter {
     }
 
     /**
-     * @return The value of the feature, looked up by its name in the space of the member.
+     * @return The value of the feature, the position of the literal for an enum, looked up by its
+     *   name in the space of the member.
      */
     private static double valueOf(final TypedEObject member, final EStructuralFeature feature) {
         final String name = feature.getName();
         final EStructuralFeature own = member.eClass()
                                              .getEStructuralFeature(name);
-        final Number value = (Number) member.eGet(own);
+        final Object value = member.eGet(own);
 
-        return value.doubleValue();
+        return EClassifierHelper.toNumber(value)
+                                .doubleValue();
     }
 
     /**

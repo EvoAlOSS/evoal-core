@@ -49,6 +49,20 @@ public class Reader extends PipelineComponentImpl implements PipelineSource, Fin
     private long rowsRead;
 
     /**
+     * Creates a step that is configured by {@link #init(EObject)}.
+     */
+    public Reader() {
+    }
+
+    /**
+     * Creates a configured step, e.g., for tests.
+     */
+    Reader(final String filename, final List<TypedEObject> rows) {
+        this.filename = filename;
+        iterator = rows.iterator();
+    }
+
+    /**
      * @throws IllegalStateException if the file has no more rows.
      */
     @Override
@@ -62,12 +76,23 @@ public class Reader extends PipelineComponentImpl implements PipelineSource, Fin
         final TypedEObject p = iterator.next();
         ++rowsRead;
 
-        final Space space = getWrites();
-        for(final EStructuralFeature feature : space) {
-            object.eSet(feature, p.eGet(feature));
-        }
+        copy(p, object);
 
         return object;
+    }
+
+    /**
+     * Copies the written data of the row to the object. Data without a value in the row has none
+     *   in the object either.
+     */
+    private void copy(final TypedEObject row, final TypedEObject object) {
+        for(final EStructuralFeature feature : getWrites()) {
+            if(row.eIsSet(feature)) {
+                object.eSet(feature, row.eGet(feature));
+            } else {
+                object.eUnset(feature);
+            }
+        }
     }
 
     @Override
@@ -98,11 +123,7 @@ public class Reader extends PipelineComponentImpl implements PipelineSource, Fin
                 .map(p -> {
                     ++rowsRead;
                     final TypedEObject object = getPipelineSpace().newEObject();
-
-                    final Space space = getWrites();
-                    for(final EStructuralFeature feature : space) {
-                        object.eSet(feature, p.eGet(feature));
-                    }
+                    copy(p, object);
 
                     return object;
                 });

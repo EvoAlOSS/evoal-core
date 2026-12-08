@@ -16,6 +16,7 @@ import jakarta.inject.Named;
 import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import org.apache.commons.csv.CSVFormat;
@@ -44,6 +45,7 @@ import de.evoal.core.api.utils.EvoalIOException;
  *   <li>{@code int} and {@code long} features accept every number that is exactly a whole number
  *     in their range, also when written as a decimal ({@code 3.0}, {@code 3E2}).</li>
  *   <li>Booleans are {@code true} or {@code false} in any case.</li>
+ *   <li>Enums are the name of one of their literals.</li>
  *   <li>Strings are taken as written.</li>
  * </ul>
  * An unquoted empty cell has no value, so its feature stays unset, while a quoted {@code ""} is
@@ -359,6 +361,8 @@ public class CSVEObjectReader implements EObjectReader {
                 return toFloat(cell);
             } else if(EClassifierHelper.isDouble(type)) {
                 return toDouble(cell);
+            } else if(type instanceof EEnum eEnum) {
+                return EClassifierHelper.toNamedLiteral(eEnum, cell);
             }
         } catch(final IllegalArgumentException e) {
             final long line = lineOf(record);

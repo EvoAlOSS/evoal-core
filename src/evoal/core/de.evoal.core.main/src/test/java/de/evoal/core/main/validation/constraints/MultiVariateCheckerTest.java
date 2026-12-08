@@ -6,14 +6,17 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.impl.DynamicEObjectImpl;
+import org.eclipse.xtext.EcoreUtil2;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
 import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
 import de.evoal.languages.v202704.base.expressions.Attribute;
@@ -24,6 +27,7 @@ import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
@@ -84,6 +88,34 @@ public class MultiVariateCheckerTest {
         attribute.setDefinition(definition);
         attribute.setValue(real(value));
         instance.getAttributes().add(attribute);
+    }
+
+    @Nested
+    @DisplayName("given a constraint that compares an enum literal with a string")
+    public class GivenAWrongComparison {
+        @Test
+        public void theConstraintIsViolated() {
+            // given
+            final DefinitionModule module = LanguageHelper.parse("test.dl", """
+                    module test {
+                        nominal enum 'colour' ( red, green );
+                        const boolean 'condition' := 'colour.red' = "red";
+                    }
+                    """);
+            final ConstantDefinition condition = EcoreUtil2.eAllOfType(module, ConstantDefinition.class).getFirst();
+            final MultiVariateChecker wrong = new MultiVariateChecker(condition.getValue());
+            final Instance instance = instance(null, null);
+
+            // when
+            final ConstraintCheck check = wrong.check(instance);
+
+            // then
+            final ConstraintCheck.Violated violated =
+                    Assertions.assertInstanceOf(ConstraintCheck.Violated.class, check);
+            final String expected =
+                    "Cannot compare 'colour.red' with \"red\": both have to be literals of the same enum.";
+            Assertions.assertTrue(violated.message().endsWith(expected), violated.message());
+        }
     }
 
     @Nested

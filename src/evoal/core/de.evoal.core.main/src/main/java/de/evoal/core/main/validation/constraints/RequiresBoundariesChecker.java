@@ -1,6 +1,8 @@
 package de.evoal.core.main.validation.constraints;
 
+import java.util.EnumSet;
 import java.util.Optional;
+import java.util.Set;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
@@ -19,13 +21,19 @@ import de.evoal.models.core.exceptions.InitializationException;
  * Checks {@code @RequiresBoundaries}: every selected data has a lower and/or an upper boundary
  *   ({@code @LowerBoundary}, {@code @UpperBoundary} of the data or of its type, see
  *   {@link BoundaryExtractor}). The range of the representation does not count, except for
- *   boolean data, which is always bounded. Structured data (a model) meets every
+ *   boolean and enum data, which is always bounded. Structured data (a model) meets every
  *   requirement: its attributes have their own boundaries, which the components that change
  *   them check.
  */
 @Dependent
 @Named("de.evoal.core.constraints.RequiresBoundaries")
 public class RequiresBoundariesChecker extends FeatureRequirementChecker {
+    /**
+     * The representations with a fixed set of values.
+     */
+    private static final Set<RepresentationType> FINITE = EnumSet.of(RepresentationType.BOOLEAN,
+                                                                     RepresentationType.ENUM);
+
     /**
      * Whether the data needs a lower boundary.
      */
@@ -90,8 +98,8 @@ public class RequiresBoundariesChecker extends FeatureRequirementChecker {
             return Optional.empty();
         }
 
-        // boolean data has only two values, false and true
-        if(data instanceof BaseDataDescription base && base.getRepresentation() == RepresentationType.BOOLEAN) {
+        // boolean and enum data has a fixed set of values
+        if(data instanceof BaseDataDescription base && FINITE.contains(base.getRepresentation())) {
             return Optional.empty();
         }
 

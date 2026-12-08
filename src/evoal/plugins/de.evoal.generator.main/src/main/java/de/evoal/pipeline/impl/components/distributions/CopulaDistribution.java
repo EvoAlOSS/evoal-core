@@ -2,6 +2,7 @@ package de.evoal.pipeline.impl.components.distributions;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -12,6 +13,7 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.utils.Requirements;
+import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.pipeline.api.distribution.Copula;
 import de.evoal.pipeline.api.distribution.Distribution;
 import de.evoal.pipeline.api.distribution.DistributionFactory;
@@ -120,6 +122,14 @@ public class CopulaDistribution implements Distribution {
     @Override
     public int dimension() {
         return marginals.size();
+    }
+
+    /**
+     * @return The enum of the marginal of the value.
+     */
+    @Override
+    public Optional<EnumDefinition> enumOf(final int index) {
+        return marginals.get(index).enumOf(0);
     }
 
     /**

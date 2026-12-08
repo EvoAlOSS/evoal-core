@@ -36,6 +36,7 @@ import de.evoal.models.v202704.optimisation.memory.Replacement;
 import de.evoal.models.v202704.optimisation.memory.UnorderedIterationStep;
 import de.evoal.models.v202704.optimisation.model.Problem;
 
+import de.evoal.optimisation.EnumSpaces;
 import de.evoal.optimisation.api.execution.EvaluationPosition;
 import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.api.fitness.Goals;
@@ -243,6 +244,48 @@ public class MemoryModelJsonTest {
             // then
             final boolean hasDefinitions = document.has("propertyDefinitions");
             Assertions.assertFalse(hasDefinitions);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a search space with enums")
+    class Enums {
+        private final EnumSpaces enums = new EnumSpaces();
+
+        @Test
+        public void aFeatureHasTheLiteralsInTheirOrder() throws Exception {
+            // given
+            final Execution execution = MemoryModels.execution();
+            final Problem problem = MemoryModels.problem();
+            problem.setSearchSpace(enums.space.getEClass());
+            final Goals goals = MemoryModels.goals(problem);
+
+            // when
+            final ObjectNode document = toExecutionInformation(problem, goals, List.of(), execution, SINGLE_RUN);
+
+            // then
+            final String searchSpace = document.get("searchSpace")
+                                               .toString();
+            Assertions.assertEquals("[{\"name\":\"c\",\"type\":\"enum\",\"literals\":[\"red\",\"green\",\"blue\"],"
+                                    + "\"scale\":\"nominal\"},"
+                                    + "{\"name\":\"s\",\"type\":\"enum\",\"literals\":[\"small\",\"medium\",\"large\"],"
+                                    + "\"scale\":\"ordinal\"}]", searchSpace);
+            Assertions.assertEquals(NONE, violationsOf(document, "execution-information.json"));
+        }
+
+        @Test
+        public void aMissingValueIsNull() throws Exception {
+            // given
+            final IndividualRecord individual = MemoryModels.individual(0, new double[] {0.0, 0.0}, 0.0);
+            individual.setInput(enums.row("red", null));
+            final Iteration iteration = MemoryModels.iteration(0, individual);
+
+            // when
+            final ObjectNode document = json.toIteration(iteration);
+
+            // then
+            Assertions.assertEquals("{\"c\":\"red\",\"s\":null}", individualField(document, 0, "input"));
+            Assertions.assertEquals(NONE, violationsOf(document, "iteration-0.json"));
         }
     }
 

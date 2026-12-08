@@ -85,6 +85,36 @@ public class LinkageTest {
     }
 
     @Test
+    public void aChildGetsTheLiteralOfACorrelatedEnumFromTheParentOfItsAnchor() {
+        // given: the crossover exchanged e
+        final EAttribute e = Candidates.enumeration("e", "small", "medium", "large");
+        final EAttribute anchor = bounded(Candidates.real("anchor"), -1.0, 1.0);
+        final Space enums = Candidates.space(anchor, e);
+        final Correlation correlation = new Correlation(1, anchor, e, 0.9, null, null, CorrelationKind.RANK);
+        final TypedEObject first = enumPoint(enums, anchor, 0.5, e, "small");
+        final TypedEObject second = enumPoint(enums, anchor, -0.5, e, "large");
+        final TypedEObject childA = enumPoint(enums, anchor, 0.5, e, "large");
+        final TypedEObject childB = enumPoint(enums, anchor, -0.5, e, "small");
+
+        // when
+        final List<String> linked = link(List.of(correlation), first, second, childA, childB);
+
+        // then
+        Assertions.assertSame(Candidates.literal(e, "small"), childA.eGet(e));
+        Assertions.assertSame(Candidates.literal(e, "large"), childB.eGet(e));
+        Assertions.assertEquals(List.of("e with anchor"), linked);
+    }
+
+    private static TypedEObject enumPoint(final Space space, final EAttribute anchor, final double value,
+                                          final EAttribute e, final String literal) {
+        final TypedEObject point = space.newEObject();
+        point.eSet(anchor, value);
+        point.eSet(e, Candidates.literal(e, literal));
+
+        return point;
+    }
+
+    @Test
     public void childrenThatKeepTheLinkageAreUnchanged() {
         final TypedEObject childA = point(0.5, 1.0, 8.0, 4, true);
         final TypedEObject childB = point(-0.5, 9.0, 2.0, 0, false);

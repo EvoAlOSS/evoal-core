@@ -1,0 +1,210 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 7,
+  "individuals" : [ {
+    "id" : 196,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 154 ],
+      "properties" : {
+        "operators" : [ "random-reset-mutation", "creep-mutation" ],
+        "changed-features" : [ "frame", "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 197,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 154 ],
+      "properties" : {
+        "operators" : [ "random-reset-mutation", "creep-mutation" ],
+        "changed-features" : [ "frame", "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 180,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 165 ]
+    } ]
+  }, {
+    "id" : 182,
+    "input" : {
+      "frame" : "carbon",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 166 ]
+    } ]
+  }, {
+    "id" : 184,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 160, 171 ],
+      "partner" : 193,
+      "properties" : {
+        "operators" : [ "uniform-crossover" ],
+        "changed-features" : [ "frame" ]
+      }
+    } ]
+  }, {
+    "id" : 193,
+    "input" : {
+      "frame" : "carbon",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 171, 160 ],
+      "partner" : 184,
+      "properties" : {
+        "operators" : [ "uniform-crossover", "random-reset-mutation" ],
+        "changed-features" : [ "frame" ]
+      }
+    } ]
+  }, {
+    "id" : 198,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 160, 171 ],
+      "properties" : {
+        "operators" : [ "uniform-crossover" ],
+        "changed-features" : [ "frame" ]
+      }
+    } ]
+  }, {
+    "id" : 186,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 152 ]
+    } ]
+  }, {
+    "id" : 199,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 152 ]
+    } ]
+  }, {
+    "id" : 175,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 171 ]
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 196, 197 ]
+  }, {
+    "number" : 1,
+    "members" : [ 180, 182, 184, 193, 198, 186, 199, 175 ]
+  } ],
+  "bestSoFar" : 196,
+  "metrics" : {
+    "evaluations.real" : 61,
+    "evaluations.surrogate" : 0
+  }
+}

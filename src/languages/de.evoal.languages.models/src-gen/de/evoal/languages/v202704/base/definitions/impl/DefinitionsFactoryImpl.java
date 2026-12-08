@@ -73,6 +73,7 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 			case DefinitionsPackage.DATA_TYPE_TYPE_DEFINITION: return createDataTypeTypeDefinition();
 			case DefinitionsPackage.TYPED_BASE_DATA_DESCRIPTION: return createTypedBaseDataDescription();
 			case DefinitionsPackage.UNTYPED_BASE_DATA_DESCRIPTION: return createUntypedBaseDataDescription();
+			case DefinitionsPackage.ENUM_DATA_DESCRIPTION: return createEnumDataDescription();
 			case DefinitionsPackage.STRUCTURED_DATA_DESCRIPTION: return createStructuredDataDescription();
 			case DefinitionsPackage.FUNCTION_DEFINITION: return createFunctionDefinition();
 			case DefinitionsPackage.PARAMETER: return createParameter();
@@ -202,6 +203,18 @@ public class DefinitionsFactoryImpl extends EFactoryImpl implements DefinitionsF
 	{
 		UntypedBaseDataDescriptionImpl untypedBaseDataDescription = new UntypedBaseDataDescriptionImpl();
 		return untypedBaseDataDescription;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EnumDataDescription createEnumDataDescription()
+	{
+		EnumDataDescriptionImpl enumDataDescription = new EnumDataDescriptionImpl();
+		return enumDataDescription;
 	}
 
 	/**

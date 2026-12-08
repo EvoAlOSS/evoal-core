@@ -8,11 +8,13 @@ import java.util.function.Consumer;
 
 import de.evoal.core.api.languages.ExpressionText;
 import de.evoal.core.api.languages.base.DynamicSwitch;
+import de.evoal.languages.interpreter.InvalidComparisonException;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 import lombok.NonNull;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -95,13 +97,22 @@ final class ReadDataExpression {
     /**
      * @param row The row.
      * @return The value of the expression for the read data of the row.
+     * @throws IllegalStateException if the expression compares values that cannot be compared.
      */
     Object evaluate(final @NonNull TypedEObject row) {
         for(final EStructuralFeature feature : readData.values()) {
-            symbolTable.put(feature, row.eGet(feature));
+            // the default of an enum is its first literal, which a missing value must not become
+            final boolean isMissingEnum = feature.getEType() instanceof EEnum && !row.eIsSet(feature);
+            final Object value = isMissingEnum ? null : row.eGet(feature);
+            symbolTable.put(feature, value);
         }
 
-        return evaluator.doSwitch(expression);
+        try {
+            return evaluator.doSwitch(expression);
+        } catch(final InvalidComparisonException e) {
+            throw new IllegalStateException("The " + attribute + " '" + text() + "' cannot be evaluated: "
+                                            + e.getMessage(), e);
+        }
     }
 
     /**

@@ -1,0 +1,207 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 14,
+  "individuals" : [ {
+    "id" : 402,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 0.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 363 ]
+    } ]
+  }, {
+    "id" : 374,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 0.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 366 ]
+    } ]
+  }, {
+    "id" : 377,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 0.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 371 ]
+    } ]
+  }, {
+    "id" : 389,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 0.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 371 ]
+    } ]
+  }, {
+    "id" : 406,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 0.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 363 ]
+    } ]
+  }, {
+    "id" : 397,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 1.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 371 ],
+      "properties" : {
+        "operators" : [ "creep-mutation" ],
+        "changed-features" : [ "size" ]
+      }
+    } ]
+  }, {
+    "id" : 403,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 10
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 1.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 350 ]
+    } ]
+  }, {
+    "id" : 404,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 1.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 371 ],
+      "properties" : {
+        "operators" : [ "creep-mutation" ],
+        "changed-features" : [ "size" ]
+      }
+    } ]
+  }, {
+    "id" : 405,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 1.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 1.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 371 ],
+      "properties" : {
+        "operators" : [ "creep-mutation" ],
+        "changed-features" : [ "size" ]
+      }
+    } ]
+  }, {
+    "id" : 395,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra small",
+      "gears" : 7
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 4.0
+    },
+    "fitness" : [ 4.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 373 ],
+      "properties" : {
+        "operators" : [ "creep-mutation" ],
+        "changed-features" : [ "gears" ]
+      }
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 402, 374, 377, 389, 406 ]
+  }, {
+    "number" : 1,
+    "members" : [ 397, 403, 404, 405 ]
+  }, {
+    "number" : 2,
+    "members" : [ 395 ]
+  } ],
+  "bestSoFar" : 363,
+  "metrics" : {
+    "evaluations.real" : 116,
+    "evaluations.surrogate" : 0
+  }
+}

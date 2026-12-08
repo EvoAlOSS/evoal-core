@@ -125,7 +125,7 @@ public class DistributionBasedDataTest {
     }
 
     private static CategoricalDistribution categories() {
-        return new CategoricalDistribution(new int[] {1, 2, 3}, new double[] {0.2, 0.5, 0.3}, seeded(3));
+        return new CategoricalDistribution(List.of(1, 2, 3), new double[] {0.2, 0.5, 0.3}, seeded(3));
     }
 
     @Test

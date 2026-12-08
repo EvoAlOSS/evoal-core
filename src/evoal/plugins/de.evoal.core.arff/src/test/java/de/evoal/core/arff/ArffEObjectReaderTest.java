@@ -16,8 +16,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
+import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.ecore.io.EObjectReader;
 import de.evoal.core.api.utils.EvoalIOException;
@@ -91,6 +94,26 @@ public class ArffEObjectReaderTest {
             Assertions.assertEquals(List.of(5.1, 4.9, 4.7, 4.6), sepalLengths);
             Assertions.assertEquals(List.of(0.2, 0.2, 0.2, 0.2), petalWidths);
             Assertions.assertEquals("Iris-setosa", rows.getFirst().eGet(category));
+        }
+
+        @Test
+        void theClassIsReadAsAnEnum() throws Exception {
+            // given
+            final ClassLoader classLoader = getClass().getClassLoader();
+            final List<Path> copies = ResourceUtils.copyFromClasspath(classLoader, folder, "simple/input.arff");
+            final DataDescriptionModule model = LanguageHelper.loadFromClasspath("simple/enums.ddl");
+            final EClass eClass = new EClassProvider(new DynamicEClassProvider()).eClassFor(model);
+            final Space space = new Space(eClass);
+            final EStructuralFeature category = space.find("class").orElseThrow();
+            final EEnum type = (EEnum) category.getEType();
+            final File file = copies.getFirst().toFile();
+
+            // when
+            final List<TypedEObject> rows = readAll(file, space);
+
+            // then
+            final EEnumLiteral setosa = type.getEEnumLiteral("Iris-setosa");
+            Assertions.assertSame(setosa, rows.getFirst().eGet(category));
         }
     }
 
@@ -289,6 +312,37 @@ public class ArffEObjectReaderTest {
 
             // then
             Assertions.assertTrue(e.getMessage().contains("'b' has the value 'yes'"), e.getMessage());
+        }
+    }
+
+    @Nested
+    @DisplayName("given an enum feature")
+    class EnumFeature {
+        private final EnumData enums = new EnumData();
+
+        @Test
+        void aMissingValueIsNotTheFirstLiteral() throws Exception {
+            // given
+            final File file = data.file("missing.arff", "@relation r\n@attribute c {green,red}\n@data\n?\n");
+
+            // when
+            final TypedEObject row = readAll(file, enums.space).getFirst();
+
+            // then
+            Assertions.assertFalse(row.eIsSet(enums.colour));
+        }
+
+        @Test
+        void anUnknownLiteralIsRejected() throws Exception {
+            // given
+            final File file = data.file("pink.arff", "@relation r\n@attribute c string\n@data\npink\n");
+
+            // when
+            final IllegalArgumentException e = nextFails(file, enums.space);
+
+            // then
+            Assertions.assertEquals("Cannot read the value 'pink' of the attribute 'c': Enum 'colour' has no literal "
+                                    + "'pink'.", e.getMessage());
         }
     }
 

@@ -1,0 +1,218 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 1,
+  "individuals" : [ {
+    "id" : 30,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 9, 8 ],
+      "properties" : {
+        "operators" : [ "uniform-crossover", "uniform-crossover", "creep-mutation" ],
+        "changed-features" : [ "frame", "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 36,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 9, 8 ],
+      "properties" : {
+        "operators" : [ "uniform-crossover", "uniform-crossover", "creep-mutation" ],
+        "changed-features" : [ "frame", "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 37,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 9, 8 ],
+      "properties" : {
+        "operators" : [ "uniform-crossover", "uniform-crossover", "creep-mutation" ],
+        "changed-features" : [ "frame", "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 38,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 9, 8 ],
+      "properties" : {
+        "operators" : [ "uniform-crossover", "uniform-crossover", "creep-mutation" ],
+        "changed-features" : [ "frame", "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 12,
+    "input" : {
+      "frame" : "bamboo",
+      "size" : "extra small",
+      "gears" : 18
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 7.0
+    },
+    "fitness" : [ 12.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 9 ]
+    } ]
+  }, {
+    "id" : 10,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "large",
+      "gears" : 7
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 3.0,
+      "gears-distance" : 4.0
+    },
+    "fitness" : [ 12.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 2 ]
+    } ]
+  }, {
+    "id" : 13,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "medium",
+      "gears" : 17
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 2.0,
+      "gears-distance" : 6.0
+    },
+    "fitness" : [ 13.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 8 ]
+    } ]
+  }, {
+    "id" : 21,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "extra large",
+      "gears" : 7
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 4.0,
+      "gears-distance" : 4.0
+    },
+    "fitness" : [ 13.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 5, 2 ],
+      "properties" : {
+        "operators" : [ "uniform-crossover" ],
+        "changed-features" : [ "frame" ]
+      }
+    } ]
+  }, {
+    "id" : 39,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "extra large",
+      "gears" : 7
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 4.0,
+      "gears-distance" : 4.0
+    },
+    "fitness" : [ 13.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 5, 2 ],
+      "properties" : {
+        "operators" : [ "uniform-crossover" ],
+        "changed-features" : [ "frame" ]
+      }
+    } ]
+  }, {
+    "id" : 35,
+    "input" : {
+      "frame" : "carbon",
+      "size" : "extra small",
+      "gears" : 27
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 16.0
+    },
+    "fitness" : [ 21.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 0 ]
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 30, 36, 37, 38 ]
+  }, {
+    "number" : 1,
+    "members" : [ 12, 10 ]
+  }, {
+    "number" : 2,
+    "members" : [ 13, 21, 39 ]
+  }, {
+    "number" : 3,
+    "members" : [ 35 ]
+  } ],
+  "bestSoFar" : 30,
+  "metrics" : {
+    "evaluations.real" : 20,
+    "evaluations.surrogate" : 0
+  }
+}

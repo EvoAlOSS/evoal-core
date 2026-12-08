@@ -17,8 +17,8 @@ import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 import de.evoal.core.api.validation.constraints.ConstraintCheckers;
 import de.evoal.core.api.validation.constraints.Severity;
-import de.evoal.languages.v202704.base.definitions.Constrained;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.EnumDataDescription;
 import de.evoal.languages.v202704.base.definitions.TypedBaseDataDescription;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.Instance;
@@ -36,6 +36,7 @@ import jakarta.inject.Named;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.Enumerator;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -244,8 +245,10 @@ public class ConstraintValidation extends PipelineFilterImpl {
 
     private void readAnnotations(final DataDescription description, final EStructuralFeature feature) throws InitializationException {
         final List<Instance> annotations = new ArrayList<>(description.getConstraints());
-        if(description instanceof TypedBaseDataDescription typed && typed.getType() instanceof Constrained type) {
-            annotations.addAll(type.getConstraints());
+        switch(description) {
+            case TypedBaseDataDescription typed -> annotations.addAll(typed.getType().getConstraints());
+            case EnumDataDescription enumData -> annotations.addAll(enumData.getType().getConstraints());
+            default -> {}
         }
 
         for(final Instance annotation : annotations) {
@@ -354,12 +357,15 @@ public class ConstraintValidation extends PipelineFilterImpl {
     }
 
     /**
-     * @return The read data of the row, e.g. {@code {'a' = 1.2, 'b' = 0.0}}.
+     * @return The read data of the row, e.g. {@code {'a' = 1.2, 'b' = 0.0}}. A missing enum value is
+     *   not shown as the first literal, which is its default.
      */
     private String describe(final TypedEObject row) {
         final StringJoiner values = new StringJoiner(", ", "{", "}");
         for(final EStructuralFeature feature : getReads()) {
-            values.add("'" + feature.getName() + "' = " + row.eGet(feature));
+            final boolean isMissingEnum = feature.getEType() instanceof EEnum && !row.eIsSet(feature);
+            final Object value = isMissingEnum ? "no value" : row.eGet(feature);
+            values.add("'" + feature.getName() + "' = " + value);
         }
 
         return values.toString();

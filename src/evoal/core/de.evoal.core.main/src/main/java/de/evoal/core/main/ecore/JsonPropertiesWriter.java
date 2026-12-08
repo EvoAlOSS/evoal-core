@@ -6,6 +6,7 @@ import de.evoal.core.api.ecore.io.DataFiles;
 import de.evoal.core.api.ecore.io.EObjectWriter;
 import de.evoal.core.api.utils.EvoalIOException;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import jakarta.enterprise.context.Dependent;
@@ -53,10 +54,12 @@ public class JsonPropertiesWriter implements EObjectWriter {
 
     /**
      * Writes the features of the space as an array of {@code { "name": ..., "value": ... }}
-     *   entries. A feature without a value (unset or {@code null}, e.g. a missing value of an
-     *   ARFF file) has no entry, so reading the file leaves it unset again (#356).
+     *   entries, an enum with the name of its literal. A feature without a value (unset or
+     *   {@code null}, e.g. a missing value of an ARFF file) has no entry, so reading the file leaves
+     *   it unset again (#356).
      *
-     * @throws EvoalIOException if a value is neither a number nor a boolean nor a string.
+     * @throws EvoalIOException if a value is neither a number nor a boolean nor a string nor an
+     *   enum literal.
      */
     @Override
     public void add(final TypedEObject object) throws EvoalIOException {
@@ -80,10 +83,12 @@ public class JsonPropertiesWriter implements EObjectWriter {
                 jsonGenerator.writeBooleanProperty("value", b);
             } else if (value instanceof String s) {
                 jsonGenerator.writeStringProperty("value", s);
+            } else if (value instanceof EEnumLiteral literal) {
+                jsonGenerator.writeStringProperty("value", literal.getName());
             } else {
                 throw new EvoalIOException("Cannot write the value of '" + spec.getName() + "' ("
                         + value.getClass().getSimpleName()
-                        + ") to a JSON file: only numbers, booleans and strings can be written.");
+                        + ") to a JSON file: only numbers, booleans, strings and enums can be written.");
             }
             jsonGenerator.writeEndObject();
         }

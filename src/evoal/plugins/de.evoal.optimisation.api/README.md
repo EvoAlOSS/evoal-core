@@ -543,6 +543,25 @@ The candidate checks `'maximum-size' { size; reaction; 'replacement-source' }` a
 objectives, e.g. for regressions or as a size objective. Genetic programming for symbolic
 regression builds on these model candidates (plugin `de.evoal.optimisation.gp`).
 
+## Enums
+
+Data of an enum (`data 'c' of enum 'colour';`) is an attribute of an `EEnum`, whose values are the
+`EEnumLiteral`s. The number of a literal is its position in the enum. `EClassifierHelper` (core)
+converts a value from a data file (`toNamedLiteral`), from a configuration (`toLiteral`) and to a
+number (`toNumber`). It compares enums by their qualified names, since a file can be loaded twice.
+
+- `'random-population'` draws the literals uniformly (`ValueDrawer`).
+- A given candidate without a value for an enum stops the run (`GivenInitialCandidates`). EMF returns
+  the first literal for an enum that is not set, so only `eIsSet` finds a missing value.
+- `'search-space-distance'` takes the difference of the positions of an ordinal enum, and 0 or 1 for a
+  nominal one.
+- `correlation(…)` and `'correlation-statistics'` use the positions of an ordinal enum.
+- The memory model gives a feature of an enum the type `enum` and lists its `literals` in their order.
+  A missing value is `null`.
+
+An algorithm or operator states with `@RequiresRepresentation` and `@RequiresScale` which data it
+supports. Objectives and the features of `'ranged-correlation'(…)` are real or integer.
+
 ## Constraints
 
 ### Declaration
@@ -553,6 +572,7 @@ compares two arithmetic expressions over the search features and the objectives 
 `<`, `<=`, `>`, `>=` or `=`. The `ConstraintCompiler` brings it into the normal form
 g >= 0 (inequality) or g = 0 (equality) (`api.constraints.Constraint`) and keeps the
 linear form if g is affine in the search features (`LinearForm`, needed by the repairs).
+A constraint on an enum stops EvoAl at start-up.
 `'standard-deviation'(data 'x', sigma)` declares the measurement uncertainty of a feature.
 The constraints are numbered from 1 in the order of the DDL.
 

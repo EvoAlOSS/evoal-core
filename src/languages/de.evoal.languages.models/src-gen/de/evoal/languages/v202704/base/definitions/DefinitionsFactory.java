@@ -87,6 +87,15 @@ public interface DefinitionsFactory extends EFactory
 	UntypedBaseDataDescription createUntypedBaseDataDescription();
 
 	/**
+	 * Returns a new object of class '<em>Enum Data Description</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Enum Data Description</em>'.
+	 * @generated
+	 */
+	EnumDataDescription createEnumDataDescription();
+
+	/**
 	 * Returns a new object of class '<em>Structured Data Description</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

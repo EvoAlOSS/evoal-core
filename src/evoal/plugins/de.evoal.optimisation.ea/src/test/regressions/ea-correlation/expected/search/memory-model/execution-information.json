@@ -115,7 +115,8 @@
                 "type" : "de.evoal.optimisation.ea.optimisation.random-reset-mutation",
                 "attributes" : {
                   "probability" : 1.0,
-                  "gene-probability" : 0.3
+                  "gene-probability" : 0.3,
+                  "allow-same-value" : true
                 }
               } ]
             }

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.junit.dsl.LanguageHelper;
@@ -30,14 +31,15 @@ import de.evoal.languages.v202704.ol.ProblemInstance;
 import de.evoal.optimisation.api.constraints.Constraint;
 import de.evoal.optimisation.api.constraints.Constraints;
 import de.evoal.optimisation.api.correlations.Correlation;
+import de.evoal.optimisation.api.correlations.CorrelationKind;
 import de.evoal.optimisation.api.correlations.CorrelationRange;
 import de.evoal.optimisation.api.correlations.Correlations;
 
 /**
  * The parameters of the declarations in the {@code constraints} section of a DDL module: the
  *   {@link ConstraintCompiler} and the {@link CorrelationCompiler} compute them and reject values
- *   of the wrong kind. The problem searches for {@code x0} and {@code x1} and minimises
- *   {@code y}.
+ *   of the wrong kind. The problem searches for {@code x0}, {@code x1} and the ordinal enum
+ *   {@code s}, and minimises {@code y}.
  */
 public class DeclarationParametersTest {
     /**
@@ -52,10 +54,14 @@ public class DeclarationParametersTest {
                     import "definitions" from 'de.evoal.optimisation.constraint';
 
                     module test {
+                        types:
+                            ordinal enum 'size' ( small, large );
+
                         data:
                             quotient real data 'x0';
                             quotient real data 'x1';
                             quotient real data 'y';
+                            data 's' of enum 'size';
 
                         constraints:
                             %s;
@@ -67,14 +73,16 @@ public class DeclarationParametersTest {
             final TypeDefinitionReference x0 = reference(descriptions.get(0));
             final TypeDefinitionReference x1 = reference(descriptions.get(1));
             final TypeDefinitionReference y = reference(descriptions.get(2));
+            final TypeDefinitionReference s = reference(descriptions.get(3));
             final MinimiseGoal goal = OLFactory.eINSTANCE.createMinimiseGoal();
             goal.setData(y);
             final ProblemInstance problem = OLFactory.eINSTANCE.createProblemInstance();
             problem.getSearchSpace().add(x0);
             problem.getSearchSpace().add(x1);
+            problem.getSearchSpace().add(s);
             problem.getOptimisationSpace().add(goal);
 
-            final Pair<EClass, EClass> spaces = new EClassProvider().eClassFor(problem);
+            final Pair<EClass, EClass> spaces = new EClassProvider(new DynamicEClassProvider()).eClassFor(problem);
             final List<EStructuralFeature> searched = spaces.getFirst().getEAllStructuralFeatures();
             final List<EStructuralFeature> objectives = spaces.getSecond().getEAllStructuralFeatures();
 
@@ -159,6 +167,31 @@ public class DeclarationParametersTest {
             // then
             final Map<EStructuralFeature, Double> deviations = constraint.deviations();
             Assertions.assertEquals(List.of(0.25), List.copyOf(deviations.values()));
+        }
+    }
+
+    @Nested
+    @DisplayName("given an ordinal enum")
+    public class GivenAnOrdinalEnum {
+        @Test
+        public void aConstraintRejectsIt() {
+            // given
+            final String declaration = "constraint(data 's' < data 'x1', \"strict\")";
+
+            // when, then
+            assertRejected(() -> constraints(declaration),
+                           "The constraint 'data 's' < data 'x1''",
+                           "the data 's' is an enum, and a constraint can only use numbers.");
+        }
+
+        @Test
+        public void aCorrelationIsOneOfRanks() {
+            // when
+            final Correlation correlation = correlations("correlation(data 's', data 'x1', 0.5)").all()
+                                                                                                .getFirst();
+
+            // then
+            Assertions.assertEquals(CorrelationKind.RANK, correlation.kind());
         }
     }
 

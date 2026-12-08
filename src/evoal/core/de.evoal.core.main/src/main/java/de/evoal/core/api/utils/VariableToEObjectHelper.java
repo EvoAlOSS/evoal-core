@@ -1,5 +1,6 @@
 package de.evoal.core.api.utils;
 
+import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -7,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import jakarta.inject.Inject;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -27,7 +29,8 @@ public class VariableToEObjectHelper {
      * Variables whose feature is not part of the space are ignored with a warning, since
      *   a list may contain additional values, e.g., known values of the optimisation space.
      *
-     * @throws IllegalArgumentException iff not all features of the space receive a value.
+     * @throws IllegalArgumentException iff not all features of the space receive a value, or if a
+     *   value does not fit the type of its feature.
      */
     public TypedEObject fromVariables(final List<EObject> variablesList, final Space specification) {
         final TypedEObject result = specification.newEObject();
@@ -52,7 +55,10 @@ public class VariableToEObjectHelper {
 
             try {
                 // numeric values get the type of the feature, e.g., 1 for a real feature becomes 1.0
-                result.eSet(feature, NumericConversions.toType(val, feature.getEType()));
+                final Object value = feature.getEType() instanceof EEnum eEnum
+                                     ? EClassifierHelper.toLiteral(eEnum, val)
+                                     : NumericConversions.toType(val, feature.getEType());
+                result.eSet(feature, value);
             } catch(final IllegalArgumentException e) {
                 throw new IllegalArgumentException("Invalid value for variable '" + feature.getName() + "': " + e.getMessage(), e);
             }

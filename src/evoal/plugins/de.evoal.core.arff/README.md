@@ -15,8 +15,8 @@ and derives a DDL module from the attributes of an ARFF file. The user documenta
   attribute becomes `cardinal real data`, a nominal attribute with the values `false` and `true`
   (in any case) `nominal boolean data`, another nominal or a string attribute
   `nominal string data`. The scale types are not inferred from the data, they are a starting
-  point to review. A date or relational attribute and a name with `'` or `\` stop the run
-  without a DDL file.
+  point to review, as are strings that are the literals of an enum (`data … of enum …`). A date
+  or relational attribute and a name with `'` or `\` stop the run without a DDL file.
 - `convert-arff` loads and validates the DDL file with its imports, like every configuration
   file (`DataDescriptionModuleLoader` of core.main). An error ends the run with exit code 3. It
   converts the data that the DDL describes, and the extension of the output file selects the
@@ -36,6 +36,7 @@ writes data, e.g. `learning from [ "data.arff" ]` in a learning task.
 | `int`, `long`, `short`, `byte` | numeric with whole numbers in the range of the type | numeric |
 | `boolean` | nominal with the values `false` and `true` (in any case) | nominal `{false,true}` |
 | `string` | nominal or string | string |
+| enum (`data … of enum …`) | nominal or string with the names of literals | nominal with the literals of the enum |
 
 - Every feature of the space needs an attribute of its name, other attributes are skipped.
 - A missing value `?` leaves the feature unset, and an unset feature is written as `?`. Weka

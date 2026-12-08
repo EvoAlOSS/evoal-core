@@ -52,11 +52,13 @@ bounds it.
 ## Neighbourhood
 
 `'moore-neighbourhood'` decreases every numeric variable by its step size, keeps it or increases
-it. All combinations except the unchanged candidate are neighbours, so m variables that can change
-give 3^m - 1 neighbours.
+it. An ordinal enum moves by its step size in the order of its literals. All combinations except
+the unchanged candidate are neighbours, so m variables that can change give 3^m - 1 neighbours.
 
-- Variables that are not numeric and variables with a step size of 0 keep their value.
-- Neighbours outside the boundaries of a variable are skipped.
+- Other variables, e.g. boolean ones, and variables with a step size of 0 keep their value.
+- The step size of an enum is a number of literals. EvoAl stops at start-up if it is no whole
+  number, or if it is not 0 and the enum is nominal.
+- Neighbours outside the boundaries of a variable or beyond the ends of an enum are skipped.
 - `'step-size'` needs an entry for every variable and has at most 19, as 3^20 does not fit into an
   `int`.
 - `'neighbour-order'` is `random` (a new order in every iteration, the default) or `fixed`. The

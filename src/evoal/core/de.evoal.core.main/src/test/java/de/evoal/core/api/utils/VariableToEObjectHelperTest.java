@@ -4,11 +4,13 @@ import java.util.List;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.xtext.EcoreUtil2;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,8 +23,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.v202704.base.definitions.EnumDefinition;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+
+import de.evoal.core.api.dynamic.DynamicEClassProvider;
+import de.evoal.core.api.dynamic.EClassProvider;
 
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -132,6 +140,92 @@ public class VariableToEObjectHelperTest {
             // then
             Assertions.assertEquals(Double.valueOf(1.0), result.eGet(x0));
             Assertions.assertEquals(Double.valueOf(2.0), result.eGet(x1));
+        }
+    }
+
+    @Nested
+    @DisplayName("given a space of the enum feature c")
+    public class GivenAnEnumSpace {
+        private static final String REJECTION =
+                "Invalid value for variable 'c': Expected a literal of enum 'colour' but got ";
+
+        private final DataDescriptionModule module = LanguageHelper.parse("test.ddl", """
+                module test {
+                    types:
+                        nominal enum 'colour' ( red, green );
+                        nominal enum 'paint' ( red, green );
+                    data:
+                        data 'c' of enum 'colour';
+                }
+                """);
+
+        private final Space space = new Space(new EClassProvider(new DynamicEClassProvider()).eClassFor(module));
+
+        private final EStructuralFeature c = space.find("c").orElseThrow();
+
+        private Object literal(final String enumName, final String name) {
+            return EcoreUtil2.eAllOfType(module, EnumDefinition.class)
+                             .stream()
+                             .filter(definition -> enumName.equals(definition.getName()))
+                             .flatMap(definition -> definition.getLiterals().stream())
+                             .filter(literal -> name.equals(literal.getName()))
+                             .findFirst()
+                             .orElseThrow();
+        }
+
+        @Test
+        public void aLiteralOfTheEnumIsItsValue() {
+            // given
+            final Object green = literal("colour", "green");
+            final List<EObject> variables = List.of(variable(c, green));
+
+            // when
+            final TypedEObject result = helper.fromVariables(variables, space);
+
+            // then
+            final EEnum type = (EEnum) c.getEType();
+            Assertions.assertSame(type.getEEnumLiteral("green"), result.eGet(c));
+        }
+
+        /**
+         * @return The message that rejects the value for the enum.
+         */
+        private String rejectionOf(final Object value) {
+            final List<EObject> variables = List.of(variable(c, value));
+            final Exception e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                        () -> helper.fromVariables(variables, space));
+
+            return e.getMessage();
+        }
+
+        @Test
+        public void aLiteralOfAnotherEnumIsRejected() {
+            // given
+            final Object red = literal("paint", "red");
+
+            // when
+            final String message = rejectionOf(red);
+
+            // then
+            Assertions.assertEquals(REJECTION + "'paint.red'.", message);
+        }
+
+        @Test
+        public void aNumberIsRejected() {
+            // when
+            final String message = rejectionOf(1);
+
+            // then
+            Assertions.assertEquals(REJECTION + "'1'.", message);
+        }
+
+        @Test
+        public void aStringIsRejected() {
+            // when
+            final String message = rejectionOf("red");
+
+            // then
+            Assertions.assertEquals(REJECTION + "'red'.", message);
         }
     }
 

@@ -16,6 +16,7 @@ module de.evoal.core.test.paths.configuration {
         ];
         'features' := [ data 'x', data 'y' ];
         'others' := [ data 'bounded', data 'positive', data 'colour' ];
+        'enums' := [ data 's' ];
         'decreases' := [ 'decrease' { 'iterations' := 10; }, 'decrease' { 'iterations' := 11; } ];
     }
 }

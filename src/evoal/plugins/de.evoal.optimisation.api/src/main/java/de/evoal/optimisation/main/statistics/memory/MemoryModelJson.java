@@ -22,6 +22,8 @@ import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EDataType;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -497,9 +499,9 @@ public class MemoryModelJson {
     }
 
     /**
-     * @return The feature with its name, type, scale (if declared) and bounds (if declared). A
-     *   model feature (structured data) also with the type name of its root
-     *   ({@link EcoreModels#typeNameOf}).
+     * @return The feature with its name, type, scale (if declared) and bounds (if declared). An
+     *   enum feature also with the literals of its enum in their order, a model feature
+     *   (structured data) with the type name of its root ({@link EcoreModels#typeNameOf}).
      */
     private ObjectNode toFeature(final EStructuralFeature feature) {
         final ObjectNode featureNode = NODES.objectNode();
@@ -513,6 +515,14 @@ public class MemoryModelJson {
             final EClass root = reference.getEReferenceType();
             final String modelType = EcoreModels.typeNameOf(root);
             featureNode.put("modelType", modelType);
+        }
+
+        if(feature.getEType() instanceof EEnum eEnum) {
+            final ArrayNode literals = featureNode.putArray("literals");
+            eEnum.getELiterals()
+                 .stream()
+                 .map(EEnumLiteral::getName)
+                 .forEach(literals::add);
         }
 
         scaleOf(feature).ifPresent(scale -> featureNode.put("scale", scale));
@@ -535,8 +545,8 @@ public class MemoryModelJson {
     }
 
     /**
-     * @return The type of the feature in the format: boolean, integer, real, string, or model for
-     *   structured data.
+     * @return The type of the feature in the format: boolean, integer, real, string, enum, or model
+     *   for structured data.
      */
     private static String toFeatureType(final EStructuralFeature feature) {
         final EClassifier type = feature.getEType();
@@ -551,6 +561,8 @@ public class MemoryModelJson {
             return "real";
         } else if(EClassifierHelper.isString(type)) {
             return "string";
+        } else if(type instanceof EEnum) {
+            return "enum";
         }
 
         throw new IllegalStateException("The data '" + feature.getName() + "' has the unsupported type "
@@ -1076,11 +1088,13 @@ public class MemoryModelJson {
     }
 
     /**
-     * @return The value of the feature, {@code null} if it has no value. {@code eIsSet} is not
-     *   used, since it is {@code false} for values equal to the default (e.g. {@code 0.0}).
+     * @return The value of the feature, {@code null} if it has no value. {@code eIsSet} is only
+     *   used for enums, since it can be {@code false} for values equal to the default (e.g.
+     *   {@code 0.0}), and the value of an unset enum is its first literal.
      */
     private static JsonNode valueOf(final TypedEObject values, final EStructuralFeature feature) {
-        final Object value = values.eGet(feature);
+        final boolean missing = feature.getEType() instanceof EEnum && !values.eIsSet(feature);
+        final Object value = missing ? null : values.eGet(feature);
 
         return toValue(value);
     }

@@ -4,29 +4,52 @@ import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.random.RandomGenerator;
+import java.util.stream.Stream;
+
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
+import org.mockito.Mockito;
+
+import org.slf4j.LoggerFactory;
+
+import de.evoal.core.api.dynamic.DynamicEClassProvider;
+import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.ecore.info.BoundaryExtractor.Bound;
 import de.evoal.core.api.ecore.info.BoundaryExtractor.Extracted;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.random.RandomService;
+import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.core.api.utils.VariableToEObjectHelper;
+import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 
@@ -265,6 +288,146 @@ public class MooreNeighbourhoodStrategyTest {
                 Assertions.assertInstanceOf(Integer.class, values.get(2));
                 Assertions.assertEquals(true, values.get(3));
             }
+        }
+    }
+
+    @Nested
+    @DisplayName("given a nominal and an ordinal enum")
+    class Enums {
+        private final DataDescriptionModule module = LanguageHelper.parse("test.ddl", """
+                module test {
+                    types:
+                        nominal enum 'colour' ( red, green );
+                        ordinal enum 'size' ( tiny, small, medium, large, huge );
+                    data:
+                        data 'c' of enum 'colour';
+                        data 's' of enum 'size';
+                }
+                """);
+
+        private final Space space = new Space(new EClassProvider(new DynamicEClassProvider()).eClassFor(module));
+
+        private final EStructuralFeature c = space.find("c").orElseThrow();
+
+        private final EStructuralFeature s = space.find("s").orElseThrow();
+
+        private TypedEObject candidate(final String size) {
+            final TypedEObject candidate = space.newEObject();
+            candidate.eSet(c, literal(c, "green"));
+            candidate.eSet(s, literal(s, size));
+
+            return candidate;
+        }
+
+        /**
+         * @return The strategy, configured with the step size of c and one or more of s.
+         */
+        private MooreNeighbourhoodStrategy configured(final Object stepOfC, final Object... stepsOfS) throws Exception {
+            final AttributeHelper helper = Mockito.mock(AttributeHelper.class);
+            final EObject configuration = EcoreUtil.create(eClass);
+            final EEnumLiteral order = EcoreFactory.eINSTANCE.createEEnumLiteral();
+            order.setName("fixed");
+
+            final Stream<EObject> ofC = Stream.of(stepSize(helper, c, stepOfC));
+            final Stream<EObject> ofS = Arrays.stream(stepsOfS)
+                                              .map(step -> stepSize(helper, s, step));
+            final List<EObject> stepSizes = Stream.concat(ofC, ofS).toList();
+            Mockito.doReturn(stepSizes).when(helper).lookup(configuration, "step-size");
+            Mockito.doReturn(order).when(helper).lookup(configuration, "neighbour-order");
+
+            final RandomService randomService = RandomService.withSeed(42);
+            final MooreNeighbourhoodStrategy strategy = strategy(space);
+            inject(strategy, "helper", helper);
+            inject(strategy, "randomService", randomService);
+            inject(strategy, "variableHelper", new VariableToEObjectHelper());
+
+            return strategy.init(configuration);
+        }
+
+        private static EEnumLiteral literal(final EStructuralFeature feature, final String name) {
+            final EEnum type = (EEnum) feature.getEType();
+
+            return type.getEEnumLiteral(name);
+        }
+
+        private static EObject stepSize(final AttributeHelper helper,
+                                        final EStructuralFeature feature,
+                                        final Object step) {
+            final EObject stepSize = Mockito.mock(EObject.class);
+            Mockito.doReturn(feature).when(helper).lookup(stepSize, "var");
+            Mockito.doReturn(step).when(helper).lookup(stepSize, "val");
+
+            return stepSize;
+        }
+
+        @Test
+        public void aNominalEnumNeedsTheStepSizeZero() {
+            // when
+            final Exception e = Assertions.assertThrows(IllegalArgumentException.class, () -> configured(1, 1));
+
+            // then
+            Assertions.assertEquals("The 'step-size' of the enum data 'c' has to be 0, since its enum is nominal and "
+                                    + "has no order, but got '1'.", e.getMessage());
+        }
+
+        @ParameterizedTest
+        @CsvSource({"1, medium, large, small", "2, medium, huge, tiny", "1, tiny, small, ", "1, huge, , large",
+                    "2, small, large, ", "3, medium, , ", "0, medium, , "})
+        public void anOrdinalEnumMovesByLiteralsWithinItsEnds(final double step, final String size, final String next,
+                                                              final String previous) throws Exception {
+            // given
+            final MooreNeighbourhoodStrategy strategy = configured(0, step);
+            final TypedEObject candidate = candidate(size);
+
+            // when
+            final List<String> neighbours = strategy.neighbours(candidate)
+                                                    .map(neighbour -> neighbour.eGet(c) + " " + neighbour.eGet(s))
+                                                    .toList();
+
+            // then
+            final List<String> expected = Stream.of(next, previous)
+                                                .filter(Objects::nonNull)
+                                                .map("green "::concat)
+                                                .toList();
+            Assertions.assertEquals(expected, neighbours);
+        }
+
+        @Test
+        public void aRepeatedStepSizeIsReportedAndTheLastOneCounts() throws Exception {
+            // given
+            final ListAppender<ILoggingEvent> appender = new ListAppender<>();
+            final Logger logger = (Logger) LoggerFactory.getLogger(MooreNeighbourhoodStrategy.class);
+            final Level levelBefore = logger.getLevel();
+            logger.setLevel(Level.WARN);
+            appender.start();
+            logger.addAppender(appender);
+
+            // when
+            final MooreNeighbourhoodStrategy strategy = configured(0, 1, 2);
+            logger.detachAppender(appender);
+            logger.setLevel(levelBefore);
+
+            // then
+            final List<String> warnings = appender.list.stream()
+                                                       .map(ILoggingEvent::getFormattedMessage)
+                                                       .toList();
+            final TypedEObject candidate = candidate("medium");
+            final List<Object> sizes = strategy.neighbours(candidate)
+                                               .map(neighbour -> neighbour.eGet(s))
+                                               .toList();
+            final List<String> expected = List.of("Variable 's' is specified more than once. Using the last value.");
+            Assertions.assertEquals(expected, warnings);
+            Assertions.assertEquals(List.of(literal(s, "huge"), literal(s, "tiny")), sizes);
+        }
+
+        @Test
+        public void aStepSizeThatIsNoWholeNumberIsRejected() {
+            // when
+            final Exception e = Assertions.assertThrows(IllegalArgumentException.class, () -> configured(0, 0.5));
+
+            // then
+            Assertions.assertEquals("The 'step-size' of the enum data 's' has to be a whole number, the number of "
+                                    + "literals, but got '0.5'.", e.getMessage());
         }
     }
 

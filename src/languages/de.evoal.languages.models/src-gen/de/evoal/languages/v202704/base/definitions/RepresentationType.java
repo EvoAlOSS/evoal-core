@@ -58,7 +58,17 @@ public enum RepresentationType implements Enumerator
 	 * @generated
 	 * @ordered
 	 */
-	STRING(3, "String", "string");
+	STRING(3, "String", "string"),
+
+	/**
+	 * The '<em><b>Enum</b></em>' literal object.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #ENUM_VALUE
+	 * @generated
+	 * @ordered
+	 */
+	ENUM(4, "Enum", "enum");
 
 	/**
 	 * The '<em><b>Real</b></em>' literal value.
@@ -105,6 +115,17 @@ public enum RepresentationType implements Enumerator
 	public static final int STRING_VALUE = 3;
 
 	/**
+	 * The '<em><b>Enum</b></em>' literal value.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #ENUM
+	 * @model name="Enum" literal="enum"
+	 * @generated
+	 * @ordered
+	 */
+	public static final int ENUM_VALUE = 4;
+
+	/**
 	 * An array of all the '<em><b>Representation Type</b></em>' enumerators.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -117,6 +138,7 @@ public enum RepresentationType implements Enumerator
 			INTEGER,
 			BOOLEAN,
 			STRING,
+			ENUM,
 		};
 
 	/**
@@ -185,6 +207,7 @@ public enum RepresentationType implements Enumerator
 			case INTEGER_VALUE: return INTEGER;
 			case BOOLEAN_VALUE: return BOOLEAN;
 			case STRING_VALUE: return STRING;
+			case ENUM_VALUE: return ENUM;
 		}
 		return null;
 	}

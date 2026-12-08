@@ -171,6 +171,45 @@ public class ArffEObjectWriterTest {
     }
 
     @Nested
+    @DisplayName("given rows of an enum")
+    class EnumRows {
+        private final EnumData enums = new EnumData();
+
+        @Test
+        void theAttributeIsNominal() throws Exception {
+            // given
+            final File file = data.folder.resolve("colours.arff").toFile();
+
+            // when
+            try(final EObjectWriter writer = new ArffEObjectWriter().init(file, enums.space)) {
+                writer.add(enums.row("light blue"));
+            }
+
+            // then
+            final String text = Files.readString(file.toPath());
+            Assertions.assertTrue(text.contains("@attribute c {red,'light blue',green}"), text);
+            Assertions.assertTrue(text.endsWith("'light blue'\n"), text);
+        }
+
+        @Test
+        void theLiteralsAreReadBack() throws Exception {
+            // given
+            final List<TypedEObject> rows = List.of(enums.row("green"), enums.row("light blue"), enums.row(null),
+                                                    enums.row("red"));
+
+            // when
+            final List<TypedEObject> read = writeAndRead(rows, enums.space);
+
+            // then
+            Assertions.assertEquals(rows.size(), read.size());
+            for(int i = 0; i < rows.size(); ++i) {
+                Assertions.assertEquals(rows.get(i).eIsSet(enums.colour), read.get(i).eIsSet(enums.colour));
+                Assertions.assertSame(rows.get(i).eGet(enums.colour), read.get(i).eGet(enums.colour));
+            }
+        }
+    }
+
+    @Nested
     @DisplayName("given a file name")
     class FileNames {
         @Test

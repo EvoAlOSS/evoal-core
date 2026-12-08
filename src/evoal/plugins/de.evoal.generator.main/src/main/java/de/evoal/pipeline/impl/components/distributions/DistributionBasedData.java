@@ -3,6 +3,7 @@ package de.evoal.pipeline.impl.components.distributions;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
+import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.utils.Requirements;
@@ -11,6 +12,7 @@ import de.evoal.pipeline.api.distribution.DistributionFactory;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.models.core.ecore.TypedEObject;
 import lombok.NonNull;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -21,12 +23,13 @@ import jakarta.inject.Named;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Fills the written data of a row with samples of the distributions, in the order of the
  *   distributions and their values. A discrete value is written as an {@code int} to integer
  *   data, any other value as a {@code double} to real data. A categorical value needs nominal or
- *   ordinal data.
+ *   ordinal data. A literal of an enum is written to the data of this enum.
  */
 @Named("de.evoal.pipeline.distributions.distribution-based-data")
 @Dependent
@@ -69,7 +72,8 @@ public class DistributionBasedData extends PipelineComponentImpl {
     /**
      * @throws IllegalArgumentException if the number of written data differs from the number of
      *   values of the distributions, a discrete value does not go to integer data, a categorical
-     *   value not to nominal or ordinal data, or a continuous value not to real data.
+     *   value not to nominal or ordinal data, a literal not to data of its enum, or a continuous
+     *   value not to real data.
      */
     @Override
     public DistributionBasedData init(final EObject configuration) {
@@ -90,6 +94,19 @@ public class DistributionBasedData extends PipelineComponentImpl {
     void configure(final List<Distribution> distributions, final List<String> names) {
         this.distributions = List.copyOf(distributions);
         discrete = checkWrites(names);
+    }
+
+    /**
+     * Checks that the feature is data of the enum.
+     */
+    private static void checkEnum(final EStructuralFeature feature,
+                                  final EnumDefinition definition,
+                                  final String name) {
+        final boolean hasEnum = feature.getEType() instanceof EEnum type
+                                && EClassifierHelper.isCreatedFrom(type, definition);
+        Requirements.requireTrue(hasEnum,
+                "'distribution-based-data' writes the literals of " + name + " to '" + feature.getName()
+                + "', which is not data of the enum '" + definition.getName() + "'.");
     }
 
     /**
@@ -114,6 +131,12 @@ public class DistributionBasedData extends PipelineComponentImpl {
 
             for(int i = 0; i < distribution.dimension(); ++i, ++index) {
                 final EStructuralFeature feature = writes.get(index);
+                final Optional<EnumDefinition> enumDefinition = distribution.enumOf(i);
+                if(enumDefinition.isPresent()) {
+                    checkEnum(feature, enumDefinition.get(), name);
+                    continue;
+                }
+
                 result[index] = distribution.isDiscrete(i);
 
                 if(result[index]) {
@@ -169,7 +192,10 @@ public class DistributionBasedData extends PipelineComponentImpl {
             }
 
             final double value = sample[sampleIndex++];
-            if(discrete[writeIndex++]) {
+            final boolean isDiscrete = discrete[writeIndex++];
+            if(feature.getEType() instanceof EEnum type) {
+                object.eSet(feature, type.getEEnumLiteral((int) value));
+            } else if(isDiscrete) {
                 object.eSet(feature, (int) value);
             } else {
                 object.eSet(feature, value);

@@ -1,0 +1,83 @@
+individual-id,generation,frame,size,gears,frame-distance,size-distance,gears-distance
+7,0,bamboo,small,14,1.0,1.0,3.0
+30,1,titanium,extra small,14,1.0,0.0,3.0
+36,1,titanium,extra small,14,1.0,0.0,3.0
+37,1,titanium,extra small,14,1.0,0.0,3.0
+38,1,titanium,extra small,14,1.0,0.0,3.0
+48,2,titanium,extra small,14,1.0,0.0,3.0
+65,2,titanium,extra small,14,1.0,0.0,3.0
+42,2,titanium,extra small,14,1.0,0.0,3.0
+40,2,titanium,extra small,14,1.0,0.0,3.0
+43,2,titanium,extra small,14,1.0,0.0,3.0
+89,3,titanium,extra small,11,1.0,0.0,0.0
+98,4,titanium,extra small,11,1.0,0.0,0.0
+107,4,titanium,extra small,11,1.0,0.0,0.0
+126,5,titanium,extra small,11,1.0,0.0,0.0
+127,5,titanium,extra small,11,1.0,0.0,0.0
+141,5,steel,extra small,11,1.0,0.0,0.0
+122,5,titanium,extra small,11,1.0,0.0,0.0
+136,5,titanium,extra small,11,1.0,0.0,0.0
+154,6,titanium,extra small,11,1.0,0.0,0.0
+160,6,steel,extra small,11,1.0,0.0,0.0
+163,6,titanium,extra small,11,1.0,0.0,0.0
+169,6,magnesium,extra small,11,1.0,0.0,0.0
+166,6,carbon,extra small,11,1.0,0.0,0.0
+165,6,titanium,extra small,11,1.0,0.0,0.0
+152,6,titanium,extra small,11,1.0,0.0,0.0
+171,6,magnesium,extra small,11,1.0,0.0,0.0
+196,7,aluminium,extra small,10,0.0,0.0,1.0
+197,7,aluminium,extra small,10,0.0,0.0,1.0
+201,8,aluminium,extra small,10,0.0,0.0,1.0
+227,8,aluminium,extra small,10,0.0,0.0,1.0
+210,8,aluminium,extra small,10,0.0,0.0,1.0
+230,9,aluminium,extra small,10,0.0,0.0,1.0
+231,9,aluminium,extra small,10,0.0,0.0,1.0
+233,9,aluminium,extra small,10,0.0,0.0,1.0
+235,9,aluminium,extra small,10,0.0,0.0,1.0
+245,9,aluminium,extra small,10,0.0,0.0,1.0
+234,9,aluminium,extra small,10,0.0,0.0,1.0
+267,10,aluminium,extra small,10,0.0,0.0,1.0
+262,10,aluminium,extra small,10,0.0,0.0,1.0
+266,10,aluminium,extra small,10,0.0,0.0,1.0
+259,10,aluminium,extra small,10,0.0,0.0,1.0
+286,10,aluminium,extra small,10,0.0,0.0,1.0
+287,10,aluminium,extra small,10,0.0,0.0,1.0
+289,10,aluminium,extra small,10,0.0,0.0,1.0
+296,11,aluminium,extra small,10,0.0,0.0,1.0
+300,11,aluminium,extra small,10,0.0,0.0,1.0
+311,11,aluminium,small,11,0.0,1.0,0.0
+293,11,aluminium,extra small,10,0.0,0.0,1.0
+302,11,aluminium,extra small,10,0.0,0.0,1.0
+303,11,aluminium,extra small,10,0.0,0.0,1.0
+292,11,aluminium,extra small,10,0.0,0.0,1.0
+316,11,aluminium,extra small,10,0.0,0.0,1.0
+317,11,aluminium,extra small,10,0.0,0.0,1.0
+318,11,aluminium,extra small,10,0.0,0.0,1.0
+345,12,aluminium,extra small,10,0.0,0.0,1.0
+324,12,aluminium,small,11,0.0,1.0,0.0
+335,12,aluminium,small,11,0.0,1.0,0.0
+321,12,aluminium,extra small,10,0.0,0.0,1.0
+328,12,aluminium,extra small,10,0.0,0.0,1.0
+339,12,aluminium,extra small,12,0.0,0.0,1.0
+346,12,aluminium,small,11,0.0,1.0,0.0
+347,12,aluminium,small,11,0.0,1.0,0.0
+348,12,aluminium,extra small,10,0.0,0.0,1.0
+319,12,aluminium,extra small,10,0.0,0.0,1.0
+363,13,aluminium,extra small,11,0.0,0.0,0.0
+371,13,aluminium,extra small,11,0.0,0.0,0.0
+366,13,aluminium,extra small,11,0.0,0.0,0.0
+402,14,aluminium,extra small,11,0.0,0.0,0.0
+374,14,aluminium,extra small,11,0.0,0.0,0.0
+377,14,aluminium,extra small,11,0.0,0.0,0.0
+389,14,aluminium,extra small,11,0.0,0.0,0.0
+406,14,aluminium,extra small,11,0.0,0.0,0.0
+407,15,aluminium,extra small,11,0.0,0.0,0.0
+418,15,aluminium,extra small,11,0.0,0.0,0.0
+409,15,aluminium,extra small,11,0.0,0.0,0.0
+431,15,aluminium,extra small,11,0.0,0.0,0.0
+423,15,aluminium,extra small,11,0.0,0.0,0.0
+420,15,aluminium,extra small,11,0.0,0.0,0.0
+412,15,aluminium,extra small,11,0.0,0.0,0.0
+408,15,aluminium,extra small,11,0.0,0.0,0.0
+432,15,aluminium,extra small,11,0.0,0.0,0.0
+425,15,aluminium,extra small,11,0.0,0.0,0.0

@@ -12,7 +12,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.math.EvoalMath;
 import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.pipeline.api.model.PipelineComponentImpl;
+import de.evoal.pipeline.api.model.CalculatingComponent;
 
 /**
  * The one-dimensional Forrester function (DL type {@code forrester}; A. I. J. Forrester,
@@ -23,7 +23,7 @@ import de.evoal.pipeline.api.model.PipelineComponentImpl;
  */
 @Dependent
 @Named("de.evoal.pipeline.benchmarks.forrester")
-public class Forrester extends PipelineComponentImpl {
+public class Forrester extends CalculatingComponent {
     /**
      * @throws IllegalStateException if the benchmark does not read exactly one variable and
      *   write exactly one value.

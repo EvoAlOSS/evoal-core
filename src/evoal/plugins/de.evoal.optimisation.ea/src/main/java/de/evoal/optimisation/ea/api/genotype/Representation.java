@@ -15,6 +15,11 @@ public enum Representation {
     INTEGER("integer"),
 
     /**
+     * The position of the literal per enum feature ({@link IntegerGenes}).
+     */
+    CATEGORICAL("categorical"),
+
+    /**
      * Bits in standard binary code ({@link BitGenes}).
      */
     BIT("bit"),

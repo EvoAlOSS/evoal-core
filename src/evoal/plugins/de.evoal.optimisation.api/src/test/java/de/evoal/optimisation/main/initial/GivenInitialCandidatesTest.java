@@ -11,7 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import de.evoal.core.api.ecore.stream.EObjectStreamSupplier;
+import de.evoal.core.api.ecore.stream.ListBasedEObjectStreamSupplier;
 import de.evoal.models.core.ecore.TypedEObject;
+
+import de.evoal.optimisation.EnumSpaces;
 
 /**
  * The order of given candidates ({@link GivenInitialCandidates#order}).
@@ -32,6 +36,40 @@ public class GivenInitialCandidatesTest {
             final long count = ordered.limit(5)
                                       .count();
             Assertions.assertEquals(5, count);
+        }
+    }
+
+    @Nested
+    @DisplayName("given candidates with an enum")
+    class EnumCandidates {
+        private final EnumSpaces enums = new EnumSpaces();
+
+        @Test
+        public void aCandidateWithoutAValueIsNamed() {
+            // given
+            final List<TypedEObject> candidates = List.of(enums.row("red", "small"), enums.row("red", null));
+            final EObjectStreamSupplier supplier = new ListBasedEObjectStreamSupplier(candidates);
+
+            // when
+            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
+                    () -> GivenInitialCandidates.candidatesOf(supplier, enums.space, "test"));
+
+            // then
+            Assertions.assertEquals("Candidate 2 of the initial population test has no value for 's'.",
+                                    e.getMessage());
+        }
+
+        @Test
+        public void candidatesWithTheFirstLiteralsAreAccepted() {
+            // given
+            final List<TypedEObject> candidates = List.of(enums.row("red", "small"));
+            final EObjectStreamSupplier supplier = new ListBasedEObjectStreamSupplier(candidates);
+
+            // when
+            final List<TypedEObject> accepted = GivenInitialCandidates.candidatesOf(supplier, enums.space, "test");
+
+            // then
+            Assertions.assertEquals(candidates, accepted);
         }
     }
 

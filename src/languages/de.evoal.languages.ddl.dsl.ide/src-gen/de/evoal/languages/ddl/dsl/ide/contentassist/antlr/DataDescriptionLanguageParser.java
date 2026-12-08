@@ -34,7 +34,6 @@ public class DataDescriptionLanguageParser extends AbstractContentAssistParser {
 		private static void init(ImmutableMap.Builder<AbstractElement, String> builder, DataDescriptionLanguageGrammarAccess grammarAccess) {
 			builder.put(grammarAccess.getDataTypeDefinitionRuleAccess().getAlternatives(), "rule__DataTypeDefinitionRule__Alternatives");
 			builder.put(grammarAccess.getDataDescriptionRuleAccess().getAlternatives(), "rule__DataDescriptionRule__Alternatives");
-			builder.put(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getAlternatives_5(), "rule__TypedBaseDataDescriptionRule__Alternatives_5");
 			builder.put(grammarAccess.getNotExpressionRuleAccess().getAlternatives(), "rule__NotExpressionRule__Alternatives");
 			builder.put(grammarAccess.getUnaryAddOrSubtractExpressionRuleAccess().getAlternatives(), "rule__UnaryAddOrSubtractExpressionRule__Alternatives");
 			builder.put(grammarAccess.getPrimaryExpressionRuleAccess().getAlternatives(), "rule__PrimaryExpressionRule__Alternatives");
@@ -58,9 +57,8 @@ public class DataDescriptionLanguageParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getDataDescriptionModelRuleAccess().getGroup_6_2(), "rule__DataDescriptionModelRule__Group_6_2__0");
 			builder.put(grammarAccess.getBaseDataTypeTypeDefinitionRuleAccess().getGroup(), "rule__BaseDataTypeTypeDefinitionRule__Group__0");
 			builder.put(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getGroup(), "rule__TypedBaseDataDescriptionRule__Group__0");
-			builder.put(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getGroup_5_0(), "rule__TypedBaseDataDescriptionRule__Group_5_0__0");
-			builder.put(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getGroup_5_1(), "rule__TypedBaseDataDescriptionRule__Group_5_1__0");
 			builder.put(grammarAccess.getUntypedBaseDataDescriptionRuleAccess().getGroup(), "rule__UntypedBaseDataDescriptionRule__Group__0");
+			builder.put(grammarAccess.getEnumDataDescriptionRuleAccess().getGroup(), "rule__EnumDataDescriptionRule__Group__0");
 			builder.put(grammarAccess.getStructuredDataDescriptionRuleAccess().getGroup(), "rule__StructuredDataDescriptionRule__Group__0");
 			builder.put(grammarAccess.getOrExpressionRuleAccess().getGroup(), "rule__OrExpressionRule__Group__0");
 			builder.put(grammarAccess.getOrExpressionRuleAccess().getGroup_1(), "rule__OrExpressionRule__Group_1__0");
@@ -118,12 +116,15 @@ public class DataDescriptionLanguageParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getConstraintsAssignment_0(), "rule__TypedBaseDataDescriptionRule__ConstraintsAssignment_0");
 			builder.put(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getRepresentationAssignment_1(), "rule__TypedBaseDataDescriptionRule__RepresentationAssignment_1");
 			builder.put(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getNameAssignment_3(), "rule__TypedBaseDataDescriptionRule__NameAssignment_3");
-			builder.put(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getTypeAssignment_5_0_1(), "rule__TypedBaseDataDescriptionRule__TypeAssignment_5_0_1");
-			builder.put(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getTypeAssignment_5_1_1(), "rule__TypedBaseDataDescriptionRule__TypeAssignment_5_1_1");
+			builder.put(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getTypeAssignment_6(), "rule__TypedBaseDataDescriptionRule__TypeAssignment_6");
 			builder.put(grammarAccess.getUntypedBaseDataDescriptionRuleAccess().getConstraintsAssignment_0(), "rule__UntypedBaseDataDescriptionRule__ConstraintsAssignment_0");
 			builder.put(grammarAccess.getUntypedBaseDataDescriptionRuleAccess().getScaleAssignment_1(), "rule__UntypedBaseDataDescriptionRule__ScaleAssignment_1");
 			builder.put(grammarAccess.getUntypedBaseDataDescriptionRuleAccess().getRepresentationAssignment_2(), "rule__UntypedBaseDataDescriptionRule__RepresentationAssignment_2");
 			builder.put(grammarAccess.getUntypedBaseDataDescriptionRuleAccess().getNameAssignment_4(), "rule__UntypedBaseDataDescriptionRule__NameAssignment_4");
+			builder.put(grammarAccess.getEnumDataDescriptionRuleAccess().getConstraintsAssignment_0(), "rule__EnumDataDescriptionRule__ConstraintsAssignment_0");
+			builder.put(grammarAccess.getEnumDataDescriptionRuleAccess().getNameAssignment_2(), "rule__EnumDataDescriptionRule__NameAssignment_2");
+			builder.put(grammarAccess.getEnumDataDescriptionRuleAccess().getRepresentationAssignment_4(), "rule__EnumDataDescriptionRule__RepresentationAssignment_4");
+			builder.put(grammarAccess.getEnumDataDescriptionRuleAccess().getTypeAssignment_5(), "rule__EnumDataDescriptionRule__TypeAssignment_5");
 			builder.put(grammarAccess.getStructuredDataDescriptionRuleAccess().getConstraintsAssignment_0(), "rule__StructuredDataDescriptionRule__ConstraintsAssignment_0");
 			builder.put(grammarAccess.getStructuredDataDescriptionRuleAccess().getNameAssignment_2(), "rule__StructuredDataDescriptionRule__NameAssignment_2");
 			builder.put(grammarAccess.getStructuredDataDescriptionRuleAccess().getTypeAssignment_5(), "rule__StructuredDataDescriptionRule__TypeAssignment_5");

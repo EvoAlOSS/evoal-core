@@ -3,6 +3,7 @@ package de.evoal.pipeline.impl.components.misc;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.core.api.utils.Requirements;
+import de.evoal.pipeline.api.model.CalculatingComponent;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.models.core.ecore.TypedEObject;
 import lombok.NonNull;
@@ -16,7 +17,7 @@ import java.util.Iterator;
 
 @Dependent
 @Named("de.evoal.pipeline.misc.constants")
-public class ConstantFunction extends PipelineComponentImpl {
+public class ConstantFunction extends CalculatingComponent {
 
 	private double [] constants = {};
 

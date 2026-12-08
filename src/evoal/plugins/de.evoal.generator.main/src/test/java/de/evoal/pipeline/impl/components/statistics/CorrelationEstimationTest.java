@@ -1,5 +1,6 @@
 package de.evoal.pipeline.impl.components.statistics;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -20,6 +21,7 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.optimisation.api.correlations.CorrelationRange;
 import de.evoal.optimisation.api.correlations.RankStandardError;
+import de.evoal.pipeline.EnumSpace;
 import de.evoal.pipeline.api.values.PipelineValues;
 
 /**
@@ -127,6 +129,35 @@ public class CorrelationEstimationTest {
 
         Assertions.assertEquals("spearman", estimates().getFirst().get("kind"));
         Assertions.assertEquals("bonett-wright", estimates().getFirst().get("intervalMethod"));
+    }
+
+    @Test
+    public void anOrdinalEnumCountsItsLiteralsAndLeavesOutMissingValues() throws InitializationException {
+        // given
+        final EnumSpace data = new EnumSpace();
+        final EStructuralFeature s = data.feature("s");
+        final EStructuralFeature x = data.feature("x");
+        final CorrelationEstimation estimation = new CorrelationEstimation();
+        estimation.setContext(context);
+        PipelineValues.of(context).beginExecution();
+        estimation.configure(List.of(x, s), List.of(ScaleType.QUOTIENT, ScaleType.ORDINAL), "correlations", 0.0, 0.95,
+                             RankStandardError.BONETT_WRIGHT, Map.of());
+
+        // when: the larger the size, the smaller x
+        final List<String> sizes = Arrays.asList("small", "medium", "large", null, "medium");
+        final double[] values = {3.0, 2.0, 1.0, 100.0, 2.0};
+        for(int i = 0; i < values.length; ++i) {
+            final TypedEObject row = data.row("red", "red", sizes.get(i));
+            row.eSet(x, values[i]);
+            estimation.apply(row);
+        }
+        estimation.streamEnded();
+
+        // then
+        final Map<String, Object> estimate = estimates().getFirst();
+        Assertions.assertEquals("spearman", estimate.get("kind"));
+        Assertions.assertEquals(4, estimate.get("n"));
+        Assertions.assertEquals(-1.0, (Double) estimate.get("coefficient"), 1e-12);
     }
 
     @Test

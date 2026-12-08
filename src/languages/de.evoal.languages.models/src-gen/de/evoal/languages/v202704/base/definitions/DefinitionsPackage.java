@@ -885,6 +885,70 @@ public interface DefinitionsPackage extends EPackage
 	int UNTYPED_BASE_DATA_DESCRIPTION_FEATURE_COUNT = BASE_DATA_DESCRIPTION_FEATURE_COUNT + 1;
 
 	/**
+	 * The meta object id for the '{@link de.evoal.languages.v202704.base.definitions.impl.EnumDataDescriptionImpl <em>Enum Data Description</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see de.evoal.languages.v202704.base.definitions.impl.EnumDataDescriptionImpl
+	 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getEnumDataDescription()
+	 * @generated
+	 */
+	int ENUM_DATA_DESCRIPTION = 16;
+
+	/**
+	 * The feature id for the '<em><b>Constraints</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ENUM_DATA_DESCRIPTION__CONSTRAINTS = BASE_DATA_DESCRIPTION__CONSTRAINTS;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ENUM_DATA_DESCRIPTION__NAME = BASE_DATA_DESCRIPTION__NAME;
+
+	/**
+	 * The feature id for the '<em><b>EAnnotations</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ENUM_DATA_DESCRIPTION__EANNOTATIONS = BASE_DATA_DESCRIPTION__EANNOTATIONS;
+
+	/**
+	 * The feature id for the '<em><b>Representation</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ENUM_DATA_DESCRIPTION__REPRESENTATION = BASE_DATA_DESCRIPTION__REPRESENTATION;
+
+	/**
+	 * The feature id for the '<em><b>Type</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ENUM_DATA_DESCRIPTION__TYPE = BASE_DATA_DESCRIPTION_FEATURE_COUNT + 0;
+
+	/**
+	 * The number of structural features of the '<em>Enum Data Description</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ENUM_DATA_DESCRIPTION_FEATURE_COUNT = BASE_DATA_DESCRIPTION_FEATURE_COUNT + 1;
+
+	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.definitions.impl.StructuredDataDescriptionImpl <em>Structured Data Description</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -892,7 +956,7 @@ public interface DefinitionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getStructuredDataDescription()
 	 * @generated
 	 */
-	int STRUCTURED_DATA_DESCRIPTION = 16;
+	int STRUCTURED_DATA_DESCRIPTION = 17;
 
 	/**
 	 * The feature id for the '<em><b>Constraints</b></em>' containment reference list.
@@ -947,7 +1011,7 @@ public interface DefinitionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getFunctionDefinition()
 	 * @generated
 	 */
-	int FUNCTION_DEFINITION = 17;
+	int FUNCTION_DEFINITION = 18;
 
 	/**
 	 * The feature id for the '<em><b>Constraints</b></em>' containment reference list.
@@ -1011,7 +1075,7 @@ public interface DefinitionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getParameter()
 	 * @generated
 	 */
-	int PARAMETER = 18;
+	int PARAMETER = 19;
 
 	/**
 	 * The feature id for the '<em><b>Constraints</b></em>' containment reference list.
@@ -1066,7 +1130,7 @@ public interface DefinitionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getConstantDefinition()
 	 * @generated
 	 */
-	int CONSTANT_DEFINITION = 19;
+	int CONSTANT_DEFINITION = 20;
 
 	/**
 	 * The feature id for the '<em><b>Constraints</b></em>' containment reference list.
@@ -1130,7 +1194,7 @@ public interface DefinitionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getScaleType()
 	 * @generated
 	 */
-	int SCALE_TYPE = 20;
+	int SCALE_TYPE = 21;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.definitions.RepresentationType <em>Representation Type</em>}' enum.
@@ -1140,7 +1204,7 @@ public interface DefinitionsPackage extends EPackage
 	 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getRepresentationType()
 	 * @generated
 	 */
-	int REPRESENTATION_TYPE = 21;
+	int REPRESENTATION_TYPE = 22;
 
 
 	/**
@@ -1445,6 +1509,27 @@ public interface DefinitionsPackage extends EPackage
 	 * @generated
 	 */
 	EClass getUntypedBaseDataDescription();
+
+	/**
+	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.definitions.EnumDataDescription <em>Enum Data Description</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Enum Data Description</em>'.
+	 * @see de.evoal.languages.v202704.base.definitions.EnumDataDescription
+	 * @generated
+	 */
+	EClass getEnumDataDescription();
+
+	/**
+	 * Returns the meta object for the reference '{@link de.evoal.languages.v202704.base.definitions.EnumDataDescription#getType <em>Type</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Type</em>'.
+	 * @see de.evoal.languages.v202704.base.definitions.EnumDataDescription#getType()
+	 * @see #getEnumDataDescription()
+	 * @generated
+	 */
+	EReference getEnumDataDescription_Type();
 
 	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.definitions.StructuredDataDescription <em>Structured Data Description</em>}'.
@@ -1858,6 +1943,24 @@ public interface DefinitionsPackage extends EPackage
 		 * @generated
 		 */
 		EClass UNTYPED_BASE_DATA_DESCRIPTION = eINSTANCE.getUntypedBaseDataDescription();
+
+		/**
+		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.definitions.impl.EnumDataDescriptionImpl <em>Enum Data Description</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see de.evoal.languages.v202704.base.definitions.impl.EnumDataDescriptionImpl
+		 * @see de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl#getEnumDataDescription()
+		 * @generated
+		 */
+		EClass ENUM_DATA_DESCRIPTION = eINSTANCE.getEnumDataDescription();
+
+		/**
+		 * The meta object literal for the '<em><b>Type</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference ENUM_DATA_DESCRIPTION__TYPE = eINSTANCE.getEnumDataDescription_Type();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.definitions.impl.StructuredDataDescriptionImpl <em>Structured Data Description</em>}' class.

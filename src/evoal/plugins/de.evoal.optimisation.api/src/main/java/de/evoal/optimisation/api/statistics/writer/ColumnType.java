@@ -1,6 +1,7 @@
 package de.evoal.optimisation.api.statistics.writer;
 
 import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
@@ -25,7 +26,7 @@ public enum ColumnType {
     INTEGER,
 
     /**
-     * Text values.
+     * Text values, also the names of enum literals.
      */
     STRING;
 
@@ -43,7 +44,7 @@ public enum ColumnType {
             return INTEGER;
         } else if(EClassifierHelper.isBoolean(type)) {
             return BOOLEAN;
-        } else if(EClassifierHelper.isString(type)) {
+        } else if(EClassifierHelper.isString(type) || type instanceof EEnum) {
             return STRING;
         }
 

@@ -1,0 +1,202 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 2,
+  "individuals" : [ {
+    "id" : 48,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 38 ]
+    } ]
+  }, {
+    "id" : 65,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 38 ]
+    } ]
+  }, {
+    "id" : 42,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 38 ]
+    } ]
+  }, {
+    "id" : 40,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 38 ]
+    } ]
+  }, {
+    "id" : 43,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 38 ]
+    } ]
+  }, {
+    "id" : 57,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "extra small",
+      "gears" : 7
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 4.0
+    },
+    "fitness" : [ 9.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 10, 38 ],
+      "properties" : {
+        "operators" : [ "uniform-crossover" ],
+        "changed-features" : [ "size" ]
+      }
+    } ]
+  }, {
+    "id" : 64,
+    "input" : {
+      "frame" : "bamboo",
+      "size" : "extra small",
+      "gears" : 18
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 7.0
+    },
+    "fitness" : [ 12.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 12 ]
+    } ]
+  }, {
+    "id" : 62,
+    "input" : {
+      "frame" : "carbon",
+      "size" : "large",
+      "gears" : 7
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 3.0,
+      "gears-distance" : 4.0
+    },
+    "fitness" : [ 12.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 38, 10 ],
+      "properties" : {
+        "operators" : [ "uniform-crossover", "uniform-crossover", "uniform-crossover", "random-reset-mutation" ],
+        "changed-features" : [ "frame", "size", "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 44,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "large",
+      "gears" : 7
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 3.0,
+      "gears-distance" : 4.0
+    },
+    "fitness" : [ 12.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 10 ]
+    } ]
+  }, {
+    "id" : 66,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "extra large",
+      "gears" : 7
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 4.0,
+      "gears-distance" : 4.0
+    },
+    "fitness" : [ 13.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 39 ]
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 48, 65, 42, 40, 43 ]
+  }, {
+    "number" : 1,
+    "members" : [ 57 ]
+  }, {
+    "number" : 2,
+    "members" : [ 64, 62, 44 ]
+  }, {
+    "number" : 3,
+    "members" : [ 66 ]
+  } ],
+  "bestSoFar" : 30,
+  "metrics" : {
+    "evaluations.real" : 28,
+    "evaluations.surrogate" : 0
+  }
+}

@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 
+import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.validation.constraints.ConfiguredChecker;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
@@ -23,8 +24,11 @@ import de.evoal.languages.v202704.generator.GeneratorModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.pipeline.EnumSpace;
 import de.evoal.pipeline.impl.components.misc.ConstraintValidation.RowReaction;
 import lombok.NonNull;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Nested;
@@ -110,7 +114,7 @@ public class FiltersTest {
         private static Space dataOf(final String file) {
             final DataDescriptionModule module = LanguageHelper.loadFromClasspath("de/evoal/pipeline/test/" + file);
 
-            return new Space(new EClassProvider().eClassFor(module));
+            return new Space(new EClassProvider(new DynamicEClassProvider()).eClassFor(module));
         }
 
         private ConstraintValidation validation(final int maximum, final String... reads) throws InitializationException {
@@ -223,6 +227,45 @@ public class FiltersTest {
         }
 
         @Test
+        public void theAnnotationsOfAnEnumAreChecked() throws InitializationException {
+            // given
+            final Space data = dataOf("constrained-enum.ddl");
+            final EEnum colour = (EEnum) data.find("c").orElseThrow().getEType();
+            final EEnumLiteral red = colour.getEEnumLiteral("red");
+            final ConfiguredChecker rejectsAll = new ConfiguredChecker(value -> ConstraintCheck.violated("is " + value),
+                                                                       Severity.ERROR);
+            final ConstraintCheckers checkers = new ConstraintCheckers() {
+                @Override
+                public Optional<ConfiguredChecker> create(final @NonNull Instance annotation) {
+                    return Optional.of(rejectsAll);
+                }
+            };
+            final ConstraintValidation validation = new ConstraintValidation(10, RowReaction.STOP, RowReaction.KEEP,
+                                                                             checkers, data, reads(data, "c"));
+            final TypedEObject row = row(data, "c", red);
+
+            // when
+            final Exception e = Assertions.assertThrows(IllegalStateException.class, () -> validation.test(row));
+
+            // then
+            Assertions.assertTrue(e.getMessage().contains("has 'c' that is red (@Literature)"), e.getMessage());
+        }
+
+        @Test
+        public void theMessageDoesNotShowTheFirstLiteralForAMissingValue() throws InitializationException {
+            // given
+            final Space data = dataOf("constrained-enum.ddl");
+            final ConstraintValidation validation = validation(data, 10, RowReaction.STOP, RowReaction.KEEP, "c", "a");
+            final TypedEObject row = row(data, "a", 1.2);
+
+            // when
+            final Exception e = Assertions.assertThrows(IllegalStateException.class, () -> validation.test(row));
+
+            // then
+            Assertions.assertTrue(e.getMessage().contains("{'c' = no value, 'a' = 1.2}"), e.getMessage());
+        }
+
+        @Test
         public void tooManyRejectionsInARowStopTheRun() throws InitializationException {
             final ConstraintValidation validation = validation(2, "a", "b");
 
@@ -268,6 +311,92 @@ public class FiltersTest {
                                                                       () -> new ConditionFilter(10, condition, pipeline, reads(pipeline, "b")));
 
             Assertions.assertTrue(e.getMessage().contains("'a'"), e.getMessage());
+        }
+    }
+
+    @Nested
+    public class EnumCondition {
+        private final EnumSpace data = new EnumSpace();
+
+        private ConditionFilter filter(final String pipeline) throws InitializationException {
+            final ConcreteStep step = data.module.getPipelines()
+                                                 .stream()
+                                                 .filter(candidate -> pipeline.equals(candidate.getName()))
+                                                 .map(candidate -> (ConcreteStep) candidate.getSteps().getFirst())
+                                                 .findFirst()
+                                                 .orElseThrow();
+            final Expression condition = step.getInstance()
+                                             .findAttribute("condition")
+                                             .getValue();
+
+            return new ConditionFilter(10, condition, data.space, reads(data.space, "c", "d", "s"));
+        }
+
+        @Test
+        public void theLiteralsOfANominalEnumAreEqualOrNot() throws InitializationException {
+            final TypedEObject red = data.row("red", "blue", "small");
+            final TypedEObject blue = data.row("blue", "blue", "small");
+
+            Assertions.assertTrue(filter("red").test(red));
+            Assertions.assertFalse(filter("red").test(blue));
+            Assertions.assertFalse(filter("not-red").test(red));
+            Assertions.assertTrue(filter("not-red").test(blue));
+            Assertions.assertFalse(filter("same").test(red));
+            Assertions.assertTrue(filter("same").test(blue));
+        }
+
+        @Test
+        public void theLiteralsOfAnOrdinalEnumHaveAnOrder() throws InitializationException {
+            Assertions.assertFalse(filter("at-least-medium").test(data.row("red", "red", "small")));
+            Assertions.assertTrue(filter("at-least-medium").test(data.row("red", "red", "medium")));
+            Assertions.assertTrue(filter("at-least-medium").test(data.row("red", "red", "large")));
+        }
+
+        @Test
+        public void theLiteralsOfANominalEnumHaveNoOrder() throws InitializationException {
+            final ConditionFilter filter = filter("nominal-order");
+            final TypedEObject row = data.row("red", "red", "small");
+
+            final Exception e = Assertions.assertThrows(IllegalStateException.class, () -> filter.test(row));
+
+            Assertions.assertEquals("The condition 'data 'c' < 'colour.blue'' cannot be evaluated: Cannot compare "
+                                    + "'colour.red' with 'colour.blue': the literals of the nominal enum 'colour' have "
+                                    + "no order.", e.getMessage());
+        }
+
+        @Test
+        public void aMissingValueIsUnequalToEveryLiteral() throws InitializationException {
+            final TypedEObject missing = data.row(null, "red", "small");
+
+            Assertions.assertFalse(filter("red").test(missing));
+            Assertions.assertTrue(filter("not-red").test(missing));
+            Assertions.assertFalse(filter("same").test(missing));
+        }
+
+        @Test
+        public void twoMissingValuesAreUnequal() throws InitializationException {
+            final TypedEObject missing = data.row(null, null, "small");
+
+            Assertions.assertFalse(filter("same").test(missing));
+        }
+
+        @Test
+        public void aMissingValueDoesNotKeepTheOneOfTheRowBefore() throws InitializationException {
+            final ConditionFilter filter = filter("red");
+
+            Assertions.assertTrue(filter.test(data.row("red", "red", "small")));
+            Assertions.assertFalse(filter.test(data.row(null, "red", "small")));
+        }
+
+        @Test
+        public void aMissingValueHasNoOrder() throws InitializationException {
+            final ConditionFilter filter = filter("at-least-medium");
+            final TypedEObject missing = data.row("red", "red", null);
+
+            final Exception e = Assertions.assertThrows(IllegalStateException.class, () -> filter.test(missing));
+
+            Assertions.assertEquals("The condition 'data 's' >= 'size.medium'' cannot be evaluated: Cannot compare "
+                                    + "data 's' with 'size.medium': the data 's' has no value.", e.getMessage());
         }
     }
 

@@ -2,6 +2,7 @@ package de.evoal.optimisation.main.fitness;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,6 +12,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import org.mockito.Mockito;
 
@@ -21,13 +24,17 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.xtext.EcoreUtil2;
 
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
+
+import de.evoal.optimisation.EnumSpaces;
 
 /**
  * The configuration of {@code 'search-space-distance'} with the search space {@code x} and the
@@ -169,6 +176,109 @@ public class SearchSpaceDistanceFitnessTest {
             final boolean namesTheList = message.contains("'target'");
             Assertions.assertTrue(namesTheData, message);
             Assertions.assertTrue(namesTheList, message);
+        }
+    }
+
+    @Nested
+    @DisplayName("given enums as inputs")
+    class Enums {
+        private final EnumSpaces enums = new EnumSpaces();
+
+        private final List<EObject> mappings = new ArrayList<>();
+
+        private final List<EObject> targets = new ArrayList<>();
+
+        private final Space outputs = space("Distances", "y:c", "y:s");
+
+        private Object literal(final String qualifiedName) {
+            final String[] names = qualifiedName.split("\\.");
+
+            return EcoreUtil2.eAllOfType(enums.module, EnumDefinition.class)
+                             .stream()
+                             .filter(definition -> names[0].equals(definition.getName()))
+                             .flatMap(definition -> definition.getLiterals().stream())
+                             .filter(literal -> names[1].equals(literal.getName()))
+                             .findFirst()
+                             .orElseThrow();
+        }
+
+        private void map(final EStructuralFeature input, final String output, final Object target) {
+            final EObject variable = Mockito.mock(EObject.class);
+            Mockito.<Object>when(attributes.lookup(variable, "var")).thenReturn(input);
+            Mockito.<Object>when(attributes.lookup(variable, "val")).thenReturn(target);
+            targets.add(variable);
+
+            final EObject entry = Mockito.mock(EObject.class);
+            final EStructuralFeature outputFeature = outputs.find(output).orElseThrow();
+            Mockito.<Object>when(attributes.lookup(entry, "input")).thenReturn(input);
+            Mockito.<Object>when(attributes.lookup(entry, "output")).thenReturn(outputFeature);
+            mappings.add(entry);
+        }
+
+        @BeforeEach
+        public void setUp() throws Exception {
+            inject("annotations", new EAnnotationHelper() {
+                @Override
+                public Optional<DataDescription> dataDescriptionOf(final EStructuralFeature feature) {
+                    return descriptions.entrySet()
+                                       .stream()
+                                       .filter(entry -> entry.getValue() == feature)
+                                       .map(Map.Entry::getKey)
+                                       .findFirst();
+                }
+
+                @Override
+                public Map<DataDescription, EStructuralFeature> featuresOf(final Space space) {
+                    return descriptions;
+                }
+            });
+            inject("optimisationSpace", outputs);
+            inject("searchSpace", enums.space);
+
+            Mockito.<Object>when(attributes.lookup(configuration, "target")).thenReturn(targets);
+            Mockito.<Object>when(attributes.lookup(configuration, "mapping")).thenReturn(mappings);
+        }
+
+        private final Map<DataDescription, EStructuralFeature> descriptions = descriptions();
+
+        private Map<DataDescription, EStructuralFeature> descriptions() {
+            final Map<DataDescription, EStructuralFeature> result = new HashMap<>();
+            result.putAll(new EAnnotationHelper().featuresOf(enums.space));
+            outputs.forEach(output -> result.put(Mockito.mock(DataDescription.class), output));
+
+            return result;
+        }
+
+        @ParameterizedTest
+        @CsvSource({"blue, small, 0, 2", "red, large, 1, 0", "green, medium, 1, 1"})
+        public void theDistanceFollowsTheScale(final String colour, final String size, final int expectedC,
+                                               final int expectedS) throws Exception {
+            // given
+            map(enums.c, "y:c", literal("colour.blue"));
+            map(enums.s, "y:s", literal("size.large"));
+            function.init(configuration);
+            final TypedEObject candidate = enums.row(colour, size);
+
+            // when
+            final TypedEObject objectives = function.evaluate(candidate);
+
+            // then
+            Assertions.assertEquals(expectedC, objectives.eGetAsDouble(outputs.find("y:c").orElseThrow()));
+            Assertions.assertEquals(expectedS, objectives.eGetAsDouble(outputs.find("y:s").orElseThrow()));
+        }
+
+        @Test
+        public void aTargetOfAnotherEnumIsRejected() {
+            // given
+            map(enums.c, "y:c", literal("paint.red"));
+
+            // when
+            final InitializationException e = Assertions.assertThrows(InitializationException.class,
+                    () -> function.init(configuration));
+
+            // then
+            Assertions.assertEquals("The 'target' of 'search-space-distance' has an invalid value for the data 'c': "
+                                    + "Expected a literal of enum 'colour' but got 'paint.red'.", e.getMessage());
         }
     }
 

@@ -119,14 +119,22 @@
           "$ref": "#/$defs/featureName"
         },
         "type": {
-          "description": "Representation of the data; 'model' for structured data ('data ... of instance T'), whose values are model objects.",
+          "description": "Representation of the data. 'enum' stands for data of an enum ('data ... of enum E'), whose values are the names of literals, and 'model' for structured data ('data ... of instance T'), whose values are model objects.",
           "enum": [
             "boolean",
             "integer",
             "real",
             "string",
+            "enum",
             "model"
           ]
+        },
+        "literals": {
+          "description": "Names of the literals of an enum feature, in the order of the enum.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
         "modelType": {
           "description": "Type of the root of a model feature: the fully qualified name of a DL type, or <nsURI>#//<class> for a class of an Ecore metamodel.",

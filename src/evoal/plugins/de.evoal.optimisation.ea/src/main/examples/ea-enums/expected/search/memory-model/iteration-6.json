@@ -1,0 +1,204 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 6,
+  "individuals" : [ {
+    "id" : 154,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 127 ]
+    } ]
+  }, {
+    "id" : 160,
+    "input" : {
+      "frame" : "steel",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 141 ]
+    } ]
+  }, {
+    "id" : 163,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 136 ]
+    } ]
+  }, {
+    "id" : 169,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 136 ],
+      "properties" : {
+        "operators" : [ "random-reset-mutation" ],
+        "changed-features" : [ "frame" ]
+      }
+    } ]
+  }, {
+    "id" : 166,
+    "input" : {
+      "frame" : "carbon",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 144, 127 ],
+      "properties" : {
+        "operators" : [ "uniform-crossover", "random-reset-mutation" ],
+        "changed-features" : [ "frame", "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 165,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 144, 127 ],
+      "properties" : {
+        "operators" : [ "uniform-crossover" ],
+        "changed-features" : [ "gears" ]
+      }
+    } ]
+  }, {
+    "id" : 152,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 136 ]
+    } ]
+  }, {
+    "id" : 171,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "extra small",
+      "gears" : 11
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 0.0
+    },
+    "fitness" : [ 5.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 136 ],
+      "properties" : {
+        "operators" : [ "random-reset-mutation" ],
+        "changed-features" : [ "frame" ]
+      }
+    } ]
+  }, {
+    "id" : 170,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 130 ]
+    } ]
+  }, {
+    "id" : 148,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "extra small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 8.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 145 ]
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 154, 160, 163, 169, 166, 165, 152, 171 ]
+  }, {
+    "number" : 1,
+    "members" : [ 170, 148 ]
+  } ],
+  "bestSoFar" : 89,
+  "metrics" : {
+    "evaluations.real" : 55,
+    "evaluations.surrogate" : 0
+  }
+}

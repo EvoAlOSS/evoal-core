@@ -82,6 +82,7 @@ module 'de.evoal.core.test.paths.types' {
         'criteria' : array instance criterion;
         'features' : array data;
         'others' : array data;
+        'enums' : array data;
         'decreases' : array instance 'decrease';
     }
 }

@@ -1,6 +1,6 @@
 package de.evoal.pipeline.impl.components.benchmarks;
 
-import de.evoal.pipeline.api.model.PipelineComponentImpl;
+import de.evoal.pipeline.api.model.CalculatingComponent;
 import de.evoal.models.core.ecore.TypedEObject;
 import lombok.NonNull;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -12,7 +12,7 @@ import de.evoal.core.api.math.EvoalMath;
 
 @Dependent
 @Named("de.evoal.pipeline.benchmarks.rosenbrock")
-public class Rosenbrock extends PipelineComponentImpl {
+public class Rosenbrock extends CalculatingComponent {
     @Override
     public @NonNull TypedEObject apply(final @NonNull TypedEObject obj) {
         final double n = getReads().size();

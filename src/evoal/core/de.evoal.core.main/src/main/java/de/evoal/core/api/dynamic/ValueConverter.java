@@ -21,9 +21,9 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import de.evoal.languages.interpreter.ComparisonOperations;
 import de.evoal.languages.interpreter.LogicalOperations;
 import de.evoal.languages.interpreter.numeric.ArithmeticNumberOperations;
-import de.evoal.languages.interpreter.numeric.BooleanNumberOperations;
 import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
@@ -60,7 +60,8 @@ import de.evoal.models.core.ecore.Space;
 
 /**
  * Converts the expressions of a configuration into the values of the runtime model. The
- *   logical operators and the equality follow {@link LogicalOperations}, as in the languages'
+ *   logical operators follow {@link LogicalOperations} and the comparisons
+ *   {@link ComparisonOperations}, as in the languages'
  *   {@code AbstractExpressionEvaluator}.
  */
 @Dependent
@@ -281,22 +282,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
         for (final PartialComparisonExpression subExpression : object.getComparison()) {
             final Object rOp = doSwitch(subExpression.getSubExpression());
 
-            result = switch (subExpression.getOperator()) {
-                case EQUAL:
-                    yield LogicalOperations.isEqual(result, rOp);
-                case UNEQUAL:
-                    yield !LogicalOperations.isEqual(result, rOp);
-                case GREATER_EQUAL:
-                    yield BooleanNumberOperations.isGreaterThanOrEqualTo(result, rOp);
-                case GREATER_THAN:
-                    yield BooleanNumberOperations.isGreaterThan(result, rOp);
-                case LESS_EQUAL:
-                    yield BooleanNumberOperations.isLesserThanOrEqualTo(result, rOp);
-                case LESS_THAN:
-                    yield BooleanNumberOperations.isLesserThan(result, rOp);
-                default:
-                    throw new IllegalStateException("Not yet implemented: " + subExpression.getOperator().getName());
-            };
+            result = ComparisonOperations.compare(result, subExpression.getOperator(), rOp);
         }
 
         return result;

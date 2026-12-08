@@ -3,6 +3,7 @@ package de.evoal.pipeline.impl.components.benchmarks;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.math.EvoalMath;
 import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.pipeline.api.model.CalculatingComponent;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.models.core.ecore.TypedEObject;
 import lombok.NonNull;
@@ -15,7 +16,7 @@ import jakarta.inject.Named;
 
 @Dependent
 @Named("de.evoal.pipeline.benchmarks.rastrigin")
-public class Rastrigin extends PipelineComponentImpl {
+public class Rastrigin extends CalculatingComponent {
     @Inject
     private AttributeEvaluator evaluator;
 
@@ -40,6 +41,8 @@ public class Rastrigin extends PipelineComponentImpl {
 
     @Override
     public PipelineComponentImpl init(final EObject instance) throws InitializationException {
+        super.init(instance);
+
         a = evaluator.attributeToDouble(instance, "a");
 
         return this;

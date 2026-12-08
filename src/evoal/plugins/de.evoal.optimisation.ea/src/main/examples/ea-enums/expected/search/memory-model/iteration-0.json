@@ -1,0 +1,173 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 0,
+  "individuals" : [ {
+    "id" : 7,
+    "input" : {
+      "frame" : "bamboo",
+      "size" : "small",
+      "gears" : 14
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 1.0,
+      "gears-distance" : 3.0
+    },
+    "fitness" : [ 9.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 2,
+    "input" : {
+      "frame" : "magnesium",
+      "size" : "large",
+      "gears" : 7
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 3.0,
+      "gears-distance" : 4.0
+    },
+    "fitness" : [ 12.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 9,
+    "input" : {
+      "frame" : "bamboo",
+      "size" : "extra small",
+      "gears" : 18
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 7.0
+    },
+    "fitness" : [ 12.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 5,
+    "input" : {
+      "frame" : "steel",
+      "size" : "extra large",
+      "gears" : 7
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 4.0,
+      "gears-distance" : 4.0
+    },
+    "fitness" : [ 13.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 6,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "extra large",
+      "gears" : 7
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 4.0,
+      "gears-distance" : 4.0
+    },
+    "fitness" : [ 13.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 8,
+    "input" : {
+      "frame" : "titanium",
+      "size" : "medium",
+      "gears" : 17
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 2.0,
+      "gears-distance" : 6.0
+    },
+    "fitness" : [ 13.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 3,
+    "input" : {
+      "frame" : "bamboo",
+      "size" : "small",
+      "gears" : 22
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 1.0,
+      "gears-distance" : 11.0
+    },
+    "fitness" : [ 17.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 1,
+    "input" : {
+      "frame" : "bamboo",
+      "size" : "extra large",
+      "gears" : 21
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 4.0,
+      "gears-distance" : 10.0
+    },
+    "fitness" : [ 19.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 0,
+    "input" : {
+      "frame" : "carbon",
+      "size" : "extra small",
+      "gears" : 27
+    },
+    "output" : {
+      "frame-distance" : 1.0,
+      "size-distance" : 0.0,
+      "gears-distance" : 16.0
+    },
+    "fitness" : [ 21.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 4,
+    "input" : {
+      "frame" : "aluminium",
+      "size" : "extra large",
+      "gears" : 30
+    },
+    "output" : {
+      "frame-distance" : 0.0,
+      "size-distance" : 4.0,
+      "gears-distance" : 19.0
+    },
+    "fitness" : [ 23.0 ],
+    "relationships" : [ ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 7 ]
+  }, {
+    "number" : 1,
+    "members" : [ 2, 9 ]
+  }, {
+    "number" : 2,
+    "members" : [ 5, 6, 8 ]
+  }, {
+    "number" : 3,
+    "members" : [ 3 ]
+  }, {
+    "number" : 4,
+    "members" : [ 1 ]
+  }, {
+    "number" : 5,
+    "members" : [ 0 ]
+  }, {
+    "number" : 6,
+    "members" : [ 4 ]
+  } ],
+  "bestSoFar" : 7,
+  "metrics" : {
+    "evaluations.real" : 10,
+    "evaluations.surrogate" : 0
+  }
+}

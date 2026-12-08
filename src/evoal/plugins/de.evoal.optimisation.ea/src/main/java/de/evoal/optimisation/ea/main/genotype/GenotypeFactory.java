@@ -27,6 +27,7 @@ import de.evoal.optimisation.api.models.ModelCandidates;
 
 import de.evoal.optimisation.ea.api.genotype.BinaryChromosome;
 import de.evoal.optimisation.ea.api.genotype.BoundaryHandling;
+import de.evoal.optimisation.ea.api.genotype.CategoricalChromosome;
 import de.evoal.optimisation.ea.api.genotype.Chromosome;
 import de.evoal.optimisation.ea.api.genotype.DoubleChromosome;
 import de.evoal.optimisation.ea.api.genotype.Genotype;
@@ -108,6 +109,7 @@ public class GenotypeFactory {
             final Chromosome chromosome = switch(type.substring(type.lastIndexOf('.') + 1)) {
                 case "double-chromosome" -> doubleChromosome(features);
                 case "integer-chromosome" -> integerChromosome(features);
+                case "categorical-chromosome" -> new CategoricalChromosome(features);
                 case "bit-chromosome" -> binaryChromosome(features, attributes.attributeToInteger(configuration, "precision"), false);
                 case "gray-chromosome" -> binaryChromosome(features, attributes.attributeToInteger(configuration, "precision"), true);
                 case "model-chromosome" -> modelChromosome(features, handling);

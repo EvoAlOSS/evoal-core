@@ -1,8 +1,9 @@
 package de.evoal.pipeline.impl.components.sequences;
 
 import de.evoal.languages.interpreter.numeric.NumericConversions;
-import de.evoal.pipeline.api.model.PipelineComponentImpl;
+import de.evoal.pipeline.api.model.CalculatingComponent;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.pipeline.api.sequence.Sequence;
 import de.evoal.pipeline.api.sequence.SequenceFactory;
@@ -20,7 +21,7 @@ import java.util.*;
 @Named("de.evoal.pipeline.sequences.sequence-generator")
 @Dependent
 @Slf4j
-public class SequenceGenerator extends PipelineComponentImpl {
+public class SequenceGenerator extends CalculatingComponent {
 
     @Inject
     private EAnnotationHelper helper;
@@ -39,7 +40,9 @@ public class SequenceGenerator extends PipelineComponentImpl {
     private final Map<EStructuralFeature, Object> symbolToValueMapping = new HashMap<>();
 
     @Override
-    public SequenceGenerator init(final EObject configuration) {
+    public SequenceGenerator init(final EObject configuration) throws InitializationException {
+        super.init(configuration);
+
         final List<Sequence> sequences = factory.readSequence(configuration, "sequences");
 
         for(Sequence sequence : sequences) {

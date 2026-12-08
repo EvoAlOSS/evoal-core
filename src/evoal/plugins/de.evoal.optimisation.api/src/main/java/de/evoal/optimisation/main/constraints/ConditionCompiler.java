@@ -14,6 +14,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import de.evoal.core.api.languages.ExpressionText;
 import de.evoal.core.api.math.EvoalMath;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.EnumDataDescription;
 import de.evoal.languages.v202704.base.definitions.TypeDefinition;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
@@ -203,6 +204,13 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
             final String name = definition.getName();
 
             throw new IllegalArgumentException("'" + name + "' is no data.");
+        }
+
+        if(description instanceof EnumDataDescription) {
+            final String name = description.getName();
+
+            throw new IllegalArgumentException("the data '" + name + "' is an enum, and a constraint can only use"
+                                               + " numbers.");
         }
 
         final EStructuralFeature searchFeature = searchByData.get(description);

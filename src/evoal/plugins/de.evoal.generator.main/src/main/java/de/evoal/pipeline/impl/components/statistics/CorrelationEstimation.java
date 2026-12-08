@@ -14,11 +14,14 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcorePackage;
 
 import de.evoal.core.api.dynamic.EAnnotationHelper;
+import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
@@ -118,7 +121,7 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
 
     /**
      * @throws InitializationException if the step writes data, reads fewer than two data,
-     *   reads data that is neither numeric nor nominal, or a range belongs to data the step
+     *   reads data that is neither numeric nor nominal nor an enum, or a range belongs to data the step
      *   does not read.
      */
     @Override
@@ -157,7 +160,7 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
 
     /**
      * @throws InitializationException if there are fewer than two features or a feature is
-     *   neither numeric nor nominal.
+     *   neither numeric nor nominal nor an enum.
      */
     static void checkFeatures(final List<EStructuralFeature> features, final List<ScaleType> scales)
             throws InitializationException {
@@ -166,11 +169,12 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
                                               + features.size() + ".");
         }
         for(int i = 0; i < features.size(); ++i) {
-            if(scales.get(i) != ScaleType.NOMINAL && !isNumeric(features.get(i).getEType())) {
+            final EClassifier type = features.get(i).getEType();
+            if(scales.get(i) != ScaleType.NOMINAL && !isNumeric(type) && !(type instanceof EEnum)) {
                 throw new InitializationException("'correlation-estimation' cannot estimate correlations of '"
-                                                  + features.get(i).getName() + "': its values are no numbers (e.g. an "
-                                                  + "ordinal enum). Only nominal data may be non-numeric; its pairs are "
-                                                  + "skipped.");
+                                                  + features.get(i).getName() + "': its values are neither numbers "
+                                                  + "nor the literals of an enum. Only nominal data may be non-numeric; "
+                                                  + "its pairs are skipped.");
             }
         }
     }
@@ -350,14 +354,15 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
     }
 
     /**
-     * @return The value as a double, NaN if it is missing or no finite number.
+     * @return The value as a double, for an enum the position of the literal, NaN if it is missing
+     *   or no finite number.
      */
     private static double valueOf(final Object value) {
-        if(!(value instanceof Number number)) {
+        if(!(value instanceof Number) && !(value instanceof EEnumLiteral)) {
             return Double.NaN;
         }
 
-        final double result = number.doubleValue();
+        final double result = EClassifierHelper.toNumber(value).doubleValue();
 
         return Double.isFinite(result) ? result : Double.NaN;
     }

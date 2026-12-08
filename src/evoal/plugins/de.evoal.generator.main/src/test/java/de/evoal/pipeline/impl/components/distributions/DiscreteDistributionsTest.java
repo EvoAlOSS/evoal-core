@@ -118,7 +118,7 @@ public class DiscreteDistributionsTest {
     @DisplayName("given a categorical distribution of 3, 1 and 2 with probabilities 0.2, 0.5 and 0.3")
     class Categorical {
         private final CategoricalDistribution distribution =
-                new CategoricalDistribution(new int[] {3, 1, 2}, new double[] {0.2, 0.5, 0.3}, seeded(4));
+                new CategoricalDistribution(List.of(3, 1, 2), new double[] {0.2, 0.5, 0.3}, seeded(4));
 
         @Test
         public void theQuantileFollowsTheOrderOfTheList() {
@@ -142,11 +142,11 @@ public class DiscreteDistributionsTest {
         @Test
         public void invalidProbabilitiesAreRejected() {
             Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> new CategoricalDistribution(new int[] {1, 2}, new double[] {1.0}, seeded(1)));
+                    () -> new CategoricalDistribution(List.of(1, 2), new double[] {1.0}, seeded(1)));
             Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> new CategoricalDistribution(new int[] {1, 2}, new double[] {1.5, -0.5}, seeded(1)));
+                    () -> new CategoricalDistribution(List.of(1, 2), new double[] {1.5, -0.5}, seeded(1)));
             Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> new CategoricalDistribution(new int[] {1, 2}, new double[] {0.5, 0.4}, seeded(1)));
+                    () -> new CategoricalDistribution(List.of(1, 2), new double[] {0.5, 0.4}, seeded(1)));
         }
     }
 

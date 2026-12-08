@@ -34,14 +34,16 @@ A `Genotype` maps every search variable to exactly one chromosome
 |---|---|---|
 | `'double-chromosome'` | `RealGenes`, one per feature | real |
 | `'integer-chromosome'` | `IntegerGenes`, one per feature | integer |
+| `'categorical-chromosome'` | `IntegerGenes`, one per feature: the position of the literal, from 0 to the number of literals - 1 | enum, nominal or ordinal (`data 'c' of enum 'colour'`) |
 | `'bit-chromosome'` | `BitGenes`: 1 bit per boolean, `precision` bits per real or integer, standard binary code | boolean, integer, real |
 | `'gray-chromosome'` | like `'bit-chromosome'`, real and integer features in Gray code | boolean, integer, real |
 | `'model-chromosome'` | `ModelGenes`, one model (the root of its tree) per feature | structured data (`data 'x' of instance T`) |
 
 `genotype` is required: the configuration states every chromosome, its features and its
-operators (#311). Every search variable that is not boolean or structured needs a lower and an
-upper boundary. After every operator, `'boundary-handling'` (`stick`, `bounce`, `wrap`) brings
-values outside the boundaries back.
+operators (#311). Every search variable that is not boolean, an enum or structured needs a lower
+and an upper boundary. After every operator, `'boundary-handling'` (`stick`, `bounce`, `wrap`) brings
+values outside the boundaries back. The boundaries of an enum are its first and its last literal,
+which `wrap` joins.
 
 ## Models
 
@@ -140,13 +142,20 @@ Every configured operator and selection draws from its own named stream of the
 |---|---|---|
 | `'single-point-crossover'`, `'multi-point-crossover'`, `'uniform-crossover'` | all | nominal |
 | `'sbx-crossover'`, `'line-crossover'`, `'arithmetic-crossover'`, `'blx-alpha-crossover'` | double | cardinal |
-| `'random-reset-mutation'` | double, integer, model | nominal |
+| `'random-reset-mutation'` | double, integer, categorical, model | nominal |
 | `'gaussian-mutation'`, `'polynomial-mutation'` | double, model | cardinal |
 | `'bit-flip-mutation'` | bit, Gray, model | nominal |
-| `'creep-mutation'` | integer, model | ordinal |
+| `'creep-mutation'` | integer, categorical, model | ordinal |
 | `'subtree-crossover'`, `'subtree-mutation'`, `'array-size-mutation'`, `'array-reorder-mutation'` | model | nominal |
 | `'single-choice-mutation'` | all its children have in common | the strongest of its children |
 | `'correlation-aware-mutation'`, `'linkage-crossover'` | those of the wrapped operator | the one of the wrapped operator |
+
+The scale is checked for all features of a chromosome, so a nominal enum needs another
+`'categorical-chromosome'` than the ordinal enums with a `'creep-mutation'`.
+
+`'random-reset-mutation'` draws from all values by default, so a mutated gene may keep its value.
+`'allow-same-value' := false` draws from the other values only (Doerr, Doerr and Koetzing 2016).
+It applies to integers and enums, in models also to booleans, and has no effect on reals.
 
 ## Correlation-aware operators
 
@@ -155,16 +164,17 @@ The DDL declares correlations between search features (`correlation(data f, data
 `CorrelationCompiler` of `de.evoal.optimisation.api` into `ProblemCorrelations`). Two wrapping
 operators use every correlation whose absolute coefficient is at least their
 `'minimum-correlation'`, at the level of features and independent of chromosomes and
-representations (`main.correlation.CorrelationTransfer`). Both apply to double, integer, bit
-and Gray chromosomes, and a `'model-chromosome'` is rejected when the configuration is loaded:
+representations (`main.correlation.CorrelationTransfer`). Both apply to every chromosome but a
+`'model-chromosome'`, which is rejected when the configuration is loaded:
 
 - `'correlation-aware-mutation'`: the wrapped mutation makes the primary change. Afterwards,
   `Variation` decodes the genome, and the change of every feature f is transferred to the
   features g correlated with it: change(g) = rho * change(f) / range(f) * range(g). The range
   is given by the DDL bounds (an unbounded integer feature uses the range of its type, a pair
-  with an unbounded real feature is skipped; both are warned about). For a pair with an
+  with an unbounded real feature is skipped; both are warned about). An ordinal enum uses the
+  positions of its literals. For a pair with an
   ordinal feature, the shift is applied to the normalised position as rank; pairs with a
-  nominal feature are skipped. The new value is rounded for integer features, clamped to the
+  nominal feature are skipped. The new value is rounded for integer features and enums, clamped to the
   bounds and encoded again (`Genotype.write`, also for bit and Gray chromosomes). Step 1
   transfers the primary changes, step n the changes of step n - 1, up to
   `'propagation-depth'`; correlations are visited in DDL order, the first one wins, every
@@ -318,6 +328,8 @@ In `src/main/examples`, each with a README:
   and polynomial mutation), tournament selection and a (mu + lambda) replacement.
 - `ea-mixed-genotype`: a Gray chromosome and an integer chromosome, each with operators for
   its representation, roulette wheel selection and the memory model.
+- `ea-enums`: a nominal enum, an ordinal enum and an integer, rated with
+  `'search-space-distance'`, with CSV files and the memory model.
 - `ea-nsga2`: NSGA-II on ZDT1 with 30 variables (benchmark `zdt1` of the generator).
 - `ea-correlations`: three ranged correlations across a double and a Gray chromosome,
   `'correlation-aware-mutation'`, `'linkage-crossover'` and `'correlation-statistics'`.
@@ -343,6 +355,8 @@ The surrogate plugins have examples that search on a trained model with the EA
 - `Nsga2FrontTest`: the last first front in the reference output of `ea-nsga2` lies close to
   the Pareto front of ZDT1 (on average at most 0.005 above it, no point more than 0.02) and
   covers f1 in [0, 1].
+- `CategoricalChromosomeTest`: encoding and decoding, the operators on enums and
+  `'allow-same-value'`.
 - `CorrelationTransferTest`, `LinkageTest`, `CorrelationVariationTest`: the propagation of
   a mutation along correlations, the linkage of building blocks and correlated pairs
   (anchors, overlapping building blocks, DDL order), and both operators in the `Variation`.

@@ -237,6 +237,19 @@ public class DefinitionsSwitch<T> extends Switch<T>
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
+			case DefinitionsPackage.ENUM_DATA_DESCRIPTION:
+			{
+				EnumDataDescription enumDataDescription = (EnumDataDescription)theEObject;
+				T result = caseEnumDataDescription(enumDataDescription);
+				if (result == null) result = caseBaseDataDescription(enumDataDescription);
+				if (result == null) result = caseDataDescription(enumDataDescription);
+				if (result == null) result = caseDataTypeDefinition(enumDataDescription);
+				if (result == null) result = caseTypeDefinition(enumDataDescription);
+				if (result == null) result = caseDefinition(enumDataDescription);
+				if (result == null) result = caseConstrained(enumDataDescription);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
 			case DefinitionsPackage.STRUCTURED_DATA_DESCRIPTION:
 			{
 				StructuredDataDescription structuredDataDescription = (StructuredDataDescription)theEObject;
@@ -534,6 +547,22 @@ public class DefinitionsSwitch<T> extends Switch<T>
 	 * @generated
 	 */
 	public T caseUntypedBaseDataDescription(UntypedBaseDataDescription object)
+	{
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Enum Data Description</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Enum Data Description</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseEnumDataDescription(EnumDataDescription object)
 	{
 		return null;
 	}

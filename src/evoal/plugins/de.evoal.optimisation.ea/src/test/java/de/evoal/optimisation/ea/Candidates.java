@@ -7,6 +7,8 @@ import java.util.Map;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EDataType;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
@@ -34,6 +36,35 @@ import de.evoal.optimisation.ea.main.comparator.ParetoValue;
  * Candidates and search spaces for the tests.
  */
 public final class Candidates {
+    /**
+     * @return A feature of an enum with the literals, as the DDL creates it.
+     */
+    public static EAttribute enumeration(final String name, final String... literals) {
+        final EEnum type = EcoreFactory.eINSTANCE.createEEnum();
+        for(final String literalName : literals) {
+            final EEnumLiteral literal = EcoreFactory.eINSTANCE.createEEnumLiteral();
+            literal.setName(literalName);
+            literal.setLiteral(literalName);
+            literal.setValue(type.getELiterals().size());
+            type.getELiterals().add(literal);
+        }
+
+        final EAttribute attribute = EcoreFactory.eINSTANCE.createEAttribute();
+        attribute.setName(name);
+        attribute.setEType(type);
+
+        return attribute;
+    }
+
+    /**
+     * @return The literal of the feature of an enum.
+     */
+    public static EEnumLiteral literal(final EAttribute feature, final String name) {
+        final EEnum type = (EEnum) feature.getEType();
+
+        return type.getEEnumLiteral(name);
+    }
+
     private static final FitnessLayout LAYOUT = new FitnessLayout(List.of(FitnessComponent.named("f")));
 
     private Candidates() {

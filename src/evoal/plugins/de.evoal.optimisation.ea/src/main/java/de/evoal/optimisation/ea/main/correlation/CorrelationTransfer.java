@@ -11,6 +11,7 @@ import java.util.Set;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
@@ -29,13 +30,14 @@ import de.evoal.optimisation.api.correlations.CorrelationKind;
  * A correlation is used if its absolute coefficient is at least the minimum, its features
  *   have an order (not nominal, not boolean) and both have a finite range: the bounds of the
  *   DDL; an integer feature without bounds uses the range of its type (reported as a
- *   warning), a pair with an unbounded real feature is skipped (reported as a warning).
+ *   warning), an ordinal enum the positions of its literals, a pair with an unbounded real
+ *   feature is skipped (reported as a warning).
  * <p>
  * The change of a feature f is normalised by its range, Δf / range(f), and transferred to a
  *   correlated feature g as Δg = rho · Δf / range(f) · range(g). For a pair with an ordinal
  *   feature, the normalised position is used as the normalised rank, so the shift is the same
  *   and integer features are rounded to whole ranks. A written value is rounded for integer
- *   features and clamped to the bounds (one step inside an exclusive bound of an integer
+ *   and enum features and clamped to the bounds (one step inside an exclusive bound of an integer
  *   feature).
  */
 @Slf4j
@@ -47,7 +49,8 @@ public final class CorrelationTransfer {
      * @param upper The upper bound.
      * @param lowest The smallest value that may be written.
      * @param highest The largest value that may be written.
-     * @param integer Whether the feature has integer values.
+     * @param integer Whether the feature has integer values, for an enum the positions of its
+     *   literals.
      */
     private record FeatureRange(double lower, double upper, double lowest, double highest, boolean integer) {
         double width() {
@@ -188,6 +191,16 @@ public final class CorrelationTransfer {
         return Integer.compare(firstUse(first), firstUse(second));
     }
 
+    private static Optional<FeatureRange> finite(final FeatureRange range, final EStructuralFeature feature,
+                                                 final Correlation correlation, final String operator) {
+        if(!(range.width() > 0.0) || Double.isInfinite(range.width())) {
+            log.warn("The '{}' skips the {}: '{}' has no finite range.", operator, correlation, feature.getName());
+            return Optional.empty();
+        }
+
+        return Optional.of(range);
+    }
+
     private int firstUse(final EStructuralFeature feature) {
         for(int i = 0; i < correlations.size(); ++i) {
             final Correlation correlation = correlations.get(i);
@@ -204,6 +217,13 @@ public final class CorrelationTransfer {
 
     private static Optional<FeatureRange> rangeOf(final EStructuralFeature feature, final FeatureBoundaries boundaries,
                                                   final Correlation correlation, final String operator) {
+        if(feature.getEType() instanceof EEnum eEnum) {
+            final double last = eEnum.getELiterals().size() - 1.0;
+            final FeatureRange positions = new FeatureRange(0.0, last, 0.0, last, true);
+
+            return finite(positions, feature, correlation, operator);
+        }
+
         if(!EClassifierHelper.isNumeric(feature.getEType())) {
             log.warn("The '{}' skips the {}: '{}' is not numeric.", operator, correlation, feature.getName());
             return Optional.empty();
@@ -227,19 +247,24 @@ public final class CorrelationTransfer {
         final double lowest = integer && !bounds.lowerIncluded() ? lower + 1.0 : lower;
         final double highest = integer && !bounds.upperIncluded() ? upper - 1.0 : upper;
 
-        if(!(upper > lower) || Double.isInfinite(upper - lower)) {
-            log.warn("The '{}' skips the {}: '{}' has no finite range.", operator, correlation, feature.getName());
-            return Optional.empty();
-        }
-
-        return Optional.of(new FeatureRange(lower, upper, lowest, highest, integer));
+        return finite(new FeatureRange(lower, upper, lowest, highest, integer), feature, correlation, operator);
     }
 
+    /**
+     * @return The value of the feature, for an enum the position of the literal.
+     */
     private static double valueOf(final TypedEObject candidate, final EStructuralFeature feature) {
-        return ((Number) candidate.eGet(feature)).doubleValue();
+        final Object value = candidate.eGet(feature);
+
+        return EClassifierHelper.toNumber(value)
+                                .doubleValue();
     }
 
     private static void write(final TypedEObject candidate, final EStructuralFeature feature, final double value) {
-        candidate.eSet(feature, NumericConversions.toType(value, feature.getEType()));
+        final Object written = feature.getEType() instanceof EEnum eEnum
+                               ? eEnum.getELiterals().get((int) value)
+                               : NumericConversions.toType(value, feature.getEType());
+
+        candidate.eSet(feature, written);
     }
 }

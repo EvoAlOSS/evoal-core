@@ -1,0 +1,63 @@
+import "definitions" from 'de.evoal.pipeline.misc';
+
+import "data" from 'de.evoal.pipeline.test.enums';
+
+module 'de.evoal.pipeline.test.enum-conditions' {
+    pipeline 'red' [
+        step {
+            component 'condition-filter' {
+                'maximum-consecutive-rejections' := 3;
+                'condition' := data 'c' = 'colour.red';
+            }
+
+            reads [data 'c', data 'd', data 's'];
+        }
+    ]
+
+    pipeline 'not-red' [
+        step {
+            component 'condition-filter' {
+                'maximum-consecutive-rejections' := 3;
+                'condition' := data 'c' != 'colour.red';
+            }
+
+            reads [data 'c', data 'd', data 's'];
+        }
+    ]
+
+    pipeline 'same' [
+        step {
+            component 'condition-filter' {
+                'maximum-consecutive-rejections' := 3;
+                'condition' := data 'c' = data 'd';
+            }
+
+            reads [data 'c', data 'd', data 's'];
+        }
+    ]
+
+    pipeline 'at-least-medium' [
+        step {
+            component 'condition-filter' {
+                'maximum-consecutive-rejections' := 3;
+                'condition' := data 's' >= 'size.medium';
+            }
+
+            reads [data 'c', data 'd', data 's'];
+        }
+    ]
+
+    pipeline 'nominal-order' [
+        step {
+            component 'condition-filter' {
+                'maximum-consecutive-rejections' := 3;
+                'condition' := data 'c' < 'colour.blue';
+            }
+
+            reads [data 'c', data 'd', data 's', data 'n', data 'x'];
+        }
+    ]
+
+    begin
+    end
+}

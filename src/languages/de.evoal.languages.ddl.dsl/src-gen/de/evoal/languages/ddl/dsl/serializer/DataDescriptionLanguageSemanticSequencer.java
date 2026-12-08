@@ -11,6 +11,7 @@ import de.evoal.languages.v202704.base.BasePackage;
 import de.evoal.languages.v202704.base.Import;
 import de.evoal.languages.v202704.base.definitions.DataTypeTypeDefinition;
 import de.evoal.languages.v202704.base.definitions.DefinitionsPackage;
+import de.evoal.languages.v202704.base.definitions.EnumDataDescription;
 import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.definitions.StructuredDataDescription;
@@ -77,6 +78,9 @@ public class DataDescriptionLanguageSemanticSequencer extends BaseLanguageSemant
 			switch (semanticObject.eClass().getClassifierID()) {
 			case DefinitionsPackage.DATA_TYPE_TYPE_DEFINITION:
 				sequence_BaseDataTypeTypeDefinitionRule(context, (DataTypeTypeDefinition) semanticObject); 
+				return; 
+			case DefinitionsPackage.ENUM_DATA_DESCRIPTION:
+				sequence_EnumDataDescriptionRule(context, (EnumDataDescription) semanticObject); 
 				return; 
 			case DefinitionsPackage.ENUM_DEFINITION:
 				sequence_EnumTypeDefinitionRule(context, (EnumDefinition) semanticObject); 
@@ -229,6 +233,21 @@ public class DataDescriptionLanguageSemanticSequencer extends BaseLanguageSemant
 	/**
 	 * <pre>
 	 * Contexts:
+	 *     DataDescriptionRule returns EnumDataDescription
+	 *     EnumDataDescriptionRule returns EnumDataDescription
+	 *
+	 * Constraint:
+	 *     (constraints+=ConstraintRule* name=StringOrId representation=EnumRepresentation type=[EnumDefinition|QualifiedName])
+	 * </pre>
+	 */
+	protected void sequence_EnumDataDescriptionRule(ISerializationContext context, EnumDataDescription semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
 	 *     DataDescriptionRule returns StructuredDataDescription
 	 *     StructuredDataDescriptionRule returns StructuredDataDescription
 	 *
@@ -248,12 +267,7 @@ public class DataDescriptionLanguageSemanticSequencer extends BaseLanguageSemant
 	 *     TypedBaseDataDescriptionRule returns TypedBaseDataDescription
 	 *
 	 * Constraint:
-	 *     (
-	 *         constraints+=ConstraintRule* 
-	 *         representation=RepresentationType 
-	 *         name=StringOrId 
-	 *         (type=[DataTypeTypeDefinition|QualifiedName] | type=[EnumDefinition|QualifiedName])
-	 *     )
+	 *     (constraints+=ConstraintRule* representation=RepresentationType name=StringOrId type=[DataTypeTypeDefinition|QualifiedName])
 	 * </pre>
 	 */
 	protected void sequence_TypedBaseDataDescriptionRule(ISerializationContext context, TypedBaseDataDescription semanticObject) {

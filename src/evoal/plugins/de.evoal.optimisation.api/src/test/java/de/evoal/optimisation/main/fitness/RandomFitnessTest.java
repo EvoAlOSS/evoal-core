@@ -199,10 +199,8 @@ public class RandomFitnessTest {
     }
 
     @Nested
-    @DisplayName("given unbounded features of the types double, long and boolean")
+    @DisplayName("given unbounded features of the types double and long")
     class UnboundedFeatures {
-        private EAttribute flag;
-
         private EAttribute integer;
 
         private EAttribute real;
@@ -214,10 +212,8 @@ public class RandomFitnessTest {
             final EClass eClass = newClass();
             final EClassifier realType = EcorePackage.eINSTANCE.getEDouble();
             final EClassifier integerType = EcorePackage.eINSTANCE.getELong();
-            final EClassifier flagType = EcorePackage.eINSTANCE.getEBoolean();
             real = attribute(eClass, "real", realType);
             integer = attribute(eClass, "integer", integerType);
-            flag = attribute(eClass, "flag", flagType);
 
             final Space space = new Space(eClass);
             testee = fitnessOver(space);
@@ -231,12 +227,10 @@ public class RandomFitnessTest {
             // then
             final double realValue = (double) result.eGet(real);
             final Object integerValue = result.eGet(integer);
-            final Object flagValue = result.eGet(flag);
             final boolean realIsFinite = Double.isFinite(realValue);
 
             Assertions.assertTrue(realIsFinite);
             Assertions.assertInstanceOf(Long.class, integerValue);
-            Assertions.assertInstanceOf(Boolean.class, flagValue);
         }
     }
 }

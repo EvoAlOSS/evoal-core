@@ -400,11 +400,23 @@ ruleDataDescriptionRule returns [EObject current=null]
 			/* */
 		}
 		{
-			newCompositeNode(grammarAccess.getDataDescriptionRuleAccess().getStructuredDataDescriptionRuleParserRuleCall_2());
+			newCompositeNode(grammarAccess.getDataDescriptionRuleAccess().getEnumDataDescriptionRuleParserRuleCall_2());
 		}
-		this_StructuredDataDescriptionRule_2=ruleStructuredDataDescriptionRule
+		this_EnumDataDescriptionRule_2=ruleEnumDataDescriptionRule
 		{
-			$current = $this_StructuredDataDescriptionRule_2.current;
+			$current = $this_EnumDataDescriptionRule_2.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			/* */
+		}
+		{
+			newCompositeNode(grammarAccess.getDataDescriptionRuleAccess().getStructuredDataDescriptionRuleParserRuleCall_3());
+		}
+		this_StructuredDataDescriptionRule_3=ruleStructuredDataDescriptionRule
+		{
+			$current = $this_StructuredDataDescriptionRule_3.current;
 			afterParserOrEnumRuleCall();
 		}
 	)
@@ -491,62 +503,32 @@ ruleTypedBaseDataDescriptionRule returns [EObject current=null]
 		{
 			newLeafNode(otherlv_4, grammarAccess.getTypedBaseDataDescriptionRuleAccess().getOfKeyword_4());
 		}
+		otherlv_5='type'
+		{
+			newLeafNode(otherlv_5, grammarAccess.getTypedBaseDataDescriptionRuleAccess().getTypeKeyword_5());
+		}
 		(
 			(
-				otherlv_5='type'
 				{
-					newLeafNode(otherlv_5, grammarAccess.getTypedBaseDataDescriptionRuleAccess().getTypeKeyword_5_0_0());
+					/* */
 				}
-				(
-					(
-						{
-							/* */
-						}
-						{
-							if ($current==null) {
-								$current = createModelElement(grammarAccess.getTypedBaseDataDescriptionRuleRule());
-							}
-						}
-						{
-							newCompositeNode(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getTypeDataTypeTypeDefinitionCrossReference_5_0_1_0());
-						}
-						ruleQualifiedName
-						{
-							afterParserOrEnumRuleCall();
-						}
-					)
-				)
-			)
-			    |
-			(
-				otherlv_7='enum'
 				{
-					newLeafNode(otherlv_7, grammarAccess.getTypedBaseDataDescriptionRuleAccess().getEnumKeyword_5_1_0());
+					if ($current==null) {
+						$current = createModelElement(grammarAccess.getTypedBaseDataDescriptionRuleRule());
+					}
 				}
-				(
-					(
-						{
-							/* */
-						}
-						{
-							if ($current==null) {
-								$current = createModelElement(grammarAccess.getTypedBaseDataDescriptionRuleRule());
-							}
-						}
-						{
-							newCompositeNode(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getTypeEnumDefinitionCrossReference_5_1_1_0());
-						}
-						ruleQualifiedName
-						{
-							afterParserOrEnumRuleCall();
-						}
-					)
-				)
+				{
+					newCompositeNode(grammarAccess.getTypedBaseDataDescriptionRuleAccess().getTypeDataTypeTypeDefinitionCrossReference_6_0());
+				}
+				ruleQualifiedName
+				{
+					afterParserOrEnumRuleCall();
+				}
 			)
 		)
-		otherlv_9=';'
+		otherlv_7=';'
 		{
-			newLeafNode(otherlv_9, grammarAccess.getTypedBaseDataDescriptionRuleAccess().getSemicolonKeyword_6());
+			newLeafNode(otherlv_7, grammarAccess.getTypedBaseDataDescriptionRuleAccess().getSemicolonKeyword_7());
 		}
 	)
 ;
@@ -650,6 +632,113 @@ ruleUntypedBaseDataDescriptionRule returns [EObject current=null]
 		otherlv_5=';'
 		{
 			newLeafNode(otherlv_5, grammarAccess.getUntypedBaseDataDescriptionRuleAccess().getSemicolonKeyword_5());
+		}
+	)
+;
+
+// Entry rule entryRuleEnumDataDescriptionRule
+entryRuleEnumDataDescriptionRule returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getEnumDataDescriptionRuleRule()); }
+	iv_ruleEnumDataDescriptionRule=ruleEnumDataDescriptionRule
+	{ $current=$iv_ruleEnumDataDescriptionRule.current; }
+	EOF;
+
+// Rule EnumDataDescriptionRule
+ruleEnumDataDescriptionRule returns [EObject current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		(
+			(
+				{
+					newCompositeNode(grammarAccess.getEnumDataDescriptionRuleAccess().getConstraintsConstraintRuleParserRuleCall_0_0());
+				}
+				lv_constraints_0_0=ruleConstraintRule
+				{
+					if ($current==null) {
+						$current = createModelElementForParent(grammarAccess.getEnumDataDescriptionRuleRule());
+					}
+					add(
+						$current,
+						"constraints",
+						lv_constraints_0_0,
+						"de.evoal.languages.base.dsl.BaseLanguage.ConstraintRule");
+					afterParserOrEnumRuleCall();
+				}
+			)
+		)*
+		otherlv_1='data'
+		{
+			newLeafNode(otherlv_1, grammarAccess.getEnumDataDescriptionRuleAccess().getDataKeyword_1());
+		}
+		(
+			(
+				{
+					newCompositeNode(grammarAccess.getEnumDataDescriptionRuleAccess().getNameStringOrIdParserRuleCall_2_0());
+				}
+				lv_name_2_0=ruleStringOrId
+				{
+					if ($current==null) {
+						$current = createModelElementForParent(grammarAccess.getEnumDataDescriptionRuleRule());
+					}
+					set(
+						$current,
+						"name",
+						lv_name_2_0,
+						"de.evoal.languages.base.dsl.BaseLanguage.StringOrId");
+					afterParserOrEnumRuleCall();
+				}
+			)
+		)
+		otherlv_3='of'
+		{
+			newLeafNode(otherlv_3, grammarAccess.getEnumDataDescriptionRuleAccess().getOfKeyword_3());
+		}
+		(
+			(
+				{
+					newCompositeNode(grammarAccess.getEnumDataDescriptionRuleAccess().getRepresentationEnumRepresentationEnumRuleCall_4_0());
+				}
+				lv_representation_4_0=ruleEnumRepresentation
+				{
+					if ($current==null) {
+						$current = createModelElementForParent(grammarAccess.getEnumDataDescriptionRuleRule());
+					}
+					set(
+						$current,
+						"representation",
+						lv_representation_4_0,
+						"de.evoal.languages.ddl.dsl.DataDescriptionLanguage.EnumRepresentation");
+					afterParserOrEnumRuleCall();
+				}
+			)
+		)
+		(
+			(
+				{
+					/* */
+				}
+				{
+					if ($current==null) {
+						$current = createModelElement(grammarAccess.getEnumDataDescriptionRuleRule());
+					}
+				}
+				{
+					newCompositeNode(grammarAccess.getEnumDataDescriptionRuleAccess().getTypeEnumDefinitionCrossReference_5_0());
+				}
+				ruleQualifiedName
+				{
+					afterParserOrEnumRuleCall();
+				}
+			)
+		)
+		otherlv_6=';'
+		{
+			newLeafNode(otherlv_6, grammarAccess.getEnumDataDescriptionRuleAccess().getSemicolonKeyword_6());
 		}
 	)
 ;
@@ -3016,6 +3105,23 @@ ruleScaleType returns [Enumerator current=null]
 				newLeafNode(enumLiteral_3, grammarAccess.getScaleTypeAccess().getQuotientEnumLiteralDeclaration_3());
 			}
 		)
+	)
+;
+
+// Rule EnumRepresentation
+ruleEnumRepresentation returns [Enumerator current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		enumLiteral_0='enum'
+		{
+			$current = grammarAccess.getEnumRepresentationAccess().getEnumEnumLiteralDeclaration().getEnumLiteral().getInstance();
+			newLeafNode(enumLiteral_0, grammarAccess.getEnumRepresentationAccess().getEnumEnumLiteralDeclaration());
+		}
 	)
 ;
 

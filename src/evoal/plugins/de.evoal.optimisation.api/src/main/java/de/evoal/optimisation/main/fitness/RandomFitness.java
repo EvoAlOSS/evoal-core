@@ -61,11 +61,9 @@ public class RandomFitness extends OptimisationFunctionImpl {
     private void checkFeatureTypes() {
         for(final EStructuralFeature feature : optimisationSpace) {
             final EClassifier classifier = feature.getEType();
-
             final boolean isNumeric = EClassifierHelper.isNumeric(classifier);
-            final boolean isBoolean = EClassifierHelper.isBoolean(classifier);
 
-            Requirements.requireTrue(isNumeric || isBoolean, "Representation type " + classifier + " not supported");
+            Requirements.requireTrue(isNumeric, "Representation type " + classifier + " not supported");
         }
     }
 
@@ -109,11 +107,6 @@ public class RandomFitness extends OptimisationFunctionImpl {
      */
     private BiConsumer<TypedEObject, RandomGenerator> producerFor(final EStructuralFeature feature) {
         final EClassifier classifier = feature.getEType();
-
-        if(EClassifierHelper.isBoolean(classifier)) {
-            return (object, randomness) -> setRandomBoolean(object, feature, randomness);
-        }
-
         final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
 
         if(EClassifierHelper.isReal(classifier)) {
@@ -129,16 +122,6 @@ public class RandomFitness extends OptimisationFunctionImpl {
         Requirements.requireTrue(lower <= upper, "Feature '" + name + "' has no valid value.");
 
         return (object, randomness) -> setRandomInteger(object, feature, randomness, lower, upper);
-    }
-
-    /**
-     * Sets a random boolean value of the feature.
-     */
-    private static void setRandomBoolean(final TypedEObject object,
-                                         final EStructuralFeature feature,
-                                         final RandomGenerator randomness) {
-        final boolean value = randomness.nextBoolean();
-        object.eSet(feature, value);
     }
 
     /**

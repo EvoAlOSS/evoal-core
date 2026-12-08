@@ -9,8 +9,10 @@ import lombok.extern.slf4j.Slf4j;
 
 import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
 import de.evoal.languages.v202704.base.definitions.Constrained;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.EnumDataDescription;
 import de.evoal.languages.v202704.base.definitions.RepresentationType;
 import de.evoal.languages.v202704.base.definitions.TypedBaseDataDescription;
 import de.evoal.languages.v202704.base.expressions.Instance;
@@ -56,7 +58,7 @@ public final class BoundaryExtractor {
 
     /**
      * Extracts the boundaries of the given data description: its own boundaries and those of
-     *   its data type, the tighter one on each side. The representation belongs to the data,
+     *   its data type or enum, the tighter one on each side. The representation belongs to the data,
      *   so one type serves real and integer data: for integer data, the boundaries of the type
      *   are rounded inwards to whole numbers, e.g. {@code -273.15} to {@code -273} (inclusive),
      *   which allows the same integers. The data's own boundaries are not rounded, since they
@@ -67,13 +69,13 @@ public final class BoundaryExtractor {
     public static Extracted extract(final @NonNull DataDescription description) {
         final String subject = "data '" + description.getName() + "'";
         final Extracted own = extract(description.getConstraints(), subject);
-        if(!(description instanceof TypedBaseDataDescription typed) || typed.getType() == null) {
+        final Constrained type = typeOf(description);
+        if(type == null) {
             return own;
         }
 
-        final List<Instance> typeConstraints = ((Constrained) typed.getType()).getConstraints();
-        final Extracted ofType = extract(typeConstraints, subject);
-        final boolean isInteger = typed.getRepresentation() == RepresentationType.INTEGER;
+        final Extracted ofType = extract(type.getConstraints(), subject);
+        final boolean isInteger = ((BaseDataDescription) description).getRepresentation() == RepresentationType.INTEGER;
         final Extracted forData = isInteger ? toWholeNumbers(ofType) : ofType;
 
         return tighter(own, forData, subject);
@@ -198,6 +200,17 @@ public final class BoundaryExtractor {
                                                 .map(BoundaryExtractor::wholeUpper);
 
         return new Extracted(lower, upper);
+    }
+
+    /**
+     * @return The data type or the enum of the data, {@code null} if it has none.
+     */
+    private static Constrained typeOf(final DataDescription description) {
+        return switch(description) {
+            case TypedBaseDataDescription typed -> typed.getType();
+            case EnumDataDescription enumData -> enumData.getType();
+            default -> null;
+        };
     }
 
     private static Bound wholeLower(final Bound bound) {

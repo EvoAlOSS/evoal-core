@@ -1,3 +1,4 @@
+import "definitions" from 'de.evoal.core.constraints';
 import "definitions" from 'de.evoal.optimisation.core';
 import "definitions" from 'de.evoal.pipeline.benchmarks';
 
@@ -13,8 +14,11 @@ module 'de.evoal.pipeline.optimisation' {
 	}
 
     /**
-     * States the benchmark function to use and which data it generates.
+     * States the benchmark function to use and which data it generates. The data have to be real or
+     *   integer.
      */
+    @RequiresRepresentation { representations := ['representation.real', 'representation.integer'];
+                              features := path "reads | writes"; }
 	type 'benchmark-configuration' {
 	    /**
 	     * Benchmark function to use during evaluation.

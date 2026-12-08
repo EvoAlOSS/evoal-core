@@ -32,6 +32,7 @@ import org.eclipse.xtext.EcoreUtil2;
 
 import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.EnumDataDescription;
 import de.evoal.languages.v202704.base.definitions.RepresentationType;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
 import de.evoal.languages.v202704.base.definitions.StructuredDataDescription;
@@ -71,6 +72,7 @@ import de.evoal.core.api.utils.Requirements;
  * <ul>
  *   <li>The attribute has the name of the data description and an Ecore type
  *     that matches its representation (boolean, integer, real or string).
+ *     Enum data ({@code data 'x' of enum E}) has the type of its enum.
  *     Structured data ({@code data 'x' of instance T}) becomes a containment
  *     reference to the class of the DL type instead. Its value is a model. With an
  *     {@code @EcoreType} annotation, the class comes from an Ecore metamodel instead
@@ -354,7 +356,6 @@ public class EClassProvider {
             log.debug("Creating attribute for '{}'.", ref.getName());
 
             final EStructuralFeature attr = toFeature(ref);
-            attr.setName(ref.getName());
             attr.setLowerBound(0);
             attr.setUpperBound(1);
             // a set 0.0 counts as set and only a missing value is unset (#355)
@@ -403,7 +404,7 @@ public class EClassProvider {
     }
 
     /**
-     * Creates the unnamed feature of a data description: an attribute for base data, with the
+     * Creates the feature of a data description: an attribute for base data, with the
      *   boundaries of its {@code @LowerBoundary}/{@code @UpperBoundary} constraints and its scale,
      *   or a containment reference to the class of the DL type for structured data
      *   ({@code data 'x' of instance T}), whose value is a model. With an {@code @EcoreType}
@@ -412,6 +413,7 @@ public class EClassProvider {
     private EStructuralFeature toFeature(final DataDescription description) {
         if(description instanceof StructuredDataDescription structured) {
             final EReference reference = factory.createEReference();
+            reference.setName(description.getName());
             reference.setContainment(true);
             reference.setEType(EcoreModels.hasEcoreType(structured)
                                ? ecoreModels().classOf(structured)
@@ -421,6 +423,7 @@ public class EClassProvider {
         }
 
         final EAttribute attribute = factory.createEAttribute();
+        attribute.setName(description.getName());
         attribute.setEType(toEType(description));
         FeatureBoundaries.annotate(attribute, BoundaryExtractor.extract(description));
         final ScaleType scale = ((BaseDataDescription) description).getScale();
@@ -452,7 +455,9 @@ public class EClassProvider {
     }
 
     private EClassifier toEType(final DataDescription descr) {
-        if(descr instanceof BaseDataDescription baseDescr) {
+        if(descr instanceof EnumDataDescription enumData) {
+            return dynamicClasses().toEEnum(enumData.getType());
+        } else if(descr instanceof BaseDataDescription baseDescr) {
             if(RepresentationType.BOOLEAN.equals(baseDescr.getRepresentation())) {
                 return EcorePackage.eINSTANCE.getEBoolean();
             } else if(RepresentationType.INTEGER.equals(baseDescr.getRepresentation())) {

@@ -17,9 +17,10 @@ module 'de.evoal.core.constraints' {
     nominal enum 'measurement-scale' ( 'nominal', 'ordinal', 'cardinal', 'quotient' );
 
     /**
-     * The representations of DDL data: 'real', 'integer', 'boolean' and 'string' data.
+     * The representations of DDL data: 'real', 'integer', 'boolean' and 'string' data, and
+     *   'enum' for data of an enum ({@code data 'c' of enum 'colour';}).
      */
-    nominal enum representation ( 'real', 'integer', 'boolean', 'string' );
+    nominal enum representation ( 'real', 'integer', 'boolean', 'string', 'enum' );
 
     /**
      * Base type for EvoAl constraints.
@@ -156,7 +157,7 @@ module 'de.evoal.core.constraints' {
      * The selected data needs at least the given scale of measurement, e.g.
      *   {@code @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "…"; }}
      *   for a component that computes differences. Data without a scale is nominal, typed data
-     *   has the scale of its type.
+     *   has the scale of its type, enum data the scale of its enum.
      */
     type RequiresScale extends FeatureRequirement {
         /**
@@ -180,7 +181,8 @@ module 'de.evoal.core.constraints' {
     /**
      * The selected data needs a lower and/or an upper boundary ({@code @LowerBoundary},
      *   {@code @UpperBoundary} of the data or of its type). The range of the representation does
-     *   not count, except for boolean data, which is always bounded (false and true).
+     *   not count, except for boolean and enum data, which is always bounded (by false and true,
+     *   and by the first and the last literal).
      */
     type RequiresBoundaries extends FeatureRequirement {
         /**

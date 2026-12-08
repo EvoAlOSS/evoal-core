@@ -10,6 +10,7 @@ import java.util.Set;
 
 import org.eclipse.emf.ecore.EStructuralFeature;
 
+import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.models.core.ecore.TypedEObject;
 
 import de.evoal.optimisation.api.correlations.BuildingBlock;
@@ -160,8 +161,10 @@ public final class Linkage {
     }
 
     private static boolean appliesTo(final Correlation correlation, final TypedEObject candidate) {
-        return correlation.appliesTo(((Number) candidate.eGet(correlation.first())).doubleValue(),
-                                     ((Number) candidate.eGet(correlation.second())).doubleValue());
+        final double first = valueOf(candidate, correlation.first());
+        final double second = valueOf(candidate, correlation.second());
+
+        return correlation.appliesTo(first, second);
     }
 
     /**
@@ -205,5 +208,15 @@ public final class Linkage {
         }
 
         return Objects.equals(first, second);
+    }
+
+    /**
+     * @return The value of the feature, for an enum the position of the literal.
+     */
+    private static double valueOf(final TypedEObject candidate, final EStructuralFeature feature) {
+        final Object value = candidate.eGet(feature);
+
+        return EClassifierHelper.toNumber(value)
+                                .doubleValue();
     }
 }

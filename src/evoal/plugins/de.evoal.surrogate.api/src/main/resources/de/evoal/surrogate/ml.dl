@@ -1,9 +1,14 @@
 import "definitions" from 'de.evoal.core.base';
+import "definitions" from 'de.evoal.core.constraints';
 
 module de.evoal.surrogate.ml {
     /**
-     * Base type for all surrogate functions.
+     * Base type for all surrogate functions. The inputs and outputs of the learning task can be
+     *   neither enums nor structured data.
      */
+    @RequiresRepresentation { representations := ['representation.real', 'representation.integer',
+                                                  'representation.boolean', 'representation.string'];
+                              features := path "/task/inputs | /task/outputs"; }
 	abstract type surrogate extends configuration {
 	}
 

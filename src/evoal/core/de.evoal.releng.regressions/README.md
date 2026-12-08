@@ -90,7 +90,9 @@ The runner prints the duration of every run (`Regression <name> (run-<n>) took <
 
 The profile also runs `HelpIT`: it starts `bin/evoal-print-help.sh` of the release and checks
 that every application lists the parameters it reads, and that no `@Commandline` names an
-application that is not installed.
+application that is not installed. `EnumRequirementsIT` starts the release with configurations that
+use enums where they are not supported, and checks that loading them fails with the message of the
+DL annotation.
 
 In the pipeline (see `REGRESSION_OPTS` in `.gitlab-ci.yml`), 2 runs start at the same
 time with 4 evaluation threads each, and every JVM is limited to 4 CPUs

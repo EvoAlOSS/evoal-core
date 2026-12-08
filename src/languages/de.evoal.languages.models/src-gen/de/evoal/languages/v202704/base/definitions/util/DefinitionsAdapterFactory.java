@@ -156,6 +156,11 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl
 				return createUntypedBaseDataDescriptionAdapter();
 			}
 			@Override
+			public Adapter caseEnumDataDescription(EnumDataDescription object)
+			{
+				return createEnumDataDescriptionAdapter();
+			}
+			@Override
 			public Adapter caseStructuredDataDescription(StructuredDataDescription object)
 			{
 				return createStructuredDataDescriptionAdapter();
@@ -433,6 +438,21 @@ public class DefinitionsAdapterFactory extends AdapterFactoryImpl
 	 * @generated
 	 */
 	public Adapter createUntypedBaseDataDescriptionAdapter()
+	{
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.definitions.EnumDataDescription <em>Enum Data Description</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see de.evoal.languages.v202704.base.definitions.EnumDataDescription
+	 * @generated
+	 */
+	public Adapter createEnumDataDescriptionAdapter()
 	{
 		return null;
 	}

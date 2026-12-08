@@ -7,8 +7,11 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -19,6 +22,7 @@ import org.apache.commons.math3.util.Pair;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
 import de.evoal.languages.v202704.base.definitions.RepresentationType;
+import de.evoal.languages.v202704.base.definitions.ScaleType;
 import de.evoal.languages.v202704.base.definitions.UntypedBaseDataDescription;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
@@ -27,6 +31,9 @@ import de.evoal.languages.v202704.ddl.DdlFactory;
 import de.evoal.languages.v202704.ol.MinimiseGoal;
 import de.evoal.languages.v202704.ol.OLFactory;
 import de.evoal.languages.v202704.ol.ProblemInstance;
+
+import de.evoal.core.api.ecore.info.FeatureScales;
+import de.evoal.core.junit.dsl.LanguageHelper;
 
 public class EClassProviderTest {
     /**
@@ -97,6 +104,59 @@ public class EClassProviderTest {
             // then
             final List<String> featureNames = featureNames(eClass);
             Assertions.assertEquals(declaredNames, featureNames);
+        }
+    }
+
+    @Nested
+    @DisplayName("given data of an enum")
+    class EnumData {
+        private final EClassProvider provider = new EClassProvider(new DynamicEClassProvider());
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+                "types: ordinal enum 'size' ( small, large ); "
+                + "data: @LowerBoundary { boundary := 0; } data 's' of enum 'size';",
+                "types: @LowerBoundary { boundary := 0; } ordinal enum 'size' ( small, large ); "
+                + "data: data 's' of enum 'size';"
+        })
+        public void aBoundaryIsAnError(final String content) {
+            // given
+            final DataDescriptionModule module = LanguageHelper.parse("test.ddl",
+                    "import \"definitions\" from 'de.evoal.core.constraints'; module test { " + content + " }");
+
+            // when
+            final IllegalStateException error = Assertions.assertThrows(IllegalStateException.class,
+                                                                        () -> provider.eClassFor(module));
+
+            // then
+            Assertions.assertEquals("Boundaries are only supported for numeric data, but data 's' is of type size.",
+                                    error.getMessage());
+        }
+
+        @Test
+        public void theFeatureHasTheLiteralsAndTheScaleOfTheEnum() {
+            // given
+            final DataDescriptionModule module = LanguageHelper.parse("test.ddl", """
+                    module test {
+                        types:
+                            ordinal enum 'size' ( small, medium, large );
+                        data:
+                            data 's' of enum 'size';
+                    }
+                    """);
+
+            // when
+            final EClass eClass = provider.eClassFor(module);
+
+            // then
+            final EStructuralFeature feature = eClass.getEStructuralFeature("s");
+            final EEnum type = Assertions.assertInstanceOf(EEnum.class, feature.getEType());
+            final List<String> literals = type.getELiterals()
+                                              .stream()
+                                              .map(ENamedElement::getName)
+                                              .toList();
+            Assertions.assertEquals(List.of("small", "medium", "large"), literals);
+            Assertions.assertEquals(ScaleType.ORDINAL, FeatureScales.scaleOf(feature));
         }
     }
 

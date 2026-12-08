@@ -220,14 +220,15 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
 		private final RuleCall cTypedBaseDataDescriptionRuleParserRuleCall_0 = (RuleCall)cAlternatives.eContents().get(0);
 		private final RuleCall cUntypedBaseDataDescriptionRuleParserRuleCall_1 = (RuleCall)cAlternatives.eContents().get(1);
-		private final RuleCall cStructuredDataDescriptionRuleParserRuleCall_2 = (RuleCall)cAlternatives.eContents().get(2);
+		private final RuleCall cEnumDataDescriptionRuleParserRuleCall_2 = (RuleCall)cAlternatives.eContents().get(2);
+		private final RuleCall cStructuredDataDescriptionRuleParserRuleCall_3 = (RuleCall)cAlternatives.eContents().get(3);
 		
 		//DataDescriptionRule returns definitions::DataDescription:
-		//    TypedBaseDataDescriptionRule | UntypedBaseDataDescriptionRule | StructuredDataDescriptionRule
+		//    TypedBaseDataDescriptionRule | UntypedBaseDataDescriptionRule | EnumDataDescriptionRule | StructuredDataDescriptionRule
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//TypedBaseDataDescriptionRule | UntypedBaseDataDescriptionRule | StructuredDataDescriptionRule
+		//TypedBaseDataDescriptionRule | UntypedBaseDataDescriptionRule | EnumDataDescriptionRule | StructuredDataDescriptionRule
 		public Alternatives getAlternatives() { return cAlternatives; }
 		
 		//TypedBaseDataDescriptionRule
@@ -236,8 +237,11 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		//UntypedBaseDataDescriptionRule
 		public RuleCall getUntypedBaseDataDescriptionRuleParserRuleCall_1() { return cUntypedBaseDataDescriptionRuleParserRuleCall_1; }
 		
+		//EnumDataDescriptionRule
+		public RuleCall getEnumDataDescriptionRuleParserRuleCall_2() { return cEnumDataDescriptionRuleParserRuleCall_2; }
+		
 		//StructuredDataDescriptionRule
-		public RuleCall getStructuredDataDescriptionRuleParserRuleCall_2() { return cStructuredDataDescriptionRuleParserRuleCall_2; }
+		public RuleCall getStructuredDataDescriptionRuleParserRuleCall_3() { return cStructuredDataDescriptionRuleParserRuleCall_3; }
 	}
 	public class TypedBaseDataDescriptionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.ddl.dsl.DataDescriptionLanguage.TypedBaseDataDescriptionRule");
@@ -250,37 +254,22 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		private final Assignment cNameAssignment_3 = (Assignment)cGroup.eContents().get(3);
 		private final RuleCall cNameStringOrIdParserRuleCall_3_0 = (RuleCall)cNameAssignment_3.eContents().get(0);
 		private final Keyword cOfKeyword_4 = (Keyword)cGroup.eContents().get(4);
-		private final Alternatives cAlternatives_5 = (Alternatives)cGroup.eContents().get(5);
-		private final Group cGroup_5_0 = (Group)cAlternatives_5.eContents().get(0);
-		private final Keyword cTypeKeyword_5_0_0 = (Keyword)cGroup_5_0.eContents().get(0);
-		private final Assignment cTypeAssignment_5_0_1 = (Assignment)cGroup_5_0.eContents().get(1);
-		private final CrossReference cTypeDataTypeTypeDefinitionCrossReference_5_0_1_0 = (CrossReference)cTypeAssignment_5_0_1.eContents().get(0);
-		private final RuleCall cTypeDataTypeTypeDefinitionQualifiedNameParserRuleCall_5_0_1_0_1 = (RuleCall)cTypeDataTypeTypeDefinitionCrossReference_5_0_1_0.eContents().get(1);
-		private final Group cGroup_5_1 = (Group)cAlternatives_5.eContents().get(1);
-		private final Keyword cEnumKeyword_5_1_0 = (Keyword)cGroup_5_1.eContents().get(0);
-		private final Assignment cTypeAssignment_5_1_1 = (Assignment)cGroup_5_1.eContents().get(1);
-		private final CrossReference cTypeEnumDefinitionCrossReference_5_1_1_0 = (CrossReference)cTypeAssignment_5_1_1.eContents().get(0);
-		private final RuleCall cTypeEnumDefinitionQualifiedNameParserRuleCall_5_1_1_0_1 = (RuleCall)cTypeEnumDefinitionCrossReference_5_1_1_0.eContents().get(1);
-		private final Keyword cSemicolonKeyword_6 = (Keyword)cGroup.eContents().get(6);
+		private final Keyword cTypeKeyword_5 = (Keyword)cGroup.eContents().get(5);
+		private final Assignment cTypeAssignment_6 = (Assignment)cGroup.eContents().get(6);
+		private final CrossReference cTypeDataTypeTypeDefinitionCrossReference_6_0 = (CrossReference)cTypeAssignment_6.eContents().get(0);
+		private final RuleCall cTypeDataTypeTypeDefinitionQualifiedNameParserRuleCall_6_0_1 = (RuleCall)cTypeDataTypeTypeDefinitionCrossReference_6_0.eContents().get(1);
+		private final Keyword cSemicolonKeyword_7 = (Keyword)cGroup.eContents().get(7);
 		
 		//TypedBaseDataDescriptionRule returns definitions::TypedBaseDataDescription:
 		//    (constraints += ConstraintRule)*
-		//    representation=RepresentationType 'data' name = StringOrId 'of'
-		//    (
-		//        ('type' type = [definitions::DataTypeTypeDefinition|QualifiedName])|
-		//        ('enum' type = [definitions::EnumDefinition|QualifiedName])
-		//    )
-		//    ';'
+		//    representation=RepresentationType 'data' name = StringOrId
+		//    'of' 'type' type = [definitions::DataTypeTypeDefinition|QualifiedName] ';'
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
 		//(constraints += ConstraintRule)*
-		//representation=RepresentationType 'data' name = StringOrId 'of'
-		//(
-		//    ('type' type = [definitions::DataTypeTypeDefinition|QualifiedName])|
-		//    ('enum' type = [definitions::EnumDefinition|QualifiedName])
-		//)
-		//';'
+		//representation=RepresentationType 'data' name = StringOrId
+		//'of' 'type' type = [definitions::DataTypeTypeDefinition|QualifiedName] ';'
 		public Group getGroup() { return cGroup; }
 		
 		//(constraints += ConstraintRule)*
@@ -307,44 +296,20 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		//'of'
 		public Keyword getOfKeyword_4() { return cOfKeyword_4; }
 		
-		//(
-		//    ('type' type = [definitions::DataTypeTypeDefinition|QualifiedName])|
-		//    ('enum' type = [definitions::EnumDefinition|QualifiedName])
-		//)
-		public Alternatives getAlternatives_5() { return cAlternatives_5; }
-		
-		//('type' type = [definitions::DataTypeTypeDefinition|QualifiedName])
-		public Group getGroup_5_0() { return cGroup_5_0; }
-		
 		//'type'
-		public Keyword getTypeKeyword_5_0_0() { return cTypeKeyword_5_0_0; }
+		public Keyword getTypeKeyword_5() { return cTypeKeyword_5; }
 		
 		//type = [definitions::DataTypeTypeDefinition|QualifiedName]
-		public Assignment getTypeAssignment_5_0_1() { return cTypeAssignment_5_0_1; }
+		public Assignment getTypeAssignment_6() { return cTypeAssignment_6; }
 		
 		//[definitions::DataTypeTypeDefinition|QualifiedName]
-		public CrossReference getTypeDataTypeTypeDefinitionCrossReference_5_0_1_0() { return cTypeDataTypeTypeDefinitionCrossReference_5_0_1_0; }
+		public CrossReference getTypeDataTypeTypeDefinitionCrossReference_6_0() { return cTypeDataTypeTypeDefinitionCrossReference_6_0; }
 		
 		//QualifiedName
-		public RuleCall getTypeDataTypeTypeDefinitionQualifiedNameParserRuleCall_5_0_1_0_1() { return cTypeDataTypeTypeDefinitionQualifiedNameParserRuleCall_5_0_1_0_1; }
-		
-		//('enum' type = [definitions::EnumDefinition|QualifiedName])
-		public Group getGroup_5_1() { return cGroup_5_1; }
-		
-		//'enum'
-		public Keyword getEnumKeyword_5_1_0() { return cEnumKeyword_5_1_0; }
-		
-		//type = [definitions::EnumDefinition|QualifiedName]
-		public Assignment getTypeAssignment_5_1_1() { return cTypeAssignment_5_1_1; }
-		
-		//[definitions::EnumDefinition|QualifiedName]
-		public CrossReference getTypeEnumDefinitionCrossReference_5_1_1_0() { return cTypeEnumDefinitionCrossReference_5_1_1_0; }
-		
-		//QualifiedName
-		public RuleCall getTypeEnumDefinitionQualifiedNameParserRuleCall_5_1_1_0_1() { return cTypeEnumDefinitionQualifiedNameParserRuleCall_5_1_1_0_1; }
+		public RuleCall getTypeDataTypeTypeDefinitionQualifiedNameParserRuleCall_6_0_1() { return cTypeDataTypeTypeDefinitionQualifiedNameParserRuleCall_6_0_1; }
 		
 		//';'
-		public Keyword getSemicolonKeyword_6() { return cSemicolonKeyword_6; }
+		public Keyword getSemicolonKeyword_7() { return cSemicolonKeyword_7; }
 	}
 	public class UntypedBaseDataDescriptionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.ddl.dsl.DataDescriptionLanguage.UntypedBaseDataDescriptionRule");
@@ -404,6 +369,70 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		
 		//';'
 		public Keyword getSemicolonKeyword_5() { return cSemicolonKeyword_5; }
+	}
+	public class EnumDataDescriptionRuleElements extends AbstractParserRuleElementFinder {
+		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.ddl.dsl.DataDescriptionLanguage.EnumDataDescriptionRule");
+		private final Group cGroup = (Group)rule.eContents().get(1);
+		private final Assignment cConstraintsAssignment_0 = (Assignment)cGroup.eContents().get(0);
+		private final RuleCall cConstraintsConstraintRuleParserRuleCall_0_0 = (RuleCall)cConstraintsAssignment_0.eContents().get(0);
+		private final Keyword cDataKeyword_1 = (Keyword)cGroup.eContents().get(1);
+		private final Assignment cNameAssignment_2 = (Assignment)cGroup.eContents().get(2);
+		private final RuleCall cNameStringOrIdParserRuleCall_2_0 = (RuleCall)cNameAssignment_2.eContents().get(0);
+		private final Keyword cOfKeyword_3 = (Keyword)cGroup.eContents().get(3);
+		private final Assignment cRepresentationAssignment_4 = (Assignment)cGroup.eContents().get(4);
+		private final RuleCall cRepresentationEnumRepresentationEnumRuleCall_4_0 = (RuleCall)cRepresentationAssignment_4.eContents().get(0);
+		private final Assignment cTypeAssignment_5 = (Assignment)cGroup.eContents().get(5);
+		private final CrossReference cTypeEnumDefinitionCrossReference_5_0 = (CrossReference)cTypeAssignment_5.eContents().get(0);
+		private final RuleCall cTypeEnumDefinitionQualifiedNameParserRuleCall_5_0_1 = (RuleCall)cTypeEnumDefinitionCrossReference_5_0.eContents().get(1);
+		private final Keyword cSemicolonKeyword_6 = (Keyword)cGroup.eContents().get(6);
+		
+		//EnumDataDescriptionRule returns definitions::EnumDataDescription:
+		//    (constraints += ConstraintRule)*
+		//    'data' name = StringOrId
+		//    'of' representation = EnumRepresentation type = [definitions::EnumDefinition|QualifiedName] ';'
+		//;
+		@Override public ParserRule getRule() { return rule; }
+		
+		//(constraints += ConstraintRule)*
+		//'data' name = StringOrId
+		//'of' representation = EnumRepresentation type = [definitions::EnumDefinition|QualifiedName] ';'
+		public Group getGroup() { return cGroup; }
+		
+		//(constraints += ConstraintRule)*
+		public Assignment getConstraintsAssignment_0() { return cConstraintsAssignment_0; }
+		
+		//ConstraintRule
+		public RuleCall getConstraintsConstraintRuleParserRuleCall_0_0() { return cConstraintsConstraintRuleParserRuleCall_0_0; }
+		
+		//'data'
+		public Keyword getDataKeyword_1() { return cDataKeyword_1; }
+		
+		//name = StringOrId
+		public Assignment getNameAssignment_2() { return cNameAssignment_2; }
+		
+		//StringOrId
+		public RuleCall getNameStringOrIdParserRuleCall_2_0() { return cNameStringOrIdParserRuleCall_2_0; }
+		
+		//'of'
+		public Keyword getOfKeyword_3() { return cOfKeyword_3; }
+		
+		//representation = EnumRepresentation
+		public Assignment getRepresentationAssignment_4() { return cRepresentationAssignment_4; }
+		
+		//EnumRepresentation
+		public RuleCall getRepresentationEnumRepresentationEnumRuleCall_4_0() { return cRepresentationEnumRepresentationEnumRuleCall_4_0; }
+		
+		//type = [definitions::EnumDefinition|QualifiedName]
+		public Assignment getTypeAssignment_5() { return cTypeAssignment_5; }
+		
+		//[definitions::EnumDefinition|QualifiedName]
+		public CrossReference getTypeEnumDefinitionCrossReference_5_0() { return cTypeEnumDefinitionCrossReference_5_0; }
+		
+		//QualifiedName
+		public RuleCall getTypeEnumDefinitionQualifiedNameParserRuleCall_5_0_1() { return cTypeEnumDefinitionQualifiedNameParserRuleCall_5_0_1; }
+		
+		//';'
+		public Keyword getSemicolonKeyword_6() { return cSemicolonKeyword_6; }
 	}
 	public class StructuredDataDescriptionRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.ddl.dsl.DataDescriptionLanguage.StructuredDataDescriptionRule");
@@ -563,6 +592,25 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		//'quotient'
 		public Keyword getQuotientQuotientKeyword_3_0() { return cQuotientQuotientKeyword_3_0; }
 	}
+	public class EnumRepresentationElements extends AbstractElementFinder.AbstractEnumRuleElementFinder {
+		private final EnumRule rule = (EnumRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.ddl.dsl.DataDescriptionLanguage.EnumRepresentation");
+		private final EnumLiteralDeclaration cEnumEnumLiteralDeclaration = (EnumLiteralDeclaration)rule.eContents().get(1);
+		private final Keyword cEnumEnumKeyword_0 = (Keyword)cEnumEnumLiteralDeclaration.eContents().get(0);
+		
+		///**
+		// * The representation of enum data: the keyword 'enum' after 'of'.
+		// */
+		//enum EnumRepresentation returns definitions::RepresentationType:
+		//    Enum = 'enum'
+		//;
+		public EnumRule getRule() { return rule; }
+		
+		//Enum = 'enum'
+		public EnumLiteralDeclaration getEnumEnumLiteralDeclaration() { return cEnumEnumLiteralDeclaration; }
+		
+		//'enum'
+		public Keyword getEnumEnumKeyword_0() { return cEnumEnumKeyword_0; }
+	}
 	
 	private final DataDescriptionModelRuleElements pDataDescriptionModelRule;
 	private final RepresentationTypeElements eRepresentationType;
@@ -572,6 +620,8 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	private final DataDescriptionRuleElements pDataDescriptionRule;
 	private final TypedBaseDataDescriptionRuleElements pTypedBaseDataDescriptionRule;
 	private final UntypedBaseDataDescriptionRuleElements pUntypedBaseDataDescriptionRule;
+	private final EnumDataDescriptionRuleElements pEnumDataDescriptionRule;
+	private final EnumRepresentationElements eEnumRepresentation;
 	private final StructuredDataDescriptionRuleElements pStructuredDataDescriptionRule;
 	
 	private final Grammar grammar;
@@ -595,6 +645,8 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 		this.pDataDescriptionRule = new DataDescriptionRuleElements();
 		this.pTypedBaseDataDescriptionRule = new TypedBaseDataDescriptionRuleElements();
 		this.pUntypedBaseDataDescriptionRule = new UntypedBaseDataDescriptionRuleElements();
+		this.pEnumDataDescriptionRule = new EnumDataDescriptionRuleElements();
+		this.eEnumRepresentation = new EnumRepresentationElements();
 		this.pStructuredDataDescriptionRule = new StructuredDataDescriptionRuleElements();
 	}
 	
@@ -698,7 +750,7 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	}
 	
 	//DataDescriptionRule returns definitions::DataDescription:
-	//    TypedBaseDataDescriptionRule | UntypedBaseDataDescriptionRule | StructuredDataDescriptionRule
+	//    TypedBaseDataDescriptionRule | UntypedBaseDataDescriptionRule | EnumDataDescriptionRule | StructuredDataDescriptionRule
 	//;
 	public DataDescriptionRuleElements getDataDescriptionRuleAccess() {
 		return pDataDescriptionRule;
@@ -710,12 +762,8 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	
 	//TypedBaseDataDescriptionRule returns definitions::TypedBaseDataDescription:
 	//    (constraints += ConstraintRule)*
-	//    representation=RepresentationType 'data' name = StringOrId 'of'
-	//    (
-	//        ('type' type = [definitions::DataTypeTypeDefinition|QualifiedName])|
-	//        ('enum' type = [definitions::EnumDefinition|QualifiedName])
-	//    )
-	//    ';'
+	//    representation=RepresentationType 'data' name = StringOrId
+	//    'of' 'type' type = [definitions::DataTypeTypeDefinition|QualifiedName] ';'
 	//;
 	public TypedBaseDataDescriptionRuleElements getTypedBaseDataDescriptionRuleAccess() {
 		return pTypedBaseDataDescriptionRule;
@@ -739,6 +787,33 @@ public class DataDescriptionLanguageGrammarAccess extends AbstractElementFinder.
 	
 	public ParserRule getUntypedBaseDataDescriptionRuleRule() {
 		return getUntypedBaseDataDescriptionRuleAccess().getRule();
+	}
+	
+	//EnumDataDescriptionRule returns definitions::EnumDataDescription:
+	//    (constraints += ConstraintRule)*
+	//    'data' name = StringOrId
+	//    'of' representation = EnumRepresentation type = [definitions::EnumDefinition|QualifiedName] ';'
+	//;
+	public EnumDataDescriptionRuleElements getEnumDataDescriptionRuleAccess() {
+		return pEnumDataDescriptionRule;
+	}
+	
+	public ParserRule getEnumDataDescriptionRuleRule() {
+		return getEnumDataDescriptionRuleAccess().getRule();
+	}
+	
+	///**
+	// * The representation of enum data: the keyword 'enum' after 'of'.
+	// */
+	//enum EnumRepresentation returns definitions::RepresentationType:
+	//    Enum = 'enum'
+	//;
+	public EnumRepresentationElements getEnumRepresentationAccess() {
+		return eEnumRepresentation;
+	}
+	
+	public EnumRule getEnumRepresentationRule() {
+		return getEnumRepresentationAccess().getRule();
 	}
 	
 	//StructuredDataDescriptionRule returns definitions::StructuredDataDescription:

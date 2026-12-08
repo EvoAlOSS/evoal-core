@@ -93,6 +93,76 @@ public final class ValueDrawer {
     }
 
     /**
+     * @param lower The lowest value.
+     * @param upper The highest value.
+     * @param current The value that is not drawn.
+     * @param randomness The source of the random numbers.
+     * @return A value drawn uniformly from the other values, the current one if there is no other.
+     */
+    public static long drawOther(final long lower,
+                                 final long upper,
+                                 final long current,
+                                 final @NonNull RandomGenerator randomness) {
+        if(current < lower || current > upper) {
+            return randomness.nextLong(lower, upper + 1);
+        }
+
+        if(lower == upper) {
+            return current;
+        }
+
+        final long drawn = randomness.nextLong(lower, upper);
+
+        return drawn < current ? drawn : drawn + 1;
+    }
+
+    /**
+     * Draws a value other than the current one for the attribute, which has to pass
+     *   {@link #problemOf}. An attribute with a single possible value keeps it. A real attribute
+     *   gets any value, since it practically never gets the same one again.
+     *
+     * @param attribute The attribute.
+     * @param current The current value.
+     * @param randomness The source of the random numbers.
+     * @return The value, of the Java type of the attribute.
+     */
+    public Object drawOther(final @NonNull EAttribute attribute,
+                            final @NonNull Object current,
+                            final @NonNull RandomGenerator randomness) {
+        final EClassifier type = attribute.getEType();
+
+        if(EClassifierHelper.isBoolean(type)) {
+            return !((Boolean) current);
+        }
+
+        if(type instanceof EEnum eEnum) {
+            final List<EEnumLiteral> literals = eEnum.getELiterals();
+            final int position = positionOf(current, literals);
+            final int other = (int) drawOther(0, literals.size() - 1, position, randomness);
+
+            return literals.get(other)
+                           .getInstance();
+        }
+
+        if(EClassifierHelper.isInteger(type)) {
+            final FeatureBoundaries.Boundaries bounds = boundaries.get(attribute);
+            final long lower = lowestInteger(bounds);
+            final long upper = highestInteger(bounds);
+
+            return (int) drawOther(lower, upper, (Integer) current, randomness);
+        }
+
+        return draw(attribute, randomness);
+    }
+
+    private static int positionOf(final Object literal, final List<EEnumLiteral> literals) {
+        return literals.stream()
+                       .map(EEnumLiteral::getInstance)
+                       .toList()
+                       .indexOf(literal);
+    }
+
+    /**
      * @return Why no value can be drawn for the attribute, or empty if one can: its type is no
      *   boolean, int, real or enum, or an integer attribute has no integer within its boundaries.
      */

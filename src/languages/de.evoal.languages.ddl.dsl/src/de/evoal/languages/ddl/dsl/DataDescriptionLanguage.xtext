@@ -42,17 +42,13 @@ BaseDataTypeTypeDefinitionRule returns definitions::DataTypeTypeDefinition:
 ;
 
 DataDescriptionRule returns definitions::DataDescription:
-	TypedBaseDataDescriptionRule | UntypedBaseDataDescriptionRule | StructuredDataDescriptionRule
+	TypedBaseDataDescriptionRule | UntypedBaseDataDescriptionRule | EnumDataDescriptionRule | StructuredDataDescriptionRule
 ;
 
 TypedBaseDataDescriptionRule returns definitions::TypedBaseDataDescription:
 	(constraints += ConstraintRule)*
-	representation=RepresentationType 'data' name = StringOrId 'of'
-	(
-		('type' type = [definitions::DataTypeTypeDefinition|QualifiedName])|
-		('enum' type = [definitions::EnumDefinition|QualifiedName])
-	)
-	';'
+	representation=RepresentationType 'data' name = StringOrId
+	'of' 'type' type = [definitions::DataTypeTypeDefinition|QualifiedName] ';'
 ;
 
 /**
@@ -62,6 +58,19 @@ UntypedBaseDataDescriptionRule returns definitions::UntypedBaseDataDescription:
 	(constraints += ConstraintRule)*
  (scale = ScaleType)? representation=RepresentationType 'data' name = StringOrId
  ';'
+;
+
+EnumDataDescriptionRule returns definitions::EnumDataDescription:
+	(constraints += ConstraintRule)*
+	'data' name = StringOrId
+	'of' representation = EnumRepresentation type = [definitions::EnumDefinition|QualifiedName] ';'
+;
+
+/**
+ * The representation of enum data: the keyword 'enum' after 'of'.
+ */
+enum EnumRepresentation returns definitions::RepresentationType:
+	Enum = 'enum'
 ;
 
 StructuredDataDescriptionRule returns definitions::StructuredDataDescription:

@@ -16,6 +16,7 @@ import de.evoal.languages.v202704.base.definitions.DataTypeTypeDefinition;
 import de.evoal.languages.v202704.base.definitions.Definition;
 import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
 import de.evoal.languages.v202704.base.definitions.DefinitionsPackage;
+import de.evoal.languages.v202704.base.definitions.EnumDataDescription;
 import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
@@ -192,6 +193,13 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	private EClass untypedBaseDataDescriptionEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass enumDataDescriptionEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -660,6 +668,28 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
+	public EClass getEnumDataDescription()
+	{
+		return enumDataDescriptionEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getEnumDataDescription_Type()
+	{
+		return (EReference)enumDataDescriptionEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getStructuredDataDescription()
 	{
 		return structuredDataDescriptionEClass;
@@ -862,6 +892,9 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 
 		untypedBaseDataDescriptionEClass = createEClass(UNTYPED_BASE_DATA_DESCRIPTION);
 
+		enumDataDescriptionEClass = createEClass(ENUM_DATA_DESCRIPTION);
+		createEReference(enumDataDescriptionEClass, ENUM_DATA_DESCRIPTION__TYPE);
+
 		structuredDataDescriptionEClass = createEClass(STRUCTURED_DATA_DESCRIPTION);
 		createEReference(structuredDataDescriptionEClass, STRUCTURED_DATA_DESCRIPTION__TYPE);
 
@@ -932,6 +965,7 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		typedBaseDataDescriptionEClass.getESuperTypes().add(this.getBaseDataDescription());
 		untypedBaseDataDescriptionEClass.getESuperTypes().add(this.getBaseDataDescription());
 		untypedBaseDataDescriptionEClass.getESuperTypes().add(this.getScaledDefinition());
+		enumDataDescriptionEClass.getESuperTypes().add(this.getBaseDataDescription());
 		structuredDataDescriptionEClass.getESuperTypes().add(this.getDataDescription());
 		functionDefinitionEClass.getESuperTypes().add(this.getDefinition());
 		parameterEClass.getESuperTypes().add(this.getDefinition());
@@ -972,7 +1006,7 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		initEClass(enumLiteralDefinitionEClass, EnumLiteralDefinition.class, "EnumLiteralDefinition", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
 		initEClass(enumDefinitionEClass, EnumDefinition.class, "EnumDefinition", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEReference(getEnumDefinition_Literals(), this.getEnumLiteralDefinition(), null, "literals", null, 0, -1, EnumDefinition.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
+		initEReference(getEnumDefinition_Literals(), this.getEnumLiteralDefinition(), null, "literals", null, 0, -1, EnumDefinition.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(dataTypeDefinitionEClass, DataTypeDefinition.class, "DataTypeDefinition", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
@@ -986,11 +1020,16 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		addEOperation(baseDataDescriptionEClass, this.getScaleType(), "getScale", 1, 1, IS_UNIQUE, IS_ORDERED);
 
 		initEClass(typedBaseDataDescriptionEClass, TypedBaseDataDescription.class, "TypedBaseDataDescription", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEReference(getTypedBaseDataDescription_Type(), this.getDefinition(), null, "type", null, 1, 1, TypedBaseDataDescription.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getTypedBaseDataDescription_Type(), this.getDataTypeTypeDefinition(), null, "type", null, 1, 1, TypedBaseDataDescription.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		addEOperation(typedBaseDataDescriptionEClass, this.getScaleType(), "getScale", 1, 1, IS_UNIQUE, IS_ORDERED);
 
 		initEClass(untypedBaseDataDescriptionEClass, UntypedBaseDataDescription.class, "UntypedBaseDataDescription", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+
+		initEClass(enumDataDescriptionEClass, EnumDataDescription.class, "EnumDataDescription", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getEnumDataDescription_Type(), this.getEnumDefinition(), null, "type", null, 1, 1, EnumDataDescription.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		addEOperation(enumDataDescriptionEClass, this.getScaleType(), "getScale", 1, 1, IS_UNIQUE, IS_ORDERED);
 
 		initEClass(structuredDataDescriptionEClass, StructuredDataDescription.class, "StructuredDataDescription", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getStructuredDataDescription_Type(), this.getClassDefinition(), null, "type", null, 1, 1, StructuredDataDescription.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1019,6 +1058,7 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		addEEnumLiteral(representationTypeEEnum, RepresentationType.INTEGER);
 		addEEnumLiteral(representationTypeEEnum, RepresentationType.BOOLEAN);
 		addEEnumLiteral(representationTypeEEnum, RepresentationType.STRING);
+		addEEnumLiteral(representationTypeEEnum, RepresentationType.ENUM);
 
 		// Create resource
 		createResource(eNS_URI);

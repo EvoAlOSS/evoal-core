@@ -34,12 +34,12 @@ public interface EnumDefinition extends TypeDefinition, ScaledDefinition
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * List of enum literals.
+	 * The enum literals in their order.
 	 * 
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Literals</em>' containment reference list.
 	 * @see de.evoal.languages.v202704.base.definitions.DefinitionsPackage#getEnumDefinition_Literals()
-	 * @model containment="true" ordered="false"
+	 * @model containment="true"
 	 *        annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
 	 * @generated
 	 */

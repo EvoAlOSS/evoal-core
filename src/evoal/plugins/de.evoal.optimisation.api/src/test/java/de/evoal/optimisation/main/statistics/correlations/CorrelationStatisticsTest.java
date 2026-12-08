@@ -22,6 +22,7 @@ import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 import de.evoal.models.v202704.optimisation.memory.Rank;
 
+import de.evoal.optimisation.EnumSpaces;
 import de.evoal.optimisation.api.correlations.Correlation;
 import de.evoal.optimisation.api.correlations.CorrelationKind;
 import de.evoal.optimisation.api.correlations.CorrelationRange;
@@ -103,6 +104,34 @@ public class CorrelationStatisticsTest {
             Assertions.assertEquals(3L, record[4]);
             Assertions.assertEquals(1.0, (Double) record[5], 1e-12);
             Assertions.assertEquals(0.1, (Double) record[6], 1e-12);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a correlation of an ordinal enum")
+    class EnumCorrelation {
+        @Test
+        public void thePositionsOfTheLiteralsAreItsValues() {
+            // given
+            final EnumSpaces enums = new EnumSpaces();
+            final Correlation rank = new Correlation(1, enums.c, enums.s, 1.0, null, null, CorrelationKind.RANK);
+            final CorrelationStatistics statistics = new CorrelationStatistics(List.of(rank), true, false);
+            final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
+            final Rank members = MemoryFactory.eINSTANCE.createRank();
+            final List<TypedEObject> rows = List.of(enums.row("blue", "large"), enums.row("red", "small"),
+                                                    enums.row("green", "medium"));
+            for(final TypedEObject row : rows) {
+                final IndividualRecord individual = MemoryFactory.eINSTANCE.createIndividualRecord();
+                individual.setInput(row);
+                members.getMembers().add(individual);
+            }
+            iteration.getRanks().add(members);
+
+            // when
+            final Object[] record = statistics.toRecord(iteration);
+
+            // then
+            Assertions.assertEquals(1.0, (Double) record[2], 1e-12);
         }
     }
 

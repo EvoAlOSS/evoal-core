@@ -18,6 +18,8 @@ import jakarta.inject.Named;
 import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import weka.core.Attribute;
@@ -35,8 +37,9 @@ import de.evoal.models.core.ecore.TypedEObject;
  * Writes the features of the space to an ARFF file, one row per object. A file named
  *   {@code .arff.gz} is compressed. The relation is named after the file without {@code .arff}
  *   and {@code .gz}. A number feature becomes a numeric attribute, a boolean feature a nominal
- *   attribute with the values {@code false} and {@code true}, a string feature a string
- *   attribute. A feature without a value (unset) is written as the missing value {@code ?}.
+ *   attribute with the values {@code false} and {@code true}, an enum feature a nominal attribute
+ *   with the literals of the enum, a string feature a string attribute. A feature without a value
+ *   (unset) is written as the missing value {@code ?}.
  *   Weka stores a missing value as NaN, so a real NaN is written as {@code ?}, too, and is
  *   missing when the file is read.
  * <p>
@@ -83,7 +86,7 @@ public class ArffEObjectWriter implements EObjectWriter {
 
             if(isMissing(value)) {
                 row.add("?");
-            } else if(EClassifierHelper.isString(type)) {
+            } else if(EClassifierHelper.isString(type) || type instanceof EEnum) {
                 final String text = value.toString();
                 final String quoted = Utils.quote(text);
                 row.add(quoted);
@@ -105,7 +108,7 @@ public class ArffEObjectWriter implements EObjectWriter {
 
     /**
      * @return The attribute of a feature.
-     * @throws EvoalIOException if the feature is neither a number, a boolean nor a string.
+     * @throws EvoalIOException if the feature is neither a number, a boolean, an enum nor a string.
      */
     private static Attribute attributeOf(final EStructuralFeature feature) throws EvoalIOException {
         final EClassifier type = feature.getEType();
@@ -117,6 +120,13 @@ public class ArffEObjectWriter implements EObjectWriter {
             final List<String> truthValues = List.of(Boolean.FALSE.toString(), Boolean.TRUE.toString());
 
             return new Attribute(name, truthValues);
+        } else if(type instanceof EEnum eEnum) {
+            final List<String> literals = eEnum.getELiterals()
+                                               .stream()
+                                               .map(EEnumLiteral::getName)
+                                               .toList();
+
+            return new Attribute(name, literals);
         } else if(EClassifierHelper.isString(type)) {
             return new Attribute(name, (List<String>) null);
         }

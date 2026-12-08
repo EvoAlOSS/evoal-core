@@ -59,6 +59,64 @@ public class CorrelationTransferTest {
     }
 
     @Nested
+    @DisplayName("given an ordinal enum with five literals that is correlated with x")
+    class OrdinalEnum {
+        private final EAttribute e = Candidates.enumeration("e", "tiny", "small", "medium", "large", "huge");
+
+        private final EAttribute number = bounded(Candidates.real("number"), -1.0, 1.0);
+
+        private final Space enums = Candidates.space(e, number);
+
+        private final Correlation correlation = new Correlation(1, number, e, 1.0, null, null, CorrelationKind.RANK);
+
+        private TypedEObject point(final double value, final String literal) {
+            final TypedEObject point = enums.newEObject();
+            point.eSet(number, value);
+            point.eSet(e, Candidates.literal(e, literal));
+
+            return point;
+        }
+
+        @Test
+        public void aChangeOfTheNumberMovesTheEnumByTheRoundedPositions() {
+            // given: a quarter of the range of the number, so one of the four steps of the enum
+            final TypedEObject after = point(0.6, "small");
+
+            // when
+            final List<String> propagated = transfer(0.0, correlation).propagate(point(0.0, "small"), after, 1);
+
+            // then
+            Assertions.assertSame(Candidates.literal(e, "medium"), after.eGet(e));
+            Assertions.assertEquals(List.of("e from number (1.0)"), propagated);
+        }
+
+        @Test
+        public void aChangeOfTheEnumMovesTheNumber() {
+            // given
+            final TypedEObject after = point(0.0, "large");
+
+            // when
+            transfer(0.0, correlation).propagate(point(0.0, "small"), after, 1);
+
+            // then
+            Assertions.assertEquals(1.0, after.eGet(number));
+        }
+
+        @Test
+        public void theEnumStaysAtItsLastLiteral() {
+            // given
+            final TypedEObject after = point(1.0, "huge");
+
+            // when
+            final List<String> propagated = transfer(0.0, correlation).propagate(point(0.0, "huge"), after, 1);
+
+            // then
+            Assertions.assertSame(Candidates.literal(e, "huge"), after.eGet(e));
+            Assertions.assertEquals(List.of(), propagated);
+        }
+    }
+
+    @Nested
     @DisplayName("given a mutation of x from 0 to 0.5 (a quarter of its range)")
     class Propagation {
         private final TypedEObject before = point(0.0, 5.0, 1);

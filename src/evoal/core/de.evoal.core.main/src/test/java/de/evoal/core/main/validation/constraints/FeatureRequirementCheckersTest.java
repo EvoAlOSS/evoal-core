@@ -54,6 +54,56 @@ public class FeatureRequirementCheckersTest {
     }
 
     @Nested
+    @DisplayName("given requirements on data of an ordinal enum")
+    public class GivenAnEnum {
+        private static final String ENUMS = "../enums";
+
+        @Test
+        public void itNeedsNoBoundaries() {
+            // given
+            final RequiresBoundariesChecker checker = new RequiresBoundariesChecker(ENUMS, true, true);
+
+            // when
+            final ConstraintCheck check = checker.check(mover);
+
+            // then
+            Assertions.assertInstanceOf(ConstraintCheck.Satisfied.class, check);
+        }
+
+        @Test
+        public void itHasTheRepresentationEnum() {
+            // given
+            final RequiresRepresentationChecker enums =
+                    new RequiresRepresentationChecker(ENUMS, List.of(RepresentationType.ENUM));
+            final RequiresRepresentationChecker strings =
+                    new RequiresRepresentationChecker(ENUMS, List.of(RepresentationType.STRING));
+
+            // when
+            final ConstraintCheck enumCheck = enums.check(mover);
+            final ConstraintCheck stringCheck = strings.check(mover);
+
+            // then
+            Assertions.assertInstanceOf(ConstraintCheck.Satisfied.class, enumCheck);
+            assertViolated(stringCheck, "needs string data, but 's' is enum data");
+        }
+
+        @Test
+        public void itHasTheScaleOfItsEnum() {
+            // given
+            final RequiresScaleChecker ordinal = new RequiresScaleChecker(ENUMS, ScaleType.ORDINAL);
+            final RequiresScaleChecker cardinal = new RequiresScaleChecker(ENUMS, ScaleType.CARDINAL);
+
+            // when
+            final ConstraintCheck ordinalCheck = ordinal.check(mover);
+            final ConstraintCheck cardinalCheck = cardinal.check(mover);
+
+            // then
+            Assertions.assertInstanceOf(ConstraintCheck.Satisfied.class, ordinalCheck);
+            Assertions.assertInstanceOf(ConstraintCheck.Violated.class, cardinalCheck);
+        }
+    }
+
+    @Nested
     @DisplayName("given a boundary requirement on the mover")
     public class GivenABoundaryRequirement {
         @Test

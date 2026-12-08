@@ -301,10 +301,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__25;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:21:7: ( 'enum' )
-            // InternalDataDescriptionLanguage.g:21:9: 'enum'
+            // InternalDataDescriptionLanguage.g:21:7: ( 'instance' )
+            // InternalDataDescriptionLanguage.g:21:9: 'instance'
             {
-            match("enum"); 
+            match("instance"); 
 
 
             }
@@ -322,10 +322,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__26;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:22:7: ( 'instance' )
-            // InternalDataDescriptionLanguage.g:22:9: 'instance'
+            // InternalDataDescriptionLanguage.g:22:7: ( 'OR' )
+            // InternalDataDescriptionLanguage.g:22:9: 'OR'
             {
-            match("instance"); 
+            match("OR"); 
 
 
             }
@@ -343,10 +343,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__27;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:23:7: ( 'OR' )
-            // InternalDataDescriptionLanguage.g:23:9: 'OR'
+            // InternalDataDescriptionLanguage.g:23:7: ( 'XOR' )
+            // InternalDataDescriptionLanguage.g:23:9: 'XOR'
             {
-            match("OR"); 
+            match("XOR"); 
 
 
             }
@@ -364,10 +364,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__28;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:24:7: ( 'XOR' )
-            // InternalDataDescriptionLanguage.g:24:9: 'XOR'
+            // InternalDataDescriptionLanguage.g:24:7: ( 'AND' )
+            // InternalDataDescriptionLanguage.g:24:9: 'AND'
             {
-            match("XOR"); 
+            match("AND"); 
 
 
             }
@@ -385,11 +385,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__29;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:25:7: ( 'AND' )
-            // InternalDataDescriptionLanguage.g:25:9: 'AND'
+            // InternalDataDescriptionLanguage.g:25:7: ( '!' )
+            // InternalDataDescriptionLanguage.g:25:9: '!'
             {
-            match("AND"); 
-
+            match('!'); 
 
             }
 
@@ -406,10 +405,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__30;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:26:7: ( '!' )
-            // InternalDataDescriptionLanguage.g:26:9: '!'
+            // InternalDataDescriptionLanguage.g:26:7: ( '^' )
+            // InternalDataDescriptionLanguage.g:26:9: '^'
             {
-            match('!'); 
+            match('^'); 
 
             }
 
@@ -426,10 +425,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__31;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:27:7: ( '^' )
-            // InternalDataDescriptionLanguage.g:27:9: '^'
+            // InternalDataDescriptionLanguage.g:27:7: ( '(' )
+            // InternalDataDescriptionLanguage.g:27:9: '('
             {
-            match('^'); 
+            match('('); 
 
             }
 
@@ -446,10 +445,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__32;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:28:7: ( '(' )
-            // InternalDataDescriptionLanguage.g:28:9: '('
+            // InternalDataDescriptionLanguage.g:28:7: ( ')' )
+            // InternalDataDescriptionLanguage.g:28:9: ')'
             {
-            match('('); 
+            match(')'); 
 
             }
 
@@ -466,10 +465,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__33;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:29:7: ( ')' )
-            // InternalDataDescriptionLanguage.g:29:9: ')'
+            // InternalDataDescriptionLanguage.g:29:7: ( '[' )
+            // InternalDataDescriptionLanguage.g:29:9: '['
             {
-            match(')'); 
+            match('['); 
 
             }
 
@@ -486,10 +485,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__34;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:30:7: ( '[' )
-            // InternalDataDescriptionLanguage.g:30:9: '['
+            // InternalDataDescriptionLanguage.g:30:7: ( ',' )
+            // InternalDataDescriptionLanguage.g:30:9: ','
             {
-            match('['); 
+            match(','); 
 
             }
 
@@ -506,10 +505,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__35;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:31:7: ( ',' )
-            // InternalDataDescriptionLanguage.g:31:9: ','
+            // InternalDataDescriptionLanguage.g:31:7: ( ']' )
+            // InternalDataDescriptionLanguage.g:31:9: ']'
             {
-            match(','); 
+            match(']'); 
 
             }
 
@@ -526,10 +525,11 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__36;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:32:7: ( ']' )
-            // InternalDataDescriptionLanguage.g:32:9: ']'
+            // InternalDataDescriptionLanguage.g:32:7: ( 'path' )
+            // InternalDataDescriptionLanguage.g:32:9: 'path'
             {
-            match(']'); 
+            match("path"); 
+
 
             }
 
@@ -546,10 +546,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__37;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:33:7: ( 'path' )
-            // InternalDataDescriptionLanguage.g:33:9: 'path'
+            // InternalDataDescriptionLanguage.g:33:7: ( 'self' )
+            // InternalDataDescriptionLanguage.g:33:9: 'self'
             {
-            match("path"); 
+            match("self"); 
 
 
             }
@@ -567,11 +567,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__38;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:34:7: ( 'self' )
-            // InternalDataDescriptionLanguage.g:34:9: 'self'
+            // InternalDataDescriptionLanguage.g:34:7: ( '.' )
+            // InternalDataDescriptionLanguage.g:34:9: '.'
             {
-            match("self"); 
-
+            match('.'); 
 
             }
 
@@ -588,10 +587,11 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__39;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:35:7: ( '.' )
-            // InternalDataDescriptionLanguage.g:35:9: '.'
+            // InternalDataDescriptionLanguage.g:35:7: ( ':=' )
+            // InternalDataDescriptionLanguage.g:35:9: ':='
             {
-            match('.'); 
+            match(":="); 
+
 
             }
 
@@ -608,11 +608,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__40;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:36:7: ( ':=' )
-            // InternalDataDescriptionLanguage.g:36:9: ':='
+            // InternalDataDescriptionLanguage.g:36:7: ( '\\u00B5' )
+            // InternalDataDescriptionLanguage.g:36:9: '\\u00B5'
             {
-            match(":="); 
-
+            match('\u00B5'); 
 
             }
 
@@ -629,10 +628,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__41;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:37:7: ( '\\u00B5' )
-            // InternalDataDescriptionLanguage.g:37:9: '\\u00B5'
+            // InternalDataDescriptionLanguage.g:37:7: ( '\\u03BC' )
+            // InternalDataDescriptionLanguage.g:37:9: '\\u03BC'
             {
-            match('\u00B5'); 
+            match('\u03BC'); 
 
             }
 
@@ -649,10 +648,11 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__42;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:38:7: ( '\\u03BC' )
-            // InternalDataDescriptionLanguage.g:38:9: '\\u03BC'
+            // InternalDataDescriptionLanguage.g:38:7: ( 'true' )
+            // InternalDataDescriptionLanguage.g:38:9: 'true'
             {
-            match('\u03BC'); 
+            match("true"); 
+
 
             }
 
@@ -669,10 +669,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__43;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:39:7: ( 'true' )
-            // InternalDataDescriptionLanguage.g:39:9: 'true'
+            // InternalDataDescriptionLanguage.g:39:7: ( 'false' )
+            // InternalDataDescriptionLanguage.g:39:9: 'false'
             {
-            match("true"); 
+            match("false"); 
 
 
             }
@@ -690,11 +690,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__44;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:40:7: ( 'false' )
-            // InternalDataDescriptionLanguage.g:40:9: 'false'
+            // InternalDataDescriptionLanguage.g:40:7: ( '@' )
+            // InternalDataDescriptionLanguage.g:40:9: '@'
             {
-            match("false"); 
-
+            match('@'); 
 
             }
 
@@ -711,10 +710,11 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = T__45;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:41:7: ( '@' )
-            // InternalDataDescriptionLanguage.g:41:9: '@'
+            // InternalDataDescriptionLanguage.g:41:7: ( 'enum' )
+            // InternalDataDescriptionLanguage.g:41:9: 'enum'
             {
-            match('@'); 
+            match("enum"); 
+
 
             }
 
@@ -1162,8 +1162,8 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
     // $ANTLR start "RULE_DIGIT"
     public final void mRULE_DIGIT() throws RecognitionException {
         try {
-            // InternalDataDescriptionLanguage.g:3170:21: ( '0' .. '9' )
-            // InternalDataDescriptionLanguage.g:3170:23: '0' .. '9'
+            // InternalDataDescriptionLanguage.g:3276:21: ( '0' .. '9' )
+            // InternalDataDescriptionLanguage.g:3276:23: '0' .. '9'
             {
             matchRange('0','9'); 
 
@@ -1178,8 +1178,8 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
     // $ANTLR start "RULE_EXPONENT"
     public final void mRULE_EXPONENT() throws RecognitionException {
         try {
-            // InternalDataDescriptionLanguage.g:3172:24: ( ( 'e' | 'E' ) ( '+' | '-' )? ( RULE_DIGIT )+ )
-            // InternalDataDescriptionLanguage.g:3172:26: ( 'e' | 'E' ) ( '+' | '-' )? ( RULE_DIGIT )+
+            // InternalDataDescriptionLanguage.g:3278:24: ( ( 'e' | 'E' ) ( '+' | '-' )? ( RULE_DIGIT )+ )
+            // InternalDataDescriptionLanguage.g:3278:26: ( 'e' | 'E' ) ( '+' | '-' )? ( RULE_DIGIT )+
             {
             if ( input.LA(1)=='E'||input.LA(1)=='e' ) {
                 input.consume();
@@ -1190,7 +1190,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
                 recover(mse);
                 throw mse;}
 
-            // InternalDataDescriptionLanguage.g:3172:36: ( '+' | '-' )?
+            // InternalDataDescriptionLanguage.g:3278:36: ( '+' | '-' )?
             int alt1=2;
             int LA1_0 = input.LA(1);
 
@@ -1216,7 +1216,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
 
             }
 
-            // InternalDataDescriptionLanguage.g:3172:47: ( RULE_DIGIT )+
+            // InternalDataDescriptionLanguage.g:3278:47: ( RULE_DIGIT )+
             int cnt2=0;
             loop2:
             do {
@@ -1230,7 +1230,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
 
                 switch (alt2) {
             	case 1 :
-            	    // InternalDataDescriptionLanguage.g:3172:47: RULE_DIGIT
+            	    // InternalDataDescriptionLanguage.g:3278:47: RULE_DIGIT
             	    {
             	    mRULE_DIGIT(); 
 
@@ -1260,8 +1260,8 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = RULE_ID;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:3174:9: ( ( 'a' .. 'z' | 'A' .. 'Z' | '_' ) ( 'a' .. 'z' | 'A' .. 'Z' | '_' | '0' .. '9' )* )
-            // InternalDataDescriptionLanguage.g:3174:11: ( 'a' .. 'z' | 'A' .. 'Z' | '_' ) ( 'a' .. 'z' | 'A' .. 'Z' | '_' | '0' .. '9' )*
+            // InternalDataDescriptionLanguage.g:3280:9: ( ( 'a' .. 'z' | 'A' .. 'Z' | '_' ) ( 'a' .. 'z' | 'A' .. 'Z' | '_' | '0' .. '9' )* )
+            // InternalDataDescriptionLanguage.g:3280:11: ( 'a' .. 'z' | 'A' .. 'Z' | '_' ) ( 'a' .. 'z' | 'A' .. 'Z' | '_' | '0' .. '9' )*
             {
             if ( (input.LA(1)>='A' && input.LA(1)<='Z')||input.LA(1)=='_'||(input.LA(1)>='a' && input.LA(1)<='z') ) {
                 input.consume();
@@ -1272,7 +1272,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
                 recover(mse);
                 throw mse;}
 
-            // InternalDataDescriptionLanguage.g:3174:35: ( 'a' .. 'z' | 'A' .. 'Z' | '_' | '0' .. '9' )*
+            // InternalDataDescriptionLanguage.g:3280:35: ( 'a' .. 'z' | 'A' .. 'Z' | '_' | '0' .. '9' )*
             loop3:
             do {
                 int alt3=2;
@@ -1321,10 +1321,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = RULE_INT;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:3176:10: ( ( RULE_DIGIT )+ )
-            // InternalDataDescriptionLanguage.g:3176:12: ( RULE_DIGIT )+
+            // InternalDataDescriptionLanguage.g:3282:10: ( ( RULE_DIGIT )+ )
+            // InternalDataDescriptionLanguage.g:3282:12: ( RULE_DIGIT )+
             {
-            // InternalDataDescriptionLanguage.g:3176:12: ( RULE_DIGIT )+
+            // InternalDataDescriptionLanguage.g:3282:12: ( RULE_DIGIT )+
             int cnt4=0;
             loop4:
             do {
@@ -1338,7 +1338,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
 
                 switch (alt4) {
             	case 1 :
-            	    // InternalDataDescriptionLanguage.g:3176:12: RULE_DIGIT
+            	    // InternalDataDescriptionLanguage.g:3282:12: RULE_DIGIT
             	    {
             	    mRULE_DIGIT(); 
 
@@ -1370,17 +1370,17 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = RULE_DOUBLE;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:3178:13: ( ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? ) )
-            // InternalDataDescriptionLanguage.g:3178:15: ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? )
+            // InternalDataDescriptionLanguage.g:3284:13: ( ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? ) )
+            // InternalDataDescriptionLanguage.g:3284:15: ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? )
             {
-            // InternalDataDescriptionLanguage.g:3178:15: ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? )
+            // InternalDataDescriptionLanguage.g:3284:15: ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? )
             int alt9=2;
             alt9 = dfa9.predict(input);
             switch (alt9) {
                 case 1 :
-                    // InternalDataDescriptionLanguage.g:3178:16: ( RULE_DIGIT )+ RULE_EXPONENT
+                    // InternalDataDescriptionLanguage.g:3284:16: ( RULE_DIGIT )+ RULE_EXPONENT
                     {
-                    // InternalDataDescriptionLanguage.g:3178:16: ( RULE_DIGIT )+
+                    // InternalDataDescriptionLanguage.g:3284:16: ( RULE_DIGIT )+
                     int cnt5=0;
                     loop5:
                     do {
@@ -1394,7 +1394,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
 
                         switch (alt5) {
                     	case 1 :
-                    	    // InternalDataDescriptionLanguage.g:3178:16: RULE_DIGIT
+                    	    // InternalDataDescriptionLanguage.g:3284:16: RULE_DIGIT
                     	    {
                     	    mRULE_DIGIT(); 
 
@@ -1415,9 +1415,9 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
                     }
                     break;
                 case 2 :
-                    // InternalDataDescriptionLanguage.g:3178:42: ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )?
+                    // InternalDataDescriptionLanguage.g:3284:42: ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )?
                     {
-                    // InternalDataDescriptionLanguage.g:3178:42: ( RULE_DIGIT )+
+                    // InternalDataDescriptionLanguage.g:3284:42: ( RULE_DIGIT )+
                     int cnt6=0;
                     loop6:
                     do {
@@ -1431,7 +1431,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
 
                         switch (alt6) {
                     	case 1 :
-                    	    // InternalDataDescriptionLanguage.g:3178:42: RULE_DIGIT
+                    	    // InternalDataDescriptionLanguage.g:3284:42: RULE_DIGIT
                     	    {
                     	    mRULE_DIGIT(); 
 
@@ -1448,7 +1448,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
                     } while (true);
 
                     match('.'); 
-                    // InternalDataDescriptionLanguage.g:3178:58: ( RULE_DIGIT )*
+                    // InternalDataDescriptionLanguage.g:3284:58: ( RULE_DIGIT )*
                     loop7:
                     do {
                         int alt7=2;
@@ -1461,7 +1461,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
 
                         switch (alt7) {
                     	case 1 :
-                    	    // InternalDataDescriptionLanguage.g:3178:58: RULE_DIGIT
+                    	    // InternalDataDescriptionLanguage.g:3284:58: RULE_DIGIT
                     	    {
                     	    mRULE_DIGIT(); 
 
@@ -1473,7 +1473,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
                         }
                     } while (true);
 
-                    // InternalDataDescriptionLanguage.g:3178:70: ( RULE_EXPONENT )?
+                    // InternalDataDescriptionLanguage.g:3284:70: ( RULE_EXPONENT )?
                     int alt8=2;
                     int LA8_0 = input.LA(1);
 
@@ -1482,7 +1482,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
                     }
                     switch (alt8) {
                         case 1 :
-                            // InternalDataDescriptionLanguage.g:3178:70: RULE_EXPONENT
+                            // InternalDataDescriptionLanguage.g:3284:70: RULE_EXPONENT
                             {
                             mRULE_EXPONENT(); 
 
@@ -1513,11 +1513,11 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = RULE_STRING;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:3180:13: ( '\"' ( '\\\\' . | ~ ( ( '\\\\' | '\"' ) ) )* '\"' )
-            // InternalDataDescriptionLanguage.g:3180:15: '\"' ( '\\\\' . | ~ ( ( '\\\\' | '\"' ) ) )* '\"'
+            // InternalDataDescriptionLanguage.g:3286:13: ( '\"' ( '\\\\' . | ~ ( ( '\\\\' | '\"' ) ) )* '\"' )
+            // InternalDataDescriptionLanguage.g:3286:15: '\"' ( '\\\\' . | ~ ( ( '\\\\' | '\"' ) ) )* '\"'
             {
             match('\"'); 
-            // InternalDataDescriptionLanguage.g:3180:19: ( '\\\\' . | ~ ( ( '\\\\' | '\"' ) ) )*
+            // InternalDataDescriptionLanguage.g:3286:19: ( '\\\\' . | ~ ( ( '\\\\' | '\"' ) ) )*
             loop10:
             do {
                 int alt10=3;
@@ -1533,7 +1533,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
 
                 switch (alt10) {
             	case 1 :
-            	    // InternalDataDescriptionLanguage.g:3180:20: '\\\\' .
+            	    // InternalDataDescriptionLanguage.g:3286:20: '\\\\' .
             	    {
             	    match('\\'); 
             	    matchAny(); 
@@ -1541,7 +1541,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
             	    }
             	    break;
             	case 2 :
-            	    // InternalDataDescriptionLanguage.g:3180:27: ~ ( ( '\\\\' | '\"' ) )
+            	    // InternalDataDescriptionLanguage.g:3286:27: ~ ( ( '\\\\' | '\"' ) )
             	    {
             	    if ( (input.LA(1)>='\u0000' && input.LA(1)<='!')||(input.LA(1)>='#' && input.LA(1)<='[')||(input.LA(1)>=']' && input.LA(1)<='\uFFFF') ) {
             	        input.consume();
@@ -1578,11 +1578,11 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = RULE_QUOTED_ID;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:3182:16: ( '\\'' ( '\\\\' . | ~ ( ( '\\\\' | '\\'' ) ) )* '\\'' )
-            // InternalDataDescriptionLanguage.g:3182:18: '\\'' ( '\\\\' . | ~ ( ( '\\\\' | '\\'' ) ) )* '\\''
+            // InternalDataDescriptionLanguage.g:3288:16: ( '\\'' ( '\\\\' . | ~ ( ( '\\\\' | '\\'' ) ) )* '\\'' )
+            // InternalDataDescriptionLanguage.g:3288:18: '\\'' ( '\\\\' . | ~ ( ( '\\\\' | '\\'' ) ) )* '\\''
             {
             match('\''); 
-            // InternalDataDescriptionLanguage.g:3182:23: ( '\\\\' . | ~ ( ( '\\\\' | '\\'' ) ) )*
+            // InternalDataDescriptionLanguage.g:3288:23: ( '\\\\' . | ~ ( ( '\\\\' | '\\'' ) ) )*
             loop11:
             do {
                 int alt11=3;
@@ -1598,7 +1598,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
 
                 switch (alt11) {
             	case 1 :
-            	    // InternalDataDescriptionLanguage.g:3182:24: '\\\\' .
+            	    // InternalDataDescriptionLanguage.g:3288:24: '\\\\' .
             	    {
             	    match('\\'); 
             	    matchAny(); 
@@ -1606,7 +1606,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
             	    }
             	    break;
             	case 2 :
-            	    // InternalDataDescriptionLanguage.g:3182:31: ~ ( ( '\\\\' | '\\'' ) )
+            	    // InternalDataDescriptionLanguage.g:3288:31: ~ ( ( '\\\\' | '\\'' ) )
             	    {
             	    if ( (input.LA(1)>='\u0000' && input.LA(1)<='&')||(input.LA(1)>='(' && input.LA(1)<='[')||(input.LA(1)>=']' && input.LA(1)<='\uFFFF') ) {
             	        input.consume();
@@ -1643,12 +1643,12 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = RULE_ML_COMMENT;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:3184:17: ( '/*' ( options {greedy=false; } : . )* '*/' )
-            // InternalDataDescriptionLanguage.g:3184:19: '/*' ( options {greedy=false; } : . )* '*/'
+            // InternalDataDescriptionLanguage.g:3290:17: ( '/*' ( options {greedy=false; } : . )* '*/' )
+            // InternalDataDescriptionLanguage.g:3290:19: '/*' ( options {greedy=false; } : . )* '*/'
             {
             match("/*"); 
 
-            // InternalDataDescriptionLanguage.g:3184:24: ( options {greedy=false; } : . )*
+            // InternalDataDescriptionLanguage.g:3290:24: ( options {greedy=false; } : . )*
             loop12:
             do {
                 int alt12=2;
@@ -1673,7 +1673,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
 
                 switch (alt12) {
             	case 1 :
-            	    // InternalDataDescriptionLanguage.g:3184:52: .
+            	    // InternalDataDescriptionLanguage.g:3290:52: .
             	    {
             	    matchAny(); 
 
@@ -1703,12 +1703,12 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = RULE_SL_COMMENT;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:3186:17: ( '//' (~ ( ( '\\n' | '\\r' ) ) )* ( ( '\\r' )? '\\n' )? )
-            // InternalDataDescriptionLanguage.g:3186:19: '//' (~ ( ( '\\n' | '\\r' ) ) )* ( ( '\\r' )? '\\n' )?
+            // InternalDataDescriptionLanguage.g:3292:17: ( '//' (~ ( ( '\\n' | '\\r' ) ) )* ( ( '\\r' )? '\\n' )? )
+            // InternalDataDescriptionLanguage.g:3292:19: '//' (~ ( ( '\\n' | '\\r' ) ) )* ( ( '\\r' )? '\\n' )?
             {
             match("//"); 
 
-            // InternalDataDescriptionLanguage.g:3186:24: (~ ( ( '\\n' | '\\r' ) ) )*
+            // InternalDataDescriptionLanguage.g:3292:24: (~ ( ( '\\n' | '\\r' ) ) )*
             loop13:
             do {
                 int alt13=2;
@@ -1721,7 +1721,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
 
                 switch (alt13) {
             	case 1 :
-            	    // InternalDataDescriptionLanguage.g:3186:24: ~ ( ( '\\n' | '\\r' ) )
+            	    // InternalDataDescriptionLanguage.g:3292:24: ~ ( ( '\\n' | '\\r' ) )
             	    {
             	    if ( (input.LA(1)>='\u0000' && input.LA(1)<='\t')||(input.LA(1)>='\u000B' && input.LA(1)<='\f')||(input.LA(1)>='\u000E' && input.LA(1)<='\uFFFF') ) {
             	        input.consume();
@@ -1741,7 +1741,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
                 }
             } while (true);
 
-            // InternalDataDescriptionLanguage.g:3186:40: ( ( '\\r' )? '\\n' )?
+            // InternalDataDescriptionLanguage.g:3292:40: ( ( '\\r' )? '\\n' )?
             int alt15=2;
             int LA15_0 = input.LA(1);
 
@@ -1750,9 +1750,9 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
             }
             switch (alt15) {
                 case 1 :
-                    // InternalDataDescriptionLanguage.g:3186:41: ( '\\r' )? '\\n'
+                    // InternalDataDescriptionLanguage.g:3292:41: ( '\\r' )? '\\n'
                     {
-                    // InternalDataDescriptionLanguage.g:3186:41: ( '\\r' )?
+                    // InternalDataDescriptionLanguage.g:3292:41: ( '\\r' )?
                     int alt14=2;
                     int LA14_0 = input.LA(1);
 
@@ -1761,7 +1761,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
                     }
                     switch (alt14) {
                         case 1 :
-                            // InternalDataDescriptionLanguage.g:3186:41: '\\r'
+                            // InternalDataDescriptionLanguage.g:3292:41: '\\r'
                             {
                             match('\r'); 
 
@@ -1793,10 +1793,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = RULE_WS;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:3188:9: ( ( ' ' | '\\t' | '\\r' | '\\n' )+ )
-            // InternalDataDescriptionLanguage.g:3188:11: ( ' ' | '\\t' | '\\r' | '\\n' )+
+            // InternalDataDescriptionLanguage.g:3294:9: ( ( ' ' | '\\t' | '\\r' | '\\n' )+ )
+            // InternalDataDescriptionLanguage.g:3294:11: ( ' ' | '\\t' | '\\r' | '\\n' )+
             {
-            // InternalDataDescriptionLanguage.g:3188:11: ( ' ' | '\\t' | '\\r' | '\\n' )+
+            // InternalDataDescriptionLanguage.g:3294:11: ( ' ' | '\\t' | '\\r' | '\\n' )+
             int cnt16=0;
             loop16:
             do {
@@ -1850,8 +1850,8 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
         try {
             int _type = RULE_ANY_OTHER;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalDataDescriptionLanguage.g:3190:16: ( . )
-            // InternalDataDescriptionLanguage.g:3190:18: .
+            // InternalDataDescriptionLanguage.g:3296:16: ( . )
+            // InternalDataDescriptionLanguage.g:3296:18: .
             {
             matchAny(); 
 
@@ -2354,23 +2354,23 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
             this.transition = DFA9_transition;
         }
         public String getDescription() {
-            return "3178:15: ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? )";
+            return "3284:15: ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? )";
         }
     }
     static final String DFA17_eotS =
-        "\1\uffff\1\60\1\uffff\1\60\1\65\2\60\2\uffff\6\60\1\104\6\uffff\2\60\3\uffff\1\60\1\uffff\4\60\1\131\1\uffff\1\134\3\uffff\1\142\2\uffff\1\144\2\56\2\uffff\1\60\2\uffff\2\60\2\uffff\3\60\2\uffff\1\160\4\60\1\166\2\60\10\uffff\3\60\3\uffff\2\60\1\uffff\4\60\15\uffff\1\144\4\uffff\6\60\1\uffff\5\60\1\uffff\1\u008d\1\u008e\12\60\1\u009a\1\u009b\1\u009c\3\60\1\u00a0\3\60\2\uffff\1\u00a4\1\u00a5\2\60\1\u00a8\1\u00a9\4\60\1\u00ae\3\uffff\3\60\1\uffff\3\60\2\uffff\1\60\1\u00b6\2\uffff\3\60\1\u00ba\1\uffff\5\60\1\u00c0\1\u00c1\1\uffff\3\60\1\uffff\2\60\1\u00c7\1\60\1\u00c9\2\uffff\1\u00ca\1\u00cb\2\60\1\u00ce\1\uffff\1\u00cf\3\uffff\1\u00d0\1\60\3\uffff\1\60\1\u00d3\1\uffff";
+        "\1\uffff\1\60\1\uffff\1\60\1\65\2\60\2\uffff\5\60\1\103\6\uffff\2\60\3\uffff\1\60\1\uffff\5\60\1\131\1\uffff\1\134\3\uffff\1\142\2\uffff\1\144\2\56\2\uffff\1\60\2\uffff\2\60\2\uffff\3\60\2\uffff\1\160\3\60\1\165\2\60\10\uffff\3\60\3\uffff\2\60\1\uffff\5\60\15\uffff\1\144\4\uffff\6\60\1\uffff\4\60\1\uffff\1\u008c\1\u008d\13\60\1\u009a\1\u009b\1\u009c\6\60\2\uffff\1\u00a3\1\u00a4\2\60\1\u00a7\1\u00a8\1\u00a9\4\60\1\u00ae\3\uffff\6\60\2\uffff\1\60\1\u00b6\3\uffff\3\60\1\u00ba\1\uffff\5\60\1\u00c0\1\u00c1\1\uffff\3\60\1\uffff\2\60\1\u00c7\1\60\1\u00c9\2\uffff\1\u00ca\1\u00cb\2\60\1\u00ce\1\uffff\1\u00cf\3\uffff\1\u00d0\1\60\3\uffff\1\60\1\u00d3\1\uffff";
     static final String DFA17_eofS =
         "\u00d4\uffff";
     static final String DFA17_minS =
-        "\1\0\1\157\1\uffff\1\162\1\75\2\141\2\uffff\1\146\1\156\1\155\1\122\1\117\1\116\1\75\6\uffff\1\141\1\145\3\uffff\1\141\1\uffff\1\145\2\157\1\165\1\75\1\uffff\1\75\3\uffff\1\52\2\uffff\1\56\2\0\2\uffff\1\144\2\uffff\1\160\1\165\2\uffff\1\164\1\156\1\162\2\uffff\1\60\1\144\1\165\1\163\1\160\1\60\1\122\1\104\10\uffff\1\164\1\154\1\162\3\uffff\1\154\1\157\1\uffff\1\141\1\157\1\155\1\157\15\uffff\1\56\4\uffff\1\165\2\145\1\141\1\163\1\144\1\uffff\1\151\1\155\1\164\1\145\1\157\1\uffff\2\60\1\150\1\146\1\151\1\163\1\155\2\154\1\151\1\164\1\154\3\60\1\164\1\151\1\156\1\60\1\141\1\147\1\162\2\uffff\2\60\1\156\1\145\2\60\1\145\1\156\1\151\1\145\1\60\3\uffff\1\162\1\156\1\141\1\uffff\1\156\1\145\1\164\2\uffff\1\147\1\60\2\uffff\2\141\1\145\1\60\1\uffff\2\141\1\154\1\143\1\162\2\60\1\uffff\1\156\1\154\1\156\1\uffff\1\151\1\154\1\60\1\145\1\60\2\uffff\2\60\1\164\1\156\1\60\1\uffff\1\60\3\uffff\1\60\1\164\3\uffff\1\163\1\60\1\uffff";
+        "\1\0\1\157\1\uffff\1\162\1\75\2\141\2\uffff\1\146\1\155\1\122\1\117\1\116\1\75\6\uffff\1\141\1\145\3\uffff\1\141\1\uffff\1\156\1\145\2\157\1\165\1\75\1\uffff\1\75\3\uffff\1\52\2\uffff\1\56\2\0\2\uffff\1\144\2\uffff\1\160\1\165\2\uffff\1\164\1\156\1\162\2\uffff\1\60\1\144\1\163\1\160\1\60\1\122\1\104\10\uffff\1\164\1\154\1\162\3\uffff\1\154\1\157\1\uffff\1\165\1\141\1\157\1\155\1\157\15\uffff\1\56\4\uffff\1\165\2\145\1\141\1\163\1\144\1\uffff\1\151\1\164\1\145\1\157\1\uffff\2\60\1\150\1\146\1\151\1\163\2\155\2\154\1\151\1\164\1\154\3\60\1\164\1\151\1\156\1\141\1\147\1\162\2\uffff\2\60\1\156\1\145\3\60\1\145\1\156\1\151\1\145\1\60\3\uffff\1\162\1\156\1\141\1\156\1\145\1\164\2\uffff\1\147\1\60\3\uffff\2\141\1\145\1\60\1\uffff\2\141\1\154\1\143\1\162\2\60\1\uffff\1\156\1\154\1\156\1\uffff\1\151\1\154\1\60\1\145\1\60\2\uffff\2\60\1\164\1\156\1\60\1\uffff\1\60\3\uffff\1\60\1\164\3\uffff\1\163\1\60\1\uffff";
     static final String DFA17_maxS =
-        "\1\uffff\1\157\1\uffff\1\171\1\75\1\141\1\157\2\uffff\1\162\2\156\1\122\1\117\1\116\1\75\6\uffff\1\141\1\164\3\uffff\1\162\1\uffff\1\145\2\157\1\165\1\75\1\uffff\1\75\3\uffff\1\57\2\uffff\1\145\2\uffff\2\uffff\1\144\2\uffff\1\160\1\165\2\uffff\1\164\1\156\1\162\2\uffff\1\172\1\144\1\165\1\164\1\160\1\172\1\122\1\104\10\uffff\1\164\1\154\1\162\3\uffff\1\154\1\157\1\uffff\1\141\1\157\1\155\1\157\15\uffff\1\145\4\uffff\1\165\2\145\1\141\1\163\1\144\1\uffff\1\151\1\155\1\164\1\145\1\157\1\uffff\2\172\1\150\1\146\1\151\1\163\1\155\2\154\1\151\1\164\1\154\3\172\1\164\1\151\1\156\1\172\1\141\1\147\1\162\2\uffff\2\172\1\156\1\145\2\172\1\145\1\156\1\151\1\145\1\172\3\uffff\1\162\1\156\1\141\1\uffff\1\156\1\145\1\164\2\uffff\1\147\1\172\2\uffff\2\141\1\145\1\172\1\uffff\2\141\1\154\1\143\1\162\2\172\1\uffff\1\156\1\154\1\156\1\uffff\1\151\1\154\1\172\1\145\1\172\2\uffff\2\172\1\164\1\156\1\172\1\uffff\1\172\3\uffff\1\172\1\164\3\uffff\1\163\1\172\1\uffff";
+        "\1\uffff\1\157\1\uffff\1\171\1\75\1\141\1\157\2\uffff\1\162\1\156\1\122\1\117\1\116\1\75\6\uffff\1\141\1\164\3\uffff\1\162\1\uffff\1\156\1\145\2\157\1\165\1\75\1\uffff\1\75\3\uffff\1\57\2\uffff\1\145\2\uffff\2\uffff\1\144\2\uffff\1\160\1\165\2\uffff\1\164\1\156\1\162\2\uffff\1\172\1\144\1\164\1\160\1\172\1\122\1\104\10\uffff\1\164\1\154\1\162\3\uffff\1\154\1\157\1\uffff\1\165\1\141\1\157\1\155\1\157\15\uffff\1\145\4\uffff\1\165\2\145\1\141\1\163\1\144\1\uffff\1\151\1\164\1\145\1\157\1\uffff\2\172\1\150\1\146\1\151\1\163\2\155\2\154\1\151\1\164\1\154\3\172\1\164\1\151\1\156\1\141\1\147\1\162\2\uffff\2\172\1\156\1\145\3\172\1\145\1\156\1\151\1\145\1\172\3\uffff\1\162\1\156\1\141\1\156\1\145\1\164\2\uffff\1\147\1\172\3\uffff\2\141\1\145\1\172\1\uffff\2\141\1\154\1\143\1\162\2\172\1\uffff\1\156\1\154\1\156\1\uffff\1\151\1\154\1\172\1\145\1\172\2\uffff\2\172\1\164\1\156\1\172\1\uffff\1\172\3\uffff\1\172\1\164\3\uffff\1\163\1\172\1\uffff";
     static final String DFA17_acceptS =
-        "\2\uffff\1\2\4\uffff\1\7\1\10\7\uffff\1\21\1\22\1\23\1\24\1\25\1\26\2\uffff\1\31\1\33\1\34\1\uffff\1\37\5\uffff\1\54\1\uffff\1\60\1\61\1\62\1\uffff\1\64\1\65\3\uffff\1\74\1\75\1\uffff\1\65\1\2\2\uffff\1\32\1\4\3\uffff\1\7\1\10\10\uffff\1\55\1\20\1\21\1\22\1\23\1\24\1\25\1\26\3\uffff\1\31\1\33\1\34\2\uffff\1\37\4\uffff\1\53\1\52\1\54\1\56\1\57\1\60\1\61\1\62\1\72\1\73\1\63\1\64\1\66\1\uffff\1\67\1\70\1\71\1\74\6\uffff\1\12\5\uffff\1\15\26\uffff\1\16\1\17\13\uffff\1\11\1\35\1\5\3\uffff\1\13\3\uffff\1\27\1\30\2\uffff\1\41\1\42\4\uffff\1\3\7\uffff\1\36\3\uffff\1\1\5\uffff\1\40\1\45\5\uffff\1\47\1\uffff\1\43\1\44\1\46\2\uffff\1\50\1\14\1\51\2\uffff\1\6";
+        "\2\uffff\1\2\4\uffff\1\7\1\10\6\uffff\1\20\1\21\1\22\1\23\1\24\1\25\2\uffff\1\30\1\32\1\33\1\uffff\1\36\6\uffff\1\54\1\uffff\1\60\1\61\1\62\1\uffff\1\64\1\65\3\uffff\1\74\1\75\1\uffff\1\65\1\2\2\uffff\1\31\1\4\3\uffff\1\7\1\10\7\uffff\1\55\1\17\1\20\1\21\1\22\1\23\1\24\1\25\3\uffff\1\30\1\32\1\33\2\uffff\1\36\5\uffff\1\53\1\52\1\54\1\56\1\57\1\60\1\61\1\62\1\72\1\73\1\63\1\64\1\66\1\uffff\1\67\1\70\1\71\1\74\6\uffff\1\12\4\uffff\1\14\26\uffff\1\15\1\16\14\uffff\1\11\1\34\1\5\6\uffff\1\26\1\27\2\uffff\1\41\1\37\1\42\4\uffff\1\3\7\uffff\1\35\3\uffff\1\1\5\uffff\1\40\1\45\5\uffff\1\47\1\uffff\1\43\1\44\1\46\2\uffff\1\50\1\13\1\51\2\uffff\1\6";
     static final String DFA17_specialS =
         "\1\1\52\uffff\1\2\1\0\u00a7\uffff}>";
     static final String[] DFA17_transitionS = {
-            "\11\56\2\55\2\56\1\55\22\56\1\55\1\17\1\53\2\56\1\50\1\56\1\54\1\21\1\22\1\46\1\44\1\24\1\45\1\30\1\47\12\52\1\4\1\7\1\43\1\42\1\41\1\56\1\34\1\16\15\51\1\14\10\51\1\15\2\51\1\23\1\56\1\25\1\20\1\51\1\56\1\51\1\36\1\6\1\5\1\12\1\33\2\51\1\13\3\51\1\1\1\37\1\11\1\26\1\40\1\35\1\27\1\3\6\51\1\2\1\56\1\10\67\56\1\31\u0306\56\1\32\ufc43\56",
+            "\11\56\2\55\2\56\1\55\22\56\1\55\1\16\1\53\2\56\1\50\1\56\1\54\1\20\1\21\1\46\1\44\1\23\1\45\1\27\1\47\12\52\1\4\1\7\1\43\1\42\1\41\1\56\1\33\1\15\15\51\1\13\10\51\1\14\2\51\1\22\1\56\1\24\1\17\1\51\1\56\1\51\1\36\1\6\1\5\1\34\1\32\2\51\1\12\3\51\1\1\1\37\1\11\1\25\1\40\1\35\1\26\1\3\6\51\1\2\1\56\1\10\67\56\1\30\u0306\56\1\31\ufc43\56",
             "\1\57",
             "",
             "\1\63\6\uffff\1\62",
@@ -2380,25 +2380,25 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
             "",
             "",
             "\1\73\13\uffff\1\74",
-            "\1\75",
-            "\1\77\1\76",
+            "\1\76\1\75",
+            "\1\77",
             "\1\100",
             "\1\101",
             "\1\102",
-            "\1\103",
             "",
             "",
             "",
             "",
             "",
             "",
-            "\1\113",
-            "\1\114\16\uffff\1\115",
+            "\1\112",
+            "\1\113\16\uffff\1\114",
             "",
             "",
             "",
-            "\1\121\20\uffff\1\122",
+            "\1\120\20\uffff\1\121",
             "",
+            "\1\123",
             "\1\124",
             "\1\125",
             "\1\126",
@@ -2431,29 +2431,29 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
             "",
             "\12\60\7\uffff\32\60\4\uffff\1\60\1\uffff\32\60",
             "\1\161",
-            "\1\162",
-            "\1\163\1\164",
-            "\1\165",
+            "\1\162\1\163",
+            "\1\164",
             "\12\60\7\uffff\32\60\4\uffff\1\60\1\uffff\32\60",
+            "\1\166",
             "\1\167",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
             "\1\170",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
             "\1\171",
             "\1\172",
+            "",
+            "",
+            "",
             "\1\173",
-            "",
-            "",
-            "",
             "\1\174",
-            "\1\175",
             "",
+            "\1\175",
             "\1\176",
             "\1\177",
             "\1\u0080",
@@ -2487,10 +2487,10 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
             "\1\u0089",
             "\1\u008a",
             "\1\u008b",
-            "\1\u008c",
             "",
             "\12\60\7\uffff\32\60\4\uffff\1\60\1\uffff\32\60",
             "\12\60\7\uffff\32\60\4\uffff\1\60\1\uffff\32\60",
+            "\1\u008e",
             "\1\u008f",
             "\1\u0090",
             "\1\u0091",
@@ -2507,16 +2507,16 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
             "\1\u009d",
             "\1\u009e",
             "\1\u009f",
-            "\12\60\7\uffff\32\60\4\uffff\1\60\1\uffff\32\60",
+            "\1\u00a0",
             "\1\u00a1",
             "\1\u00a2",
-            "\1\u00a3",
             "",
             "",
             "\12\60\7\uffff\32\60\4\uffff\1\60\1\uffff\32\60",
             "\12\60\7\uffff\32\60\4\uffff\1\60\1\uffff\32\60",
+            "\1\u00a5",
             "\1\u00a6",
-            "\1\u00a7",
+            "\12\60\7\uffff\32\60\4\uffff\1\60\1\uffff\32\60",
             "\12\60\7\uffff\32\60\4\uffff\1\60\1\uffff\32\60",
             "\12\60\7\uffff\32\60\4\uffff\1\60\1\uffff\32\60",
             "\1\u00aa",
@@ -2530,7 +2530,6 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
             "\1\u00af",
             "\1\u00b0",
             "\1\u00b1",
-            "",
             "\1\u00b2",
             "\1\u00b3",
             "\1\u00b4",
@@ -2538,6 +2537,7 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
             "",
             "\1\u00b5",
             "\12\60\7\uffff\32\60\4\uffff\1\60\1\uffff\32\60",
+            "",
             "",
             "",
             "\1\u00b7",
@@ -2652,43 +2652,43 @@ public class InternalDataDescriptionLanguageLexer extends Lexer {
 
                         else if ( (LA17_0=='o') ) {s = 9;}
 
-                        else if ( (LA17_0=='e') ) {s = 10;}
+                        else if ( (LA17_0=='i') ) {s = 10;}
 
-                        else if ( (LA17_0=='i') ) {s = 11;}
+                        else if ( (LA17_0=='O') ) {s = 11;}
 
-                        else if ( (LA17_0=='O') ) {s = 12;}
+                        else if ( (LA17_0=='X') ) {s = 12;}
 
-                        else if ( (LA17_0=='X') ) {s = 13;}
+                        else if ( (LA17_0=='A') ) {s = 13;}
 
-                        else if ( (LA17_0=='A') ) {s = 14;}
+                        else if ( (LA17_0=='!') ) {s = 14;}
 
-                        else if ( (LA17_0=='!') ) {s = 15;}
+                        else if ( (LA17_0=='^') ) {s = 15;}
 
-                        else if ( (LA17_0=='^') ) {s = 16;}
+                        else if ( (LA17_0=='(') ) {s = 16;}
 
-                        else if ( (LA17_0=='(') ) {s = 17;}
+                        else if ( (LA17_0==')') ) {s = 17;}
 
-                        else if ( (LA17_0==')') ) {s = 18;}
+                        else if ( (LA17_0=='[') ) {s = 18;}
 
-                        else if ( (LA17_0=='[') ) {s = 19;}
+                        else if ( (LA17_0==',') ) {s = 19;}
 
-                        else if ( (LA17_0==',') ) {s = 20;}
+                        else if ( (LA17_0==']') ) {s = 20;}
 
-                        else if ( (LA17_0==']') ) {s = 21;}
+                        else if ( (LA17_0=='p') ) {s = 21;}
 
-                        else if ( (LA17_0=='p') ) {s = 22;}
+                        else if ( (LA17_0=='s') ) {s = 22;}
 
-                        else if ( (LA17_0=='s') ) {s = 23;}
+                        else if ( (LA17_0=='.') ) {s = 23;}
 
-                        else if ( (LA17_0=='.') ) {s = 24;}
+                        else if ( (LA17_0=='\u00B5') ) {s = 24;}
 
-                        else if ( (LA17_0=='\u00B5') ) {s = 25;}
+                        else if ( (LA17_0=='\u03BC') ) {s = 25;}
 
-                        else if ( (LA17_0=='\u03BC') ) {s = 26;}
+                        else if ( (LA17_0=='f') ) {s = 26;}
 
-                        else if ( (LA17_0=='f') ) {s = 27;}
+                        else if ( (LA17_0=='@') ) {s = 27;}
 
-                        else if ( (LA17_0=='@') ) {s = 28;}
+                        else if ( (LA17_0=='e') ) {s = 28;}
 
                         else if ( (LA17_0=='r') ) {s = 29;}
 

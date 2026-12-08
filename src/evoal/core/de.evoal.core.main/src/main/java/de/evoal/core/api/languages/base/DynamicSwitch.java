@@ -5,10 +5,13 @@ import java.util.Map;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.languages.interpreter.AbstractExpressionEvaluator;
+import de.evoal.languages.interpreter.MissingEnumValue;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.EnumDataDescription;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ValueReference;
 
@@ -16,7 +19,8 @@ import de.evoal.languages.v202704.base.expressions.ValueReference;
  * Evaluates (parsed) expressions against a symbol table that contains the current value
  *   of each feature of the runtime model. Data references in the expression, e.g.,
  *   {@code data time}, refer to {@link DataDescription}s of the parsed model and are
- *   translated into the corresponding features.
+ *   translated into the corresponding features. Enum data without a value ({@code null}) is a
+ *   {@link MissingEnumValue}.
  */
 @Slf4j
 public class DynamicSwitch extends AbstractExpressionEvaluator {
@@ -51,6 +55,10 @@ public class DynamicSwitch extends AbstractExpressionEvaluator {
             }
 
             value = symbolTable.get(feature);
+
+            if(description instanceof EnumDataDescription enumData) {
+                value = toLiteralDefinition(enumData, value);
+            }
         }
 
         return value;
@@ -69,5 +77,21 @@ public class DynamicSwitch extends AbstractExpressionEvaluator {
         final Object result = this.doSwitch(exp);
 
         return symbolTable.put(ref, result);
+    }
+
+    /**
+     * @return The value of the enum data as an expression states it, so that it can be compared
+     *   with a literal of an expression.
+     */
+    private static Object toLiteralDefinition(final EnumDataDescription data, final Object value) {
+        if(value == null) {
+            return new MissingEnumValue(data.getName());
+        }
+
+        final int position = ((EEnumLiteral) value).getValue();
+
+        return data.getType()
+                   .getLiterals()
+                   .get(position);
     }
 }
