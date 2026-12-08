@@ -57,6 +57,6 @@ EVOAL_SEED=42 ./01-run-search.sh
 
 - Sample more per iteration (`'samples-per-iteration' := 100`) and compare the
   best value with the number of evaluations.
-- Add `'memory-model' { 'steps' := true; }` to `document [...]`: the memory
+- Add `'memory-model' { 'steps' := true; }` to `document := [...]`: the memory
   model (see the example `statistics-output`) then also lists the steps of every
   iteration (sample, evaluate, accept).

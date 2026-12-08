@@ -21,10 +21,10 @@ module 'search' {
 
         and maximise data 'size'
 
-        document [
+        document := [
             'memory-model' {},
             'model-xmi' { feature := data 'policy'; candidates := 'model-candidates.best-so-far'; }
-        ].
+        ];
     }
 
     configure 'evolutionary-algorithm' for 'policies' {

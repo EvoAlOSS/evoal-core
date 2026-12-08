@@ -15,7 +15,7 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document ['candidates-per-iteration' {}, 'memory-model' {}].
+        document := ['candidates-per-iteration' {}, 'memory-model' {}];
     }
 
     configure 'local-search' for 'example-search' {

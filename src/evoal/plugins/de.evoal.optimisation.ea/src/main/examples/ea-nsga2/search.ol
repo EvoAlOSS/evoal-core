@@ -33,7 +33,7 @@ module 'search' {
 		and minimise data 'f:1', minimise data 'f:2'
 
 		// the first front of every generation, only the objectives
-		document ['best-candidate-per-iteration' { 'store-search-space' := false; }].
+		document := ['best-candidate-per-iteration' { 'store-search-space' := false; }];
 	}
 
 	configure 'evolutionary-algorithm' for 'zdt1' {

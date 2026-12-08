@@ -78,5 +78,5 @@ leave the local minimum. With `EVOAL_SEED=42`:
 - Set `'neighbour-order' := 'neighbour-order.fixed';` in the `'moore-neighbourhood'`.
   The neighbours are then always offered in the same order, so the search
   always takes the same path.
-- Add `'metrics-per-iteration' {}` to `document [...]`: its column
+- Add `'metrics-per-iteration' {}` to `document := [...]`: its column
   `evaluations.real` counts the evaluations up to every iteration.

@@ -28,7 +28,7 @@ module 'search' {
 
 		and minimise data 'f:1', minimise data 'f:2'
 
-		document ['best-candidate-per-iteration' {}, 'memory-model' {}].
+		document := ['best-candidate-per-iteration' {}, 'memory-model' {}];
 	}
 
 	configure 'evolutionary-algorithm' for 'regression' {

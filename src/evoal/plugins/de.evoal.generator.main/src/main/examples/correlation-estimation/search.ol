@@ -29,10 +29,10 @@ module 'search' {
 
 		and minimise data 'y:0'
 
-		document [
+		document := [
 			'best-candidate-per-iteration' {},
 			'correlation-statistics' { 'empirical-correlation' := true; 'covariance-difference' := false; }
-		].
+		];
 	}
 
 	configure 'evolutionary-algorithm' for 'example-search-with-estimated-correlations' {

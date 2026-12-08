@@ -47,7 +47,7 @@ except x_1 are 0, and x_1 moves along the front.
     comparison.
   - `replacement := 'plus-replacement' { selection := 'nsga2-selection' {}; }`:
     parents and children are sorted into fronts, the best 100 survive.
-  - `document ['best-candidate-per-iteration' { 'store-search-space' := false; }]`:
+  - `document := ['best-candidate-per-iteration' { 'store-search-space' := false; }]`:
     with `'crowded-comparator'`, the best candidates of a generation are its first
     front; only the goals are written.
 

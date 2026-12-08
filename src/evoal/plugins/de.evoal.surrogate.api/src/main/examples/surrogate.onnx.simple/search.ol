@@ -14,7 +14,7 @@ module 'search' {
 
         and maximise data 'output'
 
-        document ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}].
+        document := ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}];
     }
 
     configure 'evolutionary-algorithm' for 'example-search' {

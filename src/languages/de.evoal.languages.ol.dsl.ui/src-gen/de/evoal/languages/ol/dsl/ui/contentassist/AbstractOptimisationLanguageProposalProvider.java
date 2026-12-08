@@ -101,4 +101,7 @@ public abstract class AbstractOptimisationLanguageProposalProvider extends BaseL
 	public void complete_AlgorithmInstanceRule(EObject model, RuleCall ruleCall, ContentAssistContext context, ICompletionProposalAcceptor acceptor) {
 		// subclasses may override
 	}
+	public void complete_DocumentationRule(EObject model, RuleCall ruleCall, ContentAssistContext context, ICompletionProposalAcceptor acceptor) {
+		// subclasses may override
+	}
 }

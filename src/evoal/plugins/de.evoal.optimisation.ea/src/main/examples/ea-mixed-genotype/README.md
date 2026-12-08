@@ -36,7 +36,7 @@ The problem is the Rastrigin function of the four variables. Its global minimum
   - `replacement := 'survivor-replacement' { ... }`: the 20 children replace 20
     of the 30 parents. Of the parents, the best 2 survive for sure, the other 8
     are chosen by stochastic universal sampling.
-  - `document [..., 'memory-model' {}]`: writes the lineage of every candidate.
+  - `document := [..., 'memory-model' {}]`: writes the lineage of every candidate.
 
 ## Run
 

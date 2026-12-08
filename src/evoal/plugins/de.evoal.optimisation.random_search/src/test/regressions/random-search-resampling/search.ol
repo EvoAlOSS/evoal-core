@@ -27,7 +27,7 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document ['best-candidate-per-iteration' {}, 'memory-model' {}].
+        document := ['best-candidate-per-iteration' {}, 'memory-model' {}];
     }
 
     configure 'random-search' for 'regression' {

@@ -33,7 +33,7 @@ module 'search' {
 
         and minimise data 'y:0', maximise data 'y:1'
 
-        document ['best-candidate-per-iteration' {}, 'memory-model' {}].
+        document := ['best-candidate-per-iteration' {}, 'memory-model' {}];
     }
 
     configure 'evolutionary-algorithm' for 'regression' {

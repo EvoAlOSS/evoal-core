@@ -13,7 +13,7 @@ module 'search' {
 
         and minimise data 'error'
 
-        document [ 'memory-model' {} ].
+        document := [ 'memory-model' {} ];
     }
 
     configure 'evolutionary-algorithm' for 'regression-function-search' {

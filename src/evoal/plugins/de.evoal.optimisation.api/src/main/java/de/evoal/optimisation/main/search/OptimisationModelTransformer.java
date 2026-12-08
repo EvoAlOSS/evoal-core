@@ -201,7 +201,7 @@ public class OptimisationModelTransformer extends ModelTransformer {
     }
 
     /**
-     * Converts the statistics writers of a {@code document [...]} list into
+     * Converts the statistics writers of a {@code document := [...]} list into
      *   configurations.
      *
      * @param documentation The writer list from the OL file, or {@code null} if none is given.

@@ -22,7 +22,7 @@ module 'search' {
 
         // one row per iteration: the best candidate found up to and including the iteration,
         // so the last row of a run is its result
-        document ['best-candidate-so-far' {}].
+        document := ['best-candidate-so-far' {}];
     }
 
     configure 'local-search' for 'rastrigin' {

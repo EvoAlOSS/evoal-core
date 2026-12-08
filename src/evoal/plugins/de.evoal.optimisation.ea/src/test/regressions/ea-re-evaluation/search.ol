@@ -28,7 +28,7 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document ['best-candidate-so-far' {}, 'memory-model' { 'steps' := true; }].
+        document := ['best-candidate-so-far' {}, 'memory-model' { 'steps' := true; }];
     }
 
     configure 'evolutionary-algorithm' for 'regression' {

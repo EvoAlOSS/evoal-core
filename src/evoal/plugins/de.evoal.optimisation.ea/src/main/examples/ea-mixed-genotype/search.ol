@@ -25,7 +25,7 @@ module 'search' {
 		and minimise data 'y:0'
 
 		// all candidates, the best candidate of every iteration and the lineage
-		document ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}, 'memory-model' {}].
+		document := ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}, 'memory-model' {}];
 	}
 
 	configure 'evolutionary-algorithm' for 'rastrigin' {

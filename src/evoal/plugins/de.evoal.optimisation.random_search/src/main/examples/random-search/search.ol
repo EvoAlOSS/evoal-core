@@ -25,7 +25,7 @@ module 'search' {
         and minimise data 'y:0'
 
         // the best sample of every iteration and the best sample found so far
-        document ['best-candidate-per-iteration' {}, 'best-candidate-so-far' {}].
+        document := ['best-candidate-per-iteration' {}, 'best-candidate-so-far' {}];
     }
 
     configure 'random-search' for 'ackley' {

@@ -26,7 +26,7 @@ module 'search' {
 
         and optimise data 'y:0' towards target with 'relative-distance' { scale := 2.0; }
 
-        document ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}, 'memory-model' {}].
+        document := ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}, 'memory-model' {}];
     }
 
     configure 'local-search' for 'regression' {

@@ -134,7 +134,7 @@ public class OptimisationModelTransformerTest {
         @BeforeEach
         public void setUp() {
             result = transform("minimise data 'y'",
-                               "document ['candidates-per-iteration' {}].",
+                               "document := ['candidates-per-iteration' {}];",
                                "document := ['metrics-per-iteration' {}];");
         }
 
@@ -304,7 +304,7 @@ public class OptimisationModelTransformerTest {
         public void aConfigurationOfAnotherTypeIsRejected() {
             // when
             final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> transform("minimise data 'y'", "document ['unknown-function' {}].", ""));
+                    () -> transform("minimise data 'y'", "document := ['unknown-function' {}];", ""));
 
             // then
             final String message = e.getMessage();
@@ -318,7 +318,7 @@ public class OptimisationModelTransformerTest {
         public void aValueThatIsNotAnInstanceIsRejectedWithItsOwner() {
             // when
             final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> transform("minimise data 'y'", "document [1.0].", ""));
+                    () -> transform("minimise data 'y'", "document := [1.0];", ""));
 
             // then
             final String message = e.getMessage();

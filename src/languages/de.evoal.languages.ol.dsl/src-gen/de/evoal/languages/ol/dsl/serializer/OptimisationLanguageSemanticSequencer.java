@@ -209,7 +209,7 @@ public class OptimisationLanguageSemanticSequencer extends BaseLanguageSemanticS
 	 *     AlgorithmInstanceRule returns AlgorithmInstance
 	 *
 	 * Constraint:
-	 *     (definition=[ClassDefinition|QualifiedName] problem=[ProblemInstance|QualifiedName] attributes+=AttributeRule* documentation=ArrayRule?)
+	 *     (definition=[ClassDefinition|QualifiedName] problem=[ProblemInstance|QualifiedName] attributes+=AttributeRule* documentation=DocumentationRule?)
 	 * </pre>
 	 */
 	protected void sequence_AlgorithmInstanceRule(ISerializationContext context, AlgorithmInstance semanticObject) {
@@ -287,7 +287,7 @@ public class OptimisationLanguageSemanticSequencer extends BaseLanguageSemanticS
 	 *         optimisationFunction=InstanceLiteralRule 
 	 *         optimisationSpace+=OptimisationGoalRule 
 	 *         optimisationSpace+=OptimisationGoalRule* 
-	 *         documentation=ArrayRule?
+	 *         documentation=DocumentationRule?
 	 *     )
 	 * </pre>
 	 */

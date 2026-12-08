@@ -21,7 +21,7 @@ module 'search' {
         and minimise data 'y:0'
 
         // one row per iteration: the current candidate
-        document ['candidates-per-iteration' {}].
+        document := ['candidates-per-iteration' {}];
     }
 
     configure 'local-search' for 'rastrigin' {

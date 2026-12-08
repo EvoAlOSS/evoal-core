@@ -19,7 +19,7 @@ module 'search' {
 
         and maximise data 'size'
 
-        document ['memory-model' {}].
+        document := ['memory-model' {}];
     }
 
     configure 'evolutionary-algorithm' for 'policies' {

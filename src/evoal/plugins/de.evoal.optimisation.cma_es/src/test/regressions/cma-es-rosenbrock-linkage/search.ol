@@ -27,7 +27,7 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document ['best-candidate-per-iteration' {}, 'learned-linkage' {}, 'memory-model' {}].
+        document := ['best-candidate-per-iteration' {}, 'learned-linkage' {}, 'memory-model' {}];
     }
 
     configure 'cma-es' for 'regression' {

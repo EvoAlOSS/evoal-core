@@ -97,7 +97,7 @@ last generation, so its value without noise is in `reference-values-per-individu
   samples := 3; };` or, for every algorithm, `'resampling' { samples := 3; }`.
 - Use the median instead of the mean: `aggregation := 'sample-aggregation.median';`.
 - Change the noise: `'standard-deviation' := 0.5;` or `noise := 'noise-model.multiplicative';`.
-- Add `'memory-model' {}` to `document [...]`: every individual has the number of its samples
+- Add `'memory-model' {}` to `document := [...]`: every individual has the number of its samples
   (`samples`) and their standard deviation (`objective-standard-deviations`), and a
   re-evaluated member is related to its previous individual with the property
   `re-evaluated`. With `confidence-bound.ol`, every individual with at least two samples also

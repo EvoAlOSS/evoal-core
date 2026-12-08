@@ -26,7 +26,7 @@ module 'search' {
 
         and optimise data 'y:0' towards target with distance {}
 
-        document ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}].
+        document := ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}];
     }
 
     configure 'particle-swarm-optimisation' for 'regression' {

@@ -18,7 +18,7 @@ module 'search' {
 		and minimise data 'f:1', minimise data 'f:2'
 
 		// the first front of every generation, the candidates and ZDT1 at the candidates
-		document [
+		document := [
 			'best-candidate-per-iteration' {},
 			'candidates-per-iteration' {},
 			'reference-values-per-individual' {
@@ -32,7 +32,7 @@ module 'search' {
 					];
 				};
 			}
-		].
+		];
 	}
 
 	configure 'evolutionary-algorithm' for 'zdt1-model' {

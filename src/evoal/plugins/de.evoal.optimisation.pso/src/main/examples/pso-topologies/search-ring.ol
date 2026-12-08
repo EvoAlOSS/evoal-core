@@ -21,7 +21,7 @@ module 'search-ring' {
 		and minimise data 'y:0'
 
 		// all particles and the best particle of every iteration
-		document ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}].
+		document := ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}];
 	}
 
 	configure 'particle-swarm-optimisation' for 'rastrigin' {

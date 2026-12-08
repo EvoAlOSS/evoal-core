@@ -19,7 +19,7 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document ['candidates-per-iteration' {}, 'best-candidate-so-far' {}, 'metrics-per-iteration' {}].
+        document := ['candidates-per-iteration' {}, 'best-candidate-so-far' {}, 'metrics-per-iteration' {}];
     }
 
     configure 'random-search' for 'regression' {

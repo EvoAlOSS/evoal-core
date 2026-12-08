@@ -21,13 +21,13 @@ module 'search' {
         and minimise data 'y:0'
 
         // five of the statistics writers of EvoAl
-        document [
+        document := [
             'best-candidate-per-iteration' {},
             'best-candidate-so-far' {},
             'candidates-per-iteration' {},
             'metrics-per-iteration' {},
             'memory-model' {}
-        ].
+        ];
     }
 
     configure 'particle-swarm-optimisation' for 'rastrigin' {

@@ -26,7 +26,7 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document ['best-candidate-so-far' {}, 'metrics-per-iteration' {}].
+        document := ['best-candidate-so-far' {}, 'metrics-per-iteration' {}];
     }
 
     configure 'particle-swarm-optimisation' for 'regression' {

@@ -21,7 +21,7 @@ module 'search' {
         and minimise data 'y:0'
 
         // the current candidate of every iteration and the best one found so far
-        document ['candidates-per-iteration' {}, 'best-candidate-so-far' {}].
+        document := ['candidates-per-iteration' {}, 'best-candidate-so-far' {}];
     }
 
     configure 'local-search' for 'rastrigin' {

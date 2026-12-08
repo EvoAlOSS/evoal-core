@@ -86,5 +86,5 @@ The three local search examples with `EVOAL_SEED=42`:
 - Compare with the simulated annealing example: which one gets closer to the
   global minimum in most runs? The evaluation example `search-evaluation`
   shows how to run a search many times.
-- Add `'metrics-per-iteration' {}` to `document [...]`: its column
+- Add `'metrics-per-iteration' {}` to `document := [...]`: its column
   `evaluations.real` counts the evaluations up to every iteration.

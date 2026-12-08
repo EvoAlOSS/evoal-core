@@ -25,7 +25,7 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document ['best-candidate-per-iteration' {}, 'metrics-per-iteration' {}, 'learned-linkage' {}].
+        document := ['best-candidate-per-iteration' {}, 'metrics-per-iteration' {}, 'learned-linkage' {}];
     }
 
     configure 'cma-es' for 'rosenbrock' {

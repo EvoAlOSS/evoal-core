@@ -1075,10 +1075,10 @@ module de.evoal.optimisation.core {
 
     /**
      * Abstract base type of the statistics writers, the outputs of a search, listed in the
-     *   {@code document [...]} clause of a problem. A writer receives every iteration the run
-     *   records and writes its output into the output folder while the run executes, most
-     *   writers a CSV file whose name their description gives. A writer only observes the run
-     *   and does not change its result. In the evaluation setup
+     *   {@code document := [...]} clause of a problem or of an algorithm. A writer receives every
+     *   iteration the run records and writes its output into the output folder while the run
+     *   executes, most writers a CSV file whose name their description gives. A writer only
+     *   observes the run and does not change its result. In the evaluation setup
      *   ({@code heuristic-search-evaluation}), the runs append their rows to the same CSV files.
      */
     abstract type 'statistics-writer' extends configuration {

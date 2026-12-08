@@ -25,7 +25,7 @@ module 'search' {
 
         and optimise data 'y:0' towards 3.0 with distance {}
 
-        document ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}].
+        document := ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}];
     }
 
     configure 'local-search' for 'regression' {

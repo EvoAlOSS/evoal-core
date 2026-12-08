@@ -29,7 +29,7 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document [
+        document := [
             'candidates-per-iteration' {},
             'best-candidate-per-iteration' {},
             'metrics-per-iteration' {},
@@ -45,7 +45,7 @@ module 'search' {
                     ];
                 };
             }
-        ].
+        ];
     }
 
     configure 'local-search' for 'regression' {

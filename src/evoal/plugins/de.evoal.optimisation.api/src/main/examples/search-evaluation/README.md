@@ -48,9 +48,9 @@ EVOAL_SEED=42 ./01-run-evaluation.sh
 
 - Change the accepting strategy to `'hill-climber' {}` (see
   `local-search-hill-climbing`) and compare the results of the 10 runs.
-- Add `'candidates-per-iteration' {}` to `document [...]` to see the current
+- Add `'candidates-per-iteration' {}` to `document := [...]` to see the current
   candidate of every iteration, i.e., how far the runs climb out of minima.
-- Add `'memory-model' {}` to `document [...]` in `search.ol`: every run gets its
+- Add `'memory-model' {}` to `document := [...]` in `search.ol`: every run gets its
   own folder `output/search/memory-model/repetition-<n>`.
 - Give the evaluation a file of target points with
   `-Boptimisation:target-points-file=<file>` as additional argument: every

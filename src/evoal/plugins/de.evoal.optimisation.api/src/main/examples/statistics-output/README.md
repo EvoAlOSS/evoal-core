@@ -2,7 +2,7 @@
 
 ## What it shows
 
-The statistics writers in the `document [...]` list of a problem decide which
+The statistics writers in the `document := [...]` list of a problem decide which
 files a search writes. This example uses five of them on a short particle swarm
 optimisation (5 particles, 10 iterations) of the Rastrigin function, so the
 files stay small enough to read: `'best-candidate-per-iteration'`,
@@ -23,7 +23,7 @@ described in `core.dl` of `de.evoal.optimisation.api`. The writer `none` writes 
 ## Files
 
 - `search.ddl`: the variables `x:0`, `x:1` with their bounds and the function value `y:0`.
-- `search.ol`: the problem with the list of writers (`document [...]`) and the
+- `search.ol`: the problem with the list of writers (`document := [...]`) and the
   configuration of the swarm.
 
 ## Run

@@ -26,9 +26,9 @@ module 'confidence-bound' {
 
         // all candidates with their (noisy) objective and, for the same rows, the value of the
         // function without noise, and the best candidate so far of every generation
-        document ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {},
-                  'best-candidate-so-far' {},
-                  'reference-values-per-individual' { reference := 'problem-function' {}; }].
+        document := ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {},
+                     'best-candidate-so-far' {},
+                     'reference-values-per-individual' { reference := 'problem-function' {}; }];
     }
 
     configure 'evolutionary-algorithm' for 'rastrigin' {

@@ -99,7 +99,7 @@ With `EVOAL_LOGGING=debug`, the log shows the acceptance probability of every wo
   temperature is still high and ends at (-2, 0) with `y:0` = 4, while
   `best-candidate-so-far.csv` keeps (0, -1) from iteration 52 on: the last
   candidate of simulated annealing is not necessarily its best one.
-- Add `'metrics-per-iteration' {}` to `document [...]`: its column
+- Add `'metrics-per-iteration' {}` to `document := [...]`: its column
   `evaluations.real` counts the evaluations up to every iteration.
 - Lower the start temperature (e.g., 5.0). The search hardly accepts worse
   neighbours and behaves like hill climbing.

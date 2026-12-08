@@ -26,6 +26,6 @@ module benchmark {
 
         and minimise data 'y:0'
 
-        document ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}].
+        document := ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}];
     }
 }

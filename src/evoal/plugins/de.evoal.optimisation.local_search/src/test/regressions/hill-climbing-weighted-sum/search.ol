@@ -33,7 +33,7 @@ module 'search' {
 
         and minimise data 'y:0', maximise data 'y:1'
 
-        document ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}, 'memory-model' {}].
+        document := ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}, 'memory-model' {}];
     }
 
     configure 'local-search' for 'regression' {

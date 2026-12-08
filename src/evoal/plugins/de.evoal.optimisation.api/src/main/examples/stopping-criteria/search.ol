@@ -21,10 +21,10 @@ module 'search' {
 		and minimise data 'y:0'
 
 		// the best individual and the number of evaluations of every iteration
-		document [
+		document := [
 			'best-candidate-per-iteration' {},
 			'metrics-per-iteration' {}
-		].
+		];
 	}
 
 	configure 'particle-swarm-optimisation' for 'rastrigin' {

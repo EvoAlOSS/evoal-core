@@ -16,11 +16,18 @@ import org.junit.jupiter.params.provider.ValueSource;
 import de.evoal.core.junit.dsl.LanguageHelper;
 
 /**
- * Tests that the syntax that had no effect is gone (#398): {@code with constraints:},
- *   {@code value}, {@code tree}, {@code self} without an attribute and entries of the section
- *   {@code constraints:} that are no calls. The former keywords are names without quotes.
+ * Tests that removed syntax is rejected: {@code with constraints:}, {@code value}, {@code tree},
+ *   {@code self} without an attribute and entries of the section {@code constraints:} that are no
+ *   calls (#398), and any form of {@code document} but {@code document := [...];} (#400). The
+ *   former keywords are names without quotes.
  */
 public class RemovedSyntaxTest {
+    /** The start of an algorithm, up to the place of {@code document}. */
+    private static final String ALGORITHM = "configure a for p { ";
+
+    /** The start of a problem, up to the place of {@code document}. */
+    private static final String PROBLEM = "specify problem p { search for data x map with f {} and minimise data y ";
+
     /**
      * @return The syntax errors of the text. Unresolved references do not matter here.
      */
@@ -61,6 +68,44 @@ public class RemovedSyntaxTest {
 
             // then
             Assertions.assertFalse(errors.isEmpty());
+        }
+    }
+
+    @Nested
+    @DisplayName("given document in the problem or in the algorithm")
+    public class GivenDocument {
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {
+                PROBLEM + "document ['a' {}].",
+                PROBLEM + "document := ['a' {}].",
+                PROBLEM + "document ['a' {}];",
+                ALGORITHM + "document ['a' {}].",
+                ALGORITHM + "document := ['a' {}].",
+                ALGORITHM + "document ['a' {}];"
+        })
+        public void anyOtherFormIsASyntaxError(final String content) {
+            // when
+            final List<String> errors = syntaxErrorsOf("test.ol", "module test { " + content + " } }");
+
+            // then
+            Assertions.assertFalse(errors.isEmpty());
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {
+                PROBLEM + "document := ['a' {}];",
+                PROBLEM + "document := [\n'a' {},\n'b' { c := 1; }\n];",
+                PROBLEM + "document := [];",
+                ALGORITHM + "document := ['a' {}];",
+                ALGORITHM + "document := [\n'a' {},\n'b' { c := 1; }\n];",
+                ALGORITHM + "document := [];"
+        })
+        public void theAssignmentIsAllowed(final String content) {
+            // when
+            final List<String> errors = syntaxErrorsOf("test.ol", "module test { " + content + " } }");
+
+            // then
+            Assertions.assertEquals(List.of(), errors);
         }
     }
 

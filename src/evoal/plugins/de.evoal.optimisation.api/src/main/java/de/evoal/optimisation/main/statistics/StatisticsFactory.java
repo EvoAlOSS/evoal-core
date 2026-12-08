@@ -19,7 +19,7 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
 import de.evoal.optimisation.main.statistics.internal.MultipleStatisticsWriter;
 
 /**
- * Creates the statistics writer of a run from the {@code document [...]} lists
+ * Creates the statistics writer of a run from the {@code document := [...]} lists
  *   of the OL file: the writers of the problem, followed by the writers of the
  *   algorithm.
  */

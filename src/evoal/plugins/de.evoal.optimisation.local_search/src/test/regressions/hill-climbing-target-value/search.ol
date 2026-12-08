@@ -27,7 +27,7 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document ['candidates-per-iteration' {}, 'best-candidate-so-far' {}].
+        document := ['candidates-per-iteration' {}, 'best-candidate-so-far' {}];
     }
 
     configure 'local-search' for 'regression' {

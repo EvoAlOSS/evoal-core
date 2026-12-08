@@ -27,7 +27,7 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document ['memory-model' { 'steps' := true; }].
+        document := ['memory-model' { 'steps' := true; }];
     }
 
     configure 'random-search' for 'regression' {

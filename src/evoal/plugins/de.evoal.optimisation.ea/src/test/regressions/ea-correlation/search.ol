@@ -26,7 +26,7 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document ['best-candidate-per-iteration' {}, 'correlation-statistics' { 'covariance-difference' := true; }, 'memory-model' {}].
+        document := ['best-candidate-per-iteration' {}, 'correlation-statistics' { 'covariance-difference' := true; }, 'memory-model' {}];
     }
 
     configure 'evolutionary-algorithm' for 'regression' {

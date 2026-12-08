@@ -22,7 +22,7 @@ module 'search' {
 
 		and optimise data 'y:0' towards target with distance {}
 
-		document ['best-candidate-per-iteration' {}, 'constraint-statistics' {}].
+		document := ['best-candidate-per-iteration' {}, 'constraint-statistics' {}];
 	}
 
 	configure 'evolutionary-algorithm' for 'example-search' {

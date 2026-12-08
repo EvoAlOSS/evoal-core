@@ -26,8 +26,8 @@ module 'single-evaluation' {
 
 		// all candidates with their (noisy) objective and, for the same rows, the value of the
 		// function without noise
-		document ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {},
-		          'reference-values-per-individual' { reference := 'problem-function' {}; }].
+		document := ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {},
+		             'reference-values-per-individual' { reference := 'problem-function' {}; }];
 	}
 
 	configure 'evolutionary-algorithm' for 'rastrigin' {

@@ -931,8 +931,8 @@ listener selects the events it needs with a `switch` over the event types.
 
 The kernel registers the listeners of a run when it starts. Today that is the
 `StatisticsWriterListener`, which adapts the configured statistics writers
-(`document [...]` of the problem in OL): `start()` on `RunStarted`, `add(iteration)` on
-`IterationFinished`, `write()` on `RunFinished`. To add output to EvoAl, write a
+(`document := [...]` of the problem and of the algorithm in OL): `start()` on `RunStarted`,
+`add(iteration)` on `IterationFinished`, `write()` on `RunFinished`. To add output to EvoAl, write a
 `StatisticsWriter`. A new kind of listener has to be registered in
 `OptimisationRun.execute`.
 

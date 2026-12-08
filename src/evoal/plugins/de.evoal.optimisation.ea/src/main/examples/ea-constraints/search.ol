@@ -26,7 +26,7 @@ module 'search' {
 
 		and minimise data 'y:0'
 
-		document ['best-candidate-per-iteration' {}, 'constraint-statistics' {}, 'memory-model' {}].
+		document := ['best-candidate-per-iteration' {}, 'constraint-statistics' {}, 'memory-model' {}];
 	}
 
 	configure 'evolutionary-algorithm' for 'example-search-with-constraints' {

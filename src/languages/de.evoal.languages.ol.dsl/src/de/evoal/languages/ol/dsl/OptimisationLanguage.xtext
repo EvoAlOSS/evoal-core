@@ -5,6 +5,7 @@ import "https://evoal.de/v202704/languages/ol"
 import "https://evoal.de/v202704/languages/ddl" as ddl
 import "https://evoal.de/v202704/languages/base" as base
 import "https://evoal.de/v202704/languages/base/definitions" as definitions
+import "https://evoal.de/v202704/languages/base/expressions" as expressions
 
 OptimisationModelRule returns OptimisationModule:
 	(imports += ImportRule)*
@@ -24,7 +25,7 @@ ProblemRule returns ProblemInstance:
 
 		'and' optimisationSpace += OptimisationGoalRule (',' optimisationSpace += OptimisationGoalRule)* 
 	
-		("document" documentation = ArrayRule '.')?
+		(documentation = DocumentationRule)?
 	"}"
 ;
 
@@ -52,6 +53,13 @@ AlgorithmInstanceRule returns AlgorithmInstance:
 	"configure" definition=[definitions::ClassDefinition|QualifiedName] "for" problem = [ProblemInstance|QualifiedName] "{"
 		attributes+=AttributeRule*
 		
-		("document" ":=" documentation = ArrayRule ';')?
+		(documentation = DocumentationRule)?
 	"}"
+;
+
+/**
+ * The statistics writers of a problem or of an algorithm.
+ */
+DocumentationRule returns expressions::Array:
+	'document' ':=' ArrayRule ';'
 ;

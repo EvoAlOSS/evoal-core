@@ -18,7 +18,7 @@ module 'search' {
         and minimise data 'y:0'
 
         // the Forrester function, which the model learned, on the candidates of the search
-        document [
+        document := [
             'candidates-per-iteration' {},
             'best-candidate-per-iteration' {},
             'reference-values-per-individual' {
@@ -32,7 +32,7 @@ module 'search' {
                     ];
                 };
             }
-        ].
+        ];
     }
 
     configure 'evolutionary-algorithm' for 'example-search' {

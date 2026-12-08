@@ -23,7 +23,7 @@ module 'search' {
 
 		and minimise data 'y:0'
 
-		document ['best-candidate-per-iteration' {}, 'constraint-statistics' {}].
+		document := ['best-candidate-per-iteration' {}, 'constraint-statistics' {}];
 	}
 
 	configure 'evolutionary-algorithm' for 'example-search' {

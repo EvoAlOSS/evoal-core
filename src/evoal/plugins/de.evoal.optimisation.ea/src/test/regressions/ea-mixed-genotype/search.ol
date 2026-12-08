@@ -29,7 +29,7 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document ['candidates-per-iteration' {}, 'best-candidate-so-far' {}, 'memory-model' { 'steps' := true; }].
+        document := ['candidates-per-iteration' {}, 'best-candidate-so-far' {}, 'memory-model' { 'steps' := true; }];
     }
 
     configure 'evolutionary-algorithm' for 'regression' {
