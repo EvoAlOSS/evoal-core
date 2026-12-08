@@ -1,5 +1,5 @@
 import "definitions" from 'de.evoal.core.constraints';
-import "definitions" from de.evoal.optimisation.constraint;
+import "definitions" from 'de.evoal.optimisation.constraint';
 
 /**
  * Search space of the regression ea-constraint-repair: Rastrigin in three dimensions with the

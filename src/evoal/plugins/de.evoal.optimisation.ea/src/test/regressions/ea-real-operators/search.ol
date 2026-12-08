@@ -1,13 +1,13 @@
 // Regression: the real-valued crossovers BLX-alpha, line and arithmetic crossover on a double
 // chromosome with a single-choice mutation that chooses between Gaussian and polynomial
 // mutation, and an integer chromosome with uniform crossover and creep mutation.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.pipeline.base;
-import "definitions" from de.evoal.pipeline.benchmarks;
-import "definitions" from de.evoal.pipeline.optimisation;
-import "definitions" from de.evoal.optimisation.ea.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.optimisation';
+import "definitions" from 'de.evoal.optimisation.ea.optimisation';
 
 import "data" from 'search';
 

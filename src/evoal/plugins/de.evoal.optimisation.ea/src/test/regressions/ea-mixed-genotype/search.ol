@@ -3,13 +3,13 @@
 // crossover; the Gray and bit chromosomes are mutated by bit flips, the integer chromosome by
 // random resets. Roulette wheel selection selects the parents,
 // stochastic universal sampling the survivors.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.pipeline.base;
-import "definitions" from de.evoal.pipeline.benchmarks;
-import "definitions" from de.evoal.pipeline.optimisation;
-import "definitions" from de.evoal.optimisation.ea.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.optimisation';
+import "definitions" from 'de.evoal.optimisation.ea.optimisation';
 
 import "data" from 'search';
 

@@ -18,11 +18,19 @@ import de.evoal.languages.ddl.dsl.scoping.EvoAlReleaseStateBasedContainerManager
 import de.evoal.languages.utils.converter.ValueConverterService;
 import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider;
 import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider.CustomUriResolver;
+import de.evoal.languages.utils.scoping.ImportLanguage;
 
 /**
  * Use this class to register components to be used at runtime / without the Equinox extension registry.
  */
 public class DataDescriptionLanguageRuntimeModule extends AbstractDataDescriptionLanguageRuntimeModule {
+    /**
+     * Binds the name under which other files import a file of this language.
+     */
+    public void configureImportLanguage(final com.google.inject.Binder binder) {
+        binder.bind(ImportLanguage.class).toInstance(new ImportLanguage("data"));
+    }
+
     /*
      * If you enable this strategy, the NamesAreUniqueValidator will not
      * work as expected.

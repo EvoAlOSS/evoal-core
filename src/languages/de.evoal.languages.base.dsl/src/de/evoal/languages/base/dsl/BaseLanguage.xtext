@@ -216,7 +216,14 @@ enum EnumScale returns ScaleType:
 ;
 
 ImportRule returns Import:
-	'import' language=STRING 'from' importedNamespace=QualifiedName ";"
+	'import' language=STRING 'from' importedNamespace=ImportTarget ';'
+;
+
+/**
+ * The imported module, e.g. 'de.evoal.core.math': the whole name in one pair of quotes.
+ */
+ImportTarget:
+	QUOTED_ID
 ;
 
 QualifiedName:

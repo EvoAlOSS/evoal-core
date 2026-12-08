@@ -14,6 +14,7 @@ import de.evoal.languages.dl.dsl.scoping.DefinitionLanguageResourceDescriptionSt
 import de.evoal.languages.utils.converter.ValueConverterService;
 import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider;
 import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider.CustomUriResolver;
+import de.evoal.languages.utils.scoping.ImportLanguage;
 
 import org.eclipse.xtext.conversion.IValueConverterService;
 
@@ -31,6 +32,13 @@ public class DefinitionLanguageRuntimeModule extends AbstractDefinitionLanguageR
 			return ClasspathGlobalScopeProvider.class;
 		}
 	}
+
+    /**
+     * Binds the name under which other files import a file of this language.
+     */
+    public void configureImportLanguage(final com.google.inject.Binder binder) {
+        binder.bind(ImportLanguage.class).toInstance(new ImportLanguage("definitions"));
+    }
 
     /*
      * If you enable this strategy, the NamesAreUniqueValidator will not

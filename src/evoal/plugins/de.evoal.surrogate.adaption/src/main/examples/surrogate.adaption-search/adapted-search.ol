@@ -1,11 +1,11 @@
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.optimisation.local_search.optimisation;
-import "definitions" from de.evoal.surrogate.optimisation;
-import "definitions" from de.evoal.surrogate.adaption.interval.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.local_search.optimisation';
+import "definitions" from 'de.evoal.surrogate.optimisation';
+import "definitions" from 'de.evoal.surrogate.adaption.interval.optimisation';
 
-import "data" from surrogate;
+import "data" from 'surrogate';
 
 // The hill climbing of search.ol with the prediction adapted by its prediction interval.
 module 'adapted-search' {

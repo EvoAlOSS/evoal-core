@@ -1,12 +1,12 @@
 // Regression: correlation-aware mutation (depth 2) and linkage crossover across a double and
 // an integer chromosome. The memory model records the primary, propagated and linked features.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.pipeline.base;
-import "definitions" from de.evoal.pipeline.benchmarks;
-import "definitions" from de.evoal.pipeline.optimisation;
-import "definitions" from de.evoal.optimisation.ea.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.optimisation';
+import "definitions" from 'de.evoal.optimisation.ea.optimisation';
 
 import "data" from 'search';
 

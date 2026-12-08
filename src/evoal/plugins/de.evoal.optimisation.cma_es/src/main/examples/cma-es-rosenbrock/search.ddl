@@ -1,5 +1,5 @@
 import "definitions" from 'de.evoal.core.constraints';
-import "definitions" from de.evoal.optimisation.constraint;
+import "definitions" from 'de.evoal.optimisation.constraint';
 
 /**
  * The search space of the example cma-es-rosenbrock: the Rosenbrock function of five real

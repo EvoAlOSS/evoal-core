@@ -1,6 +1,6 @@
 import "definitions" from 'de.evoal.core.constraints';
 import "definitions" from 'de.evoal.core.base';
-import "definitions" from de.evoal.optimisation.core;
+import "definitions" from 'de.evoal.optimisation.core';
 
 module de.evoal.optimisation.ea.optimisation {
     /**

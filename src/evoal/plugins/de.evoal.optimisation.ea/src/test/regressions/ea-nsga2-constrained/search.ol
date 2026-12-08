@@ -2,13 +2,13 @@
 // constraint f_1 >= 0.25 (group 'region'): feasible candidates form the first fronts, infeasible
 // ones follow by their violation. The memory model records the degree of violation of every
 // individual (property 'violation-1').
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.pipeline.base;
-import "definitions" from de.evoal.pipeline.benchmarks;
-import "definitions" from de.evoal.pipeline.optimisation;
-import "definitions" from de.evoal.optimisation.ea.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.optimisation';
+import "definitions" from 'de.evoal.optimisation.ea.optimisation';
 
 import "data" from 'search';
 

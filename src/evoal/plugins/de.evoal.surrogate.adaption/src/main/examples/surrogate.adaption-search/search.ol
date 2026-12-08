@@ -1,10 +1,10 @@
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.optimisation.local_search.optimisation;
-import "definitions" from de.evoal.surrogate.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.local_search.optimisation';
+import "definitions" from 'de.evoal.surrogate.optimisation';
 
-import "data" from surrogate;
+import "data" from 'surrogate';
 
 // Hill climbing on the surrogate without adaption: the fitness is the prediction.
 module 'search' {

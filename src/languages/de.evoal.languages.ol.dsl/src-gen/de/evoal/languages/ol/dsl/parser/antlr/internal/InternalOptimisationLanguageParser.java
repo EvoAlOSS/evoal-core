@@ -7584,7 +7584,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
 
     // $ANTLR start "ruleImportRule"
-    // InternalOptimisationLanguage.g:2606:1: ruleImportRule returns [EObject current=null] : (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';' ) ;
+    // InternalOptimisationLanguage.g:2606:1: ruleImportRule returns [EObject current=null] : (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleImportTarget ) ) otherlv_4= ';' ) ;
     public final EObject ruleImportRule() throws RecognitionException {
         EObject current = null;
 
@@ -7599,11 +7599,11 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
         	enterRule();
 
         try {
-            // InternalOptimisationLanguage.g:2612:2: ( (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';' ) )
-            // InternalOptimisationLanguage.g:2613:2: (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';' )
+            // InternalOptimisationLanguage.g:2612:2: ( (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleImportTarget ) ) otherlv_4= ';' ) )
+            // InternalOptimisationLanguage.g:2613:2: (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleImportTarget ) ) otherlv_4= ';' )
             {
-            // InternalOptimisationLanguage.g:2613:2: (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';' )
-            // InternalOptimisationLanguage.g:2614:3: otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleQualifiedName ) ) otherlv_4= ';'
+            // InternalOptimisationLanguage.g:2613:2: (otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleImportTarget ) ) otherlv_4= ';' )
+            // InternalOptimisationLanguage.g:2614:3: otherlv_0= 'import' ( (lv_language_1_0= RULE_STRING ) ) otherlv_2= 'from' ( (lv_importedNamespace_3_0= ruleImportTarget ) ) otherlv_4= ';'
             {
             otherlv_0=(Token)match(input,52,FOLLOW_34); if (state.failed) return current;
             if ( state.backtracking==0 ) {
@@ -7641,25 +7641,25 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
             }
 
-            otherlv_2=(Token)match(input,53,FOLLOW_4); if (state.failed) return current;
+            otherlv_2=(Token)match(input,53,FOLLOW_43); if (state.failed) return current;
             if ( state.backtracking==0 ) {
 
               			newLeafNode(otherlv_2, grammarAccess.getImportRuleAccess().getFromKeyword_2());
               		
             }
-            // InternalOptimisationLanguage.g:2640:3: ( (lv_importedNamespace_3_0= ruleQualifiedName ) )
-            // InternalOptimisationLanguage.g:2641:4: (lv_importedNamespace_3_0= ruleQualifiedName )
+            // InternalOptimisationLanguage.g:2640:3: ( (lv_importedNamespace_3_0= ruleImportTarget ) )
+            // InternalOptimisationLanguage.g:2641:4: (lv_importedNamespace_3_0= ruleImportTarget )
             {
-            // InternalOptimisationLanguage.g:2641:4: (lv_importedNamespace_3_0= ruleQualifiedName )
-            // InternalOptimisationLanguage.g:2642:5: lv_importedNamespace_3_0= ruleQualifiedName
+            // InternalOptimisationLanguage.g:2641:4: (lv_importedNamespace_3_0= ruleImportTarget )
+            // InternalOptimisationLanguage.g:2642:5: lv_importedNamespace_3_0= ruleImportTarget
             {
             if ( state.backtracking==0 ) {
 
-              					newCompositeNode(grammarAccess.getImportRuleAccess().getImportedNamespaceQualifiedNameParserRuleCall_3_0());
+              					newCompositeNode(grammarAccess.getImportRuleAccess().getImportedNamespaceImportTargetParserRuleCall_3_0());
               				
             }
             pushFollow(FOLLOW_22);
-            lv_importedNamespace_3_0=ruleQualifiedName();
+            lv_importedNamespace_3_0=ruleImportTarget();
 
             state._fsp--;
             if (state.failed) return current;
@@ -7672,7 +7672,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
               						current,
               						"importedNamespace",
               						lv_importedNamespace_3_0,
-              						"de.evoal.languages.base.dsl.BaseLanguage.QualifiedName");
+              						"de.evoal.languages.base.dsl.BaseLanguage.ImportTarget");
               					afterParserOrEnumRuleCall();
               				
             }
@@ -7712,8 +7712,94 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
     // $ANTLR end "ruleImportRule"
 
 
+    // $ANTLR start "entryRuleImportTarget"
+    // InternalOptimisationLanguage.g:2667:1: entryRuleImportTarget returns [String current=null] : iv_ruleImportTarget= ruleImportTarget EOF ;
+    public final String entryRuleImportTarget() throws RecognitionException {
+        String current = null;
+
+        AntlrDatatypeRuleToken iv_ruleImportTarget = null;
+
+
+        try {
+            // InternalOptimisationLanguage.g:2667:52: (iv_ruleImportTarget= ruleImportTarget EOF )
+            // InternalOptimisationLanguage.g:2668:2: iv_ruleImportTarget= ruleImportTarget EOF
+            {
+            if ( state.backtracking==0 ) {
+               newCompositeNode(grammarAccess.getImportTargetRule()); 
+            }
+            pushFollow(FOLLOW_1);
+            iv_ruleImportTarget=ruleImportTarget();
+
+            state._fsp--;
+            if (state.failed) return current;
+            if ( state.backtracking==0 ) {
+               current =iv_ruleImportTarget.getText(); 
+            }
+            match(input,EOF,FOLLOW_2); if (state.failed) return current;
+
+            }
+
+        }
+
+            catch (RecognitionException re) {
+                recover(input,re);
+                appendSkippedTokens();
+            }
+        finally {
+        }
+        return current;
+    }
+    // $ANTLR end "entryRuleImportTarget"
+
+
+    // $ANTLR start "ruleImportTarget"
+    // InternalOptimisationLanguage.g:2674:1: ruleImportTarget returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()] : this_QUOTED_ID_0= RULE_QUOTED_ID ;
+    public final AntlrDatatypeRuleToken ruleImportTarget() throws RecognitionException {
+        AntlrDatatypeRuleToken current = new AntlrDatatypeRuleToken();
+
+        Token this_QUOTED_ID_0=null;
+
+
+        	enterRule();
+
+        try {
+            // InternalOptimisationLanguage.g:2680:2: (this_QUOTED_ID_0= RULE_QUOTED_ID )
+            // InternalOptimisationLanguage.g:2681:2: this_QUOTED_ID_0= RULE_QUOTED_ID
+            {
+            this_QUOTED_ID_0=(Token)match(input,RULE_QUOTED_ID,FOLLOW_2); if (state.failed) return current;
+            if ( state.backtracking==0 ) {
+
+              		current.merge(this_QUOTED_ID_0);
+              	
+            }
+            if ( state.backtracking==0 ) {
+
+              		newLeafNode(this_QUOTED_ID_0, grammarAccess.getImportTargetAccess().getQUOTED_IDTerminalRuleCall());
+              	
+            }
+
+            }
+
+            if ( state.backtracking==0 ) {
+
+              	leaveRule();
+
+            }
+        }
+
+            catch (RecognitionException re) {
+                recover(input,re);
+                appendSkippedTokens();
+            }
+        finally {
+        }
+        return current;
+    }
+    // $ANTLR end "ruleImportTarget"
+
+
     // $ANTLR start "entryRuleQualifiedName"
-    // InternalOptimisationLanguage.g:2667:1: entryRuleQualifiedName returns [String current=null] : iv_ruleQualifiedName= ruleQualifiedName EOF ;
+    // InternalOptimisationLanguage.g:2691:1: entryRuleQualifiedName returns [String current=null] : iv_ruleQualifiedName= ruleQualifiedName EOF ;
     public final String entryRuleQualifiedName() throws RecognitionException {
         String current = null;
 
@@ -7721,8 +7807,8 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
 
         try {
-            // InternalOptimisationLanguage.g:2667:53: (iv_ruleQualifiedName= ruleQualifiedName EOF )
-            // InternalOptimisationLanguage.g:2668:2: iv_ruleQualifiedName= ruleQualifiedName EOF
+            // InternalOptimisationLanguage.g:2691:53: (iv_ruleQualifiedName= ruleQualifiedName EOF )
+            // InternalOptimisationLanguage.g:2692:2: iv_ruleQualifiedName= ruleQualifiedName EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getQualifiedNameRule()); 
@@ -7753,7 +7839,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
 
     // $ANTLR start "ruleQualifiedName"
-    // InternalOptimisationLanguage.g:2674:1: ruleQualifiedName returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()] : (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* ) ;
+    // InternalOptimisationLanguage.g:2698:1: ruleQualifiedName returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()] : (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* ) ;
     public final AntlrDatatypeRuleToken ruleQualifiedName() throws RecognitionException {
         AntlrDatatypeRuleToken current = new AntlrDatatypeRuleToken();
 
@@ -7767,11 +7853,11 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
         	enterRule();
 
         try {
-            // InternalOptimisationLanguage.g:2680:2: ( (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* ) )
-            // InternalOptimisationLanguage.g:2681:2: (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* )
+            // InternalOptimisationLanguage.g:2704:2: ( (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* ) )
+            // InternalOptimisationLanguage.g:2705:2: (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* )
             {
-            // InternalOptimisationLanguage.g:2681:2: (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* )
-            // InternalOptimisationLanguage.g:2682:3: this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )*
+            // InternalOptimisationLanguage.g:2705:2: (this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )* )
+            // InternalOptimisationLanguage.g:2706:3: this_StringOrId_0= ruleStringOrId (kw= '.' this_StringOrId_2= ruleStringOrId )*
             {
             if ( state.backtracking==0 ) {
 
@@ -7793,7 +7879,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
               			afterParserOrEnumRuleCall();
               		
             }
-            // InternalOptimisationLanguage.g:2692:3: (kw= '.' this_StringOrId_2= ruleStringOrId )*
+            // InternalOptimisationLanguage.g:2716:3: (kw= '.' this_StringOrId_2= ruleStringOrId )*
             loop42:
             do {
                 int alt42=2;
@@ -7806,7 +7892,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
                 switch (alt42) {
             	case 1 :
-            	    // InternalOptimisationLanguage.g:2693:4: kw= '.' this_StringOrId_2= ruleStringOrId
+            	    // InternalOptimisationLanguage.g:2717:4: kw= '.' this_StringOrId_2= ruleStringOrId
             	    {
             	    kw=(Token)match(input,45,FOLLOW_4); if (state.failed) return current;
             	    if ( state.backtracking==0 ) {
@@ -7869,7 +7955,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
 
     // $ANTLR start "entryRuleStringOrId"
-    // InternalOptimisationLanguage.g:2713:1: entryRuleStringOrId returns [String current=null] : iv_ruleStringOrId= ruleStringOrId EOF ;
+    // InternalOptimisationLanguage.g:2737:1: entryRuleStringOrId returns [String current=null] : iv_ruleStringOrId= ruleStringOrId EOF ;
     public final String entryRuleStringOrId() throws RecognitionException {
         String current = null;
 
@@ -7877,8 +7963,8 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
 
         try {
-            // InternalOptimisationLanguage.g:2713:50: (iv_ruleStringOrId= ruleStringOrId EOF )
-            // InternalOptimisationLanguage.g:2714:2: iv_ruleStringOrId= ruleStringOrId EOF
+            // InternalOptimisationLanguage.g:2737:50: (iv_ruleStringOrId= ruleStringOrId EOF )
+            // InternalOptimisationLanguage.g:2738:2: iv_ruleStringOrId= ruleStringOrId EOF
             {
             if ( state.backtracking==0 ) {
                newCompositeNode(grammarAccess.getStringOrIdRule()); 
@@ -7909,7 +7995,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
 
     // $ANTLR start "ruleStringOrId"
-    // InternalOptimisationLanguage.g:2720:1: ruleStringOrId returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()] : (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID ) ;
+    // InternalOptimisationLanguage.g:2744:1: ruleStringOrId returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()] : (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID ) ;
     public final AntlrDatatypeRuleToken ruleStringOrId() throws RecognitionException {
         AntlrDatatypeRuleToken current = new AntlrDatatypeRuleToken();
 
@@ -7920,10 +8006,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
         	enterRule();
 
         try {
-            // InternalOptimisationLanguage.g:2726:2: ( (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID ) )
-            // InternalOptimisationLanguage.g:2727:2: (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID )
+            // InternalOptimisationLanguage.g:2750:2: ( (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID ) )
+            // InternalOptimisationLanguage.g:2751:2: (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID )
             {
-            // InternalOptimisationLanguage.g:2727:2: (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID )
+            // InternalOptimisationLanguage.g:2751:2: (this_QUOTED_ID_0= RULE_QUOTED_ID | this_ID_1= RULE_ID )
             int alt43=2;
             int LA43_0 = input.LA(1);
 
@@ -7942,7 +8028,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
             }
             switch (alt43) {
                 case 1 :
-                    // InternalOptimisationLanguage.g:2728:3: this_QUOTED_ID_0= RULE_QUOTED_ID
+                    // InternalOptimisationLanguage.g:2752:3: this_QUOTED_ID_0= RULE_QUOTED_ID
                     {
                     this_QUOTED_ID_0=(Token)match(input,RULE_QUOTED_ID,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -7959,7 +8045,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
                     }
                     break;
                 case 2 :
-                    // InternalOptimisationLanguage.g:2736:3: this_ID_1= RULE_ID
+                    // InternalOptimisationLanguage.g:2760:3: this_ID_1= RULE_ID
                     {
                     this_ID_1=(Token)match(input,RULE_ID,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8000,7 +8086,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
 
     // $ANTLR start "ruleComparisonOperatorRule"
-    // InternalOptimisationLanguage.g:2747:1: ruleComparisonOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) ) ;
+    // InternalOptimisationLanguage.g:2771:1: ruleComparisonOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) ) ;
     public final Enumerator ruleComparisonOperatorRule() throws RecognitionException {
         Enumerator current = null;
 
@@ -8015,10 +8101,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
         	enterRule();
 
         try {
-            // InternalOptimisationLanguage.g:2753:2: ( ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) ) )
-            // InternalOptimisationLanguage.g:2754:2: ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) )
+            // InternalOptimisationLanguage.g:2777:2: ( ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) ) )
+            // InternalOptimisationLanguage.g:2778:2: ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) )
             {
-            // InternalOptimisationLanguage.g:2754:2: ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) )
+            // InternalOptimisationLanguage.g:2778:2: ( (enumLiteral_0= '>' ) | (enumLiteral_1= '>=' ) | (enumLiteral_2= '=' ) | (enumLiteral_3= '!=' ) | (enumLiteral_4= '<=' ) | (enumLiteral_5= '<' ) )
             int alt44=6;
             switch ( input.LA(1) ) {
             case 54:
@@ -8061,10 +8147,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
             switch (alt44) {
                 case 1 :
-                    // InternalOptimisationLanguage.g:2755:3: (enumLiteral_0= '>' )
+                    // InternalOptimisationLanguage.g:2779:3: (enumLiteral_0= '>' )
                     {
-                    // InternalOptimisationLanguage.g:2755:3: (enumLiteral_0= '>' )
-                    // InternalOptimisationLanguage.g:2756:4: enumLiteral_0= '>'
+                    // InternalOptimisationLanguage.g:2779:3: (enumLiteral_0= '>' )
+                    // InternalOptimisationLanguage.g:2780:4: enumLiteral_0= '>'
                     {
                     enumLiteral_0=(Token)match(input,54,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8080,10 +8166,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
                     }
                     break;
                 case 2 :
-                    // InternalOptimisationLanguage.g:2763:3: (enumLiteral_1= '>=' )
+                    // InternalOptimisationLanguage.g:2787:3: (enumLiteral_1= '>=' )
                     {
-                    // InternalOptimisationLanguage.g:2763:3: (enumLiteral_1= '>=' )
-                    // InternalOptimisationLanguage.g:2764:4: enumLiteral_1= '>='
+                    // InternalOptimisationLanguage.g:2787:3: (enumLiteral_1= '>=' )
+                    // InternalOptimisationLanguage.g:2788:4: enumLiteral_1= '>='
                     {
                     enumLiteral_1=(Token)match(input,55,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8099,10 +8185,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
                     }
                     break;
                 case 3 :
-                    // InternalOptimisationLanguage.g:2771:3: (enumLiteral_2= '=' )
+                    // InternalOptimisationLanguage.g:2795:3: (enumLiteral_2= '=' )
                     {
-                    // InternalOptimisationLanguage.g:2771:3: (enumLiteral_2= '=' )
-                    // InternalOptimisationLanguage.g:2772:4: enumLiteral_2= '='
+                    // InternalOptimisationLanguage.g:2795:3: (enumLiteral_2= '=' )
+                    // InternalOptimisationLanguage.g:2796:4: enumLiteral_2= '='
                     {
                     enumLiteral_2=(Token)match(input,56,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8118,10 +8204,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
                     }
                     break;
                 case 4 :
-                    // InternalOptimisationLanguage.g:2779:3: (enumLiteral_3= '!=' )
+                    // InternalOptimisationLanguage.g:2803:3: (enumLiteral_3= '!=' )
                     {
-                    // InternalOptimisationLanguage.g:2779:3: (enumLiteral_3= '!=' )
-                    // InternalOptimisationLanguage.g:2780:4: enumLiteral_3= '!='
+                    // InternalOptimisationLanguage.g:2803:3: (enumLiteral_3= '!=' )
+                    // InternalOptimisationLanguage.g:2804:4: enumLiteral_3= '!='
                     {
                     enumLiteral_3=(Token)match(input,57,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8137,10 +8223,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
                     }
                     break;
                 case 5 :
-                    // InternalOptimisationLanguage.g:2787:3: (enumLiteral_4= '<=' )
+                    // InternalOptimisationLanguage.g:2811:3: (enumLiteral_4= '<=' )
                     {
-                    // InternalOptimisationLanguage.g:2787:3: (enumLiteral_4= '<=' )
-                    // InternalOptimisationLanguage.g:2788:4: enumLiteral_4= '<='
+                    // InternalOptimisationLanguage.g:2811:3: (enumLiteral_4= '<=' )
+                    // InternalOptimisationLanguage.g:2812:4: enumLiteral_4= '<='
                     {
                     enumLiteral_4=(Token)match(input,58,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8156,10 +8242,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
                     }
                     break;
                 case 6 :
-                    // InternalOptimisationLanguage.g:2795:3: (enumLiteral_5= '<' )
+                    // InternalOptimisationLanguage.g:2819:3: (enumLiteral_5= '<' )
                     {
-                    // InternalOptimisationLanguage.g:2795:3: (enumLiteral_5= '<' )
-                    // InternalOptimisationLanguage.g:2796:4: enumLiteral_5= '<'
+                    // InternalOptimisationLanguage.g:2819:3: (enumLiteral_5= '<' )
+                    // InternalOptimisationLanguage.g:2820:4: enumLiteral_5= '<'
                     {
                     enumLiteral_5=(Token)match(input,59,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8199,7 +8285,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
 
     // $ANTLR start "ruleAddOrSubtractOperatorRule"
-    // InternalOptimisationLanguage.g:2806:1: ruleAddOrSubtractOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) ) ;
+    // InternalOptimisationLanguage.g:2830:1: ruleAddOrSubtractOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) ) ;
     public final Enumerator ruleAddOrSubtractOperatorRule() throws RecognitionException {
         Enumerator current = null;
 
@@ -8210,10 +8296,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
         	enterRule();
 
         try {
-            // InternalOptimisationLanguage.g:2812:2: ( ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) ) )
-            // InternalOptimisationLanguage.g:2813:2: ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) )
+            // InternalOptimisationLanguage.g:2836:2: ( ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) ) )
+            // InternalOptimisationLanguage.g:2837:2: ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) )
             {
-            // InternalOptimisationLanguage.g:2813:2: ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) )
+            // InternalOptimisationLanguage.g:2837:2: ( (enumLiteral_0= '+' ) | (enumLiteral_1= '-' ) )
             int alt45=2;
             int LA45_0 = input.LA(1);
 
@@ -8232,10 +8318,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
             }
             switch (alt45) {
                 case 1 :
-                    // InternalOptimisationLanguage.g:2814:3: (enumLiteral_0= '+' )
+                    // InternalOptimisationLanguage.g:2838:3: (enumLiteral_0= '+' )
                     {
-                    // InternalOptimisationLanguage.g:2814:3: (enumLiteral_0= '+' )
-                    // InternalOptimisationLanguage.g:2815:4: enumLiteral_0= '+'
+                    // InternalOptimisationLanguage.g:2838:3: (enumLiteral_0= '+' )
+                    // InternalOptimisationLanguage.g:2839:4: enumLiteral_0= '+'
                     {
                     enumLiteral_0=(Token)match(input,60,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8251,10 +8337,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
                     }
                     break;
                 case 2 :
-                    // InternalOptimisationLanguage.g:2822:3: (enumLiteral_1= '-' )
+                    // InternalOptimisationLanguage.g:2846:3: (enumLiteral_1= '-' )
                     {
-                    // InternalOptimisationLanguage.g:2822:3: (enumLiteral_1= '-' )
-                    // InternalOptimisationLanguage.g:2823:4: enumLiteral_1= '-'
+                    // InternalOptimisationLanguage.g:2846:3: (enumLiteral_1= '-' )
+                    // InternalOptimisationLanguage.g:2847:4: enumLiteral_1= '-'
                     {
                     enumLiteral_1=(Token)match(input,61,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8294,7 +8380,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
 
     // $ANTLR start "ruleMultiplyDivideModuloOperatorRule"
-    // InternalOptimisationLanguage.g:2833:1: ruleMultiplyDivideModuloOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) ) ;
+    // InternalOptimisationLanguage.g:2857:1: ruleMultiplyDivideModuloOperatorRule returns [Enumerator current=null] : ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) ) ;
     public final Enumerator ruleMultiplyDivideModuloOperatorRule() throws RecognitionException {
         Enumerator current = null;
 
@@ -8306,10 +8392,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
         	enterRule();
 
         try {
-            // InternalOptimisationLanguage.g:2839:2: ( ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) ) )
-            // InternalOptimisationLanguage.g:2840:2: ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) )
+            // InternalOptimisationLanguage.g:2863:2: ( ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) ) )
+            // InternalOptimisationLanguage.g:2864:2: ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) )
             {
-            // InternalOptimisationLanguage.g:2840:2: ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) )
+            // InternalOptimisationLanguage.g:2864:2: ( (enumLiteral_0= '*' ) | (enumLiteral_1= '/' ) | (enumLiteral_2= '%' ) )
             int alt46=3;
             switch ( input.LA(1) ) {
             case 62:
@@ -8337,10 +8423,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
 
             switch (alt46) {
                 case 1 :
-                    // InternalOptimisationLanguage.g:2841:3: (enumLiteral_0= '*' )
+                    // InternalOptimisationLanguage.g:2865:3: (enumLiteral_0= '*' )
                     {
-                    // InternalOptimisationLanguage.g:2841:3: (enumLiteral_0= '*' )
-                    // InternalOptimisationLanguage.g:2842:4: enumLiteral_0= '*'
+                    // InternalOptimisationLanguage.g:2865:3: (enumLiteral_0= '*' )
+                    // InternalOptimisationLanguage.g:2866:4: enumLiteral_0= '*'
                     {
                     enumLiteral_0=(Token)match(input,62,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8356,10 +8442,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
                     }
                     break;
                 case 2 :
-                    // InternalOptimisationLanguage.g:2849:3: (enumLiteral_1= '/' )
+                    // InternalOptimisationLanguage.g:2873:3: (enumLiteral_1= '/' )
                     {
-                    // InternalOptimisationLanguage.g:2849:3: (enumLiteral_1= '/' )
-                    // InternalOptimisationLanguage.g:2850:4: enumLiteral_1= '/'
+                    // InternalOptimisationLanguage.g:2873:3: (enumLiteral_1= '/' )
+                    // InternalOptimisationLanguage.g:2874:4: enumLiteral_1= '/'
                     {
                     enumLiteral_1=(Token)match(input,63,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8375,10 +8461,10 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
                     }
                     break;
                 case 3 :
-                    // InternalOptimisationLanguage.g:2857:3: (enumLiteral_2= '%' )
+                    // InternalOptimisationLanguage.g:2881:3: (enumLiteral_2= '%' )
                     {
-                    // InternalOptimisationLanguage.g:2857:3: (enumLiteral_2= '%' )
-                    // InternalOptimisationLanguage.g:2858:4: enumLiteral_2= '%'
+                    // InternalOptimisationLanguage.g:2881:3: (enumLiteral_2= '%' )
+                    // InternalOptimisationLanguage.g:2882:4: enumLiteral_2= '%'
                     {
                     enumLiteral_2=(Token)match(input,64,FOLLOW_2); if (state.failed) return current;
                     if ( state.backtracking==0 ) {
@@ -8510,5 +8596,6 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
     public static final BitSet FOLLOW_40 = new BitSet(new long[]{0x0000000000020180L});
     public static final BitSet FOLLOW_41 = new BitSet(new long[]{0x0003000000000082L});
     public static final BitSet FOLLOW_42 = new BitSet(new long[]{0x0020000000000000L});
+    public static final BitSet FOLLOW_43 = new BitSet(new long[]{0x0000000000000100L});
 
 }

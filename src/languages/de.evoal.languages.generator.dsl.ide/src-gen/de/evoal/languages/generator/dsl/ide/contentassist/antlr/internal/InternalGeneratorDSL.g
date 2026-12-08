@@ -1251,6 +1251,31 @@ finally {
 	restoreStackSize(stackSize);
 }
 
+// Entry rule entryRuleImportTarget
+entryRuleImportTarget
+:
+{ before(grammarAccess.getImportTargetRule()); }
+	 ruleImportTarget
+{ after(grammarAccess.getImportTargetRule()); } 
+	 EOF 
+;
+
+// Rule ImportTarget
+ruleImportTarget 
+	@init {
+		int stackSize = keepStackSize();
+	}
+	:
+	(
+		{ before(grammarAccess.getImportTargetAccess().getQUOTED_IDTerminalRuleCall()); }
+		RULE_QUOTED_ID
+		{ after(grammarAccess.getImportTargetAccess().getQUOTED_IDTerminalRuleCall()); }
+	)
+;
+finally {
+	restoreStackSize(stackSize);
+}
+
 // Entry rule entryRuleQualifiedName
 entryRuleQualifiedName
 :
@@ -8195,9 +8220,9 @@ rule__ImportRule__ImportedNamespaceAssignment_3
 	}
 :
 	(
-		{ before(grammarAccess.getImportRuleAccess().getImportedNamespaceQualifiedNameParserRuleCall_3_0()); }
-		ruleQualifiedName
-		{ after(grammarAccess.getImportRuleAccess().getImportedNamespaceQualifiedNameParserRuleCall_3_0()); }
+		{ before(grammarAccess.getImportRuleAccess().getImportedNamespaceImportTargetParserRuleCall_3_0()); }
+		ruleImportTarget
+		{ after(grammarAccess.getImportRuleAccess().getImportedNamespaceImportTargetParserRuleCall_3_0()); }
 	)
 ;
 finally {

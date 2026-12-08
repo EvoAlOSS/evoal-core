@@ -6,10 +6,10 @@
 // ('optional-probability'), a container reference and a derived attribute, which are not
 // searched. The deterministic 'model-measures' fitness maximises the size of the policy;
 // 'model-xmi' writes the best policy so far as XMI whenever it changes.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.optimisation.ea.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.ea.optimisation';
 
 import "data" from 'search';
 

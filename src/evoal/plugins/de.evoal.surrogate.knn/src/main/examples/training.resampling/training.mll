@@ -3,7 +3,7 @@ import "definitions" from 'de.evoal.surrogate.ml';
 import "definitions" from 'de.evoal.surrogate.knn.ml';
 import "definitions" from 'de.evoal.surrogate.pipeline';
 
-import "data" from surrogate;
+import "data" from 'surrogate';
 
 module training {
 	specify learning-task {

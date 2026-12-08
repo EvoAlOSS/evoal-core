@@ -2,12 +2,12 @@
 // restarts of both regimes occur within the budget; the budget ends in the middle of an
 // iteration ('cut-off'). The metrics show the step size, the population size and the number
 // of the CMA-ES run of every iteration.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.pipeline.base;
-import "definitions" from de.evoal.pipeline.benchmarks;
-import "definitions" from de.evoal.pipeline.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.optimisation';
 import "definitions" from 'de.evoal.optimisation.cma_es.optimisation';
 
 import "data" from 'search';

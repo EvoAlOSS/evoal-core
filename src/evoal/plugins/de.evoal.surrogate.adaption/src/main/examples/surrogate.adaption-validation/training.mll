@@ -1,11 +1,11 @@
 import "definitions" from 'de.evoal.pipeline.base';
 import "definitions" from 'de.evoal.pipeline.misc';
-import "definitions" from de.evoal.surrogate.ml;
+import "definitions" from 'de.evoal.surrogate.ml';
 import "definitions" from 'de.evoal.surrogate.pipeline';
-import "definitions" from de.evoal.surrogate.simple.ml;
-import "definitions" from de.evoal.surrogate.adaption.density.ml;
+import "definitions" from 'de.evoal.surrogate.simple.ml';
+import "definitions" from 'de.evoal.surrogate.adaption.density.ml';
 
-import "data" from surrogate;
+import "data" from 'surrogate';
 
 // The validation pipeline cuts the gap 0.7 <= x <= 0.8, with its two outliers, out of the
 // training data. The model learns from the 18 rows that are left, and the goodness of fit on

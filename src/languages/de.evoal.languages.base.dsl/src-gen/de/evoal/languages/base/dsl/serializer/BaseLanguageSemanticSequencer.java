@@ -518,7 +518,7 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	 *     ImportRule returns Import
 	 *
 	 * Constraint:
-	 *     (language=STRING importedNamespace=QualifiedName)
+	 *     (language=STRING importedNamespace=ImportTarget)
 	 * </pre>
 	 */
 	protected void sequence_ImportRule(ISerializationContext context, Import semanticObject) {
@@ -530,7 +530,7 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 		}
 		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
 		feeder.accept(grammarAccess.getImportRuleAccess().getLanguageSTRINGTerminalRuleCall_1_0(), semanticObject.getLanguage());
-		feeder.accept(grammarAccess.getImportRuleAccess().getImportedNamespaceQualifiedNameParserRuleCall_3_0(), semanticObject.getImportedNamespace());
+		feeder.accept(grammarAccess.getImportRuleAccess().getImportedNamespaceImportTargetParserRuleCall_3_0(), semanticObject.getImportedNamespace());
 		feeder.finish();
 	}
 	

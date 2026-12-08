@@ -3,7 +3,7 @@ import "definitions" from 'de.evoal.pipeline.base';
 import "definitions" from 'de.evoal.pipeline.distributions';
 import "definitions" from 'de.evoal.pipeline.io';
 
-import "data" from parts;
+import "data" from 'parts';
 
 module 'parts' {
 	/**

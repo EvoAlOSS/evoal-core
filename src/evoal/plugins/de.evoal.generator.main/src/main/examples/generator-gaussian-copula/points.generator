@@ -4,7 +4,7 @@ import "definitions" from 'de.evoal.pipeline.distributions';
 import "definitions" from 'de.evoal.pipeline.io';
 import "definitions" from 'de.evoal.pipeline.statistics';
 
-import "data" from points;
+import "data" from 'points';
 
 module 'points' {
 	/**

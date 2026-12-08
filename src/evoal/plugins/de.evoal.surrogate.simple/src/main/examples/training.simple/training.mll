@@ -1,10 +1,10 @@
-import "definitions" from de.evoal.surrogate.ml;
+import "definitions" from 'de.evoal.surrogate.ml';
 import "definitions" from 'de.evoal.surrogate.pipeline';
-import "definitions" from de.evoal.surrogate.simple.ml;
+import "definitions" from 'de.evoal.surrogate.simple.ml';
 
 import "definitions" from 'de.evoal.pipeline.base';
 
-import "data" from surrogate;
+import "data" from 'surrogate';
 
 
 module 'training' {

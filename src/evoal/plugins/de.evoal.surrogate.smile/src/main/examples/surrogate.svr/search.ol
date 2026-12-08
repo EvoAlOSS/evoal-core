@@ -1,10 +1,10 @@
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.optimisation.ea.optimisation;
-import "definitions" from de.evoal.surrogate.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.ea.optimisation';
+import "definitions" from 'de.evoal.surrogate.optimisation';
 
-import "data" from surrogate;
+import "data" from 'surrogate';
 
 module 'search' {
     specify problem 'example-search' {

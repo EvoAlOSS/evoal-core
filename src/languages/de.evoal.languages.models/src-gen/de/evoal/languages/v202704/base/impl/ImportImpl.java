@@ -146,41 +146,6 @@ public class ImportImpl extends MinimalEObjectImpl.Container implements Import
 	 * @generated
 	 */
 	@Override
-	public String getFilename()
-	{
-		String result = getImportedNamespace();
-		
-		// turn into path
-		result = result.replace('.', '/');
-		
-		// append file ending
-		switch(getLanguage()) {
-		    case "data":
-		        result += ".ddl";
-		        break;
-		
-		  case "surrogate":
-		        result += ".mll";
-		        break;
-		
-		    case "definitions":
-		        result += ".dl";
-		        break;
-		    case "optimisation":
-		    case "optimization":
-		        result += ".ol";
-		        break;
-		}
-		
-		return result;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
 	public Object eGet(int featureID, boolean resolve, boolean coreType)
 	{
 		switch (featureID)

@@ -2,12 +2,12 @@
 // n = 2, 'quadratic-iteration-limit' { a = 10, b = 1 } gives L = 10 + 25 / sqrt(lambda): the
 // runs with lambda 6, 12, 24 and 48 end after 21, 18, 16 and 14 iterations, before any other
 // criterion of CMA-ES holds. The memory model records the CMA-ES run of every candidate.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.pipeline.base;
-import "definitions" from de.evoal.pipeline.benchmarks;
-import "definitions" from de.evoal.pipeline.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.optimisation';
 import "definitions" from 'de.evoal.optimisation.cma_es.optimisation';
 
 import "data" from 'search';

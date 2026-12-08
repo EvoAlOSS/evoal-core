@@ -47,7 +47,7 @@ import de.evoal.optimisation.main.producer.OptimisationModuleLoader;
  * <p>
  * The problem of a run is the problem of its algorithm configuration
  *   ({@code configure … for <problem>}, {@link #problemOf}). It may be specified in the same
- *   module or in an imported one ({@code import "optimisation" from …;}).
+ *   module or in an imported one ({@code import "optimisation" from '…';}).
  */
 @ApplicationScoped
 @Slf4j
@@ -117,7 +117,7 @@ public class OptimisationConfigurationSetup {
             throw new IllegalArgumentException("The algorithm of the module '" + module.getName() + "' is configured "
                                                + "for the problem '" + referenced + "', which cannot be "
                                                + "found. Specify it in the module or import its module with "
-                                               + "import \"optimisation\" from …;.");
+                                               + "import \"optimisation\" from '…';.");
         }
 
         final ProblemInstance own = module.getProblem();

@@ -1,9 +1,9 @@
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 import "definitions" from 'de.evoal.pipeline.base';
 import "definitions" from 'de.evoal.pipeline.distributions';
 import "definitions" from 'de.evoal.pipeline.misc';
 
-import "data" from points;
+import "data" from 'points';
 
 module 'points' {
 	/**

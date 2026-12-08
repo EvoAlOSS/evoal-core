@@ -2,13 +2,13 @@
 // evolutionary algorithm. The start candidate (2, 5) violates the constraint group 'disc', so
 // the search first reduces the violation; once inside the disc, it minimises Rosenbrock. The
 // memory model records the degree of violation of every individual.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.pipeline.base;
-import "definitions" from de.evoal.pipeline.benchmarks;
-import "definitions" from de.evoal.pipeline.optimisation;
-import "definitions" from de.evoal.optimisation.local_search.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.optimisation';
+import "definitions" from 'de.evoal.optimisation.local_search.optimisation';
 
 import "data" from 'search';
 

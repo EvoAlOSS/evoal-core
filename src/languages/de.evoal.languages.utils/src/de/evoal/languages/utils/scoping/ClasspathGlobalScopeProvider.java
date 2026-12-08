@@ -33,6 +33,9 @@ public class ClasspathGlobalScopeProvider extends ImportUriGlobalScopeProvider {
 		SEARCH_PATH.add(file.toString());
 	}
 	
+	/**
+	 * Finds the file of an import: on the search path, otherwise on the class path.
+	 */
 	public static class CustomUriResolver extends ImportUriResolver  {
 		
 		public CustomUriResolver() {
@@ -45,28 +48,44 @@ public class ClasspathGlobalScopeProvider extends ImportUriGlobalScopeProvider {
 		
 		@Override
 		public String apply(final EObject from) {
-			if(!(from instanceof Import)) {
+			if(!(from instanceof final Import imp)) {
 				return null;
 			}
-			
-			// get imported module name
-			final Import imp = (Import) from;
-			final String result = imp.getFilename();
-			
+
+			final String file = fileOf(imp);
+			if(file == null) {
+				return null;
+			}
+
 			for(final String path : SEARCH_PATH) {
-				final File candidate = new File(path, result);
+				final File candidate = new File(path, file);
 				if(candidate.exists()) {
 					final String resolvedFile = candidate.toString();
 					log.info("Resolved file to " + resolvedFile);
 					return resolvedFile;
-				} 				
+				}
 			}
-			
-			log.info("Resolved file to classpath:/" + result);
-			return "classpath:/" + result;
+
+			log.info("Resolved file to classpath:/" + file);
+			return "classpath:/" + file;
+		}
+
+		/**
+		 * @return The file of the import, relative to the search path, or {@code null} if the import
+		 *   has no target or its language is unknown.
+		 */
+		private static String fileOf(final Import imp) {
+			final String target = imp.getImportedNamespace();
+			final String language = imp.getLanguage();
+			final String extension = ImportLanguage.extensions().get(language);
+			if(target == null || extension == null) {
+				return null;
+			}
+
+			return target.replace('.', '/') + "." + extension;
 		}
 	}
-	
+
 	public static class LoggingURICollector extends URICollector {
 		
 		public LoggingURICollector(ResourceSet resourceSet, Set<URI> result) {

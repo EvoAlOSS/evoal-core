@@ -1,12 +1,12 @@
 // Regression: CMA-ES with a full covariance matrix on Rosenbrock without restarts. The memory
 // model records the distribution of every iteration and the correlations it implies for the
 // building block and the correlation of the DDL; 'learned-linkage' compares them.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.pipeline.base;
-import "definitions" from de.evoal.pipeline.benchmarks;
-import "definitions" from de.evoal.pipeline.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.optimisation';
 import "definitions" from 'de.evoal.optimisation.cma_es.optimisation';
 
 import "data" from 'search';

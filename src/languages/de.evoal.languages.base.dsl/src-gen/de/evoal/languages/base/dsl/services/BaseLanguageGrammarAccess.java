@@ -1241,15 +1241,15 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		private final RuleCall cLanguageSTRINGTerminalRuleCall_1_0 = (RuleCall)cLanguageAssignment_1.eContents().get(0);
 		private final Keyword cFromKeyword_2 = (Keyword)cGroup.eContents().get(2);
 		private final Assignment cImportedNamespaceAssignment_3 = (Assignment)cGroup.eContents().get(3);
-		private final RuleCall cImportedNamespaceQualifiedNameParserRuleCall_3_0 = (RuleCall)cImportedNamespaceAssignment_3.eContents().get(0);
+		private final RuleCall cImportedNamespaceImportTargetParserRuleCall_3_0 = (RuleCall)cImportedNamespaceAssignment_3.eContents().get(0);
 		private final Keyword cSemicolonKeyword_4 = (Keyword)cGroup.eContents().get(4);
 		
 		//ImportRule returns Import:
-		//    'import' language=STRING 'from' importedNamespace=QualifiedName ";"
+		//    'import' language=STRING 'from' importedNamespace=ImportTarget ';'
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//'import' language=STRING 'from' importedNamespace=QualifiedName ";"
+		//'import' language=STRING 'from' importedNamespace=ImportTarget ';'
 		public Group getGroup() { return cGroup; }
 		
 		//'import'
@@ -1264,14 +1264,29 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		//'from'
 		public Keyword getFromKeyword_2() { return cFromKeyword_2; }
 		
-		//importedNamespace=QualifiedName
+		//importedNamespace=ImportTarget
 		public Assignment getImportedNamespaceAssignment_3() { return cImportedNamespaceAssignment_3; }
 		
-		//QualifiedName
-		public RuleCall getImportedNamespaceQualifiedNameParserRuleCall_3_0() { return cImportedNamespaceQualifiedNameParserRuleCall_3_0; }
+		//ImportTarget
+		public RuleCall getImportedNamespaceImportTargetParserRuleCall_3_0() { return cImportedNamespaceImportTargetParserRuleCall_3_0; }
 		
-		//";"
+		//';'
 		public Keyword getSemicolonKeyword_4() { return cSemicolonKeyword_4; }
+	}
+	public class ImportTargetElements extends AbstractParserRuleElementFinder {
+		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ImportTarget");
+		private final RuleCall cQUOTED_IDTerminalRuleCall = (RuleCall)rule.eContents().get(1);
+		
+		///**
+		// * The imported module, e.g. 'de.evoal.core.math': the whole name in one pair of quotes.
+		// */
+		//ImportTarget:
+		//    QUOTED_ID
+		//;
+		@Override public ParserRule getRule() { return rule; }
+		
+		//QUOTED_ID
+		public RuleCall getQUOTED_IDTerminalRuleCall() { return cQUOTED_IDTerminalRuleCall; }
 	}
 	public class QualifiedNameElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.QualifiedName");
@@ -1522,6 +1537,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	private final EnumLiteralRuleElements pEnumLiteralRule;
 	private final EnumScaleElements eEnumScale;
 	private final ImportRuleElements pImportRule;
+	private final ImportTargetElements pImportTarget;
 	private final QualifiedNameElements pQualifiedName;
 	private final StringOrIdElements pStringOrId;
 	private final TerminalRule tDIGIT;
@@ -1579,6 +1595,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		this.pEnumLiteralRule = new EnumLiteralRuleElements();
 		this.eEnumScale = new EnumScaleElements();
 		this.pImportRule = new ImportRuleElements();
+		this.pImportTarget = new ImportTargetElements();
 		this.pQualifiedName = new QualifiedNameElements();
 		this.pStringOrId = new StringOrIdElements();
 		this.tDIGIT = (TerminalRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.DIGIT");
@@ -2085,7 +2102,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	}
 	
 	//ImportRule returns Import:
-	//    'import' language=STRING 'from' importedNamespace=QualifiedName ";"
+	//    'import' language=STRING 'from' importedNamespace=ImportTarget ';'
 	//;
 	public ImportRuleElements getImportRuleAccess() {
 		return pImportRule;
@@ -2093,6 +2110,20 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	
 	public ParserRule getImportRuleRule() {
 		return getImportRuleAccess().getRule();
+	}
+	
+	///**
+	// * The imported module, e.g. 'de.evoal.core.math': the whole name in one pair of quotes.
+	// */
+	//ImportTarget:
+	//    QUOTED_ID
+	//;
+	public ImportTargetElements getImportTargetAccess() {
+		return pImportTarget;
+	}
+	
+	public ParserRule getImportTargetRule() {
+		return getImportTargetAccess().getRule();
 	}
 	
 	//QualifiedName:

@@ -1,8 +1,8 @@
 package de.evoal.optimisation.main.constraints;
 
-import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
@@ -16,61 +16,29 @@ import de.evoal.languages.v202704.ol.ProblemInstance;
 
 /**
  * The DDL modules that the OL module specifying a problem imports with
- *   {@code import "data" from …;}. The {@code constraints} sections of these modules belong to
+ *   {@code import "data" from '…';}. The {@code constraints} sections of these modules belong to
  *   the problem, in addition to those of the modules that declare its features, e.g., a module
  *   that holds only correlations estimated by a pipeline.
  */
 public final class ImportedDataModules {
-    /**
-     * The language of a DDL import.
-     */
-    private static final String DATA = "data";
-
     private ImportedDataModules() {
     }
 
     /**
-     * @return Whether the URI of the resource ends with the file name.
+     * @return The imported file, which is loaded if it is not loaded yet.
      */
-    private static boolean hasFilename(final Resource resource, final String filename) {
-        final String uri = resource.getURI()
-                                   .toString();
-
-        return uri.endsWith(filename);
-    }
-
-    private static DataDescriptionModule load(final Resource importing, final Import imp) {
+    private static Resource load(final Resource importing, final Import imp) {
+        final URI importedUri = ModuleLoaderBase.importedUri(importing, imp);
         final ResourceSet resources = importing.getResourceSet();
-        final String filename = "/" + imp.getFilename();
-
-        Resource resource = resources.getResources()
-                                     .stream()
-                                     .filter(loaded -> hasFilename(loaded, filename))
-                                     .findFirst()
-                                     .orElse(null);
-        if(resource == null) {
-            final URI importedUri = ModuleLoaderBase.importedUri(importing, imp);
-            try {
-                resource = resources.getResource(importedUri, true);
-            } catch(final RuntimeException e) {
-                final String namespace = imp.getImportedNamespace();
-                final URI importingUri = importing.getURI();
-
-                throw new IllegalArgumentException("The DDL module '" + namespace + "' imported by '" + importingUri
-                                                   + "' cannot be loaded.", e);
-            }
-        }
-
-        final boolean isEmpty = resource == null || resource.getContents().isEmpty();
-        if(isEmpty || !(resource.getContents().getFirst() instanceof DataDescriptionModule ddl)) {
+        try {
+            return resources.getResource(importedUri, true);
+        } catch(final RuntimeException e) {
             final String namespace = imp.getImportedNamespace();
             final URI importingUri = importing.getURI();
 
-            throw new IllegalArgumentException("The DDL module '" + namespace + "' imported by '" + importingUri
-                                               + "' cannot be found.");
+            throw new IllegalArgumentException("The module '" + namespace + "' imported by '" + importingUri
+                                               + "' cannot be loaded.", e);
         }
-
-        return ddl;
     }
 
     private static OptimisationModule moduleOf(final ProblemInstance problem) {
@@ -94,15 +62,14 @@ public final class ImportedDataModules {
         }
 
         final Resource importing = module.eResource();
-        final List<DataDescriptionModule> result = new ArrayList<>();
-        for(final Import imp : module.getImports()) {
-            final String language = imp.getLanguage();
-            if(DATA.equals(language)) {
-                final DataDescriptionModule loaded = load(importing, imp);
-                result.add(loaded);
-            }
-        }
 
-        return result;
+        return module.getImports()
+                     .stream()
+                     .map(imp -> load(importing, imp))
+                     .map(Resource::getContents)
+                     .flatMap(EList::stream)
+                     .filter(DataDescriptionModule.class::isInstance)
+                     .map(DataDescriptionModule.class::cast)
+                     .toList();
     }
 }

@@ -3,8 +3,8 @@ import "definitions" from 'de.evoal.pipeline.base';
 import "definitions" from 'de.evoal.pipeline.benchmarks';
 import "definitions" from 'de.evoal.pipeline.distributions';
 import "definitions" from 'de.evoal.pipeline.io';
-import "data" from ackley;
-import "data" from meta;
+import "data" from 'ackley';
+import "data" from 'meta';
 
 
 module recalculate {

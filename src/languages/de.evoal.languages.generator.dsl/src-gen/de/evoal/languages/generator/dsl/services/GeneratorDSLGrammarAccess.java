@@ -1585,7 +1585,7 @@ public class GeneratorDSLGrammarAccess extends AbstractElementFinder.AbstractGra
 	}
 	
 	//ImportRule returns Import:
-	//    'import' language=STRING 'from' importedNamespace=QualifiedName ";"
+	//    'import' language=STRING 'from' importedNamespace=ImportTarget ';'
 	//;
 	public BaseLanguageGrammarAccess.ImportRuleElements getImportRuleAccess() {
 		return gaBaseLanguage.getImportRuleAccess();
@@ -1593,6 +1593,20 @@ public class GeneratorDSLGrammarAccess extends AbstractElementFinder.AbstractGra
 	
 	public ParserRule getImportRuleRule() {
 		return getImportRuleAccess().getRule();
+	}
+	
+	///**
+	// * The imported module, e.g. 'de.evoal.core.math': the whole name in one pair of quotes.
+	// */
+	//ImportTarget:
+	//    QUOTED_ID
+	//;
+	public BaseLanguageGrammarAccess.ImportTargetElements getImportTargetAccess() {
+		return gaBaseLanguage.getImportTargetAccess();
+	}
+	
+	public ParserRule getImportTargetRule() {
+		return getImportTargetAccess().getRule();
 	}
 	
 	//QualifiedName:

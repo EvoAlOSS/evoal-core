@@ -3,16 +3,16 @@
 // deviation σ of the model (former formula, see #288).
 // model.pson is the Gaussian process of the example training.gaussianprocess (Forrester
 // function, training data with a gap (0.6, 0.9)); the search starts in the gap.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.optimisation.local_search.optimisation;
-import "definitions" from de.evoal.surrogate.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.local_search.optimisation';
+import "definitions" from 'de.evoal.surrogate.optimisation';
 
-import "definitions" from de.evoal.surrogate.adaption.density.optimisation;
-import "definitions" from de.evoal.surrogate.adaption.interval.optimisation;
+import "definitions" from 'de.evoal.surrogate.adaption.density.optimisation';
+import "definitions" from 'de.evoal.surrogate.adaption.interval.optimisation';
 
-import "data" from surrogate;
+import "data" from 'surrogate';
 
 module 'search' {
     specify problem 'regression' {

@@ -4,10 +4,10 @@
 // flip, with a double chromosome. The deterministic 'model-measures' fitness maximises the
 // size of the policy, so the candidates run against the size limit and the 'maximum-size'
 // check repairs them; 'maximum-depth' repairs the trees that get too deep.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.optimisation.ea.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.ea.optimisation';
 
 import "data" from 'search';
 

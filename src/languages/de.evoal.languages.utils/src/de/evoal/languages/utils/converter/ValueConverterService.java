@@ -7,6 +7,14 @@ import org.eclipse.xtext.conversion.ValueConverter;
 import de.evoal.languages.v202704.base.expressions.SiPrefix;
 
 public class ValueConverterService extends DefaultTerminalConverters {
+    /**
+     * @return The converter of the target of an import, e.g. {@code 'a.b.c'}.
+     */
+    @ValueConverter(rule = "ImportTarget")
+    public IValueConverter<String> ImportTarget() {
+            return new StringStripperConverter();
+    }
+
     @ValueConverter(rule = "StringOrId")
     public IValueConverter<String> StringOrId() {
             return new StringStripperConverter();

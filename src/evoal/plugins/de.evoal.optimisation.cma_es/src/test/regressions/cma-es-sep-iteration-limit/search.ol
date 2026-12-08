@@ -3,12 +3,12 @@
 // 'sep-iteration-limit' { a = 10, b = 2 } gives L = 10 + 16 / sqrt(lambda): the runs with
 // lambda 8, 16, 32 and 64 end after 16, 14, 13 and 12 iterations, before any other criterion
 // of CMA-ES holds. The memory model records the CMA-ES run of every candidate.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.pipeline.base;
-import "definitions" from de.evoal.pipeline.benchmarks;
-import "definitions" from de.evoal.pipeline.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.optimisation';
 import "definitions" from 'de.evoal.optimisation.cma_es.optimisation';
 
 import "data" from 'search';

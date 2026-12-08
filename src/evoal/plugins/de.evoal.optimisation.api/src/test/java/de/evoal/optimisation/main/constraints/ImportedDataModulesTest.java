@@ -1,5 +1,8 @@
 package de.evoal.optimisation.main.constraints;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Spliterator;
@@ -8,6 +11,7 @@ import java.util.stream.StreamSupport;
 
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
@@ -15,8 +19,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
@@ -106,6 +112,95 @@ public class ImportedDataModulesTest {
                                               .toList();
             final List<String> expected = List.of("de.evoal.optimisation.test.imported.data");
             Assertions.assertEquals(expected, names);
+        }
+    }
+
+    @Nested
+    @DisplayName("given an OL module with imports of all languages, two of them of files with the same name")
+    class ImportsOfAllLanguages {
+        @TempDir
+        private Path folder;
+
+        private ProblemInstance problem;
+
+        @Test
+        public void aDdlModuleThatIsNotLoadedYetIsLoaded() {
+            // given
+            final EList<Resource> loaded = problem.eResource()
+                                                  .getResourceSet()
+                                                  .getResources();
+            final boolean wasLoaded = loaded.removeIf(ImportsOfAllLanguages::isUnused);
+
+            // when
+            final List<DataDescriptionModule> modules = ImportedDataModules.of(problem);
+
+            // then
+            final String lastName = modules.getLast().getName();
+            Assertions.assertTrue(wasLoaded);
+            Assertions.assertEquals("unused", lastName);
+        }
+
+        private static boolean isUnused(final Resource resource) {
+            final String fileName = resource.getURI().lastSegment();
+
+            return "unused.ddl".equals(fileName);
+        }
+
+        @BeforeEach
+        public void setUp() throws IOException {
+            final String searchPath = folder.toString();
+            ClasspathGlobalScopeProvider.addSearchPath(searchPath);
+
+            final Path other = folder.resolve("other");
+            Files.createDirectory(other);
+            write("other/same-name.ddl", """
+                    module 'other.same-name' {
+                        data:
+                            quotient real data 'x';
+                            quotient real data 'y';
+                    }
+                    """);
+            write("same-name.ddl", "module 'same-name' { }");
+            write("unused.ddl", "module unused { }");
+            write("empty.ol", "module empty { }");
+            final Path main = write("main.ol", """
+                    import "definitions" from 'de.evoal.optimisation.core';
+                    import "data" from 'same-name';
+                    import "optimisation" from 'empty';
+                    import "data" from 'other.same-name';
+                    import "data" from 'unused';
+
+                    module main {
+                        specify problem 'local' {
+                            search for data 'x'
+                            map with 'unknown-function' {}
+                            and minimise data 'y'
+                        }
+                    }
+                    """);
+
+            final OptimisationModule module = LanguageHelper.loadFromFile(main);
+            problem = module.getProblem();
+        }
+
+        @Test
+        public void theDdlModulesComeInTheOrderOfTheImports() {
+            // when
+            final List<DataDescriptionModule> modules = ImportedDataModules.of(problem);
+
+            // then
+            final List<String> names = modules.stream()
+                                              .map(DataDescriptionModule::getName)
+                                              .toList();
+            final List<String> expected = List.of("same-name", "other.same-name", "unused");
+            Assertions.assertEquals(expected, names);
+        }
+
+        private Path write(final String name, final String content) throws IOException {
+            final Path file = folder.resolve(name);
+            Files.writeString(file, content);
+
+            return file;
         }
     }
 }

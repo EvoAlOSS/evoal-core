@@ -4120,9 +4120,9 @@ ruleImportRule returns [EObject current=null]
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getImportRuleAccess().getImportedNamespaceQualifiedNameParserRuleCall_3_0());
+					newCompositeNode(grammarAccess.getImportRuleAccess().getImportedNamespaceImportTargetParserRuleCall_3_0());
 				}
-				lv_importedNamespace_3_0=ruleQualifiedName
+				lv_importedNamespace_3_0=ruleImportTarget
 				{
 					if ($current==null) {
 						$current = createModelElementForParent(grammarAccess.getImportRuleRule());
@@ -4131,7 +4131,7 @@ ruleImportRule returns [EObject current=null]
 						$current,
 						"importedNamespace",
 						lv_importedNamespace_3_0,
-						"de.evoal.languages.base.dsl.BaseLanguage.QualifiedName");
+						"de.evoal.languages.base.dsl.BaseLanguage.ImportTarget");
 					afterParserOrEnumRuleCall();
 				}
 			)
@@ -4141,6 +4141,30 @@ ruleImportRule returns [EObject current=null]
 			newLeafNode(otherlv_4, grammarAccess.getImportRuleAccess().getSemicolonKeyword_4());
 		}
 	)
+;
+
+// Entry rule entryRuleImportTarget
+entryRuleImportTarget returns [String current=null]:
+	{ newCompositeNode(grammarAccess.getImportTargetRule()); }
+	iv_ruleImportTarget=ruleImportTarget
+	{ $current=$iv_ruleImportTarget.current.getText(); }
+	EOF;
+
+// Rule ImportTarget
+ruleImportTarget returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	this_QUOTED_ID_0=RULE_QUOTED_ID
+	{
+		$current.merge(this_QUOTED_ID_0);
+	}
+	{
+		newLeafNode(this_QUOTED_ID_0, grammarAccess.getImportTargetAccess().getQUOTED_IDTerminalRuleCall());
+	}
 ;
 
 // Entry rule entryRuleQualifiedName

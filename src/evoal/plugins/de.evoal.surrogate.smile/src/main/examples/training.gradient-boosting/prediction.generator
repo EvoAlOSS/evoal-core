@@ -1,9 +1,9 @@
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 import "definitions" from 'de.evoal.pipeline.base';
 import "definitions" from 'de.evoal.pipeline.sequences';
 import "definitions" from 'de.evoal.surrogate.pipeline';
 
-import "data" from surrogate;
+import "data" from 'surrogate';
 
 module prediction {
 	/**

@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import jakarta.enterprise.event.Event;
+
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
@@ -19,20 +21,39 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
 
+import de.evoal.languages.ddl.dsl.DataDescriptionLanguageStandaloneSetup;
+import de.evoal.languages.dl.dsl.DefinitionLanguageStandaloneSetup;
+import de.evoal.languages.ol.dsl.OptimisationLanguageStandaloneSetup;
 import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider;
+import de.evoal.languages.v202704.base.BaseFactory;
+import de.evoal.languages.v202704.base.Import;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
+import de.evoal.core.api.utils.EvoAlShutDownException;
 import de.evoal.core.api.utils.EvoalIOException;
 import de.evoal.core.api.validation.components.MetaValidationComponent;
+import de.evoal.core.api.validation.model.Diagnostics;
+import de.evoal.core.main.validation.XtextResourceValidator;
 
 /**
  * Loading a configuration with its imports: every file once, also with cycles, and an import
- *   that no reference points into (#404). The file names differ between the groups, because
- *   the search path of the scoping is static and keeps the folders of earlier tests.
+ *   that no reference points into (#404), the files that imports name, and imports that EvoAl
+ *   rejects (#401). The file names differ between the groups, because the search path of the
+ *   scoping is static and keeps the folders of earlier tests.
  */
 public class ModuleLoaderBaseTest {
     @TempDir
@@ -86,6 +107,16 @@ public class ModuleLoaderBaseTest {
                         .map(Resource::getURI)
                         .map(URI::lastSegment)
                         .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+    }
+
+    /**
+     * @return The URI of a file in the folder of the test.
+     */
+    private URI uriOf(final String name) {
+        final String file = folder.resolve(name)
+                                  .toString();
+
+        return URI.createFileURI(file);
     }
 
     @Nested
@@ -239,6 +270,255 @@ public class ModuleLoaderBaseTest {
             Assertions.assertTrue(exception.getMessage().contains("missing-nowhere.ddl"), exception.getMessage());
             Assertions.assertTrue(exception.getMessage().contains("missing-main.ddl"), exception.getMessage());
             Assertions.assertInstanceOf(EvoalIOException.class, exception.getCause());
+        }
+    }
+
+    @Nested
+    @DisplayName("given an import of a language that can be imported")
+    class GivenAKnownLanguage {
+        private static Import importOf(final String language, final String target) {
+            final Import result = BaseFactory.eINSTANCE.createImport();
+            result.setLanguage(language);
+            result.setImportedNamespace(target);
+
+            return result;
+        }
+
+        @BeforeEach
+        void setUpLanguages() {
+            DataDescriptionLanguageStandaloneSetup.doSetup();
+            DefinitionLanguageStandaloneSetup.doSetup();
+            OptimisationLanguageStandaloneSetup.doSetup();
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource({"data, ddl", "definitions, dl", "optimisation, ol"})
+        void theFileOnTheClassPathIsFoundAlsoFromAFileWithARelativeUri(final String language, final String extension) {
+            // given
+            final URI importingUri = URI.createURI("main.ol");
+            final Resource importing = new ResourceImpl(importingUri);
+            final Import imp = importOf(language, "known.on-class-path");
+
+            // when
+            final URI uri = ModuleLoaderBase.importedUri(importing, imp);
+
+            // then
+            final URI expected = URI.createURI("classpath:/known/on-class-path." + extension);
+            Assertions.assertEquals(expected, uri);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource({"data, ddl", "definitions, dl", "optimisation, ol"})
+        void theFileOnTheSearchPathIsFound(final String language, final String extension) throws IOException {
+            // given
+            final Path known = folder.resolve("known");
+            Files.createDirectory(known);
+            final Path file = known.resolve("on-search-path." + extension);
+            Files.createFile(file);
+            final URI importingUri = uriOf("main.ol");
+            final Resource importing = new ResourceImpl(importingUri);
+            final Import imp = importOf(language, "known.on-search-path");
+
+            // when
+            final URI uri = ModuleLoaderBase.importedUri(importing, imp);
+
+            // then
+            final URI expected = uriOf("known/on-search-path." + extension);
+            Assertions.assertEquals(expected, uri);
+        }
+    }
+
+    @Nested
+    @DisplayName("given an import of an unknown language")
+    class GivenAnUnknownLanguage {
+        private void assertIsRejected(final Path configuration, final String language) {
+            // when
+            final String file = configuration.toString();
+            final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                               () -> loader.load(file));
+
+            // then
+            final URI importing = uriOf("unknown.ddl");
+            final String message = exception.getMessage();
+            Assertions.assertEquals("Unknown language '" + language + "' in the import of 'a.b' in '" + importing
+                                    + "'. Known languages: 'data', 'definitions', 'optimisation'.",
+                                    message);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {"optimization", "surrogate", "x"})
+        void inAnImportedFileItIsRejected(final String language) throws IOException {
+            // given
+            final String imported = "import \"" + language + "\" from 'a.b';\n" + module("unknown");
+            final String importing = module("unknown-main", "unknown");
+            write("unknown", imported);
+            final Path configuration = write("unknown-main", importing);
+
+            // when, then
+            assertIsRejected(configuration, language);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {"optimization", "surrogate", "x"})
+        void inTheConfigurationItIsRejected(final String language) throws IOException {
+            // given
+            final String content = "import \"" + language + "\" from 'a.b';\n" + module("unknown");
+            final Path configuration = write("unknown", content);
+
+            // when, then
+            assertIsRejected(configuration, language);
+        }
+
+        @BeforeEach
+        void setUpLanguages() {
+            OptimisationLanguageStandaloneSetup.doSetup();
+        }
+    }
+
+    @Nested
+    @ExtendWith(MockitoExtension.class)
+    @DisplayName("given an import whose target is not one quoted name")
+    class GivenAnUnquotedTarget {
+        @Captor
+        private ArgumentCaptor<Diagnostics> diagnostics;
+
+        @Mock
+        private Event<Diagnostics> events;
+
+        @InjectMocks
+        private XtextResourceValidator resourceValidator;
+
+        private void assertSyntaxErrorIsReported(final Path configuration) {
+            // when
+            final String file = configuration.toString();
+            final EvoAlShutDownException exception = Assertions.assertThrows(EvoAlShutDownException.class,
+                                                                             () -> loader.load(file));
+
+            // then
+            Mockito.verify(events, Mockito.atLeastOnce()).fire(diagnostics.capture());
+            final Diagnostics error = diagnostics.getAllValues().getFirst();
+            final String place = error.context().toString();
+            final int exitCode = exception.getErrorCode();
+            Assertions.assertEquals(3, exitCode);
+            Assertions.assertTrue(place.contains("/unquoted.ddl:2:"), place);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {"a.b.c", "'a'.'b'"})
+        void inAnImportedFileItIsReported(final String target) throws IOException {
+            // given
+            final String imported = "\nimport \"data\" from " + target + ";\n" + module("unquoted");
+            final String importing = module("unquoted-main", "unquoted");
+            write("unquoted", imported);
+            final Path configuration = write("unquoted-main", importing);
+
+            // when, then
+            assertSyntaxErrorIsReported(configuration);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {"a.b.c", "'a'.'b'"})
+        void inTheConfigurationItIsReported(final String target) throws IOException {
+            // given
+            final String content = "\nimport \"data\" from " + target + ";\n" + module("unquoted");
+            final Path configuration = write("unquoted", content);
+
+            // when, then
+            assertSyntaxErrorIsReported(configuration);
+        }
+
+        @BeforeEach
+        void useTheRealValidation() {
+            Mockito.doAnswer(invocation -> {
+                loader.receive(invocation.getArgument(0));
+                return null;
+            }).when(events).fire(ArgumentMatchers.any());
+
+            loader.validator = new MetaValidationComponent() {
+                {
+                    validators.add(resourceValidator);
+                }
+            };
+        }
+    }
+
+    @Nested
+    @DisplayName("given an import without target")
+    class GivenNoTarget {
+        @Test
+        void itIsRejected() {
+            // given
+            final URI importingUri = uriOf("main.ol");
+            final Resource importing = new ResourceImpl(importingUri);
+            final Import imp = BaseFactory.eINSTANCE.createImport();
+            imp.setLanguage("data");
+
+            // when
+            final IllegalArgumentException exception =
+                    Assertions.assertThrows(IllegalArgumentException.class,
+                                            () -> ModuleLoaderBase.importedUri(importing, imp));
+
+            // then
+            final String message = exception.getMessage();
+            Assertions.assertEquals("An import in '" + importingUri + "' has no target.", message);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a file with a syntax error, imports that EvoAl rejects and a chain of imports")
+    class GivenASyntaxError {
+        private Path main;
+
+        @Test
+        void everyFileIsValidatedAfterItsImports() {
+            // given
+            final String file = main.toString();
+
+            // when
+            final DataDescriptionModule module = loader.load(file);
+
+            // then
+            final List<String> order = module.eResource()
+                                             .getResourceSet()
+                                             .getResources()
+                                             .stream()
+                                             .map(Resource::getURI)
+                                             .map(URI::lastSegment)
+                                             .toList();
+            final List<String> expected = List.of("chain-last.ddl", "chain-middle.ddl", "chain-main.ddl");
+            Assertions.assertEquals(expected, order);
+        }
+
+        @BeforeEach
+        void writeFiles() throws IOException {
+            main = write("chain-main", """
+                    import "data" from 'chain-middle';
+                    import "data" from 'chain-missing';
+                    import "data" from chain;
+                    import "x" from 'chain-last';
+
+                    module 'chain-main' {
+                        data:
+                            real data 'chain-x' of type 'middle-type';
+                            quotient real 'chain-y';
+                    }
+                    """);
+            write("chain-middle", """
+                    import "data" from 'chain-last';
+
+                    module 'chain-middle' {
+                        types:
+                            quotient type 'middle-type';
+                        data:
+                            real data 'middle-x' of type 'last-type';
+                    }
+                    """);
+            write("chain-last", """
+                    module 'chain-last' {
+                        types:
+                            quotient type 'last-type';
+                    }
+                    """);
         }
     }
 

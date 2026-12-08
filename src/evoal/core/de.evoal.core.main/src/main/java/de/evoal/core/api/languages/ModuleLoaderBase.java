@@ -6,9 +6,12 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.Spliterator;
 import java.util.Spliterators;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import jakarta.enterprise.event.Observes;
@@ -25,10 +28,12 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.xtext.EcoreUtil2;
 import org.eclipse.xtext.resource.XtextResource;
 import org.eclipse.xtext.resource.XtextResourceSet;
 
 import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider;
+import de.evoal.languages.utils.scoping.ImportLanguage;
 import de.evoal.languages.v202704.base.Import;
 
 import de.evoal.core.api.board.Blackboard;
@@ -89,12 +94,14 @@ public abstract class ModuleLoaderBase<T extends EObject> {
      * Parses the configuration file with its imports, validates them and returns the module.
      *   The file and every file it imports, directly or indirectly, are parsed once: the
      *   imports are followed with a work list, so imports that no reference points into are
-     *   loaded and validated as well, and cycles of imports need no special treatment.
+     *   loaded and validated as well, and cycles of imports need no special treatment. The imports
+     *   of a file with syntax errors are not followed: they may be incomplete, and the validation
+     *   reports the errors.
      *
      * @param modelURI The configuration file to read.
      * @return The module of the configuration file.
      * @throws IllegalArgumentException if a file cannot be read, with an {@link EvoalIOException}
-     *   that names the file as cause.
+     *   that names the file as cause, or if the language of an import is unknown.
      */
     private T read(final URI modelURI) {
         log.debug("Reading model file {}.", modelURI);
@@ -126,7 +133,8 @@ public abstract class ModuleLoaderBase<T extends EObject> {
     }
 
     /**
-     * Loads the file and every file it imports, directly or indirectly, each once.
+     * Loads the file and every file it imports, directly or indirectly, each once. The imports of
+     *   a file with syntax errors are not followed.
      *
      * @param resourceSet The resource set to load into.
      * @param modelURI The configuration file.
@@ -141,7 +149,12 @@ public abstract class ModuleLoaderBase<T extends EObject> {
 
         while(!pending.isEmpty()) {
             final Resource resource = pending.poll();
-            final List<URI> imported = importsOf(resource);
+            if(hasSyntaxErrors(resource)) {
+                continue;
+            }
+
+            final List<URI> imported = importsOf(resource).map(imp -> importedUri(resource, imp))
+                                                          .toList();
             for(final URI uri : imported) {
                 if(visited.add(uri)) {
                     final Resource importedResource = load(resourceSet, uri, resource.getURI());
@@ -181,7 +194,8 @@ public abstract class ModuleLoaderBase<T extends EObject> {
     }
 
     /**
-     * Adds the files the resource imports, depth first, and then the resource.
+     * Adds the loaded files the resource imports, depth first, and then the resource. An import
+     *   without a loaded file, e.g. an incomplete one in a file with syntax errors, is left out.
      */
     private static void addAfterImports(final ResourceSet resourceSet, final Resource resource,
                                         final Set<Resource> visited,
@@ -190,28 +204,34 @@ public abstract class ModuleLoaderBase<T extends EObject> {
             return;
         }
 
-        for(final URI uri : importsOf(resource)) {
-            final Resource imported = resourceSet.getResource(uri, false);
-            if(imported != null) {
-                addAfterImports(resourceSet, imported, visited, order);
-            }
-        }
+        // asking the resource set for a file that is missing on the class path would throw
+        importsOf(resource).map(imp -> resolve(resource, imp))
+                           .filter(uri -> EcoreUtil2.isValidUri(resource, uri))
+                           .map(uri -> resourceSet.getResource(uri, false))
+                           .filter(Objects::nonNull)
+                           .forEach(imported -> addAfterImports(resourceSet, imported, visited, order));
 
         order.add(resource);
     }
 
     /**
-     * @return The files the resource imports.
+     * @return Whether the resource has syntax errors.
      */
-    private static List<URI> importsOf(final Resource resource) {
+    private static boolean hasSyntaxErrors(final Resource resource) {
+        return resource instanceof final XtextResource xtextResource
+               && xtextResource.getParseResult().hasSyntaxErrors();
+    }
+
+    /**
+     * @return The imports of the resource.
+     */
+    private static Stream<Import> importsOf(final Resource resource) {
         final Spliterator<EObject> contents = Spliterators.spliteratorUnknownSize(resource.getAllContents(),
                                                                                   Spliterator.ORDERED);
 
         return StreamSupport.stream(contents, false)
                             .filter(Import.class::isInstance)
-                            .map(Import.class::cast)
-                            .map(imp -> importedUri(resource, imp))
-                            .toList();
+                            .map(Import.class::cast);
     }
 
     /**
@@ -290,10 +310,41 @@ public abstract class ModuleLoaderBase<T extends EObject> {
      * @param resource The importing resource.
      * @param imp The import.
      * @return The URI of the imported file.
+     * @throws IllegalArgumentException if the import has no target or its language is unknown.
      */
     public static URI importedUri(final Resource resource, final Import imp) {
-        final String resolved = new ClasspathGlobalScopeProvider.CustomUriResolver().apply(imp);
+        if(imp.getImportedNamespace() == null) {
+            throw new IllegalArgumentException("An import in '" + resource.getURI() + "' has no target.");
+        }
 
-        return URI.createURI(resolved).resolve(resource.getURI());
+        final URI uri = resolve(resource, imp);
+        if(uri == null) {
+            final String knownLanguages = ImportLanguage.extensions()
+                                                        .keySet()
+                                                        .stream()
+                                                        .sorted()
+                                                        .collect(Collectors.joining("', '", "'", "'"));
+
+            throw new IllegalArgumentException("Unknown language '" + imp.getLanguage() + "' in the import of '"
+                                               + imp.getImportedNamespace() + "' in '" + resource.getURI()
+                                               + "'. Known languages: " + knownLanguages + ".");
+        }
+
+        return uri;
+    }
+
+    /**
+     * @return The URI of the imported file, or {@code null} if the import has no target or its
+     *   language is unknown.
+     */
+    private static URI resolve(final Resource resource, final Import imp) {
+        final String resolved = new ClasspathGlobalScopeProvider.CustomUriResolver().apply(imp);
+        if(resolved == null) {
+            return null;
+        }
+
+        final URI uri = URI.createURI(resolved);
+
+        return uri.isRelative() ? uri.resolve(resource.getURI()) : uri;
     }
 }

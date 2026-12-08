@@ -14,12 +14,14 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.v202704.base.Import;
+import de.evoal.languages.v202704.base.Module;
 
 /**
  * Tests that removed syntax is rejected: {@code with constraints:}, {@code value}, {@code tree},
  *   {@code self} without an attribute and entries of the section {@code constraints:} that are no
- *   calls (#398), and any form of {@code document} but {@code document := [...];} (#400). The
- *   former keywords are names without quotes.
+ *   calls (#398), any form of {@code document} but {@code document := [...];} (#400), and an import
+ *   whose target is not one quoted name (#401). The former keywords are names without quotes.
  */
 public class RemovedSyntaxTest {
     /** The start of an algorithm, up to the place of {@code document}. */
@@ -103,6 +105,59 @@ public class RemovedSyntaxTest {
         public void theAssignmentIsAllowed(final String content) {
             // when
             final List<String> errors = syntaxErrorsOf("test.ol", "module test { " + content + " } }");
+
+            // then
+            Assertions.assertEquals(List.of(), errors);
+        }
+    }
+
+    @Nested
+    @DisplayName("given an import")
+    public class GivenAnImport {
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {
+                "import \"data\" from a.b.c;",
+                "import \"data\" from a.'b'.c;",
+                "import \"data\" from 'a'.'b';",
+                "import \"data\" from \"a.b.c\";",
+                "import \"data\" from ;",
+                "import from 'a.b.c';"
+        })
+        public void anythingButALanguageAndAQuotedTargetIsASyntaxError(final String text) {
+            // when
+            final List<String> errors = syntaxErrorsOf("test.ddl", text + " module test { }");
+
+            // then
+            Assertions.assertFalse(errors.isEmpty());
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {"a.b.c", "problems.data", "x-y"})
+        public void theQuotedTargetIsTheImportedModule(final String target) {
+            // when
+            final Module module = LanguageHelper.parse("test.ddl",
+                                                       "import \"data\" from '" + target + "'; module test { }");
+
+            // then
+            final Import imp = module.getImports().getFirst();
+            final String language = imp.getLanguage();
+            final String importedNamespace = imp.getImportedNamespace();
+            Assertions.assertEquals("data", language);
+            Assertions.assertEquals(target, importedNamespace);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+                "test.ddl | module test { }",
+                "test.dl | module test { }",
+                "test.generator | module test { pipeline p [ ] begin end }",
+                "test.ol | module test { }",
+                "test.mll | module test { specify learning-task { input features x output features y "
+                + "learning from [\"a\"] serialise to \"b\" } specify model m { } }"
+        })
+        public void theQuotedTargetIsAllowedInEveryLanguage(final String fileName, final String module) {
+            // when
+            final List<String> errors = syntaxErrorsOf(fileName, "import \"definitions\" from 'a.b.c'; " + module);
 
             // then
             Assertions.assertEquals(List.of(), errors);

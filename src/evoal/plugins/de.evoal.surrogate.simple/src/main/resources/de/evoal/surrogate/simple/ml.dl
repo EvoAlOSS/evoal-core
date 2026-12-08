@@ -1,5 +1,5 @@
 import "definitions" from 'de.evoal.core.constraints';
-import "definitions" from de.evoal.surrogate.ml;
+import "definitions" from 'de.evoal.surrogate.ml';
 
 /**
  * Simple surrogate functions.

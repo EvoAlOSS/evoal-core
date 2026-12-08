@@ -1,11 +1,11 @@
 import "definitions" from 'de.evoal.pipeline.base';
-import "definitions" from de.evoal.surrogate.ml;
+import "definitions" from 'de.evoal.surrogate.ml';
 import "definitions" from 'de.evoal.surrogate.pipeline';
-import "definitions" from de.evoal.surrogate.smile.ml;
-import "definitions" from de.evoal.surrogate.adaption.density.ml;
-import "definitions" from de.evoal.surrogate.adaption.interval.ml;
+import "definitions" from 'de.evoal.surrogate.smile.ml';
+import "definitions" from 'de.evoal.surrogate.adaption.density.ml';
+import "definitions" from 'de.evoal.surrogate.adaption.interval.ml';
 
-import "data" from surrogate;
+import "data" from 'surrogate';
 
 module 'training' {
 	specify learning-task {

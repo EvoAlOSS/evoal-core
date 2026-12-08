@@ -18,7 +18,6 @@
     <genClasses ecoreClass="base.ecore#//Import">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute base.ecore#//Import/language"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute base.ecore#//Import/importedNamespace"/>
-      <genOperations ecoreOperation="base.ecore#//Import/getFilename" body="String result = getImportedNamespace();&#xA;&#xA;// turn into path&#xA;result = result.replace('.', '/');&#xA;&#xA;// append file ending&#xA;switch(getLanguage()) {&#xA;    case &quot;data&quot;:&#xA;        result += &quot;.ddl&quot;;&#xA;        break;&#xA;&#xA;  case &quot;surrogate&quot;:&#xA;        result += &quot;.mll&quot;;&#xA;        break;&#xA;&#xA;    case &quot;definitions&quot;:&#xA;        result += &quot;.dl&quot;;&#xA;        break;&#xA;    case &quot;optimisation&quot;:&#xA;    case &quot;optimization&quot;:&#xA;        result += &quot;.ol&quot;;&#xA;        break;&#xA;}&#xA;&#xA;return result;"/>
     </genClasses>
     <genClasses image="false" ecoreClass="base.ecore#//Module">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference base.ecore#//Module/imports"/>

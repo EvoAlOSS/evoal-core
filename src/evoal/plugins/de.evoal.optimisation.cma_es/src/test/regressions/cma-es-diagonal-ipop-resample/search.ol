@@ -3,12 +3,12 @@
 // the first CMA-ES run, so one restart with the doubled population occurs. The memory model
 // records the candidates with their CMA-ES run and the genotype of those that the bounds
 // changed.
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.pipeline.base;
-import "definitions" from de.evoal.pipeline.benchmarks;
-import "definitions" from de.evoal.pipeline.optimisation;
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.optimisation';
 import "definitions" from 'de.evoal.optimisation.cma_es.optimisation';
 
 import "data" from 'search';

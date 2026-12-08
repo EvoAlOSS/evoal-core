@@ -44,7 +44,7 @@ public interface Module extends EObject
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Imports</em>' containment reference list.
 	 * @see de.evoal.languages.v202704.base.BasePackage#getModule_Imports()
-	 * @model containment="true" ordered="false"
+	 * @model containment="true"
 	 *        annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
 	 * @generated
 	 */
