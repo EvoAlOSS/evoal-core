@@ -10,7 +10,8 @@ import { syntaxErrorsOf } from './syntax-errors.js';
 const REPOSITORY = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
 
 /** The files of core.junit that have syntax errors on purpose. */
-const BROKEN_ON_PURPOSE = /\/de\.evoal\.core\.junit\/src\/test\/resources\/de\/evoal\/core\/junit\/dsl\/syntax\/syntax\./;
+const BROKEN_ON_PURPOSE =
+    /\/de\.evoal\.core\.junit\/src\/test\/resources\/de\/evoal\/core\/junit\/dsl\/syntax\/syntax\./;
 
 const dslFiles = execFileSync('git', ['ls-files', '--', '*.dl', '*.ddl', '*.ol', '*.generator', '*.mll'],
                               { cwd: REPOSITORY, encoding: 'utf-8' })

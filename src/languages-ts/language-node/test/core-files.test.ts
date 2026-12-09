@@ -1,0 +1,273 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { createEvoalServices, isModule, pathOf, type EvoalServices, type Import } from '@evoal/language';
+import { URI, type LangiumDocument, type Reference } from 'langium';
+import { NodeFileSystem } from 'langium/node';
+import { describe, expect, test } from 'vitest';
+
+import { createDefinitionSource } from '../src/index.js';
+
+/** The URL of the repository, four folders above this file. */
+const REPOSITORY_URL = new URL('../../../../', import.meta.url);
+
+const REPOSITORY = fileURLToPath(REPOSITORY_URL);
+
+/** The DSL files of `de.evoal.core.junit` that its tests read. */
+const JUNIT_DSL = 'src/evoal/core/de.evoal.core.junit/src/test/resources/de/evoal/core/junit/dsl';
+
+/** The DSL files of the tests of `de.evoal.optimisation.api`. */
+const OPTIMISATION_API_TEST = 'src/evoal/plugins/de.evoal.optimisation.api/src/test/resources'
+                              + '/de/evoal/optimisation/test';
+
+/** The reason why the files of {@link JUNIT_DSL}`/syntax` fail. */
+const SYNTAX_ERROR = 'a syntax error on purpose, for the tests of LanguageHelper';
+
+/** The reason why the files of {@link JUNIT_DSL}`/linking` fail. */
+const UNKNOWN_NAMES = "names 'unknown' that link to nothing on purpose, for the tests of LanguageHelper";
+
+/** The files with syntax errors on purpose, with the reason. */
+const SYNTAX_ERRORS_ON_PURPOSE: ReadonlyMap<string, string> = new Map([
+    [`${JUNIT_DSL}/syntax/syntax.dl`, SYNTAX_ERROR],
+    [`${JUNIT_DSL}/syntax/syntax.ddl`, SYNTAX_ERROR],
+    [`${JUNIT_DSL}/syntax/syntax.ol`, SYNTAX_ERROR],
+    [`${JUNIT_DSL}/syntax/syntax.generator`, SYNTAX_ERROR],
+    [`${JUNIT_DSL}/syntax/syntax.mll`, SYNTAX_ERROR]
+]);
+
+/** A name that links to nothing on purpose, and the reason. */
+interface UnlinkedName {
+    /** The name without quotes, e.g. `unknown`. */
+    readonly name: string;
+    readonly reason: string;
+}
+
+/** The files with a name that links to nothing on purpose, with the name and the reason. */
+const UNLINKED_NAMES_ON_PURPOSE: ReadonlyMap<string, UnlinkedName> = new Map([
+    [`${JUNIT_DSL}/linking/linking.dl`, { name: 'unknown', reason: UNKNOWN_NAMES }],
+    [`${JUNIT_DSL}/linking/linking.ddl`, { name: 'unknown', reason: UNKNOWN_NAMES }],
+    [`${JUNIT_DSL}/linking/linking.ol`, { name: 'unknown', reason: UNKNOWN_NAMES }],
+    [`${JUNIT_DSL}/linking/linking.generator`, { name: 'unknown', reason: UNKNOWN_NAMES }],
+    [`${JUNIT_DSL}/linking/linking.mll`, { name: 'unknown', reason: UNKNOWN_NAMES }],
+    [`${OPTIMISATION_API_TEST}/imported/unresolved.ol`, {
+        name: 'nonexistent',
+        reason: 'a problem that links to nothing on purpose, for the error message that ProblemOfTest checks'
+    }]
+]);
+
+/** The folder of an example or a regression, e.g. `…/src/main/examples/ea-basic`. */
+const RUN_FOLDER = /^(.*\/src\/(main\/examples|test\/regressions)\/[^/]+)\//;
+
+/** The folder of resources of a module or a plugin, e.g. `…/src/main/resources`. */
+const RESOURCES_FOLDER = /^(src\/evoal\/.*\/src\/(main|test)\/resources)\//;
+
+/** The folder of main resources, the root of the paths of the DL files in a jar of a release. */
+const MAIN_RESOURCES_FOLDER = /^(.*\/src\/main\/resources)\//;
+
+/** The imports of files that an example generates, by the folder of the example. */
+const GENERATED_IMPORTS: ReadonlyMap<string, string[]> = new Map([
+    ['src/evoal/plugins/de.evoal.generator.main/src/main/examples/correlation-estimation', ['estimated-correlations']]
+]);
+
+const dslFiles = execFileSync('git', ['ls-files', '--', '*.dl', '*.ddl', '*.ol', '*.generator', '*.mll'],
+                              { cwd: REPOSITORY, encoding: 'utf-8' })
+    .split('\n')
+    .filter(file => file !== '');
+
+/** The files with a name that links to nothing on purpose, with the name. */
+const unlinkedOnPurpose = [...UNLINKED_NAMES_ON_PURPOSE].map(([file, unlinked]) => [file, unlinked.name]);
+
+/**
+ * @returns Whether the file fails on purpose, with a syntax error or a name that links to nothing.
+ */
+function failsOnPurpose(file: string): boolean {
+    return SYNTAX_ERRORS_ON_PURPOSE.has(file) || UNLINKED_NAMES_ON_PURPOSE.has(file);
+}
+
+/**
+ * The search path of the jars of a release: the folders of main resources of the modules and
+ *   plugins, since the CI job has the source tree only.
+ */
+const searchPath = dslFiles.map(file => file.match(MAIN_RESOURCES_FOLDER)?.[1])
+                           .filter(folder => folder !== undefined)
+                           .filter((folder, index, folders) => folders.indexOf(folder) === index)
+                           .map(folder => join(REPOSITORY, folder));
+
+/**
+ * The files to check, by the workspace folder in which they are opened: each example and regression
+ *   with its folder, every other DSL file with its folder of resources.
+ */
+const filesByWorkspaceFolder = dslFiles.filter(file => !failsOnPurpose(file))
+                                       .reduce(addToWorkspaceFolder, new Map<string, string[]>());
+
+/**
+ * Adds the file to the files of its workspace folder.
+ *
+ * @returns The files by their workspace folder.
+ */
+function addToWorkspaceFolder(groups: Map<string, string[]>, file: string): Map<string, string[]> {
+    const folder = workspaceFolderOf(file);
+    const files = groups.get(folder) ?? [];
+    groups.set(folder, [...files, file]);
+
+    return groups;
+}
+
+/**
+ * @returns The workspace folder in which the file is opened: the folder of its example or regression,
+ *   otherwise its folder of resources.
+ * @throws Error If the file is in no example, regression or folder of resources, so that no DSL
+ *   file is left out of the test unnoticed.
+ */
+function workspaceFolderOf(file: string): string {
+    const folder = file.match(RUN_FOLDER)?.[1] ?? file.match(RESOURCES_FOLDER)?.[1];
+    if(folder === undefined) {
+        throw new Error(`The DSL file ${file} is in no example, regression or folder of resources.`);
+    }
+
+    return folder;
+}
+
+/**
+ * @returns New services whose definition source has the folder as its only workspace folder and the
+ *   search path of a release, so that the files of each workspace folder are linked with their own
+ *   search path, whatever was linked before.
+ */
+function servicesFor(workspaceFolder: string): EvoalServices {
+    const workspaceFolders = [join(REPOSITORY, workspaceFolder)];
+    const source = createDefinitionSource({ workspaceFolders, folders: searchPath });
+
+    return createEvoalServices({ ...NodeFileSystem, definitionSource: source });
+}
+
+/**
+ * Builds the files with the services, together with the files that they import.
+ *
+ * @returns Their documents.
+ */
+async function build(services: EvoalServices, files: string[]): Promise<LangiumDocument[]> {
+    const documents = services.shared.workspace.LangiumDocuments;
+    const uris = files.map(file => join(REPOSITORY, file))
+                      .map(file => URI.file(file));
+    const loading = uris.map(uri => documents.getOrCreateDocument(uri));
+    const built = await Promise.all(loading);
+    await services.shared.workspace.DocumentBuilder.build(built);
+
+    return built;
+}
+
+/**
+ * @returns The imports of the document whose files are not found, e.g.
+ *   `search.ol: the file search.ddl of the import 'search' is not found`.
+ */
+function missingImportsOf(services: EvoalServices,
+                          document: LangiumDocument,
+                          generatedImports: string[]): string[] {
+    const file = relative(REPOSITORY, document.uri.fsPath);
+    const root = document.parseResult.value;
+    const imports = isModule(root) ? root.imports : [];
+
+    return imports.filter(importStatement => !generatedImports.includes(importStatement.importedNamespace))
+                  .filter(importStatement => !isFound(services, importStatement))
+                  .map(importStatement => describeMissing(file, importStatement));
+}
+
+/**
+ * @returns Whether the file that the import names is found.
+ */
+function isFound(services: EvoalServices, importStatement: Import): boolean {
+    const imported = services.shared.imports.ImportedModules.documentOf(importStatement);
+
+    return imported !== undefined;
+}
+
+/**
+ * @returns The file and the import whose file is not found, e.g.
+ *   `search.ol: the file search.ddl of the import 'search' is not found`.
+ */
+function describeMissing(file: string, importStatement: Import): string {
+    const path = pathOf(importStatement);
+
+    return `${file}: the file ${path} of the import '${importStatement.importedNamespace}' is not found`;
+}
+
+/**
+ * @returns The references of the document that do not link.
+ */
+function unlinkedReferencesOf(document: LangiumDocument): Reference[] {
+    return (document.references as Reference[]).filter(reference => reference.error !== undefined);
+}
+
+/**
+ * @returns The names of the document that do not link, e.g. `search.ol:12 Could not resolve …`.
+ */
+function unlinkedNamesOf(document: LangiumDocument): string[] {
+    const file = relative(REPOSITORY, document.uri.fsPath);
+
+    return unlinkedReferencesOf(document).map(reference => describeUnlinked(file, reference));
+}
+
+/**
+ * @returns The line and the error of the reference, e.g. `search.ol:12 Could not resolve …`.
+ */
+function describeUnlinked(file: string, reference: Reference): string {
+    const line = (reference.$refNode?.range.start.line ?? 0) + 1;
+
+    return `${file}:${line} ${reference.error?.message}`;
+}
+
+/**
+ * @returns The name of the reference without quotes, e.g. `unknown` for `'unknown'`.
+ */
+function nameOf(reference: Reference): string {
+    return reference.$refText.replaceAll("'", '');
+}
+
+/**
+ * @returns The number of times that the name occurs quoted in the file, e.g. `'unknown'`.
+ */
+function occurrencesIn(file: string, name: string): number {
+    const path = join(REPOSITORY, file);
+    const text = readFileSync(path, 'utf-8');
+
+    return text.split(`'${name}'`).length - 1;
+}
+
+describe('given the DSL files, the examples and the regressions of core', () => {
+    test.each([...filesByWorkspaceFolder])('in %s every name links', async (folder, files) => {
+        // given
+        const services = servicesFor(folder);
+        const generatedImports = GENERATED_IMPORTS.get(folder) ?? [];
+
+        // when
+        const documents = await build(services, files);
+        const missingImports = documents.flatMap(document => missingImportsOf(services, document, generatedImports));
+        const unlinkedNames = documents.flatMap(unlinkedNamesOf);
+
+        // then
+        expect(missingImports).toEqual([]);
+        expect(unlinkedNames).toEqual([]);
+    });
+});
+
+describe('given the DSL files with names that link to nothing on purpose', () => {
+    test.each(unlinkedOnPurpose)("%s leaves exactly its names '%s' unlinked", async (file, name) => {
+        // given
+        const workspaceFolder = workspaceFolderOf(file);
+        const services = servicesFor(workspaceFolder);
+        const unknownNames = occurrencesIn(file, name);
+        const expected = Array<string>(unknownNames).fill(name);
+
+        // when
+        const [document] = await build(services, [file]);
+        const missingImports = missingImportsOf(services, document, []);
+        const unlinkedNames = unlinkedReferencesOf(document).map(nameOf);
+
+        // then
+        expect(unknownNames).toBeGreaterThan(0);
+        expect(missingImports).toEqual([]);
+        expect(unlinkedNames).toEqual(expected);
+    });
+});

@@ -6,4 +6,5 @@ evoal
 evoal-*.zip
 src/docker
 src/languages
+src/languages-ts
 src/mirror

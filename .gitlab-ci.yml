@@ -29,7 +29,8 @@
 #
 # languages-ts:build builds and tests the Langium language packages in
 #   src/languages-ts in feature branch and merge request pipelines that change
-#   them, the .ecore files of the DSLs or this file, and in no other pipeline.
+#   them, the .ecore files of the DSLs, the DSL files of src/evoal (which its
+#   tests parse and link) or this file, and in no other pipeline.
 #   MR 3 and MR 4 of #392 add build steps for release and publishing.
 #
 # Every test runs once before the merge: the project merges fast-forward only,
@@ -303,8 +304,10 @@ dsl:deploy:
 ## Situations
 ##   - feature branch, draft and merge request pipelines that
 ##     change src/languages-ts, the .ecore files of
-##     de.evoal.languages.models or this file (compared with
-##     develop), so that the tests run once before the merge
+##     de.evoal.languages.models, the DSL files of src/evoal
+##     (which the tests parse and link) or this file (compared
+##     with develop), so that the tests run once before the
+##     merge
 ##
 languages-ts:build:
   stage: Domain Specific Languages
@@ -317,6 +320,7 @@ languages-ts:build:
         paths:
           - src/languages-ts/**/*
           - src/languages/de.evoal.languages.models/model/*.ecore
+          - src/evoal/**/*.{dl,ddl,ol,generator,mll}
           - .gitlab-ci.yml
         compare_to: refs/heads/develop
   needs: []

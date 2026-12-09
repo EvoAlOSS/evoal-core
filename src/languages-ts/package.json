@@ -3,13 +3,14 @@
     "private": true,
     "type": "module",
     "workspaces": [
-        "language"
+        "language",
+        "language-node"
     ],
     "scripts": {
         "build": "npm run build --workspaces",
         "lint": "npm run lint --workspaces",
         "test": "npm run test --workspaces",
-        "bundle": "npm run bundle --workspaces"
+        "bundle": "npm run bundle --workspaces --if-present"
     },
     "devDependencies": {
         "@eslint/js": "~10.0.1",
