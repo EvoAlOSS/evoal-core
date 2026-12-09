@@ -2,7 +2,7 @@ package de.evoal.pipeline.impl.internal;
 
 import de.evoal.core.api.languages.ParameterEvaluator;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
@@ -160,7 +160,7 @@ public class ExecutionDSLConverter extends ExecutionSwitch<Object> {
         final boolean isPipeline = parameter instanceof ValueDefinitionReference reference
                                    && reference.getDefinition() instanceof PipelineDefinition;
         // the grammar does not mix steps with other elements
-        final boolean isArrayOfSteps = parameter instanceof Array array
+        final boolean isArrayOfSteps = parameter instanceof ArrayExpression array
                                        && array.getValues()
                                                .stream()
                                                .anyMatch(Step.class::isInstance);

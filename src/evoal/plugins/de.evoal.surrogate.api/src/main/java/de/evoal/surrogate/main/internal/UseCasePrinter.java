@@ -94,7 +94,7 @@ class UseCasePrinter {
                              .map(a -> name(a.getDefinition().getName()) + " := " + expression(depth, a.getValue()) + "; ")
                              .collect(Collectors.joining())
                    + "}";
-        } else if(expression instanceof Array array) {
+        } else if(expression instanceof ArrayExpression array) {
             final boolean withSteps = array.getValues()
                                            .stream()
                                            .anyMatch(Step.class::isInstance);

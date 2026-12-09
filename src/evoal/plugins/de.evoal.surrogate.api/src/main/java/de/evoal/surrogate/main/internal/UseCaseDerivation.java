@@ -241,12 +241,12 @@ public class UseCaseDerivation {
 
         final Block block = ExecutionFactory.eINSTANCE.createBlock();
         for(final Instance scheme : module.getTask().getResampling()) {
-            final Array learning = exprFactory.createArray();
+            final ArrayExpression learning = exprFactory.createArrayExpression();
             learning.getValues().addAll(List.of(pipelineStep(module.getValidation()),
                                                 pipelineStep(module.getPreparation()),
                                                 concreteStep(findType(surrogatePipeline, MODEL_LEARNER))));
 
-            final Array assessment = exprFactory.createArray();
+            final ArrayExpression assessment = exprFactory.createArrayExpression();
             assessment.getValues().add(pipelineStep(module.getValidation()));
 
             block.getStatements().add(call(findFunction(surrogatePipeline, "resample"), EcoreUtil.copy(scheme), learning, assessment));
@@ -370,7 +370,7 @@ public class UseCaseDerivation {
         final DefinitionModule pipelineBase = findDefinitionModule(module, PIPELINE_BASE);
         final DefinitionModule surrogatePipeline = findDefinitionModule(module, SURROGATE_PIPELINE);
 
-        final Array array = exprFactory.createArray();
+        final ArrayExpression array = exprFactory.createArrayExpression();
         array.getValues().addAll(List.of(steps));
 
         final Block block = ExecutionFactory.eINSTANCE.createBlock();
@@ -482,7 +482,7 @@ public class UseCaseDerivation {
         }
 
         if(TEST_DATA_LOADER.equals(step.getInstance().getDefinition().getName())
-                && arrayOf(step.getInstance().findAttribute("testing-files")) instanceof Array files
+                && arrayOf(step.getInstance().findAttribute("testing-files")) instanceof ArrayExpression files
                 && files.getValues().isEmpty()) {
             errors.add(where + ": no test data; add 'testing with [\"<file>\"]' to 'specify learning-task' or 'testing-files' to the step.");
         }
@@ -516,7 +516,7 @@ public class UseCaseDerivation {
             }
 
             stated.add(parameter.getName());
-            final Array values = arrayOf(attribute);
+            final ArrayExpression values = arrayOf(attribute);
             if(values != null && values.getValues().size() != features.size()) {
                 errors.add(where + ": '" + parameter.getName() + "' has " + values.getValues().size() + " values but the step has "
                            + features.size() + " features.");
@@ -549,7 +549,7 @@ public class UseCaseDerivation {
     private static List<TypeDefinition> featuresOf(final Instance instance, final String name) {
         final Attribute attribute = instance.findAttribute(name);
         final List<? extends Expression> values;
-        if(arrayOf(attribute) instanceof Array array) {
+        if(arrayOf(attribute) instanceof ArrayExpression array) {
             values = array.getValues();
         } else if(attribute != null) {
             values = List.of(attribute.getValue());
@@ -568,8 +568,8 @@ public class UseCaseDerivation {
      * @return The array that is the value of the attribute, or {@code null} if there is no
      *   attribute or its value is not an array.
      */
-    private static Array arrayOf(final Attribute attribute) {
-        if(attribute == null || !(attribute.getValue() instanceof Array array)) {
+    private static ArrayExpression arrayOf(final Attribute attribute) {
+        if(attribute == null || !(attribute.getValue() instanceof ArrayExpression array)) {
             return null;
         }
 
@@ -635,8 +635,8 @@ public class UseCaseDerivation {
         return literal;
     }
 
-    private static Array stringArray(final List<String> values) {
-        final Array array = exprFactory.createArray();
+    private static ArrayExpression stringArray(final List<String> values) {
+        final ArrayExpression array = exprFactory.createArrayExpression();
         values.stream()
               .map(UseCaseDerivation::stringLiteral)
               .forEach(array.getValues()::add);
@@ -644,8 +644,8 @@ public class UseCaseDerivation {
         return array;
     }
 
-    private static Array dataArray(final List<DataDescription> features) {
-        final Array array = exprFactory.createArray();
+    private static ArrayExpression dataArray(final List<DataDescription> features) {
+        final ArrayExpression array = exprFactory.createArrayExpression();
         array.getValues().addAll(references(features));
 
         return array;

@@ -795,7 +795,7 @@ public class GeneratorDSLGrammarAccess extends AbstractElementFinder.AbstractGra
 		private final RuleCall cValuesStepRuleParserRuleCall_2_1_0 = (RuleCall)cValuesAssignment_2_1.eContents().get(0);
 		private final Keyword cRightSquareBracketKeyword_3 = (Keyword)cGroup.eContents().get(3);
 		
-		//StepArrayRule returns expressions::Array:
+		//StepArrayRule returns expressions::ArrayExpression:
 		//    '[' values += StepRule (',' values += StepRule)* ']'
 		//;
 		@Override public ParserRule getRule() { return rule; }
@@ -1106,7 +1106,7 @@ public class GeneratorDSLGrammarAccess extends AbstractElementFinder.AbstractGra
 		return getArgumentRuleAccess().getRule();
 	}
 	
-	//StepArrayRule returns expressions::Array:
+	//StepArrayRule returns expressions::ArrayExpression:
 	//    '[' values += StepRule (',' values += StepRule)* ']'
 	//;
 	public StepArrayRuleElements getStepArrayRuleAccess() {
@@ -1311,8 +1311,8 @@ public class GeneratorDSLGrammarAccess extends AbstractElementFinder.AbstractGra
 	///**
 	// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']).
 	// */
-	//ArrayRule returns Array:
-	//    {Array}
+	//ArrayRule returns ArrayExpression:
+	//    {ArrayExpression}
 	//    '[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 	//;
 	public BaseLanguageGrammarAccess.ArrayRuleElements getArrayRuleAccess() {

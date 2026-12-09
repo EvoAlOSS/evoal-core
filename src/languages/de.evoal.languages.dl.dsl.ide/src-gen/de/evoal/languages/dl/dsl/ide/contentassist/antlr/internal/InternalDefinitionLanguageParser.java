@@ -17925,7 +17925,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             // InternalDefinitionLanguage.g:5351:2: ()
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getArrayRuleAccess().getArrayAction_0()); 
+               before(grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0()); 
             }
             // InternalDefinitionLanguage.g:5352:2: ()
             // InternalDefinitionLanguage.g:5352:3: 
@@ -17933,7 +17933,7 @@ public class InternalDefinitionLanguageParser extends AbstractInternalContentAss
             }
 
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getArrayRuleAccess().getArrayAction_0()); 
+               after(grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0()); 
             }
 
             }

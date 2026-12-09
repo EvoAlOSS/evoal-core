@@ -28460,7 +28460,7 @@ public class InternalMachineLearningLanguageParser extends AbstractInternalConte
             // InternalMachineLearningLanguage.g:8725:2: ()
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getArrayRuleAccess().getArrayAction_0()); 
+               before(grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0()); 
             }
             // InternalMachineLearningLanguage.g:8726:2: ()
             // InternalMachineLearningLanguage.g:8726:3: 
@@ -28468,7 +28468,7 @@ public class InternalMachineLearningLanguageParser extends AbstractInternalConte
             }
 
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getArrayRuleAccess().getArrayAction_0()); 
+               after(grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0()); 
             }
 
             }

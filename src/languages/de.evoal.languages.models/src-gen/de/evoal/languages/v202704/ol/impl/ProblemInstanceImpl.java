@@ -3,7 +3,7 @@
  */
 package de.evoal.languages.v202704.ol.impl;
 
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 
@@ -55,7 +55,7 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 * @ordered
 	 */
-	protected Array documentation;
+	protected ArrayExpression documentation;
 
 	/**
 	 * The default value of the '{@link #getName() <em>Name</em>}' attribute.
@@ -134,7 +134,7 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public Array getDocumentation()
+	public ArrayExpression getDocumentation()
 	{
 		return documentation;
 	}
@@ -144,9 +144,9 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetDocumentation(Array newDocumentation, NotificationChain msgs)
+	public NotificationChain basicSetDocumentation(ArrayExpression newDocumentation, NotificationChain msgs)
 	{
-		Array oldDocumentation = documentation;
+		ArrayExpression oldDocumentation = documentation;
 		documentation = newDocumentation;
 		if (eNotificationRequired())
 		{
@@ -162,7 +162,7 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
-	public void setDocumentation(Array newDocumentation)
+	public void setDocumentation(ArrayExpression newDocumentation)
 	{
 		if (newDocumentation != documentation)
 		{
@@ -341,7 +341,7 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 		switch (featureID)
 		{
 			case OLPackage.PROBLEM_INSTANCE__DOCUMENTATION:
-				setDocumentation((Array)newValue);
+				setDocumentation((ArrayExpression)newValue);
 				return;
 			case OLPackage.PROBLEM_INSTANCE__NAME:
 				setName((String)newValue);
@@ -372,7 +372,7 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 		switch (featureID)
 		{
 			case OLPackage.PROBLEM_INSTANCE__DOCUMENTATION:
-				setDocumentation((Array)null);
+				setDocumentation((ArrayExpression)null);
 				return;
 			case OLPackage.PROBLEM_INSTANCE__NAME:
 				setName(NAME_EDEFAULT);

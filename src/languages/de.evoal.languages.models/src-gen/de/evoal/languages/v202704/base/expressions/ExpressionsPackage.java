@@ -863,14 +863,14 @@ public interface ExpressionsPackage extends EPackage
 	int PATH_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ArrayImpl <em>Array</em>}' class.
+	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.impl.ArrayExpressionImpl <em>Array Expression</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ArrayImpl
-	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getArray()
+	 * @see de.evoal.languages.v202704.base.expressions.impl.ArrayExpressionImpl
+	 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getArrayExpression()
 	 * @generated
 	 */
-	int ARRAY = 25;
+	int ARRAY_EXPRESSION = 25;
 
 	/**
 	 * The feature id for the '<em><b>Values</b></em>' containment reference list.
@@ -879,16 +879,16 @@ public interface ExpressionsPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int ARRAY__VALUES = EXPRESSION_FEATURE_COUNT + 0;
+	int ARRAY_EXPRESSION__VALUES = EXPRESSION_FEATURE_COUNT + 0;
 
 	/**
-	 * The number of structural features of the '<em>Array</em>' class.
+	 * The number of structural features of the '<em>Array Expression</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int ARRAY_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 1;
+	int ARRAY_EXPRESSION_FEATURE_COUNT = EXPRESSION_FEATURE_COUNT + 1;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.expressions.ComparisonOperator <em>Comparison Operator</em>}' enum.
@@ -1566,25 +1566,25 @@ public interface ExpressionsPackage extends EPackage
 	EAttribute getPathExpression_Path();
 
 	/**
-	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.Array <em>Array</em>}'.
+	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.expressions.ArrayExpression <em>Array Expression</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Array</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.Array
+	 * @return the meta object for class '<em>Array Expression</em>'.
+	 * @see de.evoal.languages.v202704.base.expressions.ArrayExpression
 	 * @generated
 	 */
-	EClass getArray();
+	EClass getArrayExpression();
 
 	/**
-	 * Returns the meta object for the containment reference list '{@link de.evoal.languages.v202704.base.expressions.Array#getValues <em>Values</em>}'.
+	 * Returns the meta object for the containment reference list '{@link de.evoal.languages.v202704.base.expressions.ArrayExpression#getValues <em>Values</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the containment reference list '<em>Values</em>'.
-	 * @see de.evoal.languages.v202704.base.expressions.Array#getValues()
-	 * @see #getArray()
+	 * @see de.evoal.languages.v202704.base.expressions.ArrayExpression#getValues()
+	 * @see #getArrayExpression()
 	 * @generated
 	 */
-	EReference getArray_Values();
+	EReference getArrayExpression_Values();
 
 	/**
 	 * Returns the meta object for enum '{@link de.evoal.languages.v202704.base.expressions.ComparisonOperator <em>Comparison Operator</em>}'.
@@ -2183,14 +2183,14 @@ public interface ExpressionsPackage extends EPackage
 		EAttribute PATH_EXPRESSION__PATH = eINSTANCE.getPathExpression_Path();
 
 		/**
-		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.ArrayImpl <em>Array</em>}' class.
+		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.impl.ArrayExpressionImpl <em>Array Expression</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ArrayImpl
-		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getArray()
+		 * @see de.evoal.languages.v202704.base.expressions.impl.ArrayExpressionImpl
+		 * @see de.evoal.languages.v202704.base.expressions.impl.ExpressionsPackageImpl#getArrayExpression()
 		 * @generated
 		 */
-		EClass ARRAY = eINSTANCE.getArray();
+		EClass ARRAY_EXPRESSION = eINSTANCE.getArrayExpression();
 
 		/**
 		 * The meta object literal for the '<em><b>Values</b></em>' containment reference list feature.
@@ -2198,7 +2198,7 @@ public interface ExpressionsPackage extends EPackage
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EReference ARRAY__VALUES = eINSTANCE.getArray_Values();
+		EReference ARRAY_EXPRESSION__VALUES = eINSTANCE.getArrayExpression_Values();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.expressions.ComparisonOperator <em>Comparison Operator</em>}' enum.

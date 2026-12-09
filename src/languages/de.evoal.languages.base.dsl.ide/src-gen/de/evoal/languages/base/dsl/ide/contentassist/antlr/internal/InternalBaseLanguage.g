@@ -2667,9 +2667,9 @@ rule__ArrayRule__Group__0__Impl
 	}
 :
 (
-	{ before(grammarAccess.getArrayRuleAccess().getArrayAction_0()); }
+	{ before(grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0()); }
 	()
-	{ after(grammarAccess.getArrayRuleAccess().getArrayAction_0()); }
+	{ after(grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0()); }
 )
 ;
 finally {

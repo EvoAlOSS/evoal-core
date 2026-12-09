@@ -23,7 +23,7 @@ import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.definitions.TypeDefinition;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
 import de.evoal.languages.v202704.base.expressions.Expression;
@@ -102,7 +102,7 @@ public class AttributeTypeValidator implements MetaValidator {
             case ClassDefinitionReference reference -> instanceMismatch(reference.getDefinition(), value);
             case EnumDefinitionReference reference -> enumMismatch(reference.getDefinition(), value);
             case ArrayType arrayType -> {
-                if(value instanceof Array array) {
+                if(value instanceof ArrayExpression array) {
                     array.getValues().forEach(v -> check(resourceContext, attribute, arrayType.getElements(), v));
                 }
                 yield Optional.empty();
@@ -166,7 +166,7 @@ public class AttributeTypeValidator implements MetaValidator {
             case StringLiteral string -> Optional.of("the string \"" + string.getLiteral() + "\"");
             case NumberLiteral number -> Optional.of("a number");
             case BooleanLiteral bool -> Optional.of("a boolean");
-            case Array array -> Optional.of("an array");
+            case ArrayExpression array -> Optional.of("an array");
             default -> Optional.empty();
         };
     }

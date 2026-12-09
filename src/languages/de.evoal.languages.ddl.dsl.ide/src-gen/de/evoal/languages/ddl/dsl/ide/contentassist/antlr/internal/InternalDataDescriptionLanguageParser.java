@@ -15596,7 +15596,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalConte
             // InternalDataDescriptionLanguage.g:4604:2: ()
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getArrayRuleAccess().getArrayAction_0()); 
+               before(grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0()); 
             }
             // InternalDataDescriptionLanguage.g:4605:2: ()
             // InternalDataDescriptionLanguage.g:4605:3: 
@@ -15604,7 +15604,7 @@ public class InternalDataDescriptionLanguageParser extends AbstractInternalConte
             }
 
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getArrayRuleAccess().getArrayAction_0()); 
+               after(grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0()); 
             }
 
             }

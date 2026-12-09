@@ -222,13 +222,13 @@ public interface ExpressionsFactory extends EFactory
 	PathExpression createPathExpression();
 
 	/**
-	 * Returns a new object of class '<em>Array</em>'.
+	 * Returns a new object of class '<em>Array Expression</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Array</em>'.
+	 * @return a new object of class '<em>Array Expression</em>'.
 	 * @generated
 	 */
-	Array createArray();
+	ArrayExpression createArrayExpression();
 
 	/**
 	 * Returns the package supported by this factory.

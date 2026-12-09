@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
@@ -47,7 +47,7 @@ public class PathEvaluatorTest {
     }
 
     private Instance decrease(final int index) {
-        final Array decreases = (Array) algorithm.findAttribute("decreases").getValue();
+        final ArrayExpression decreases = (ArrayExpression) algorithm.findAttribute("decreases").getValue();
 
         return (Instance) decreases.getValues().get(index);
     }

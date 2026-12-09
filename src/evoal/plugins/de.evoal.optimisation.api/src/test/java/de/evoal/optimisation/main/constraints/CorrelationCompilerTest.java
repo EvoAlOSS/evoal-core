@@ -23,7 +23,7 @@ import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
 import de.evoal.languages.v202704.base.definitions.RepresentationType;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
 import de.evoal.languages.v202704.base.definitions.UntypedBaseDataDescription;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
@@ -71,11 +71,11 @@ public class CorrelationCompilerTest {
     /**
      * @return An array of references to the data.
      */
-    private static Array array(final DataDescription... values) {
+    private static ArrayExpression array(final DataDescription... values) {
         final List<TypeDefinitionReference> references = Arrays.stream(values)
                                                                .map(CorrelationCompilerTest::data)
                                                                .toList();
-        final Array array = EXPRESSIONS.createArray();
+        final ArrayExpression array = EXPRESSIONS.createArrayExpression();
         array.getValues().addAll(references);
 
         return array;
@@ -157,7 +157,7 @@ public class CorrelationCompilerTest {
      * Declares a building block of the features.
      */
     private void declareBuildingBlock(final DataDescription... features) {
-        final Array array = array(features);
+        final ArrayExpression array = array(features);
         final Call call = call("building-block", array);
         declare(call);
     }
@@ -495,7 +495,7 @@ public class CorrelationCompilerTest {
         @Test
         public void aBuildingBlockWithANumberIsRejected() {
             // given
-            final Array array = array(x0, x1);
+            final ArrayExpression array = array(x0, x1);
             final RealLiteral one = number(1.0);
             array.getValues().add(one);
             final Call call = call("building-block", array);

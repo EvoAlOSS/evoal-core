@@ -210,7 +210,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
             call.getParameters().add(count);
         }
 
-        final Array pipelines = exprFactory.createArray();
+        final ArrayExpression pipelines = exprFactory.createArrayExpression();
         pipelines.getValues().add(referenceTo(createPipeline(EMPTY_PIPELINE, type("io.dl", "empty"), Map.of())));
         obj.getPipelines()
                 .stream()

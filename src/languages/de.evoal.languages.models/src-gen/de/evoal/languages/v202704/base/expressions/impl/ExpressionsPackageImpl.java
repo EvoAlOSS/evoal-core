@@ -12,7 +12,7 @@ import de.evoal.languages.v202704.base.definitions.impl.DefinitionsPackageImpl;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
 import de.evoal.languages.v202704.base.expressions.AndExpression;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
@@ -270,7 +270,7 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private EClass arrayEClass = null;
+	private EClass arrayExpressionEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -1062,9 +1062,9 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EClass getArray()
+	public EClass getArrayExpression()
 	{
-		return arrayEClass;
+		return arrayExpressionEClass;
 	}
 
 	/**
@@ -1073,9 +1073,9 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 	 * @generated
 	 */
 	@Override
-	public EReference getArray_Values()
+	public EReference getArrayExpression_Values()
 	{
-		return (EReference)arrayEClass.getEStructuralFeatures().get(0);
+		return (EReference)arrayExpressionEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -1248,8 +1248,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		pathExpressionEClass = createEClass(PATH_EXPRESSION);
 		createEAttribute(pathExpressionEClass, PATH_EXPRESSION__PATH);
 
-		arrayEClass = createEClass(ARRAY);
-		createEReference(arrayEClass, ARRAY__VALUES);
+		arrayExpressionEClass = createEClass(ARRAY_EXPRESSION);
+		createEReference(arrayExpressionEClass, ARRAY_EXPRESSION__VALUES);
 
 		// Create enums
 		comparisonOperatorEEnum = createEEnum(COMPARISON_OPERATOR);
@@ -1315,7 +1315,7 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		booleanLiteralEClass.getESuperTypes().add(this.getLiteral());
 		callEClass.getESuperTypes().add(this.getExpression());
 		pathExpressionEClass.getESuperTypes().add(this.getExpression());
-		arrayEClass.getESuperTypes().add(this.getExpression());
+		arrayExpressionEClass.getESuperTypes().add(this.getExpression());
 
 		// Initialize classes and features; add operations and parameters
 		initEClass(expressionEClass, Expression.class, "Expression", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
@@ -1422,8 +1422,8 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		initEClass(pathExpressionEClass, PathExpression.class, "PathExpression", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getPathExpression_Path(), ecorePackage.getEString(), "path", null, 1, 1, PathExpression.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
-		initEClass(arrayEClass, Array.class, "Array", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEReference(getArray_Values(), this.getExpression(), null, "values", null, 0, -1, Array.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEClass(arrayExpressionEClass, ArrayExpression.class, "ArrayExpression", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getArrayExpression_Values(), this.getExpression(), null, "values", null, 0, -1, ArrayExpression.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		// Initialize enums and add enum literals
 		initEEnum(comparisonOperatorEEnum, ComparisonOperator.class, "ComparisonOperator");

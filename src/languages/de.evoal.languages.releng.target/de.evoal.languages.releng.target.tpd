@@ -18,7 +18,3 @@ location "https://download.eclipse.org/releases/2025-12/" {
 location "https://download.eclipse.org/tools/orbit/simrel/orbit-aggregation/2025-12" {
 	junit-jupiter-api lazy
 }
-
-location "https://typefox.github.io/xtext2langium/download/updates/v0.4.0/" {
-	io.typefox.xtext2langium lazy
-}

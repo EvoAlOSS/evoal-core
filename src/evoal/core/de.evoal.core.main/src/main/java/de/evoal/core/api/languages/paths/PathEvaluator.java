@@ -18,7 +18,7 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import de.evoal.languages.interpreter.ConstantEvaluator;
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
@@ -334,7 +334,7 @@ public final class PathEvaluator {
         return switch(value) {
             case Instance instance -> List.of(instance);
             case TypeDefinitionReference reference -> List.of(reference.getDefinition());
-            case Array array -> array.getValues()
+            case ArrayExpression array -> array.getValues()
                                      .stream()
                                      .flatMap(element -> valuesOf(element).stream())
                                      .toList();

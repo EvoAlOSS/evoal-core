@@ -34,7 +34,7 @@ import de.evoal.languages.v202704.base.definitions.TypeDefinition;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
 import de.evoal.languages.v202704.base.expressions.AndExpression;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.Call;
@@ -103,7 +103,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
         if(targetType != null && targetType.getEType() == ExpressionsPackage.Literals.EXPRESSION) {
             // expressions are stored unevaluated and evaluated later by the component
-            if(targetType.isMany() && eObject instanceof Array array) {
+            if(targetType.isMany() && eObject instanceof ArrayExpression array) {
                 return new ArrayList<>(array.getValues());
             }
 
@@ -112,7 +112,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
         if(targetType != null && targetType.getEType() == ExpressionsPackage.Literals.PATH_EXPRESSION) {
             // paths are stored unevaluated and evaluated later from the object they are checked for
-            if(targetType.isMany() && eObject instanceof Array array) {
+            if(targetType.isMany() && eObject instanceof ArrayExpression array) {
                 return array.getValues()
                             .stream()
                             .map(this::toPathExpression)
@@ -225,7 +225,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     }
 
     @Override
-    public Object caseArray(final Array object) {
+    public Object caseArrayExpression(final ArrayExpression object) {
         if(targetType != null
                 && targetType.getEType() instanceof EClass arrayClass
                 && DynamicArrays.isArrayClass(arrayClass)) {
@@ -242,7 +242,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
      * Converts a multi-dimensional array: each element of the given array is converted
      *   into an array object of the given array class (see {@link DynamicArrays}).
      */
-    private List<EObject> toArrayObjects(final Array object, final EClass arrayClass) {
+    private List<EObject> toArrayObjects(final ArrayExpression object, final EClass arrayClass) {
         final EStructuralFeature valuesFeature = DynamicArrays.valuesFeature(arrayClass);
         final List<EObject> result = new ArrayList<>();
 

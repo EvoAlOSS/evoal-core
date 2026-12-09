@@ -3,7 +3,7 @@ package de.evoal.core.main.validation;
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
@@ -58,8 +58,8 @@ final class ValidationModels {
         return attribute;
     }
 
-    static Array array(final Expression... values) {
-        final Array array = ExpressionsFactory.eINSTANCE.createArray();
+    static ArrayExpression array(final Expression... values) {
+        final ArrayExpression array = ExpressionsFactory.eINSTANCE.createArrayExpression();
         array.getValues().addAll(java.util.List.of(values));
         return array;
     }

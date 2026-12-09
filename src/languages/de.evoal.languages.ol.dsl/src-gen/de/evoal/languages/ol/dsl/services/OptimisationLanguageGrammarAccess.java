@@ -449,7 +449,7 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 		///**
 		// * The statistics writers of a problem or of an algorithm.
 		// */
-		//DocumentationRule returns expressions::Array:
+		//DocumentationRule returns expressions::ArrayExpression:
 		//    'document' ':=' ArrayRule ';'
 		//;
 		@Override public ParserRule getRule() { return rule; }
@@ -628,7 +628,7 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	///**
 	// * The statistics writers of a problem or of an algorithm.
 	// */
-	//DocumentationRule returns expressions::Array:
+	//DocumentationRule returns expressions::ArrayExpression:
 	//    'document' ':=' ArrayRule ';'
 	//;
 	public DocumentationRuleElements getDocumentationRuleAccess() {
@@ -833,8 +833,8 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	///**
 	// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']).
 	// */
-	//ArrayRule returns Array:
-	//    {Array}
+	//ArrayRule returns ArrayExpression:
+	//    {ArrayExpression}
 	//    '[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 	//;
 	public BaseLanguageGrammarAccess.ArrayRuleElements getArrayRuleAccess() {

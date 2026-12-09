@@ -17,7 +17,7 @@ import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ModelTransformer;
 import de.evoal.core.api.languages.ParameterEvaluator;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.ol.AlgorithmInstance;
@@ -109,7 +109,7 @@ public class OptimisationModelTransformer extends ModelTransformer {
         final Configuration runtimeAlgorithm = transform(algorithm);
         result.setAlgorithm(runtimeAlgorithm);
 
-        final Array algorithmDocumentation = algorithm.getDocumentation();
+        final ArrayExpression algorithmDocumentation = algorithm.getDocumentation();
         final List<Configuration> documentation = result.getDocumentation();
         transformDocumentation(algorithmDocumentation, "the algorithm", documentation);
 
@@ -150,7 +150,7 @@ public class OptimisationModelTransformer extends ModelTransformer {
         final Configuration configuration = createDynamic(function);
         result.setOptimisationFunction(configuration);
 
-        final Array problemDocumentation = problem.getDocumentation();
+        final ArrayExpression problemDocumentation = problem.getDocumentation();
         final String owner = "problem '" + name + "'";
         final List<Configuration> documentation = result.getDocumentation();
         transformDocumentation(problemDocumentation, owner, documentation);
@@ -209,7 +209,7 @@ public class OptimisationModelTransformer extends ModelTransformer {
      * @param target The list the configurations are added to.
      * @throws IllegalArgumentException if the list contains something other than instances.
      */
-    private void transformDocumentation(final Array documentation,
+    private void transformDocumentation(final ArrayExpression documentation,
                                         final String owner,
                                         final List<Configuration> target) {
         if(documentation == null) {

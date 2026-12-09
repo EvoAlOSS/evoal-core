@@ -13,7 +13,7 @@ import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AndExpression;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
@@ -80,8 +80,8 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 			case ExpressionsPackage.AND_EXPRESSION:
 				sequence_AndExpressionRule(context, (AndExpression) semanticObject); 
 				return; 
-			case ExpressionsPackage.ARRAY:
-				sequence_ArrayRule(context, (Array) semanticObject); 
+			case ExpressionsPackage.ARRAY_EXPRESSION:
+				sequence_ArrayRule(context, (ArrayExpression) semanticObject); 
 				return; 
 			case ExpressionsPackage.ATTRIBUTE:
 				sequence_AttributeRule(context, (Attribute) semanticObject); 
@@ -243,31 +243,31 @@ public class BaseLanguageSemanticSequencer extends AbstractDelegatingSemanticSeq
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     ExpressionRule returns Array
-	 *     OrExpressionRule returns Array
-	 *     OrExpressionRule.OrExpression_1_0 returns Array
-	 *     XorExpressionRule returns Array
-	 *     XorExpressionRule.XorExpression_1_0 returns Array
-	 *     AndExpressionRule returns Array
-	 *     AndExpressionRule.AndExpression_1_0 returns Array
-	 *     NotExpressionRule returns Array
-	 *     ComparisonExpressionRule returns Array
-	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns Array
-	 *     AddOrSubtractExpressionRule returns Array
-	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns Array
-	 *     MultiplyDivideModuloExpressionRule returns Array
-	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns Array
-	 *     PowerOfExpressionRule returns Array
-	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns Array
-	 *     UnaryAddOrSubtractExpressionRule returns Array
-	 *     PrimaryExpressionRule returns Array
-	 *     ArrayRule returns Array
+	 *     ExpressionRule returns ArrayExpression
+	 *     OrExpressionRule returns ArrayExpression
+	 *     OrExpressionRule.OrExpression_1_0 returns ArrayExpression
+	 *     XorExpressionRule returns ArrayExpression
+	 *     XorExpressionRule.XorExpression_1_0 returns ArrayExpression
+	 *     AndExpressionRule returns ArrayExpression
+	 *     AndExpressionRule.AndExpression_1_0 returns ArrayExpression
+	 *     NotExpressionRule returns ArrayExpression
+	 *     ComparisonExpressionRule returns ArrayExpression
+	 *     ComparisonExpressionRule.ComparisonExpression_1_0 returns ArrayExpression
+	 *     AddOrSubtractExpressionRule returns ArrayExpression
+	 *     AddOrSubtractExpressionRule.AddOrSubtractExpression_1_0 returns ArrayExpression
+	 *     MultiplyDivideModuloExpressionRule returns ArrayExpression
+	 *     MultiplyDivideModuloExpressionRule.MultiplyDivideModuloExpression_1_0 returns ArrayExpression
+	 *     PowerOfExpressionRule returns ArrayExpression
+	 *     PowerOfExpressionRule.PowerOfExpression_1_0 returns ArrayExpression
+	 *     UnaryAddOrSubtractExpressionRule returns ArrayExpression
+	 *     PrimaryExpressionRule returns ArrayExpression
+	 *     ArrayRule returns ArrayExpression
 	 *
 	 * Constraint:
 	 *     (values+=ExpressionRule values+=ExpressionRule*)?
 	 * </pre>
 	 */
-	protected void sequence_ArrayRule(ISerializationContext context, Array semanticObject) {
+	protected void sequence_ArrayRule(ISerializationContext context, ArrayExpression semanticObject) {
 		genericSequencer.createSequence(context, semanticObject);
 	}
 	

@@ -3,7 +3,7 @@
  */
 package de.evoal.languages.v202704.ol;
 
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 
@@ -47,12 +47,12 @@ public interface ProblemInstance extends Instance
 	 * 
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Documentation</em>' containment reference.
-	 * @see #setDocumentation(Array)
+	 * @see #setDocumentation(ArrayExpression)
 	 * @see de.evoal.languages.v202704.ol.OLPackage#getProblemInstance_Documentation()
 	 * @model containment="true"
 	 * @generated
 	 */
-	Array getDocumentation();
+	ArrayExpression getDocumentation();
 
 	/**
 	 * Sets the value of the '{@link de.evoal.languages.v202704.ol.ProblemInstance#getDocumentation <em>Documentation</em>}' containment reference.
@@ -62,7 +62,7 @@ public interface ProblemInstance extends Instance
 	 * @see #getDocumentation()
 	 * @generated
 	 */
-	void setDocumentation(Array value);
+	void setDocumentation(ArrayExpression value);
 
 	/**
 	 * Returns the value of the '<em><b>Name</b></em>' attribute.

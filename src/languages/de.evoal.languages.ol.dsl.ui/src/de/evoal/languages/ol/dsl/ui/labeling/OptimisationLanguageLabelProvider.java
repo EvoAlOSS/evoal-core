@@ -6,7 +6,7 @@ package de.evoal.languages.ol.dsl.ui.labeling;
 
 import com.google.inject.Inject;
 
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.Literal;
@@ -42,7 +42,7 @@ public class OptimisationLanguageLabelProvider extends DefaultEObjectLabelProvid
 			return attr.getDefinition().getName();
 		} else if(attr.getValue() instanceof Literal) {
 			return attr.getDefinition().getName() + " := " + super.doGetText(attr.getValue());
-		} else if(attr.getValue() instanceof Array) {
+		} else if(attr.getValue() instanceof ArrayExpression) {
 			return attr.getDefinition().getName() + " := [...]";
 		} else if(attr.getValue() instanceof Instance) {
 			return attr.getDefinition().getName() + " := {...}";

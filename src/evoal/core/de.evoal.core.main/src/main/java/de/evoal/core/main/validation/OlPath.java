@@ -2,7 +2,7 @@ package de.evoal.core.main.validation;
 
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import lombok.NonNull;
 import org.eclipse.emf.ecore.EObject;
@@ -41,7 +41,7 @@ public final class OlPath {
         while(current != null) {
             if(current instanceof Attribute attribute) {
                 path = "." + attribute.getDefinition().getName() + path;
-            } else if(current instanceof Array array && child != null) {
+            } else if(current instanceof ArrayExpression array && child != null) {
                 path = "[" + array.getValues().indexOf(child) + "]" + path;
             } else if(current instanceof AttributeDefinition attribute) {
                 path = "." + attribute.getName() + path;

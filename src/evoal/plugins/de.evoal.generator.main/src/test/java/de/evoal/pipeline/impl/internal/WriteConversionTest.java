@@ -11,7 +11,7 @@ import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ValueConverter;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.execution.CallStatement;
@@ -79,7 +79,7 @@ public class WriteConversionTest {
     }
 
     private static List<PipelineDefinition> pipelinesOf(final Call call) {
-        final Array pipelines = (Array) call.getParameters().getLast();
+        final ArrayExpression pipelines = (ArrayExpression) call.getParameters().getLast();
 
         return pipelines.getValues()
                         .stream()

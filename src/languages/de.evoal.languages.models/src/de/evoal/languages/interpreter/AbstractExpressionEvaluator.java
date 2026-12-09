@@ -12,7 +12,7 @@ import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
 import de.evoal.languages.v202704.base.expressions.AndExpression;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.Call;
@@ -81,7 +81,7 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
     }
 
     @Override
-    public Object caseArray(final Array object) {
+    public Object caseArrayExpression(final ArrayExpression object) {
         return object.getValues()
                      .stream()
                      .map(this::doSwitch)

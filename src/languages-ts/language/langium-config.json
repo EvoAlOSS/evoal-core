@@ -1,0 +1,36 @@
+{
+    "projectName": "Evoal",
+    "languages": [
+        {
+            "id": "evoal-definition-language",
+            "grammar": "src/grammars/DefinitionLanguage.langium",
+            "fileExtensions": [".dl"],
+            "textMate": { "out": "syntaxes/evoal-definition-language.tmLanguage.json" }
+        },
+        {
+            "id": "evoal-data-description-language",
+            "grammar": "src/grammars/DataDescriptionLanguage.langium",
+            "fileExtensions": [".ddl"],
+            "textMate": { "out": "syntaxes/evoal-data-description-language.tmLanguage.json" }
+        },
+        {
+            "id": "evoal-optimisation-language",
+            "grammar": "src/grammars/OptimisationLanguage.langium",
+            "fileExtensions": [".ol"],
+            "textMate": { "out": "syntaxes/evoal-optimisation-language.tmLanguage.json" }
+        },
+        {
+            "id": "evoal-generator-language",
+            "grammar": "src/grammars/GeneratorDSL.langium",
+            "fileExtensions": [".generator"],
+            "textMate": { "out": "syntaxes/evoal-generator-language.tmLanguage.json" }
+        },
+        {
+            "id": "evoal-machine-learning-language",
+            "grammar": "src/grammars/MachineLearningLanguage.langium",
+            "fileExtensions": [".mll"],
+            "textMate": { "out": "syntaxes/evoal-machine-learning-language.tmLanguage.json" }
+        }
+    ],
+    "out": "src/generated"
+}

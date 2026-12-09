@@ -2,7 +2,7 @@ package de.evoal.surrogate.main.internal;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.Instance;
@@ -50,7 +50,7 @@ public class UseCaseDerivationTest {
     private static List<EObject> executedSteps(final List<Statement> statements) {
         final Call execute = ((CallStatement) statements.get(0)).getCall();
 
-        final Array steps = (Array) execute.getParameters().get(0);
+        final ArrayExpression steps = (ArrayExpression) execute.getParameters().get(0);
 
         return List.copyOf(steps.getValues());
     }
@@ -72,7 +72,7 @@ public class UseCaseDerivationTest {
     private static List<EObject> valuesOf(final Instance instance, final String attribute) {
         final Attribute value = instance.findAttribute(attribute);
 
-        final Array array = (Array) value.getValue();
+        final ArrayExpression array = (ArrayExpression) value.getValue();
 
         return List.copyOf(array.getValues());
     }
@@ -349,7 +349,7 @@ public class UseCaseDerivationTest {
         public void statedParametersAreKept() {
             // when
             final Instance component = step(1).getInstance();
-            final Array means = (Array) component.findAttribute("μ").getValue();
+            final ArrayExpression means = (ArrayExpression) component.findAttribute("μ").getValue();
 
             // then
             Assertions.assertEquals(1, means.getValues().size());
@@ -383,7 +383,7 @@ public class UseCaseDerivationTest {
 
         private List<String> stepsOf(final Statement statement, final int parameter) {
             final Call call = ((CallStatement) statement).getCall();
-            final Array steps = (Array) call.getParameters().get(parameter);
+            final ArrayExpression steps = (ArrayExpression) call.getParameters().get(parameter);
 
             return steps.getValues()
                         .stream()
@@ -418,7 +418,7 @@ public class UseCaseDerivationTest {
         public void theLearnerOfAPartGetsTheDerivedSettings() {
             // when
             final Call call = ((CallStatement) statements().get(0)).getCall();
-            final Array steps = (Array) call.getParameters().get(1);
+            final ArrayExpression steps = (ArrayExpression) call.getParameters().get(1);
             final ConcreteStep learner = (ConcreteStep) steps.getValues().get(2);
 
             // then

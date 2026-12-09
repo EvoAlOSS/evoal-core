@@ -1,0 +1,31 @@
+{
+    "name": "@evoal/language",
+    "version": "2027.4.0",
+    "description": "The grammars of EvoAl's languages for Langium.",
+    "license": "Apache-2.0",
+    "type": "module",
+    "main": "./out/index.js",
+    "types": "./out/index.d.ts",
+    "files": [
+        "out",
+        "syntaxes"
+    ],
+    "scripts": {
+        "generate": "node scripts/generate-types.ts && langium generate && node scripts/remove-container-types.ts",
+        "build": "npm run generate && tsc -p tsconfig.build.json",
+        "lint": "tsc --noEmit && eslint .",
+        "test": "vitest run",
+        "bundle": "esbuild src/index.ts --bundle --platform=browser --format=esm --log-level=warning --outfile=out/browser/index.js"
+    },
+    "dependencies": {
+        "langium": "4.5.0"
+    },
+    "devDependencies": {
+        "@types/node": "~24.19.4",
+        "esbuild": "~0.28.2",
+        "fast-xml-parser": "~5.12.1",
+        "langium-cli": "4.5.0",
+        "typescript": "~6.0.3",
+        "vitest": "~5.1.2"
+    }
+}

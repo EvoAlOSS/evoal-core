@@ -201,9 +201,9 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 				return createPathExpressionAdapter();
 			}
 			@Override
-			public Adapter caseArray(Array object)
+			public Adapter caseArrayExpression(ArrayExpression object)
 			{
-				return createArrayAdapter();
+				return createArrayExpressionAdapter();
 			}
 			@Override
 			public Adapter defaultCase(EObject object)
@@ -603,16 +603,16 @@ public class ExpressionsAdapterFactory extends AdapterFactoryImpl
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.Array <em>Array</em>}'.
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.base.expressions.ArrayExpression <em>Array Expression</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see de.evoal.languages.v202704.base.expressions.Array
+	 * @see de.evoal.languages.v202704.base.expressions.ArrayExpression
 	 * @generated
 	 */
-	public Adapter createArrayAdapter()
+	public Adapter createArrayExpressionAdapter()
 	{
 		return null;
 	}

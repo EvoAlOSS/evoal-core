@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.dl.DefinitionModule;
@@ -38,7 +38,7 @@ public class OlPathTest {
             final Instance first = instance(mutatorType);
             final Instance second = instance(mutatorType);
             final ClassDefinition geneticType = type("genetic", mutatorAttribute);
-            final Array mutators = array(first, second);
+            final ArrayExpression mutators = array(first, second);
             final Instance genetic = instance(geneticType, assignment(mutatorAttribute, mutators));
             final AlgorithmInstance algorithmInstance = OLFactory.eINSTANCE.createAlgorithmInstance();
             final ClassDefinition eaType = type("ea", instanceAttribute);

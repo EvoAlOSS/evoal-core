@@ -60,6 +60,6 @@ AlgorithmInstanceRule returns AlgorithmInstance:
 /**
  * The statistics writers of a problem or of an algorithm.
  */
-DocumentationRule returns expressions::Array:
+DocumentationRule returns expressions::ArrayExpression:
 	'document' ':=' ArrayRule ';'
 ;

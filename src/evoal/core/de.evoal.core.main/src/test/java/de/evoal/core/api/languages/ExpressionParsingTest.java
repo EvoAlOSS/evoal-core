@@ -27,7 +27,7 @@ import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.interpreter.ConstantEvaluator;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractOperator;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.ComparisonOperator;
@@ -119,7 +119,7 @@ public class ExpressionParsingTest {
             final Expression expression = parse("[1, (2)]");
 
             // then
-            final Array array = Assertions.assertInstanceOf(Array.class, expression);
+            final ArrayExpression array = Assertions.assertInstanceOf(ArrayExpression.class, expression);
             final List<Expression> values = array.getValues();
             Assertions.assertInstanceOf(IntegerLiteral.class, values.get(0));
             Assertions.assertInstanceOf(IntegerLiteral.class, values.get(1));

@@ -92,7 +92,7 @@ ArgumentRule returns expressions::Expression:
 	StepArrayRule | ExpressionRule
 ;
 
-StepArrayRule returns expressions::Array:
+StepArrayRule returns expressions::ArrayExpression:
 	'[' values += StepRule (',' values += StepRule)* ']'
 ;
 

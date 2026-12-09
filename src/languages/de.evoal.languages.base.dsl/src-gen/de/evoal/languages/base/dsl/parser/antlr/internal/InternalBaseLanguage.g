@@ -913,7 +913,7 @@ ruleArrayRule returns [EObject current=null]
 			}
 			{
 				$current = forceCreateModelElement(
-					grammarAccess.getArrayRuleAccess().getArrayAction_0(),
+					grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0(),
 					$current);
 			}
 		)

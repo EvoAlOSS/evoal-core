@@ -1235,7 +1235,7 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 		return getArgumentRuleAccess().getRule();
 	}
 	
-	//StepArrayRule returns expressions::Array:
+	//StepArrayRule returns expressions::ArrayExpression:
 	//    '[' values += StepRule (',' values += StepRule)* ']'
 	//;
 	public GeneratorDSLGrammarAccess.StepArrayRuleElements getStepArrayRuleAccess() {
@@ -1440,8 +1440,8 @@ public class MachineLearningLanguageGrammarAccess extends AbstractElementFinder.
 	///**
 	// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']).
 	// */
-	//ArrayRule returns Array:
-	//    {Array}
+	//ArrayRule returns ArrayExpression:
+	//    {ArrayExpression}
 	//    '[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 	//;
 	public BaseLanguageGrammarAccess.ArrayRuleElements getArrayRuleAccess() {

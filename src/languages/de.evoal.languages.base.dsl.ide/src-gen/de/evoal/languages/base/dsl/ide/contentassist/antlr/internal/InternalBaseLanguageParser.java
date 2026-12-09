@@ -9080,7 +9080,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             // InternalBaseLanguage.g:2670:2: ()
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getArrayRuleAccess().getArrayAction_0()); 
+               before(grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0()); 
             }
             // InternalBaseLanguage.g:2671:2: ()
             // InternalBaseLanguage.g:2671:3: 
@@ -9088,7 +9088,7 @@ public class InternalBaseLanguageParser extends AbstractInternalContentAssistPar
             }
 
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getArrayRuleAccess().getArrayAction_0()); 
+               after(grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0()); 
             }
 
             }

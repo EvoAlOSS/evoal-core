@@ -3,7 +3,7 @@
  */
 package de.evoal.languages.v202704.ol.impl;
 
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 
 import de.evoal.languages.v202704.base.expressions.impl.InstanceImpl;
 
@@ -53,7 +53,7 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 * @ordered
 	 */
-	protected Array documentation;
+	protected ArrayExpression documentation;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -127,7 +127,7 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 */
 	@Override
-	public Array getDocumentation()
+	public ArrayExpression getDocumentation()
 	{
 		return documentation;
 	}
@@ -137,9 +137,9 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	public NotificationChain basicSetDocumentation(Array newDocumentation, NotificationChain msgs)
+	public NotificationChain basicSetDocumentation(ArrayExpression newDocumentation, NotificationChain msgs)
 	{
-		Array oldDocumentation = documentation;
+		ArrayExpression oldDocumentation = documentation;
 		documentation = newDocumentation;
 		if (eNotificationRequired())
 		{
@@ -155,7 +155,7 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 	 * @generated
 	 */
 	@Override
-	public void setDocumentation(Array newDocumentation)
+	public void setDocumentation(ArrayExpression newDocumentation)
 	{
 		if (newDocumentation != documentation)
 		{
@@ -220,7 +220,7 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 				setProblem((ProblemInstance)newValue);
 				return;
 			case OLPackage.ALGORITHM_INSTANCE__DOCUMENTATION:
-				setDocumentation((Array)newValue);
+				setDocumentation((ArrayExpression)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -240,7 +240,7 @@ public class AlgorithmInstanceImpl extends InstanceImpl implements AlgorithmInst
 				setProblem((ProblemInstance)null);
 				return;
 			case OLPackage.ALGORITHM_INSTANCE__DOCUMENTATION:
-				setDocumentation((Array)null);
+				setDocumentation((ArrayExpression)null);
 				return;
 		}
 		super.eUnset(featureID);

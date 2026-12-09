@@ -1334,8 +1334,8 @@ public class DefinitionLanguageGrammarAccess extends AbstractElementFinder.Abstr
 	///**
 	// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']).
 	// */
-	//ArrayRule returns Array:
-	//    {Array}
+	//ArrayRule returns ArrayExpression:
+	//    {ArrayExpression}
 	//    '[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 	//;
 	public BaseLanguageGrammarAccess.ArrayRuleElements getArrayRuleAccess() {

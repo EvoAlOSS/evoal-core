@@ -3,7 +3,7 @@ package de.evoal.surrogate.main.internal;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
 import de.evoal.languages.v202704.dl.DefinitionModule;
@@ -74,7 +74,7 @@ public class TestingUseCaseTest {
         public void thePipelineLoadsValidatesAndCollectsTheTestData() {
             // when
             final Call execute = ((CallStatement) module.getTestingUseCase().getStatements().get(0)).getCall();
-            final List<?> steps = ((Array) execute.getParameters().get(0)).getValues();
+            final List<?> steps = ((ArrayExpression) execute.getParameters().get(0)).getValues();
 
             // then
             Assertions.assertEquals(3, steps.size());
@@ -89,7 +89,7 @@ public class TestingUseCaseTest {
         public void theCollectedDataIsTheTestData() {
             // when
             final Call execute = ((CallStatement) module.getTestingUseCase().getStatements().get(0)).getCall();
-            final ConcreteStep assessment = (ConcreteStep) ((Array) execute.getParameters().get(0)).getValues().get(2);
+            final ConcreteStep assessment = (ConcreteStep) ((ArrayExpression) execute.getParameters().get(0)).getValues().get(2);
 
             // then
             final StringLiteral dataSet = (StringLiteral) assessment.getInstance().findAttribute("data-set").getValue();

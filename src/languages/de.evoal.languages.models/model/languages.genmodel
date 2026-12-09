@@ -250,8 +250,8 @@
     <genClasses ecoreClass="expressions.ecore#//PathExpression">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute expressions.ecore#//PathExpression/path"/>
     </genClasses>
-    <genClasses ecoreClass="expressions.ecore#//Array">
-      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//Array/values"/>
+    <genClasses ecoreClass="expressions.ecore#//ArrayExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference expressions.ecore#//ArrayExpression/values"/>
     </genClasses>
   </genPackages>
   <genPackages prefix="Types" basePackage="de.evoal.languages.v202704.base" ecorePackage="types.ecore#/">

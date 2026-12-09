@@ -1,0 +1,5 @@
+# installed packages and generated files
+node_modules/
+out/
+generated/
+syntaxes/

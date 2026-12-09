@@ -19023,7 +19023,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalContentAssistPar
             // InternalGeneratorDSL.g:5740:2: ()
             {
             if ( state.backtracking==0 ) {
-               before(grammarAccess.getArrayRuleAccess().getArrayAction_0()); 
+               before(grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0()); 
             }
             // InternalGeneratorDSL.g:5741:2: ()
             // InternalGeneratorDSL.g:5741:3: 
@@ -19031,7 +19031,7 @@ public class InternalGeneratorDSLParser extends AbstractInternalContentAssistPar
             }
 
             if ( state.backtracking==0 ) {
-               after(grammarAccess.getArrayRuleAccess().getArrayAction_0()); 
+               after(grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0()); 
             }
 
             }

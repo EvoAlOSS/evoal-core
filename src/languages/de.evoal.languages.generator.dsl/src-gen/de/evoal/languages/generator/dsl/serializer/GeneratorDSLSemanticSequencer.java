@@ -14,7 +14,7 @@ import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AndExpression;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
@@ -114,7 +114,7 @@ public class GeneratorDSLSemanticSequencer extends BaseLanguageSemanticSequencer
 			case ExpressionsPackage.AND_EXPRESSION:
 				sequence_AndExpressionRule(context, (AndExpression) semanticObject); 
 				return; 
-			case ExpressionsPackage.ARRAY:
+			case ExpressionsPackage.ARRAY_EXPRESSION:
 				if (rule == grammarAccess.getExpressionRuleRule()
 						|| rule == grammarAccess.getOrExpressionRuleRule()
 						|| action == grammarAccess.getOrExpressionRuleAccess().getOrExpressionSubExpressionsAction_1_0()
@@ -134,15 +134,15 @@ public class GeneratorDSLSemanticSequencer extends BaseLanguageSemanticSequencer
 						|| rule == grammarAccess.getUnaryAddOrSubtractExpressionRuleRule()
 						|| rule == grammarAccess.getPrimaryExpressionRuleRule()
 						|| rule == grammarAccess.getArrayRuleRule()) {
-					sequence_ArrayRule(context, (Array) semanticObject); 
+					sequence_ArrayRule(context, (ArrayExpression) semanticObject); 
 					return; 
 				}
 				else if (rule == grammarAccess.getArgumentRuleRule()) {
-					sequence_ArrayRule_StepArrayRule(context, (Array) semanticObject); 
+					sequence_ArrayRule_StepArrayRule(context, (ArrayExpression) semanticObject); 
 					return; 
 				}
 				else if (rule == grammarAccess.getStepArrayRuleRule()) {
-					sequence_StepArrayRule(context, (Array) semanticObject); 
+					sequence_StepArrayRule(context, (ArrayExpression) semanticObject); 
 					return; 
 				}
 				else break;
@@ -301,13 +301,13 @@ public class GeneratorDSLSemanticSequencer extends BaseLanguageSemanticSequencer
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     ArgumentRule returns Array
+	 *     ArgumentRule returns ArrayExpression
 	 *
 	 * Constraint:
 	 *     ((values+=StepRule values+=StepRule*) | (values+=ExpressionRule values+=ExpressionRule*))?
 	 * </pre>
 	 */
-	protected void sequence_ArrayRule_StepArrayRule(ISerializationContext context, Array semanticObject) {
+	protected void sequence_ArrayRule_StepArrayRule(ISerializationContext context, ArrayExpression semanticObject) {
 		genericSequencer.createSequence(context, semanticObject);
 	}
 	
@@ -521,13 +521,13 @@ public class GeneratorDSLSemanticSequencer extends BaseLanguageSemanticSequencer
 	/**
 	 * <pre>
 	 * Contexts:
-	 *     StepArrayRule returns Array
+	 *     StepArrayRule returns ArrayExpression
 	 *
 	 * Constraint:
 	 *     (values+=StepRule values+=StepRule*)
 	 * </pre>
 	 */
-	protected void sequence_StepArrayRule(ISerializationContext context, Array semanticObject) {
+	protected void sequence_StepArrayRule(ISerializationContext context, ArrayExpression semanticObject) {
 		genericSequencer.createSequence(context, semanticObject);
 	}
 	

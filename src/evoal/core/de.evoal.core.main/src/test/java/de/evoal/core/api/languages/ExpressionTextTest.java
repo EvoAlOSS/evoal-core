@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AndExpression;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.Instance;
@@ -96,7 +96,7 @@ public class ExpressionTextTest {
         @Test
         public void theTextOfAnArrayElementIsTheElement() {
             // given
-            final Array array = valueOf("[1 + 2, 3]", Array.class);
+            final ArrayExpression array = valueOf("[1 + 2, 3]", ArrayExpression.class);
             final Expression sum = array.getValues().get(0);
             final Expression literal = array.getValues().get(1);
 

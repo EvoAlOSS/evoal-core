@@ -27,7 +27,7 @@ import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
 import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
@@ -270,7 +270,7 @@ public class AttributeTypeValidatorTest {
             final AttributeDefinition crossovers = typed("crossovers", arrayType);
             final Instance uniformCrossover = instance(uniform);
             final Instance sbxCrossover = instance(sbx);
-            final Array crossoverArray = array(uniformCrossover, sbxCrossover);
+            final ArrayExpression crossoverArray = array(uniformCrossover, sbxCrossover);
             final Resource resource = configuration(crossovers, crossoverArray);
 
             // when

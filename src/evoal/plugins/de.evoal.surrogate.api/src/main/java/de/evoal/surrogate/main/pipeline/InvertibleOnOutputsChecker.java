@@ -3,7 +3,7 @@ package de.evoal.surrogate.main.pipeline;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
@@ -86,7 +86,7 @@ public class InvertibleOnOutputsChecker implements ConstraintCheckerComponent {
      */
     private static List<TypeDefinitionReference> featuresOf(final Instance instance) {
         final Attribute attribute = instance.findAttribute("features");
-        if(attribute == null || !(attribute.getValue() instanceof Array array)) {
+        if(attribute == null || !(attribute.getValue() instanceof ArrayExpression array)) {
             return List.of();
         }
 

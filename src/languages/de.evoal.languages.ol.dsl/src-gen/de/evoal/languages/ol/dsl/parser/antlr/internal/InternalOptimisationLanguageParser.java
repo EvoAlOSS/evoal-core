@@ -4603,7 +4603,7 @@ public class InternalOptimisationLanguageParser extends AbstractInternalAntlrPar
             if ( state.backtracking==0 ) {
 
               				current = forceCreateModelElement(
-              					grammarAccess.getArrayRuleAccess().getArrayAction_0(),
+              					grammarAccess.getArrayRuleAccess().getArrayExpressionAction_0(),
               					current);
               			
             }

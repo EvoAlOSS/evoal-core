@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
@@ -90,7 +90,7 @@ public class ValueConverterTest {
         @Test
         public void anIntegerArrayIsWidened() {
             // given
-            final Array array = ExpressionsFactory.eINSTANCE.createArray();
+            final ArrayExpression array = ExpressionsFactory.eINSTANCE.createArrayExpression();
             array.getValues().add(integer(1));
             array.getValues().add(integer(2));
 
@@ -218,7 +218,7 @@ public class ValueConverterTest {
             target.setEType(ExpressionsPackage.Literals.EXPRESSION);
 
             // the expression has to be returned as is (not evaluated to 1) and must stay in the parsed model
-            final Array container = ExpressionsFactory.eINSTANCE.createArray();
+            final ArrayExpression container = ExpressionsFactory.eINSTANCE.createArrayExpression();
             final IntegerLiteral expression = integer(1);
             container.getValues().add(expression);
 

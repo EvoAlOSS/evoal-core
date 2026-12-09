@@ -280,11 +280,11 @@ public class ExpressionsSwitch<T> extends Switch<T>
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case ExpressionsPackage.ARRAY:
+			case ExpressionsPackage.ARRAY_EXPRESSION:
 			{
-				Array array = (Array)theEObject;
-				T result = caseArray(array);
-				if (result == null) result = caseExpression(array);
+				ArrayExpression arrayExpression = (ArrayExpression)theEObject;
+				T result = caseArrayExpression(arrayExpression);
+				if (result == null) result = caseExpression(arrayExpression);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
@@ -693,17 +693,17 @@ public class ExpressionsSwitch<T> extends Switch<T>
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Array</em>'.
+	 * Returns the result of interpreting the object as an instance of '<em>Array Expression</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
 	 * returning a non-null result will terminate the switch.
 	 * <!-- end-user-doc -->
 	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Array</em>'.
+	 * @return the result of interpreting the object as an instance of '<em>Array Expression</em>'.
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseArray(Array object)
+	public T caseArrayExpression(ArrayExpression object)
 	{
 		return null;
 	}

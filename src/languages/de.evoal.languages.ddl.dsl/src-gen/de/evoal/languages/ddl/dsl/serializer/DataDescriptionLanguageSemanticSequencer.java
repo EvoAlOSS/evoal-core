@@ -19,7 +19,7 @@ import de.evoal.languages.v202704.base.definitions.TypedBaseDataDescription;
 import de.evoal.languages.v202704.base.definitions.UntypedBaseDataDescription;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AndExpression;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.BooleanLiteral;
@@ -106,8 +106,8 @@ public class DataDescriptionLanguageSemanticSequencer extends BaseLanguageSemant
 			case ExpressionsPackage.AND_EXPRESSION:
 				sequence_AndExpressionRule(context, (AndExpression) semanticObject); 
 				return; 
-			case ExpressionsPackage.ARRAY:
-				sequence_ArrayRule(context, (Array) semanticObject); 
+			case ExpressionsPackage.ARRAY_EXPRESSION:
+				sequence_ArrayRule(context, (ArrayExpression) semanticObject); 
 				return; 
 			case ExpressionsPackage.ATTRIBUTE:
 				sequence_AttributeRule(context, (Attribute) semanticObject); 

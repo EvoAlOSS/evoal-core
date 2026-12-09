@@ -14,7 +14,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.v202704.base.expressions.Array;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
@@ -166,7 +166,7 @@ public class ExecuteConversionTest {
                     "execute([step { component 'limit' { count := 5; } reads [data 'y']; }]);");
 
             // then
-            final Array steps = (Array) argumentOf(module);
+            final ArrayExpression steps = (ArrayExpression) argumentOf(module);
             final ConcreteStep step = (ConcreteStep) steps.getValues()
                                                           .getFirst();
             Assertions.assertEquals(1, step.getReads().size());
@@ -180,7 +180,7 @@ public class ExecuteConversionTest {
                     "execute([pipeline 'main', step { component 'limit' { count := 5; } }]);");
 
             // then
-            final Array steps = Assertions.assertInstanceOf(Array.class, argumentOf(module));
+            final ArrayExpression steps = Assertions.assertInstanceOf(ArrayExpression.class, argumentOf(module));
             Assertions.assertEquals(2, steps.getValues().size());
 
             final PipelineStep pipeline = Assertions.assertInstanceOf(PipelineStep.class, steps.getValues().get(0));

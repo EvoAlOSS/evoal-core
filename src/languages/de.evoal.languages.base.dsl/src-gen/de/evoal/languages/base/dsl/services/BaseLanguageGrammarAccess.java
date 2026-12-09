@@ -509,7 +509,7 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	public class ArrayRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.base.dsl.BaseLanguage.ArrayRule");
 		private final Group cGroup = (Group)rule.eContents().get(1);
-		private final Action cArrayAction_0 = (Action)cGroup.eContents().get(0);
+		private final Action cArrayExpressionAction_0 = (Action)cGroup.eContents().get(0);
 		private final Keyword cLeftSquareBracketKeyword_1 = (Keyword)cGroup.eContents().get(1);
 		private final Group cGroup_2 = (Group)cGroup.eContents().get(2);
 		private final Assignment cValuesAssignment_2_0 = (Assignment)cGroup_2.eContents().get(0);
@@ -523,18 +523,18 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 		///**
 		// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']).
 		// */
-		//ArrayRule returns Array:
-		//    {Array}
+		//ArrayRule returns ArrayExpression:
+		//    {ArrayExpression}
 		//    '[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 		//;
 		@Override public ParserRule getRule() { return rule; }
 		
-		//{Array}
+		//{ArrayExpression}
 		//'[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 		public Group getGroup() { return cGroup; }
 		
-		//{Array}
-		public Action getArrayAction_0() { return cArrayAction_0; }
+		//{ArrayExpression}
+		public Action getArrayExpressionAction_0() { return cArrayExpressionAction_0; }
 		
 		//'['
 		public Keyword getLeftSquareBracketKeyword_1() { return cLeftSquareBracketKeyword_1; }
@@ -1828,8 +1828,8 @@ public class BaseLanguageGrammarAccess extends AbstractElementFinder.AbstractGra
 	///**
 	// * An array whose elements are expressions (e.g. [-1.0, 2 * 3, data 'x']).
 	// */
-	//ArrayRule returns Array:
-	//    {Array}
+	//ArrayRule returns ArrayExpression:
+	//    {ArrayExpression}
 	//    '[' (values += ExpressionRule (',' values += ExpressionRule)* )? ']'
 	//;
 	public ArrayRuleElements getArrayRuleAccess() {
