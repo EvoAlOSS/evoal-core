@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { text as streamText } from 'node:stream/consumers';
+import { buffer } from 'node:stream/consumers';
 
 import { IMPORT_EXTENSIONS, type DefinitionFile, type DefinitionSource } from '@evoal/language';
 import { URI } from 'langium';
@@ -90,7 +90,7 @@ export class JarSource implements DefinitionSource {
         const jar = this.jar;
         const uri = jarEntryUri(jar, path);
 
-        return { uri, text: () => readEntry(jar, path) };
+        return { uri, text: () => readText(jar, path) };
     }
 }
 
@@ -124,24 +124,42 @@ function isImportable(entry: string): boolean {
 }
 
 /**
- * Reads the text of the entry. The jar is opened again and its table of contents read to find the
- *   entry, since no jar is kept open between the reads. The jar is closed afterwards.
+ * Reads the content of an entry of a jar. The jar is opened and its table of contents read to find
+ *   the entry, since no jar is kept open between the reads. The jar is closed afterwards.
  *
- * @returns The text of the entry in UTF-8.
+ * @param jar The path of the jar in the file system.
+ * @param path The path of the entry in the jar, e.g. `de/evoal/core/math.dl`.
+ * @returns The content of the entry, or `undefined` if the jar has no such entry.
+ * @throws Error If the jar is missing, unreadable or corrupt.
  */
-async function readEntry(jar: string, path: string): Promise<string> {
+export async function readJarEntry(jar: string, path: string): Promise<Buffer | undefined> {
     const zipFile = await yauzl.openPromise(jar, { lazyEntries: true, autoClose: false });
     try {
         for await (const entry of zipFile.eachEntry()) {
             if(entry.fileName === path) {
                 const content = await zipFile.openReadStreamPromise(entry);
 
-                return await streamText(content);
+                return await buffer(content);
             }
         }
     } finally {
         zipFile.close();
     }
 
-    throw new Error(`The jar ${jar} has no entry ${path}.`);
+    return undefined;
+}
+
+/**
+ * Reads the text of the entry, see {@link readJarEntry}.
+ *
+ * @returns The text of the entry in UTF-8.
+ * @throws Error If the jar has no such entry or cannot be read.
+ */
+async function readText(jar: string, path: string): Promise<string> {
+    const content = await readJarEntry(jar, path);
+    if(content === undefined) {
+        throw new Error(`The jar ${jar} has no entry ${path}.`);
+    }
+
+    return content.toString('utf-8');
 }

@@ -43,20 +43,6 @@ export function pathOf(importStatement: Import): string | undefined {
 }
 
 /**
- * What {@link ImportedModules.load} did.
- */
-export interface LoadedImports {
-    /**
-     * The documents whose imports name other files than in their last build, e.g. since a file
-     *   that shadows another one was created. Their names have to be linked again.
-     */
-    readonly changed: LangiumDocument[];
-
-    /** The documents of the loaded files, parsed. */
-    readonly loaded: LangiumDocument[];
-}
-
-/**
  * The modules that the documents import. Before the documents are linked, it loads the files of
  *   their imports from the definition source, and those of the imports of these files.
  *
@@ -86,7 +72,7 @@ export class ImportedModules {
      * @param source Where the files of imported modules come from. Without a source, no import
      *   is found.
      */
-    constructor(services: LangiumSharedCoreServices, private readonly source: DefinitionSource | undefined) {
+    constructor(services: LangiumSharedCoreServices, private source: DefinitionSource | undefined) {
         this.documents = services.workspace.LangiumDocuments;
         this.documentFactory = services.workspace.LangiumDocumentFactory;
     }
@@ -99,6 +85,16 @@ export class ImportedModules {
         const key = document.uri.toString();
 
         return this.chainStarts.get(key) ?? document.uri;
+    }
+
+    /**
+     * @returns The URIs of the documents that imports created, e.g. of the files in jars.
+     */
+    createdDocuments(): URI[] {
+        return this.documents.all
+                             .filter(document => this.chainStarts.has(document.uri.toString()))
+                             .map(document => document.uri)
+                             .toArray();
     }
 
     /**
@@ -122,15 +118,20 @@ export class ImportedModules {
      * Finds the files of the imports of every document again, without loading them, e.g. after a
      *   file was created or deleted.
      *
+     * @param deleted The URIs of the documents that are deleted. An import whose file is one of them
+     *   names another file, even if the source finds the same file again, since its document has to
+     *   be created again.
      * @returns The documents whose imports name other files than in their last build.
      */
-    async findChangedImporters(): Promise<LangiumDocument[]> {
+    async findChangedImporters(deleted: URI[] = []): Promise<LangiumDocument[]> {
+        const deletedKeys = new Set(deleted.map(uri => uri.toString()));
         const importers = this.documents.all
                                         .filter(document => this.hasFoundImportsOf(document))
+                                        .filter(document => !deletedKeys.has(document.uri.toString()))
                                         .toArray();
         const changed: LangiumDocument[] = [];
         for(const importer of importers) {
-            const findsOtherFiles = await this.findsOtherFiles(importer);
+            const findsOtherFiles = await this.findsOtherFiles(importer, deletedKeys);
             if(findsOtherFiles) {
                 changed.push(importer);
             }
@@ -157,13 +158,16 @@ export class ImportedModules {
      *   documents exist already. The documents have to be parsed. The documents of the loaded files
      *   are parsed.
      *
-     * @returns The documents of the loaded files, and the documents whose imports name other files
-     *   than in their last build.
+     * @param onChanged Called for each document whose imports name other files than in its last
+     *   build, e.g. since a file that shadows another one was created. Its names have to be linked
+     *   again. It is called before the build can be cancelled again, since the next build compares
+     *   with the files found now and does not report the change again.
+     * @returns The documents of the loaded files.
      */
     async load(documents: LangiumDocument[],
-               cancelToken = Cancellation.CancellationToken.None): Promise<LoadedImports> {
+               onChanged: (document: LangiumDocument) => void,
+               cancelToken = Cancellation.CancellationToken.None): Promise<LangiumDocument[]> {
         const loaded: LangiumDocument[] = [];
-        const changed: LangiumDocument[] = [];
         const pending = [...documents];
         for(let document = pending.pop(); document !== undefined; document = pending.pop()) {
             await interruptAndCheck(cancelToken);
@@ -174,29 +178,31 @@ export class ImportedModules {
             const after = this.found.get(importerKey);
             const isChanged = before !== undefined && !isSameFiles(before, after);
             if(isChanged) {
-                changed.push(document);
+                onChanged(document);
             }
 
             loaded.push(...imported);
             pending.push(...imported);
         }
 
-        return { changed, loaded };
+        return loaded;
     }
 
     /**
+     * @param deletedKeys The URIs of the deleted documents, as strings.
      * @returns Whether the source finds other files for the imports of the document than in its
-     *   last build.
+     *   last build, or one of them is deleted.
      */
-    private async findsOtherFiles(document: LangiumDocument): Promise<boolean> {
+    private async findsOtherFiles(document: LangiumDocument, deletedKeys: ReadonlySet<string>): Promise<boolean> {
         const importerKey = document.uri.toString();
         const foundByImporter = this.found.get(importerKey);
         const chainStart = this.chainStartOf(document);
         for(const path of importPathsOf(document)) {
             const file = await this.source?.find(path, chainStart);
-            const before = foundByImporter?.get(path);
-            const isOtherFile = file?.uri.toString() !== before?.toString();
-            if(isOtherFile) {
+            const before = foundByImporter?.get(path)?.toString();
+            const isOtherFile = file?.uri.toString() !== before;
+            const isDeleted = before !== undefined && deletedKeys.has(before);
+            if(isOtherFile || isDeleted) {
                 return true;
             }
         }
@@ -269,6 +275,18 @@ export class ImportedModules {
         }
 
         return loaded;
+    }
+
+    /**
+     * Replaces the source of the files, e.g. after the settings of the search path changed or jars
+     *   were added to the installation. The documents are not built again: the document builder's
+     *   `replaceDefinitionSource` does this.
+     *
+     * @param source Where the files of imported modules come from from now on. Without a source, no
+     *   import is found.
+     */
+    replaceSource(source: DefinitionSource | undefined): void {
+        this.source = source;
     }
 }
 

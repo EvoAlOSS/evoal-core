@@ -28,8 +28,9 @@ public class CreditsPrinterTest {
     public void collectCredits() throws IOException {
         final TestInstallation installation = TestInstallation.example(temporaryFolder);
         final Path coreFolder = installation.folder("modules");
+        final List<Path> jars = installation.jars();
 
-        credits = CreditsCollector.collect(installation.jars(), coreFolder);
+        credits = CreditsCollector.collect(jars, coreFolder);
     }
 
     /**
@@ -63,7 +64,7 @@ public class CreditsPrinterTest {
         @Test
         public void theCreditsListEvoalAndTheLibraries() {
             // when
-            final String text = print(out -> CreditsPrinter.printCredits(out, credits));
+            final String text = print(out -> CreditsPrinter.printCredits(out, credits, List.of()));
 
             // then
             final String evoal = """
@@ -94,6 +95,64 @@ public class CreditsPrinterTest {
                           Used by:  other: Shares more.
                           Contains: inner-lib 1.0 (org.example:inner-lib)
                     """), text);
+        }
+
+        @Test
+        public void theCreditsWithoutLanguageServerListNoNpmPackages() {
+            // when
+            final String text = print(out -> CreditsPrinter.printCredits(out, credits, List.of()));
+
+            // then
+            final boolean namesNpm = text.contains("npm");
+            final boolean closesAfterLibraries = text.contains("""
+                          Contains: inner-lib 1.0 (org.example:inner-lib)
+
+                    The licence texts are in the folder licenses/ of the release, the notices of the libraries
+                    in NOTICE. 'evoal-credits.sh bibtex' prints the citations as BibTeX.
+                    """);
+            Assertions.assertFalse(namesNpm, text);
+            Assertions.assertTrue(closesAfterLibraries, text);
+        }
+    }
+
+    @Nested
+    @DisplayName("given the credits of the example installation with a language server")
+    public class GivenTheExampleCreditsWithALanguageServer {
+        /**
+         * The npm packages of the language server.
+         */
+        private List<SbomComponent> serverPackages;
+
+        @BeforeEach
+        public void readServerPackages() throws IOException {
+            final Path releaseFolder = temporaryFolder.resolve("release");
+            TestLanguageServer.write(releaseFolder, "langium 4.5.0 MIT", "@scope/parser 1.2.0 LGPL-3.0-or-later");
+            serverPackages = LanguageServerPackages.read(releaseFolder);
+        }
+
+        @Test
+        public void theCreditsListTheNpmPackagesAfterTheLibraries() {
+            // when
+            final String text = print(out -> CreditsPrinter.printCredits(out, credits, serverPackages));
+
+            // then
+            final boolean listsPackagesAfterLibraries = text.contains("""
+                          Contains: inner-lib 1.0 (org.example:inner-lib)
+
+                    The language server (language-server/) bundles the following 2 npm packages. Thank you to \
+                    their authors!
+
+                      langium 4.5.0
+                          Licence:  MIT (https://spdx.org/licenses/MIT.html)
+                          Notices:  language-server/licenses/langium.txt
+
+                      @scope/parser 1.2.0
+                          Licence:  LGPL-3.0-or-later (https://spdx.org/licenses/LGPL-3.0-or-later.html)
+                          Notices:  language-server/licenses/@scope/parser.txt
+
+                    The licence texts are in the folder licenses/ of the release, the notices of the libraries
+                    """);
+            Assertions.assertTrue(listsPackagesAfterLibraries, text);
         }
     }
 }

@@ -13,16 +13,18 @@
 #
 #   merge request develop    dsl:build (only if src/languages differ from
 #   into release (nightly    release), evoal:release-check (unit tests,
-#   auto merge)              regressions and examples, 2 repetitions); the
+#   auto merge)              regressions and examples, 2 repetitions). The
 #                            merge only happens if it succeeds
 #
 #   develop, release, tags   dsl:deploy (develop and release only if
-#                            src/languages changed), evoal:release (one build
-#                            without tests: deploy and the four platform
-#                            packages), pages, github:lfs; develop also
-#                            evoal:dependency-scanning; release and tags also
+#                            src/languages changed), languages-ts:build
+#                            (without tests: the language server for the
+#                            packages), evoal:release (one build without
+#                            tests: deploy and the four platform packages),
+#                            pages, github:lfs. develop also
+#                            evoal:dependency-scanning, release and tags also
 #                            evoal:package-smoke-test, image:evoal and
-#                            image:evoal:github; tags also release-notes,
+#                            image:evoal:github, tags also release-notes,
 #                            publish:check-packages, publish and publish:github
 #
 #   schedule                 auto merge (AUTOMATIC_MERGE == "true")
@@ -30,8 +32,12 @@
 # languages-ts:build builds and tests the Langium language packages in
 #   src/languages-ts in feature branch and merge request pipelines that change
 #   them, the .ecore files of the DSLs, the DSL files of src/evoal (which its
-#   tests parse and link) or this file, and in no other pipeline.
-#   MR 3 and MR 4 of #392 add build steps for release and publishing.
+#   tests parse, link and check) or this file. Its test starts the bundled
+#   language server. On develop, release and tags it builds without tests,
+#   for the language server that evoal:release puts into the packages
+#   (language-server/main.cjs) and for the dependency scanning of its npm
+#   packages. The server reports the Maven version of the pipeline
+#   (MAVEN_VERSION). MR 4 of #392 adds publishing.
 #
 # Every test runs once before the merge: the project merges fast-forward only,
 #   so the last merge request pipeline tests the tree that lands on develop, and
@@ -297,17 +303,26 @@ dsl:deploy:
 
 #############################################################
 ## Build, lint and test the Langium language packages in
-##   src/languages-ts, and bundle @evoal/language for the
-##   browser, which fails if the package imports Node or
-##   VS Code
+##   src/languages-ts, bundle @evoal/language for the browser,
+##   which fails if the package imports Node or VS Code, and
+##   bundle the language server for Node with the licences and
+##   the SBOM of its npm packages. The server reports the Maven
+##   version of the pipeline (EVOAL_SERVER_VERSION).
 ##
 ## Situations
 ##   - feature branch, draft and merge request pipelines that
 ##     change src/languages-ts, the .ecore files of
 ##     de.evoal.languages.models, the DSL files of src/evoal
-##     (which the tests parse and link) or this file (compared
-##     with develop), so that the tests run once before the
-##     merge
+##     (which the tests parse, link and check), the licence
+##     texts of core.main (which the bundle checks the licences
+##     of the npm packages against) or this file (compared with
+##     develop), so that the tests run once before the merge
+##   - develop, release and tags, without lint and tests (the
+##     merge request tested the same tree): the language server
+##     for evoal:release and the dependency scanning. Not
+##     interruptible there, as evoal:release and dsl:deploy, so
+##     that a new commit does not cancel the build that the
+##     release of the pipeline needs
 ##
 languages-ts:build:
   stage: Domain Specific Languages
@@ -321,17 +336,36 @@ languages-ts:build:
           - src/languages-ts/**/*
           - src/languages/de.evoal.languages.models/model/*.ecore
           - src/evoal/**/*.{dl,ddl,ol,generator,mll}
+          - src/evoal/core/de.evoal.core.main/src/main/resources/META-INF/evoal/licenses/*
           - .gitlab-ci.yml
         compare_to: refs/heads/develop
+    # the language server for evoal:release and the dependency scanning, without tests
+    - if: (($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
+           ($CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "release")) ||
+          $CI_COMMIT_TAG
+      interruptible: false
+      variables:
+        LANGUAGES_TS_TESTS: "false"
   needs: []
   timeout: 20m
+  variables:
+    # the version that the language server reports, instead of the one of package.json
+    EVOAL_SERVER_VERSION: $MAVEN_VERSION
   script:
     - cd src/languages-ts
     - npm ci
     - npm run build
-    - npm run lint
-    - npm test
+    # each command fails the job on its own: in a list of commands inside if, bash ignores -e
+    - if [ "${LANGUAGES_TS_TESTS:-true}" = "true" ]; then npm run lint; fi
+    - if [ "${LANGUAGES_TS_TESTS:-true}" = "true" ]; then npm test; fi
     - npm run bundle
+  # the bundled language server with the licences of its npm packages (for
+  #   evoal:release) and their SBOM (for evoal:dependency-scanning)
+  artifacts:
+    expire_in: "7 days"
+    paths:
+      - src/languages-ts/language-node/out/language-server/
+      - src/languages-ts/language-node/out/language-server.cdx.json
 
 ###############################################################################
 # EvoAl
@@ -435,10 +469,13 @@ evoal:release:
   needs:
     - job: dsl:deploy
       optional: true
+    # the language server of the packages. The release fails without it.
+    - job: languages-ts:build
+      artifacts: true
   timeout: 45m
   script:
     - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM -Dbranch=$CI_COMMIT_REF_NAME -DskipTests flatten:flatten deploy
-    - sh ci/create-release.sh
+    - sh ci/create-release.sh --with-language-server
     - >-
       for PLATFORM in linux-x86_64 macosx-arm64 macosx-x86_64 windows-x86_64; do
         ci/create-and-upload-release.sh "$PLATFORM"
@@ -484,16 +521,20 @@ evoal:coverage:
 ## Dependency scanning (vulnerabilities and licences) of the
 ##   shipped libraries: GitLab scans the CycloneDX SBOMs of the
 ##   shipped modules (core.main, plugins) that the build writes
-##   (#312); ci/create-sbom-reports.sh adds the properties GitLab
-##   needs. Findings are only reported. GitLab creates
+##   (#312) and the SBOM of the npm packages of the language
+##   server that languages-ts:build writes.
+##   ci/create-sbom-reports.sh adds the properties GitLab needs.
+##   Findings are only reported. GitLab creates
 ##   vulnerabilities, the dependency list and the continuous
 ##   vulnerability scanning from the develop pipelines; merge
 ##   requests show the findings in the security tab.
 ##
 ## Situations
 ##   - merge request into develop (not draft), SBOMs from
-##     evoal:regressions
-##   - develop, SBOMs from evoal:release
+##     evoal:regressions, the npm SBOM from languages-ts:build
+##     if it runs
+##   - develop, SBOMs from evoal:release and languages-ts:build
+##     (required)
 ##
 evoal:dependency-scanning:
   stage: Quality
@@ -502,11 +543,16 @@ evoal:dependency-scanning:
     - !reference [.rules-merge-request-develop, rules]
     - if: ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
           $CI_COMMIT_BRANCH == "develop"
+      variables:
+        LANGUAGES_TS_SBOM: required
   needs:
     - job: evoal:regressions
       artifacts: true
       optional: true
     - job: evoal:release
+      artifacts: true
+      optional: true
+    - job: languages-ts:build
       artifacts: true
       optional: true
   cache: []
@@ -517,8 +563,11 @@ evoal:dependency-scanning:
     expire_in: "7 days"
     paths:
       - src/evoal/*/*/gl-sbom-evoal.cdx.json
+      - src/languages-ts/gl-sbom-evoal.cdx.json
     reports:
-      cyclonedx: src/evoal/*/*/gl-sbom-evoal.cdx.json
+      cyclonedx:
+        - src/evoal/*/*/gl-sbom-evoal.cdx.json
+        - src/languages-ts/gl-sbom-evoal.cdx.json
 
 #############################################################
 ## Secret detection (GitLab template) of the commits of the
@@ -859,8 +908,9 @@ image:alpine-with-jq:
 
 #############################################################
 ## Smoke test of the Linux package: unpack it on the base of
-##   the EvoAl image, check that its scripts are executable, and
-##   run the random search example and evoal-search.sh by name
+##   the EvoAl image, check that its scripts are executable and
+##   that it has the language server, and run the random search
+##   example and evoal-search.sh by name
 ##
 ## Situations
 ##   - release, tags
@@ -883,6 +933,8 @@ evoal:package-smoke-test:
     #   which test -x would pass with any execute bit), and a user with bin/ on the PATH
     #   runs them by name
     - 'test -z "$(find evoal-linux-x86_64/bin evoal-linux-x86_64/examples -name "*.sh" ! -perm -a+x | tee /dev/stderr)"'
+    # the job has no Node to start the language server, so only the file is checked
+    - test -f evoal-linux-x86_64/language-server/main.cjs
     - cd evoal-linux-x86_64/examples/random-search
     - EVOAL_LOGGING=WARN ./01-run-search.sh
     - test -n "$(find output -type f)"

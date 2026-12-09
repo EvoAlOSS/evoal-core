@@ -45,6 +45,16 @@ import { qualifiedNameOf } from './names.js';
 type NamedNode = AstNode & { name?: string };
 
 /**
+ * A reference and the cross reference of the grammar that it is written with. Completion has no
+ *   syntax tree of the reference that it completes, so it names the cross reference itself, e.g. the
+ *   one after `instance`.
+ */
+export interface CrossReferenceInfo extends ReferenceInfo {
+    /** The cross reference of the grammar, if the reference has no syntax tree. */
+    crossReference?: GrammarAST.CrossReference;
+}
+
+/**
  * The names that a document knows by their full names: its own and those that the modules it
  *   imports export.
  */
@@ -122,10 +132,12 @@ export class EvoalScopeProvider implements ScopeProvider {
     }
 
     /**
+     * @param context The reference. Without a syntax tree, e.g. in completion, it can name the cross
+     *   reference of the grammar, see {@link CrossReferenceInfo}.
      * @returns The names that the reference can name: the attributes after `self` or another
      *   attribute and in an instance, otherwise the names of the type that the reference finds.
      */
-    getScope(context: ReferenceInfo): Scope {
+    getScope(context: CrossReferenceInfo): Scope {
         const { container, property } = context;
         if(isAttributeReference(container) && property === 'attribute') {
             const attributes = attributesAfter(container);
@@ -182,11 +194,11 @@ export class EvoalScopeProvider implements ScopeProvider {
      * @returns The type that the reference finds, as the grammar says, e.g. `EnumDefinition` for
      *   `of enum 'x'`. The metamodel has more general types there. A reference `data '…'` or
      *   `instance '…'` finds data of a DDL (`DataDescription`), and `instance '…'` only structured
-     *   data. The grammars of Xtext and Langium name base data for `data '…'` until #408 changes
-     *   them, so the scope widens it here. Without the syntax tree the rule of the reference
-     *   is unknown, and it finds every data of a DDL.
+     *   data. The grammars of Xtext and Langium name base data for `data '…'`, so the scope widens
+     *   it here. Without the syntax tree and the cross reference of the grammar, the rule of the
+     *   reference is unknown, and it finds every data of a DDL.
      */
-    private targetTypeOf(context: ReferenceInfo): string {
+    private targetTypeOf(context: CrossReferenceInfo): string {
         const grammarType = grammarTypeOf(context);
         const isDataReference = isTypeDefinitionReference(context.container) && context.property === 'definition';
         if(isDataReference) {
@@ -328,12 +340,13 @@ function byName(description: AstNodeDescription): [string, AstNodeDescription] {
 
 /**
  * @returns The type that the grammar names for the reference, e.g. `EnumDefinition` for
- *   `of enum 'x'`, or `undefined` if the reference has no syntax tree.
+ *   `of enum 'x'`, or `undefined` if the reference has neither a syntax tree nor a cross reference
+ *   of the grammar.
  */
-function grammarTypeOf(context: ReferenceInfo): string | undefined {
+function grammarTypeOf(context: CrossReferenceInfo): string | undefined {
     const grammarSource = context.reference.$refNode?.grammarSource;
     const crossReference = grammarSource === undefined
-                           ? undefined
+                           ? context.crossReference
                            : AstUtils.getContainerOfType(grammarSource, GrammarAST.isCrossReference);
 
     return crossReference?.type.ref?.name;
@@ -342,7 +355,7 @@ function grammarTypeOf(context: ReferenceInfo): string | undefined {
 /**
  * @returns Whether the descriptions describe the same node.
  */
-function isSameNode(first: AstNodeDescription, second: AstNodeDescription): boolean {
+export function isSameNode(first: AstNodeDescription, second: AstNodeDescription): boolean {
     const firstUri = first.documentUri.toString();
     const secondUri = second.documentUri.toString();
 
@@ -417,7 +430,7 @@ function isAnnotation(node: AstNode): boolean {
 /**
  * @returns The attributes of the type and of its supertypes, its own first.
  */
-function attributesOf(type: ClassDefinition | undefined): AttributeDefinition[] {
+export function attributesOf(type: ClassDefinition | undefined): AttributeDefinition[] {
     const attributes: AttributeDefinition[] = [];
     const visited = new Set<ClassDefinition>();
     for(let current = type; current !== undefined && !visited.has(current); current = current.superType?.ref) {

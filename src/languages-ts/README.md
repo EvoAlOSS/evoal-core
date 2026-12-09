@@ -3,10 +3,10 @@
 This npm workspace holds the Langium language packages of EvoAl. Xtext stays the parser of the
 runtime, the packages serve the editor and the checks.
 
-- `@evoal/language` (folder `language/`): the grammars of DL, DDL, OL, generator and MLL, and the
-  linking of their names. It imports neither Node nor VS Code.
-- `@evoal/language-node` (folder `language-node/`): the files of imported modules from folders and
-  from the jars of an installation. It runs in Node.
+- `@evoal/language` (folder `language/`): the grammars of DL, DDL, OL, generator and MLL, the
+  linking of their names, the checks and the completion. It imports neither Node nor VS Code.
+- `@evoal/language-node` (folder `language-node/`): the language server, and the files of imported
+  modules from folders and from the jars of an installation. It runs in Node.
 
 ## Grammars
 
@@ -60,8 +60,8 @@ Every name links as in Xtext (`de.evoal.languages.utils` and the `*LocalScopePro
   type. In an instance, a name is an attribute of its type. Inherited attributes count.
 - A name finds the type that the grammar names: `of enum` only enums and `of type` only data types.
   `data '…'` finds every data of a DDL, base or structured, enums included, and `instance '…'` only
-  structured data. Neither finds a type of a DL. The grammars say base data for `data '…'` until
-  #408 changes them in Xtext and Langium, so the scope provider makes the difference.
+  structured data. Neither finds a type of a DL. The grammars say base data for `data '…'`, so the
+  scope provider makes the difference. Xtext keeps its narrower scope.
 - An MLL module without validation or preparation steps gets an empty pipeline of that name right
   after parsing, so that `pipeline 'validation'` links. `'learning-task'` is in no scope.
 
@@ -112,10 +112,9 @@ The table of contents of a jar is read once, to know the paths of its DL, DDL an
 it is read only when its text is needed: each read opens the jar again and finds the entry, so that
 no jar stays open. A missing, unreadable or corrupt jar holds no files.
 
-The settings `evoal.search-path.folders`, `evoal.search-path.ignore-root` and
-`evoal.search-path.main-file-directory` are decided in #392. The language server reads them from the
-third merge request of #392 on. Until then, the VS Code extension has only the array
-`evoal.search-path`.
+The language server reads these settings for each workspace folder (see "Language server"). The
+VS Code extension has only the array `evoal.search-path` until its update, which moves its values to
+`evoal.search-path.folders`.
 
 ### Files in jars
 
@@ -126,6 +125,102 @@ A file in a jar has a URI with the scheme `evoal-jar`. Its path is the path of t
 in which `!` is `%21`, e.g. `evoal-jar:/opt/evoal/modules/core.jar%21de/evoal/core/math.dl`. A client
 has to read it with `jarEntryOf` after `URI.parse`, or decode it, before it splits it at the `!`.
 
+## Checks
+
+The services of `createEvoalServices` and `createEvoalLspServices` check the documents when they are
+built with validation, as the language server does. All checks report errors, except the optional
+attribute with a default value, which is a warning.
+
+- The checks of the VS Code extension:
+  - The file of an import exists in the search path: "The module 'de.x.missing' is not found: the
+    search path has no file de/x/missing.dl."
+  - An instance is not of an abstract type.
+  - An instance gives a value to every attribute that is not optional, inherited ones included.
+  - A type does not inherit from itself, directly or through other types.
+  - A type defines an attribute once, and not again when a supertype defines it.
+  - An enum defines a literal once.
+  - An optional attribute has no default value (warning: the default is used when no value is
+    given).
+- The checks that Xtext makes while parsing, with its messages where it has one:
+  - The SI prefix of a number is one of the 24 symbols, from `Q` to `q`, with `µ` or `μ` for micro.
+  - An integer is at most 2147483647, the largest `int` of Java.
+  - A string has only the escapes `\b`, `\t`, `\n`, `\f`, `\r`, `\"`, `\'`, `\\` and `\u` with four
+    hexadecimal digits.
+- The language of an import is known (`definitions`, `data` or `optimisation`) and allowed in the
+  importing language: a DL file imports `definitions`, DDL, generator and MLL files also `data`, and
+  an OL file also `optimisation`.
+
+## Language server
+
+`@evoal/language-node` holds the language server. `npm run bundle` bundles it with the npm packages
+it uses into one file, `language-node/out/language-server/main.cjs`, which runs in Node 22 or later:
+`node main.cjs --stdio`. Next to it, `licenses/` has a file for each bundled npm package with its
+name, version, licence and the texts of its licence and notice files. The CycloneDX SBOM of these
+packages is `language-node/out/language-server.cdx.json`. The release packages of EvoAl, and with
+them the runtime image, contain the server, its licences and this SBOM (`sbom.json`) as
+`language-server/`. The licence files of the release (`NOTICE`, `sbom.json` and `licenses/`) cover
+these npm packages as well, and `evoal-credits.sh` lists them.
+
+Each bundled npm package needs one plain SPDX licence id in its `package.json` for which core.main
+has a licence text (`src/main/resources/META-INF/evoal/licenses/` of `de.evoal.core.main`). The
+bundle fails for a package without a licence, with a licence that is not one string (e.g. an object
+with `type` and `url`), with a licence expression (`MIT OR Apache-2.0`), with a name instead of an
+SPDX id, or with an id that has no text there (`language-node/scripts/licences.ts`).
+EvoAl then has to choose the licence of the package explicitly, as it does for the Java libraries.
+
+In a program, `startEvoalLanguageServer` starts the server, and `createEvoalLanguageServices` creates
+its services for a connection.
+
+- It reports its version as `serverInfo` in its answer to `initialize`, and writes it to the
+  client's log. The build takes it from the environment variable `EVOAL_SERVER_VERSION`, which CI
+  sets to EvoAl's Maven version (`2027.4.0-rc1-SNAPSHOT` on `develop` and `release`, `2027.4.0` on
+  tags). Without it, e.g. in a local build, it is the version of the package.
+- Before it reads the files of the workspace, it asks the client (`workspace/configuration`) for
+  these settings of each workspace folder, and once without a folder for documents outside every
+  workspace folder:
+
+  | Setting | Default | Meaning |
+  |---|---|---|
+  | `evoal.home` | none | The installation of EvoAl, whose jars hold the modules. A leading `~` is the user's home folder, e.g. `~/bin/evoal`. A relative path counts as not set, and the server reports it in the client's log. |
+  | `evoal.search-path.folders` | none | The folders of the search path, relative ones resolved against the workspace folder. |
+  | `evoal.search-path.ignore-root` | off | The workspace folder is not searched. |
+  | `evoal.search-path.main-file-directory` | off | The folder of the importing file is searched first. |
+
+  A value of the wrong type counts as not set. A document finds its imports with the settings of the
+  workspace folder that contains it, the innermost one if they are nested. A client that cannot
+  answer `workspace/configuration` gets the defaults. So does a client that rejects the request or
+  does not answer it within 10 seconds (`SETTINGS_TIMEOUT`), and the server writes a warning to the
+  client's log.
+- It registers the section `evoal` for `workspace/didChangeConfiguration`. When the client reports a
+  change of it, or a change without settings, the server asks for the settings again. It builds the
+  definition source again only if they differ from the current ones. The server compares them
+  before it takes the write lock, so a notification with unchanged settings leaves a running build
+  alone. The change that a client sends when the server registers the section, or a change of
+  another setting such as `evoal.logging`, builds nothing again. The settings are asked for and
+  compared again when the new definition source is built, after the changes before it, so the last
+  settings win: a change that is reverted before its turn builds nothing. If the client rejects one
+  of these requests or does not answer it within the timeout, the server keeps the current settings
+  and writes a warning to the client's log. When a jar is added, replaced or deleted in `modules/` or
+  `plugins/<plugin>/` of an installation, it builds the definition source again as well. The client
+  reports such a change if the installation is in a workspace folder, or if it can watch files
+  outside the workspace (`relativePatternSupport`): then the server registers a watcher for the jars
+  of each installation of the settings. If the client rejects the registration, the next definition
+  source registers it again.
+- A new definition source replaces the old one in the same services: the list of the jars and their
+  tables of contents are read again, the documents that imports created are read again unless they
+  are open, and every document whose imports name other files is linked and checked again.
+- Langium reads a document that is not open through the file system provider, also a file in a jar
+  (`evoal-jar`), e.g. when it has to be read again. A file in a jar can only be read asynchronously.
+- Completion proposes only names that link where they are written: no short name that two imports
+  share or that a name of the module hides, and after `instance` only structured data. It writes a
+  name with the quotes it needs: a part of a qualified name that is a keyword or no identifier is
+  quoted (e.g. `test.'data'.s`), and after an opening quote the whole name goes into the quotes.
+- Rename is off, since it does not handle qualified names yet.
+
+The server does not handle changes of the workspace folders (`workspace/didChangeWorkspaceFolders`),
+as Langium 4.5.0 does not. The jar watcher reports each changed jar, so that copying an installation
+builds the definition source again several times.
+
 ## Build and test
 
 The build needs Node 24. From this folder:
@@ -135,7 +230,7 @@ npm ci            # install the packages of package-lock.json
 npm run build     # generate and compile
 npm run lint      # type check and ESLint
 npm test          # Vitest
-npm run bundle    # bundle @evoal/language for the browser
+npm run bundle    # bundle @evoal/language for the browser and the language server for Node
 ```
 
 The tests parse every DSL file of the repository (`git ls-files`) and expect no syntax error, except
@@ -157,15 +252,48 @@ generates. The files that fail on purpose are listed in `language-node/test/core
 with the reason: the five files with syntax errors of `de.evoal.core.junit` (`dsl/syntax`) are left
 out, and the files whose names link to nothing on purpose (`dsl/linking` of `de.evoal.core.junit`
 and `unresolved.ol` of `de.evoal.optimisation.api`) have to leave exactly these names unlinked.
-Other tests cover the search path, the jars and their URIs.
+The same files have no error of the checks, except the import of `estimated-correlations` and the
+missing values of required attributes in four folders of test configurations, which the Java tests
+read only in part (`INCOMPLETE_CONFIGURATIONS` in `core-files.test.ts`, with the reasons):
+`test/imported` of `de.evoal.optimisation.api`, `test/wrappers` of `de.evoal.optimisation.ea`,
+`test/linear` of `de.evoal.optimisation.local_search` and `test/bounds` of
+`de.evoal.optimisation.pso`. A test checks that each of these folders still leaves out values, so that
+the list does not keep a folder that no longer needs it. Other tests cover the search path, the jars and their URIs, each check
+with a wrong file, the completion, and the replacement of the definition source. The test of the
+language server bundles it into a temporary folder and starts it for each test, with a workspace
+folder and an installation of its own, so that the tests do not depend on each other's order. As a
+client, it checks the version, the settings, the registrations, the diagnostics, a change of the
+settings, a change that leaves them as they are, a change that is reverted before its turn, a
+relative `evoal.home`, a replaced jar and a rejected registration of the jar watcher. They also check
+that a notification of unchanged settings during the first build leaves the workspace built, that
+a reverted change finishes the build that its reload cancelled, and that a rejected request for the
+settings after the start keeps the current ones. The test of a client that does not answer the
+request for the settings at the start runs the server in the process of the test with a short
+timeout. The tests of the document builder check that a build that is cancelled after a document
+found other files links the document again in the next build. The tests of the licence check cover
+an accepted id, an expression, a missing licence, a licence object, a name and an id without a text.
 
 `@evoal/language` works in a browser: ESLint forbids imports of Node and VS Code in
-`language/src`, and the bundle fails if the package imports them. `@evoal/language-node` is not
-bundled.
+`language/src`, and the bundle fails if the package imports them. Of `@evoal/language-node`, only
+the language server is bundled.
 
 CI runs these steps in the job `languages-ts:build` of the branch and merge request pipelines that
 change `src/languages-ts`, the `.ecore` files of `de.evoal.languages.models`, the DSL files of
-`src/evoal` (`src/evoal/**/*.{dl,ddl,ol,generator,mll}`) or `.gitlab-ci.yml`.
+`src/evoal` (`src/evoal/**/*.{dl,ddl,ol,generator,mll}`), the licence texts of core.main, against
+which the bundle checks the licences of the npm packages, or `.gitlab-ci.yml`. On `develop`,
+`release` and tags, the job builds and bundles without lint and tests (`LANGUAGES_TS_TESTS=false`),
+since the merge request tested the same tree. The job sets `EVOAL_SERVER_VERSION` to the Maven
+version of the pipeline. Its artifacts are the language server and its SBOM:
+
+- `evoal:release` runs `ci/create-release.sh --with-language-server`, which copies the server and its
+  SBOM into the release as `language-server/` and fails without them. `ReleaseFiles` of core.main
+  (`evoal-credits.sh release-files`) then adds the npm packages to the licence files of the release.
+  The Maven build of the regressions runs the script without the option and leaves the server out.
+- `evoal:package-smoke-test` checks that the Linux package has `language-server/main.cjs`. It has no
+  Node to start it.
+- `evoal:dependency-scanning` turns the SBOM into `src/languages-ts/gl-sbom-evoal.cdx.json`
+  (`ci/create-sbom-reports.sh`), with `package-lock.json` as input file. On `develop` it is required,
+  in a merge request only there if `languages-ts:build` ran.
 
 Without a local Node, the same steps run in Docker as the current user:
 

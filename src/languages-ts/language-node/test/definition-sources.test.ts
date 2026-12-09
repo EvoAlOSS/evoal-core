@@ -3,6 +3,7 @@ import {
     isModule,
     isTypeDefinitionReference,
     type DefinitionModule,
+    type DefinitionSource,
     type EvoalServices,
     type TypeDefinitionReference
 } from '@evoal/language';
@@ -12,9 +13,12 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 import {
     createDefinitionSource,
+    createWorkspaceDefinitionSource,
+    isJarOf,
     jarEntryUri,
     searchPathOf,
-    type DefinitionSourceSettings
+    type DefinitionSourceSettings,
+    type SearchPathSettings
 } from '../src/index.js';
 import { TestFolder } from './files.js';
 
@@ -459,6 +463,145 @@ describe('given an import whose file changes after the first build', () => {
     });
 });
 
+describe('given the settings of each workspace folder', () => {
+    /**
+     * @returns The path below the test folder of the file that the source of the workspace folders
+     *   finds for the importing file, the URI if it is not a file, or `undefined` if it finds none.
+     */
+    async function findInWorkspace(folders: Record<string, SearchPathSettings>,
+                                   outside: SearchPathSettings,
+                                   importer: string): Promise<string | undefined> {
+        const home = folder.pathOf('home');
+        const folderSettings = Object.entries(folders).map(([path, settings]) => ({
+            folder: folder.pathOf(path),
+            settings: { home, ...settings }
+        }));
+        const source = createWorkspaceDefinitionSource(folderSettings, { home, ...outside });
+        const file = await source.find(PATH, uriOf(importer));
+        if(file?.uri.scheme !== 'file') {
+            return file?.uri.toString();
+        }
+
+        return file.uri.fsPath.replace(`${folder.root}/`, '');
+    }
+
+    test('a file is found with the settings of the workspace folder of the importing file', async () => {
+        // given
+        const searchPath = folder.pathOf('search-path');
+        const folders = { one: { ignoreRoot: true, folders: [searchPath] }, two: {} };
+
+        // when
+        const inOne = await findInWorkspace(folders, {}, 'one/test.dl');
+        const inTwo = await findInWorkspace(folders, {}, 'two/test.dl');
+
+        // then
+        expect(inOne).toBe(`search-path/${PATH}`);
+        expect(inTwo).toBe(`two/${PATH}`);
+    });
+
+    test('of nested workspace folders, the settings of the innermost one apply', async () => {
+        // given
+        const folders = { one: {}, 'one/sub': { mainFileDirectory: true, ignoreRoot: true } };
+
+        // when
+        const inSub = await findInWorkspace(folders, {}, 'one/sub/test.dl');
+        const inOne = await findInWorkspace(folders, {}, 'one/test.dl');
+
+        // then
+        expect(inSub).toBe(`one/sub/${PATH}`);
+        expect(inOne).toBe(`one/${PATH}`);
+    });
+
+    test('a file outside every workspace folder is found with the settings outside them', async () => {
+        // given
+        const searchPath = folder.pathOf('search-path');
+        const folders = { one: {} };
+
+        // when
+        const outside = await findInWorkspace(folders, { folders: [searchPath] }, 'outside/test.dl');
+        const inOne = await findInWorkspace(folders, { folders: [searchPath] }, 'one/test.dl');
+
+        // then
+        expect(outside).toBe(`search-path/${PATH}`);
+        expect(inOne).toBe(`one/${PATH}`);
+    });
+});
+
+describe('given a definition source that is replaced', () => {
+    /** A module that imports `de.x.r` and extends its type `B`. */
+    const IMPORTS_R = "import \"definitions\" from 'de.x.r'; module 'test' { type 'T' extends 'B' {} }";
+
+    test('a replaced jar is read again', async () => {
+        // given
+        await folder.writeJar('replaced-home/modules/r.jar', { 'de/x/r.dl': "module 'de.x.r' { type 'A' {} }" });
+        folder.write({ 'replaced/test.dl': IMPORTS_R });
+        const settings = { workspaceFolders: ['replaced'], home: 'replaced-home' };
+        const services = servicesFor(settings);
+        const document = await documentAt(services, 'replaced/test.dl');
+        const builder = services.shared.workspace.DocumentBuilder;
+        await builder.build([document], VALIDATED);
+        const linkedBefore = linkedDocumentsOf(document);
+        await folder.writeJar('replaced-home/modules/r.jar', { 'de/x/r.dl': "module 'de.x.r' { type 'B' {} }" });
+        const jar = folder.pathOf('replaced-home/modules/r.jar');
+        const entry = jarEntryUri(jar, 'de/x/r.dl').toString();
+
+        // when
+        await builder.update([], []);
+        const linkedWithOldSource = linkedDocumentsOf(document);
+        await builder.replaceDefinitionSource(sourceFor(settings));
+        const linkedAfter = linkedDocumentsOf(document);
+
+        // then
+        expect(linkedBefore).toEqual(['(none)']);
+        expect(linkedWithOldSource).toEqual(['(none)']);
+        expect(linkedAfter).toEqual([entry]);
+    });
+
+    test('a jar that is added to the installation is found', async () => {
+        // given
+        folder.write({ 'added/test.dl': IMPORTS_R, 'added-home/modules/README': 'no jar yet' });
+        const settings = { workspaceFolders: ['added'], home: 'added-home' };
+        const services = servicesFor(settings);
+        const document = await documentAt(services, 'added/test.dl');
+        const builder = services.shared.workspace.DocumentBuilder;
+        await builder.build([document], VALIDATED);
+        const importedBefore = importedDocumentsOf(services, document);
+        await folder.writeJar('added-home/plugins/r/r.jar', { 'de/x/r.dl': "module 'de.x.r' { type 'B' {} }" });
+        const jar = folder.pathOf('added-home/plugins/r/r.jar');
+        const entry = jarEntryUri(jar, 'de/x/r.dl').toString();
+
+        // when
+        await builder.replaceDefinitionSource(sourceFor(settings));
+        const linkedAfter = linkedDocumentsOf(document);
+
+        // then
+        expect(importedBefore).toEqual([]);
+        expect(linkedAfter).toEqual([entry]);
+    });
+});
+
+describe('given the files of an installation', () => {
+    test.each([
+        ['modules/core.jar', true],
+        ['plugins/arff/arff.jar', true],
+        ['plugins/arff/lib/x.jar', false],
+        ['plugins/x.jar', false],
+        ['modules/core.txt', false],
+        ['bin/launcher.jar', false],
+        ['../other/modules/core.jar', false]
+    ])('%s is a jar of the installation: %s', (file, expected) => {
+        // given
+        const home = folder.pathOf('home');
+        const path = `${home}/${file}`;
+
+        // when
+        const isJar = isJarOf(home, path);
+
+        // then
+        expect(isJar).toBe(expected);
+    });
+});
+
 /**
  * @returns The URI of the document of the node.
  */
@@ -518,11 +661,21 @@ function linkedDocumentsOf(document: LangiumDocument): string[] {
  *   below the test folder, except absolute and relative folders of the search path.
  */
 function servicesFor(settings: DefinitionSourceSettings): EvoalServices {
-    const workspaceFolders = settings.workspaceFolders?.map(workspaceFolder => folder.pathOf(workspaceFolder));
-    const home = settings.home === undefined ? undefined : folder.pathOf(settings.home);
-    const source = createDefinitionSource({ ...settings, workspaceFolders, home });
+    const source = sourceFor(settings);
 
     return createEvoalServices({ ...NodeFileSystem, definitionSource: source });
+}
+
+/**
+ * @returns A definition source of the settings, whose folders and home are paths below the test
+ *   folder, except absolute and relative folders of the search path. The list of the jars is read
+ *   now.
+ */
+function sourceFor(settings: DefinitionSourceSettings): DefinitionSource {
+    const workspaceFolders = settings.workspaceFolders?.map(workspaceFolder => folder.pathOf(workspaceFolder));
+    const home = settings.home === undefined ? undefined : folder.pathOf(settings.home);
+
+    return createDefinitionSource({ ...settings, workspaceFolders, home });
 }
 
 /**

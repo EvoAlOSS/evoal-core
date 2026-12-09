@@ -1,7 +1,7 @@
 {
     "name": "@evoal/language-node",
     "version": "2027.4.0",
-    "description": "EvoAl's languages for Langium in Node: the files of imported modules from folders and the jars of an installation.",
+    "description": "EvoAl's languages for Langium in Node: the language server, and the files of imported modules from folders and the jars of an installation.",
     "license": "Apache-2.0",
     "type": "module",
     "main": "./out/index.js",
@@ -10,19 +10,22 @@
         "out"
     ],
     "scripts": {
-        "build": "tsc -p tsconfig.build.json",
+        "build": "node scripts/write-version.ts && tsc -p tsconfig.build.json",
         "lint": "tsc --noEmit && eslint .",
-        "test": "vitest run"
+        "test": "vitest run",
+        "bundle": "node scripts/bundle-server.ts"
     },
     "dependencies": {
         "@evoal/language": "2027.4.0",
         "langium": "4.5.0",
+        "vscode-languageserver": "~11.0.2",
         "yauzl": "~3.4.0"
     },
     "devDependencies": {
         "@types/node": "~24.19.4",
         "@types/yauzl": "~3.4.0",
         "@types/yazl": "~3.3.1",
+        "esbuild": "~0.28.2",
         "typescript": "~6.0.3",
         "vitest": "~5.1.2",
         "yazl": "~3.3.1"

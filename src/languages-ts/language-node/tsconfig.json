@@ -9,7 +9,8 @@
         "noUnusedLocals": true,
         "noImplicitReturns": true,
         "skipLibCheck": true,
+        "rewriteRelativeImportExtensions": true,
         "noEmit": true
     },
-    "include": ["src", "test"]
+    "include": ["src", "scripts", "test"]
 }

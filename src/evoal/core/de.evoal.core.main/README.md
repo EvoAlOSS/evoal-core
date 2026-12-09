@@ -10,6 +10,12 @@ on [evoal.de](https://evoal.de/docs/user/running-evoal/).
 
 - `--credits`, `--praise` or `--licenses` list the libraries of the installation without
   starting CDI (`bin/evoal-credits.sh`, with `bibtex` or `release-files <folder>`).
+  `release-files` writes `NOTICE`, `sbom.json` and `licenses/` of a release. If the release has the
+  language server (`language-server/`), they also cover the npm packages that its SBOM lists, and
+  the list names these packages as well. Without it, e.g. in the Maven build, the list has no npm
+  packages. An incomplete `language-server/` (no SBOM, a package without its licence file or with
+  a licence that is no SPDX id) fails both with exit code 1. A failure prints its message and the
+  messages of its causes, for `release-files` naming the folder of the release files.
 - Without arguments or with `--help`, it prints the applications and their parameters sorted
   by name (`bin/evoal-print-help.sh`).
 - Otherwise every argument has the form `-B<key>=<value>`. The key must be declared by a

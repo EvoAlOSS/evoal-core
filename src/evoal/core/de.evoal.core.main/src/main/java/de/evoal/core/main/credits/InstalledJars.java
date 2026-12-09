@@ -2,8 +2,12 @@ package de.evoal.core.main.credits;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URL;
+import java.nio.file.FileSystemNotFoundException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.CodeSource;
+import java.security.ProtectionDomain;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -28,19 +32,44 @@ public final class InstalledJars {
 
     /**
      * @return The folder of core.main's jar.
+     * @throws IllegalStateException If the folder cannot be found, e.g. since the classes of
+     *   core.main have no code source or do not come from a file.
      */
     public static Path coreFolder() {
-        try {
-            final URI location = InstalledJars.class.getProtectionDomain()
-                                                    .getCodeSource()
-                                                    .getLocation()
-                                                    .toURI();
+        final ProtectionDomain domain = InstalledJars.class.getProtectionDomain();
+        final CodeSource codeSource = domain.getCodeSource();
 
-            return Path.of(location)
-                       .getParent();
-        } catch(final URISyntaxException e) {
-            throw new IllegalStateException("Cannot find the jar of core.main.", e);
+        return folderOf(codeSource);
+    }
+
+    /**
+     * @param codeSource The code source of core.main's classes, {@code null} if they have none.
+     * @return The folder of the jar of the code source.
+     * @throws IllegalStateException If the code source has no location, or its location is no
+     *   file in a folder.
+     */
+    static Path folderOf(final CodeSource codeSource) {
+        final URL location = codeSource == null ? null : codeSource.getLocation();
+        if(location == null) {
+            throw new IllegalStateException("Cannot find the jar of core.main: its classes have no location.");
         }
+
+        final Path jar;
+        try {
+            final URI uri = location.toURI();
+            jar = Path.of(uri);
+        } catch(final URISyntaxException | IllegalArgumentException | FileSystemNotFoundException e) {
+            throw new IllegalStateException("Cannot find the jar of core.main: its location " + location
+                                            + " is no file.", e);
+        }
+
+        final Path folder = jar.getParent();
+        if(folder == null) {
+            throw new IllegalStateException("Cannot find the jar of core.main: its location " + location
+                                            + " is in no folder.");
+        }
+
+        return folder;
     }
 
     /**

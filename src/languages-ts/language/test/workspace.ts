@@ -3,11 +3,15 @@ import { VirtualFileSystemProvider } from 'langium/test';
 
 import type { DefinitionFile, DefinitionSource } from '../src/definition-source.js';
 import { qualifiedNameOf } from '../src/names.js';
-import { createEvoalServices, type EvoalServices } from '../src/services.js';
+import { createEvoalLspServices, type EvoalLspServices } from '../src/services.js';
+
+/** A diagnostic of a document, e.g. of a check. */
+export type Diagnostic = NonNullable<LangiumDocument['diagnostics']>[number];
 
 /**
- * Files in memory that the languages build. The definition source finds every file by its path,
- *   for every importing document, and counts the searches.
+ * Files in memory that the languages build, with the services of a language server. The
+ *   definition source finds every file by its path, for every importing document, and counts the
+ *   searches.
  */
 export class Workspace {
     private readonly files = new VirtualFileSystemProvider();
@@ -15,22 +19,11 @@ export class Workspace {
     /** The paths that the definition source was asked for, in the order of the searches. */
     readonly searchedPaths: string[] = [];
 
-    readonly services: EvoalServices;
+    readonly services: EvoalLspServices;
 
     constructor() {
-        const files = this.files;
-        const searchedPaths = this.searchedPaths;
-        const source: DefinitionSource = {
-            async find(path: string): Promise<DefinitionFile | undefined> {
-                searchedPaths.push(path);
-                const uri = uriOf(path);
-                const exists = files.existsSync(uri);
-
-                return exists ? { uri, text: () => files.readFile(uri) } : undefined;
-            }
-        };
-
-        this.services = createEvoalServices({ fileSystemProvider: () => files, definitionSource: source });
+        const source = this.sourceIn('');
+        this.services = createEvoalLspServices({ fileSystemProvider: () => this.files, definitionSource: source });
     }
 
     /**
@@ -57,6 +50,35 @@ export class Workspace {
     }
 
     /**
+     * Replaces the definition source with one that finds the files below the folder, e.g. `other`
+     *   for `other/de/x/m.dl`, and builds the documents again.
+     */
+    async replaceDefinitionSource(folder: string): Promise<void> {
+        const source = this.sourceIn(folder);
+        await this.services.shared.workspace.DocumentBuilder.replaceDefinitionSource(source);
+    }
+
+    /**
+     * @returns A source that finds the files below the folder, `''` for the root, and counts the
+     *   searches.
+     */
+    sourceIn(folder: string): DefinitionSource {
+        const files = this.files;
+        const searchedPaths = this.searchedPaths;
+        const prefix = folder === '' ? '' : `${folder}/`;
+
+        return {
+            async find(path: string): Promise<DefinitionFile | undefined> {
+                searchedPaths.push(path);
+                const uri = uriOf(`${prefix}${path}`);
+                const exists = files.existsSync(uri);
+
+                return exists ? { uri, text: () => files.readFile(uri) } : undefined;
+            }
+        };
+    }
+
+    /**
      * Builds the file at the path again after it changed, as the language server does for an
      *   open editor.
      *
@@ -67,6 +89,25 @@ export class Workspace {
         await this.services.shared.workspace.DocumentBuilder.update([uri], []);
 
         return this.services.shared.workspace.LangiumDocuments.getDocument(uri)!;
+    }
+
+    /**
+     * Builds the file at the path with its checks, together with the files that it imports. A
+     *   document of the file that exists already is read again.
+     *
+     * @returns Its diagnostics, e.g. of the checks.
+     */
+    async validate(path: string): Promise<Diagnostic[]> {
+        const uri = uriOf(path);
+        const { DocumentBuilder, LangiumDocuments } = this.services.shared.workspace;
+        if(LangiumDocuments.hasDocument(uri)) {
+            await DocumentBuilder.update([uri], []);
+        }
+
+        const document = await LangiumDocuments.getOrCreateDocument(uri);
+        await DocumentBuilder.build([document], { validation: true });
+
+        return document.diagnostics ?? [];
     }
 
     /**

@@ -18,9 +18,16 @@
 #   The copy leaves them out, and their entries in the dependency graph too, so
 #   that GitLab only reports libraries of the release.
 #
+# The language server (src/languages-ts) bundles npm packages. Its SBOM
+#   (language-node/out/language-server.cdx.json, written by `npm run bundle`)
+#   becomes src/languages-ts/gl-sbom-evoal.cdx.json, with package-lock.json as
+#   input file. It is optional, since languages-ts:build does not run in every
+#   merge request. LANGUAGES_TS_SBOM=required (develop) makes it required.
+#
 # Usage: ci/create-sbom-reports.sh [<source folder>]   (default: src/evoal)
 #   Paths are relative to the current folder, which is the repository root in
-#   CI. Fails if no SBOM is found, so a broken build path does not go unnoticed.
+#   CI. Fails if no SBOM of a module is found, so a broken build path does not
+#   go unnoticed.
 ###############################################################################
 
 set -euo pipefail
@@ -28,6 +35,26 @@ set -euo pipefail
 SOURCE_FOLDER="${1:-src/evoal}"
 SBOM_SUFFIX="/target/classes/META-INF/evoal/sbom.cdx.json"
 REPORT_NAME="gl-sbom-evoal.cdx.json"
+LANGUAGES_TS_FOLDER="src/languages-ts"
+LANGUAGES_TS_SBOM_FILE="$LANGUAGES_TS_FOLDER/language-node/out/language-server.cdx.json"
+
+# Writes the copy of an SBOM with the properties GitLab needs.
+#   $1 SBOM, $2 report, $3 input file, $4 package manager
+write_report() {
+    jq --arg input "$3" --arg manager "$4" '
+        .metadata.properties = [(.metadata.properties // [])[] | select(.name | startswith("gitlab:") | not)]
+          + [ {name: "gitlab:meta:schema_version", value: "1"},
+              {name: "gitlab:dependency_scanning:input_file:path", value: $input},
+              {name: "gitlab:dependency_scanning:package_manager:name", value: $manager} ]
+        | .components = [(.components // [])[] | select(.scope != "excluded")]
+        | ([.components[]."bom-ref"] + [.metadata.component."bom-ref"]) as $kept
+        | if has("dependencies") then
+            .dependencies = [ .dependencies[]
+                              | select(.ref | IN($kept[]))
+                              | .dependsOn = [(.dependsOn // [])[] | select(IN($kept[]))] ]
+          else . end
+    ' "$1" > "$2"
+}
 
 COUNT=0
 while IFS= read -r SBOM; do
@@ -36,19 +63,7 @@ while IFS= read -r SBOM; do
         echo "$MODULE: skipped (POM module)"
         continue
     fi
-    jq --arg pom "$MODULE/pom.xml" '
-        .metadata.properties = [(.metadata.properties // [])[] | select(.name | startswith("gitlab:") | not)]
-          + [ {name: "gitlab:meta:schema_version", value: "1"},
-              {name: "gitlab:dependency_scanning:input_file:path", value: $pom},
-              {name: "gitlab:dependency_scanning:package_manager:name", value: "maven"} ]
-        | .components = [(.components // [])[] | select(.scope != "excluded")]
-        | ([.components[]."bom-ref"] + [.metadata.component."bom-ref"]) as $kept
-        | if has("dependencies") then
-            .dependencies = [ .dependencies[]
-                              | select(.ref | IN($kept[]))
-                              | .dependsOn = [(.dependsOn // [])[] | select(IN($kept[]))] ]
-          else . end
-    ' "$SBOM" > "$MODULE/$REPORT_NAME"
+    write_report "$SBOM" "$MODULE/$REPORT_NAME" "$MODULE/pom.xml" maven
     SHIPPED=$(jq '.components | length' "$MODULE/$REPORT_NAME")
     EXCLUDED=$(jq '[(.components // [])[] | select(.scope == "excluded")] | length' "$SBOM")
     echo "$MODULE/$REPORT_NAME: $SHIPPED shipped components, $EXCLUDED excluded"
@@ -60,3 +75,14 @@ if [ "$COUNT" -eq 0 ]; then
     exit 1
 fi
 echo "$COUNT SBOM reports written."
+
+if [ -f "$LANGUAGES_TS_SBOM_FILE" ]; then
+    write_report "$LANGUAGES_TS_SBOM_FILE" "$LANGUAGES_TS_FOLDER/$REPORT_NAME" \
+                 "$LANGUAGES_TS_FOLDER/package-lock.json" npm
+    echo "$LANGUAGES_TS_FOLDER/$REPORT_NAME: $(jq '.components | length' "$LANGUAGES_TS_FOLDER/$REPORT_NAME") bundled npm packages"
+elif [ "${LANGUAGES_TS_SBOM:-optional}" = "required" ]; then
+    echo "No SBOM of the language server found ($LANGUAGES_TS_SBOM_FILE)."
+    exit 1
+else
+    echo "No SBOM of the language server found ($LANGUAGES_TS_SBOM_FILE), skipped."
+fi

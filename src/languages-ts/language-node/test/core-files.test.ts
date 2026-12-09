@@ -57,6 +57,33 @@ const UNLINKED_NAMES_ON_PURPOSE: ReadonlyMap<string, UnlinkedName> = new Map([
     }]
 ]);
 
+/** The severity of an error in LSP. */
+const ERROR = 1;
+
+/** The start of Langium's message of a name that links to nothing. */
+const LINKING_ERROR = 'Could not resolve reference';
+
+/** The end of the message of an attribute that needs a value and has none. */
+const NEEDS_A_VALUE = ' needs a value.';
+
+/**
+ * The folders of test configurations whose instances leave out attributes that need a value, since
+ *   their Java tests check only a part of them, with the reason. The check of these attributes
+ *   reports them, every other check has to pass.
+ */
+const INCOMPLETE_CONFIGURATIONS: ReadonlyMap<string, string> = new Map([
+    [`${OPTIMISATION_API_TEST}/imported`,
+     'configurations of the tests of imports (ProblemOfTest, OptimisationModelTransformerTest, '
+     + 'ImportedDataModulesTest)'],
+    ['src/evoal/plugins/de.evoal.optimisation.ea/src/test/resources/de/evoal/optimisation/ea/test/wrappers',
+     "the wrappers of CorrelationVariationTest, which checks their '@Requires'"],
+    ['src/evoal/plugins/de.evoal.optimisation.local_search/src/test/resources'
+     + '/de/evoal/optimisation/local_search/test/linear',
+     "configurations of LinearDecreaseConstraintTest, which checks the constraint of 'linear-decrease'"],
+    ['src/evoal/plugins/de.evoal.optimisation.pso/src/test/resources/de/evoal/optimisation/pso/test/bounds',
+     'configurations of ConfigurationBoundsTest, which checks the bounds of the swarms and movers']
+]);
+
 /** The folder of an example or a regression, e.g. `…/src/main/examples/ea-basic`. */
 const RUN_FOLDER = /^(.*\/src\/(main\/examples|test\/regressions)\/[^/]+)\//;
 
@@ -153,7 +180,7 @@ async function build(services: EvoalServices, files: string[]): Promise<LangiumD
                       .map(file => URI.file(file));
     const loading = uris.map(uri => documents.getOrCreateDocument(uri));
     const built = await Promise.all(loading);
-    await services.shared.workspace.DocumentBuilder.build(built);
+    await services.shared.workspace.DocumentBuilder.build(built, { validation: true });
 
     return built;
 }
@@ -219,6 +246,28 @@ function describeUnlinked(file: string, reference: Reference): string {
 }
 
 /**
+ * @returns The errors of the document, e.g. of the checks, e.g. `search.ol:3 The module … is not
+ *   found …`. Left out are the imports of files that an example generates, and the attributes that
+ *   need a value in the {@link INCOMPLETE_CONFIGURATIONS}.
+ */
+function errorsOf(document: LangiumDocument, generatedImports: string[]): string[] {
+    const file = relative(REPOSITORY, document.uri.fsPath);
+    const isIncomplete = [...INCOMPLETE_CONFIGURATIONS.keys()].some(folder => file.startsWith(`${folder}/`));
+    const isOnPurpose = (message: string | { value: string }) => {
+        const text = typeof message === 'string' ? message : message.value;
+        const isGeneratedImport = generatedImports.some(name => text.startsWith(`The module '${name}' `));
+        const isMissingValue = isIncomplete && text.endsWith(NEEDS_A_VALUE);
+
+        return isGeneratedImport || isMissingValue;
+    };
+
+    const errors = (document.diagnostics ?? []).filter(diagnostic => diagnostic.severity === ERROR)
+                                               .filter(diagnostic => !isOnPurpose(diagnostic.message));
+
+    return errors.map(diagnostic => `${file}:${diagnostic.range.start.line + 1} ${diagnostic.message}`);
+}
+
+/**
  * @returns The name of the reference without quotes, e.g. `unknown` for `'unknown'`.
  */
 function nameOf(reference: Reference): string {
@@ -236,7 +285,7 @@ function occurrencesIn(file: string, name: string): number {
 }
 
 describe('given the DSL files, the examples and the regressions of core', () => {
-    test.each([...filesByWorkspaceFolder])('in %s every name links', async (folder, files) => {
+    test.each([...filesByWorkspaceFolder])('in %s every name links and no check fails', async (folder, files) => {
         // given
         const services = servicesFor(folder);
         const generatedImports = GENERATED_IMPORTS.get(folder) ?? [];
@@ -245,15 +294,37 @@ describe('given the DSL files, the examples and the regressions of core', () => 
         const documents = await build(services, files);
         const missingImports = documents.flatMap(document => missingImportsOf(services, document, generatedImports));
         const unlinkedNames = documents.flatMap(unlinkedNamesOf);
+        const errors = documents.flatMap(document => errorsOf(document, generatedImports));
 
         // then
         expect(missingImports).toEqual([]);
         expect(unlinkedNames).toEqual([]);
+        expect(errors).toEqual([]);
+    });
+});
+
+describe('given the folders of incomplete test configurations', () => {
+    test.each([...INCOMPLETE_CONFIGURATIONS])('%s leaves out values on purpose: %s',
+                                              async (incompleteFolder, reason) => {
+        // given
+        const files = dslFiles.filter(file => file.startsWith(`${incompleteFolder}/`))
+                              .filter(file => !failsOnPurpose(file));
+        const services = servicesFor(workspaceFolderOf(files[0]));
+
+        // when
+        const documents = await build(services, files);
+        const missingValues = documents.flatMap(document => document.diagnostics ?? [])
+                                       .filter(diagnostic => diagnostic.severity === ERROR)
+                                       .filter(diagnostic => String(diagnostic.message).endsWith(NEEDS_A_VALUE));
+
+        // then
+        expect(reason).not.toBe('');
+        expect(missingValues.length).toBeGreaterThan(0);
     });
 });
 
 describe('given the DSL files with names that link to nothing on purpose', () => {
-    test.each(unlinkedOnPurpose)("%s leaves exactly its names '%s' unlinked", async (file, name) => {
+    test.each(unlinkedOnPurpose)("%s leaves exactly its names '%s' unlinked and no check fails", async (file, name) => {
         // given
         const workspaceFolder = workspaceFolderOf(file);
         const services = servicesFor(workspaceFolder);
@@ -264,10 +335,12 @@ describe('given the DSL files with names that link to nothing on purpose', () =>
         const [document] = await build(services, [file]);
         const missingImports = missingImportsOf(services, document, []);
         const unlinkedNames = unlinkedReferencesOf(document).map(nameOf);
+        const errors = errorsOf(document, []).filter(error => !error.includes(LINKING_ERROR));
 
         // then
         expect(unknownNames).toBeGreaterThan(0);
         expect(missingImports).toEqual([]);
         expect(unlinkedNames).toEqual(expected);
+        expect(errors).toEqual([]);
     });
 });

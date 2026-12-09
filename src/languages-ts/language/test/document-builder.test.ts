@@ -1,7 +1,17 @@
-import { DocumentState, type AstNode, type LangiumDocument } from 'langium';
+import {
+    AstUtils,
+    Cancellation,
+    DocumentState,
+    isOperationCancelled,
+    TextDocument,
+    type AstNode,
+    type LangiumDocument,
+    type Reference
+} from 'langium';
 import { beforeEach, describe, expect, test } from 'vitest';
 
-import { isMachineLearningModule } from '../src/generated/ast.js';
+import type { DefinitionFile, DefinitionSource } from '../src/definition-source.js';
+import { isMachineLearningModule, type DefinitionModule } from '../src/generated/ast.js';
 import { linksOf, uriOf, Workspace } from './workspace.js';
 
 /** The file that the opened file imports, and another one that an edit imports. */
@@ -18,6 +28,16 @@ const OPENED = 'test/opened.dl';
  */
 function pathOf(document: LangiumDocument): string {
     return document.uri.path;
+}
+
+/**
+ * @returns The paths of the files of the nodes that the names of the document link to, e.g.
+ *   `/de/x/m.dl`, in the order of the names.
+ */
+function targetPathsOf(document: LangiumDocument): string[] {
+    return (document.references as Reference[]).map(reference => reference.ref)
+                                               .filter(target => target !== undefined)
+                                               .map(target => pathOf(AstUtils.getDocument(target)));
 }
 
 describe('given a document that imports a file', () => {
@@ -144,6 +164,132 @@ describe('given a built document that imports a file, without names that link to
 
         // then
         expect(workspace.searchedPaths).toContain('de/x/m.dl');
+    });
+});
+
+describe('given documents whose imports were found with a definition source', () => {
+    let workspace: Workspace;
+
+    /**
+     * @returns Whether a document of the file at the path exists.
+     */
+    function hasDocument(path: string): boolean {
+        const uri = uriOf(path);
+
+        return workspace.services.shared.workspace.LangiumDocuments.hasDocument(uri);
+    }
+
+    /**
+     * @returns The document of the file at the path.
+     */
+    function documentOf(path: string): LangiumDocument {
+        const uri = uriOf(path);
+
+        return workspace.services.shared.workspace.LangiumDocuments.getDocument(uri)!;
+    }
+
+    beforeEach(async () => {
+        workspace = new Workspace().write({
+            'de/x/m.dl': "module 'de.x.m' { type 'M' {} }",
+            'other/de/x/m.dl': "module 'de.x.m' { type 'M' {} type 'N' {} }",
+            [OPENED]: "import \"definitions\" from 'de.x.m'; module 'test' { type 'T' extends 'N' {} }",
+            'test/unused.dl': "import \"definitions\" from 'de.x.m'; module 'unused' {}"
+        });
+        await workspace.update(OPENED);
+        await workspace.update('test/unused.dl');
+    });
+
+    test('a new source that finds other files links the documents to them', async () => {
+        // when
+        await workspace.replaceDefinitionSource('other');
+
+        // then
+        expect(linksOf(documentOf(OPENED))).toEqual(["'N' -> ClassDefinition de.x.m.N"]);
+        expect(documentOf('other/de/x/m.dl').state).toBe(DocumentState.Validated);
+        expect(hasDocument('de/x/m.dl')).toBe(false);
+    });
+
+    test('a new source reads the files again that it finds again, e.g. in a replaced jar', async () => {
+        // given
+        workspace.write({ 'de/x/m.dl': "module 'de.x.m' { type 'N' {} }" });
+
+        // when
+        await workspace.replaceDefinitionSource('');
+
+        // then
+        expect(linksOf(documentOf(OPENED))).toEqual(["'N' -> ClassDefinition de.x.m.N"]);
+    });
+
+    test('a document without names that link to an imported file finds the file again', async () => {
+        // given
+        const imports = workspace.services.shared.imports.ImportedModules;
+
+        // when
+        await workspace.replaceDefinitionSource('other');
+
+        // then
+        const root = documentOf('test/unused.dl').parseResult.value as DefinitionModule;
+        const imported = imports.documentOf(root.imports[0]);
+        expect(imported?.uri.path).toBe('/other/de/x/m.dl');
+    });
+
+    test('a document that an import created and that is open in an editor is kept', async () => {
+        // given
+        const text = "module 'de.x.m' { type 'M' {} type 'N' {} }";
+        const uri = uriOf('de/x/m.dl').toString();
+        const textDocument = TextDocument.create(uri, 'evoal-definition-language', 1, text);
+        workspace.services.shared.workspace.TextDocuments?.set(textDocument);
+
+        // when
+        await workspace.replaceDefinitionSource('other');
+
+        // then
+        expect(hasDocument('de/x/m.dl')).toBe(true);
+        expect(hasDocument('other/de/x/m.dl')).toBe(true);
+        expect(linksOf(documentOf(OPENED))).toEqual(["'N' -> ClassDefinition de.x.m.N"]);
+    });
+
+    test('a build that is cancelled after a document found other files relinks it in the next build', async () => {
+        // given
+        // a document whose names link, so that Langium does not link it again for an unresolved name
+        const linked = 'test/linked.dl';
+        const text = "import \"definitions\" from 'de.x.m'; module 'linked' { type 'L' extends 'M' {} }";
+        workspace.write({ [linked]: text });
+        const document = await workspace.update(linked);
+        const linkedBefore = targetPathsOf(document);
+        const builder = workspace.services.shared.workspace.DocumentBuilder;
+        const other = workspace.sourceIn('other');
+        const cancellation = new Cancellation.CancellationTokenSource();
+        // the build is cancelled once the imports of the document are found, before the document of
+        //   the found file
+        const cancellingSource: DefinitionSource = {
+            async find(path, importer): Promise<DefinitionFile | undefined> {
+                const file = await other.find(path, importer);
+                cancellation.cancel();
+
+                return file;
+            }
+        };
+        workspace.services.shared.imports.ImportedModules.replaceSource(cancellingSource);
+        const cancelledBuild = builder.build([document], {}, cancellation.token);
+        const failure: unknown = await cancelledBuild.catch((error: unknown) => error);
+
+        // when
+        await builder.update([], []);
+
+        // then
+        expect(isOperationCancelled(failure)).toBe(true);
+        expect(linkedBefore).toEqual(['/de/x/m.dl']);
+        expect(targetPathsOf(document)).toEqual(['/other/de/x/m.dl']);
+    });
+
+    test('a new source that does not find a file leaves its import unresolved', async () => {
+        // when
+        await workspace.replaceDefinitionSource('missing');
+
+        // then
+        expect(linksOf(documentOf(OPENED))).toEqual(["'N' -> (none)"]);
+        expect(hasDocument('de/x/m.dl')).toBe(false);
     });
 });
 

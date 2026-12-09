@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
 # Lists the libraries of the installation with licence, purpose and citation:
-#   evoal-credits.sh                          the list
+#   evoal-credits.sh                          the list, with the npm packages of the
+#                                             language server if the installation has it
 #   evoal-credits.sh bibtex                   the citations as BibTeX
 #   evoal-credits.sh release-files <folder>   writes licenses/, NOTICE and sbom.json of a release
 

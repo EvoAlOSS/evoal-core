@@ -9,6 +9,7 @@ import {
     type URI
 } from 'langium';
 
+import type { DefinitionSource } from './definition-source.js';
 import type { ImportedModules } from './imports.js';
 import type { EvoalSharedServices } from './services.js';
 
@@ -38,7 +39,8 @@ export class EvoalDocumentBuilder extends DefaultDocumentBuilder {
      *   document is parsed once and its listeners of the phase `Parsed` are notified once, here.
      *   The listeners of the build phase `Parsed` are notified once by Langium, with all documents,
      *   since its parse phase finds every document parsed. A document of the build that is linked
-     *   already and whose imports name other files now is linked again.
+     *   already and whose imports name other files now is reset at once, so that it is linked again
+     *   even if the build is cancelled before its end.
      */
     protected override async buildDocuments(documents: LangiumDocument[],
                                             options: BuildOptions,
@@ -46,12 +48,11 @@ export class EvoalDocumentBuilder extends DefaultDocumentBuilder {
         this.prepareBuild(documents, options);
         await this.parse(documents, cancelToken);
 
-        const imports = await this.importedModules.load(documents, cancelToken);
-        this.relink(imports.changed);
-        this.prepareBuild(imports.loaded, options);
-        await this.notifyParsed(imports.loaded, cancelToken);
+        const loaded = await this.importedModules.load(documents, document => this.relink([document]), cancelToken);
+        this.prepareBuild(loaded, options);
+        await this.notifyParsed(loaded, cancelToken);
 
-        await super.buildDocuments([...documents, ...imports.loaded], options, cancelToken);
+        await super.buildDocuments([...documents, ...loaded], options, cancelToken);
     }
 
     /**
@@ -133,6 +134,35 @@ export class EvoalDocumentBuilder extends DefaultDocumentBuilder {
     }
 
     /**
+     * Resets the documents whose imports name other files than in their last build to the state
+     *   before linking, e.g. since a file that shadows an imported one was created.
+     *
+     * @param deleted The URIs of the documents that are deleted. Their importers are reset, since
+     *   the deleted documents are created again when their files are found.
+     */
+    private async relinkChangedImporters(deleted: URI[]): Promise<void> {
+        const importers = await this.importedModules.findChangedImporters(deleted);
+        this.relink(importers);
+    }
+
+    /**
+     * Replaces the definition source and builds the documents again whose imports name other files
+     *   now, e.g. after the settings of the search path changed or jars were added to the
+     *   installation. The documents that imports created are deleted, unless they are open in an
+     *   editor, so that their files are found and read again, e.g. from a replaced jar.
+     *
+     * @param source Where the files of imported modules come from from now on.
+     */
+    async replaceDefinitionSource(source: DefinitionSource | undefined,
+                                  cancelToken = Cancellation.CancellationToken.None): Promise<void> {
+        this.importedModules.replaceSource(source);
+        const deleted = this.importedModules.createdDocuments()
+                                            .filter(uri => this.textDocuments?.get(uri) === undefined);
+        await this.relinkChangedImporters(deleted);
+        await super.update([], deleted, cancelToken);
+    }
+
+    /**
      * Updates the changed and deleted documents and builds them again, as Langium's `update` does.
      *   If a DSL file or a folder is created or deleted, the imports of all documents can name other
      *   files, e.g. a created file shadows a file of a jar. Langium relinks only the documents with a
@@ -144,8 +174,7 @@ export class EvoalDocumentBuilder extends DefaultDocumentBuilder {
                           cancelToken = Cancellation.CancellationToken.None): Promise<void> {
         const changesFiles = await this.changesImportableFiles(changed, deleted);
         if(changesFiles) {
-            const importers = await this.importedModules.findChangedImporters();
-            this.relink(importers);
+            await this.relinkChangedImporters(deleted);
         }
 
         await super.update(changed, deleted, cancelToken);

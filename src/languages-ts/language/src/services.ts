@@ -4,12 +4,23 @@ import {
     inject,
     type DefaultSharedCoreModuleContext,
     type LangiumCoreServices,
+    type LangiumGeneratedCoreServices,
     type LangiumSharedCoreServices,
     type Module,
     type PartialLangiumCoreServices,
     type PartialLangiumSharedCoreServices
 } from 'langium';
+import {
+    createDefaultModule,
+    createDefaultSharedModule,
+    type DefaultSharedModuleContext,
+    type LangiumServices,
+    type LangiumSharedServices,
+    type PartialLangiumServices,
+    type PartialLangiumSharedServices
+} from 'langium/lsp';
 
+import { EvoalCompletionProvider } from './completion-provider.js';
 import type { DefinitionSource } from './definition-source.js';
 import { EvoalDocumentBuilder } from './document-builder.js';
 import { EvoalDocumentFactory } from './document-factory.js';
@@ -24,6 +35,7 @@ import {
 import { ImportedModules } from './imports.js';
 import { EvoalScopeComputation } from './names.js';
 import { EvoalScopeProvider } from './scope-provider.js';
+import { EvoalValidator, registerValidationChecks } from './validator.js';
 import { EvoalValueConverter } from './value-converter.js';
 
 /**
@@ -33,6 +45,9 @@ export interface EvoalAddedSharedServices {
     imports: {
         ImportedModules: ImportedModules;
     };
+    workspace: {
+        DocumentBuilder: EvoalDocumentBuilder;
+    };
 }
 
 /**
@@ -41,21 +56,41 @@ export interface EvoalAddedSharedServices {
 export type EvoalSharedServices = LangiumSharedCoreServices & EvoalAddedSharedServices;
 
 /**
+ * The services that the languages share in a language server.
+ */
+export type EvoalLspSharedServices = LangiumSharedServices & EvoalAddedSharedServices;
+
+/**
  * The services of the five languages and the services they share.
  */
-export interface EvoalServices {
-    shared: EvoalSharedServices;
-    definitionLanguage: LangiumCoreServices;
-    dataDescriptionLanguage: LangiumCoreServices;
-    optimisationLanguage: LangiumCoreServices;
-    generatorLanguage: LangiumCoreServices;
-    machineLearningLanguage: LangiumCoreServices;
+export interface EvoalServices<S extends EvoalSharedServices = EvoalSharedServices,
+                               L extends LangiumCoreServices = LangiumCoreServices> {
+    shared: S;
+    definitionLanguage: L;
+    dataDescriptionLanguage: L;
+    optimisationLanguage: L;
+    generatorLanguage: L;
+    machineLearningLanguage: L;
 }
+
+/**
+ * The services of the five languages and the services they share in a language server.
+ */
+export type EvoalLspServices = EvoalServices<EvoalLspSharedServices, LangiumServices>;
 
 /**
  * The access to the files and where the files of imported modules come from.
  */
 export interface EvoalServicesContext extends DefaultSharedCoreModuleContext {
+    /** Where the files of imported modules come from. Without it, no import is found. */
+    definitionSource?: DefinitionSource;
+}
+
+/**
+ * The connection to the client, the access to the files and where the files of imported modules
+ *   come from.
+ */
+export interface EvoalLspServicesContext extends DefaultSharedModuleContext {
     /** Where the files of imported modules come from. Without it, no import is found. */
     definitionSource?: DefinitionSource;
 }
@@ -67,7 +102,100 @@ export interface EvoalServicesContext extends DefaultSharedCoreModuleContext {
  *   source.
  */
 export function createEvoalServices(context: EvoalServicesContext): EvoalServices {
-    const sharedModule: Module<EvoalSharedServices, PartialLangiumSharedCoreServices & EvoalAddedSharedServices> = {
+    const shared = inject(createDefaultSharedCoreModule(context), EvoalGeneratedSharedModule, sharedModuleOf(context));
+    const languageModule = languageModuleOf(shared);
+
+    return createLanguages(shared, generatedModule => {
+        const defaultModule = createDefaultCoreModule({ shared });
+
+        return inject(defaultModule, generatedModule, languageModule);
+    });
+}
+
+/**
+ * Creates the services of the languages for a language server and registers them with their file
+ *   extensions. Completion adds the quotes that a name needs and proposes only names that link.
+ *   Rename is switched off, since it does not handle qualified names yet.
+ *
+ * @param context The connection to the client, the access to the files and the definition source.
+ * @param module Services of the language server that replace those of Langium and of the languages,
+ *   e.g. a workspace manager that reads the settings of the editor.
+ */
+export function createEvoalLspServices(context: EvoalLspServicesContext,
+                                       module: Module<EvoalLspSharedServices, PartialLangiumSharedServices> = {})
+                                       : EvoalLspServices {
+    const shared = inject(createDefaultSharedModule(context),
+                          EvoalGeneratedSharedModule,
+                          sharedModuleOf(context),
+                          module);
+    const languageModule: Module<LangiumServices, PartialLangiumServices> = {
+        ...languageModuleOf(shared),
+        lsp: {
+            CompletionProvider: services => new EvoalCompletionProvider(services),
+            RenameProvider: () => undefined
+        }
+    };
+
+    return createLanguages(shared, generatedModule => {
+        const defaultModule = createDefaultModule({ shared });
+
+        return inject(defaultModule, generatedModule, languageModule);
+    });
+}
+
+/**
+ * Creates the services of each language, registers its checks and registers it with its file
+ *   extensions.
+ *
+ * @param shared The shared services.
+ * @param createLanguage Creates the services of a language from its generated module.
+ */
+function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreServices>(
+    shared: S,
+    createLanguage: (generatedModule: Module<LangiumCoreServices, LangiumGeneratedCoreServices>) => L
+): EvoalServices<S, L> {
+    const createRegistered = (generatedModule: Module<LangiumCoreServices, LangiumGeneratedCoreServices>) => {
+        const language = createLanguage(generatedModule);
+        const validator = new EvoalValidator(language, shared.imports.ImportedModules);
+        registerValidationChecks(language, validator);
+        shared.ServiceRegistry.register(language);
+
+        return language;
+    };
+
+    return {
+        shared,
+        definitionLanguage: createRegistered(DefinitionLanguageGeneratedModule),
+        dataDescriptionLanguage: createRegistered(DataDescriptionLanguageGeneratedModule),
+        optimisationLanguage: createRegistered(OptimisationLanguageGeneratedModule),
+        generatorLanguage: createRegistered(GeneratorDSLGeneratedModule),
+        machineLearningLanguage: createRegistered(MachineLearningLanguageGeneratedModule)
+    };
+}
+
+/**
+ * @returns The services of a language that replace Langium's: the value converter and the scopes.
+ */
+function languageModuleOf(shared: EvoalSharedServices) {
+    return {
+        parser: {
+            ValueConverter: () => new EvoalValueConverter()
+        },
+        references: {
+            ScopeComputation: (services: LangiumCoreServices) => new EvoalScopeComputation(services),
+            ScopeProvider: (services: LangiumCoreServices) => new EvoalScopeProvider(services,
+                                                                                     shared.imports.ImportedModules)
+        }
+    } satisfies Module<LangiumCoreServices, PartialLangiumCoreServices>;
+}
+
+/**
+ * @returns The shared services that replace Langium's or add to them: the document builder and
+ *   factory, and the imported modules.
+ */
+function sharedModuleOf(context: EvoalServicesContext)
+    : Module<EvoalSharedServices, PartialLangiumSharedCoreServices & EvoalAddedSharedServices> {
+    return {
         workspace: {
             DocumentBuilder: services => new EvoalDocumentBuilder(services),
             LangiumDocumentFactory: services => new EvoalDocumentFactory(services)
@@ -76,36 +204,4 @@ export function createEvoalServices(context: EvoalServicesContext): EvoalService
             ImportedModules: services => new ImportedModules(services, context.definitionSource)
         }
     };
-    const defaultSharedModule = createDefaultSharedCoreModule(context);
-    const shared = inject(defaultSharedModule, EvoalGeneratedSharedModule, sharedModule);
-    const languageModule: Module<LangiumCoreServices, PartialLangiumCoreServices> = {
-        parser: {
-            ValueConverter: () => new EvoalValueConverter()
-        },
-        references: {
-            ScopeComputation: services => new EvoalScopeComputation(services),
-            ScopeProvider: services => new EvoalScopeProvider(services, shared.imports.ImportedModules)
-        }
-    };
-    const createLanguage = (generatedModule: Module<LangiumCoreServices, object>) => {
-        const defaultModule = createDefaultCoreModule({ shared });
-
-        return inject(defaultModule, generatedModule, languageModule);
-    };
-    const services: EvoalServices = {
-        shared,
-        definitionLanguage: createLanguage(DefinitionLanguageGeneratedModule),
-        dataDescriptionLanguage: createLanguage(DataDescriptionLanguageGeneratedModule),
-        optimisationLanguage: createLanguage(OptimisationLanguageGeneratedModule),
-        generatorLanguage: createLanguage(GeneratorDSLGeneratedModule),
-        machineLearningLanguage: createLanguage(MachineLearningLanguageGeneratedModule)
-    };
-
-    shared.ServiceRegistry.register(services.definitionLanguage);
-    shared.ServiceRegistry.register(services.dataDescriptionLanguage);
-    shared.ServiceRegistry.register(services.optimisationLanguage);
-    shared.ServiceRegistry.register(services.generatorLanguage);
-    shared.ServiceRegistry.register(services.machineLearningLanguage);
-
-    return services;
 }

@@ -1,5 +1,27 @@
 #!/bin/sh
 
+# Assembles the release in the folder evoal.
+#
+# Usage: ci/create-release.sh [--with-language-server]
+#   --with-language-server  adds the bundled language server of src/languages-ts
+#                           as language-server/: main.cjs, the licence files of its
+#                           npm packages (licenses/) and their SBOM (sbom.json),
+#                           which `npm run bundle` writes. Fails without them.
+#                           evoal:release passes it. The Maven build of the
+#                           regressions runs the script without it, since it builds
+#                           no npm packages. The release has no server then.
+#   The licences and credits of the release (NOTICE, sbom.json, licenses/) cover
+#   the npm packages of the server if the release has it.
+
+WITH_LANGUAGE_SERVER=false
+case "${1:-}" in
+  --with-language-server) WITH_LANGUAGE_SERVER=true ;;
+  "") ;;
+  *) echo "Usage: $0 [--with-language-server]"; exit 1 ;;
+esac
+LANGUAGE_SERVER=src/languages-ts/language-node/out/language-server
+LANGUAGE_SERVER_SBOM=src/languages-ts/language-node/out/language-server.cdx.json
+
 # optimisation.ea
 RELEASE_PLUGINS="core.arff optimisation.api optimisation.cma_es optimisation.ea optimisation.gp optimisation.local_search optimisation.pso optimisation.random_search generator.main surrogate.api surrogate.adaption surrogate.simple surrogate.smile surrogate.knn"
 EVOAL_HOME=evoal
@@ -131,11 +153,27 @@ rm -f "$EVOAL_HOME"/examples/*/regression.properties
 
 ###############################################################################
 ###############################################################################
+### copy the language server
+if [ "$WITH_LANGUAGE_SERVER" = "true" ]; then
+  echo "Copying the language server ..."
+  if [ ! -f "$LANGUAGE_SERVER/main.cjs" ] || [ ! -f "$LANGUAGE_SERVER_SBOM" ]; then
+    echo "The language server $LANGUAGE_SERVER/main.cjs or its SBOM $LANGUAGE_SERVER_SBOM is missing: run npm run bundle in src/languages-ts first."
+    exit 1
+  fi
+  cp -r "$LANGUAGE_SERVER" "$EVOAL_HOME/language-server"
+  cp "$LANGUAGE_SERVER_SBOM" "$EVOAL_HOME/language-server/sbom.json"
+else
+  echo "Leaving out the language server (no --with-language-server)."
+fi
+
+###############################################################################
+###############################################################################
 ### licences and credits
 echo "Writing licences and credits ..."
 cp LICENSE.md CITATION.cff "$EVOAL_HOME"
 
-# licenses/, NOTICE and sbom.json from the credits of the jars in the release
+# licenses/, NOTICE and sbom.json from the credits of the jars in the release and
+#   the npm packages of the language server
 ABSOLUTE_EVOAL_HOME=$( cd -- "$EVOAL_HOME" >/dev/null 2>&1 ; pwd -P )
 if ! EVOAL_HOME="$ABSOLUTE_EVOAL_HOME" bash "$ABSOLUTE_EVOAL_HOME/bin/evoal-credits.sh" release-files "$ABSOLUTE_EVOAL_HOME"; then
   echo "Failed to write the licences and credits of the release."

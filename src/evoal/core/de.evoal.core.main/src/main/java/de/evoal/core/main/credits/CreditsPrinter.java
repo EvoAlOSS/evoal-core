@@ -8,9 +8,11 @@ import java.util.stream.Stream;
 
 /**
  * Prints the credits of an installation for {@code --credits}: how EvoAl and its plugins are
- *   cited and the third-party code inside their jars, then every third-party library with version, licence, project link, the modules
- *   that use it and what for, its citation, the libraries inside its jar and bundled native
- *   code. {@code --credits bibtex} prints all citations as BibTeX instead.
+ *   cited and the third-party code inside their jars, then every third-party library with
+ *   version, licence, project link, the modules that use it and what for, its citation, the
+ *   libraries inside its jar and bundled native code, and then the npm packages that the
+ *   language server bundles, if the installation has it ({@link LanguageServerPackages}).
+ *   {@code --credits bibtex} prints all citations as BibTeX instead.
  */
 public final class CreditsPrinter {
     /**
@@ -93,8 +95,15 @@ public final class CreditsPrinter {
 
     /**
      * Prints the credits of the installation.
+     *
+     * @param out Receives the credits.
+     * @param credits The credits of the jars of the installation.
+     * @param serverPackages The npm packages of the language server of the installation, none if it
+     *   has no language server. Without them, the credits have no section of the language server.
      */
-    public static void printCredits(final PrintStream out, final InstalledCredits credits) {
+    public static void printCredits(final PrintStream out,
+                                    final InstalledCredits credits,
+                                    final List<SbomComponent> serverPackages) {
         printModules(out, credits.modules());
 
         out.println();
@@ -103,6 +112,17 @@ public final class CreditsPrinter {
         for(final InstalledLibrary library : credits.libraries()) {
             out.println();
             printLibrary(out, library);
+        }
+
+        if(!serverPackages.isEmpty()) {
+            final int numberOfPackages = serverPackages.size();
+            out.println();
+            out.println("The language server (" + LanguageServerPackages.FOLDER + "/) bundles the following "
+                        + numberOfPackages + " npm packages. Thank you to their authors!");
+            for(final SbomComponent serverPackage : serverPackages) {
+                out.println();
+                printServerPackage(out, serverPackage);
+            }
         }
 
         out.println();
@@ -169,5 +189,27 @@ public final class CreditsPrinter {
                 }
             }
         }
+    }
+
+    /**
+     * Prints an npm package of the language server with its version, licences, project link and
+     *   the file of its licence and notice files.
+     */
+    private static void printServerPackage(final PrintStream out, final SbomComponent serverPackage) {
+        out.println("  " + serverPackage.name() + " " + serverPackage.version());
+
+        final List<String> licenses = serverPackage.licenseIds()
+                                                   .stream()
+                                                   .map(CreditsPrinter::describeLicense)
+                                                   .toList();
+        final String licenseList = String.join(", ", licenses);
+        out.println(INDENT + "Licence:  " + licenseList);
+
+        if(serverPackage.website() != null) {
+            out.println(INDENT + "Project:  " + serverPackage.website());
+        }
+
+        final String licenseFile = LanguageServerPackages.licenseFileOf(serverPackage);
+        out.println(INDENT + "Notices:  " + licenseFile);
     }
 }

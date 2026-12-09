@@ -1,7 +1,7 @@
 {
     "name": "@evoal/language",
     "version": "2027.4.0",
-    "description": "The grammars, value converters and scopes (name linking) of EvoAl's languages for Langium.",
+    "description": "The grammars, value converters, scopes (name linking), checks and completion of EvoAl's languages for Langium.",
     "license": "Apache-2.0",
     "type": "module",
     "main": "./out/index.js",

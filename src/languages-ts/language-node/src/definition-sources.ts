@@ -33,22 +33,60 @@ export interface DefinitionSourceSettings {
 }
 
 /**
+ * The settings of the search path of one workspace folder, without the workspace folders.
+ */
+export type SearchPathSettings = Omit<DefinitionSourceSettings, 'workspaceFolders'>;
+
+/**
+ * The settings of a workspace folder.
+ */
+export interface WorkspaceFolderSettings {
+    /** The path of the workspace folder. */
+    readonly folder: string;
+    readonly settings: SearchPathSettings;
+}
+
+/**
  * @returns A source that finds a file in the search path of the importing document (see
  *   {@link searchPathOf}), then in the jars of the installation, each in their order. For a file
  *   that an import loaded, e.g. from a jar or from a folder outside the workspace, the importing
  *   document is the one that started the import chain, so its imports are found with the search
- *   path of that document.
+ *   path of that document. The list of the jars is read now, the table of contents of a jar when
+ *   the first file is searched in it.
  */
 export function createDefinitionSource(settings: DefinitionSourceSettings): DefinitionSource {
-    const jarPaths = settings.home === undefined ? [] : jarsOf(settings.home);
-    const jarSources = jarPaths.map(jar => new JarSource(jar));
-    const jars = firstOf(...jarSources);
+    return definitionSourceOf(settings, jarSourceOf);
+}
+
+/**
+ * @param folders The workspace folders with their settings.
+ * @param outside The settings of a document outside every workspace folder.
+ * @returns A source that finds a file as {@link createDefinitionSource} does, with the settings of
+ *   the workspace folder that contains the importing document, the innermost one if they are
+ *   nested, or with the settings outside every workspace folder. The settings of each workspace
+ *   folder can differ, e.g. in a workspace with several folders. Workspace folders with the same
+ *   installation share the jars, whose tables of contents are read once.
+ */
+export function createWorkspaceDefinitionSource(folders: readonly WorkspaceFolderSettings[],
+                                                outside: SearchPathSettings): DefinitionSource {
+    const jarsByHome = new Map<string, DefinitionSource>();
+    const sharedJarSourceOf = (home: string) => {
+        const jars = jarsByHome.get(home) ?? jarSourceOf(home);
+        jarsByHome.set(home, jars);
+
+        return jars;
+    };
+    const workspaceFolders = folders.map(entry => entry.folder);
+    const sourceOf = (settings: SearchPathSettings) => definitionSourceOf({ ...settings, workspaceFolders },
+                                                                          sharedJarSourceOf);
+    const sources = new Map(folders.map(entry => [resolve(entry.folder), sourceOf(entry.settings)]));
+    const outsideSource = sourceOf(outside);
 
     return {
-        async find(path: string, importer: URI): Promise<DefinitionFile | undefined> {
-            const folders = searchPathOf(settings, importer);
-            const folderSources = folders.map(folder => new FolderSource(folder));
-            const source = firstOf(...folderSources, jars);
+        find(path: string, importer: URI): Promise<DefinitionFile | undefined> {
+            const file = importer.scheme === 'file' ? importer.fsPath : undefined;
+            const folder = file === undefined ? undefined : workspaceFolderOf(file, workspaceFolders);
+            const source = folder === undefined ? outsideSource : sources.get(folder) ?? outsideSource;
 
             return source.find(path, importer);
         }
@@ -108,6 +146,25 @@ function contains(folder: string, file: string): boolean {
 }
 
 /**
+ * @param jarSourceOf The source of the jars of an installation.
+ * @returns A source that finds a file as {@link createDefinitionSource} does.
+ */
+function definitionSourceOf(settings: DefinitionSourceSettings,
+                            jarSourceOf: (home: string) => DefinitionSource): DefinitionSource {
+    const jars = settings.home === undefined ? firstOf() : jarSourceOf(settings.home);
+
+    return {
+        async find(path: string, importer: URI): Promise<DefinitionFile | undefined> {
+            const folders = searchPathOf(settings, importer);
+            const folderSources = folders.map(folder => new FolderSource(folder));
+            const source = firstOf(...folderSources, jars);
+
+            return source.find(path, importer);
+        }
+    };
+}
+
+/**
  * @returns The entries of the folder, none if it does not exist.
  */
 function entriesOf(folder: string): Dirent[] {
@@ -128,6 +185,22 @@ function foldersIn(folder: string): string[] {
 }
 
 /**
+ * @param home The installation of EvoAl, `evoal.home`.
+ * @param file The path of a file.
+ * @returns Whether the file is a jar of the installation whose files a definition source finds:
+ *   `modules/*.jar` or `plugins/<plugin>/*.jar`.
+ */
+export function isJarOf(home: string, file: string): boolean {
+    if(!file.endsWith('.jar')) {
+        return false;
+    }
+
+    const parts = relative(home, file).split(sep);
+
+    return (parts.length === 2 && parts[0] === 'modules') || (parts.length === 3 && parts[0] === 'plugins');
+}
+
+/**
  * @returns The jars of the installation, `modules/*.jar` and `plugins/<plugin>/*.jar`, in the order
  *   of their paths.
  */
@@ -138,6 +211,16 @@ function jarsOf(home: string): string[] {
     const plugins = foldersIn(pluginsFolder).flatMap(jarsIn);
 
     return [...modules, ...plugins];
+}
+
+/**
+ * @returns A source of the jars of the installation, each asked in the order of their paths. The
+ *   list of the jars is read now.
+ */
+function jarSourceOf(home: string): DefinitionSource {
+    const jarSources = jarsOf(home).map(jar => new JarSource(jar));
+
+    return firstOf(...jarSources);
 }
 
 /**
