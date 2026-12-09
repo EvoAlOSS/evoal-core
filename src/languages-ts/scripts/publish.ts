@@ -8,9 +8,10 @@
  *   yet, `@evoal/language` first. Before it publishes anything, also in a dry run, it packs the copies
  *   with `npm pack --dry-run` and fails if one lacks a file or contains a path that it has to leave out
  *   (`checkStaged`), so that a build with a missing artifact never publishes a version.
- *   Then it moves the dist-tag `develop` of a pipeline of `develop` to the published version, only to a
- *   newer pipeline (`moveDevelopTags`), but not in a dry run. The packages have to be built and bundled
- *   before. The workspace stays unchanged.
+ *   Then, for a pipeline of `develop` and not in a dry run, it waits until GitLab shows the dist-tag
+ *   `ci` of each package that it published (every 3 seconds, at most 60 seconds) and only then moves
+ *   the dist-tag `develop` to the published version, only to a newer pipeline (`finishPublication`).
+ *   The packages have to be built and bundled before. The workspace stays unchanged.
  *
  * The registry needs a token for publishing, which the job writes into the npm configuration of the
  *   user. Fails for another branch than `develop`, e.g. `release`, and for a version that the
@@ -26,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
     checkStaged,
-    moveDevelopTags,
+    finishPublication,
     type NpmResult,
     PACKAGES,
     publicationOf,
@@ -47,22 +48,17 @@ if(registry === undefined) {
 const publication = publicationOf(process.env);
 console.log(`Publishing ${publication.version} to ${registry}, ending with the dist-tag ${publication.distTag}`);
 const staged = mkdtempSync(join(tmpdir(), 'evoal-publish-'));
+let published: string[];
 try {
     stagePackages(ROOT, publication.version, staged);
     checkStaged(npm, staged);
     console.log(`The packed copies of ${PACKAGES.map(({ name }) => name).join(' and ')} contain their files.`);
-    publishMissing(npm, publication, staged, registry, console.log, dryRun);
+    published = publishMissing(npm, publication, staged, registry, console.log, dryRun);
 } finally {
     rmSync(staged, { recursive: true, force: true });
 }
 
-if(publication.distTag === 'develop') {
-    if(dryRun) {
-        console.log('A dry run does not move the dist-tag develop.');
-    } else {
-        moveDevelopTags(npm, publication.version, registry, console.log);
-    }
-}
+finishPublication(npm, publication, published, registry, console.log, sleep, dryRun);
 
 /**
  * @returns The result of npm with the arguments in the workspace. The output of `npm publish` and
@@ -82,4 +78,11 @@ function npm(npmArgs: readonly string[]): NpmResult {
     }
 
     return { status: result.status, stderr: result.stderr, stdout: result.stdout };
+}
+
+/**
+ * Blocks the script for the milliseconds: it runs npm synchronously as well.
+ */
+function sleep(milliseconds: number): void {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
 }

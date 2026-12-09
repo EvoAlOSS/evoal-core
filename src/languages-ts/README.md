@@ -278,17 +278,18 @@ The tests in `test/` of this folder cover the publishing (`scripts/packages.ts`)
 the dist-tag of a pipeline, the copies of the packages with their versions and the licence, the
 check of the packed copies (complete copies, a copy without `syntaxes/` or `out/index.d.ts`, one
 with the bundled language server), a retry that publishes only what the registry does not hold, a
-version found in another registry, and the dist-tag `develop`, which never moves back to an older
-pipeline, with the output of `npm dist-tag ls`, failures of npm and a `develop` that names a
-release. `npm run check-packages` copies both packages into a temporary folder with the version
-`<version>-check.0`, as `scripts/publish.ts` does, packs the copies and fails if a package contains
-the browser bundle or the bundled language server, or if it lacks its `README.md`, the licence,
-`main`, `types` or a path that `files` of its `package.json` names, as `scripts/publish.ts` checks
-before publishing. It installs the two archives into an empty project, checks that each
-`package.json` names the folder of its package in the GitHub mirror as its repository, that
-`@evoal/language-node` depends on `@evoal/language` of this exact version and that every source map
-contains its sources, and imports both packages there. It needs `npm run bundle` before, so that the
-left-out files exist. Neither script changes the files of the workspace.
+version found in another registry, the wait for the dist-tag `ci` of the published packages, and the
+dist-tag `develop`, which never moves back to an older pipeline, with the output of
+`npm dist-tag ls`, failures of npm and a `develop` that names a release. `npm run check-packages`
+copies both packages into a temporary folder with the version `<version>-check.0`, as
+`scripts/publish.ts` does, packs the copies and fails if a package contains the browser bundle or
+the bundled language server, or if it lacks its `README.md`, the licence, `main`, `types` or a path
+that `files` of its `package.json` names, as `scripts/publish.ts` checks before publishing. It
+installs the two archives into an empty project, checks that each `package.json` names the folder of
+its package in the GitHub mirror as its repository, that `@evoal/language-node` depends on
+`@evoal/language` of this exact version and that every source map contains its sources, and imports
+both packages there. It needs `npm run bundle` before, so that the left-out files exist. Neither
+script changes the files of the workspace.
 
 `@evoal/language` works in a browser: ESLint forbids imports of Node and VS Code in
 `language/src`, and the bundle fails if the package imports them. Of `@evoal/language-node`, only
@@ -361,16 +362,20 @@ organisation `evoal`). A version found in another registry, e.g. one published t
 fails the job.
 
 `develop` publishes with the dist-tag `ci` and then moves the dist-tag `develop`
-(`npm dist-tag add`) only if it names an older pipeline, by the pipeline number. It reads `develop`
-with `npm dist-tag ls`, not with `npm view`: GitLab may serve the package metadata of `npm view`
-from a cache that it rebuilds asynchronously after a publish or a change of a dist-tag, so a job
-that starts shortly after another could read an outdated `develop` and move it back. A package that
-the registry does not know yet, or that has no `develop`, counts as naming nothing. The job runs in
-the resource group `languages-ts-publish`, one job at a time, but GitLab may start the jobs of two
-pipelines in any order: a pipeline that finishes late does not move `develop` back. `ci` names the
-version that a pipeline of `develop` published last and is not meant for installing. A retry moves
-`develop` as well. If `npm dist-tag add` fails, the job fails after the publishing with a message
-that names the version and that the token of the job may lack the right to change dist-tags.
+(`npm dist-tag add`) only if it names an older pipeline, by the pipeline number. Before it reads
+`develop`, the job waits until `npm dist-tag ls` shows that `ci` names the version of each package
+that it published, every 3 seconds and at most 60 seconds: GitLab processes an npm upload
+asynchronously and answers E404 for a new package for a few seconds, and if the wait runs out, the
+job fails and a retry moves `develop`. It reads `develop` with `npm dist-tag ls`, not with
+`npm view`: GitLab may serve the package metadata of `npm view` from a cache that it rebuilds
+asynchronously after a publish or a change of a dist-tag, so a job that starts shortly after another
+could read an outdated `develop` and move it back. A package that the registry does not know yet, or
+that has no `develop`, counts as naming nothing. The job runs in the resource group
+`languages-ts-publish`, one job at a time, but GitLab may start the jobs of two pipelines in any
+order: a pipeline that finishes late does not move `develop` back. `ci` names the version that a
+pipeline of `develop` published last and is not meant for installing. A retry moves `develop` as
+well. If `npm dist-tag add` fails, the job fails after the publishing with a message that names the
+version and that the token of the job may lack the right to change dist-tags.
 
 The packages contain `out/` (the JavaScript with its types and source maps that contain the
 TypeScript sources), `@evoal/language` the TextMate grammars in `syntaxes/`, and each its short

@@ -2,8 +2,9 @@
  * The publishing of the npm packages `@evoal/language` and `@evoal/language-node` to core's npm
  *   registry (#392): the version and the dist-tag of a pipeline, the copies of the packages with the
  *   exact versions by which they refer to each other, the publishing of the packages that the registry
- *   does not hold yet after a check of the files of their packed copies, and the dist-tag `develop`,
- *   which never moves back to an older pipeline. `scripts/publish.ts` publishes,
+ *   does not hold yet after a check of the files of their packed copies, the wait until GitLab shows
+ *   the dist-tag `ci` of a published version, and the dist-tag `develop`, which never moves back to
+ *   an older pipeline. `scripts/publish.ts` publishes,
  *   `scripts/check-packages.ts` checks the packed packages.
  */
 import { copyFileSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
@@ -54,6 +55,26 @@ const WORKSPACE_FOLDER = 'src/languages-ts';
  *   later. The job moves `develop` afterwards with `npm dist-tag add`, only to a newer pipeline.
  */
 export const CI_DIST_TAG = 'ci';
+
+/**
+ * How long `waitForCiTags` waits until GitLab shows the dist-tag `ci` of a published version, in
+ *   milliseconds.
+ */
+export interface CiTagWait {
+    /** The time between two reads of the dist-tags. */
+    readonly interval: number;
+    /** The longest wait for all packages together. */
+    readonly timeout: number;
+}
+
+/**
+ * The wait for the dist-tag `ci`: GitLab processes an npm upload asynchronously, and `npm dist-tag`
+ *   answers E404 for the package for about 2 seconds after `npm publish`.
+ */
+export const CI_TAG_WAIT: CiTagWait = { interval: 3000, timeout: 60000 };
+
+/** Waits the milliseconds. */
+export type Sleep = (milliseconds: number) => void;
 
 /** The version and the dist-tag under which the packages of a pipeline are published. */
 export interface Publication {
@@ -293,6 +314,59 @@ export function movesDevelop(version: string, current: string): boolean {
 }
 
 /**
+ * Waits until `npm dist-tag ls` shows that the dist-tag `ci` of each package names the version, in
+ *   the order of the names: GitLab processes an npm upload asynchronously and creates the dist-tag a
+ *   few seconds after `npm publish`, and until then `npm dist-tag` answers E404 for a new package.
+ *   The job reads `develop` and moves it only after the wait. The resource group of the job runs one
+ *   publish job at a time, so no other job moves `ci` in the meantime.
+ *
+ * @param npm Runs npm.
+ * @param names The packages that the job published, as `publishMissing` returns them. A skipped
+ *   package is not waited for: its `ci` may name a newer pipeline after an earlier job.
+ * @param version The version of `develop` that the job published, e.g. `2027.4.0-dev.12`.
+ * @param registry The URL of the registry.
+ * @param log Reports a wait.
+ * @param sleep Waits between two reads.
+ * @param wait The time between two reads and the longest wait for all packages together.
+ * @throws Error If `ci` does not name the version of a package within the longest wait, with a
+ *   message that a retry of the job moves `develop`, or if npm fails for another reason than a
+ *   package that the registry does not show yet.
+ */
+export function waitForCiTags(npm: Npm,
+                              names: readonly string[],
+                              version: string,
+                              registry: string,
+                              log: (message: string) => void,
+                              sleep: Sleep,
+                              wait: CiTagWait = CI_TAG_WAIT): void {
+    let waited = 0;
+    for(const name of names) {
+        const waitedBefore = waited;
+        let current = distTagVersionOf(npm, name, CI_DIST_TAG, registry);
+        while(current !== version) {
+            if(waited + wait.interval > wait.timeout) {
+                const shown = current === '' ? 'shows no dist-tag ci' : `shows ci at ${current}`;
+                throw new Error(`${name}@${version} is published with the dist-tag ci, but GitLab has not shown it `
+                                + `after ${secondsOf(waited)} seconds (npm dist-tag ls ${shown}): GitLab processes `
+                                + 'an npm upload asynchronously. A retry of the job moves the dist-tag develop.');
+            }
+
+            if(waited === waitedBefore) {
+                log(`GitLab does not show the dist-tag ci of ${name} at ${version} yet, waiting.`);
+            }
+
+            sleep(wait.interval);
+            waited += wait.interval;
+            current = distTagVersionOf(npm, name, CI_DIST_TAG, registry);
+        }
+
+        if(waited > waitedBefore) {
+            log(`The dist-tag ci of ${name} names ${version} after ${secondsOf(waited - waitedBefore)} seconds.`);
+        }
+    }
+}
+
+/**
  * Moves the dist-tag `develop` of each package, in the order of `PACKAGES`, to the version, unless it
  *   names the version or a newer pipeline already, so that a pipeline of `develop` that finishes late
  *   does not move it back. A retry of the job moves it as well.
@@ -309,9 +383,45 @@ export function moveDevelopTags(npm: Npm, version: string, registry: string, log
 }
 
 /**
+ * Ends a publication after `publishMissing`. For `develop`, it waits until GitLab shows the dist-tag
+ *   `ci` of the packages that the job published (`waitForCiTags`) and then moves `develop`
+ *   (`moveDevelopTags`). A dry run publishes nothing and moves nothing. A tag ends with publishing:
+ *   `npm publish` set `latest`, and nothing reads the dist-tags afterwards.
+ *
+ * @param npm Runs npm.
+ * @param publication The version and the dist-tag.
+ * @param published The packages that `publishMissing` published.
+ * @param registry The URL of the registry.
+ * @param log Reports the wait and where `develop` moves or stays.
+ * @param sleep Waits between two reads of the dist-tags.
+ * @param dryRun Whether `publishMissing` only reported what it would publish.
+ * @throws Error As `waitForCiTags` and `moveDevelopTags` do.
+ */
+export function finishPublication(npm: Npm,
+                                  publication: Publication,
+                                  published: readonly string[],
+                                  registry: string,
+                                  log: (message: string) => void,
+                                  sleep: Sleep,
+                                  dryRun = false): void {
+    if(publication.distTag !== 'develop') {
+        return;
+    }
+
+    if(dryRun) {
+        log('A dry run does not move the dist-tag develop.');
+
+        return;
+    }
+
+    waitForCiTags(npm, published, publication.version, registry, log, sleep);
+    moveDevelopTags(npm, publication.version, registry, log);
+}
+
+/**
  * Publishes the packages in the order of `PACKAGES`, except those whose version the registry holds
  *   already, so that a retry of the job publishes only what is missing. A tag publishes with the
- *   dist-tag `latest`, `develop` with the dist-tag `ci` (`moveDevelopTags` moves `develop` afterwards).
+ *   dist-tag `latest`, `develop` with the dist-tag `ci` (`finishPublication` moves `develop` afterwards).
  *
  * @param npm Runs npm.
  * @param publication The version and the dist-tag.
@@ -319,7 +429,7 @@ export function moveDevelopTags(npm: Npm, version: string, registry: string, log
  * @param registry The URL of the registry.
  * @param log Reports what is published and skipped.
  * @param dryRun Whether npm only reports what it would publish (`npm publish --dry-run`).
- * @returns The names of the published packages.
+ * @returns The names of the published packages, in a dry run those that npm would publish.
  * @throws Error If npm fails.
  */
 export function publishMissing(npm: Npm,
@@ -462,11 +572,11 @@ export function namesRepositoryOf(manifest: Manifest, published: PublishedPackag
  *   a dist-tag, so a job that starts shortly after another could read an outdated `develop` and move
  *   it back.
  *
- * @returns The version that the dist-tag `develop` of the package names, empty if there is none or
- *   the registry does not know the package.
+ * @returns The version that the dist-tag of the package names, empty if there is none or the
+ *   registry does not know the package.
  * @throws Error If npm fails for another reason.
  */
-function developVersionOf(npm: Npm, name: string, registry: string): string {
+function distTagVersionOf(npm: Npm, name: string, distTag: string, registry: string): string {
     const result = npm(['dist-tag', 'ls', name, '--registry', registry]);
     if(result.status !== 0) {
         if(isNotFound(result)) {
@@ -478,7 +588,7 @@ function developVersionOf(npm: Npm, name: string, registry: string): string {
 
     const distTags = distTagsOf(result.stdout);
 
-    return distTags.get('develop') ?? '';
+    return distTags.get(distTag) ?? '';
 }
 
 /**
@@ -508,7 +618,7 @@ function moveDevelopTag(npm: Npm,
                         registry: string,
                         log: (message: string) => void): void {
     const id = `${name}@${version}`;
-    const current = developVersionOf(npm, name, registry);
+    const current = distTagVersionOf(npm, name, 'develop', registry);
     if(!movesDevelop(version, current)) {
         log(`The dist-tag develop of ${name} stays at ${current}, which is not older than ${version}.`);
 
@@ -545,6 +655,13 @@ function pipelineNumberOf(version: string): number {
     }
 
     return Number(match[1]);
+}
+
+/**
+ * @returns The milliseconds in seconds.
+ */
+function secondsOf(milliseconds: number): number {
+    return milliseconds / 1000;
 }
 
 /**

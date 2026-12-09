@@ -745,8 +745,11 @@ publish:github:
 ##   a pipeline that finishes late does not move it back. It
 ##   reads develop with npm dist-tag ls, since GitLab may
 ##   serve the package metadata of npm view from a cache that
-##   lags behind. The resource group runs one publish job at
-##   a time.
+##   lags behind. Before it reads develop, it waits until
+##   npm dist-tag ls shows ci at the version of each package
+##   that it published (every 3 s, at most 60 s): GitLab
+##   processes an upload asynchronously. The resource group
+##   runs one publish job at a time.
 ##
 ## A retry publishes only the packages that the registry does
 ##   not hold yet and moves develop. A version counts as held

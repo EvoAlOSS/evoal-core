@@ -9,6 +9,7 @@ import {
     checkStaged,
     excludedFilesOf,
     distTagsOf,
+    finishPublication,
     isInRegistry,
     isPublished,
     LICENCE_FILE,
@@ -25,6 +26,7 @@ import {
     publishMissing,
     sourcesWithoutContentOf,
     stagePackages,
+    waitForCiTags,
     withVersion
 } from '../scripts/packages.ts';
 
@@ -53,6 +55,12 @@ const FORBIDDEN: NpmResult = { status: 1, stdout: '', stderr: 'npm error code E4
  *   registry, moves the dist-tags on `npm dist-tag add` and records the commands.
  */
 class FakeRegistry {
+    /**
+     * The versions that the dist-tag `ci` of a package names on successive reads with
+     *   `npm dist-tag ls`, the last one on every later read. An empty version names none, e.g. while
+     *   GitLab processes the upload of a new package.
+     */
+    readonly ci = new Map<string, string[]>();
     readonly commands: string[][] = [];
     /** The version that the dist-tag `develop` of a package names. */
     readonly develop = new Map<string, string>();
@@ -100,18 +108,24 @@ class FakeRegistry {
         return DONE;
     }
 
-    /** @returns The output of `npm dist-tag ls`: `develop` if it is set and `latest` of a known package. */
+    /**
+     * @returns The output of `npm dist-tag ls`: `ci` and `develop` if they are set and `latest` of a
+     *   known package.
+     */
     private distTagsOf(name: string): NpmResult {
+        const ciVersions = this.ci.get(name) ?? [];
+        const ci = (ciVersions.length > 1 ? ciVersions.shift() : ciVersions[0]) ?? '';
         const develop = this.develop.get(name);
         const knownName = this.isKnown(name);
-        if(develop === undefined && !knownName) {
+        if(ci === '' && develop === undefined && !knownName) {
             return NOT_FOUND;
         }
 
+        const ciLine = ci === '' ? '' : `ci: ${ci}\n`;
         const developLine = develop === undefined ? '' : `develop: ${develop}\n`;
         const latestLine = knownName ? 'latest: 2026.10.0\n' : '';
 
-        return { status: 0, stdout: developLine + latestLine, stderr: '' };
+        return { status: 0, stdout: ciLine + developLine + latestLine, stderr: '' };
     }
 
     private isKnown(name: string): boolean {
@@ -689,6 +703,177 @@ describe('given the dist-tags develop of a registry', () => {
                              + 'is not moved. Set it by hand with npm dist-tag add.');
         expect(fake.distTags).toEqual([]);
         expect([...fake.develop.values()]).toEqual(['2027.4.0', '2027.4.0']);
+    });
+});
+
+describe('given a version of develop that the job published', () => {
+    const publication = { distTag: 'develop', version: '2027.4.0-dev.5' } as const;
+    const names = PACKAGES.map(({ name }) => name);
+
+    let fake: FakeRegistry;
+    let messages: string[];
+    let sleeps: number[];
+
+    beforeEach(() => {
+        fake = new FakeRegistry(new Set());
+        messages = [];
+        sleeps = [];
+    });
+
+    /** Ends the publication of the packages with the fake registry, recording the sleeps and messages. */
+    function finish(published: readonly string[], dryRun = false): void {
+        finishPublication(fake.npm, publication, published, REGISTRY, message => messages.push(message),
+                          milliseconds => sleeps.push(milliseconds), dryRun);
+    }
+
+    /** @returns The `npm dist-tag ls` commands. */
+    function reads(): string[][] {
+        return fake.commands.filter(command => command[0] === 'dist-tag' && command[1] === 'ls');
+    }
+
+    test('develop moves without a wait if GitLab shows ci at once', () => {
+        // given
+        names.forEach(name => fake.ci.set(name, [publication.version]));
+
+        // when
+        finish(names);
+
+        // then
+        expect(sleeps).toEqual([]);
+        expect([...fake.develop.values()]).toEqual([publication.version, publication.version]);
+        expect(messages).toEqual([
+            'The dist-tag develop of @evoal/language moved from nothing to 2027.4.0-dev.5.',
+            'The dist-tag develop of @evoal/language-node moved from nothing to 2027.4.0-dev.5.'
+        ]);
+    });
+
+    test('develop moves after two sleeps if the registry does not know the new package twice', () => {
+        // given
+        fake.ci.set('@evoal/language', ['', '', publication.version]);
+        fake.ci.set('@evoal/language-node', [publication.version]);
+
+        // when
+        finish(names);
+
+        // then
+        expect(sleeps).toEqual([3000, 3000]);
+        const read = ['dist-tag', 'ls', '@evoal/language', '--registry', REGISTRY];
+        expect(reads().slice(0, 3)).toEqual([read, read, read]);
+        expect([...fake.develop.values()]).toEqual([publication.version, publication.version]);
+        expect(messages.slice(0, 3)).toEqual([
+            'GitLab does not show the dist-tag ci of @evoal/language at 2027.4.0-dev.5 yet, waiting.',
+            'The dist-tag ci of @evoal/language names 2027.4.0-dev.5 after 6 seconds.',
+            'The dist-tag develop of @evoal/language moved from nothing to 2027.4.0-dev.5.'
+        ]);
+    });
+
+    test('the job waits while ci names the version of the previous pipeline', () => {
+        // given
+        names.forEach(name => fake.ci.set(name, ['2027.4.0-dev.4', publication.version]));
+        names.forEach(name => fake.develop.set(name, '2027.4.0-dev.4'));
+
+        // when
+        finish(names);
+
+        // then
+        expect(sleeps).toEqual([3000, 3000]);
+        expect([...fake.develop.values()]).toEqual([publication.version, publication.version]);
+    });
+
+    test('a wait that runs out fails with the published version and moves nothing', () => {
+        // given
+        fake.ci.set('@evoal/language', ['']);
+
+        // when
+        const finishing = () => finish(names);
+
+        // then
+        expect(finishing).toThrow('@evoal/language@2027.4.0-dev.5 is published with the dist-tag ci, but GitLab has '
+                                  + 'not shown it after 60 seconds (npm dist-tag ls shows no dist-tag ci): GitLab '
+                                  + 'processes an npm upload asynchronously. A retry of the job moves the dist-tag '
+                                  + 'develop.');
+        expect(sleeps).toEqual(Array(20).fill(3000));
+        expect(reads()).toHaveLength(21);
+        expect(fake.distTags).toEqual([]);
+    });
+
+    test('a wait that runs out names the version that ci shows', () => {
+        // given
+        fake.ci.set('@evoal/language', ['2027.4.0-dev.4']);
+
+        // when
+        const wait = { interval: 1000, timeout: 2500 };
+        const waiting = () => waitForCiTags(fake.npm, names, publication.version, REGISTRY, () => undefined,
+                                            milliseconds => sleeps.push(milliseconds), wait);
+
+        // then
+        expect(waiting).toThrow('GitLab has not shown it after 2 seconds (npm dist-tag ls shows ci at '
+                                + '2027.4.0-dev.4)');
+        expect(sleeps).toEqual([1000, 1000]);
+    });
+
+    test('the longest wait counts for all packages together', () => {
+        // given
+        fake.ci.set('@evoal/language', ['', publication.version]);
+        fake.ci.set('@evoal/language-node', ['', '', publication.version]);
+
+        // when
+        const wait = { interval: 1000, timeout: 2000 };
+        const waiting = () => waitForCiTags(fake.npm, names, publication.version, REGISTRY, () => undefined,
+                                            milliseconds => sleeps.push(milliseconds), wait);
+
+        // then
+        expect(waiting).toThrow('@evoal/language-node@2027.4.0-dev.5 is published with the dist-tag ci, but GitLab '
+                                + 'has not shown it after 2 seconds');
+        expect(sleeps).toEqual([1000, 1000]);
+    });
+
+    test('a skipped package is not waited for, also if its ci names a newer pipeline', () => {
+        // given
+        fake.ci.set('@evoal/language', ['2027.4.0-dev.6']);
+        fake.develop.set('@evoal/language', '2027.4.0-dev.6');
+        fake.ci.set('@evoal/language-node', [publication.version]);
+
+        // when
+        finish(['@evoal/language-node']);
+
+        // then
+        expect(sleeps).toEqual([]);
+        expect(fake.develop.get('@evoal/language')).toBe('2027.4.0-dev.6');
+        expect(fake.develop.get('@evoal/language-node')).toBe(publication.version);
+    });
+
+    test('a failed npm dist-tag ls fails the wait', () => {
+        // given
+        const failing = new FakeRegistry(new Set(), { failing: 'dist-tag ls' });
+
+        // when
+        const waiting = () => waitForCiTags(failing.npm, names, publication.version, REGISTRY, () => undefined,
+                                            milliseconds => sleeps.push(milliseconds));
+
+        // then
+        expect(waiting).toThrow('npm dist-tag ls of @evoal/language failed: npm error code E403');
+        expect(sleeps).toEqual([]);
+    });
+
+    test('a dry run neither waits nor moves develop', () => {
+        // when
+        finish(names, true);
+
+        // then
+        expect(fake.commands).toEqual([]);
+        expect(sleeps).toEqual([]);
+        expect(messages).toEqual(['A dry run does not move the dist-tag develop.']);
+    });
+
+    test('a tag neither waits nor moves a dist-tag after publishing', () => {
+        // when
+        finishPublication(fake.npm, { distTag: 'latest', version: '2027.4.0' }, names, REGISTRY, () => undefined,
+                          milliseconds => sleeps.push(milliseconds));
+
+        // then
+        expect(fake.commands).toEqual([]);
+        expect(sleeps).toEqual([]);
     });
 });
 
