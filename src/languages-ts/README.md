@@ -231,6 +231,7 @@ npm run build     # generate and compile
 npm run lint      # type check and ESLint
 npm test          # Vitest
 npm run bundle    # bundle @evoal/language for the browser and the language server for Node
+npm run check-packages  # pack both packages, install them into an empty project and import them
 ```
 
 The tests parse every DSL file of the repository (`git ls-files`) and expect no syntax error, except
@@ -273,6 +274,22 @@ timeout. The tests of the document builder check that a build that is cancelled 
 found other files links the document again in the next build. The tests of the licence check cover
 an accepted id, an expression, a missing licence, a licence object, a name and an id without a text.
 
+The tests in `test/` of this folder cover the publishing (`scripts/packages.ts`): the version and
+the dist-tag of a pipeline, the copies of the packages with their versions and the licence, the
+check of the packed copies (complete copies, a copy without `syntaxes/` or `out/index.d.ts`, one
+with the bundled language server), a retry that publishes only what the registry does not hold, a
+version found in another registry, and the dist-tag `develop`, which never moves back to an older
+pipeline, with the output of `npm dist-tag ls`, failures of npm and a `develop` that names a
+release. `npm run check-packages` copies both packages into a temporary folder with the version
+`<version>-check.0`, as `scripts/publish.ts` does, packs the copies and fails if a package contains
+the browser bundle or the bundled language server, or if it lacks its `README.md`, the licence,
+`main`, `types` or a path that `files` of its `package.json` names, as `scripts/publish.ts` checks
+before publishing. It installs the two archives into an empty project, checks that each
+`package.json` names the folder of its package in the GitHub mirror as its repository, that
+`@evoal/language-node` depends on `@evoal/language` of this exact version and that every source map
+contains its sources, and imports both packages there. It needs `npm run bundle` before, so that the
+left-out files exist. Neither script changes the files of the workspace.
+
 `@evoal/language` works in a browser: ESLint forbids imports of Node and VS Code in
 `language/src`, and the bundle fails if the package imports them. Of `@evoal/language-node`, only
 the language server is bundled.
@@ -280,10 +297,14 @@ the language server is bundled.
 CI runs these steps in the job `languages-ts:build` of the branch and merge request pipelines that
 change `src/languages-ts`, the `.ecore` files of `de.evoal.languages.models`, the DSL files of
 `src/evoal` (`src/evoal/**/*.{dl,ddl,ol,generator,mll}`), the licence texts of core.main, against
-which the bundle checks the licences of the npm packages, or `.gitlab-ci.yml`. On `develop`,
-`release` and tags, the job builds and bundles without lint and tests (`LANGUAGES_TS_TESTS=false`),
-since the merge request tested the same tree. The job sets `EVOAL_SERVER_VERSION` to the Maven
-version of the pipeline. Its artifacts are the language server and its SBOM:
+which the bundle checks the licences of the npm packages, or `.gitlab-ci.yml`. There it also runs
+`npm run check-packages`. On `develop`, `release` and tags, the job builds and bundles without lint
+and tests (`LANGUAGES_TS_TESTS=false`), since the merge request tested the same tree. The job sets
+`EVOAL_SERVER_VERSION` to the Maven version of the pipeline. Its artifacts are the built packages
+(`language/out`, `language/syntaxes` and `language-node/out`), with the language server and its
+SBOM:
+
+- `languages-ts:publish` publishes the packages (see "Publishing").
 
 - `evoal:release` runs `ci/create-release.sh --with-language-server`, which copies the server and its
   SBOM into the release as `language-server/` and fails without them. `ReleaseFiles` of core.main
@@ -300,5 +321,93 @@ Without a local Node, the same steps run in Docker as the current user:
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$PWD/../..":/repo -w /repo/src/languages-ts node:24-bookworm \
-  sh -c 'npm ci && npm run build && npm run lint && npm test && npm run bundle'
+  sh -c 'npm ci && npm run build && npm run lint && npm test && npm run bundle && npm run check-packages'
 ```
+
+## Publishing
+
+The CI job `languages-ts:publish` publishes `@evoal/language` and `@evoal/language-node` to the npm
+registry of core (`https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/npm/`):
+
+| Pipeline | Version | Dist-tag |
+|---|---|---|
+| Push to `develop` that changes `src/languages-ts` or the `.ecore` files of `de.evoal.languages.models` | `2027.4.0-dev.<n>`: the release version of the Maven version (`2027.4.0` of `2027.4.0-rc1-SNAPSHOT`) and the number of the pipeline in the project (`CI_PIPELINE_IID`) | `ci`, then `develop` moves to it unless it names a newer pipeline |
+| Tag, e.g. `2027.4.0` | the tag | `latest` |
+
+The branch `release`, other branches and merge requests publish nothing. A tag that is not a plain
+release version `N.N.N` (e.g. `2027.4.0-test.1`), or that differs from `MAVEN_VERSION` of
+`.gitlab-ci.yml`, fails the job on purpose and publishes nothing: the packages would otherwise carry
+a version that differs from the one their language server reports.
+
+On a tag, the job publishes only after the GitLab release, the job `publish`, which runs after
+`evoal:release` and `publish:check-packages`. An npm version is permanent: a tag that is set again
+on a fixed commit would otherwise leave npm with the packages of the old commit. If `publish` fails,
+retry it, then `languages-ts:publish`.
+
+The job takes the packages that `languages-ts:build` built in the same pipeline.
+`scripts/publish.ts` copies both into a temporary folder and sets there the version, and the
+dependency of `@evoal/language-node` on `@evoal/language` to the same exact version, so that the two
+always come from the same pipeline. Before it publishes anything, also in a dry run, it packs the
+copies with `npm pack --dry-run` and fails if a copy lacks its `README.md`, the licence, `main`,
+`types` or a path that `files` of its `package.json` names (a folder such as `syntaxes/` has to
+contribute a file), or if it contains the browser bundle or the bundled language server: a published
+version is permanent, so a build whose artifacts went missing must not publish it. The files of the
+workspace stay unchanged: the committed version stays that of the next release, and the package lock
+is not changed. It publishes `@evoal/language` first and skips a package whose version the registry
+holds already (`npm view`), so that a retry of the job publishes only what is missing. A version
+counts as held only if its archive lies in the registry of core: GitLab forwards requests for
+packages that it does not know to npmjs.org, where EvoAl holds the scope `@evoal` (the npm
+organisation `evoal`). A version found in another registry, e.g. one published there by hand, still
+fails the job.
+
+`develop` publishes with the dist-tag `ci` and then moves the dist-tag `develop`
+(`npm dist-tag add`) only if it names an older pipeline, by the pipeline number. It reads `develop`
+with `npm dist-tag ls`, not with `npm view`: GitLab may serve the package metadata of `npm view`
+from a cache that it rebuilds asynchronously after a publish or a change of a dist-tag, so a job
+that starts shortly after another could read an outdated `develop` and move it back. A package that
+the registry does not know yet, or that has no `develop`, counts as naming nothing. The job runs in
+the resource group `languages-ts-publish`, one job at a time, but GitLab may start the jobs of two
+pipelines in any order: a pipeline that finishes late does not move `develop` back. `ci` names the
+version that a pipeline of `develop` published last and is not meant for installing. A retry moves
+`develop` as well. If `npm dist-tag add` fails, the job fails after the publishing with a message
+that names the version and that the token of the job may lack the right to change dist-tags.
+
+The packages contain `out/` (the JavaScript with its types and source maps that contain the
+TypeScript sources), `@evoal/language` the TextMate grammars in `syntaxes/`, and each its short
+`README.md` (in its folder here) and core's licence as `LICENSE`, which `scripts/publish.ts` copies
+from `LICENSE.md` of the repository into the copies. Their `package.json` names the GitHub mirror
+`EvoAlOSS/evoal-core` with the folder of the package as `repository`, its issues as `bugs` and this
+folder on `develop` as `homepage`. They leave out the browser bundle (`out/browser/`), the bundled
+language server (`out/language-server/`) and its SBOM, which bundle other npm packages: the release
+packages of EvoAl ship the server with the licences of these packages. The language server in
+`@evoal/language-node` reports the Maven version of the pipeline that built it, e.g.
+`2027.4.0-rc1-SNAPSHOT` for `2027.4.0-dev.<n>`.
+
+### Installing
+
+The registry is public, so installing needs no token. A project names the registry of the scope
+`@evoal` in its `.npmrc`:
+
+```ini
+@evoal:registry=https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/npm/
+```
+
+Then `npm install @evoal/language-node` installs the latest release with the `@evoal/language` of
+the same version, and `npm install @evoal/language-node@develop` the latest build of `develop`.
+Until the first release, 2027.4.0, install with `@develop`.
+
+### Local work with `npm link`
+
+A project, e.g. the VS Code extension, uses the packages of a core checkout through `npm link`.
+Build them first (`npm ci` and `npm run build` in this folder), then:
+
+```bash
+# in src/languages-ts/language and in src/languages-ts/language-node of the core checkout
+npm link
+# in the project that uses the packages
+npm link @evoal/language @evoal/language-node
+```
+
+The project then uses the `out/` folders of the checkout, so a change needs `npm run build` again.
+The linked packages take their npm packages, e.g. Langium, from the checkout. An `npm install` in
+the project replaces the links with the packages from the registry.

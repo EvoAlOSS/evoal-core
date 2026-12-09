@@ -3,11 +3,22 @@
     "version": "2027.4.0",
     "description": "EvoAl's languages for Langium in Node: the language server, and the files of imported modules from folders and the jars of an installation.",
     "license": "Apache-2.0",
+    "homepage": "https://github.com/EvoAlOSS/evoal-core/tree/develop/src/languages-ts",
+    "bugs": {
+        "url": "https://github.com/EvoAlOSS/evoal-core/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/EvoAlOSS/evoal-core.git",
+        "directory": "src/languages-ts/language-node"
+    },
     "type": "module",
     "main": "./out/index.js",
     "types": "./out/index.d.ts",
     "files": [
-        "out"
+        "out",
+        "!out/language-server",
+        "!out/language-server.cdx.json"
     ],
     "scripts": {
         "build": "node scripts/write-version.ts && tsc -p tsconfig.build.json",

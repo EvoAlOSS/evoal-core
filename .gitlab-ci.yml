@@ -22,8 +22,10 @@
 #                            packages), evoal:release (one build without
 #                            tests: deploy and the four platform packages),
 #                            pages, github:lfs. develop also
-#                            evoal:dependency-scanning, release and tags also
-#                            evoal:package-smoke-test, image:evoal and
+#                            evoal:dependency-scanning, develop (only if the
+#                            npm packages or the .ecore files changed) and
+#                            tags also languages-ts:publish, release and tags
+#                            also evoal:package-smoke-test, image:evoal and
 #                            image:evoal:github, tags also release-notes,
 #                            publish:check-packages, publish and publish:github
 #
@@ -35,9 +37,17 @@
 #   tests parse, link and check) or this file. Its test starts the bundled
 #   language server. On develop, release and tags it builds without tests,
 #   for the language server that evoal:release puts into the packages
-#   (language-server/main.cjs) and for the dependency scanning of its npm
-#   packages. The server reports the Maven version of the pipeline
-#   (MAVEN_VERSION). MR 4 of #392 adds publishing.
+#   (language-server/main.cjs), for the dependency scanning of its npm
+#   packages and for languages-ts:publish. The server reports the Maven version
+#   of the pipeline (MAVEN_VERSION). languages-ts:publish publishes the npm
+#   packages @evoal/language and @evoal/language-node to the npm registry of
+#   this project: from develop as <version>-dev.<pipeline number> with the
+#   dist-tag ci and then moves the dist-tag develop to it unless develop names
+#   a newer pipeline, from tags with the version of the tag as latest, only
+#   after the GitLab release (publish), since an npm version is permanent. A
+#   tag that is not N.N.N or not equal to MAVEN_VERSION fails the job. Branch
+#   and merge request pipelines check that the packed packages install and
+#   load and that their source maps contain the TypeScript sources.
 #
 # Every test runs once before the merge: the project merges fast-forward only,
 #   so the last merge request pipeline tests the tree that lands on develop, and
@@ -307,7 +317,9 @@ dsl:deploy:
 ##   which fails if the package imports Node or VS Code, and
 ##   bundle the language server for Node with the licences and
 ##   the SBOM of its npm packages. The server reports the Maven
-##   version of the pipeline (EVOAL_SERVER_VERSION).
+##   version of the pipeline (EVOAL_SERVER_VERSION). With the
+##   tests, it also packs the npm packages, installs them into
+##   an empty project and imports them (check-packages).
 ##
 ## Situations
 ##   - feature branch, draft and merge request pipelines that
@@ -319,7 +331,8 @@ dsl:deploy:
 ##     develop), so that the tests run once before the merge
 ##   - develop, release and tags, without lint and tests (the
 ##     merge request tested the same tree): the language server
-##     for evoal:release and the dependency scanning. Not
+##     for evoal:release and the dependency scanning, and the
+##     built packages for languages-ts:publish. Not
 ##     interruptible there, as evoal:release and dsl:deploy, so
 ##     that a new commit does not cancel the build that the
 ##     release of the pipeline needs
@@ -359,13 +372,16 @@ languages-ts:build:
     - if [ "${LANGUAGES_TS_TESTS:-true}" = "true" ]; then npm run lint; fi
     - if [ "${LANGUAGES_TS_TESTS:-true}" = "true" ]; then npm test; fi
     - npm run bundle
-  # the bundled language server with the licences of its npm packages (for
-  #   evoal:release) and their SBOM (for evoal:dependency-scanning)
+    - if [ "${LANGUAGES_TS_TESTS:-true}" = "true" ]; then npm run check-packages; fi
+  # the built packages (for languages-ts:publish) with the bundled language
+  #   server, the licences of its npm packages (for evoal:release) and their
+  #   SBOM (for evoal:dependency-scanning) in language-node/out
   artifacts:
     expire_in: "7 days"
     paths:
-      - src/languages-ts/language-node/out/language-server/
-      - src/languages-ts/language-node/out/language-server.cdx.json
+      - src/languages-ts/language/out/
+      - src/languages-ts/language/syntaxes/
+      - src/languages-ts/language-node/out/
 
 ###############################################################################
 # EvoAl
@@ -705,6 +721,89 @@ publish:github:
   timeout: 30m
   script:
     - ci/publish-github-release.sh "$CI_COMMIT_TAG" release_notes.md
+
+#############################################################
+## Publish the npm packages @evoal/language and
+##   @evoal/language-node, which languages-ts:build built, to
+##   the npm registry of this project (scripts/publish.ts in
+##   src/languages-ts): from develop as <release version of
+##   MAVEN_VERSION>-dev.<CI_PIPELINE_IID> with the dist-tag
+##   ci, to which it then moves the dist-tag develop, from
+##   tags with the version of the tag and the dist-tag
+##   latest. A tag that is not a plain release version
+##   N.N.N, or that differs from MAVEN_VERSION, fails the job
+##   on purpose: it publishes nothing. @evoal/language-node
+##   depends on @evoal/language of the same exact version.
+##   The script publishes copies of the packages from a
+##   temporary folder, and nothing if a packed copy lacks a
+##   file that its package.json names or contains one that it
+##   leaves out.
+##
+## develop publishes with the dist-tag ci and then moves the
+##   dist-tag develop with npm dist-tag add, only if develop
+##   names an older pipeline (lower CI_PIPELINE_IID), so that
+##   a pipeline that finishes late does not move it back. It
+##   reads develop with npm dist-tag ls, since GitLab may
+##   serve the package metadata of npm view from a cache that
+##   lags behind. The resource group runs one publish job at
+##   a time.
+##
+## A retry publishes only the packages that the registry does
+##   not hold yet and moves develop. A version counts as held
+##   only if its archive lies in this registry: GitLab
+##   forwards requests for unknown packages to npmjs.org,
+##   where EvoAl holds the scope @evoal (the npm organisation
+##   evoal). A version found in another registry, e.g. one
+##   published there by hand, still fails the job.
+##
+## The npm configuration of the job names CI_JOB_TOKEN, which
+##   npm reads when it runs, so that no file holds the token.
+##   The registry is public: installing needs no token.
+##
+## A tag publishes only after the GitLab release (the job
+##   publish, which runs after evoal:release and
+##   publish:check-packages), since an npm version is
+##   permanent: a tag that is set again on a fixed commit
+##   would otherwise leave npm with the packages of the old
+##   one. If publish fails, retry it, then this job.
+##
+## Situations
+##   - develop, if the push changes src/languages-ts or the
+##     .ecore files of de.evoal.languages.models (the DSL files
+##     of src/evoal, the licence texts of core.main and this
+##     file change nothing that is published)
+##   - tags, after publish
+##   Never release, whose packages are those of develop, and
+##   never branch or merge request pipelines.
+##
+languages-ts:publish:
+  stage: Release
+  image: docker.io/library/node:24-bookworm
+  interruptible: false
+  rules:
+    - if: ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
+          $CI_COMMIT_BRANCH == "develop"
+      changes:
+        paths:
+          - src/languages-ts/**/*
+          - src/languages/de.evoal.languages.models/model/*.ecore
+    - if: $CI_COMMIT_TAG
+  # publish runs in tag pipelines only, develop has no GitLab release
+  needs:
+    - job: languages-ts:build
+      artifacts: true
+    - job: publish
+      artifacts: false
+      optional: true
+  resource_group: languages-ts-publish
+  timeout: 10m
+  variables:
+    NPM_REGISTRY: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+  script:
+    # npm reads the token from CI_JOB_TOKEN: //<host>/api/v4/projects/<id>/packages/npm/:_authToken=${CI_JOB_TOKEN}
+    - 'echo "${NPM_REGISTRY#*:}:_authToken=\${CI_JOB_TOKEN}" > ~/.npmrc'
+    - cd src/languages-ts
+    - node scripts/publish.ts "$NPM_REGISTRY"
 
 #############################################################
 ## Push the Git LFS objects to GitHub, the public mirror

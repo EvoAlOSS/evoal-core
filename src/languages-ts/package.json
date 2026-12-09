@@ -8,14 +8,18 @@
     ],
     "scripts": {
         "build": "npm run build --workspaces",
-        "lint": "npm run lint --workspaces",
-        "test": "npm run test --workspaces",
-        "bundle": "npm run bundle --workspaces --if-present"
+        "lint": "npm run lint --workspaces && tsc --noEmit && eslint scripts test",
+        "test": "npm run test --workspaces && vitest run --dir test",
+        "bundle": "npm run bundle --workspaces --if-present",
+        "check-packages": "node scripts/check-packages.ts"
     },
     "devDependencies": {
         "@eslint/js": "~10.0.1",
+        "@types/node": "~24.19.4",
         "eslint": "~10.16.0",
-        "typescript-eslint": "~8.75.0"
+        "typescript": "~6.0.3",
+        "typescript-eslint": "~8.75.0",
+        "vitest": "~5.1.2"
     },
     "engines": {
         "node": ">=24"

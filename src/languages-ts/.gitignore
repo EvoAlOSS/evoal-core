@@ -3,3 +3,5 @@ node_modules/
 out/
 generated/
 syntaxes/
+# a local npm configuration, which may hold a token for the registry
+.npmrc

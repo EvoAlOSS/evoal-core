@@ -3,11 +3,21 @@
     "version": "2027.4.0",
     "description": "The grammars, value converters, scopes (name linking), checks and completion of EvoAl's languages for Langium.",
     "license": "Apache-2.0",
+    "homepage": "https://github.com/EvoAlOSS/evoal-core/tree/develop/src/languages-ts",
+    "bugs": {
+        "url": "https://github.com/EvoAlOSS/evoal-core/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/EvoAlOSS/evoal-core.git",
+        "directory": "src/languages-ts/language"
+    },
     "type": "module",
     "main": "./out/index.js",
     "types": "./out/index.d.ts",
     "files": [
         "out",
+        "!out/browser",
         "syntaxes"
     ],
     "scripts": {

@@ -1,0 +1,183 @@
+/**
+ * Checks that the npm packages `@evoal/language` and `@evoal/language-node` can be published and
+ *   installed, as `scripts/publish.ts` publishes them: copies both into a temporary folder with the
+ *   version `<version of @evoal/language>-check.0`, as `stagePackages` of `scripts/packages.ts` does
+ *   for publishing, packs the copies, installs the two archives into an empty project and imports both
+ *   packages there. Fails if a package contains a path that it has to leave out (the browser bundle,
+ *   the bundled language server and its SBOM), if it lacks its `README.md`, the licence, `main`,
+ *   `types` or a path that `files` of its `package.json` names (`checkPacked`, as `scripts/publish.ts`
+ *   checks before publishing), if its `package.json` does not name its folder in the GitHub mirror as
+ *   its repository, if the installed packages do not refer to each other by this version, if a source
+ *   map of an installed package lacks the content of a source, or if an import fails. The packages
+ *   have to be built and bundled before. The workspace stays unchanged.
+ *
+ * Usage: node scripts/check-packages.ts
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+    checkPacked,
+    type Manifest,
+    namesRepositoryOf,
+    PACKAGES,
+    type PackedPackage,
+    type SourceMap,
+    sourcesWithoutContentOf,
+    stagePackages
+} from './packages.ts';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** Imports both packages and checks that they export their main functions. */
+const IMPORTS = `
+const language = await import('@evoal/language');
+const node = await import('@evoal/language-node');
+const functions = {
+    createEvoalServices: language.createEvoalServices,
+    createDefinitionSource: node.createDefinitionSource,
+    startEvoalLanguageServer: node.startEvoalLanguageServer
+};
+for(const [name, value] of Object.entries(functions)) {
+    if(typeof value !== 'function') {
+        throw new Error(name + ' is not exported.');
+    }
+}`;
+
+const version = `${manifestOf(join(ROOT, PACKAGES[0].folder)).version}-check.0`;
+const folder = mkdtempSync(join(tmpdir(), 'evoal-packages-'));
+try {
+    const staged = join(folder, 'staged');
+    stagePackages(ROOT, version, staged);
+    const packed = pack(staged, join(folder, 'packs'));
+    checkPacked(packed, published => manifestOf(join(staged, published.folder)));
+
+    const project = join(folder, 'project');
+    mkdirSync(project);
+    writeFileSync(join(project, 'package.json'), JSON.stringify({ name: 'check', private: true, type: 'module' }));
+    run('npm', ['install', '--no-audit', '--no-fund', '--prefer-offline',
+                ...packed.map(archive => join(folder, 'packs', archive.filename))], project);
+    checkInstalled(project);
+    checkRepositories(project);
+    checkSourceMaps(project);
+    run(process.execPath, ['--input-type=module', '--eval', IMPORTS], project);
+    console.log(`The packages ${PACKAGES.map(published => published.name).join(' and ')} ${version} install and load.`);
+} finally {
+    rmSync(folder, { recursive: true, force: true });
+}
+
+/**
+ * @throws Error If an installed package does not have the version, if `@evoal/language-node` does
+ *   not depend on `@evoal/language` of this exact version, or if it has a copy of its own.
+ */
+function checkInstalled(project: string): void {
+    const names = new Set(PACKAGES.map(published => published.name));
+    for(const { name } of PACKAGES) {
+        const installed = join(project, 'node_modules', name);
+        const manifest = manifestOf(installed);
+        const wrong = Object.entries(manifest.dependencies ?? {})
+                            .filter(([dependency, range]) => names.has(dependency) && range !== version);
+        if(manifest.version !== version || wrong.length > 0) {
+            throw new Error(`The installed package ${name} has the version ${manifest.version} and the dependencies `
+                            + `${JSON.stringify(manifest.dependencies)}, expected ${version}.`);
+        }
+
+        const copies = [...names].filter(dependency => existsSync(join(installed, 'node_modules', dependency)));
+        if(copies.length > 0) {
+            throw new Error(`The installed package ${name} has its own copy of ${copies.join(', ')}.`);
+        }
+    }
+}
+
+/**
+ * @throws Error If the `package.json` of an installed package does not name the GitHub mirror of core
+ *   and the folder of the package as its repository.
+ */
+function checkRepositories(project: string): void {
+    for(const published of PACKAGES) {
+        const manifest = manifestOf(join(project, 'node_modules', published.name));
+        if(!namesRepositoryOf(manifest, published)) {
+            throw new Error(`The installed package ${published.name} has the repository `
+                            + `${JSON.stringify(manifest.repository)}, expected its folder in the GitHub mirror.`);
+        }
+    }
+}
+
+/**
+ * Checks the source maps of the installed packages, without those of the npm packages in a nested
+ *   `node_modules`.
+ *
+ * @throws Error If an installed package has no source map, or if a source map lacks the content of a
+ *   source: the packages leave out `src/`, so the maps have to contain their sources.
+ */
+function checkSourceMaps(project: string): void {
+    for(const { name } of PACKAGES) {
+        const installed = join(project, 'node_modules', name);
+        const maps = readdirSync(installed, { recursive: true, encoding: 'utf-8' })
+                         .filter(path => path.endsWith('.js.map'))
+                         .filter(path => !isInNodeModules(path));
+        if(maps.length === 0) {
+            throw new Error(`The installed package ${name} has no source map.`);
+        }
+
+        const incomplete = maps.filter(path => sourcesWithoutContentOf(sourceMapOf(join(installed, path))).length > 0);
+        if(incomplete.length > 0) {
+            throw new Error(`The source maps ${incomplete.join(', ')} of ${name} lack the content of their sources.`);
+        }
+    }
+}
+
+/**
+ * @param path A path relative to the folder of an installed package.
+ * @returns Whether the path lies in a nested `node_modules`, i.e. in another npm package.
+ */
+function isInNodeModules(path: string): boolean {
+    return path.split(sep).includes('node_modules');
+}
+
+/**
+ * @returns The version, the dependencies and the repository of the `package.json` in the folder.
+ */
+function manifestOf(packageFolder: string): Manifest {
+    return JSON.parse(readFileSync(join(packageFolder, 'package.json'), 'utf-8')) as Manifest;
+}
+
+/**
+ * @returns The packed packages of the copies in the staged folder, whose archives are in the
+ *   destination.
+ */
+function pack(staged: string, destination: string): PackedPackage[] {
+    mkdirSync(destination, { recursive: true });
+
+    const folders = PACKAGES.map(published => join(staged, published.folder));
+    const output = run('npm', ['pack', '--json', '--pack-destination', destination, ...folders], ROOT);
+
+    return JSON.parse(output) as PackedPackage[];
+}
+
+/**
+ * @returns The source map in the file.
+ */
+function sourceMapOf(file: string): SourceMap {
+    return JSON.parse(readFileSync(file, 'utf-8')) as SourceMap;
+}
+
+/**
+ * @returns The output of the command.
+ * @throws Error If the command fails.
+ */
+function run(command: string, args: readonly string[], cwd: string): string {
+    const result = spawnSync(command, args, { cwd, encoding: 'utf-8' });
+    if(result.error !== undefined) {
+        throw result.error;
+    }
+
+    if(result.status !== 0) {
+        throw new Error(`${command} ${args[0]} failed in ${cwd}:\n${result.stdout}${result.stderr}`);
+    }
+
+    return result.stdout;
+}
