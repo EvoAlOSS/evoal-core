@@ -210,6 +210,7 @@
         <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference optimisation.ecore#//model/Problem/goals"/>
         <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference optimisation.ecore#//model/Problem/searchSpace"/>
         <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference optimisation.ecore#//model/Problem/documentation"/>
+        <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference optimisation.ecore#//model/Problem/problemData"/>
       </genClasses>
       <genClasses image="false" ecoreClass="optimisation.ecore#//model/OptimisationGoal">
         <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference optimisation.ecore#//model/OptimisationGoal/data"/>

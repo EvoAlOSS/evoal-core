@@ -66,8 +66,9 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
         super.init(configuration);
 
         log.info("Looking up component configuration.");
-        final EObject modelConfiguration = helper.lookup(configuration, "model");
-        final String filename = helper.lookup(configuration, "model-file");
+        // optional in the DL, since an MLL file derives them, but the learner needs both
+        final EObject modelConfiguration = helper.lookupRequired(configuration, "model");
+        final String filename = helper.lookupRequired(configuration, "model-file");
 
         final List<EStructuralFeature> inputFeatures = helper.lookup(configuration, "input-features");
         final List<EStructuralFeature> outputFeatures = helper.lookup(configuration, "output-features");

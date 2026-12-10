@@ -9,6 +9,15 @@ module de.evoal.optimisation.core {
     }
 
     /**
+     * Abstract base type for the data of a problem ({@code given} in the problem of an OL file),
+     *   e.g. the graph of a routing problem or the reference table of a regression: the values that
+     *   make the problem an instance (Garey and Johnson 1979, ISBN 0-7167-1045-5). A type may have
+     *   a problem data provider, a bean of the same name that prepares the data at the start of
+     *   every run. Components only read the object, since all runs of a configuration share it.
+     */
+    abstract type 'problem-data' extends configuration {}
+
+    /**
      * Abstract base type for functions mapping a solution from the search to
      *   the optimisation space.
      */

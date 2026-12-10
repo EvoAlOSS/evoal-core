@@ -210,15 +210,26 @@ public class AttributeEvaluator {
      * @return The value of the attribute.
      */
     public Object readAttribute(final EObject configuration, final EStructuralFeature attribute) {
-        final boolean isUnsetOptional = attribute.getLowerBound() == 0
-                                        && !attribute.isMany()
-                                        && attribute.getDefaultValueLiteral() == null
-                                        && !configuration.eIsSet(attribute);
-        if(isUnsetOptional) {
+        if(isUnsetOptional(configuration, attribute)) {
             return null;
         }
 
         return attributeToJava(configuration, attribute.getName(), attribute.getEType());
+    }
+
+    /**
+     * Tells whether the attribute is a single-valued optional attribute without default that the
+     *   configuration does not set, i.e., one that {@link #readAttribute} reads as {@code null}.
+     *
+     * @param configuration A configuration.
+     * @param attribute One of its attributes.
+     * @return {@code true} if the attribute is optional, single-valued, without default and not set.
+     */
+    public static boolean isUnsetOptional(final EObject configuration, final EStructuralFeature attribute) {
+        return attribute.getLowerBound() == 0
+               && !attribute.isMany()
+               && attribute.getDefaultValueLiteral() == null
+               && !configuration.eIsSet(attribute);
     }
 
     /**

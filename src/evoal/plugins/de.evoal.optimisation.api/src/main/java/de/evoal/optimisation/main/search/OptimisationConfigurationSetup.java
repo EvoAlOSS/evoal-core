@@ -179,7 +179,7 @@ public class OptimisationConfigurationSetup {
      *   reference table of a fitness function. Without a feature, the configuration could not
      *   refer to the data.
      */
-    private void setupConfigurationData(final ProblemInstance problem, final AlgorithmInstance algorithm) {
+    void setupConfigurationData(final ProblemInstance problem, final AlgorithmInstance algorithm) {
         final Set<DataDescription> unmapped = new LinkedHashSet<>();
         collectDataWithoutFeature(problem, unmapped);
         collectDataWithoutFeature(algorithm, unmapped);

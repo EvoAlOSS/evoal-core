@@ -34,6 +34,10 @@
         "function": {
           "description": "The configuration of the optimisation function that maps the search space to the optimisation space ('map with' in OL).",
           "$ref": "common.schema.json#/$defs/configuration"
+        },
+        "problemData": {
+          "description": "The data of the problem ('given' in OL).",
+          "$ref": "common.schema.json#/$defs/configuration"
         }
       },
       "required": ["name", "goals", "function"],

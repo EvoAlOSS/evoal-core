@@ -13,6 +13,7 @@ const MODULES = {
                 'b' : optional real;
                 'c' : real := 1.0;
             }
+            type 'Problem' {}
         }`,
     'de/x/data.ddl': `
         module 'de.x.data' {
@@ -272,6 +273,58 @@ describe('given instances', () => {
 
         // when
         const diagnostics = await diagnosticsOf('test/required.dl', text);
+
+        // then
+        expect(diagnostics).toEqual(["error: The attribute 'a' of 'Concrete' needs a value."]);
+    });
+});
+
+/**
+ * @returns An OL module `test` whose problem gives the data, which imports `de.x.types` and `de.x.data`.
+ */
+function problemWithData(given: string): string {
+    return `
+        import "definitions" from 'de.x.types';
+        import "data" from 'de.x.data';
+        module 'test' {
+            specify 'Problem' 'p' {
+                search for data 'x'
+                map with 'Concrete' { 'a' := 1.0; }
+                and minimise data 'x'
+                given ${given}
+            }
+        }`;
+}
+
+describe('given the data of a problem', () => {
+    test('data with a value for each attribute that needs one has no error', async () => {
+        // given
+        const text = problemWithData("'Concrete' { 'a' := 2.0; }");
+
+        // when
+        const diagnostics = await diagnosticsOf('test/given-complete.ol', text);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('data of an abstract type is an error', async () => {
+        // given
+        const text = problemWithData("'Abstract' { 'a' := 2.0; }");
+
+        // when
+        const diagnostics = await diagnosticsOf('test/given-abstract.ol', text);
+
+        // then
+        expect(diagnostics).toEqual(["error: The type 'Abstract' is abstract and has no instances."]);
+    });
+
+    test('data without a value for an attribute that needs one is an error', async () => {
+        // given
+        const text = problemWithData("'Concrete' { 'c' := 2.0; }");
+
+        // when
+        const diagnostics = await diagnosticsOf('test/given-required.ol', text);
 
         // then
         expect(diagnostics).toEqual(["error: The attribute 'a' of 'Concrete' needs a value."]);

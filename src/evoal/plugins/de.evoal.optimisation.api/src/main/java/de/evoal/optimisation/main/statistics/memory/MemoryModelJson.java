@@ -862,8 +862,8 @@ public class MemoryModelJson {
     }
 
     /**
-     * @return The problem with its name, goals and the configuration of its optimisation
-     *   function.
+     * @return The problem with its name, goals, the configuration of its optimisation
+     *   function and, if the problem gives any, its data ({@code given} in OL).
      * @throws IllegalStateException if the problem has no optimisation function.
      */
     private ObjectNode toProblem(final Problem problem, final Goals goals) {
@@ -884,6 +884,12 @@ public class MemoryModelJson {
 
         final ObjectNode functionNode = configurations.toConfiguration(function);
         problemNode.set("function", functionNode);
+
+        final EObject problemData = problem.getProblemData();
+        if(problemData != null) {
+            final ObjectNode problemDataNode = configurations.toConfiguration(problemData);
+            problemNode.set("problemData", problemDataNode);
+        }
 
         return problemNode;
     }

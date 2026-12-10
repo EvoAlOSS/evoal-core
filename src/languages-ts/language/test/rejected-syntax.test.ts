@@ -140,6 +140,32 @@ const CASES: SyntaxCase[] = [
         ]
     },
     {
+        // #411: the data of a problem is one instance after the goals and before document
+        situation: 'the data of a problem',
+        fileName: 'test.ol',
+        module: 'module test { %s } }',
+        accepted: [
+            `${PROBLEM}given 'a' {} document := [];`,
+            `${PROBLEM}given 'a' {}`,
+            `${PROBLEM}given m.'a' {}`,
+            `${PROBLEM}given 'a' { b := data 'x'; }`
+        ],
+        rejected: [
+            `${PROBLEM}given`,
+            `${PROBLEM}given data 'x'`,
+            `${PROBLEM}document := []; given 'a' {}`,
+            `${PROBLEM}given 'a' {} given 'b' {}`
+        ]
+    },
+    {
+        // #411: given is a keyword, so it names a problem only in quotes
+        situation: 'the name of a problem',
+        fileName: 'test.ol',
+        module: 'module test { specify problem %s { search for data x map with f {} and minimise data y } }',
+        accepted: ["'given'"],
+        rejected: ['given']
+    },
+    {
         // #401: the target of an import is one quoted name
         situation: 'an import',
         fileName: 'test.ddl',

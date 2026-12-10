@@ -1,0 +1,28 @@
+import "definitions" from 'de.evoal.optimisation.core';
+
+module 'de.evoal.optimisation.test.imported.types' {
+    /**
+     * Data of a problem that is read from a file.
+     */
+    type 'test-file' extends 'problem-data' {
+        /**
+         * The file the data is read from.
+         */
+        file : string;
+    }
+
+    /**
+     * Data of a problem that names a data, e.g. a column of a reference table.
+     */
+    type 'test-table' extends 'problem-data' {
+        /**
+         * The named data.
+         */
+        column : data;
+    }
+
+    /**
+     * A type that does not extend configuration, so its objects are no problem data.
+     */
+    type 'plain-data' {}
+}

@@ -48,6 +48,17 @@ describe('given the generated models', () => {
         expect(type).toBe(types.TypesPackageImpl.eINSTANCE.getType());
     });
 
+    test('the data of a problem instance is an optional instance of expressions that it contains', () => {
+        // when
+        const problemData = ol.OlPackageImpl.eINSTANCE.getProblemInstance_ProblemData();
+
+        // then
+        expect(problemData.getEType()).toBe(expressions.ExpressionsPackageImpl.eINSTANCE.getInstance());
+        expect(problemData.isContainment()).toBe(true);
+        expect(problemData.getLowerBound()).toBe(0);
+        expect(problemData.getUpperBound()).toBe(1);
+    });
+
     test('an object of expressions contained by an object of definitions has it as its container', () => {
         // given
         const constant = definitions.DefinitionsFactoryImpl.eINSTANCE.createConstantDefinition();

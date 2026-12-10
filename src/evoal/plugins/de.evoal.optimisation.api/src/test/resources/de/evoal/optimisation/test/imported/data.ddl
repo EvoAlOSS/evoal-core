@@ -12,4 +12,9 @@ module 'de.evoal.optimisation.test.imported.data' {
          * The objective.
          */
         quotient real data 'y';
+
+        /**
+         * Data that the problem names but neither searches nor optimises.
+         */
+        quotient real data 'z';
 }

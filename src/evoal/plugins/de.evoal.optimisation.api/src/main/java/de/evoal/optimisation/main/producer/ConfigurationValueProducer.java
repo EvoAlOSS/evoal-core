@@ -1,5 +1,7 @@
 package de.evoal.optimisation.main.producer;
 
+import java.lang.reflect.Member;
+import java.lang.reflect.Type;
 import java.util.List;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -27,7 +29,9 @@ import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
  * Produces the values of the configuration of the run that components inject with
  *   {@link ConfigurationValue}. The value is looked up by the path {@code access} in the runtime
  *   model of the blackboard entry {@code entry}. Numbers are converted to the type of the
- *   injection point with {@link NumericConversions}.
+ *   injection point with {@link NumericConversions}. An optional attribute without a value gives
+ *   {@code null}, but a primitive injection point ({@code int}, {@code double},
+ *   {@code boolean}) needs a value, since CDI would inject 0 or {@code false} for {@code null}.
  */
 @ApplicationScoped
 @Slf4j
@@ -45,6 +49,23 @@ public class ConfigurationValueProducer {
 
         return new IllegalArgumentException("The configuration value '" + access + "' cannot be injected as "
                                             + type + ": " + reason, cause);
+    }
+
+    /**
+     * @return The exception for a primitive injection point whose configuration value has no
+     *   value, with the injection point, its component and the attribute in the message.
+     */
+    private static IllegalStateException cannotInjectIntoPrimitive(final InjectionPoint ip,
+                                                                   final String access,
+                                                                   final IllegalStateException cause) {
+        final Member member = ip.getMember();
+        final String name = member.getName();
+        final Class<?> component = member.getDeclaringClass();
+        final String componentName = component.getName();
+        final String reason = cause.getMessage();
+
+        return new IllegalStateException("The configuration value '" + access + "' cannot be injected into the "
+                                         + "primitive '" + name + "' of '" + componentName + "': " + reason, cause);
     }
 
     /**
@@ -92,7 +113,7 @@ public class ConfigurationValueProducer {
         final String entry = value.entry();
         final OptimisationModule model = board.get(entry);
         final String access = value.access();
-        final Object number = lookup(model, access);
+        final Object number = lookupFor(ip, model, access);
 
         return toDouble(number, access);
     }
@@ -142,7 +163,7 @@ public class ConfigurationValueProducer {
         final String entry = value.entry();
         final OptimisationModule model = board.get(entry);
         final String access = value.access();
-        final Object number = lookup(model, access);
+        final Object number = lookupFor(ip, model, access);
 
         return toInteger(number, access);
     }
@@ -159,6 +180,15 @@ public class ConfigurationValueProducer {
     }
 
     /**
+     * @return {@code true} iff the type of the injection point is primitive, e.g. {@code double}.
+     */
+    private static boolean isPrimitive(final InjectionPoint ip) {
+        final Type type = ip.getType();
+
+        return type instanceof Class<?> typeClass && typeClass.isPrimitive();
+    }
+
+    /**
      * Looks up a configuration value.
      *
      * @param model The runtime model of the configuration.
@@ -169,6 +199,30 @@ public class ConfigurationValueProducer {
         log.debug("Looking up configuration value {}", access);
 
         return helper.lookup(model, access);
+    }
+
+    /**
+     * Looks up the configuration value of an injection point. A primitive injection point
+     *   cannot hold {@code null}, so its value has to be there.
+     *
+     * @param ip The injection point, for the error message.
+     * @param model The runtime model of the configuration.
+     * @param access The path of the value, e.g. {@code algorithm.size}.
+     * @return The value, {@code null} for an optional attribute without value and an injection
+     *   point that is not primitive.
+     * @throws IllegalStateException if the injection point is primitive and the value is missing,
+     *   with the attribute and the component in the message.
+     */
+    private <T> T lookupFor(final InjectionPoint ip, final OptimisationModule model, final String access) {
+        if(!isPrimitive(ip)) {
+            return lookup(model, access);
+        }
+
+        try {
+            return helper.lookupRequired(model, access);
+        } catch(final IllegalStateException e) {
+            throw cannotInjectIntoPrimitive(ip, access, e);
+        }
     }
 
     /**
@@ -226,6 +280,6 @@ public class ConfigurationValueProducer {
         final OptimisationModule model = board.get(entry);
         final String access = value.access();
 
-        return lookup(model, access);
+        return lookupFor(ip, model, access);
     }
 }

@@ -332,6 +332,17 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage
 	 * @generated
 	 */
 	@Override
+	public EReference getProblem_ProblemData()
+	{
+		return (EReference)problemEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getOptimisationGoal()
 	{
 		return optimisationGoalEClass;
@@ -468,6 +479,7 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage
 		createEReference(problemEClass, PROBLEM__GOALS);
 		createEReference(problemEClass, PROBLEM__SEARCH_SPACE);
 		createEReference(problemEClass, PROBLEM__DOCUMENTATION);
+		createEReference(problemEClass, PROBLEM__PROBLEM_DATA);
 
 		optimisationGoalEClass = createEClass(OPTIMISATION_GOAL);
 		createEReference(optimisationGoalEClass, OPTIMISATION_GOAL__DATA);
@@ -534,6 +546,7 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage
 		initEReference(getProblem_Goals(), this.getOptimisationGoal(), null, "goals", null, 1, -1, Problem.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
 		initEReference(getProblem_SearchSpace(), ecorePackage.getEClass(), null, "searchSpace", null, 1, 1, Problem.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getProblem_Documentation(), theCorePackage.getConfiguration(), null, "documentation", null, 0, -1, Problem.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getProblem_ProblemData(), theCorePackage.getConfiguration(), null, "problemData", null, 0, 1, Problem.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(optimisationGoalEClass, OptimisationGoal.class, "OptimisationGoal", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getOptimisationGoal_Data(), ecorePackage.getEStructuralFeature(), null, "data", null, 1, 1, OptimisationGoal.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -597,6 +610,13 @@ public class ModelPackageImpl extends EPackageImpl implements ModelPackage
 		   new String[]
 		   {
 			   "type", "de.evoal.optimisation.core.statistics-writer"
+		   });
+		addAnnotation
+		  (getProblem_ProblemData(),
+		   source,
+		   new String[]
+		   {
+			   "type", "de.evoal.optimisation.core.problem-data"
 		   });
 		addAnnotation
 		  (getTargetGoal_Distance(),

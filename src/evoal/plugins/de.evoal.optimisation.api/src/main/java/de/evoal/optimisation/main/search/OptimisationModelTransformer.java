@@ -7,14 +7,17 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import org.apache.commons.math3.util.Pair;
 
+import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ModelTransformer;
+import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
 import de.evoal.core.api.languages.ParameterEvaluator;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.ArrayExpression;
@@ -36,10 +39,17 @@ import de.evoal.models.v202704.optimisation.model.TargetGoal;
 /**
  * Transforms a parsed OL file into the runtime model of the optimisation
  *   ({@link OptimisationModule}): the problem with its spaces, goals,
- *   optimisation function and statistics writers, the algorithm configuration
- *   and the statistics writers of the algorithm. Configurations become dynamic
- *   objects of their DL types, and the {@code configured-by} constraints
- *   are checked on the result.
+ *   optimisation function, statistics writers and data ({@code given}),
+ *   the algorithm configuration and the statistics writers of the algorithm.
+ *   Configurations become dynamic objects of their DL types, and the
+ *   {@code configured-by} constraints are checked on the result.
+ * <p>
+ * Components read the data of the problem from the runtime model on the
+ *   blackboard, e.g. with
+ *   {@code @Inject @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION,
+ *   access = "problem.problemData") Configuration data},
+ *   which is {@code null} if the problem gives no data. All runs of a configuration
+ *   share the runtime model, so components only read the data.
  */
 @ApplicationScoped
 public class OptimisationModelTransformer extends ModelTransformer {
@@ -92,7 +102,9 @@ public class OptimisationModelTransformer extends ModelTransformer {
      * @param space The merged search and optimisation space, used to resolve data references.
      * @return The runtime model.
      * @throws IllegalArgumentException if a {@code document} list contains something other than
-     *   instances, or the target of a goal is no finite number.
+     *   instances, the target of a goal is no finite number, the data of the problem is no
+     *   configuration, or a configuration has a type that its reference does not allow (e.g. data
+     *   of the problem whose type does not extend {@code 'problem-data'}).
      */
     public OptimisationModule transform(final de.evoal.languages.v202704.ol.OptimisationModule model,
                                         final Space space) {
@@ -125,7 +137,7 @@ public class OptimisationModelTransformer extends ModelTransformer {
 
     /**
      * @return The problem with its search and optimisation space classes, goals,
-     *   optimisation function and statistics writers.
+     *   optimisation function, statistics writers and data, if it gives any.
      */
     private Problem transform(final ProblemInstance problem) {
         final Problem result = factory.createProblem();
@@ -155,7 +167,41 @@ public class OptimisationModelTransformer extends ModelTransformer {
         final List<Configuration> documentation = result.getDocumentation();
         transformDocumentation(problemDocumentation, owner, documentation);
 
+        final Instance problemData = problem.getProblemData();
+        if(problemData != null) {
+            final Configuration data = transformProblemData(problemData, name);
+            result.setProblemData(data);
+        }
+
         return result;
+    }
+
+    /**
+     * Converts the data of a problem ({@code given} in OL) into a configuration of its DL type
+     *   and prepares its class for concurrent reads, since evaluation threads may read the data.
+     *   That the type extends {@code 'problem-data'} is checked with the other
+     *   {@code configured-by} constraints on the whole runtime model.
+     *
+     * @param problemData The data as given in the OL file.
+     * @param problem The name of the problem, used in the error message.
+     * @return The data as a configuration.
+     * @throws IllegalArgumentException if the DL type of the data does not extend
+     *   {@code configuration}.
+     */
+    private Configuration transformProblemData(final Instance problemData, final String problem) {
+        final EObject data = createDynamic(problemData);
+
+        if(!(data instanceof Configuration configuration)) {
+            final String type = DynamicEClassProvider.dlTypeOf(data);
+            final String message = "The data of problem '" + problem + "' has the type '" + type
+                    + "', which does not extend 'problem-data'.";
+            throw new IllegalArgumentException(message);
+        }
+
+        final EClass dataClass = configuration.eClass();
+        ConcurrentEClassAccess.prepare(dataClass);
+
+        return configuration;
     }
 
     /**

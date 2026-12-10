@@ -645,3 +645,58 @@ describe('given an MLL module', () => {
         ]);
     });
 });
+
+describe('given the data of a problem', () => {
+    test('its type links to a type of an imported module, its attributes to the attributes of the type', async () => {
+        // given
+        const text = `
+            import "definitions" from 'de.x.m';
+            import "data" from 'test.data';
+            module 'test.given' {
+                specify 'A' 'p' {
+                    search for data 'x'
+                    map with 'A' {}
+                    and minimise data 'y'
+                    given 'de.x.m.A' { 'a' := 1.0; 'n' := 2.0; }
+                }
+            }`;
+
+        // when
+        const links = await linksOfFile('test/given.ol', text);
+
+        // then
+        expect(links).toEqual([
+            "'A' -> ClassDefinition de.x.m.A",
+            "'x' -> TypedBaseDataDescription test.data.x",
+            "'A' -> ClassDefinition de.x.m.A",
+            "'y' -> TypedBaseDataDescription test.data.y",
+            "'de.x.m.A' -> ClassDefinition de.x.m.A",
+            "'a' -> AttributeDefinition de.x.m.A.a",
+            "'n' -> AttributeDefinition de.x.n.N.n"
+        ]);
+    });
+
+    test('an unknown type does not link', async () => {
+        // given
+        const path = 'test/given-unknown.ol';
+        const text = `
+            import "definitions" from 'de.x.m';
+            import "data" from 'test.data';
+            module 'test.given-unknown' {
+                specify 'A' 'p' {
+                    search for data 'x'
+                    map with 'A' {}
+                    and minimise data 'y'
+                    given 'Unknown' {}
+                }
+            }`;
+
+        // when
+        const document = await workspace.write({ [path]: text }).build(path);
+        const errors = linkErrorsOf(document);
+
+        // then
+        expect(document.parseResult.parserErrors).toEqual([]);
+        expect(errors).toEqual(["Could not resolve reference to ClassDefinition named 'Unknown'."]);
+    });
+});

@@ -169,13 +169,22 @@ public interface ModelPackage extends EPackage
 	int PROBLEM__DOCUMENTATION = 5;
 
 	/**
+	 * The feature id for the '<em><b>Problem Data</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PROBLEM__PROBLEM_DATA = 6;
+
+	/**
 	 * The number of structural features of the '<em>Problem</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int PROBLEM_FEATURE_COUNT = 6;
+	int PROBLEM_FEATURE_COUNT = 7;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.models.v202704.optimisation.model.impl.OptimisationGoalImpl <em>Optimisation Goal</em>}' class.
@@ -447,6 +456,17 @@ public interface ModelPackage extends EPackage
 	EReference getProblem_Documentation();
 
 	/**
+	 * Returns the meta object for the containment reference '{@link de.evoal.models.v202704.optimisation.model.Problem#getProblemData <em>Problem Data</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Problem Data</em>'.
+	 * @see de.evoal.models.v202704.optimisation.model.Problem#getProblemData()
+	 * @see #getProblem()
+	 * @generated
+	 */
+	EReference getProblem_ProblemData();
+
+	/**
 	 * Returns the meta object for class '{@link de.evoal.models.v202704.optimisation.model.OptimisationGoal <em>Optimisation Goal</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -654,6 +674,14 @@ public interface ModelPackage extends EPackage
 		 * @generated
 		 */
 		EReference PROBLEM__DOCUMENTATION = eINSTANCE.getProblem_Documentation();
+
+		/**
+		 * The meta object literal for the '<em><b>Problem Data</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference PROBLEM__PROBLEM_DATA = eINSTANCE.getProblem_ProblemData();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.models.v202704.optimisation.model.impl.OptimisationGoalImpl <em>Optimisation Goal</em>}' class.

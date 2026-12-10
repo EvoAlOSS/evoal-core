@@ -358,6 +358,61 @@ public class MemoryModelJsonTest {
         }
 
         @Test
+        public void theDataOfTheProblemIsWrittenAndValid() throws Exception {
+            // given
+            final Configuration data = MemoryModels.configuration("graph");
+            final Problem problem = MemoryModels.problem();
+            problem.setProblemData(data);
+            final Problem goalProblem = MemoryModels.problem();
+            final Goals goals = MemoryModels.goals(goalProblem);
+            final List<EObject> noFitnessSteps = List.of();
+            final Execution execution = MemoryModels.execution();
+
+            // when
+            final ObjectNode document = toExecutionInformation(problem, goals, noFitnessSteps, execution, SINGLE_RUN);
+
+            // then
+            final String writtenData = document.get("problem")
+                                               .get("problemData")
+                                               .toString();
+            final List<String> violations = violationsOf(document, "execution-information.json");
+            Assertions.assertEquals("{\"type\":\"de.evoal.test.graph\",\"attributes\":{}}", writtenData);
+            Assertions.assertEquals(NONE, violations);
+        }
+
+        @Test
+        public void aProblemWithoutDataHasNoDataAndIsValid() throws Exception {
+            // given
+            final Execution execution = MemoryModels.execution();
+
+            // when
+            final ObjectNode document = toSphereExecutionInformation(execution, SINGLE_RUN);
+
+            // then
+            final boolean hasData = document.get("problem")
+                                            .has("problemData");
+            final List<String> violations = violationsOf(document, "execution-information.json");
+            Assertions.assertFalse(hasData);
+            Assertions.assertEquals(NONE, violations);
+        }
+
+        @Test
+        public void dataOfTheProblemThatIsNoConfigurationIsInvalid() throws Exception {
+            // given
+            final Execution execution = MemoryModels.execution();
+            final ObjectNode document = toSphereExecutionInformation(execution, SINGLE_RUN);
+            final ObjectNode problem = (ObjectNode) document.get("problem");
+            problem.put("problemData", "graph");
+
+            // when
+            final List<String> violations = violationsOf(document, "execution-information.json");
+
+            // then
+            final boolean valid = violations.isEmpty();
+            Assertions.assertFalse(valid);
+        }
+
+        @Test
         public void targetGoalsWriteTheirTargetAndDistance() {
             // given
             final Configuration distance = MemoryModels.distance(0.5);

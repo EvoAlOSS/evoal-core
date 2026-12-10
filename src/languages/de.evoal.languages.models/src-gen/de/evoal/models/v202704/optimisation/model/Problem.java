@@ -31,6 +31,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link de.evoal.models.v202704.optimisation.model.Problem#getGoals <em>Goals</em>}</li>
  *   <li>{@link de.evoal.models.v202704.optimisation.model.Problem#getSearchSpace <em>Search Space</em>}</li>
  *   <li>{@link de.evoal.models.v202704.optimisation.model.Problem#getDocumentation <em>Documentation</em>}</li>
+ *   <li>{@link de.evoal.models.v202704.optimisation.model.Problem#getProblemData <em>Problem Data</em>}</li>
  * </ul>
  *
  * @see de.evoal.models.v202704.optimisation.model.ModelPackage#getProblem()
@@ -183,5 +184,33 @@ public interface Problem extends EObject
 	 * @generated
 	 */
 	EList<Configuration> getDocumentation();
+
+	/**
+	 * Returns the value of the '<em><b>Problem Data</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * *
+	 * The data of the problem ('given' in OL), if it gives any.
+	 * 
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Problem Data</em>' containment reference.
+	 * @see #setProblemData(Configuration)
+	 * @see de.evoal.models.v202704.optimisation.model.ModelPackage#getProblem_ProblemData()
+	 * @model containment="true"
+	 *        annotation="https://evoal.de/v202704/models/core/configured-by type='de.evoal.optimisation.core.problem-data'"
+	 * @generated
+	 */
+	Configuration getProblemData();
+
+	/**
+	 * Sets the value of the '{@link de.evoal.models.v202704.optimisation.model.Problem#getProblemData <em>Problem Data</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Problem Data</em>' containment reference.
+	 * @see #getProblemData()
+	 * @generated
+	 */
+	void setProblemData(Configuration value);
 
 } // Problem

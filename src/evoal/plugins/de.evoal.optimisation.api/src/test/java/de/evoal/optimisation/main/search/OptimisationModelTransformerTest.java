@@ -27,6 +27,7 @@ import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ModelTransformer;
 import de.evoal.core.api.dynamic.ValueConverter;
 import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.v202704.ol.AlgorithmInstance;
 import de.evoal.languages.v202704.ol.ProblemInstance;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.core.Configuration;
@@ -41,16 +42,18 @@ import de.evoal.models.v202704.optimisation.model.TargetGoal;
  * The runtime model of an OL file ({@link OptimisationModelTransformer}) for the problem
  *   {@code 'sphere'}, which searches for {@code x} and has one goal on {@code y} (the data of
  *   {@code de/evoal/optimisation/test/imported/data.ddl}), and the algorithm
- *   {@code 'test-algorithm'}.
+ *   {@code 'test-algorithm'}. The types of the data of the problem ({@code given}) are those of
+ *   {@code de/evoal/optimisation/test/imported/types.dl}.
  */
 public class OptimisationModelTransformerTest {
     /**
-     * The OL file. The placeholders are the goal, the documentation of the problem and the one
-     *   of the algorithm.
+     * The OL file. The placeholders are the goal (with the data of the problem, if any), the
+     *   documentation of the problem and the one of the algorithm.
      */
     private static final String OL = """
             import "definitions" from 'de.evoal.optimisation.core';
             import "definitions" from 'de.evoal.optimisation.test.imported.algorithm';
+            import "definitions" from 'de.evoal.optimisation.test.imported.types';
 
             import "data" from 'de.evoal.optimisation.test.imported.data';
 
@@ -76,6 +79,11 @@ public class OptimisationModelTransformerTest {
 
     private final EClassProvider eClassProvider = new EClassProvider(dynamicClasses);
 
+    /**
+     * Gives the data that the configuration names outside both spaces its class.
+     */
+    private final OptimisationConfigurationSetup setup = new OptimisationConfigurationSetup();
+
     private final OptimisationModelTransformer transformer = new OptimisationModelTransformer();
 
     private static void inject(final Class<?> owner, final Object target, final String name, final Object value)
@@ -95,13 +103,17 @@ public class OptimisationModelTransformerTest {
         inject(ModelTransformer.class, transformer, "provider", dynamicClasses);
         inject(OptimisationModelTransformer.class, transformer, "eAnnotationHelper", annotations);
         inject(OptimisationModelTransformer.class, transformer, "eClassProvider", eClassProvider);
+        inject(OptimisationConfigurationSetup.class, setup, "eClassProvider", eClassProvider);
 
         final Collection<EPackage> packages = transformer.mappedPackages();
         packages.forEach(dynamicClasses::registerPackage);
     }
 
     /**
-     * Parses the OL file with the goal and the documentation and transforms it.
+     * Parses the OL file with the goal and the documentation and transforms it. Data that the
+     *   configuration names outside both spaces gets its class first, with
+     *   {@link OptimisationConfigurationSetup#setupConfigurationData} as in
+     *   {@link OptimisationConfigurationSetup#setUp}.
      */
     private OptimisationModule transform(final String goal,
                                          final String problemDocumentation,
@@ -116,7 +128,17 @@ public class OptimisationModelTransformerTest {
         final Space optimisationSpace = new Space(optimisationClass);
         final Space space = optimisationSpace.merge(searchSpace);
 
+        final AlgorithmInstance algorithm = model.getAlgorithm();
+        setup.setupConfigurationData(problem, algorithm);
+
         return transformer.transform(model, space);
+    }
+
+    /**
+     * Transforms the problem that minimises {@code y} and gives the data.
+     */
+    private OptimisationModule transformWithData(final String given) {
+        return transform("minimise data 'y'\n" + given, "", "");
     }
 
     /**
@@ -294,6 +316,104 @@ public class OptimisationModelTransformerTest {
                              Arguments.of("-1.0", -1.0),
                              Arguments.of("1 / 3", 1.0 / 3.0),
                              Arguments.of("'test-target'", 2.5));
+        }
+    }
+
+    @Nested
+    @DisplayName("given a problem with or without data of its own")
+    class ProblemData {
+        @Test
+        public void aProblemWithoutDataHasNone() {
+            // when
+            final OptimisationModule result = transform("minimise data 'y'", "", "");
+
+            // then
+            final Configuration data = result.getProblem()
+                                             .getProblemData();
+            Assertions.assertNull(data);
+        }
+
+        @Test
+        public void theDataBecomesAConfigurationOfItsType() {
+            // when
+            final OptimisationModule result = transformWithData("given 'test-file' { file := \"graph.txt\"; }");
+
+            // then
+            final Configuration data = result.getProblem()
+                                             .getProblemData();
+            final String type = typeOf(data);
+            final EStructuralFeature fileFeature = data.eClass()
+                                                       .getEStructuralFeature("file");
+            final Object file = data.eGet(fileFeature);
+            Assertions.assertEquals("de.evoal.optimisation.test.imported.types.test-file", type);
+            Assertions.assertEquals("graph.txt", file);
+        }
+
+        @Test
+        public void theDataBeforeTheDocumentationKeepsBoth() {
+            // given
+            final String goalAndData = "minimise data 'y'\ngiven 'test-file' { file := \"graph.txt\"; }";
+            final String documentation = "document := ['candidates-per-iteration' {}];";
+
+            // when
+            final OptimisationModule result = transform(goalAndData, documentation, "");
+
+            // then
+            final Problem problem = result.getProblem();
+            final Configuration data = problem.getProblemData();
+            final int numberOfWriters = problem.getDocumentation()
+                                               .size();
+            Assertions.assertNotNull(data);
+            Assertions.assertEquals(1, numberOfWriters);
+        }
+
+        @Test
+        public void dataOutsideBothSpacesIsReferredToByItsFeature() {
+            // when
+            final OptimisationModule result = transformWithData("given 'test-table' { column := data 'z'; }");
+
+            // then
+            final Problem problem = result.getProblem();
+            final Configuration data = problem.getProblemData();
+            final EStructuralFeature columnFeature = data.eClass()
+                                                         .getEStructuralFeature("column");
+            final EStructuralFeature column = (EStructuralFeature) data.eGet(columnFeature);
+            final String name = column.getName();
+            final EClass searchSpace = problem.getSearchSpace();
+            final EClass optimisationSpace = problem.getOptimisationSpace();
+            final boolean inTheSearchSpace = searchSpace.getEAllStructuralFeatures()
+                                                        .contains(column);
+            final boolean inTheOptimisationSpace = optimisationSpace.getEAllStructuralFeatures()
+                                                                    .contains(column);
+            Assertions.assertEquals("z", name);
+            Assertions.assertFalse(inTheSearchSpace);
+            Assertions.assertFalse(inTheOptimisationSpace);
+        }
+
+        @Test
+        public void aConfigurationOfAnotherTypeIsRejected() {
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> transformWithData("given 'unknown-function' {}"));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals("'Problem.problemData' requires a configuration of type "
+                                    + "'de.evoal.optimisation.core.problem-data', but got "
+                                    + "'de.evoal.optimisation.core.unknown-function'.", message);
+        }
+
+        @Test
+        public void aTypeThatDoesNotExtendConfigurationIsRejectedWithTheProblem() {
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> transformWithData("given 'plain-data' {}"));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals("The data of problem 'sphere' has the type "
+                                    + "'de.evoal.optimisation.test.imported.types.plain-data', which does not "
+                                    + "extend 'problem-data'.", message);
         }
     }
 

@@ -39,6 +39,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *   <li>{@link de.evoal.models.v202704.optimisation.model.impl.ProblemImpl#getGoals <em>Goals</em>}</li>
  *   <li>{@link de.evoal.models.v202704.optimisation.model.impl.ProblemImpl#getSearchSpace <em>Search Space</em>}</li>
  *   <li>{@link de.evoal.models.v202704.optimisation.model.impl.ProblemImpl#getDocumentation <em>Documentation</em>}</li>
+ *   <li>{@link de.evoal.models.v202704.optimisation.model.impl.ProblemImpl#getProblemData <em>Problem Data</em>}</li>
  * </ul>
  *
  * @generated
@@ -114,6 +115,16 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @ordered
 	 */
 	protected EList<Configuration> documentation;
+
+	/**
+	 * The cached value of the '{@link #getProblemData() <em>Problem Data</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getProblemData()
+	 * @generated
+	 * @ordered
+	 */
+	protected Configuration problemData;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -337,6 +348,56 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 	 * @generated
 	 */
 	@Override
+	public Configuration getProblemData()
+	{
+		return problemData;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public NotificationChain basicSetProblemData(Configuration newProblemData, NotificationChain msgs)
+	{
+		Configuration oldProblemData = problemData;
+		problemData = newProblemData;
+		if (eNotificationRequired())
+		{
+			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, ModelPackage.PROBLEM__PROBLEM_DATA, oldProblemData, newProblemData);
+			if (msgs == null) msgs = notification; else msgs.add(notification);
+		}
+		return msgs;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setProblemData(Configuration newProblemData)
+	{
+		if (newProblemData != problemData)
+		{
+			NotificationChain msgs = null;
+			if (problemData != null)
+				msgs = ((InternalEObject)problemData).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - ModelPackage.PROBLEM__PROBLEM_DATA, null, msgs);
+			if (newProblemData != null)
+				msgs = ((InternalEObject)newProblemData).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - ModelPackage.PROBLEM__PROBLEM_DATA, null, msgs);
+			msgs = basicSetProblemData(newProblemData, msgs);
+			if (msgs != null) msgs.dispatch();
+		}
+		else if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, ModelPackage.PROBLEM__PROBLEM_DATA, newProblemData, newProblemData));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
 	{
 		switch (featureID)
@@ -347,6 +408,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 				return ((InternalEList<?>)getGoals()).basicRemove(otherEnd, msgs);
 			case ModelPackage.PROBLEM__DOCUMENTATION:
 				return ((InternalEList<?>)getDocumentation()).basicRemove(otherEnd, msgs);
+			case ModelPackage.PROBLEM__PROBLEM_DATA:
+				return basicSetProblemData(null, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -375,6 +438,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 				return basicGetSearchSpace();
 			case ModelPackage.PROBLEM__DOCUMENTATION:
 				return getDocumentation();
+			case ModelPackage.PROBLEM__PROBLEM_DATA:
+				return getProblemData();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -410,6 +475,9 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 				getDocumentation().clear();
 				getDocumentation().addAll((Collection<? extends Configuration>)newValue);
 				return;
+			case ModelPackage.PROBLEM__PROBLEM_DATA:
+				setProblemData((Configuration)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -442,6 +510,9 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 			case ModelPackage.PROBLEM__DOCUMENTATION:
 				getDocumentation().clear();
 				return;
+			case ModelPackage.PROBLEM__PROBLEM_DATA:
+				setProblemData((Configuration)null);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -468,6 +539,8 @@ public class ProblemImpl extends MinimalEObjectImpl.Container implements Problem
 				return searchSpace != null;
 			case ModelPackage.PROBLEM__DOCUMENTATION:
 				return documentation != null && !documentation.isEmpty();
+			case ModelPackage.PROBLEM__PROBLEM_DATA:
+				return problemData != null;
 		}
 		return super.eIsSet(featureID);
 	}
