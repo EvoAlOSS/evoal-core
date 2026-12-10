@@ -12,6 +12,12 @@ module 'de.evoal.optimisation.test.imported.types' {
     }
 
     /**
+     * Data of a problem that is read from a file of a special format, a subtype for the lookup
+     *   of a problem data provider along the DL supertypes.
+     */
+    type 'test-special-file' extends 'test-file' {}
+
+    /**
      * Data of a problem that names a data, e.g. a column of a reference table.
      */
     type 'test-table' extends 'problem-data' {

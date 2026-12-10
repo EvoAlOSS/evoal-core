@@ -27,6 +27,7 @@ import de.evoal.core.api.cdi.ScopeControl;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.optimisation.model.OptimisationModule;
+import de.evoal.models.v202704.optimisation.model.Problem;
 
 import de.evoal.optimisation.api.execution.EvaluationPosition;
 import de.evoal.optimisation.api.execution.ExecutionRecorder;
@@ -58,6 +59,9 @@ public class SearchRunnerTest {
 
     @Mock
     private RunLiterature literature;
+
+    @Mock
+    private ProblemDataProviders problemDataProviders;
 
     @Mock
     private RandomService randomService;
@@ -140,6 +144,43 @@ public class SearchRunnerTest {
             order.verify(executionRecorder).beginExecution();
             order.verify(algorithm).run();
             order.verify(executionRecorder).finishRun();
+        }
+
+        @Test
+        public void runPreparesTheDataOfTheProblemBeforeTheFitnessPipelineAndTheAlgorithm() throws Throwable {
+            // given
+            final OptimisationModule configuration = Mockito.mock(OptimisationModule.class);
+            final Problem problem = Mockito.mock(Problem.class);
+            final Configuration algorithmConfiguration = Mockito.mock(Configuration.class);
+            Mockito.when(configuration.getProblem()).thenReturn(problem);
+            Mockito.when(configuration.getAlgorithm()).thenReturn(algorithmConfiguration);
+
+            final FitnessPipeline pipeline = Mockito.mock(FitnessPipeline.class);
+            final FitnessLayout layout = Mockito.mock(FitnessLayout.class);
+            Mockito.when(fitnessPipelines.get()).thenReturn(pipeline);
+            Mockito.when(pipeline.layout()).thenReturn(layout);
+
+            final OptimisationAlgorithm algorithm = Mockito.mock(OptimisationAlgorithm.class);
+            final RunParameters parameters = new RunParameters(7, new File("output/search"),
+                                                               EvaluationPosition.withoutTarget(3, 5), null);
+
+            // when
+            try(final MockedStatic<BeanFactory> factory = Mockito.mockStatic(BeanFactory.class)) {
+                factory.when(() -> BeanFactory.createComponent(OptimisationAlgorithm.class, algorithmConfiguration))
+                       .thenAnswer(invocation -> {
+                           Mockito.verify(problemDataProviders).create(problem);
+                           return algorithm;
+                       });
+
+                runner.run(configuration, parameters);
+            }
+
+            // then
+            final InOrder order = Mockito.inOrder(scopes, problemDataProviders, fitnessPipelines, algorithm);
+            order.verify(scopes).inRun(ArgumentMatchers.eq(7L), ArgumentMatchers.any());
+            order.verify(problemDataProviders).create(problem);
+            order.verify(fitnessPipelines).get();
+            order.verify(algorithm).run();
         }
 
         @Test

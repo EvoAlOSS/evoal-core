@@ -22,6 +22,7 @@ import de.evoal.core.api.random.RandomService;
 import de.evoal.languages.v202704.base.definitions.Definition;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.optimisation.model.OptimisationModule;
+import de.evoal.models.v202704.optimisation.model.Problem;
 
 import de.evoal.optimisation.api.execution.ExecutionRecorder;
 import de.evoal.optimisation.api.fitness.FitnessComponentRequirements;
@@ -71,6 +72,12 @@ public class SearchRunner {
     @Inject
     private RunLiterature literature;
 
+    /**
+     * Prepares the data of the problem at the start of every run.
+     */
+    @Inject
+    private ProblemDataProviders problemDataProviders;
+
     @Inject
     private RandomService randomService;
 
@@ -119,15 +126,17 @@ public class SearchRunner {
     }
 
     /**
-     * Executes a run of the algorithm of the configuration in a new run scope: writes the
-     *   literature of the configuration into the output folder of the run
-     *   ({@value RunLiterature#FILE_NAME}, once for all runs of a configuration and folder),
-     *   creates the algorithm and runs it.
+     * Executes a run of the algorithm of the configuration in a new run scope: prepares the data
+     *   of the problem with its provider ({@link ProblemDataProviders}), writes the literature of
+     *   the configuration into the output folder of the run ({@value RunLiterature#FILE_NAME},
+     *   once for all runs of a configuration and folder), creates the algorithm and runs it.
      *
      * @param configuration The runtime model of {@link #setUp}.
      * @param parameters The parameters of the run.
-     * @throws IllegalStateException if no evaluation is open ({@link #evaluate}) or if the algorithm
-     *   does not fit the fitness of the problem, with the {@link InitializationException} as cause.
+     * @throws IllegalStateException if no evaluation is open ({@link #evaluate}), if more than one
+     *   type of the chain of the data of the problem has a provider, if the provider is not
+     *   run-scoped or cannot be created or initialised, or if the algorithm does not fit the
+     *   fitness of the problem, with the {@link InitializationException} as cause.
      */
     public void run(final OptimisationModule configuration, final @NonNull RunParameters parameters) {
         final long number = parameters.number();
@@ -146,7 +155,10 @@ public class SearchRunner {
     }
 
     /**
-     * States the parameters of the run in its scope, logs its start and executes it.
+     * States the parameters of the run in its scope, logs its start, prepares the data of the
+     *   problem with its provider, if it has one, and executes the run. The data is prepared
+     *   before the fitness pipeline and the algorithm are created, so their components can use
+     *   it in their {@code init}.
      */
     private void startRun(final OptimisationModule configuration, final RunParameters parameters) {
         currentRun.setParameters(parameters);
@@ -154,6 +166,9 @@ public class SearchRunner {
         final long number = parameters.number();
         final long seed = randomService.getSeed();
         log.info("Starting run {} (seed {}).", number, seed);
+
+        final Problem problem = configuration.getProblem();
+        problemDataProviders.create(problem);
 
         final File outputFolder = parameters.outputFolder();
         execute(configuration, outputFolder);
