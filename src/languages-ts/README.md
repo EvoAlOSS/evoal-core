@@ -7,6 +7,9 @@ runtime, the packages serve the editor and the checks.
   linking of their names, the checks and the completion. It imports neither Node nor VS Code.
 - `@evoal/language-node` (folder `language-node/`): the language server, and the files of imported
   modules from folders and from the jars of an installation. It runs in Node.
+- `@evoal/models` (folder `models/`): the classes of the language models for TypeMF, generated from
+  the `.ecore` files of `de.evoal.languages.models`. It imports neither Node nor VS Code, and
+  depends on neither of the other two packages.
 
 ## Grammars
 
@@ -221,6 +224,82 @@ The server does not handle changes of the workspace folders (`workspace/didChang
 as Langium 4.5.0 does not. The jar watcher reports each changed jar, so that copying an installation
 builds the definition source again several times.
 
+## Models
+
+`@evoal/models` holds the classes of the ten language models (base, definitions, expressions, types,
+dl, ddl, ol, execution, generator and mll) for [TypeMF](https://github.com/typemf/typemf), the
+TypeScript counterpart of EMF. `src/index.ts` exports each model as a namespace of its own, e.g.
+`definitions.DefinitionsPackageImpl`, since the generated code of each model has names that the
+others have too, e.g. `Ids`.
+
+The code is generated from the `.ecore` files on each build and is not committed: Git ignores
+`models/src/generated/`. `npm run generate` (`models/scripts/generate.ts`) removes
+`src/generated/`, then runs `typemf-generate --no-discover` with the config
+`models/typemf/<model>.typemf-generator.json` of each model. A config reads the `.ecore` file from
+`src/languages/de.evoal.languages.models/model/`, writes `src/generated/<model>/` with the template
+set `typescript`, and names the folders of the other nine models by their nsURI in
+`package-imports`. TypeMF writes no file that exports a model, so the script writes
+`src/generated/<model>/index.ts`, which exports every generated file of the model. It stops at the
+first model that TypeMF does not generate, after TypeMF's message, with its exit code.
+
+`@typemf/core` and `@typemf/generator` have the exact version 0.13.0 from npmjs.org, which generates
+all ten models on each build: `.ecore` files that refer to each other (definitions and expressions),
+supertypes from another package, and a data type as a narrower return type
+(`RealLiteral.getValue(): EDoubleObject` overrides `NumberLiteral.getValue(): Number`, both return a
+`number`). An update of TypeMF changes both versions together. The package is published with the
+other two (see "Publishing").
+
+`models/test/models.test.ts` checks that every model starts (`eINSTANCE`), that a reference has the
+class of another model as its type (`Instance.definition` of expressions is `ClassDefinition` of
+definitions, `ConstantDefinition.value` of definitions is `Expression` of expressions), and that an
+object contained by an object of another model has it as its container.
+
+The 15 operations with a Java body in the `.ecore` files (the GenModel's `body`) have a TypeScript
+body next to it, in an annotation with the source `https://typemf.dev/generator` and the key
+`body`, and the data type `Number` of expressions has the TypeScript type `number` (key `type`). A
+change of a Java body needs the same change of the TypeScript body. The bodies use the generated
+API (`EList.find`, the enums, the type guards), and `ValueDefinitionReference.isEnumLiteralReference`
+imports `isLiteralDefinition` from `../definitions/util/DefinitionsTypeGuards.js` (annotation
+`https://typemf.dev/generator/import`), the folder of definitions in `package-imports`.
+`IntegerLiteral.getValue` and `RealLiteral.getValue` scale exactly, as Java's `BigDecimal`: the SI
+prefix shifts the exponent of the decimal text of the literal, and `Number()` rounds once, so
+`100.0µ` is `1.0E-4` and not `9.999999999999999E-5`. In TypeScript, both return a `number`.
+
+TypeMF falls back to the Java body, which does not compile, and writes the Java class of a data
+type without a `type`. `models/test/typemf-annotations.test.ts` fails when an operation has a
+Java body but no TypeScript body, or a data type has a Java class that TypeMF does not map but no
+TypeScript type. It reads the `.ecore` files with fast-xml-parser and does not import the generated
+code, so it also runs without a build: `npx vitest run --dir models/test typemf-annotations`.
+`models/test/operations.test.ts` tests each of the 15 operations with the values of its Java body.
+
+The `.ecore` files use two features of TypeMF that its README does not describe yet: the detail
+`dispatch` of an overloaded operation, the condition on the parameters under which its body runs
+(`Instance.findAttribute` by a name or by an `AttributeDefinition`), and the annotation
+`https://typemf.dev/generator/import` on an operation, which imports a name for its body
+(`isLiteralDefinition` in `ValueDefinitionReference.isEnumLiteralReference`).
+`typemf-annotations.test.ts` fails when one of these operations has no TypeScript body, and
+`operations.test.ts` calls both overloads of `Instance.findAttribute` and
+`isEnumLiteralReference` through the generated code.
+
+### A local build of TypeMF
+
+To try a change of TypeMF that is not released, pack the packages of its checkout with pnpm, which
+replaces their `workspace:` dependencies by versions, and install the archives into this workspace
+without saving them:
+
+```bash
+# in the TypeMF checkout
+pnpm install
+pnpm exec turbo run build --filter=@typemf/generator...
+for p in core node xmi generator; do (cd packages/$p && pnpm pack --pack-destination /tmp/typemf-packs); done
+# in src/languages-ts of the core checkout
+npm install --no-save /tmp/typemf-packs/typemf-*.tgz
+npm run generate -w @evoal/models
+```
+
+`npm ci` installs the released version again. The archives replace the packages of
+`package-lock.json` only in `node_modules`, so `package.json` and the lock stay unchanged.
+
 ## Build and test
 
 The build needs Node 24. From this folder:
@@ -230,8 +309,8 @@ npm ci            # install the packages of package-lock.json
 npm run build     # generate and compile
 npm run lint      # type check and ESLint
 npm test          # Vitest
-npm run bundle    # bundle @evoal/language for the browser and the language server for Node
-npm run check-packages  # pack both packages, install them into an empty project and import them
+npm run bundle    # browser bundles of @evoal/language and @evoal/models, the language server
+npm run check-packages  # pack the packages, install them into an empty project and import them
 ```
 
 The tests parse every DSL file of the repository (`git ls-files`) and expect no syntax error, except
@@ -276,24 +355,27 @@ an accepted id, an expression, a missing licence, a licence object, a name and a
 
 The tests in `test/` of this folder cover the publishing (`scripts/packages.ts`): the version and
 the dist-tag of a pipeline, the copies of the packages with their versions and the licence, the
-check of the packed copies (complete copies, a copy without `syntaxes/` or `out/index.d.ts`, one
-with the bundled language server), a retry that publishes only what the registry does not hold, a
-version found in another registry, the wait for the dist-tag `ci` of the published packages, and the
-dist-tag `develop`, which never moves back to an older pipeline, with the output of
-`npm dist-tag ls`, failures of npm and a `develop` that names a release. `npm run check-packages`
-copies both packages into a temporary folder with the version `<version>-check.0`, as
-`scripts/publish.ts` does, packs the copies and fails if a package contains the browser bundle or
-the bundled language server, or if it lacks its `README.md`, the licence, `main`, `types` or a path
-that `files` of its `package.json` names, as `scripts/publish.ts` checks before publishing. It
-installs the two archives into an empty project, checks that each `package.json` names the folder of
-its package in the GitHub mirror as its repository, that `@evoal/language-node` depends on
-`@evoal/language` of this exact version and that every source map contains its sources, and imports
-both packages there. It needs `npm run bundle` before, so that the left-out files exist. Neither
-script changes the files of the workspace.
+check of the packed copies (complete copies, a copy without `syntaxes/`, `out/index.d.ts` or `out/`,
+one with the bundled language server or with the browser bundle of `@evoal/models`), a retry that
+publishes only what the registry does not hold, a version found in another registry, the wait for
+the dist-tag `ci` of the published packages, and the dist-tag `develop`, which never moves back to
+an older pipeline, with the output of `npm dist-tag ls`, failures of npm and a `develop` that names
+a release. `npm run check-packages` copies the three packages into a temporary folder with the
+version `<version>-check.0`, as `scripts/publish.ts` does, packs the copies and fails if a package
+contains a browser bundle or the bundled language server, or if it lacks its `README.md`, the
+licence, `main`, `types` or a path that `files` of its `package.json` names, as `scripts/publish.ts`
+checks before publishing. It installs the archives into an empty project, checks that each
+`package.json` names the folder of its package in the GitHub mirror as its repository, that
+`@evoal/language-node` depends on `@evoal/language` of this exact version and that every source map
+contains its sources, and imports the packages there. It checks that `@evoal/models` exports the
+namespaces of the ten models and that an object of definitions contains an object of expressions, as
+the test of `@evoal/models` does. It needs `npm run bundle` before, so that the left-out files
+exist. Neither script changes the files of the workspace.
 
-`@evoal/language` works in a browser: ESLint forbids imports of Node and VS Code in
-`language/src`, and the bundle fails if the package imports them. Of `@evoal/language-node`, only
-the language server is bundled.
+`@evoal/language` and `@evoal/models` work in a browser: ESLint forbids imports of Node and VS
+Code in `language/src` and `models/src`, and the bundle fails if a package imports them. ESLint
+leaves out the generated code, so for it only the bundle checks this. Of `@evoal/language-node`,
+only the language server is bundled.
 
 CI runs these steps in the job `languages-ts:build` of the branch and merge request pipelines that
 change `src/languages-ts`, the `.ecore` files of `de.evoal.languages.models`, the DSL files of
@@ -302,8 +384,8 @@ which the bundle checks the licences of the npm packages, or `.gitlab-ci.yml`. T
 `npm run check-packages`. On `develop`, `release` and tags, the job builds and bundles without lint
 and tests (`LANGUAGES_TS_TESTS=false`), since the merge request tested the same tree. The job sets
 `EVOAL_SERVER_VERSION` to the Maven version of the pipeline. Its artifacts are the built packages
-(`language/out`, `language/syntaxes` and `language-node/out`), with the language server and its
-SBOM:
+(`language/out`, `language/syntaxes`, `language-node/out` and `models/out`), with the language
+server and its SBOM:
 
 - `languages-ts:publish` publishes the packages (see "Publishing").
 
@@ -327,8 +409,9 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
 
 ## Publishing
 
-The CI job `languages-ts:publish` publishes `@evoal/language` and `@evoal/language-node` to the npm
-registry of core (`https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/npm/`):
+The CI job `languages-ts:publish` publishes `@evoal/language`, `@evoal/language-node` and
+`@evoal/models` to the npm registry of core
+(`https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/npm/`):
 
 | Pipeline | Version | Dist-tag |
 |---|---|---|
@@ -346,20 +429,21 @@ on a fixed commit would otherwise leave npm with the packages of the old commit.
 retry it, then `languages-ts:publish`.
 
 The job takes the packages that `languages-ts:build` built in the same pipeline.
-`scripts/publish.ts` copies both into a temporary folder and sets there the version, and the
-dependency of `@evoal/language-node` on `@evoal/language` to the same exact version, so that the two
-always come from the same pipeline. Before it publishes anything, also in a dry run, it packs the
-copies with `npm pack --dry-run` and fails if a copy lacks its `README.md`, the licence, `main`,
-`types` or a path that `files` of its `package.json` names (a folder such as `syntaxes/` has to
-contribute a file), or if it contains the browser bundle or the bundled language server: a published
-version is permanent, so a build whose artifacts went missing must not publish it. The files of the
-workspace stay unchanged: the committed version stays that of the next release, and the package lock
-is not changed. It publishes `@evoal/language` first and skips a package whose version the registry
-holds already (`npm view`), so that a retry of the job publishes only what is missing. A version
-counts as held only if its archive lies in the registry of core: GitLab forwards requests for
-packages that it does not know to npmjs.org, where EvoAl holds the scope `@evoal` (the npm
-organisation `evoal`). A version found in another registry, e.g. one published there by hand, still
-fails the job.
+`scripts/publish.ts` copies the three packages into a temporary folder and sets there the version,
+and the dependency of `@evoal/language-node` on `@evoal/language` to the same exact version, so that
+the two always come from the same pipeline. `@evoal/models` depends on neither of them. Before it
+publishes anything, also in a dry run, it packs the copies with `npm pack --dry-run` and fails if a
+copy lacks its `README.md`, the licence, `main`, `types` or a path that `files` of its
+`package.json` names (a folder such as `syntaxes/` has to contribute a file), or if it contains a
+browser bundle or the bundled language server: a published version is permanent, so a build whose
+artifacts went missing must not publish it. The files of the workspace stay unchanged: the committed
+version stays that of the next release, and the package lock is not changed. It publishes
+`@evoal/language`, `@evoal/language-node` and `@evoal/models` in this order and skips a package
+whose version the registry holds already (`npm view`), so that a retry of the job publishes only
+what is missing. A version counts as held only if its archive lies in the registry of core: GitLab
+forwards requests for packages that it does not know to npmjs.org, where EvoAl holds the scope
+`@evoal` (the npm organisation `evoal`). A version found in another registry, e.g. one published
+there by hand, still fails the job.
 
 `develop` publishes with the dist-tag `ci` and then moves the dist-tag `develop`
 (`npm dist-tag add`) only if it names an older pipeline, by the pipeline number. Before it reads
@@ -382,7 +466,7 @@ TypeScript sources), `@evoal/language` the TextMate grammars in `syntaxes/`, and
 `README.md` (in its folder here) and core's licence as `LICENSE`, which `scripts/publish.ts` copies
 from `LICENSE.md` of the repository into the copies. Their `package.json` names the GitHub mirror
 `EvoAlOSS/evoal-core` with the folder of the package as `repository`, its issues as `bugs` and this
-folder on `develop` as `homepage`. They leave out the browser bundle (`out/browser/`), the bundled
+folder on `develop` as `homepage`. They leave out the browser bundles (`out/browser/`), the bundled
 language server (`out/language-server/`) and its SBOM, which bundle other npm packages: the release
 packages of EvoAl ship the server with the licences of these packages. The language server in
 `@evoal/language-node` reports the Maven version of the pipeline that built it, e.g.
@@ -399,7 +483,8 @@ The registry is public, so installing needs no token. A project names the regist
 
 Then `npm install @evoal/language-node` installs the latest release with the `@evoal/language` of
 the same version, and `npm install @evoal/language-node@develop` the latest build of `develop`.
-Until the first release, 2027.4.0, install with `@develop`.
+`npm install @evoal/models` installs the models on their own, in the same way. Until the first
+release, 2027.4.0, install with `@develop`.
 
 ### Local work with `npm link`
 

@@ -58,6 +58,7 @@ public interface TypedBaseDataDescription extends BaseDataDescription
 	 * Returns the scale of the associated data type, or null if there is no type.
 	 * <!-- end-model-doc -->
 	 * @model kind="operation" required="true"
+	 *        annotation="https://typemf.dev/generator body='// undefined without a type, as null in Java, although the lower bound is 1\nreturn this.getType()?.getScale() as ScaleType;'"
 	 * @generated
 	 */
 	ScaleType getScale();

@@ -32,6 +32,9 @@
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="body" value="return this;&#xA;"/>
       </eAnnotations>
+      <eAnnotations source="https://typemf.dev/generator">
+        <details key="body" value="return this;"/>
+      </eAnnotations>
     </eOperations>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="PipelineStep" eSuperTypes="#//Step">

@@ -48,6 +48,7 @@ public interface StringLiteral extends Literal
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @model kind="operation" required="true"
+	 *        annotation="https://typemf.dev/generator body='// undefined without a literal, as null in Java, although the lower bound is 1\nreturn this.getLiteral() as string;'"
 	 * @generated
 	 */
 	String getValue();

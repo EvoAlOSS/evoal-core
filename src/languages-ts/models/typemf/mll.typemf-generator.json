@@ -1,0 +1,18 @@
+{
+    "ecoreFile": "../../../languages/de.evoal.languages.models/model/mll.ecore",
+    "outputDir": "../src/generated/mll",
+    "templateSet": "typescript",
+    "options": {
+        "package-imports": {
+            "https://evoal.de/v202704/languages/base": "../base",
+            "https://evoal.de/v202704/languages/base/definitions": "../definitions",
+            "https://evoal.de/v202704/languages/base/expressions": "../expressions",
+            "https://evoal.de/v202704/languages/base/types": "../types",
+            "https://evoal.de/v202704/languages/dl": "../dl",
+            "https://evoal.de/v202704/languages/ddl": "../ddl",
+            "https://evoal.de/v202704/languages/ol": "../ol",
+            "https://evoal.de/v202704/languages/execution": "../execution",
+            "https://evoal.de/v202704/languages/generator": "../generator"
+        }
+    }
+}

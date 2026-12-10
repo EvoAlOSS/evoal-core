@@ -58,6 +58,7 @@ public interface EnumDataDescription extends BaseDataDescription
 	 * Returns the scale of the enum, or null if there is no enum.
 	 * <!-- end-model-doc -->
 	 * @model kind="operation" required="true"
+	 *        annotation="https://typemf.dev/generator body='// undefined without an enum, as null in Java, although the lower bound is 1\nreturn this.getType()?.getScale() as ScaleType;'"
 	 * @generated
 	 */
 	ScaleType getScale();

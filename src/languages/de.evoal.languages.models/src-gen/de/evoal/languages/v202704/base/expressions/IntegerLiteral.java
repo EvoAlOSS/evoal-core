@@ -51,6 +51,7 @@ public interface IntegerLiteral extends NumberLiteral
 	 * The value of the literal scaled by its SI prefix: an integer if the scaled value is a whole number in the range of int (e.g. 5k, 3000m), a real number otherwise (e.g. 100µ, 1500m, 5G).
 	 * <!-- end-model-doc -->
 	 * @model kind="operation" dataType="de.evoal.languages.v202704.base.expressions.Number" required="true"
+	 *        annotation="https://typemf.dev/generator documentation='The value of the literal scaled exactly by its SI prefix, e.g. 5k is 5000, 3000m is 3, 100\265 is 1.0E-4 and 1500m is 1.5. Java returns a whole number in the range of int as an Integer, TypeScript has only number. An unknown SI prefix or a value that is not finite throws an Error that names the literal.' body='// scale exactly as Java\'s BigDecimal: the prefix shifts the exponent of the decimal text and Number() rounds once, e.g. 100\265 is 1.0E-4 and 3000m is 3\nconst prefix = getExpressionsPackageRef().getSiPrefix().getEEnumLiteralByLiteral(this.getPrefix());\nif(prefix === undefined) {\n  throw new Error(`Unknown SI prefix ${this.getPrefix()} of the integer literal ${this.getLiteral()}`);\n}\nconst value = Number(`${this.getLiteral()}e${prefix.getValue()}`);\nif(!Number.isFinite(value)) {\n  throw new Error(`The value of the integer literal ${this.getLiteral()} with the SI prefix ${this.getPrefix()} is not finite`);\n}\nreturn value;'"
 	 * @generated
 	 */
 	Number getValue();

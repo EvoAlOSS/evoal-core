@@ -51,6 +51,7 @@ public interface RealLiteral extends NumberLiteral
 	 * The value of the literal scaled exactly by its SI prefix.
 	 * <!-- end-model-doc -->
 	 * @model kind="operation" required="true"
+	 *        annotation="https://typemf.dev/generator body='// scale exactly as Java\'s BigDecimal: the prefix shifts the exponent of the shortest decimal text of the literal (as Double.toString) and Number() rounds once, e.g. 100.0\265 is 1.0E-4 and not 9.999999999999999E-5\nconst prefix = getExpressionsPackageRef().getSiPrefix().getEEnumLiteralByLiteral(this.getPrefix());\nif(prefix === undefined) {\n  throw new Error(`Unknown SI prefix ${this.getPrefix()} of the real literal ${this.getLiteral()}`);\n}\nconst [mantissa, exponent = \'0\'] = String(this.getLiteral()).split(\'e\');\nconst value = Number(`${mantissa}e${Number(exponent) + prefix.getValue()}`);\nif(!Number.isFinite(value)) {\n  throw new Error(`The value of the real literal ${this.getLiteral()} with the SI prefix ${this.getPrefix()} is not finite`);\n}\nreturn value;'"
 	 * @generated
 	 */
 	Double getValue();

@@ -31,6 +31,7 @@ public interface MinimiseGoal extends OptimisationGoal
 	 * 
 	 * <!-- end-model-doc -->
 	 * @model kind="operation" required="true"
+	 *        annotation="https://typemf.dev/generator body='return Direction.Minimise;'"
 	 * @generated
 	 */
 	Direction getDirection();

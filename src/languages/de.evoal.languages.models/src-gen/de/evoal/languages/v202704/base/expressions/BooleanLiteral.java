@@ -48,6 +48,7 @@ public interface BooleanLiteral extends Literal
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @model kind="operation" required="true"
+	 *        annotation="https://typemf.dev/generator body='return this.isLiteral();'"
 	 * @generated
 	 */
 	Boolean getValue();

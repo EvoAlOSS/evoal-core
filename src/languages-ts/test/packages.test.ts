@@ -252,6 +252,7 @@ describe('given the package folders of the workspace', () => {
             version: '2027.4.0',
             dependencies: { '@evoal/language': '2027.4.0', langium: '4.5.0' }
         });
+        write('models', { name: '@evoal/models', version: '2027.4.0', dependencies: { '@typemf/core': '0.13.0' } });
     });
 
     afterEach(() => {
@@ -284,6 +285,16 @@ describe('given the package folders of the workspace', () => {
         });
     });
 
+    test('the copy of @evoal/models has the version and keeps its dependency on TypeMF', () => {
+        // when
+        stagePackages(root, '2027.4.0-check.0', staged);
+
+        // then
+        const manifest = JSON.parse(read(staged, 'models', 'package.json'));
+        expect(manifest.version).toBe('2027.4.0-check.0');
+        expect(manifest.dependencies).toEqual({ '@typemf/core': '0.13.0' });
+    });
+
     test('the copies contain out but not node_modules', () => {
         // when
         stagePackages(root, '2027.4.0-check.0', staged);
@@ -300,19 +311,22 @@ describe('given the package folders of the workspace', () => {
         // then
         expect(read(staged, 'language', LICENCE_FILE)).toBe(LICENCE_TEXT);
         expect(read(staged, 'language-node', LICENCE_FILE)).toBe(LICENCE_TEXT);
+        expect(read(staged, 'models', LICENCE_FILE)).toBe(LICENCE_TEXT);
         expect(existsSync(join(root, 'language', LICENCE_FILE))).toBe(false);
         expect(existsSync(join(root, 'language-node', LICENCE_FILE))).toBe(false);
+        expect(existsSync(join(root, 'models', LICENCE_FILE))).toBe(false);
     });
 
     test('the package.json files of the workspace stay unchanged', () => {
         // given
-        const before = [read(root, 'language', 'package.json'), read(root, 'language-node', 'package.json')];
+        const manifests = () => PACKAGES.map(({ folder }) => read(root, folder, 'package.json'));
+        const before = manifests();
 
         // when
         stagePackages(root, '2027.4.0-check.0', staged);
 
         // then
-        expect([read(root, 'language', 'package.json'), read(root, 'language-node', 'package.json')]).toEqual(before);
+        expect(manifests()).toEqual(before);
     });
 
     test('the copies keep the layout of the files', () => {
@@ -451,7 +465,7 @@ describe('given a registry', () => {
         expect(published).toThrow('npm view @evoal/language@2027.4.0-dev.5 failed: npm error code ECONNREFUSED');
     });
 
-    test('develop publishes both copies with the dist-tag ci', () => {
+    test('develop publishes the three copies with the dist-tag ci', () => {
         // given
         const fake = new FakeRegistry(new Set());
         const messages: string[] = [];
@@ -460,15 +474,17 @@ describe('given a registry', () => {
         const published = publishMissing(fake.npm, publication, STAGED, REGISTRY, message => messages.push(message));
 
         // then
-        expect(published).toEqual(['@evoal/language', '@evoal/language-node']);
+        expect(published).toEqual(['@evoal/language', '@evoal/language-node', '@evoal/models']);
         expect(fake.publishes).toEqual([
             ['publish', join(STAGED, 'language'), '--tag', 'ci', '--registry', REGISTRY],
-            ['publish', join(STAGED, 'language-node'), '--tag', 'ci', '--registry', REGISTRY]
+            ['publish', join(STAGED, 'language-node'), '--tag', 'ci', '--registry', REGISTRY],
+            ['publish', join(STAGED, 'models'), '--tag', 'ci', '--registry', REGISTRY]
         ]);
         expect(fake.distTags).toEqual([]);
         expect(messages).toEqual([
             '@evoal/language@2027.4.0-dev.5 published with the dist-tag ci.',
-            '@evoal/language-node@2027.4.0-dev.5 published with the dist-tag ci.'
+            '@evoal/language-node@2027.4.0-dev.5 published with the dist-tag ci.',
+            '@evoal/models@2027.4.0-dev.5 published with the dist-tag ci.'
         ]);
     });
 
@@ -482,12 +498,13 @@ describe('given a registry', () => {
         // then
         expect(fake.publishes.map(command => command.slice(2))).toEqual([
             ['--tag', 'latest', '--registry', REGISTRY],
+            ['--tag', 'latest', '--registry', REGISTRY],
             ['--tag', 'latest', '--registry', REGISTRY]
         ]);
         expect(fake.distTags).toEqual([]);
     });
 
-    test('a retry publishes only the package that is missing and moves develop', () => {
+    test('a retry publishes only the packages that are missing and moves develop', () => {
         // given
         const fake = new FakeRegistry(new Set(['@evoal/language@2027.4.0-dev.5']));
         const messages: string[] = [];
@@ -498,18 +515,19 @@ describe('given a registry', () => {
         moveDevelopTags(fake.npm, publication.version, REGISTRY, log);
 
         // then
-        expect(published).toEqual(['@evoal/language-node']);
+        expect(published).toEqual(['@evoal/language-node', '@evoal/models']);
         expect(fake.publishes).toEqual([
-            ['publish', join(STAGED, 'language-node'), '--tag', 'ci', '--registry', REGISTRY]
+            ['publish', join(STAGED, 'language-node'), '--tag', 'ci', '--registry', REGISTRY],
+            ['publish', join(STAGED, 'models'), '--tag', 'ci', '--registry', REGISTRY]
         ]);
-        expect(fake.distTags).toHaveLength(2);
+        expect(fake.distTags).toHaveLength(3);
         expect(messages[0]).toBe('@evoal/language@2027.4.0-dev.5 is published already, skipped.');
     });
 
-    test('a retry after both were published and tagged changes nothing', () => {
+    test('a retry after all were published and tagged changes nothing', () => {
         // given
-        const both = PACKAGES.map(({ name }) => `${name}@2027.4.0-dev.5`);
-        const fake = new FakeRegistry(new Set(both));
+        const all = PACKAGES.map(({ name }) => `${name}@2027.4.0-dev.5`);
+        const fake = new FakeRegistry(new Set(all));
         PACKAGES.forEach(({ name }) => fake.develop.set(name, '2027.4.0-dev.5'));
 
         // when
@@ -531,6 +549,7 @@ describe('given a registry', () => {
 
         // then
         expect(fake.publishes.map(command => command.slice(2))).toEqual([
+            ['--tag', 'ci', '--registry', REGISTRY, '--dry-run'],
             ['--tag', 'ci', '--registry', REGISTRY, '--dry-run'],
             ['--tag', 'ci', '--registry', REGISTRY, '--dry-run']
         ]);
@@ -597,11 +616,13 @@ describe('given the dist-tags develop of a registry', () => {
         ]);
         expect(fake.distTags).toEqual([
             ['dist-tag', 'add', '@evoal/language@2027.4.0-dev.5', 'develop', '--registry', REGISTRY],
-            ['dist-tag', 'add', '@evoal/language-node@2027.4.0-dev.5', 'develop', '--registry', REGISTRY]
+            ['dist-tag', 'add', '@evoal/language-node@2027.4.0-dev.5', 'develop', '--registry', REGISTRY],
+            ['dist-tag', 'add', '@evoal/models@2027.4.0-dev.5', 'develop', '--registry', REGISTRY]
         ]);
         expect(messages).toEqual([
             'The dist-tag develop of @evoal/language moved from nothing to 2027.4.0-dev.5.',
-            'The dist-tag develop of @evoal/language-node moved from nothing to 2027.4.0-dev.5.'
+            'The dist-tag develop of @evoal/language-node moved from nothing to 2027.4.0-dev.5.',
+            'The dist-tag develop of @evoal/models moved from nothing to 2027.4.0-dev.5.'
         ]);
     });
 
@@ -614,7 +635,7 @@ describe('given the dist-tags develop of a registry', () => {
         moveDevelopTags(fake.npm, version, REGISTRY, message => messages.push(message));
 
         // then
-        expect([...fake.develop.values()]).toEqual([version, version]);
+        expect([...fake.develop.values()]).toEqual([version, version, version]);
         expect(messages[0]).toBe('The dist-tag develop of @evoal/language moved from nothing to 2027.4.0-dev.5.');
     });
 
@@ -631,7 +652,7 @@ describe('given the dist-tags develop of a registry', () => {
         moveDevelopTags(npm, version, REGISTRY, () => undefined);
 
         // then
-        expect(commands.filter(command => command[1] === 'add')).toHaveLength(2);
+        expect(commands.filter(command => command[1] === 'add')).toHaveLength(3);
     });
 
     test('develop moves from an older pipeline to the version', () => {
@@ -644,7 +665,7 @@ describe('given the dist-tags develop of a registry', () => {
         moveDevelopTags(fake.npm, version, REGISTRY, message => messages.push(message));
 
         // then
-        expect([...fake.develop.values()]).toEqual([version, version]);
+        expect([...fake.develop.values()]).toEqual([version, version, version]);
         expect(messages[0]).toBe('The dist-tag develop of @evoal/language moved from 2027.4.0-dev.4 to '
                                  + '2027.4.0-dev.5.');
     });
@@ -659,7 +680,7 @@ describe('given the dist-tags develop of a registry', () => {
 
         // then
         expect(fake.distTags).toEqual([]);
-        expect([...fake.develop.values()]).toEqual(['2027.4.0-dev.6', '2027.4.0-dev.6']);
+        expect([...fake.develop.values()]).toEqual(['2027.4.0-dev.6', '2027.4.0-dev.6', '2027.4.0-dev.6']);
     });
 
     test('a failed npm dist-tag ls fails and moves nothing', () => {
@@ -702,7 +723,7 @@ describe('given the dist-tags develop of a registry', () => {
         expect(move).toThrow("'2027.4.0' is not a version of develop like 2027.4.0-dev.12, so the dist-tag develop "
                              + 'is not moved. Set it by hand with npm dist-tag add.');
         expect(fake.distTags).toEqual([]);
-        expect([...fake.develop.values()]).toEqual(['2027.4.0', '2027.4.0']);
+        expect([...fake.develop.values()]).toEqual(['2027.4.0', '2027.4.0', '2027.4.0']);
     });
 });
 
@@ -740,10 +761,11 @@ describe('given a version of develop that the job published', () => {
 
         // then
         expect(sleeps).toEqual([]);
-        expect([...fake.develop.values()]).toEqual([publication.version, publication.version]);
+        expect([...fake.develop.values()]).toEqual([publication.version, publication.version, publication.version]);
         expect(messages).toEqual([
             'The dist-tag develop of @evoal/language moved from nothing to 2027.4.0-dev.5.',
-            'The dist-tag develop of @evoal/language-node moved from nothing to 2027.4.0-dev.5.'
+            'The dist-tag develop of @evoal/language-node moved from nothing to 2027.4.0-dev.5.',
+            'The dist-tag develop of @evoal/models moved from nothing to 2027.4.0-dev.5.'
         ]);
     });
 
@@ -751,6 +773,7 @@ describe('given a version of develop that the job published', () => {
         // given
         fake.ci.set('@evoal/language', ['', '', publication.version]);
         fake.ci.set('@evoal/language-node', [publication.version]);
+        fake.ci.set('@evoal/models', [publication.version]);
 
         // when
         finish(names);
@@ -759,7 +782,7 @@ describe('given a version of develop that the job published', () => {
         expect(sleeps).toEqual([3000, 3000]);
         const read = ['dist-tag', 'ls', '@evoal/language', '--registry', REGISTRY];
         expect(reads().slice(0, 3)).toEqual([read, read, read]);
-        expect([...fake.develop.values()]).toEqual([publication.version, publication.version]);
+        expect([...fake.develop.values()]).toEqual([publication.version, publication.version, publication.version]);
         expect(messages.slice(0, 3)).toEqual([
             'GitLab does not show the dist-tag ci of @evoal/language at 2027.4.0-dev.5 yet, waiting.',
             'The dist-tag ci of @evoal/language names 2027.4.0-dev.5 after 6 seconds.',
@@ -776,8 +799,8 @@ describe('given a version of develop that the job published', () => {
         finish(names);
 
         // then
-        expect(sleeps).toEqual([3000, 3000]);
-        expect([...fake.develop.values()]).toEqual([publication.version, publication.version]);
+        expect(sleeps).toEqual([3000, 3000, 3000]);
+        expect([...fake.develop.values()]).toEqual([publication.version, publication.version, publication.version]);
     });
 
     test('a wait that runs out fails with the published version and moves nothing', () => {
@@ -833,14 +856,16 @@ describe('given a version of develop that the job published', () => {
         fake.ci.set('@evoal/language', ['2027.4.0-dev.6']);
         fake.develop.set('@evoal/language', '2027.4.0-dev.6');
         fake.ci.set('@evoal/language-node', [publication.version]);
+        fake.ci.set('@evoal/models', [publication.version]);
 
         // when
-        finish(['@evoal/language-node']);
+        finish(['@evoal/language-node', '@evoal/models']);
 
         // then
         expect(sleeps).toEqual([]);
         expect(fake.develop.get('@evoal/language')).toBe('2027.4.0-dev.6');
         expect(fake.develop.get('@evoal/language-node')).toBe(publication.version);
+        expect(fake.develop.get('@evoal/models')).toBe(publication.version);
     });
 
     test('a failed npm dist-tag ls fails the wait', () => {
@@ -932,6 +957,18 @@ describe('given the files of a packed package', () => {
         expect(excluded).toEqual(['out/browser/index.js']);
     });
 
+    test('the browser bundle of @evoal/models is found, but not the generated code', () => {
+        // when
+        const excluded = excludedFilesOf([
+            'out/index.js',
+            'out/generated/base/index.js',
+            'out/browser/index.js'
+        ], PACKAGES.find(({ name }) => name === '@evoal/models')!);
+
+        // then
+        expect(excluded).toEqual(['out/browser/index.js']);
+    });
+
     test('a package with its package.json, README.md and licence lacks nothing', () => {
         // given
         const files = ['package.json', 'README.md', LICENCE_FILE, 'out/index.js'];
@@ -1000,22 +1037,55 @@ describe('given the packed copies of the packages', () => {
         'syntaxes/dl.tmLanguage.json'
     ];
 
+    /** The `package.json` of `@evoal/models`, as far as the check reads it. */
+    const MODELS_MANIFEST: Manifest = {
+        version: '2027.4.0-dev.7',
+        main: './out/index.js',
+        types: './out/index.d.ts',
+        files: ['out', '!out/browser']
+    };
+
     /** The files of a complete copy of `@evoal/language-node`. */
     const NODE_FILES = ['package.json', 'README.md', LICENCE_FILE, 'out/index.js', 'out/index.d.ts'];
 
+    /** The files of a complete copy of `@evoal/models`. */
+    const MODELS_FILES = [
+        'package.json',
+        'README.md',
+        LICENCE_FILE,
+        'out/index.js',
+        'out/index.d.ts',
+        'out/generated/base/index.js'
+    ];
+
     /** @returns The packages as `npm pack --json` reports them, with the files of each. */
-    function packedOf(languageFiles: readonly string[], nodeFiles = NODE_FILES): PackedPackage[] {
+    function packedOf(languageFiles: readonly string[],
+                      nodeFiles = NODE_FILES,
+                      modelsFiles = MODELS_FILES): PackedPackage[] {
         const filesOf = (paths: readonly string[]) => paths.map(path => ({ path }));
 
         return [
             { name: '@evoal/language', filename: 'evoal-language.tgz', files: filesOf(languageFiles) },
-            { name: '@evoal/language-node', filename: 'evoal-language-node.tgz', files: filesOf(nodeFiles) }
+            { name: '@evoal/language-node', filename: 'evoal-language-node.tgz', files: filesOf(nodeFiles) },
+            { name: '@evoal/models', filename: 'evoal-models.tgz', files: filesOf(modelsFiles) }
         ];
     }
 
+    /** The manifests of the published packages by their names. */
+    const MANIFESTS = new Map([
+        ['@evoal/language', LANGUAGE_MANIFEST],
+        ['@evoal/language-node', NODE_MANIFEST],
+        ['@evoal/models', MODELS_MANIFEST]
+    ]);
+
     /** @returns The manifest of the published package. */
     function manifestOf(published: { readonly name: string }): Manifest {
-        return published.name === '@evoal/language' ? LANGUAGE_MANIFEST : NODE_MANIFEST;
+        const manifest = MANIFESTS.get(published.name);
+        if(manifest === undefined) {
+            throw new Error(`No manifest of ${published.name}.`);
+        }
+
+        return manifest;
     }
 
     test('a complete copy lacks nothing', () => {
@@ -1112,6 +1182,29 @@ describe('given the packed copies of the packages', () => {
                               + 'package.json): out/language-server/main.cjs');
     });
 
+    test('a copy of @evoal/models with the browser bundle fails the check', () => {
+        // given
+        const packed = packedOf(LANGUAGE_FILES, NODE_FILES, [...MODELS_FILES, 'out/browser/index.js']);
+
+        // when
+        const check = () => checkPacked(packed, manifestOf);
+
+        // then
+        expect(check).toThrow('@evoal/models contains files that it has to leave out (files in its '
+                              + 'package.json): out/browser/index.js');
+    });
+
+    test('a copy of @evoal/models without out lacks main, types and the folder', () => {
+        // given
+        const packed = packedOf(LANGUAGE_FILES, NODE_FILES, MODELS_FILES.filter(file => !file.startsWith('out/')));
+
+        // when
+        const check = () => checkPacked(packed, manifestOf);
+
+        // then
+        expect(check).toThrow('The package @evoal/models lacks out/index.js, out/index.d.ts, out.');
+    });
+
     test('a package that npm did not pack fails the check', () => {
         // given
         const packed = packedOf(LANGUAGE_FILES).slice(0, 1);
@@ -1128,7 +1221,11 @@ describe('given the packed copies of the packages', () => {
 
         beforeEach(() => {
             staged = mkdtempSync(join(tmpdir(), 'evoal-staged-test-'));
-            const manifests = [['language', LANGUAGE_MANIFEST], ['language-node', NODE_MANIFEST]] as const;
+            const manifests = [
+                ['language', LANGUAGE_MANIFEST],
+                ['language-node', NODE_MANIFEST],
+                ['models', MODELS_MANIFEST]
+            ] as const;
             for(const [folder, manifest] of manifests) {
                 mkdirSync(join(staged, folder));
                 writeFileSync(join(staged, folder, 'package.json'), JSON.stringify(manifest));
@@ -1148,7 +1245,7 @@ describe('given the packed copies of the packages', () => {
             };
         }
 
-        test('the check packs both copies without writing archives and returns the packed packages', () => {
+        test('the check packs the copies without writing archives and returns the packed packages', () => {
             // given
             const commands: string[][] = [];
             const packed = packedOf(LANGUAGE_FILES);
@@ -1159,7 +1256,8 @@ describe('given the packed copies of the packages', () => {
             // then
             expect(checked).toEqual(packed);
             expect(commands).toEqual([
-                ['pack', '--dry-run', '--json', join(staged, 'language'), join(staged, 'language-node')]
+                ['pack', '--dry-run', '--json', join(staged, 'language'), join(staged, 'language-node'),
+                 join(staged, 'models')]
             ]);
         });
 

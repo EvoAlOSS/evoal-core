@@ -65,6 +65,7 @@ public interface Instance extends Literal
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @model nameRequired="true"
+	 *        annotation="https://typemf.dev/generator body='return this.getAttributes().find(attribute =&gt; attribute.getDefinition()?.getName() === name);'"
 	 * @generated
 	 */
 	Attribute findAttribute(String name);
@@ -73,6 +74,7 @@ public interface Instance extends Literal
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @model definitionRequired="true"
+	 *        annotation="https://typemf.dev/generator body='return this.getAttributes().find(attribute =&gt; attribute.getDefinition() === definition);' dispatch='typeof nameOrDefinition !== \'string\''"
 	 * @generated
 	 */
 	Attribute findAttribute(AttributeDefinition definition);

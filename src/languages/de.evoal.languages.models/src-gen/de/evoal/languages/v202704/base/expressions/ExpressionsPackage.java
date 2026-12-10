@@ -1633,6 +1633,7 @@ public interface ExpressionsPackage extends EPackage
 	 * @return the meta object for data type '<em>Number</em>'.
 	 * @see java.lang.Number
 	 * @model instanceClass="java.lang.Number" serializeable="false"
+	 *        annotation="https://typemf.dev/generator type='number'"
 	 * @generated
 	 */
 	EDataType getNumber();

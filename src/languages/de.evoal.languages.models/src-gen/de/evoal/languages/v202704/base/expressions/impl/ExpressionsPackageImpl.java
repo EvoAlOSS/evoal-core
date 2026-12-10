@@ -1479,6 +1479,10 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		// Create annotations
 		// http://www.eclipse.org/OCL/Collection
 		createCollectionAnnotations();
+		// https://typemf.dev/generator
+		createGeneratorAnnotations();
+		// https://typemf.dev/generator/import
+		createImportAnnotations();
 	}
 
 	/**
@@ -1559,6 +1563,94 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		   new String[]
 		   {
 			   "nullFree", "false"
+		   });
+	}
+
+	/**
+	 * Initializes the annotations for <b>https://typemf.dev/generator</b>.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void createGeneratorAnnotations()
+	{
+		String source = "https://typemf.dev/generator";
+		addAnnotation
+		  (numberEDataType,
+		   source,
+		   new String[]
+		   {
+			   "type", "number"
+		   });
+		addAnnotation
+		  (integerLiteralEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "documentation", "The value of the literal scaled exactly by its SI prefix, e.g. 5k is 5000, 3000m is 3, 100\u00b5 is 1.0E-4 and 1500m is 1.5. Java returns a whole number in the range of int as an Integer, TypeScript has only number. An unknown SI prefix or a value that is not finite throws an Error that names the literal.",
+			   "body", "// scale exactly as Java\'s BigDecimal: the prefix shifts the exponent of the decimal text and Number() rounds once, e.g. 100\u00b5 is 1.0E-4 and 3000m is 3\nconst prefix = getExpressionsPackageRef().getSiPrefix().getEEnumLiteralByLiteral(this.getPrefix());\nif(prefix === undefined) {\n  throw new Error(`Unknown SI prefix ${this.getPrefix()} of the integer literal ${this.getLiteral()}`);\n}\nconst value = Number(`${this.getLiteral()}e${prefix.getValue()}`);\nif(!Number.isFinite(value)) {\n  throw new Error(`The value of the integer literal ${this.getLiteral()} with the SI prefix ${this.getPrefix()} is not finite`);\n}\nreturn value;"
+		   });
+		addAnnotation
+		  (realLiteralEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "body", "// scale exactly as Java\'s BigDecimal: the prefix shifts the exponent of the shortest decimal text of the literal (as Double.toString) and Number() rounds once, e.g. 100.0\u00b5 is 1.0E-4 and not 9.999999999999999E-5\nconst prefix = getExpressionsPackageRef().getSiPrefix().getEEnumLiteralByLiteral(this.getPrefix());\nif(prefix === undefined) {\n  throw new Error(`Unknown SI prefix ${this.getPrefix()} of the real literal ${this.getLiteral()}`);\n}\nconst [mantissa, exponent = \'0\'] = String(this.getLiteral()).split(\'e\');\nconst value = Number(`${mantissa}e${Number(exponent) + prefix.getValue()}`);\nif(!Number.isFinite(value)) {\n  throw new Error(`The value of the real literal ${this.getLiteral()} with the SI prefix ${this.getPrefix()} is not finite`);\n}\nreturn value;"
+		   });
+		addAnnotation
+		  (stringLiteralEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "body", "// undefined without a literal, as null in Java, although the lower bound is 1\nreturn this.getLiteral() as string;"
+		   });
+		addAnnotation
+		  (instanceEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "body", "return this.getAttributes().find(attribute => attribute.getDefinition()?.getName() === name);"
+		   });
+		addAnnotation
+		  (instanceEClass.getEOperations().get(1),
+		   source,
+		   new String[]
+		   {
+			   "body", "return this.getAttributes().find(attribute => attribute.getDefinition() === definition);",
+			   "dispatch", "typeof nameOrDefinition !== \'string\'"
+		   });
+		addAnnotation
+		  (valueDefinitionReferenceEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "body", "return isLiteralDefinition(this.getDefinition());"
+		   });
+		addAnnotation
+		  (booleanLiteralEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "body", "return this.isLiteral();"
+		   });
+	}
+
+	/**
+	 * Initializes the annotations for <b>https://typemf.dev/generator/import</b>.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void createImportAnnotations()
+	{
+		String source = "https://typemf.dev/generator/import";
+		addAnnotation
+		  (valueDefinitionReferenceEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "type", "isLiteralDefinition",
+			   "from", "../definitions/util/DefinitionsTypeGuards.js"
 		   });
 	}
 

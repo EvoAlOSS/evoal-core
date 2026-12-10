@@ -1066,6 +1066,8 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		// Create annotations
 		// http://www.eclipse.org/OCL/Collection
 		createCollectionAnnotations();
+		// https://typemf.dev/generator
+		createGeneratorAnnotations();
 	}
 
 	/**
@@ -1104,6 +1106,45 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		   new String[]
 		   {
 			   "nullFree", "false"
+		   });
+	}
+
+	/**
+	 * Initializes the annotations for <b>https://typemf.dev/generator</b>.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void createGeneratorAnnotations()
+	{
+		String source = "https://typemf.dev/generator";
+		addAnnotation
+		  (classDefinitionEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "body", "// a cyclic supertype chain, e.g. a extends b and b extends a, ends at the first class visited again\nconst visited = new Set<ClassDefinition>();\nlet current: ClassDefinition | undefined = this;\nwhile(current !== undefined && !visited.has(current)) {\n  visited.add(current);\n  const attribute = current.getAttributes().find(candidate => candidate.getName() === name);\n  if(attribute !== undefined) {\n    return attribute;\n  }\n  current = current.getSuperType();\n}\n\nreturn undefined;"
+		   });
+		addAnnotation
+		  (classDefinitionEClass.getEOperations().get(1),
+		   source,
+		   new String[]
+		   {
+			   "body", "const attributes = new BasicEList<AttributeDefinition>();\n\n// a cyclic supertype chain, e.g. a extends b and b extends a, ends at the first class visited again\nconst visited = new Set<ClassDefinition>();\nlet current: ClassDefinition | undefined = this;\nwhile(current !== undefined && !visited.has(current)) {\n  visited.add(current);\n  attributes.addAll(current.getAttributes());\n  current = current.getSuperType();\n}\n\nreturn attributes;"
+		   });
+		addAnnotation
+		  (typedBaseDataDescriptionEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "body", "// undefined without a type, as null in Java, although the lower bound is 1\nreturn this.getType()?.getScale() as ScaleType;"
+		   });
+		addAnnotation
+		  (enumDataDescriptionEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "body", "// undefined without an enum, as null in Java, although the lower bound is 1\nreturn this.getType()?.getScale() as ScaleType;"
 		   });
 	}
 

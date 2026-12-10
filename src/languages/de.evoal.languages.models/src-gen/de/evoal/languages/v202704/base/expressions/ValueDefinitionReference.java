@@ -49,6 +49,8 @@ public interface ValueDefinitionReference extends ValueReference
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @model kind="operation" required="true"
+	 *        annotation="https://typemf.dev/generator body='return isLiteralDefinition(this.getDefinition());'"
+	 *        annotation="https://typemf.dev/generator/import type='isLiteralDefinition' from='../definitions/util/DefinitionsTypeGuards.js'"
 	 * @generated
 	 */
 	boolean isEnumLiteralReference();

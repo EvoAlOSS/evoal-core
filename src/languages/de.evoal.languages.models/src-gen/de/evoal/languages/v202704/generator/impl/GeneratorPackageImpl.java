@@ -520,6 +520,8 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 		// Create annotations
 		// http://www.eclipse.org/OCL/Collection
 		createCollectionAnnotations();
+		// https://typemf.dev/generator
+		createGeneratorAnnotations();
 	}
 
 	/**
@@ -565,6 +567,24 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 		   new String[]
 		   {
 			   "nullFree", "false"
+		   });
+	}
+
+	/**
+	 * Initializes the annotations for <b>https://typemf.dev/generator</b>.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void createGeneratorAnnotations()
+	{
+		String source = "https://typemf.dev/generator";
+		addAnnotation
+		  (stepEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "body", "return this;"
 		   });
 	}
 

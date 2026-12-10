@@ -65,11 +65,17 @@
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="body" value="AttributeDefinition attribute =  getAttributes().stream()&#xA;&#x9;.filter(a -> a.getName().equals(name))&#xA;&#x9;.findFirst()&#xA;&#x9;.orElse(null);&#xA;&#xA;if(attribute == null &amp;&amp; getSuperType() != null) {&#xA;&#x9;attribute = getSuperType().findAttribute(name);&#xA;}&#xA;&#xA;return attribute;"/>
       </eAnnotations>
+      <eAnnotations source="https://typemf.dev/generator">
+        <details key="body" value="// a cyclic supertype chain, e.g. a extends b and b extends a, ends at the first class visited again&#xA;const visited = new Set&lt;ClassDefinition>();&#xA;let current: ClassDefinition | undefined = this;&#xA;while(current !== undefined &amp;&amp; !visited.has(current)) {&#xA;  visited.add(current);&#xA;  const attribute = current.getAttributes().find(candidate => candidate.getName() === name);&#xA;  if(attribute !== undefined) {&#xA;    return attribute;&#xA;  }&#xA;  current = current.getSuperType();&#xA;}&#xA;&#xA;return undefined;"/>
+      </eAnnotations>
       <eParameters name="name" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
     </eOperations>
     <eOperations name="getAllAttributes" ordered="false" upperBound="-1" eType="#//AttributeDefinition">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="body" value="EList&lt;AttributeDefinition> attributes = new &lt;%org.eclipse.emf.common.util.BasicEList%>&lt;>();&#xA;&#xA;ClassDefinition current = this;&#xA;&#xA;while(current != null) {&#xA;&#x9;attributes.addAll(current.getAttributes());&#xA;&#xA;&#x9;current = current.getSuperType();&#xA;}&#xA;&#xA;return attributes;&#x9;&#x9;&#xA;"/>
+      </eAnnotations>
+      <eAnnotations source="https://typemf.dev/generator">
+        <details key="body" value="const attributes = new BasicEList&lt;AttributeDefinition>();&#xA;&#xA;// a cyclic supertype chain, e.g. a extends b and b extends a, ends at the first class visited again&#xA;const visited = new Set&lt;ClassDefinition>();&#xA;let current: ClassDefinition | undefined = this;&#xA;while(current !== undefined &amp;&amp; !visited.has(current)) {&#xA;  visited.add(current);&#xA;  attributes.addAll(current.getAttributes());&#xA;  current = current.getSuperType();&#xA;}&#xA;&#xA;return attributes;"/>
       </eAnnotations>
     </eOperations>
     <eStructuralFeatures xsi:type="ecore:EReference" name="attributes" ordered="false"
@@ -183,6 +189,9 @@
         <details key="body" value="return getType() == null ? null : getType().getScale();&#xA;"/>
         <details key="documentation" value="Returns the scale of the associated data type, or null if there is no type."/>
       </eAnnotations>
+      <eAnnotations source="https://typemf.dev/generator">
+        <details key="body" value="// undefined without a type, as null in Java, although the lower bound is 1&#xA;return this.getType()?.getScale() as ScaleType;"/>
+      </eAnnotations>
     </eOperations>
     <eStructuralFeatures xsi:type="ecore:EReference" name="type" lowerBound="1" eType="#//DataTypeTypeDefinition">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
@@ -203,6 +212,9 @@
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="body" value="return getType() == null ? null : getType().getScale();&#xA;"/>
         <details key="documentation" value="Returns the scale of the enum, or null if there is no enum."/>
+      </eAnnotations>
+      <eAnnotations source="https://typemf.dev/generator">
+        <details key="body" value="// undefined without an enum, as null in Java, although the lower bound is 1&#xA;return this.getType()?.getScale() as ScaleType;"/>
       </eAnnotations>
     </eOperations>
     <eStructuralFeatures xsi:type="ecore:EReference" name="type" lowerBound="1" eType="#//EnumDefinition">

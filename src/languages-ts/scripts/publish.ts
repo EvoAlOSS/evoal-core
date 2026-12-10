@@ -1,13 +1,14 @@
 /**
- * Publishes `@evoal/language` and `@evoal/language-node` to the npm registry, for the CI job
- *   `languages-ts:publish`: from a tag with the version of the tag and the dist-tag `latest`, from
- *   the branch `develop` as `<release version>-dev.<CI_PIPELINE_IID>` with the dist-tag `ci`
- *   (`publicationOf` in `scripts/packages.ts`). It copies both packages with core's licence into a
- *   temporary folder, sets the version there and the dependency of `@evoal/language-node` on
+ * Publishes `@evoal/language`, `@evoal/language-node` and `@evoal/models` to the npm registry, for the
+ *   CI job `languages-ts:publish`: from a tag with the version of the tag and the dist-tag `latest`,
+ *   from the branch `develop` as `<release version>-dev.<CI_PIPELINE_IID>` with the dist-tag `ci`
+ *   (`publicationOf` in `scripts/packages.ts`). It copies the three packages with core's licence into
+ *   a temporary folder, sets the version there and the dependency of `@evoal/language-node` on
  *   `@evoal/language` to that exact version, and publishes the copies that the registry does not hold
- *   yet, `@evoal/language` first. Before it publishes anything, also in a dry run, it packs the copies
- *   with `npm pack --dry-run` and fails if one lacks a file or contains a path that it has to leave out
- *   (`checkStaged`), so that a build with a missing artifact never publishes a version.
+ *   yet, in the order of `PACKAGES`, `@evoal/language` first. Before it publishes anything, also in a
+ *   dry run, it packs the copies with `npm pack --dry-run` and fails if one lacks a file or contains a
+ *   path that it has to leave out (`checkStaged`), so that a build with a missing artifact never
+ *   publishes a version.
  *   Then, for a pipeline of `develop` and not in a dry run, it waits until GitLab shows the dist-tag
  *   `ci` of each package that it published (every 3 seconds, at most 60 seconds) and only then moves
  *   the dist-tag `develop` to the published version, only to a newer pipeline (`finishPublication`).
@@ -52,7 +53,7 @@ let published: string[];
 try {
     stagePackages(ROOT, publication.version, staged);
     checkStaged(npm, staged);
-    console.log(`The packed copies of ${PACKAGES.map(({ name }) => name).join(' and ')} contain their files.`);
+    console.log(`The packed copies of ${PACKAGES.map(({ name }) => name).join(', ')} contain their files.`);
     published = publishMissing(npm, publication, staged, registry, console.log, dryRun);
 } finally {
     rmSync(staged, { recursive: true, force: true });

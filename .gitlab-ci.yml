@@ -40,14 +40,15 @@
 #   (language-server/main.cjs), for the dependency scanning of its npm
 #   packages and for languages-ts:publish. The server reports the Maven version
 #   of the pipeline (MAVEN_VERSION). languages-ts:publish publishes the npm
-#   packages @evoal/language and @evoal/language-node to the npm registry of
-#   this project: from develop as <version>-dev.<pipeline number> with the
-#   dist-tag ci and then moves the dist-tag develop to it unless develop names
-#   a newer pipeline, from tags with the version of the tag as latest, only
-#   after the GitLab release (publish), since an npm version is permanent. A
-#   tag that is not N.N.N or not equal to MAVEN_VERSION fails the job. Branch
-#   and merge request pipelines check that the packed packages install and
-#   load and that their source maps contain the TypeScript sources.
+#   packages @evoal/language, @evoal/language-node and @evoal/models to the npm
+#   registry of this project: from develop as <version>-dev.<pipeline number>
+#   with the dist-tag ci and then moves the dist-tag develop to it unless
+#   develop names a newer pipeline, from tags with the version of the tag as
+#   latest, only after the GitLab release (publish), since an npm version is
+#   permanent. A tag that is not N.N.N or not equal to MAVEN_VERSION fails the
+#   job. Branch and merge request pipelines check that the packed packages
+#   install and load and that their source maps contain the TypeScript
+#   sources.
 #
 # Every test runs once before the merge: the project merges fast-forward only,
 #   so the last merge request pipeline tests the tree that lands on develop, and
@@ -313,13 +314,14 @@ dsl:deploy:
 
 #############################################################
 ## Build, lint and test the Langium language packages in
-##   src/languages-ts, bundle @evoal/language for the browser,
-##   which fails if the package imports Node or VS Code, and
-##   bundle the language server for Node with the licences and
-##   the SBOM of its npm packages. The server reports the Maven
-##   version of the pipeline (EVOAL_SERVER_VERSION). With the
-##   tests, it also packs the npm packages, installs them into
-##   an empty project and imports them (check-packages).
+##   src/languages-ts, bundle @evoal/language and @evoal/models
+##   for the browser, which fails if a package imports Node or
+##   VS Code, and bundle the language server for Node with the
+##   licences and the SBOM of its npm packages. The server
+##   reports the Maven version of the pipeline
+##   (EVOAL_SERVER_VERSION). With the tests, it also packs the
+##   npm packages, installs them into an empty project and
+##   imports them (check-packages).
 ##
 ## Situations
 ##   - feature branch, draft and merge request pipelines that
@@ -382,6 +384,7 @@ languages-ts:build:
       - src/languages-ts/language/out/
       - src/languages-ts/language/syntaxes/
       - src/languages-ts/language-node/out/
+      - src/languages-ts/models/out/
 
 ###############################################################################
 # EvoAl
@@ -723,10 +726,11 @@ publish:github:
     - ci/publish-github-release.sh "$CI_COMMIT_TAG" release_notes.md
 
 #############################################################
-## Publish the npm packages @evoal/language and
-##   @evoal/language-node, which languages-ts:build built, to
-##   the npm registry of this project (scripts/publish.ts in
-##   src/languages-ts): from develop as <release version of
+## Publish the npm packages @evoal/language,
+##   @evoal/language-node and @evoal/models, which
+##   languages-ts:build built, to the npm registry of this
+##   project (scripts/publish.ts in src/languages-ts): from
+##   develop as <release version of
 ##   MAVEN_VERSION>-dev.<CI_PIPELINE_IID> with the dist-tag
 ##   ci, to which it then moves the dist-tag develop, from
 ##   tags with the version of the tag and the dist-tag

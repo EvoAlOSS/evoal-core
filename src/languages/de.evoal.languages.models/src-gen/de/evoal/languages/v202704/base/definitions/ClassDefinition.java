@@ -99,6 +99,7 @@ public interface ClassDefinition extends TypeDefinition
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @model nameRequired="true"
+	 *        annotation="https://typemf.dev/generator body='// a cyclic supertype chain, e.g. a extends b and b extends a, ends at the first class visited again\nconst visited = new Set&lt;ClassDefinition&gt;();\nlet current: ClassDefinition | undefined = this;\nwhile(current !== undefined &amp;&amp; !visited.has(current)) {\n  visited.add(current);\n  const attribute = current.getAttributes().find(candidate =&gt; candidate.getName() === name);\n  if(attribute !== undefined) {\n    return attribute;\n  }\n  current = current.getSuperType();\n}\n\nreturn undefined;'"
 	 * @generated
 	 */
 	AttributeDefinition findAttribute(String name);
@@ -107,6 +108,7 @@ public interface ClassDefinition extends TypeDefinition
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @model kind="operation" ordered="false"
+	 *        annotation="https://typemf.dev/generator body='const attributes = new BasicEList&lt;AttributeDefinition&gt;();\n\n// a cyclic supertype chain, e.g. a extends b and b extends a, ends at the first class visited again\nconst visited = new Set&lt;ClassDefinition&gt;();\nlet current: ClassDefinition | undefined = this;\nwhile(current !== undefined &amp;&amp; !visited.has(current)) {\n  visited.add(current);\n  attributes.addAll(current.getAttributes());\n  current = current.getSuperType();\n}\n\nreturn attributes;'"
 	 * @generated
 	 */
 	EList<AttributeDefinition> getAllAttributes();

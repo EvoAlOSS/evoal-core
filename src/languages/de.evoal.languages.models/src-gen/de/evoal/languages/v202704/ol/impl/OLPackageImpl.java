@@ -603,6 +603,8 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage
 		// Create annotations
 		// http://www.eclipse.org/OCL/Collection
 		createCollectionAnnotations();
+		// https://typemf.dev/generator
+		createGeneratorAnnotations();
 	}
 
 	/**
@@ -627,6 +629,38 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage
 		   new String[]
 		   {
 			   "nullFree", "false"
+		   });
+	}
+
+	/**
+	 * Initializes the annotations for <b>https://typemf.dev/generator</b>.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void createGeneratorAnnotations()
+	{
+		String source = "https://typemf.dev/generator";
+		addAnnotation
+		  (maximiseGoalEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "body", "return Direction.Maximise;"
+		   });
+		addAnnotation
+		  (minimiseGoalEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "body", "return Direction.Minimise;"
+		   });
+		addAnnotation
+		  (targetGoalEClass.getEOperations().get(0),
+		   source,
+		   new String[]
+		   {
+			   "body", "return Direction.Target;"
 		   });
 	}
 

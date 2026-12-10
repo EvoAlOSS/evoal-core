@@ -1,15 +1,17 @@
 /**
- * Checks that the npm packages `@evoal/language` and `@evoal/language-node` can be published and
- *   installed, as `scripts/publish.ts` publishes them: copies both into a temporary folder with the
- *   version `<version of @evoal/language>-check.0`, as `stagePackages` of `scripts/packages.ts` does
- *   for publishing, packs the copies, installs the two archives into an empty project and imports both
- *   packages there. Fails if a package contains a path that it has to leave out (the browser bundle,
- *   the bundled language server and its SBOM), if it lacks its `README.md`, the licence, `main`,
- *   `types` or a path that `files` of its `package.json` names (`checkPacked`, as `scripts/publish.ts`
- *   checks before publishing), if its `package.json` does not name its folder in the GitHub mirror as
- *   its repository, if the installed packages do not refer to each other by this version, if a source
- *   map of an installed package lacks the content of a source, or if an import fails. The packages
- *   have to be built and bundled before. The workspace stays unchanged.
+ * Checks that the npm packages `@evoal/language`, `@evoal/language-node` and `@evoal/models` can be
+ *   published and installed, as `scripts/publish.ts` publishes them: copies the three into a temporary
+ *   folder with the version `<version of @evoal/language>-check.0`, as `stagePackages` of
+ *   `scripts/packages.ts` does for publishing, packs the copies, installs the archives into an empty
+ *   project and imports the packages there. Fails if a package contains a path that it has to leave
+ *   out (the browser bundles, the bundled language server and its SBOM), if it lacks its `README.md`,
+ *   the licence, `main`, `types` or a path that `files` of its `package.json` names (`checkPacked`, as
+ *   `scripts/publish.ts` checks before publishing), if its `package.json` does not name its folder in
+ *   the GitHub mirror as its repository, if the installed packages do not refer to each other by this
+ *   version, if a source map of an installed package lacks the content of a source, if an import
+ *   fails, if `@evoal/models` lacks the namespace of a model, or if an object of definitions does not
+ *   contain an object of expressions. The packages have to be built and bundled before. The workspace
+ *   stays unchanged.
  *
  * Usage: node scripts/check-packages.ts
  */
@@ -32,10 +34,15 @@ import {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Imports both packages and checks that they export their main functions. */
+/**
+ * Imports the packages and checks that they export their main functions, that `@evoal/models` exports
+ *   the namespace of each model and that the factories of two models create objects that contain each
+ *   other, as the test of `@evoal/models` does.
+ */
 const IMPORTS = `
 const language = await import('@evoal/language');
 const node = await import('@evoal/language-node');
+const models = await import('@evoal/models');
 const functions = {
     createEvoalServices: language.createEvoalServices,
     createDefinitionSource: node.createDefinitionSource,
@@ -45,6 +52,17 @@ for(const [name, value] of Object.entries(functions)) {
     if(typeof value !== 'function') {
         throw new Error(name + ' is not exported.');
     }
+}
+const namespaces = ['base', 'definitions', 'expressions', 'types', 'dl', 'ddl', 'ol', 'execution', 'generator', 'mll'];
+const missing = namespaces.filter(name => typeof models[name] !== 'object' || models[name] === null);
+if(missing.length > 0) {
+    throw new Error('@evoal/models does not export the models ' + missing.join(', ') + '.');
+}
+const constant = models.definitions.DefinitionsFactoryImpl.eINSTANCE.createConstantDefinition();
+const literal = models.expressions.ExpressionsFactoryImpl.eINSTANCE.createStringLiteral();
+constant.setValue(literal);
+if(literal.eContainer() !== constant) {
+    throw new Error('A constant of definitions does not contain its value, a literal of expressions.');
 }`;
 
 const version = `${manifestOf(join(ROOT, PACKAGES[0].folder)).version}-check.0`;
@@ -64,7 +82,7 @@ try {
     checkRepositories(project);
     checkSourceMaps(project);
     run(process.execPath, ['--input-type=module', '--eval', IMPORTS], project);
-    console.log(`The packages ${PACKAGES.map(published => published.name).join(' and ')} ${version} install and load.`);
+    console.log(`The packages ${PACKAGES.map(published => published.name).join(', ')} ${version} install and load.`);
 } finally {
     rmSync(folder, { recursive: true, force: true });
 }

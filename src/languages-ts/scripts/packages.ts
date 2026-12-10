@@ -1,11 +1,11 @@
 /**
- * The publishing of the npm packages `@evoal/language` and `@evoal/language-node` to core's npm
- *   registry (#392): the version and the dist-tag of a pipeline, the copies of the packages with the
- *   exact versions by which they refer to each other, the publishing of the packages that the registry
- *   does not hold yet after a check of the files of their packed copies, the wait until GitLab shows
- *   the dist-tag `ci` of a published version, and the dist-tag `develop`, which never moves back to
- *   an older pipeline. `scripts/publish.ts` publishes,
- *   `scripts/check-packages.ts` checks the packed packages.
+ * The publishing of the npm packages `@evoal/language`, `@evoal/language-node` and `@evoal/models` to
+ *   core's npm registry (#392): the version and the dist-tag of a pipeline, the copies of the packages
+ *   with the exact versions by which they refer to each other, the publishing of the packages that the
+ *   registry does not hold yet after a check of the files of their packed copies, the wait until GitLab
+ *   shows the dist-tag `ci` of a published version, and the dist-tag `develop`, which never moves back
+ *   to an older pipeline. `scripts/publish.ts` publishes, `scripts/check-packages.ts` checks the packed
+ *   packages.
  */
 import { copyFileSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -21,9 +21,10 @@ export interface PublishedPackage {
 }
 
 /**
- * The published packages, each after the packages it depends on. `npm run bundle` writes the
- *   browser bundle and the language server into `out/`, and `files` of their `package.json` leaves
- *   them out: they bundle other npm packages without their licences.
+ * The published packages, each after the packages it depends on. `@evoal/models` depends on neither
+ *   of the other two. `npm run bundle` writes the browser bundles and the language server into
+ *   `out/`, and `files` of their `package.json` leaves them out: they bundle other npm packages without
+ *   their licences.
  */
 export const PACKAGES: readonly PublishedPackage[] = [
     { name: '@evoal/language', folder: 'language', excluded: ['out/browser/'] },
@@ -31,7 +32,8 @@ export const PACKAGES: readonly PublishedPackage[] = [
         name: '@evoal/language-node',
         folder: 'language-node',
         excluded: ['out/language-server/', 'out/language-server.cdx.json']
-    }
+    },
+    { name: '@evoal/models', folder: 'models', excluded: ['out/browser/'] }
 ];
 
 /** The licence of core, relative to the workspace, which each package contains as `LICENCE_FILE`. */
