@@ -51,6 +51,7 @@ public class OptimisationLanguageParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getProblemRuleAccess().getGroup(), "rule__ProblemRule__Group__0");
 			builder.put(grammarAccess.getProblemRuleAccess().getGroup_7(), "rule__ProblemRule__Group_7__0");
 			builder.put(grammarAccess.getProblemRuleAccess().getGroup_13(), "rule__ProblemRule__Group_13__0");
+			builder.put(grammarAccess.getProblemRuleAccess().getGroup_14(), "rule__ProblemRule__Group_14__0");
 			builder.put(grammarAccess.getMaximiseGoalRuleAccess().getGroup(), "rule__MaximiseGoalRule__Group__0");
 			builder.put(grammarAccess.getMinimiseGoalRuleAccess().getGroup(), "rule__MinimiseGoalRule__Group__0");
 			builder.put(grammarAccess.getTargetGoalRuleAccess().getGroup(), "rule__TargetGoalRule__Group__0");
@@ -109,7 +110,8 @@ public class OptimisationLanguageParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getProblemRuleAccess().getOptimisationFunctionAssignment_10(), "rule__ProblemRule__OptimisationFunctionAssignment_10");
 			builder.put(grammarAccess.getProblemRuleAccess().getOptimisationSpaceAssignment_12(), "rule__ProblemRule__OptimisationSpaceAssignment_12");
 			builder.put(grammarAccess.getProblemRuleAccess().getOptimisationSpaceAssignment_13_1(), "rule__ProblemRule__OptimisationSpaceAssignment_13_1");
-			builder.put(grammarAccess.getProblemRuleAccess().getDocumentationAssignment_14(), "rule__ProblemRule__DocumentationAssignment_14");
+			builder.put(grammarAccess.getProblemRuleAccess().getProblemDataAssignment_14_1(), "rule__ProblemRule__ProblemDataAssignment_14_1");
+			builder.put(grammarAccess.getProblemRuleAccess().getDocumentationAssignment_15(), "rule__ProblemRule__DocumentationAssignment_15");
 			builder.put(grammarAccess.getMaximiseGoalRuleAccess().getDataAssignment_1(), "rule__MaximiseGoalRule__DataAssignment_1");
 			builder.put(grammarAccess.getMinimiseGoalRuleAccess().getDataAssignment_1(), "rule__MinimiseGoalRule__DataAssignment_1");
 			builder.put(grammarAccess.getTargetGoalRuleAccess().getDataAssignment_1(), "rule__TargetGoalRule__DataAssignment_1");

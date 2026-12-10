@@ -40,6 +40,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *   <li>{@link de.evoal.languages.v202704.ol.impl.ProblemInstanceImpl#getName <em>Name</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.ol.impl.ProblemInstanceImpl#getOptimisationFunction <em>Optimisation Function</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.ol.impl.ProblemInstanceImpl#getOptimisationSpace <em>Optimisation Space</em>}</li>
+ *   <li>{@link de.evoal.languages.v202704.ol.impl.ProblemInstanceImpl#getProblemData <em>Problem Data</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.ol.impl.ProblemInstanceImpl#getSearchSpace <em>Search Space</em>}</li>
  * </ul>
  *
@@ -96,6 +97,16 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @ordered
 	 */
 	protected EList<OptimisationGoal> optimisationSpace;
+
+	/**
+	 * The cached value of the '{@link #getProblemData() <em>Problem Data</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getProblemData()
+	 * @generated
+	 * @ordered
+	 */
+	protected Instance problemData;
 
 	/**
 	 * The cached value of the '{@link #getSearchSpace() <em>Search Space</em>}' containment reference list.
@@ -274,6 +285,56 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 	 * @generated
 	 */
 	@Override
+	public Instance getProblemData()
+	{
+		return problemData;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public NotificationChain basicSetProblemData(Instance newProblemData, NotificationChain msgs)
+	{
+		Instance oldProblemData = problemData;
+		problemData = newProblemData;
+		if (eNotificationRequired())
+		{
+			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, OLPackage.PROBLEM_INSTANCE__PROBLEM_DATA, oldProblemData, newProblemData);
+			if (msgs == null) msgs = notification; else msgs.add(notification);
+		}
+		return msgs;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setProblemData(Instance newProblemData)
+	{
+		if (newProblemData != problemData)
+		{
+			NotificationChain msgs = null;
+			if (problemData != null)
+				msgs = ((InternalEObject)problemData).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - OLPackage.PROBLEM_INSTANCE__PROBLEM_DATA, null, msgs);
+			if (newProblemData != null)
+				msgs = ((InternalEObject)newProblemData).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - OLPackage.PROBLEM_INSTANCE__PROBLEM_DATA, null, msgs);
+			msgs = basicSetProblemData(newProblemData, msgs);
+			if (msgs != null) msgs.dispatch();
+		}
+		else if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, OLPackage.PROBLEM_INSTANCE__PROBLEM_DATA, newProblemData, newProblemData));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EList<TypeDefinitionReference> getSearchSpace()
 	{
 		if (searchSpace == null)
@@ -299,6 +360,8 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 				return basicSetOptimisationFunction(null, msgs);
 			case OLPackage.PROBLEM_INSTANCE__OPTIMISATION_SPACE:
 				return ((InternalEList<?>)getOptimisationSpace()).basicRemove(otherEnd, msgs);
+			case OLPackage.PROBLEM_INSTANCE__PROBLEM_DATA:
+				return basicSetProblemData(null, msgs);
 			case OLPackage.PROBLEM_INSTANCE__SEARCH_SPACE:
 				return ((InternalEList<?>)getSearchSpace()).basicRemove(otherEnd, msgs);
 		}
@@ -323,6 +386,8 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 				return getOptimisationFunction();
 			case OLPackage.PROBLEM_INSTANCE__OPTIMISATION_SPACE:
 				return getOptimisationSpace();
+			case OLPackage.PROBLEM_INSTANCE__PROBLEM_DATA:
+				return getProblemData();
 			case OLPackage.PROBLEM_INSTANCE__SEARCH_SPACE:
 				return getSearchSpace();
 		}
@@ -352,6 +417,9 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 			case OLPackage.PROBLEM_INSTANCE__OPTIMISATION_SPACE:
 				getOptimisationSpace().clear();
 				getOptimisationSpace().addAll((Collection<? extends OptimisationGoal>)newValue);
+				return;
+			case OLPackage.PROBLEM_INSTANCE__PROBLEM_DATA:
+				setProblemData((Instance)newValue);
 				return;
 			case OLPackage.PROBLEM_INSTANCE__SEARCH_SPACE:
 				getSearchSpace().clear();
@@ -383,6 +451,9 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 			case OLPackage.PROBLEM_INSTANCE__OPTIMISATION_SPACE:
 				getOptimisationSpace().clear();
 				return;
+			case OLPackage.PROBLEM_INSTANCE__PROBLEM_DATA:
+				setProblemData((Instance)null);
+				return;
 			case OLPackage.PROBLEM_INSTANCE__SEARCH_SPACE:
 				getSearchSpace().clear();
 				return;
@@ -408,6 +479,8 @@ public class ProblemInstanceImpl extends InstanceImpl implements ProblemInstance
 				return optimisationFunction != null;
 			case OLPackage.PROBLEM_INSTANCE__OPTIMISATION_SPACE:
 				return optimisationSpace != null && !optimisationSpace.isEmpty();
+			case OLPackage.PROBLEM_INSTANCE__PROBLEM_DATA:
+				return problemData != null;
 			case OLPackage.PROBLEM_INSTANCE__SEARCH_SPACE:
 				return searchSpace != null && !searchSpace.isEmpty();
 		}

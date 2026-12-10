@@ -24,6 +24,8 @@ ProblemRule returns ProblemInstance:
 		'map' 'with' optimisationFunction=InstanceLiteralRule
 
 		'and' optimisationSpace += OptimisationGoalRule (',' optimisationSpace += OptimisationGoalRule)* 
+
+		('given' problemData = InstanceLiteralRule)?
 	
 		(documentation = DocumentationRule)?
 	"}"

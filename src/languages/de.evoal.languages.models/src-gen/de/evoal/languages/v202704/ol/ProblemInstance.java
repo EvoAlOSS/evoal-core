@@ -28,6 +28,7 @@ import org.eclipse.emf.common.util.EList;
  *   <li>{@link de.evoal.languages.v202704.ol.ProblemInstance#getName <em>Name</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.ol.ProblemInstance#getOptimisationFunction <em>Optimisation Function</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.ol.ProblemInstance#getOptimisationSpace <em>Optimisation Space</em>}</li>
+ *   <li>{@link de.evoal.languages.v202704.ol.ProblemInstance#getProblemData <em>Problem Data</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.ol.ProblemInstance#getSearchSpace <em>Search Space</em>}</li>
  * </ul>
  *
@@ -135,6 +136,33 @@ public interface ProblemInstance extends Instance
 	 * @generated
 	 */
 	EList<OptimisationGoal> getOptimisationSpace();
+
+	/**
+	 * Returns the value of the '<em><b>Problem Data</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * 
+	 * Data that belongs to the problem, e.g. the graph of a routing problem.
+	 * 
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Problem Data</em>' containment reference.
+	 * @see #setProblemData(Instance)
+	 * @see de.evoal.languages.v202704.ol.OLPackage#getProblemInstance_ProblemData()
+	 * @model containment="true"
+	 * @generated
+	 */
+	Instance getProblemData();
+
+	/**
+	 * Sets the value of the '{@link de.evoal.languages.v202704.ol.ProblemInstance#getProblemData <em>Problem Data</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Problem Data</em>' containment reference.
+	 * @see #getProblemData()
+	 * @generated
+	 */
+	void setProblemData(Instance value);
 
 	/**
 	 * Returns the value of the '<em><b>Search Space</b></em>' containment reference list.

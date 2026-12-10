@@ -182,13 +182,22 @@ public interface OLPackage extends EPackage
 	int PROBLEM_INSTANCE__OPTIMISATION_SPACE = ExpressionsPackage.INSTANCE_FEATURE_COUNT + 3;
 
 	/**
+	 * The feature id for the '<em><b>Problem Data</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PROBLEM_INSTANCE__PROBLEM_DATA = ExpressionsPackage.INSTANCE_FEATURE_COUNT + 4;
+
+	/**
 	 * The feature id for the '<em><b>Search Space</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int PROBLEM_INSTANCE__SEARCH_SPACE = ExpressionsPackage.INSTANCE_FEATURE_COUNT + 4;
+	int PROBLEM_INSTANCE__SEARCH_SPACE = ExpressionsPackage.INSTANCE_FEATURE_COUNT + 5;
 
 	/**
 	 * The number of structural features of the '<em>Problem Instance</em>' class.
@@ -197,7 +206,7 @@ public interface OLPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int PROBLEM_INSTANCE_FEATURE_COUNT = ExpressionsPackage.INSTANCE_FEATURE_COUNT + 5;
+	int PROBLEM_INSTANCE_FEATURE_COUNT = ExpressionsPackage.INSTANCE_FEATURE_COUNT + 6;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.ol.impl.OptimisationGoalImpl <em>Optimisation Goal</em>}' class.
@@ -491,6 +500,17 @@ public interface OLPackage extends EPackage
 	EReference getProblemInstance_OptimisationSpace();
 
 	/**
+	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.ol.ProblemInstance#getProblemData <em>Problem Data</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Problem Data</em>'.
+	 * @see de.evoal.languages.v202704.ol.ProblemInstance#getProblemData()
+	 * @see #getProblemInstance()
+	 * @generated
+	 */
+	EReference getProblemInstance_ProblemData();
+
+	/**
 	 * Returns the meta object for the containment reference list '{@link de.evoal.languages.v202704.ol.ProblemInstance#getSearchSpace <em>Search Space</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -717,6 +737,14 @@ public interface OLPackage extends EPackage
 		 * @generated
 		 */
 		EReference PROBLEM_INSTANCE__OPTIMISATION_SPACE = eINSTANCE.getProblemInstance_OptimisationSpace();
+
+		/**
+		 * The meta object literal for the '<em><b>Problem Data</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference PROBLEM_INSTANCE__PROBLEM_DATA = eINSTANCE.getProblemInstance_ProblemData();
 
 		/**
 		 * The meta object literal for the '<em><b>Search Space</b></em>' containment reference list feature.

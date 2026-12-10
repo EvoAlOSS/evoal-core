@@ -23,6 +23,8 @@ ProblemRule returns ProblemInstance:
 
         'and' optimisationSpace += OptimisationGoalRule (',' optimisationSpace += OptimisationGoalRule)*
 
+        ('given' problemData = InstanceLiteralRule)?
+
         (documentation = DocumentationRule)?
     '}'
 ;

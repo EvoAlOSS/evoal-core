@@ -47,6 +47,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
     public static final int T__20=20;
     public static final int T__64=64;
     public static final int T__21=21;
+    public static final int T__65=65;
     public static final int RULE_STRING=4;
     public static final int RULE_SL_COMMENT=12;
     public static final int T__37=37;
@@ -300,10 +301,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__25;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:21:7: ( 'maximise' )
-            // InternalOptimisationLanguage.g:21:9: 'maximise'
+            // InternalOptimisationLanguage.g:21:7: ( 'given' )
+            // InternalOptimisationLanguage.g:21:9: 'given'
             {
-            match("maximise"); 
+            match("given"); 
 
 
             }
@@ -321,10 +322,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__26;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:22:7: ( 'minimise' )
-            // InternalOptimisationLanguage.g:22:9: 'minimise'
+            // InternalOptimisationLanguage.g:22:7: ( 'maximise' )
+            // InternalOptimisationLanguage.g:22:9: 'maximise'
             {
-            match("minimise"); 
+            match("maximise"); 
 
 
             }
@@ -342,10 +343,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__27;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:23:7: ( 'optimise' )
-            // InternalOptimisationLanguage.g:23:9: 'optimise'
+            // InternalOptimisationLanguage.g:23:7: ( 'minimise' )
+            // InternalOptimisationLanguage.g:23:9: 'minimise'
             {
-            match("optimise"); 
+            match("minimise"); 
 
 
             }
@@ -363,10 +364,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__28;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:24:7: ( 'towards' )
-            // InternalOptimisationLanguage.g:24:9: 'towards'
+            // InternalOptimisationLanguage.g:24:7: ( 'optimise' )
+            // InternalOptimisationLanguage.g:24:9: 'optimise'
             {
-            match("towards"); 
+            match("optimise"); 
 
 
             }
@@ -384,10 +385,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__29;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:25:7: ( 'target' )
-            // InternalOptimisationLanguage.g:25:9: 'target'
+            // InternalOptimisationLanguage.g:25:7: ( 'towards' )
+            // InternalOptimisationLanguage.g:25:9: 'towards'
             {
-            match("target"); 
+            match("towards"); 
 
 
             }
@@ -405,10 +406,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__30;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:26:7: ( 'configure' )
-            // InternalOptimisationLanguage.g:26:9: 'configure'
+            // InternalOptimisationLanguage.g:26:7: ( 'target' )
+            // InternalOptimisationLanguage.g:26:9: 'target'
             {
-            match("configure"); 
+            match("target"); 
 
 
             }
@@ -426,10 +427,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__31;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:27:7: ( 'document' )
-            // InternalOptimisationLanguage.g:27:9: 'document'
+            // InternalOptimisationLanguage.g:27:7: ( 'configure' )
+            // InternalOptimisationLanguage.g:27:9: 'configure'
             {
-            match("document"); 
+            match("configure"); 
 
 
             }
@@ -447,10 +448,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__32;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:28:7: ( ':=' )
-            // InternalOptimisationLanguage.g:28:9: ':='
+            // InternalOptimisationLanguage.g:28:7: ( 'document' )
+            // InternalOptimisationLanguage.g:28:9: 'document'
             {
-            match(":="); 
+            match("document"); 
 
 
             }
@@ -468,10 +469,11 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__33;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:29:7: ( ';' )
-            // InternalOptimisationLanguage.g:29:9: ';'
+            // InternalOptimisationLanguage.g:29:7: ( ':=' )
+            // InternalOptimisationLanguage.g:29:9: ':='
             {
-            match(';'); 
+            match(":="); 
+
 
             }
 
@@ -488,11 +490,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__34;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:30:7: ( 'OR' )
-            // InternalOptimisationLanguage.g:30:9: 'OR'
+            // InternalOptimisationLanguage.g:30:7: ( ';' )
+            // InternalOptimisationLanguage.g:30:9: ';'
             {
-            match("OR"); 
-
+            match(';'); 
 
             }
 
@@ -509,10 +510,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__35;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:31:7: ( 'XOR' )
-            // InternalOptimisationLanguage.g:31:9: 'XOR'
+            // InternalOptimisationLanguage.g:31:7: ( 'OR' )
+            // InternalOptimisationLanguage.g:31:9: 'OR'
             {
-            match("XOR"); 
+            match("OR"); 
 
 
             }
@@ -530,10 +531,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__36;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:32:7: ( 'AND' )
-            // InternalOptimisationLanguage.g:32:9: 'AND'
+            // InternalOptimisationLanguage.g:32:7: ( 'XOR' )
+            // InternalOptimisationLanguage.g:32:9: 'XOR'
             {
-            match("AND"); 
+            match("XOR"); 
 
 
             }
@@ -551,10 +552,11 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__37;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:33:7: ( '!' )
-            // InternalOptimisationLanguage.g:33:9: '!'
+            // InternalOptimisationLanguage.g:33:7: ( 'AND' )
+            // InternalOptimisationLanguage.g:33:9: 'AND'
             {
-            match('!'); 
+            match("AND"); 
+
 
             }
 
@@ -571,10 +573,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__38;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:34:7: ( '^' )
-            // InternalOptimisationLanguage.g:34:9: '^'
+            // InternalOptimisationLanguage.g:34:7: ( '!' )
+            // InternalOptimisationLanguage.g:34:9: '!'
             {
-            match('^'); 
+            match('!'); 
 
             }
 
@@ -591,10 +593,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__39;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:35:7: ( '(' )
-            // InternalOptimisationLanguage.g:35:9: '('
+            // InternalOptimisationLanguage.g:35:7: ( '^' )
+            // InternalOptimisationLanguage.g:35:9: '^'
             {
-            match('('); 
+            match('^'); 
 
             }
 
@@ -611,10 +613,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__40;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:36:7: ( ')' )
-            // InternalOptimisationLanguage.g:36:9: ')'
+            // InternalOptimisationLanguage.g:36:7: ( '(' )
+            // InternalOptimisationLanguage.g:36:9: '('
             {
-            match(')'); 
+            match('('); 
 
             }
 
@@ -631,10 +633,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__41;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:37:7: ( '[' )
-            // InternalOptimisationLanguage.g:37:9: '['
+            // InternalOptimisationLanguage.g:37:7: ( ')' )
+            // InternalOptimisationLanguage.g:37:9: ')'
             {
-            match('['); 
+            match(')'); 
 
             }
 
@@ -651,10 +653,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__42;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:38:7: ( ']' )
-            // InternalOptimisationLanguage.g:38:9: ']'
+            // InternalOptimisationLanguage.g:38:7: ( '[' )
+            // InternalOptimisationLanguage.g:38:9: '['
             {
-            match(']'); 
+            match('['); 
 
             }
 
@@ -671,11 +673,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__43;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:39:7: ( 'path' )
-            // InternalOptimisationLanguage.g:39:9: 'path'
+            // InternalOptimisationLanguage.g:39:7: ( ']' )
+            // InternalOptimisationLanguage.g:39:9: ']'
             {
-            match("path"); 
-
+            match(']'); 
 
             }
 
@@ -692,10 +693,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__44;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:40:7: ( 'self' )
-            // InternalOptimisationLanguage.g:40:9: 'self'
+            // InternalOptimisationLanguage.g:40:7: ( 'path' )
+            // InternalOptimisationLanguage.g:40:9: 'path'
             {
-            match("self"); 
+            match("path"); 
 
 
             }
@@ -713,10 +714,11 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__45;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:41:7: ( '.' )
-            // InternalOptimisationLanguage.g:41:9: '.'
+            // InternalOptimisationLanguage.g:41:7: ( 'self' )
+            // InternalOptimisationLanguage.g:41:9: 'self'
             {
-            match('.'); 
+            match("self"); 
+
 
             }
 
@@ -733,11 +735,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__46;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:42:7: ( 'data' )
-            // InternalOptimisationLanguage.g:42:9: 'data'
+            // InternalOptimisationLanguage.g:42:7: ( '.' )
+            // InternalOptimisationLanguage.g:42:9: '.'
             {
-            match("data"); 
-
+            match('.'); 
 
             }
 
@@ -754,10 +755,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__47;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:43:7: ( 'instance' )
-            // InternalOptimisationLanguage.g:43:9: 'instance'
+            // InternalOptimisationLanguage.g:43:7: ( 'data' )
+            // InternalOptimisationLanguage.g:43:9: 'data'
             {
-            match("instance"); 
+            match("data"); 
 
 
             }
@@ -775,10 +776,11 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__48;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:44:7: ( '\\u00B5' )
-            // InternalOptimisationLanguage.g:44:9: '\\u00B5'
+            // InternalOptimisationLanguage.g:44:7: ( 'instance' )
+            // InternalOptimisationLanguage.g:44:9: 'instance'
             {
-            match('\u00B5'); 
+            match("instance"); 
+
 
             }
 
@@ -795,10 +797,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__49;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:45:7: ( '\\u03BC' )
-            // InternalOptimisationLanguage.g:45:9: '\\u03BC'
+            // InternalOptimisationLanguage.g:45:7: ( '\\u00B5' )
+            // InternalOptimisationLanguage.g:45:9: '\\u00B5'
             {
-            match('\u03BC'); 
+            match('\u00B5'); 
 
             }
 
@@ -815,11 +817,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__50;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:46:7: ( 'true' )
-            // InternalOptimisationLanguage.g:46:9: 'true'
+            // InternalOptimisationLanguage.g:46:7: ( '\\u03BC' )
+            // InternalOptimisationLanguage.g:46:9: '\\u03BC'
             {
-            match("true"); 
-
+            match('\u03BC'); 
 
             }
 
@@ -836,10 +837,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__51;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:47:7: ( 'false' )
-            // InternalOptimisationLanguage.g:47:9: 'false'
+            // InternalOptimisationLanguage.g:47:7: ( 'true' )
+            // InternalOptimisationLanguage.g:47:9: 'true'
             {
-            match("false"); 
+            match("true"); 
 
 
             }
@@ -857,10 +858,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__52;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:48:7: ( 'import' )
-            // InternalOptimisationLanguage.g:48:9: 'import'
+            // InternalOptimisationLanguage.g:48:7: ( 'false' )
+            // InternalOptimisationLanguage.g:48:9: 'false'
             {
-            match("import"); 
+            match("false"); 
 
 
             }
@@ -878,10 +879,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__53;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:49:7: ( 'from' )
-            // InternalOptimisationLanguage.g:49:9: 'from'
+            // InternalOptimisationLanguage.g:49:7: ( 'import' )
+            // InternalOptimisationLanguage.g:49:9: 'import'
             {
-            match("from"); 
+            match("import"); 
 
 
             }
@@ -899,10 +900,11 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__54;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:50:7: ( '>' )
-            // InternalOptimisationLanguage.g:50:9: '>'
+            // InternalOptimisationLanguage.g:50:7: ( 'from' )
+            // InternalOptimisationLanguage.g:50:9: 'from'
             {
-            match('>'); 
+            match("from"); 
+
 
             }
 
@@ -919,11 +921,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__55;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:51:7: ( '>=' )
-            // InternalOptimisationLanguage.g:51:9: '>='
+            // InternalOptimisationLanguage.g:51:7: ( '>' )
+            // InternalOptimisationLanguage.g:51:9: '>'
             {
-            match(">="); 
-
+            match('>'); 
 
             }
 
@@ -940,10 +941,11 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__56;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:52:7: ( '=' )
-            // InternalOptimisationLanguage.g:52:9: '='
+            // InternalOptimisationLanguage.g:52:7: ( '>=' )
+            // InternalOptimisationLanguage.g:52:9: '>='
             {
-            match('='); 
+            match(">="); 
+
 
             }
 
@@ -960,11 +962,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__57;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:53:7: ( '!=' )
-            // InternalOptimisationLanguage.g:53:9: '!='
+            // InternalOptimisationLanguage.g:53:7: ( '=' )
+            // InternalOptimisationLanguage.g:53:9: '='
             {
-            match("!="); 
-
+            match('='); 
 
             }
 
@@ -981,10 +982,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__58;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:54:7: ( '<=' )
-            // InternalOptimisationLanguage.g:54:9: '<='
+            // InternalOptimisationLanguage.g:54:7: ( '!=' )
+            // InternalOptimisationLanguage.g:54:9: '!='
             {
-            match("<="); 
+            match("!="); 
 
 
             }
@@ -1002,10 +1003,11 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__59;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:55:7: ( '<' )
-            // InternalOptimisationLanguage.g:55:9: '<'
+            // InternalOptimisationLanguage.g:55:7: ( '<=' )
+            // InternalOptimisationLanguage.g:55:9: '<='
             {
-            match('<'); 
+            match("<="); 
+
 
             }
 
@@ -1022,10 +1024,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__60;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:56:7: ( '+' )
-            // InternalOptimisationLanguage.g:56:9: '+'
+            // InternalOptimisationLanguage.g:56:7: ( '<' )
+            // InternalOptimisationLanguage.g:56:9: '<'
             {
-            match('+'); 
+            match('<'); 
 
             }
 
@@ -1042,10 +1044,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__61;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:57:7: ( '-' )
-            // InternalOptimisationLanguage.g:57:9: '-'
+            // InternalOptimisationLanguage.g:57:7: ( '+' )
+            // InternalOptimisationLanguage.g:57:9: '+'
             {
-            match('-'); 
+            match('+'); 
 
             }
 
@@ -1062,10 +1064,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__62;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:58:7: ( '*' )
-            // InternalOptimisationLanguage.g:58:9: '*'
+            // InternalOptimisationLanguage.g:58:7: ( '-' )
+            // InternalOptimisationLanguage.g:58:9: '-'
             {
-            match('*'); 
+            match('-'); 
 
             }
 
@@ -1082,10 +1084,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__63;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:59:7: ( '/' )
-            // InternalOptimisationLanguage.g:59:9: '/'
+            // InternalOptimisationLanguage.g:59:7: ( '*' )
+            // InternalOptimisationLanguage.g:59:9: '*'
             {
-            match('/'); 
+            match('*'); 
 
             }
 
@@ -1102,10 +1104,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = T__64;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:60:7: ( '%' )
-            // InternalOptimisationLanguage.g:60:9: '%'
+            // InternalOptimisationLanguage.g:60:7: ( '/' )
+            // InternalOptimisationLanguage.g:60:9: '/'
             {
-            match('%'); 
+            match('/'); 
 
             }
 
@@ -1117,11 +1119,31 @@ public class InternalOptimisationLanguageLexer extends Lexer {
     }
     // $ANTLR end "T__64"
 
+    // $ANTLR start "T__65"
+    public final void mT__65() throws RecognitionException {
+        try {
+            int _type = T__65;
+            int _channel = DEFAULT_TOKEN_CHANNEL;
+            // InternalOptimisationLanguage.g:61:7: ( '%' )
+            // InternalOptimisationLanguage.g:61:9: '%'
+            {
+            match('%'); 
+
+            }
+
+            state.type = _type;
+            state.channel = _channel;
+        }
+        finally {
+        }
+    }
+    // $ANTLR end "T__65"
+
     // $ANTLR start "RULE_DIGIT"
     public final void mRULE_DIGIT() throws RecognitionException {
         try {
-            // InternalOptimisationLanguage.g:2891:21: ( '0' .. '9' )
-            // InternalOptimisationLanguage.g:2891:23: '0' .. '9'
+            // InternalOptimisationLanguage.g:2916:21: ( '0' .. '9' )
+            // InternalOptimisationLanguage.g:2916:23: '0' .. '9'
             {
             matchRange('0','9'); 
 
@@ -1136,8 +1158,8 @@ public class InternalOptimisationLanguageLexer extends Lexer {
     // $ANTLR start "RULE_EXPONENT"
     public final void mRULE_EXPONENT() throws RecognitionException {
         try {
-            // InternalOptimisationLanguage.g:2893:24: ( ( 'e' | 'E' ) ( '+' | '-' )? ( RULE_DIGIT )+ )
-            // InternalOptimisationLanguage.g:2893:26: ( 'e' | 'E' ) ( '+' | '-' )? ( RULE_DIGIT )+
+            // InternalOptimisationLanguage.g:2918:24: ( ( 'e' | 'E' ) ( '+' | '-' )? ( RULE_DIGIT )+ )
+            // InternalOptimisationLanguage.g:2918:26: ( 'e' | 'E' ) ( '+' | '-' )? ( RULE_DIGIT )+
             {
             if ( input.LA(1)=='E'||input.LA(1)=='e' ) {
                 input.consume();
@@ -1148,7 +1170,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
                 recover(mse);
                 throw mse;}
 
-            // InternalOptimisationLanguage.g:2893:36: ( '+' | '-' )?
+            // InternalOptimisationLanguage.g:2918:36: ( '+' | '-' )?
             int alt1=2;
             int LA1_0 = input.LA(1);
 
@@ -1174,7 +1196,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
 
             }
 
-            // InternalOptimisationLanguage.g:2893:47: ( RULE_DIGIT )+
+            // InternalOptimisationLanguage.g:2918:47: ( RULE_DIGIT )+
             int cnt2=0;
             loop2:
             do {
@@ -1188,7 +1210,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
 
                 switch (alt2) {
             	case 1 :
-            	    // InternalOptimisationLanguage.g:2893:47: RULE_DIGIT
+            	    // InternalOptimisationLanguage.g:2918:47: RULE_DIGIT
             	    {
             	    mRULE_DIGIT(); 
 
@@ -1218,8 +1240,8 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = RULE_ID;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:2895:9: ( ( 'a' .. 'z' | 'A' .. 'Z' | '_' ) ( 'a' .. 'z' | 'A' .. 'Z' | '_' | '0' .. '9' )* )
-            // InternalOptimisationLanguage.g:2895:11: ( 'a' .. 'z' | 'A' .. 'Z' | '_' ) ( 'a' .. 'z' | 'A' .. 'Z' | '_' | '0' .. '9' )*
+            // InternalOptimisationLanguage.g:2920:9: ( ( 'a' .. 'z' | 'A' .. 'Z' | '_' ) ( 'a' .. 'z' | 'A' .. 'Z' | '_' | '0' .. '9' )* )
+            // InternalOptimisationLanguage.g:2920:11: ( 'a' .. 'z' | 'A' .. 'Z' | '_' ) ( 'a' .. 'z' | 'A' .. 'Z' | '_' | '0' .. '9' )*
             {
             if ( (input.LA(1)>='A' && input.LA(1)<='Z')||input.LA(1)=='_'||(input.LA(1)>='a' && input.LA(1)<='z') ) {
                 input.consume();
@@ -1230,7 +1252,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
                 recover(mse);
                 throw mse;}
 
-            // InternalOptimisationLanguage.g:2895:35: ( 'a' .. 'z' | 'A' .. 'Z' | '_' | '0' .. '9' )*
+            // InternalOptimisationLanguage.g:2920:35: ( 'a' .. 'z' | 'A' .. 'Z' | '_' | '0' .. '9' )*
             loop3:
             do {
                 int alt3=2;
@@ -1279,10 +1301,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = RULE_INT;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:2897:10: ( ( RULE_DIGIT )+ )
-            // InternalOptimisationLanguage.g:2897:12: ( RULE_DIGIT )+
+            // InternalOptimisationLanguage.g:2922:10: ( ( RULE_DIGIT )+ )
+            // InternalOptimisationLanguage.g:2922:12: ( RULE_DIGIT )+
             {
-            // InternalOptimisationLanguage.g:2897:12: ( RULE_DIGIT )+
+            // InternalOptimisationLanguage.g:2922:12: ( RULE_DIGIT )+
             int cnt4=0;
             loop4:
             do {
@@ -1296,7 +1318,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
 
                 switch (alt4) {
             	case 1 :
-            	    // InternalOptimisationLanguage.g:2897:12: RULE_DIGIT
+            	    // InternalOptimisationLanguage.g:2922:12: RULE_DIGIT
             	    {
             	    mRULE_DIGIT(); 
 
@@ -1328,17 +1350,17 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = RULE_DOUBLE;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:2899:13: ( ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? ) )
-            // InternalOptimisationLanguage.g:2899:15: ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? )
+            // InternalOptimisationLanguage.g:2924:13: ( ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? ) )
+            // InternalOptimisationLanguage.g:2924:15: ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? )
             {
-            // InternalOptimisationLanguage.g:2899:15: ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? )
+            // InternalOptimisationLanguage.g:2924:15: ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? )
             int alt9=2;
             alt9 = dfa9.predict(input);
             switch (alt9) {
                 case 1 :
-                    // InternalOptimisationLanguage.g:2899:16: ( RULE_DIGIT )+ RULE_EXPONENT
+                    // InternalOptimisationLanguage.g:2924:16: ( RULE_DIGIT )+ RULE_EXPONENT
                     {
-                    // InternalOptimisationLanguage.g:2899:16: ( RULE_DIGIT )+
+                    // InternalOptimisationLanguage.g:2924:16: ( RULE_DIGIT )+
                     int cnt5=0;
                     loop5:
                     do {
@@ -1352,7 +1374,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
 
                         switch (alt5) {
                     	case 1 :
-                    	    // InternalOptimisationLanguage.g:2899:16: RULE_DIGIT
+                    	    // InternalOptimisationLanguage.g:2924:16: RULE_DIGIT
                     	    {
                     	    mRULE_DIGIT(); 
 
@@ -1373,9 +1395,9 @@ public class InternalOptimisationLanguageLexer extends Lexer {
                     }
                     break;
                 case 2 :
-                    // InternalOptimisationLanguage.g:2899:42: ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )?
+                    // InternalOptimisationLanguage.g:2924:42: ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )?
                     {
-                    // InternalOptimisationLanguage.g:2899:42: ( RULE_DIGIT )+
+                    // InternalOptimisationLanguage.g:2924:42: ( RULE_DIGIT )+
                     int cnt6=0;
                     loop6:
                     do {
@@ -1389,7 +1411,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
 
                         switch (alt6) {
                     	case 1 :
-                    	    // InternalOptimisationLanguage.g:2899:42: RULE_DIGIT
+                    	    // InternalOptimisationLanguage.g:2924:42: RULE_DIGIT
                     	    {
                     	    mRULE_DIGIT(); 
 
@@ -1406,7 +1428,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
                     } while (true);
 
                     match('.'); 
-                    // InternalOptimisationLanguage.g:2899:58: ( RULE_DIGIT )*
+                    // InternalOptimisationLanguage.g:2924:58: ( RULE_DIGIT )*
                     loop7:
                     do {
                         int alt7=2;
@@ -1419,7 +1441,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
 
                         switch (alt7) {
                     	case 1 :
-                    	    // InternalOptimisationLanguage.g:2899:58: RULE_DIGIT
+                    	    // InternalOptimisationLanguage.g:2924:58: RULE_DIGIT
                     	    {
                     	    mRULE_DIGIT(); 
 
@@ -1431,7 +1453,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
                         }
                     } while (true);
 
-                    // InternalOptimisationLanguage.g:2899:70: ( RULE_EXPONENT )?
+                    // InternalOptimisationLanguage.g:2924:70: ( RULE_EXPONENT )?
                     int alt8=2;
                     int LA8_0 = input.LA(1);
 
@@ -1440,7 +1462,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
                     }
                     switch (alt8) {
                         case 1 :
-                            // InternalOptimisationLanguage.g:2899:70: RULE_EXPONENT
+                            // InternalOptimisationLanguage.g:2924:70: RULE_EXPONENT
                             {
                             mRULE_EXPONENT(); 
 
@@ -1471,11 +1493,11 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = RULE_STRING;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:2901:13: ( '\"' ( '\\\\' . | ~ ( ( '\\\\' | '\"' ) ) )* '\"' )
-            // InternalOptimisationLanguage.g:2901:15: '\"' ( '\\\\' . | ~ ( ( '\\\\' | '\"' ) ) )* '\"'
+            // InternalOptimisationLanguage.g:2926:13: ( '\"' ( '\\\\' . | ~ ( ( '\\\\' | '\"' ) ) )* '\"' )
+            // InternalOptimisationLanguage.g:2926:15: '\"' ( '\\\\' . | ~ ( ( '\\\\' | '\"' ) ) )* '\"'
             {
             match('\"'); 
-            // InternalOptimisationLanguage.g:2901:19: ( '\\\\' . | ~ ( ( '\\\\' | '\"' ) ) )*
+            // InternalOptimisationLanguage.g:2926:19: ( '\\\\' . | ~ ( ( '\\\\' | '\"' ) ) )*
             loop10:
             do {
                 int alt10=3;
@@ -1491,7 +1513,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
 
                 switch (alt10) {
             	case 1 :
-            	    // InternalOptimisationLanguage.g:2901:20: '\\\\' .
+            	    // InternalOptimisationLanguage.g:2926:20: '\\\\' .
             	    {
             	    match('\\'); 
             	    matchAny(); 
@@ -1499,7 +1521,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
             	    }
             	    break;
             	case 2 :
-            	    // InternalOptimisationLanguage.g:2901:27: ~ ( ( '\\\\' | '\"' ) )
+            	    // InternalOptimisationLanguage.g:2926:27: ~ ( ( '\\\\' | '\"' ) )
             	    {
             	    if ( (input.LA(1)>='\u0000' && input.LA(1)<='!')||(input.LA(1)>='#' && input.LA(1)<='[')||(input.LA(1)>=']' && input.LA(1)<='\uFFFF') ) {
             	        input.consume();
@@ -1536,11 +1558,11 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = RULE_QUOTED_ID;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:2903:16: ( '\\'' ( '\\\\' . | ~ ( ( '\\\\' | '\\'' ) ) )* '\\'' )
-            // InternalOptimisationLanguage.g:2903:18: '\\'' ( '\\\\' . | ~ ( ( '\\\\' | '\\'' ) ) )* '\\''
+            // InternalOptimisationLanguage.g:2928:16: ( '\\'' ( '\\\\' . | ~ ( ( '\\\\' | '\\'' ) ) )* '\\'' )
+            // InternalOptimisationLanguage.g:2928:18: '\\'' ( '\\\\' . | ~ ( ( '\\\\' | '\\'' ) ) )* '\\''
             {
             match('\''); 
-            // InternalOptimisationLanguage.g:2903:23: ( '\\\\' . | ~ ( ( '\\\\' | '\\'' ) ) )*
+            // InternalOptimisationLanguage.g:2928:23: ( '\\\\' . | ~ ( ( '\\\\' | '\\'' ) ) )*
             loop11:
             do {
                 int alt11=3;
@@ -1556,7 +1578,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
 
                 switch (alt11) {
             	case 1 :
-            	    // InternalOptimisationLanguage.g:2903:24: '\\\\' .
+            	    // InternalOptimisationLanguage.g:2928:24: '\\\\' .
             	    {
             	    match('\\'); 
             	    matchAny(); 
@@ -1564,7 +1586,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
             	    }
             	    break;
             	case 2 :
-            	    // InternalOptimisationLanguage.g:2903:31: ~ ( ( '\\\\' | '\\'' ) )
+            	    // InternalOptimisationLanguage.g:2928:31: ~ ( ( '\\\\' | '\\'' ) )
             	    {
             	    if ( (input.LA(1)>='\u0000' && input.LA(1)<='&')||(input.LA(1)>='(' && input.LA(1)<='[')||(input.LA(1)>=']' && input.LA(1)<='\uFFFF') ) {
             	        input.consume();
@@ -1601,12 +1623,12 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = RULE_ML_COMMENT;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:2905:17: ( '/*' ( options {greedy=false; } : . )* '*/' )
-            // InternalOptimisationLanguage.g:2905:19: '/*' ( options {greedy=false; } : . )* '*/'
+            // InternalOptimisationLanguage.g:2930:17: ( '/*' ( options {greedy=false; } : . )* '*/' )
+            // InternalOptimisationLanguage.g:2930:19: '/*' ( options {greedy=false; } : . )* '*/'
             {
             match("/*"); 
 
-            // InternalOptimisationLanguage.g:2905:24: ( options {greedy=false; } : . )*
+            // InternalOptimisationLanguage.g:2930:24: ( options {greedy=false; } : . )*
             loop12:
             do {
                 int alt12=2;
@@ -1631,7 +1653,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
 
                 switch (alt12) {
             	case 1 :
-            	    // InternalOptimisationLanguage.g:2905:52: .
+            	    // InternalOptimisationLanguage.g:2930:52: .
             	    {
             	    matchAny(); 
 
@@ -1661,12 +1683,12 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = RULE_SL_COMMENT;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:2907:17: ( '//' (~ ( ( '\\n' | '\\r' ) ) )* ( ( '\\r' )? '\\n' )? )
-            // InternalOptimisationLanguage.g:2907:19: '//' (~ ( ( '\\n' | '\\r' ) ) )* ( ( '\\r' )? '\\n' )?
+            // InternalOptimisationLanguage.g:2932:17: ( '//' (~ ( ( '\\n' | '\\r' ) ) )* ( ( '\\r' )? '\\n' )? )
+            // InternalOptimisationLanguage.g:2932:19: '//' (~ ( ( '\\n' | '\\r' ) ) )* ( ( '\\r' )? '\\n' )?
             {
             match("//"); 
 
-            // InternalOptimisationLanguage.g:2907:24: (~ ( ( '\\n' | '\\r' ) ) )*
+            // InternalOptimisationLanguage.g:2932:24: (~ ( ( '\\n' | '\\r' ) ) )*
             loop13:
             do {
                 int alt13=2;
@@ -1679,7 +1701,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
 
                 switch (alt13) {
             	case 1 :
-            	    // InternalOptimisationLanguage.g:2907:24: ~ ( ( '\\n' | '\\r' ) )
+            	    // InternalOptimisationLanguage.g:2932:24: ~ ( ( '\\n' | '\\r' ) )
             	    {
             	    if ( (input.LA(1)>='\u0000' && input.LA(1)<='\t')||(input.LA(1)>='\u000B' && input.LA(1)<='\f')||(input.LA(1)>='\u000E' && input.LA(1)<='\uFFFF') ) {
             	        input.consume();
@@ -1699,7 +1721,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
                 }
             } while (true);
 
-            // InternalOptimisationLanguage.g:2907:40: ( ( '\\r' )? '\\n' )?
+            // InternalOptimisationLanguage.g:2932:40: ( ( '\\r' )? '\\n' )?
             int alt15=2;
             int LA15_0 = input.LA(1);
 
@@ -1708,9 +1730,9 @@ public class InternalOptimisationLanguageLexer extends Lexer {
             }
             switch (alt15) {
                 case 1 :
-                    // InternalOptimisationLanguage.g:2907:41: ( '\\r' )? '\\n'
+                    // InternalOptimisationLanguage.g:2932:41: ( '\\r' )? '\\n'
                     {
-                    // InternalOptimisationLanguage.g:2907:41: ( '\\r' )?
+                    // InternalOptimisationLanguage.g:2932:41: ( '\\r' )?
                     int alt14=2;
                     int LA14_0 = input.LA(1);
 
@@ -1719,7 +1741,7 @@ public class InternalOptimisationLanguageLexer extends Lexer {
                     }
                     switch (alt14) {
                         case 1 :
-                            // InternalOptimisationLanguage.g:2907:41: '\\r'
+                            // InternalOptimisationLanguage.g:2932:41: '\\r'
                             {
                             match('\r'); 
 
@@ -1751,10 +1773,10 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = RULE_WS;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:2909:9: ( ( ' ' | '\\t' | '\\r' | '\\n' )+ )
-            // InternalOptimisationLanguage.g:2909:11: ( ' ' | '\\t' | '\\r' | '\\n' )+
+            // InternalOptimisationLanguage.g:2934:9: ( ( ' ' | '\\t' | '\\r' | '\\n' )+ )
+            // InternalOptimisationLanguage.g:2934:11: ( ' ' | '\\t' | '\\r' | '\\n' )+
             {
-            // InternalOptimisationLanguage.g:2909:11: ( ' ' | '\\t' | '\\r' | '\\n' )+
+            // InternalOptimisationLanguage.g:2934:11: ( ' ' | '\\t' | '\\r' | '\\n' )+
             int cnt16=0;
             loop16:
             do {
@@ -1808,8 +1830,8 @@ public class InternalOptimisationLanguageLexer extends Lexer {
         try {
             int _type = RULE_ANY_OTHER;
             int _channel = DEFAULT_TOKEN_CHANNEL;
-            // InternalOptimisationLanguage.g:2911:16: ( . )
-            // InternalOptimisationLanguage.g:2911:18: .
+            // InternalOptimisationLanguage.g:2936:16: ( . )
+            // InternalOptimisationLanguage.g:2936:18: .
             {
             matchAny(); 
 
@@ -1824,8 +1846,8 @@ public class InternalOptimisationLanguageLexer extends Lexer {
     // $ANTLR end "RULE_ANY_OTHER"
 
     public void mTokens() throws RecognitionException {
-        // InternalOptimisationLanguage.g:1:8: ( T__15 | T__16 | T__17 | T__18 | T__19 | T__20 | T__21 | T__22 | T__23 | T__24 | T__25 | T__26 | T__27 | T__28 | T__29 | T__30 | T__31 | T__32 | T__33 | T__34 | T__35 | T__36 | T__37 | T__38 | T__39 | T__40 | T__41 | T__42 | T__43 | T__44 | T__45 | T__46 | T__47 | T__48 | T__49 | T__50 | T__51 | T__52 | T__53 | T__54 | T__55 | T__56 | T__57 | T__58 | T__59 | T__60 | T__61 | T__62 | T__63 | T__64 | RULE_ID | RULE_INT | RULE_DOUBLE | RULE_STRING | RULE_QUOTED_ID | RULE_ML_COMMENT | RULE_SL_COMMENT | RULE_WS | RULE_ANY_OTHER )
-        int alt17=59;
+        // InternalOptimisationLanguage.g:1:8: ( T__15 | T__16 | T__17 | T__18 | T__19 | T__20 | T__21 | T__22 | T__23 | T__24 | T__25 | T__26 | T__27 | T__28 | T__29 | T__30 | T__31 | T__32 | T__33 | T__34 | T__35 | T__36 | T__37 | T__38 | T__39 | T__40 | T__41 | T__42 | T__43 | T__44 | T__45 | T__46 | T__47 | T__48 | T__49 | T__50 | T__51 | T__52 | T__53 | T__54 | T__55 | T__56 | T__57 | T__58 | T__59 | T__60 | T__61 | T__62 | T__63 | T__64 | T__65 | RULE_ID | RULE_INT | RULE_DOUBLE | RULE_STRING | RULE_QUOTED_ID | RULE_ML_COMMENT | RULE_SL_COMMENT | RULE_WS | RULE_ANY_OTHER )
+        int alt17=60;
         alt17 = dfa17.predict(input);
         switch (alt17) {
             case 1 :
@@ -2179,63 +2201,70 @@ public class InternalOptimisationLanguageLexer extends Lexer {
                 }
                 break;
             case 51 :
-                // InternalOptimisationLanguage.g:1:310: RULE_ID
+                // InternalOptimisationLanguage.g:1:310: T__65
+                {
+                mT__65(); 
+
+                }
+                break;
+            case 52 :
+                // InternalOptimisationLanguage.g:1:316: RULE_ID
                 {
                 mRULE_ID(); 
 
                 }
                 break;
-            case 52 :
-                // InternalOptimisationLanguage.g:1:318: RULE_INT
+            case 53 :
+                // InternalOptimisationLanguage.g:1:324: RULE_INT
                 {
                 mRULE_INT(); 
 
                 }
                 break;
-            case 53 :
-                // InternalOptimisationLanguage.g:1:327: RULE_DOUBLE
+            case 54 :
+                // InternalOptimisationLanguage.g:1:333: RULE_DOUBLE
                 {
                 mRULE_DOUBLE(); 
 
                 }
                 break;
-            case 54 :
-                // InternalOptimisationLanguage.g:1:339: RULE_STRING
+            case 55 :
+                // InternalOptimisationLanguage.g:1:345: RULE_STRING
                 {
                 mRULE_STRING(); 
 
                 }
                 break;
-            case 55 :
-                // InternalOptimisationLanguage.g:1:351: RULE_QUOTED_ID
+            case 56 :
+                // InternalOptimisationLanguage.g:1:357: RULE_QUOTED_ID
                 {
                 mRULE_QUOTED_ID(); 
 
                 }
                 break;
-            case 56 :
-                // InternalOptimisationLanguage.g:1:366: RULE_ML_COMMENT
+            case 57 :
+                // InternalOptimisationLanguage.g:1:372: RULE_ML_COMMENT
                 {
                 mRULE_ML_COMMENT(); 
 
                 }
                 break;
-            case 57 :
-                // InternalOptimisationLanguage.g:1:382: RULE_SL_COMMENT
+            case 58 :
+                // InternalOptimisationLanguage.g:1:388: RULE_SL_COMMENT
                 {
                 mRULE_SL_COMMENT(); 
 
                 }
                 break;
-            case 58 :
-                // InternalOptimisationLanguage.g:1:398: RULE_WS
+            case 59 :
+                // InternalOptimisationLanguage.g:1:404: RULE_WS
                 {
                 mRULE_WS(); 
 
                 }
                 break;
-            case 59 :
-                // InternalOptimisationLanguage.g:1:406: RULE_ANY_OTHER
+            case 60 :
+                // InternalOptimisationLanguage.g:1:412: RULE_ANY_OTHER
                 {
                 mRULE_ANY_OTHER(); 
 
@@ -2298,79 +2327,78 @@ public class InternalOptimisationLanguageLexer extends Lexer {
             this.transition = DFA9_transition;
         }
         public String getDescription() {
-            return "2899:15: ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? )";
+            return "2924:15: ( ( RULE_DIGIT )+ RULE_EXPONENT | ( RULE_DIGIT )+ '.' ( RULE_DIGIT )* ( RULE_EXPONENT )? )";
         }
     }
     static final String DFA17_eotS =
-        "\1\uffff\1\56\2\uffff\2\56\1\uffff\6\56\1\52\1\uffff\3\56\1\106\5\uffff\1\56\1\uffff\1\56\2\uffff\1\123\1\uffff\1\126\3\uffff\1\134\2\uffff\1\136\2\52\2\uffff\3\56\3\uffff\5\56\1\uffff\11\56\2\uffff\1\167\2\56\7\uffff\1\56\1\uffff\2\56\20\uffff\1\136\3\uffff\1\56\1\176\5\56\1\u0084\3\56\1\u0088\7\56\1\uffff\1\u0090\1\u0091\4\56\1\uffff\4\56\1\u009a\1\uffff\1\56\1\u009c\1\u009d\1\uffff\3\56\1\u00a1\2\56\1\u00a4\2\uffff\1\u00a5\7\56\1\uffff\1\u00ad\2\uffff\3\56\1\uffff\2\56\2\uffff\2\56\1\u00b5\3\56\1\u00b9\1\uffff\2\56\1\u00bc\3\56\1\u00c0\1\uffff\2\56\1\u00c3\1\uffff\1\56\1\u00c5\1\uffff\3\56\1\uffff\1\u00c9\1\u00ca\1\uffff\1\u00cb\1\uffff\1\56\1\u00cd\1\u00ce\3\uffff\1\u00cf\3\uffff";
+        "\1\uffff\1\57\2\uffff\2\57\1\uffff\7\57\1\53\1\uffff\3\57\1\110\5\uffff\1\57\1\uffff\1\57\2\uffff\1\125\1\uffff\1\130\3\uffff\1\136\2\uffff\1\140\2\53\2\uffff\3\57\3\uffff\5\57\1\uffff\12\57\2\uffff\1\172\2\57\7\uffff\1\57\1\uffff\2\57\20\uffff\1\140\3\uffff\1\57\1\u0081\5\57\1\u0087\3\57\1\u008b\10\57\1\uffff\1\u0094\1\u0095\4\57\1\uffff\4\57\1\u009e\1\uffff\1\57\1\u00a0\1\u00a1\1\uffff\4\57\1\u00a6\2\57\1\u00a9\2\uffff\1\u00aa\7\57\1\uffff\1\u00b2\2\uffff\1\u00b3\3\57\1\uffff\2\57\2\uffff\2\57\1\u00bb\3\57\1\u00bf\2\uffff\2\57\1\u00c2\3\57\1\u00c6\1\uffff\2\57\1\u00c9\1\uffff\1\57\1\u00cb\1\uffff\3\57\1\uffff\1\u00cf\1\u00d0\1\uffff\1\u00d1\1\uffff\1\57\1\u00d3\1\u00d4\3\uffff\1\u00d5\3\uffff";
     static final String DFA17_eofS =
-        "\u00d0\uffff";
+        "\u00d6\uffff";
     static final String DFA17_minS =
-        "\1\0\1\141\2\uffff\1\145\1\141\1\uffff\1\151\1\156\1\160\1\141\1\157\1\141\1\75\1\uffff\1\122\1\117\1\116\1\75\5\uffff\1\141\1\uffff\1\155\2\uffff\1\75\1\uffff\1\75\3\uffff\1\52\2\uffff\1\56\2\0\2\uffff\1\144\1\160\1\156\3\uffff\1\145\1\141\1\162\1\154\1\157\1\uffff\1\164\1\144\1\164\1\167\1\162\1\165\1\156\1\143\1\164\2\uffff\1\60\1\122\1\104\7\uffff\1\164\1\uffff\1\163\1\160\20\uffff\1\56\3\uffff\1\165\1\60\2\151\1\143\1\162\1\146\1\60\1\163\1\155\1\150\1\60\1\151\1\141\1\147\1\145\1\146\1\165\1\141\1\uffff\2\60\1\150\1\164\1\157\1\154\1\uffff\2\155\1\151\1\143\1\60\1\uffff\1\145\2\60\1\uffff\1\155\1\162\1\145\1\60\1\151\1\155\1\60\2\uffff\1\60\1\141\1\162\1\145\2\151\1\146\1\150\1\uffff\1\60\2\uffff\1\151\1\144\1\164\1\uffff\1\147\1\145\2\uffff\1\156\1\164\1\60\2\163\1\171\1\60\1\uffff\2\163\1\60\1\165\1\156\1\143\1\60\1\uffff\2\145\1\60\1\uffff\1\145\1\60\1\uffff\1\162\1\164\1\145\1\uffff\2\60\1\uffff\1\60\1\uffff\1\145\2\60\3\uffff\1\60\3\uffff";
+        "\1\0\1\141\2\uffff\1\145\1\141\1\uffff\1\151\1\156\1\151\1\160\1\141\1\157\1\141\1\75\1\uffff\1\122\1\117\1\116\1\75\5\uffff\1\141\1\uffff\1\155\2\uffff\1\75\1\uffff\1\75\3\uffff\1\52\2\uffff\1\56\2\0\2\uffff\1\144\1\160\1\156\3\uffff\1\145\1\141\1\162\1\154\1\157\1\uffff\1\164\1\144\1\166\1\164\1\167\1\162\1\165\1\156\1\143\1\164\2\uffff\1\60\1\122\1\104\7\uffff\1\164\1\uffff\1\163\1\160\20\uffff\1\56\3\uffff\1\165\1\60\2\151\1\143\1\162\1\146\1\60\1\163\1\155\1\150\1\60\1\145\1\151\1\141\1\147\1\145\1\146\1\165\1\141\1\uffff\2\60\1\150\1\164\1\157\1\154\1\uffff\2\155\1\151\1\143\1\60\1\uffff\1\145\2\60\1\uffff\1\156\1\155\1\162\1\145\1\60\1\151\1\155\1\60\2\uffff\1\60\1\141\1\162\1\145\2\151\1\146\1\150\1\uffff\1\60\2\uffff\1\60\1\151\1\144\1\164\1\uffff\1\147\1\145\2\uffff\1\156\1\164\1\60\2\163\1\171\1\60\2\uffff\2\163\1\60\1\165\1\156\1\143\1\60\1\uffff\2\145\1\60\1\uffff\1\145\1\60\1\uffff\1\162\1\164\1\145\1\uffff\2\60\1\uffff\1\60\1\uffff\1\145\2\60\3\uffff\1\60\3\uffff";
     static final String DFA17_maxS =
-        "\1\uffff\1\157\2\uffff\1\160\1\162\1\uffff\1\151\1\156\1\160\1\162\2\157\1\75\1\uffff\1\122\1\117\1\116\1\75\5\uffff\1\141\1\uffff\1\156\2\uffff\1\75\1\uffff\1\75\3\uffff\1\57\2\uffff\1\145\2\uffff\2\uffff\1\144\1\170\1\156\3\uffff\1\145\1\154\1\162\1\154\1\157\1\uffff\1\164\1\144\1\164\1\167\1\162\1\165\1\156\1\143\1\164\2\uffff\1\172\1\122\1\104\7\uffff\1\164\1\uffff\1\163\1\160\20\uffff\1\145\3\uffff\1\165\1\172\2\151\1\143\1\162\1\146\1\172\1\163\1\155\1\150\1\172\1\151\1\141\1\147\1\145\1\146\1\165\1\141\1\uffff\2\172\1\150\1\164\1\157\1\154\1\uffff\2\155\1\151\1\143\1\172\1\uffff\1\145\2\172\1\uffff\1\155\1\162\1\145\1\172\1\151\1\155\1\172\2\uffff\1\172\1\141\1\162\1\145\2\151\1\146\1\150\1\uffff\1\172\2\uffff\1\151\1\144\1\164\1\uffff\1\147\1\145\2\uffff\1\156\1\164\1\172\2\163\1\171\1\172\1\uffff\2\163\1\172\1\165\1\156\1\143\1\172\1\uffff\2\145\1\172\1\uffff\1\145\1\172\1\uffff\1\162\1\164\1\145\1\uffff\2\172\1\uffff\1\172\1\uffff\1\145\2\172\3\uffff\1\172\3\uffff";
+        "\1\uffff\1\157\2\uffff\1\160\1\162\1\uffff\1\151\1\156\1\151\1\160\1\162\2\157\1\75\1\uffff\1\122\1\117\1\116\1\75\5\uffff\1\141\1\uffff\1\156\2\uffff\1\75\1\uffff\1\75\3\uffff\1\57\2\uffff\1\145\2\uffff\2\uffff\1\144\1\170\1\156\3\uffff\1\145\1\154\1\162\1\154\1\157\1\uffff\1\164\1\144\1\166\1\164\1\167\1\162\1\165\1\156\1\143\1\164\2\uffff\1\172\1\122\1\104\7\uffff\1\164\1\uffff\1\163\1\160\20\uffff\1\145\3\uffff\1\165\1\172\2\151\1\143\1\162\1\146\1\172\1\163\1\155\1\150\1\172\1\145\1\151\1\141\1\147\1\145\1\146\1\165\1\141\1\uffff\2\172\1\150\1\164\1\157\1\154\1\uffff\2\155\1\151\1\143\1\172\1\uffff\1\145\2\172\1\uffff\1\156\1\155\1\162\1\145\1\172\1\151\1\155\1\172\2\uffff\1\172\1\141\1\162\1\145\2\151\1\146\1\150\1\uffff\1\172\2\uffff\1\172\1\151\1\144\1\164\1\uffff\1\147\1\145\2\uffff\1\156\1\164\1\172\2\163\1\171\1\172\2\uffff\2\163\1\172\1\165\1\156\1\143\1\172\1\uffff\2\145\1\172\1\uffff\1\145\1\172\1\uffff\1\162\1\164\1\145\1\uffff\2\172\1\uffff\1\172\1\uffff\1\145\2\172\3\uffff\1\172\3\uffff";
     static final String DFA17_acceptS =
-        "\2\uffff\1\2\1\3\2\uffff\1\7\7\uffff\1\23\4\uffff\1\30\1\31\1\32\1\33\1\34\1\uffff\1\37\1\uffff\1\42\1\43\1\uffff\1\52\1\uffff\1\56\1\57\1\60\1\uffff\1\62\1\63\3\uffff\1\72\1\73\3\uffff\1\63\1\2\1\3\5\uffff\1\7\11\uffff\1\22\1\23\3\uffff\1\53\1\27\1\30\1\31\1\32\1\33\1\34\1\uffff\1\37\2\uffff\1\42\1\43\1\51\1\50\1\52\1\54\1\55\1\56\1\57\1\60\1\70\1\71\1\61\1\62\1\64\1\65\1\uffff\1\66\1\67\1\72\23\uffff\1\24\6\uffff\1\10\5\uffff\1\6\3\uffff\1\12\7\uffff\1\25\1\26\10\uffff\1\36\1\uffff\1\47\1\11\3\uffff\1\44\2\uffff\1\40\1\35\7\uffff\1\45\7\uffff\1\1\3\uffff\1\5\2\uffff\1\17\3\uffff\1\46\2\uffff\1\4\1\uffff\1\16\3\uffff\1\13\1\14\1\15\1\uffff\1\21\1\41\1\20";
+        "\2\uffff\1\2\1\3\2\uffff\1\7\10\uffff\1\24\4\uffff\1\31\1\32\1\33\1\34\1\35\1\uffff\1\40\1\uffff\1\43\1\44\1\uffff\1\53\1\uffff\1\57\1\60\1\61\1\uffff\1\63\1\64\3\uffff\1\73\1\74\3\uffff\1\64\1\2\1\3\5\uffff\1\7\12\uffff\1\23\1\24\3\uffff\1\54\1\30\1\31\1\32\1\33\1\34\1\35\1\uffff\1\40\2\uffff\1\43\1\44\1\52\1\51\1\53\1\55\1\56\1\57\1\60\1\61\1\71\1\72\1\62\1\63\1\65\1\66\1\uffff\1\67\1\70\1\73\24\uffff\1\25\6\uffff\1\10\5\uffff\1\6\3\uffff\1\12\10\uffff\1\26\1\27\10\uffff\1\37\1\uffff\1\50\1\11\4\uffff\1\45\2\uffff\1\41\1\36\7\uffff\1\46\1\13\7\uffff\1\1\3\uffff\1\5\2\uffff\1\20\3\uffff\1\47\2\uffff\1\4\1\uffff\1\17\3\uffff\1\14\1\15\1\16\1\uffff\1\22\1\42\1\21";
     static final String DFA17_specialS =
-        "\1\1\46\uffff\1\0\1\2\u00a7\uffff}>";
+        "\1\1\47\uffff\1\2\1\0\u00ac\uffff}>";
     static final String[] DFA17_transitionS = {
-            "\11\52\2\51\2\52\1\51\22\52\1\51\1\22\1\47\2\52\1\44\1\52\1\50\1\24\1\25\1\42\1\40\1\6\1\41\1\31\1\43\12\46\1\15\1\16\1\37\1\36\1\35\2\52\1\21\15\45\1\17\10\45\1\20\2\45\1\26\1\52\1\27\1\23\1\45\1\52\1\10\1\45\1\13\1\14\1\45\1\5\2\45\1\32\3\45\1\1\1\45\1\11\1\30\2\45\1\4\1\12\2\45\1\7\3\45\1\2\1\52\1\3\67\52\1\33\u0306\52\1\34\ufc43\52",
-            "\1\54\7\uffff\1\55\5\uffff\1\53",
+            "\11\53\2\52\2\53\1\52\22\53\1\52\1\23\1\50\2\53\1\45\1\53\1\51\1\25\1\26\1\43\1\41\1\6\1\42\1\32\1\44\12\47\1\16\1\17\1\40\1\37\1\36\2\53\1\22\15\46\1\20\10\46\1\21\2\46\1\27\1\53\1\30\1\24\1\46\1\53\1\10\1\46\1\14\1\15\1\46\1\5\1\11\1\46\1\33\3\46\1\1\1\46\1\12\1\31\2\46\1\4\1\13\2\46\1\7\3\46\1\2\1\53\1\3\67\53\1\34\u0306\53\1\35\ufc43\53",
+            "\1\55\7\uffff\1\56\5\uffff\1\54",
             "",
             "",
-            "\1\62\12\uffff\1\61",
-            "\1\64\15\uffff\1\63\2\uffff\1\65",
+            "\1\63\12\uffff\1\62",
+            "\1\65\15\uffff\1\64\2\uffff\1\66",
             "",
-            "\1\67",
             "\1\70",
             "\1\71",
-            "\1\73\15\uffff\1\72\2\uffff\1\74",
-            "\1\75",
-            "\1\77\15\uffff\1\76",
-            "\1\100",
-            "",
+            "\1\72",
+            "\1\73",
+            "\1\75\15\uffff\1\74\2\uffff\1\76",
+            "\1\77",
+            "\1\101\15\uffff\1\100",
             "\1\102",
-            "\1\103",
+            "",
             "\1\104",
             "\1\105",
+            "\1\106",
+            "\1\107",
             "",
             "",
             "",
             "",
             "",
-            "\1\114",
+            "\1\116",
             "",
-            "\1\117\1\116",
-            "",
-            "",
-            "\1\122",
-            "",
-            "\1\125",
+            "\1\121\1\120",
             "",
             "",
+            "\1\124",
             "",
-            "\1\132\4\uffff\1\133",
-            "",
-            "",
-            "\1\137\1\uffff\12\140\13\uffff\1\137\37\uffff\1\137",
-            "\0\141",
-            "\0\142",
-            "",
-            "",
-            "\1\144",
-            "\1\145\7\uffff\1\146",
-            "\1\147",
+            "\1\127",
             "",
             "",
             "",
-            "\1\150",
-            "\1\151\12\uffff\1\152",
-            "\1\153",
-            "\1\154",
+            "\1\134\4\uffff\1\135",
+            "",
+            "",
+            "\1\141\1\uffff\12\142\13\uffff\1\141\37\uffff\1\141",
+            "\0\143",
+            "\0\144",
+            "",
+            "",
+            "\1\146",
+            "\1\147\7\uffff\1\150",
+            "\1\151",
+            "",
+            "",
+            "",
+            "\1\152",
+            "\1\153\12\uffff\1\154",
             "\1\155",
-            "",
             "\1\156",
             "\1\157",
+            "",
             "\1\160",
             "\1\161",
             "\1\162",
@@ -2378,20 +2406,12 @@ public class InternalOptimisationLanguageLexer extends Lexer {
             "\1\164",
             "\1\165",
             "\1\166",
-            "",
-            "",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\1\167",
             "\1\170",
             "\1\171",
             "",
             "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "\1\172",
-            "",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "\1\173",
             "\1\174",
             "",
@@ -2401,124 +2421,139 @@ public class InternalOptimisationLanguageLexer extends Lexer {
             "",
             "",
             "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "\1\137\1\uffff\12\140\13\uffff\1\137\37\uffff\1\137",
-            "",
-            "",
-            "",
             "\1\175",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "",
+            "\1\176",
             "\1\177",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "\1\141\1\uffff\12\142\13\uffff\1\141\37\uffff\1\141",
+            "",
+            "",
+            "",
             "\1\u0080",
-            "\1\u0081",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "\1\u0082",
             "\1\u0083",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\1\u0084",
             "\1\u0085",
             "\1\u0086",
-            "\1\u0087",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
+            "\1\u0088",
             "\1\u0089",
             "\1\u008a",
-            "\1\u008b",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "\1\u008c",
             "\1\u008d",
             "\1\u008e",
             "\1\u008f",
-            "",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\1\u0090",
+            "\1\u0091",
             "\1\u0092",
             "\1\u0093",
-            "\1\u0094",
-            "\1\u0095",
             "",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "\1\u0096",
             "\1\u0097",
             "\1\u0098",
             "\1\u0099",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
             "",
+            "\1\u009a",
             "\1\u009b",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\1\u009c",
+            "\1\u009d",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "",
-            "\1\u009e",
             "\1\u009f",
-            "\1\u00a0",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
+            "",
             "\1\u00a2",
             "\1\u00a3",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
-            "",
-            "",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
-            "\1\u00a6",
+            "\1\u00a4",
+            "\1\u00a5",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "\1\u00a7",
             "\1\u00a8",
-            "\1\u00a9",
-            "\1\u00aa",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
+            "",
+            "",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "\1\u00ab",
             "\1\u00ac",
-            "",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
-            "",
-            "",
+            "\1\u00ad",
             "\1\u00ae",
             "\1\u00af",
             "\1\u00b0",
-            "",
             "\1\u00b1",
-            "\1\u00b2",
+            "",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "",
             "",
-            "\1\u00b3",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "\1\u00b4",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\1\u00b5",
             "\1\u00b6",
+            "",
             "\1\u00b7",
             "\1\u00b8",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
             "",
+            "",
+            "\1\u00b9",
             "\1\u00ba",
-            "\1\u00bb",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
+            "\1\u00bc",
             "\1\u00bd",
             "\1\u00be",
-            "\1\u00bf",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "",
+            "",
+            "\1\u00c0",
             "\1\u00c1",
-            "\1\u00c2",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
-            "",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
+            "\1\u00c3",
             "\1\u00c4",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\1\u00c5",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "",
-            "\1\u00c6",
             "\1\u00c7",
             "\1\u00c8",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
-            "",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\1\u00ca",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "",
             "\1\u00cc",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\1\u00cd",
+            "\1\u00ce",
+            "",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
+            "",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
+            "",
+            "\1\u00d2",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "",
             "",
             "",
-            "\12\56\7\uffff\32\56\4\uffff\1\56\1\uffff\32\56",
+            "\12\57\7\uffff\32\57\4\uffff\1\57\1\uffff\32\57",
             "",
             "",
             ""
@@ -2554,19 +2589,19 @@ public class InternalOptimisationLanguageLexer extends Lexer {
             this.transition = DFA17_transition;
         }
         public String getDescription() {
-            return "1:1: Tokens : ( T__15 | T__16 | T__17 | T__18 | T__19 | T__20 | T__21 | T__22 | T__23 | T__24 | T__25 | T__26 | T__27 | T__28 | T__29 | T__30 | T__31 | T__32 | T__33 | T__34 | T__35 | T__36 | T__37 | T__38 | T__39 | T__40 | T__41 | T__42 | T__43 | T__44 | T__45 | T__46 | T__47 | T__48 | T__49 | T__50 | T__51 | T__52 | T__53 | T__54 | T__55 | T__56 | T__57 | T__58 | T__59 | T__60 | T__61 | T__62 | T__63 | T__64 | RULE_ID | RULE_INT | RULE_DOUBLE | RULE_STRING | RULE_QUOTED_ID | RULE_ML_COMMENT | RULE_SL_COMMENT | RULE_WS | RULE_ANY_OTHER );";
+            return "1:1: Tokens : ( T__15 | T__16 | T__17 | T__18 | T__19 | T__20 | T__21 | T__22 | T__23 | T__24 | T__25 | T__26 | T__27 | T__28 | T__29 | T__30 | T__31 | T__32 | T__33 | T__34 | T__35 | T__36 | T__37 | T__38 | T__39 | T__40 | T__41 | T__42 | T__43 | T__44 | T__45 | T__46 | T__47 | T__48 | T__49 | T__50 | T__51 | T__52 | T__53 | T__54 | T__55 | T__56 | T__57 | T__58 | T__59 | T__60 | T__61 | T__62 | T__63 | T__64 | T__65 | RULE_ID | RULE_INT | RULE_DOUBLE | RULE_STRING | RULE_QUOTED_ID | RULE_ML_COMMENT | RULE_SL_COMMENT | RULE_WS | RULE_ANY_OTHER );";
         }
         public int specialStateTransition(int s, IntStream _input) throws NoViableAltException {
             IntStream input = _input;
         	int _s = s;
             switch ( s ) {
                     case 0 : 
-                        int LA17_39 = input.LA(1);
+                        int LA17_41 = input.LA(1);
 
                         s = -1;
-                        if ( ((LA17_39>='\u0000' && LA17_39<='\uFFFF')) ) {s = 97;}
+                        if ( ((LA17_41>='\u0000' && LA17_41<='\uFFFF')) ) {s = 100;}
 
-                        else s = 42;
+                        else s = 43;
 
                         if ( s>=0 ) return s;
                         break;
@@ -2590,73 +2625,75 @@ public class InternalOptimisationLanguageLexer extends Lexer {
 
                         else if ( (LA17_0=='a') ) {s = 8;}
 
-                        else if ( (LA17_0=='o') ) {s = 9;}
+                        else if ( (LA17_0=='g') ) {s = 9;}
 
-                        else if ( (LA17_0=='t') ) {s = 10;}
+                        else if ( (LA17_0=='o') ) {s = 10;}
 
-                        else if ( (LA17_0=='c') ) {s = 11;}
+                        else if ( (LA17_0=='t') ) {s = 11;}
 
-                        else if ( (LA17_0=='d') ) {s = 12;}
+                        else if ( (LA17_0=='c') ) {s = 12;}
 
-                        else if ( (LA17_0==':') ) {s = 13;}
+                        else if ( (LA17_0=='d') ) {s = 13;}
 
-                        else if ( (LA17_0==';') ) {s = 14;}
+                        else if ( (LA17_0==':') ) {s = 14;}
 
-                        else if ( (LA17_0=='O') ) {s = 15;}
+                        else if ( (LA17_0==';') ) {s = 15;}
 
-                        else if ( (LA17_0=='X') ) {s = 16;}
+                        else if ( (LA17_0=='O') ) {s = 16;}
 
-                        else if ( (LA17_0=='A') ) {s = 17;}
+                        else if ( (LA17_0=='X') ) {s = 17;}
 
-                        else if ( (LA17_0=='!') ) {s = 18;}
+                        else if ( (LA17_0=='A') ) {s = 18;}
 
-                        else if ( (LA17_0=='^') ) {s = 19;}
+                        else if ( (LA17_0=='!') ) {s = 19;}
 
-                        else if ( (LA17_0=='(') ) {s = 20;}
+                        else if ( (LA17_0=='^') ) {s = 20;}
 
-                        else if ( (LA17_0==')') ) {s = 21;}
+                        else if ( (LA17_0=='(') ) {s = 21;}
 
-                        else if ( (LA17_0=='[') ) {s = 22;}
+                        else if ( (LA17_0==')') ) {s = 22;}
 
-                        else if ( (LA17_0==']') ) {s = 23;}
+                        else if ( (LA17_0=='[') ) {s = 23;}
 
-                        else if ( (LA17_0=='p') ) {s = 24;}
+                        else if ( (LA17_0==']') ) {s = 24;}
 
-                        else if ( (LA17_0=='.') ) {s = 25;}
+                        else if ( (LA17_0=='p') ) {s = 25;}
 
-                        else if ( (LA17_0=='i') ) {s = 26;}
+                        else if ( (LA17_0=='.') ) {s = 26;}
 
-                        else if ( (LA17_0=='\u00B5') ) {s = 27;}
+                        else if ( (LA17_0=='i') ) {s = 27;}
 
-                        else if ( (LA17_0=='\u03BC') ) {s = 28;}
+                        else if ( (LA17_0=='\u00B5') ) {s = 28;}
 
-                        else if ( (LA17_0=='>') ) {s = 29;}
+                        else if ( (LA17_0=='\u03BC') ) {s = 29;}
 
-                        else if ( (LA17_0=='=') ) {s = 30;}
+                        else if ( (LA17_0=='>') ) {s = 30;}
 
-                        else if ( (LA17_0=='<') ) {s = 31;}
+                        else if ( (LA17_0=='=') ) {s = 31;}
 
-                        else if ( (LA17_0=='+') ) {s = 32;}
+                        else if ( (LA17_0=='<') ) {s = 32;}
 
-                        else if ( (LA17_0=='-') ) {s = 33;}
+                        else if ( (LA17_0=='+') ) {s = 33;}
 
-                        else if ( (LA17_0=='*') ) {s = 34;}
+                        else if ( (LA17_0=='-') ) {s = 34;}
 
-                        else if ( (LA17_0=='/') ) {s = 35;}
+                        else if ( (LA17_0=='*') ) {s = 35;}
 
-                        else if ( (LA17_0=='%') ) {s = 36;}
+                        else if ( (LA17_0=='/') ) {s = 36;}
 
-                        else if ( ((LA17_0>='B' && LA17_0<='N')||(LA17_0>='P' && LA17_0<='W')||(LA17_0>='Y' && LA17_0<='Z')||LA17_0=='_'||LA17_0=='b'||LA17_0=='e'||(LA17_0>='g' && LA17_0<='h')||(LA17_0>='j' && LA17_0<='l')||LA17_0=='n'||(LA17_0>='q' && LA17_0<='r')||(LA17_0>='u' && LA17_0<='v')||(LA17_0>='x' && LA17_0<='z')) ) {s = 37;}
+                        else if ( (LA17_0=='%') ) {s = 37;}
 
-                        else if ( ((LA17_0>='0' && LA17_0<='9')) ) {s = 38;}
+                        else if ( ((LA17_0>='B' && LA17_0<='N')||(LA17_0>='P' && LA17_0<='W')||(LA17_0>='Y' && LA17_0<='Z')||LA17_0=='_'||LA17_0=='b'||LA17_0=='e'||LA17_0=='h'||(LA17_0>='j' && LA17_0<='l')||LA17_0=='n'||(LA17_0>='q' && LA17_0<='r')||(LA17_0>='u' && LA17_0<='v')||(LA17_0>='x' && LA17_0<='z')) ) {s = 38;}
 
-                        else if ( (LA17_0=='\"') ) {s = 39;}
+                        else if ( ((LA17_0>='0' && LA17_0<='9')) ) {s = 39;}
 
-                        else if ( (LA17_0=='\'') ) {s = 40;}
+                        else if ( (LA17_0=='\"') ) {s = 40;}
 
-                        else if ( ((LA17_0>='\t' && LA17_0<='\n')||LA17_0=='\r'||LA17_0==' ') ) {s = 41;}
+                        else if ( (LA17_0=='\'') ) {s = 41;}
 
-                        else if ( ((LA17_0>='\u0000' && LA17_0<='\b')||(LA17_0>='\u000B' && LA17_0<='\f')||(LA17_0>='\u000E' && LA17_0<='\u001F')||(LA17_0>='#' && LA17_0<='$')||LA17_0=='&'||(LA17_0>='?' && LA17_0<='@')||LA17_0=='\\'||LA17_0=='`'||LA17_0=='|'||(LA17_0>='~' && LA17_0<='\u00B4')||(LA17_0>='\u00B6' && LA17_0<='\u03BB')||(LA17_0>='\u03BD' && LA17_0<='\uFFFF')) ) {s = 42;}
+                        else if ( ((LA17_0>='\t' && LA17_0<='\n')||LA17_0=='\r'||LA17_0==' ') ) {s = 42;}
+
+                        else if ( ((LA17_0>='\u0000' && LA17_0<='\b')||(LA17_0>='\u000B' && LA17_0<='\f')||(LA17_0>='\u000E' && LA17_0<='\u001F')||(LA17_0>='#' && LA17_0<='$')||LA17_0=='&'||(LA17_0>='?' && LA17_0<='@')||LA17_0=='\\'||LA17_0=='`'||LA17_0=='|'||(LA17_0>='~' && LA17_0<='\u00B4')||(LA17_0>='\u00B6' && LA17_0<='\u03BB')||(LA17_0>='\u03BD' && LA17_0<='\uFFFF')) ) {s = 43;}
 
                         if ( s>=0 ) return s;
                         break;
@@ -2664,9 +2701,9 @@ public class InternalOptimisationLanguageLexer extends Lexer {
                         int LA17_40 = input.LA(1);
 
                         s = -1;
-                        if ( ((LA17_40>='\u0000' && LA17_40<='\uFFFF')) ) {s = 98;}
+                        if ( ((LA17_40>='\u0000' && LA17_40<='\uFFFF')) ) {s = 99;}
 
-                        else s = 42;
+                        else s = 43;
 
                         if ( s>=0 ) return s;
                         break;

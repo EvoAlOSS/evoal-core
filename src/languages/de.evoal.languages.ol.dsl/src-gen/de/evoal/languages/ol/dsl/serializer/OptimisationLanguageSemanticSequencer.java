@@ -287,6 +287,7 @@ public class OptimisationLanguageSemanticSequencer extends BaseLanguageSemanticS
 	 *         optimisationFunction=InstanceLiteralRule 
 	 *         optimisationSpace+=OptimisationGoalRule 
 	 *         optimisationSpace+=OptimisationGoalRule* 
+	 *         problemData=InstanceLiteralRule? 
 	 *         documentation=DocumentationRule?
 	 *     )
 	 * </pre>

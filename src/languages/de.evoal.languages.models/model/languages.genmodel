@@ -309,6 +309,7 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute ol.ecore#//ProblemInstance/name"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//ProblemInstance/optimisationFunction"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//ProblemInstance/optimisationSpace"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//ProblemInstance/problemData"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference ol.ecore#//ProblemInstance/searchSpace"/>
     </genClasses>
     <genClasses ecoreClass="ol.ecore#//OptimisationGoal">

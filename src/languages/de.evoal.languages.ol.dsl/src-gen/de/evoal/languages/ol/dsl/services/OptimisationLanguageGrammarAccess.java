@@ -119,15 +119,20 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 		private final Keyword cCommaKeyword_13_0 = (Keyword)cGroup_13.eContents().get(0);
 		private final Assignment cOptimisationSpaceAssignment_13_1 = (Assignment)cGroup_13.eContents().get(1);
 		private final RuleCall cOptimisationSpaceOptimisationGoalRuleParserRuleCall_13_1_0 = (RuleCall)cOptimisationSpaceAssignment_13_1.eContents().get(0);
-		private final Assignment cDocumentationAssignment_14 = (Assignment)cGroup.eContents().get(14);
-		private final RuleCall cDocumentationDocumentationRuleParserRuleCall_14_0 = (RuleCall)cDocumentationAssignment_14.eContents().get(0);
-		private final Keyword cRightCurlyBracketKeyword_15 = (Keyword)cGroup.eContents().get(15);
+		private final Group cGroup_14 = (Group)cGroup.eContents().get(14);
+		private final Keyword cGivenKeyword_14_0 = (Keyword)cGroup_14.eContents().get(0);
+		private final Assignment cProblemDataAssignment_14_1 = (Assignment)cGroup_14.eContents().get(1);
+		private final RuleCall cProblemDataInstanceLiteralRuleParserRuleCall_14_1_0 = (RuleCall)cProblemDataAssignment_14_1.eContents().get(0);
+		private final Assignment cDocumentationAssignment_15 = (Assignment)cGroup.eContents().get(15);
+		private final RuleCall cDocumentationDocumentationRuleParserRuleCall_15_0 = (RuleCall)cDocumentationAssignment_15.eContents().get(0);
+		private final Keyword cRightCurlyBracketKeyword_16 = (Keyword)cGroup.eContents().get(16);
 		
 		//ProblemRule returns ProblemInstance:
 		//    "specify" definition=[definitions::ClassDefinition|QualifiedName] name = StringOrId "{"
 		//        'search' 'for' searchSpace+=TypeDefinitionReferenceRule (',' searchSpace+=TypeDefinitionReferenceRule)*
 		//        'map' 'with' optimisationFunction=InstanceLiteralRule
 		//        'and' optimisationSpace += OptimisationGoalRule (',' optimisationSpace += OptimisationGoalRule)*
+		//        ('given' problemData = InstanceLiteralRule)?
 		//        (documentation = DocumentationRule)?
 		//    "}"
 		//;
@@ -137,6 +142,7 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 		//    'search' 'for' searchSpace+=TypeDefinitionReferenceRule (',' searchSpace+=TypeDefinitionReferenceRule)*
 		//    'map' 'with' optimisationFunction=InstanceLiteralRule
 		//    'and' optimisationSpace += OptimisationGoalRule (',' optimisationSpace += OptimisationGoalRule)*
+		//    ('given' problemData = InstanceLiteralRule)?
 		//    (documentation = DocumentationRule)?
 		//"}"
 		public Group getGroup() { return cGroup; }
@@ -219,14 +225,26 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 		//OptimisationGoalRule
 		public RuleCall getOptimisationSpaceOptimisationGoalRuleParserRuleCall_13_1_0() { return cOptimisationSpaceOptimisationGoalRuleParserRuleCall_13_1_0; }
 		
+		//('given' problemData = InstanceLiteralRule)?
+		public Group getGroup_14() { return cGroup_14; }
+		
+		//'given'
+		public Keyword getGivenKeyword_14_0() { return cGivenKeyword_14_0; }
+		
+		//problemData = InstanceLiteralRule
+		public Assignment getProblemDataAssignment_14_1() { return cProblemDataAssignment_14_1; }
+		
+		//InstanceLiteralRule
+		public RuleCall getProblemDataInstanceLiteralRuleParserRuleCall_14_1_0() { return cProblemDataInstanceLiteralRuleParserRuleCall_14_1_0; }
+		
 		//(documentation = DocumentationRule)?
-		public Assignment getDocumentationAssignment_14() { return cDocumentationAssignment_14; }
+		public Assignment getDocumentationAssignment_15() { return cDocumentationAssignment_15; }
 		
 		//DocumentationRule
-		public RuleCall getDocumentationDocumentationRuleParserRuleCall_14_0() { return cDocumentationDocumentationRuleParserRuleCall_14_0; }
+		public RuleCall getDocumentationDocumentationRuleParserRuleCall_15_0() { return cDocumentationDocumentationRuleParserRuleCall_15_0; }
 		
 		//"}"
-		public Keyword getRightCurlyBracketKeyword_15() { return cRightCurlyBracketKeyword_15; }
+		public Keyword getRightCurlyBracketKeyword_16() { return cRightCurlyBracketKeyword_16; }
 	}
 	public class OptimisationGoalRuleElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.evoal.languages.ol.dsl.OptimisationLanguage.OptimisationGoalRule");
@@ -554,6 +572,7 @@ public class OptimisationLanguageGrammarAccess extends AbstractElementFinder.Abs
 	//        'search' 'for' searchSpace+=TypeDefinitionReferenceRule (',' searchSpace+=TypeDefinitionReferenceRule)*
 	//        'map' 'with' optimisationFunction=InstanceLiteralRule
 	//        'and' optimisationSpace += OptimisationGoalRule (',' optimisationSpace += OptimisationGoalRule)*
+	//        ('given' problemData = InstanceLiteralRule)?
 	//        (documentation = DocumentationRule)?
 	//    "}"
 	//;

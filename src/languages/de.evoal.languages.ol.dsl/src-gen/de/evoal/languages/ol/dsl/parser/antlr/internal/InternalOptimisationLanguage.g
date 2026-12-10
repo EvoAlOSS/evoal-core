@@ -365,11 +365,36 @@ ruleProblemRule returns [EObject current=null]
 			)
 		)*
 		(
+			otherlv_16='given'
+			{
+				newLeafNode(otherlv_16, grammarAccess.getProblemRuleAccess().getGivenKeyword_14_0());
+			}
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getProblemRuleAccess().getProblemDataInstanceLiteralRuleParserRuleCall_14_1_0());
+					}
+					lv_problemData_17_0=ruleInstanceLiteralRule
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getProblemRuleRule());
+						}
+						set(
+							$current,
+							"problemData",
+							lv_problemData_17_0,
+							"de.evoal.languages.base.dsl.BaseLanguage.InstanceLiteralRule");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
+		)?
+		(
 			(
 				{
-					newCompositeNode(grammarAccess.getProblemRuleAccess().getDocumentationDocumentationRuleParserRuleCall_14_0());
+					newCompositeNode(grammarAccess.getProblemRuleAccess().getDocumentationDocumentationRuleParserRuleCall_15_0());
 				}
-				lv_documentation_16_0=ruleDocumentationRule
+				lv_documentation_18_0=ruleDocumentationRule
 				{
 					if ($current==null) {
 						$current = createModelElementForParent(grammarAccess.getProblemRuleRule());
@@ -377,15 +402,15 @@ ruleProblemRule returns [EObject current=null]
 					set(
 						$current,
 						"documentation",
-						lv_documentation_16_0,
+						lv_documentation_18_0,
 						"de.evoal.languages.ol.dsl.OptimisationLanguage.DocumentationRule");
 					afterParserOrEnumRuleCall();
 				}
 			)
 		)?
-		otherlv_17='}'
+		otherlv_19='}'
 		{
-			newLeafNode(otherlv_17, grammarAccess.getProblemRuleAccess().getRightCurlyBracketKeyword_15());
+			newLeafNode(otherlv_19, grammarAccess.getProblemRuleAccess().getRightCurlyBracketKeyword_16());
 		}
 	)
 ;

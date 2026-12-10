@@ -316,9 +316,20 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage
 	 * @generated
 	 */
 	@Override
-	public EReference getProblemInstance_SearchSpace()
+	public EReference getProblemInstance_ProblemData()
 	{
 		return (EReference)problemInstanceEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getProblemInstance_SearchSpace()
+	{
+		return (EReference)problemInstanceEClass.getEStructuralFeatures().get(5);
 	}
 
 	/**
@@ -493,6 +504,7 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage
 		createEAttribute(problemInstanceEClass, PROBLEM_INSTANCE__NAME);
 		createEReference(problemInstanceEClass, PROBLEM_INSTANCE__OPTIMISATION_FUNCTION);
 		createEReference(problemInstanceEClass, PROBLEM_INSTANCE__OPTIMISATION_SPACE);
+		createEReference(problemInstanceEClass, PROBLEM_INSTANCE__PROBLEM_DATA);
 		createEReference(problemInstanceEClass, PROBLEM_INSTANCE__SEARCH_SPACE);
 
 		optimisationGoalEClass = createEClass(OPTIMISATION_GOAL);
@@ -565,6 +577,7 @@ public class OLPackageImpl extends EPackageImpl implements OLPackage
 		initEAttribute(getProblemInstance_Name(), ecorePackage.getEString(), "name", null, 1, 1, ProblemInstance.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getProblemInstance_OptimisationFunction(), theExpressionsPackage.getInstance(), null, "optimisationFunction", null, 1, 1, ProblemInstance.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getProblemInstance_OptimisationSpace(), this.getOptimisationGoal(), null, "optimisationSpace", null, 1, -1, ProblemInstance.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
+		initEReference(getProblemInstance_ProblemData(), theExpressionsPackage.getInstance(), null, "problemData", null, 0, 1, ProblemInstance.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getProblemInstance_SearchSpace(), theExpressionsPackage.getTypeDefinitionReference(), null, "searchSpace", null, 1, -1, ProblemInstance.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
 
 		initEClass(optimisationGoalEClass, OptimisationGoal.class, "OptimisationGoal", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
