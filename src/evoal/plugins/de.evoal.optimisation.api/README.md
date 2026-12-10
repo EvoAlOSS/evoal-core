@@ -1,13 +1,15 @@
 # Optimisation API: steps, run kernel, fitness pipeline and run events
 
 This module holds what all optimisation algorithms share. This README describes the
-seven parts an algorithm, step, function or listener author works with:
+eight parts an algorithm, step, function or listener author works with:
 
 - the **step model** (`de.evoal.optimisation.api.steps`): an algorithm is a template of
   steps, the steps of its initialisation and of one iteration, and every step has one
   kind, e.g. selection or fitness calculation,
 - the **run kernel** (`de.evoal.optimisation.api.run`): executes a template and records
   the memory model,
+- the **problem data** (`de.evoal.optimisation.api.model`): the data that a problem gives
+  with `given` and the provider that prepares it for each run,
 - the **fitness pipeline** (`de.evoal.optimisation.api.fitness`): turns the objectives of
   a candidate into the fitness the comparator compares,
 - the **constraints** (`de.evoal.optimisation.api.constraints`): how the constraints of
@@ -107,8 +109,9 @@ runner.evaluate(outputFolder, () -> {
 - Every run has its own run-scoped beans, so their state starts anew without a reset:
   `ExecutionRecorder`, `EvaluationService`, `EvaluationExecutor`, `IndividualIDGenerator`,
   `RunEventDispatcher`, `ConstraintEvaluation`, `ProblemCorrelations`, the metric
-  contributors and the named random streams (`RandomService.random`). A component with
-  state per run is `@RunScoped` as well.
+  contributors, the named random streams (`RandomService.random`) and the provider of the
+  problem data (see [Problem data](#problem-data)). A component with state per run is
+  `@RunScoped` as well.
 - The scopes belong to the run, not to a thread. The `EvaluationExecutor` takes the scopes
   of the run to its threads (`ScopeControl.capture()`), so an evaluation or a particle move
   on another thread sees the beans of its run. A run-scoped bean that these threads use has
@@ -124,6 +127,103 @@ average duration of a run at level INFO.
 The `ExecutionRecorder` of a run starts in the definition phase: when it is created, every
 `MetricContributor` defines its metrics (`contributeDefinitions`), ordered by the name of
 its class.
+
+## Problem data
+
+A problem can give data of its own with the optional clause `given`, e.g. the graph of a
+routing problem or the reference table of a regression. The data is one object of a DL type
+that extends `'problem-data'` ([core.dl](src/main/resources/de/evoal/optimisation/core.dl)).
+A plugin or the DL module of the user defines the type. The type `'tsp-graph'` below is an
+example and not part of EvoAl:
+
+```
+import "definitions" from 'de.evoal.optimisation.core';
+
+module routing {
+    type 'tsp-graph' extends 'problem-data' {
+        file : string;
+    }
+}
+```
+
+In the OL file, `given` follows the goals and comes before `document`:
+
+```
+specify problem 'tour' {
+    search for data 'tour'
+    map with 'tour-length' {}
+    and minimise data 'length'
+    given 'tsp-graph' { file := "cities.txt"; }
+}
+```
+
+The runtime model holds the object as `Problem.problemData`, a `Configuration` of its type.
+All runs of a configuration share it, so components only read it. A component injects it:
+
+```java
+@Inject
+@ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "problem.problemData")
+private Configuration data;
+```
+
+Without `given` the value is null and the log has a warning. `execution-information.json` of
+the memory model holds the data as `problemData` of `problem` if the problem gives any.
+
+### Writing a problem data provider
+
+A type of problem data may have a provider that prepares the data once per run, e.g. loads
+the graph from its file. The provider is a bean that
+
+- is named after the fully-qualified name of the type, `@Named("<module>.<type>")`,
+- is `@RunScoped`, so that every run prepares the data anew,
+- extends [AbstractProblemDataProvider](src/main/java/de/evoal/optimisation/api/model/AbstractProblemDataProvider.java)
+  and prepares the data in `prepare`,
+- calls `requireInitialised()` in every method that gives prepared data.
+
+```java
+@RunScoped
+@Named("routing.tsp-graph")
+public class TspGraphProvider extends AbstractProblemDataProvider {
+    @Inject
+    private AttributeHelper helper;
+
+    private Graph graph;
+
+    @Override
+    protected void prepare(final EObject configuration) throws InitializationException {
+        final String file = helper.lookup(configuration, "file");
+        graph = Graph.read(file);
+    }
+
+    public Graph graph() {
+        requireInitialised();
+
+        return graph;
+    }
+}
+```
+
+Components inject the concrete class, e.g. `@Inject TspGraphProvider graph;`, and get the
+instance of their run. The threads that evaluate the candidates of a run share it, so the
+prepared data must not change after `prepare`.
+
+At the start of each run, `SearchRunner` looks up the provider
+([ProblemDataProviders](src/main/java/de/evoal/optimisation/api/run/ProblemDataProviders.java))
+and initialises it with the data. It does so before the fitness pipeline and the algorithm
+are created, so their components can use the data in `init`. The lookup goes from the type of
+the data up its DL supertypes to `'problem-data'`, so `'my-tsp' extends 'tsp-graph'` gets the
+provider of `'tsp-graph'`.
+
+- At most one type of the chain from the type of the data up to `'problem-data'` may have a
+  provider. Components inject the concrete provider class, which a provider of a subtype would
+  make ambiguous. Two providers in one chain stop the run with a message that names both types
+  and both provider classes.
+- A type without a provider is allowed. The run logs it, and components read the
+  configuration themselves.
+- A provider that is not `@RunScoped`, that cannot be created or that fails in `prepare` stops
+  the run with a message that names the problem and the type.
+- A component that asks a provider for data that the problem does not give gets an
+  `IllegalStateException`.
 
 ## Writing an algorithm
 
@@ -198,7 +298,11 @@ configuration. It is the only producer of `InitialCandidatesProvider`.
 Configuration values are injected with `@ConfigurationValue(entry, access)`
 (`ConfigurationValueProducer`). Numbers are converted to the type of the field without
 losing information (`NumericConversions`), e.g. a `long` value for an `Integer` field, and a
-value that does not fit fails with an `IllegalArgumentException` that names the path.
+value that does not fit fails with an `IllegalArgumentException` that names the path. An
+optional attribute without a value and without a default gives null and a warning in the log.
+A required attribute without a value fails. A primitive field (`int`, `double`, `boolean`)
+cannot hold null, so an optional attribute without a value fails there with an
+`IllegalStateException` that names the attribute and the component.
 
 ### 3. Steps
 

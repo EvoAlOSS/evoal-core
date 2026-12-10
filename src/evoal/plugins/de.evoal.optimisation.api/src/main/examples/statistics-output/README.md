@@ -59,7 +59,8 @@ All files are in `output/search/`.
   `evaluations.surrogate` counts the evaluations of a surrogate model (none here).
 - `memory-model/`: the memory model of the run, written while the run is executed.
   - `execution-information.json` (before the first iteration): the problem with
-    the configuration of its optimisation function, the configuration of the
+    the configuration of its optimisation function and its data (`problemData`,
+    only if the problem gives data with `given`), the configuration of the
     algorithm and of the statistics writers (`documentation`) with all
     attributes, the search and optimisation space, the components of the fitness
     (`fitness`), the definitions of the metrics, and what is needed to repeat the
