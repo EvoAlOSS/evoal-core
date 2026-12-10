@@ -9,6 +9,9 @@ module de.evoal.optimisation.api {
 
     requires org.apache.commons.csv;
 
+    // 'text-template' of the memory model, shipped with core
+    requires freemarker;
+
     requires tools.jackson.databind;
 
     requires org.eclipse.emf.common;

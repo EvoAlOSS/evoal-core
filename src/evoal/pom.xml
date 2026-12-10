@@ -207,6 +207,14 @@
                 <version>${jafama.version}</version>
             </dependency>
 
+            <!-- templates, shipped with core (modules/), used by the plugins -->
+            <dependency>
+                <groupId>org.freemarker</groupId>
+                <artifactId>freemarker</artifactId>
+                <version>${freemarker.version}</version>
+                <scope>provided</scope>
+            </dependency>
+
 
         </dependencies>
     </dependencyManagement>

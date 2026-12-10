@@ -252,6 +252,13 @@
           "description": "The objectives. Empty if the individual is not evaluated, e.g. a candidate created before the evaluation budget ran out (only in the steps version).",
           "$ref": "#/$defs/values"
         },
+        "texts": {
+          "description": "Readable texts of the models of structured search data in 'input', keyed by the name of the data, written by the model-to-text transformations of the writer ('texts' of 'memory-model', e.g. 'text-template'). Only data with a transformation has a text, and an unset model or a model on which the transformation failed has none. Missing if there are none.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
         "fitness": {
           "description": "The fitness computed from the output, one value per component, in the order of 'fitness.components' of execution-information.json. Smaller values are better. Empty if the individual is not evaluated.",
           "type": "array",

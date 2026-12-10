@@ -107,7 +107,8 @@
   }, {
     "type" : "de.evoal.optimisation.core.memory-model",
     "attributes" : {
-      "steps" : false
+      "steps" : false,
+      "texts" : [ ]
     }
   } ],
   "citations" : [ "berger2024evoal", "kennedy1995particle", "rastrigin1974systems" ],

@@ -130,6 +130,13 @@
 			<scope>compile</scope>
 		</dependency>
 
+		<!-- templates ('text-template' of the memory model, 'template' of the generator), shipped in modules/ -->
+		<dependency>
+			<groupId>org.freemarker</groupId>
+			<artifactId>freemarker</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
 		<!-- dependencies to language models -->
 		<dependency>
 			<groupId>de.evoal.languages</groupId>

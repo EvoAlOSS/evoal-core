@@ -209,7 +209,7 @@ public class ConfigurationJson {
     private JsonNode toValue(final Object value) {
         return switch(value) {
             case null -> NODES.nullNode();
-            case Number number -> MemoryModelJson.toNumber(number);
+            case Number number -> ModelTrees.toNumber(number);
             case Boolean bool -> NODES.booleanNode(bool);
             case String string -> NODES.stringNode(string);
             case Enumerator literal -> toNameText(literal);

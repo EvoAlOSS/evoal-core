@@ -161,7 +161,8 @@
   }, {
     "type" : "de.evoal.optimisation.core.memory-model",
     "attributes" : {
-      "steps" : true
+      "steps" : true,
+      "texts" : [ ]
     }
   } ],
   "citations" : [ "berger2024evoal", "gray1953pulse", "syswerda1989uniform", "muehlenbein1992how", "baeck1993optimal", "baker1987reducing", "rastrigin1974systems" ],

@@ -177,7 +177,8 @@
   }, {
     "type" : "de.evoal.optimisation.core.memory-model",
     "attributes" : {
-      "steps" : false
+      "steps" : false,
+      "texts" : [ ]
     }
   } ],
   "citations" : [ "berger2024evoal", "miettinen1998nonlinear", "he2021survey", "zadeh1963optimality", "zaitsev2017generalized", "lewis1999pattern", "hoos2005sls", "rosenbrock1960automatic" ],

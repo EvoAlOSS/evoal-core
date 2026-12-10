@@ -1,15 +1,19 @@
 package de.evoal.optimisation.main.statistics.memory;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -29,7 +33,6 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
-import de.evoal.core.api.dynamic.DynamicArrays;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
@@ -65,10 +68,11 @@ import de.evoal.models.v202704.optimisation.memory.UnorderedIterationStep;
 import de.evoal.models.v202704.optimisation.model.Problem;
 import de.evoal.models.v202704.optimisation.model.TargetGoal;
 
-import de.evoal.optimisation.api.builder.ModelFeatures;
 import de.evoal.optimisation.api.execution.EvaluationPosition;
 import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.api.fitness.Goals;
+import de.evoal.optimisation.api.statistics.writer.ModelToText;
+import de.evoal.optimisation.api.statistics.writer.ModelToTextException;
 
 /**
  * Converts the memory model of a run into the JSON documents of the memory model format
@@ -78,7 +82,23 @@ import de.evoal.optimisation.api.fitness.Goals;
  * <p>
  * Numbers that JSON cannot represent ({@code NaN}, infinity) are written as the strings
  *   {@code "NaN"}, {@code "Infinity"} and {@code "-Infinity"}.
+ * <p>
+ * The models of structured search data that have a model-to-text transformation
+ *   ({@link ModelToText}) are also written as readable texts: as {@code texts} of the individual,
+ *   keyed by the name of the data, in the order of the search space. Only the input has texts,
+ *   wherever an individual is written (members, outputs of steps, the best individual so far),
+ *   and an unset optional model has none. The texts of an individual are kept by its id until
+ *   the next iteration, so an individual that several iterations write is transformed once. The
+ *   same id implies the same input: the run kernel carries a member into the next iteration
+ *   under its id with the same input object ({@code OptimisationRun.stubOf}).
+ * <p>
+ * A transformation that fails on a model, with a {@link ModelToTextException}, any runtime
+ *   exception or a stack overflow (e.g. a recursive template on a deep tree), gives no text for
+ *   this model. The failure is logged once per data, since a
+ *   converter is created for every run, and the run goes on: no exception of a transformation
+ *   leaves this class.
  */
+@Slf4j
 public class MemoryModelJson {
     /**
      * The version of the format, the EvoAl release that defined it.
@@ -102,13 +122,43 @@ public class MemoryModelJson {
     private final ConfigurationJson configurations;
 
     /**
+     * The names of the data whose transformation failed, each logged once.
+     */
+    private final Set<String> failedTexts = new HashSet<>();
+
+    /**
+     * The model-to-text transformations by the name of their structured search data.
+     */
+    private final Map<String, ModelToText> texts;
+
+    /**
+     * The texts of the individuals of the last written iteration, by their id.
+     */
+    private Map<Integer, Map<String, String>> textsOfLastIteration = Map.of();
+
+    /**
+     * Creates a converter that writes no texts.
+     *
      * @param annotationHelper Finds the data descriptions of the features.
      * @param configurations Converts the configurations of the run.
      */
     public MemoryModelJson(final @NonNull EAnnotationHelper annotationHelper,
                            final @NonNull ConfigurationJson configurations) {
+        this(annotationHelper, configurations, Map.of());
+    }
+
+    /**
+     * @param annotationHelper Finds the data descriptions of the features.
+     * @param configurations Converts the configurations of the run.
+     * @param texts The model-to-text transformations by the name of their structured search
+     *   data, whose texts are written as {@code texts} of the individuals.
+     */
+    public MemoryModelJson(final @NonNull EAnnotationHelper annotationHelper,
+                           final @NonNull ConfigurationJson configurations,
+                           final @NonNull Map<String, ModelToText> texts) {
         this.annotationHelper = annotationHelper;
         this.configurations = configurations;
+        this.texts = Map.copyOf(texts);
     }
 
     /**
@@ -305,13 +355,6 @@ public class MemoryModelJson {
     }
 
     /**
-     * @return The literal of a non-finite number: {@code NaN}, {@code Infinity} or {@code -Infinity}.
-     */
-    private static String nonFiniteLiteral(final double value) {
-        return Double.toString(value);
-    }
-
-    /**
      * @return The id of the individual that holds the other relationship of the recombination.
      *
      * @throws IllegalStateException if the recombination has no partner.
@@ -337,6 +380,20 @@ public class MemoryModelJson {
     }
 
     /**
+     * Logs the failure of the transformation of the data, once per data.
+     */
+    private void reportFailedText(final String data, final int id, final Throwable failure) {
+        final boolean firstFailure = failedTexts.add(data);
+        if(!firstFailure) {
+            return;
+        }
+
+        log.error("The memory model writes no text of the model of '{}' of individual {}, since its model-to-text "
+                  + "transformation failed. Further failures of '{}' in this run are not logged.",
+                  data, id, data, failure);
+    }
+
+    /**
      * @return The scale of the feature's data description, if it declares one.
      */
     private Optional<String> scaleOf(final EStructuralFeature feature) {
@@ -350,24 +407,23 @@ public class MemoryModelJson {
     }
 
     /**
-     * @return The elements of the array as a JSON array.
+     * @param textsOfIteration The texts of the individuals of the iteration, by their id.
+     * @return The texts of the models of the individual by data name, empty if there are none:
+     *   those of the last iteration if it held the individual, otherwise the transformed models.
+     *   They are added to the texts of the iteration.
      */
-    private static ArrayNode toArray(final Object[] array) {
-        final List<Object> elements = List.of(array);
+    private Map<String, String> textsOf(final IndividualRecord individual,
+                                        final Map<Integer, Map<String, String>> textsOfIteration) {
+        if(texts.isEmpty()) {
+            return Map.of();
+        }
 
-        return toArray(elements);
-    }
+        final int id = individual.getId();
+        final Map<String, String> known = textsOfLastIteration.get(id);
+        final Map<String, String> textsOfIndividual = known != null ? known : toTexts(individual);
+        textsOfIteration.put(id, textsOfIndividual);
 
-    /**
-     * @return The elements as a JSON array.
-     */
-    private static ArrayNode toArray(final Collection<?> elements) {
-        final ArrayNode array = NODES.arrayNode();
-        elements.stream()
-                .map(MemoryModelJson::toValue)
-                .forEach(array::add);
-
-        return array;
+        return textsOfIndividual;
     }
 
     /**
@@ -392,7 +448,7 @@ public class MemoryModelJson {
         final String inclusiveLiteral = boundary.getDetails()
                                                 .get(inclusiveKey);
         final boolean inclusive = Boolean.parseBoolean(inclusiveLiteral);
-        final JsonNode valueNode = toNumber((Number) value);
+        final JsonNode valueNode = ModelTrees.toNumber((Number) value);
 
         final ObjectNode bound = NODES.objectNode();
         bound.set("value", valueNode);
@@ -624,7 +680,7 @@ public class MemoryModelJson {
             case Goal.Target target -> {
                 goalNode.put("direction", "target");
                 final double targetValue = target.target();
-                final JsonNode targetNode = toValue(targetValue);
+                final JsonNode targetNode = ModelTrees.toValue(targetValue);
                 goalNode.set("target", targetNode);
 
                 final EObject distance = distanceOf(problem, target);
@@ -649,10 +705,14 @@ public class MemoryModelJson {
     }
 
     /**
-     * @return The individual with its id, values, fitness and relationships. The output is
-     *   empty if it was not evaluated, e.g., because the evaluation budget ran out.
+     * @param textsOfIteration The texts of the individuals of the iteration, by their id, to
+     *   which the texts of the individual are added.
+     * @return The individual with its id, values, the texts of its models (if any), fitness and
+     *   relationships. The output is empty if it was not evaluated, e.g., because the evaluation
+     *   budget ran out.
      */
-    private ObjectNode toIndividual(final IndividualRecord individual) {
+    private ObjectNode toIndividual(final IndividualRecord individual,
+                                    final Map<Integer, Map<String, String>> textsOfIteration) {
         final ObjectNode individualNode = NODES.objectNode();
         final int id = individual.getId();
         individualNode.put("id", id);
@@ -665,10 +725,16 @@ public class MemoryModelJson {
         final ObjectNode output = toValues(outputValues);
         individualNode.set("output", output);
 
+        final Map<String, String> textsOfIndividual = textsOf(individual, textsOfIteration);
+        if(!textsOfIndividual.isEmpty()) {
+            final ObjectNode textsNode = individualNode.putObject("texts");
+            textsOfIndividual.forEach(textsNode::put);
+        }
+
         final ArrayNode fitness = individualNode.putArray("fitness");
         individual.getFitness()
                   .stream()
-                  .map(MemoryModelJson::toNumber)
+                  .map(ModelTrees::toNumber)
                   .forEach(fitness::add);
 
         final ArrayNode relationships = individualNode.putArray("relationships");
@@ -721,9 +787,11 @@ public class MemoryModelJson {
 
         final ArrayNode individuals = document.putArray("individuals");
         final Collection<IndividualRecord> collected = collectIndividuals(iteration, withSteps, additional);
+        final Map<Integer, Map<String, String>> textsOfIteration = new HashMap<>();
         collected.stream()
-                 .map(this::toIndividual)
+                 .map(individual -> toIndividual(individual, textsOfIteration))
                  .forEach(individuals::add);
+        textsOfLastIteration = textsOfIteration;
 
         final ArrayNode steps = document.putArray("steps");
         if(withSteps) {
@@ -750,15 +818,6 @@ public class MemoryModelJson {
         document.set("metrics", metrics);
 
         return document;
-    }
-
-    /**
-     * @return The name of the literal as a JSON string.
-     */
-    private static JsonNode toLiteralText(final Enumerator literal) {
-        final String name = literal.getName();
-
-        return NODES.stringNode(name);
     }
 
     /**
@@ -796,69 +855,11 @@ public class MemoryModelJson {
         for(final Map.Entry<String, Number> entry : metrics) {
             final String name = entry.getKey();
             final Number value = entry.getValue();
-            final JsonNode valueNode = toNumber(value);
+            final JsonNode valueNode = ModelTrees.toNumber(value);
             metricsNode.set(name, valueNode);
         }
 
         return metricsNode;
-    }
-
-    /**
-     * @return The object of a model as JSON: the name of its type ({@link EcoreModels#typeNameOf},
-     *   the DL type or {@code <nsURI>#//<class>} for a class of a metamodel) and the values of its
-     *   features ({@link ModelFeatures}), keyed by feature name. A contained object is written the
-     *   same way (a tree). An array object of a multi-dimensional array is written as the array of
-     *   its elements.
-     */
-    private static JsonNode toModel(final EObject object) {
-        if(DynamicArrays.isArray(object)) {
-            final List<Object> elements = DynamicArrays.valuesOf(object);
-
-            return toArray(elements);
-        }
-
-        final EClass modelClass = object.eClass();
-        final ObjectNode valuesNode = NODES.objectNode();
-        for(final EStructuralFeature feature : ModelFeatures.of(modelClass)) {
-            final String name = feature.getName();
-            final Object value = object.eGet(feature);
-            final JsonNode valueNode = toValue(value);
-            valuesNode.set(name, valueNode);
-        }
-
-        final ObjectNode modelNode = NODES.objectNode();
-        final String type = EcoreModels.typeNameOf(modelClass);
-        modelNode.put("type", type);
-        modelNode.set("values", valuesNode);
-
-        return modelNode;
-    }
-
-    /**
-     * @return The non-finite value as a JSON string.
-     */
-    private static JsonNode toNonFiniteText(final double value) {
-        final String literal = nonFiniteLiteral(value);
-
-        return NODES.stringNode(literal);
-    }
-
-    /**
-     * @return The number as a JSON number, or as a string if it is not finite.
-     */
-    static JsonNode toNumber(final Number number) {
-        return switch(number) {
-            case Double value when !Double.isFinite(value) -> toNonFiniteText(value);
-            case Float value when !Float.isFinite(value) -> toNonFiniteText(value);
-            case Double value -> NODES.numberNode(value);
-            case Float value -> NODES.numberNode(value);
-            case Long value -> NODES.numberNode(value);
-            case Integer value -> NODES.numberNode(value);
-            case Short value -> NODES.numberNode(value);
-            case Byte value -> NODES.numberNode(value);
-            default -> throw new IllegalStateException("Unsupported number type " + number.getClass().getName()
-                                                       + ".");
-        };
     }
 
     /**
@@ -925,7 +926,7 @@ public class MemoryModelJson {
      */
     private static JsonNode toPropertyValue(final Object value) {
         return switch(value) {
-            case Number number -> toNumber(number);
+            case Number number -> ModelTrees.toNumber(number);
             case String text -> NODES.stringNode(text);
             case Boolean truth -> NODES.booleanNode(truth);
             case List<?> values -> {
@@ -1055,23 +1056,50 @@ public class MemoryModelJson {
     }
 
     /**
-     * @return The value as JSON: numbers (non-finite ones as strings), booleans, strings, enum
-     *   literals by name, collections as arrays, the objects of a model as trees (see
-     *   {@link #toModel}), {@code null} if there is no value.
+     * @return The text of the model, empty if the transformation failed (see
+     *   {@link #reportFailedText}), also with a stack overflow, e.g. of a recursive template on a
+     *   deep tree, after which the stack is unwound.
      */
-    private static JsonNode toValue(final Object value) {
-        return switch(value) {
-            case null -> NODES.nullNode();
-            case Number number -> toNumber(number);
-            case Boolean bool -> NODES.booleanNode(bool);
-            case String string -> NODES.stringNode(string);
-            case Enumerator literal -> toLiteralText(literal);
-            case Collection<?> collection -> toArray(collection);
-            case Object[] array -> toArray(array);
-            case EObject object -> toModel(object);
-            default -> throw new IllegalStateException("Unsupported value type " + value.getClass().getName()
-                                                       + ".");
-        };
+    private Optional<String> toText(final String data,
+                                    final ModelToText transformation,
+                                    final EObject model,
+                                    final int id) {
+        try {
+            final String text = transformation.transform(model);
+
+            return Optional.ofNullable(text);
+        } catch(final ModelToTextException | RuntimeException | StackOverflowError e) {
+            reportFailedText(data, id, e);
+
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * @return The texts of the models of the input of the individual that have a
+     *   transformation, by data name in the order of the search space. An unset model has no
+     *   text.
+     */
+    private Map<String, String> toTexts(final IndividualRecord individual) {
+        final Map<String, String> textsOfIndividual = new LinkedHashMap<>();
+        final TypedEObject input = individual.getInput();
+        if(input == null) {
+            return textsOfIndividual;
+        }
+
+        final int id = individual.getId();
+        for(final EStructuralFeature feature : input.eClass().getEAllStructuralFeatures()) {
+            final String data = feature.getName();
+            final ModelToText transformation = texts.get(data);
+            final Object value = input.eGet(feature);
+            if(transformation == null || !(value instanceof EObject model)) {
+                continue;
+            }
+
+            toText(data, transformation, model, id).ifPresent(text -> textsOfIndividual.put(data, text));
+        }
+
+        return textsOfIndividual;
     }
 
     /**
@@ -1102,6 +1130,6 @@ public class MemoryModelJson {
         final boolean missing = feature.getEType() instanceof EEnum && !values.eIsSet(feature);
         final Object value = missing ? null : values.eGet(feature);
 
-        return toValue(value);
+        return ModelTrees.toValue(value);
     }
 }

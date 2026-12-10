@@ -81,7 +81,8 @@
   "documentation" : [ {
     "type" : "de.evoal.optimisation.core.memory-model",
     "attributes" : {
-      "steps" : true
+      "steps" : true,
+      "texts" : [ ]
     }
   } ],
   "citations" : [ "berger2024evoal", "brooks1958discussion", "auger2009benchmarking", "huang2023quantitative", "liang2006problem", "rastrigin1974systems" ],

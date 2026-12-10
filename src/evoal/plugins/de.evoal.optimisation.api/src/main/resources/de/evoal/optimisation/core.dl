@@ -1342,8 +1342,9 @@ module de.evoal.optimisation.core {
      *     space, metric definitions, property definitions (if any), and what is needed to
      *     repeat the run (EvoAl version, seed, run).</li>
      *   <li><tt>iteration-&lt;n&gt;.json</tt> for every iteration: its individuals with
-     *     their values, origin (relationships) and properties (e.g. the reason of a
-     *     replacement), its steps, ranks and metrics.</li>
+     *     their values, origin (relationships), properties (e.g. the reason of a
+     *     replacement) and the readable texts of their models ('texts'), its steps, ranks and
+     *     metrics.</li>
      *   <li><tt>execution-finished.json</tt> after the last iteration: the number of
      *     iterations, the best individuals and the execution metrics. Signals that no
      *     further files follow.</li>
@@ -1379,6 +1380,83 @@ module de.evoal.optimisation.core {
          *   was re-evaluated and then left the population. All algorithms record their steps.
          */
         'steps' : boolean := false;
+
+        /**
+         * The model-to-text transformations that write readable texts of the models of
+         *   structured search data, e.g. a GP expression as a formula. The text of a model is
+         *   written as 'texts' of the individual, next to its JSON tree in 'input', keyed by the
+         *   name of the data: for every individual of a file, members, outputs of steps and the
+         *   best individual so far. An unset optional model has no text. Every 'model' has to be
+         *   structured search data, and a data has at most one transformation, otherwise the run
+         *   does not start. No transformation by default.
+         */
+        texts : array instance 'model-to-text' := [];
+    }
+
+    /**
+     * Abstract base type of the model-to-text transformations of the memory model ('texts' of
+     *   'memory-model'). A model-to-text transformation turns the model of one structured search
+     *   data into a readable text, e.g. a GP expression into a formula or a formula of signal
+     *   temporal logic into its usual notation (OMG MOF Model to Text Transformation Language
+     *   1.0, 2008, sec. 7, Czarnecki and Helsen 2006, doi:10.1147/sj.453.0621). The text is only
+     *   read by people: unlike a serialisation such as the JSON tree of the memory model or the
+     *   XMI of 'model-xmi', it is not read back.
+     *
+     * A transformation is created when the run starts. If it fails on one model, the memory
+     *   model writes no text for this model, logs one error per data and run, and the run goes
+     *   on. A plugin adds a transformation with a DL type that extends this type and a bean of
+     *   the same name that implements ModelToText.
+     */
+    abstract type 'model-to-text' extends configuration {
+        /**
+         * The structured search data whose models are written as text.
+         */
+        model : data;
+    }
+
+    /**
+     * Runs an Apache FreeMarker template on the model, the template-based approach of
+     *   model-to-text transformation (Czarnecki and Helsen 2006). The template sees the model as
+     *   <tt>model</tt>, the same tree as the JSON of the memory model:
+     *
+     * <ul>
+     *   <li><tt>model.type</tt>: the full name of the type of the object, the DL type (e.g.
+     *     <tt>de.evoal.optimisation.gp.genetic-programming.plus</tt>) or
+     *     <tt>&lt;nsURI&gt;#//&lt;class&gt;</tt> for a class of an Ecore metamodel (@EcoreType).
+     *     <tt>model.type?replace("^.*[./#]", "", "r")</tt> gives the short name of both, e.g.
+     *     <tt>plus</tt>.</li>
+     *   <li><tt>model.values</tt>: the values of the features of the object by name, in the
+     *     order of the features (<tt>&lt;#list model.values as name, value&gt;</tt>). A contained
+     *     object has the same form, an array is a list, an enum literal its name, a non-finite
+     *     number one of the strings "NaN", "Infinity" and "-Infinity". A missing value, e.g. an
+     *     unset optional one, is missing in the template (<tt>value??</tt>,
+     *     <tt>value!"-"</tt>).</li>
+     * </ul>
+     *
+     * Numbers are written in the format "computer" (e.g. 0.5, 42, 1E-7), booleans as true and
+     *   false, with the locale ROOT and the time zone UTC. The text has \n line ends, also for a
+     *   template with \r\n line ends, so it is the same on every machine. <tt>.now</tt> gives
+     *   the time of writing, so it makes the text differ on every run. Only plain data is
+     *   exposed: <tt>?new</tt> and <tt>?api</tt> are disabled.
+     *
+     * The template is parsed when the run starts: a missing file or a syntax error stops the
+     *   run. Templates that it includes or imports are loaded when it first uses them, so a
+     *   missing or broken one does not stop the run, but leaves out the text of every model. An
+     *   error while the template runs on one model, e.g. a missing value that the template uses,
+     *   leaves out the text of this model (see 'model-to-text'). The template file and every
+     *   template it includes or imports are copied into the provenance of the run. A loaded
+     *   template is not loaded again, so editing it during the run does not change the later
+     *   texts.
+     */
+    type 'text-template' extends 'model-to-text' {
+        /**
+         * The FreeMarker template file. A relative path is resolved against the execution
+         *   folder (the working directory of the run), as the other files of a configuration.
+         *   Templates that it includes or imports (<tt>&lt;#include&gt;</tt>,
+         *   <tt>&lt;#import&gt;</tt>) are found relative to its folder. Names outside of it
+         *   (e.g. <tt>../common.ftl</tt>) are refused.
+         */
+        template : string;
     }
 
     /**

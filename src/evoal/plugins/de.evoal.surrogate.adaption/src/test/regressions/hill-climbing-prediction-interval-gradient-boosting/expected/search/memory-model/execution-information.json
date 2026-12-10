@@ -94,7 +94,8 @@
   }, {
     "type" : "de.evoal.optimisation.core.memory-model",
     "attributes" : {
-      "steps" : false
+      "steps" : false,
+      "texts" : [ ]
     }
   } ],
   "citations" : [ "berger2024evoal", "friedman2001greedy", "friedman2002stochastic", "koenker1978regression", "chernozhukov2010quantile", "han2012datapreprocessing", "zaitsev2017generalized", "lewis1999pattern", "hoos2005sls" ],

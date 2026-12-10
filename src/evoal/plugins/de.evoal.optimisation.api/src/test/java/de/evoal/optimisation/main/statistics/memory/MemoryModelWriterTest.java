@@ -16,10 +16,16 @@ import jakarta.enterprise.inject.Instance;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,11 +38,13 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 
+import de.evoal.core.api.cdi.ComponentProducer;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.reproducibility.ReproducibilityProtocol;
 import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
@@ -74,13 +82,15 @@ import de.evoal.optimisation.api.run.Progress;
 import de.evoal.optimisation.api.run.RunLiterature;
 import de.evoal.optimisation.api.run.RunParameters;
 import de.evoal.optimisation.api.run.SearchProcedure;
+import de.evoal.optimisation.api.statistics.writer.ModelToText;
 import de.evoal.optimisation.main.evaluation.BestRecord;
 import de.evoal.optimisation.main.fitness.RelativeDistance;
 
 /**
  * The memory model writer ({@link MemoryModelWriter}): the files it writes for a run, their
  *   validity against the schemas, the final and the steps version of the iterations, the folder
- *   of a run of the evaluation setup and a folder that cannot be written.
+ *   of a run of the evaluation setup, a folder that cannot be written and the checks and texts
+ *   of the model-to-text transformations.
  */
 public class MemoryModelWriterTest {
     /**
@@ -853,6 +863,217 @@ public class MemoryModelWriterTest {
             final List<String> files = contentOf(outputFolder);
             final List<String> onlyTheBlockingFile = List.of("blocked");
             Assertions.assertEquals(onlyTheBlockingFile, files);
+        }
+    }
+
+    @Nested
+    @DisplayName("given model-to-text transformations of the data of a search space with a model")
+    class Texts {
+        private final ComponentProducer producer = Mockito.mock(ComponentProducer.class);
+
+        private Space searchSpace;
+
+        private EReference tree;
+
+        private EClass nodeClass;
+
+        private MemoryModelWriter writer;
+
+        /**
+         * @return The writer configuration whose {@code texts} are transformations of the data.
+         */
+        private EObject configurationWithTexts(final AttributeHelper attributes, final String... data) {
+            final List<Configuration> configurations = new ArrayList<>();
+            for(final String name : data) {
+                final Configuration transformation = MemoryModels.configuration("text-template");
+                final EStructuralFeature feature = searchSpace.find(name)
+                                                              .orElseGet(() -> unknownData(name));
+                Mockito.when(attributes.lookup(transformation, "model"))
+                       .thenReturn(feature);
+                configurations.add(transformation);
+            }
+
+            final EObject configuration = MemoryModels.configuration("memory-model");
+            Mockito.when(attributes.lookup(configuration, "texts"))
+                   .thenReturn(configurations);
+
+            return configuration;
+        }
+
+        @BeforeEach
+        public void createWriter() throws Exception {
+            startRun(null);
+            final File output = outputFolder.toFile();
+            writer = writer(output);
+
+            final EPackage modelPackage = EcoreFactory.eINSTANCE.createEPackage();
+            modelPackage.setName("texts");
+            modelPackage.setNsURI("http://evoal.de/test/texts");
+            nodeClass = EcoreFactory.eINSTANCE.createEClass();
+            nodeClass.setName("Node");
+            final EAttribute label = EcoreFactory.eINSTANCE.createEAttribute();
+            label.setName("label");
+            label.setEType(EcorePackage.Literals.ESTRING);
+            nodeClass.getEStructuralFeatures().add(label);
+            modelPackage.getEClassifiers().add(nodeClass);
+
+            tree = EcoreFactory.eINSTANCE.createEReference();
+            tree.setName("tree");
+            tree.setContainment(true);
+            tree.setEType(nodeClass);
+            final EAttribute number = EcoreFactory.eINSTANCE.createEAttribute();
+            number.setName("x");
+            number.setEType(EcorePackage.Literals.EDOUBLE);
+
+            final EClass space = EcoreFactory.eINSTANCE.createEClass();
+            space.setName("Space");
+            space.getEStructuralFeatures().add(tree);
+            space.getEStructuralFeatures().add(number);
+            final EPackage spacePackage = EcoreFactory.eINSTANCE.createEPackage();
+            spacePackage.getEClassifiers().add(space);
+            searchSpace = new Space(space);
+
+            inject(writer, "producer", producer);
+            inject(writer, "searchSpace", searchSpace);
+        }
+
+        /**
+         * @return An individual whose tree has the label.
+         */
+        private IndividualRecord individual(final int id, final String label) {
+            final EObject node = EcoreUtil.create(nodeClass);
+            final EStructuralFeature labelFeature = nodeClass.getEStructuralFeature("label");
+            node.eSet(labelFeature, label);
+            final TypedEObject input = searchSpace.newEObject();
+            input.eSet(tree, node);
+
+            final IndividualRecord individual = MemoryModels.individual(id, new double[0], 1.0);
+            individual.setInput(input);
+
+            return individual;
+        }
+
+        /**
+         * @return The message of the exception that {@code init} throws for the configuration.
+         */
+        private String initFailure(final String... data) throws Exception {
+            final AttributeHelper attributes = attributes(null);
+            final EObject configuration = configurationWithTexts(attributes, data);
+            inject(writer, "attributes", attributes);
+
+            final Executable initialising = () -> writer.init(configuration);
+            final IllegalArgumentException error = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                           initialising);
+
+            return error.getMessage();
+        }
+
+        @Test
+        public void aDataWithTwoTransformationsIsRejected() throws Exception {
+            // when
+            final String message = initFailure("tree", "tree");
+
+            // then
+            final boolean namesTheWriter = message.contains("'memory-model'");
+            final boolean namesTheData = message.contains("'tree'");
+            final boolean namesTheType = message.contains("text-template");
+            Assertions.assertTrue(namesTheWriter, message);
+            Assertions.assertTrue(namesTheData, message);
+            Assertions.assertTrue(namesTheType, message);
+        }
+
+        @Test
+        public void anUnknownDataIsRejected() throws Exception {
+            // when
+            final String message = initFailure("unknown");
+
+            // then
+            final boolean namesTheWriter = message.contains("'memory-model'");
+            final boolean namesTheData = message.contains("'unknown'");
+            final boolean namesTheType = message.contains("text-template");
+            Assertions.assertTrue(namesTheWriter, message);
+            Assertions.assertTrue(namesTheData, message);
+            Assertions.assertTrue(namesTheType, message);
+        }
+
+        @Test
+        public void anUnstructuredDataIsRejected() throws Exception {
+            // when
+            final String message = initFailure("x");
+
+            // then
+            final boolean namesTheWriter = message.contains("'memory-model'");
+            final boolean namesTheData = message.contains("'x'");
+            final boolean namesTheType = message.contains("text-template");
+            Assertions.assertTrue(namesTheWriter, message);
+            Assertions.assertTrue(namesTheData, message);
+            Assertions.assertTrue(namesTheType, message);
+        }
+
+        @Test
+        public void theTextsOfTheTransformationAreWrittenAndValid() throws Exception {
+            // given
+            final EStructuralFeature labelFeature = nodeClass.getEStructuralFeature("label");
+            final ModelToText labels = model -> "node " + model.eGet(labelFeature);
+            Mockito.when(producer.create(Mockito.eq(ModelToText.class), Mockito.any()))
+                   .thenReturn(labels);
+            final AttributeHelper attributes = attributes(null);
+            final EObject configuration = configurationWithTexts(attributes, "tree");
+            inject(writer, "attributes", attributes);
+            writer.init(configuration);
+
+            // when
+            writer.start();
+            final IndividualRecord individual = individual(0, "a");
+            final Iteration iteration = MemoryModels.iteration(0, individual);
+            writer.add(iteration);
+
+            // then
+            final Path file = outputFolder.resolve("memory-model/iteration-0.json");
+            final JsonNode document = readJson(file);
+            final String texts = document.get("individuals")
+                                         .get(0)
+                                         .get("texts")
+                                         .toString();
+            Assertions.assertEquals("{\"tree\":\"node a\"}", texts);
+
+            final List<String> violations = MemoryModelSchemas.violationsOf(file);
+            Assertions.assertEquals(NONE, violations);
+        }
+
+        @Test
+        public void withoutTransformationsNoneIsCreatedAndNoTextIsWritten() throws Exception {
+            // given
+            final AttributeHelper attributes = attributes(null);
+            final EObject configuration = configurationWithTexts(attributes);
+            inject(writer, "attributes", attributes);
+            writer.init(configuration);
+
+            // when
+            writer.start();
+            final IndividualRecord individual = individual(0, "a");
+            final Iteration iteration = MemoryModels.iteration(0, individual);
+            writer.add(iteration);
+
+            // then
+            Mockito.verifyNoInteractions(producer);
+            final Path file = outputFolder.resolve("memory-model/iteration-0.json");
+            final JsonNode document = readJson(file);
+            final boolean hasTexts = document.get("individuals")
+                                             .get(0)
+                                             .has("texts");
+            Assertions.assertFalse(hasTexts);
+        }
+
+        /**
+         * @return A data that is not in the search space.
+         */
+        private EStructuralFeature unknownData(final String name) {
+            final EAttribute unknown = EcoreFactory.eINSTANCE.createEAttribute();
+            unknown.setName(name);
+            unknown.setEType(EcorePackage.Literals.EDOUBLE);
+
+            return unknown;
         }
     }
 

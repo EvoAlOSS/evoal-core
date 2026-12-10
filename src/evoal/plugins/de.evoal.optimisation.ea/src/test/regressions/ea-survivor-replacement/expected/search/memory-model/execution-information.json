@@ -131,7 +131,8 @@
   }, {
     "type" : "de.evoal.optimisation.core.memory-model",
     "attributes" : {
-      "steps" : true
+      "steps" : true,
+      "texts" : [ ]
     }
   } ],
   "citations" : [ "berger2024evoal", "deb1995simulated", "deb2002fast", "muehlenbein1992how", "baeck1993optimal", "goldberg1991comparative", "rastrigin1974systems" ],

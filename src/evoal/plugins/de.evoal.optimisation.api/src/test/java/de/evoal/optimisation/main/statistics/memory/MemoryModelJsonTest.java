@@ -2,14 +2,30 @@ package de.evoal.optimisation.main.statistics.memory;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,7 +34,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.slf4j.LoggerFactory;
+
 import de.evoal.core.api.dynamic.EAnnotationHelper;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.optimisation.memory.Execution;
 import de.evoal.models.v202704.optimisation.memory.FitnessComponentDefinition;
@@ -40,12 +60,14 @@ import de.evoal.optimisation.EnumSpaces;
 import de.evoal.optimisation.api.execution.EvaluationPosition;
 import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.api.fitness.Goals;
+import de.evoal.optimisation.api.statistics.writer.ModelToText;
+import de.evoal.optimisation.api.statistics.writer.ModelToTextException;
 import de.evoal.optimisation.main.fitness.RelativeDistance;
 
 /**
  * The JSON documents of the memory model ({@link MemoryModelJson}): the execution information,
- *   the iterations with their individuals, steps, ranks and relationships, and the finished
- *   execution, each valid against its schema.
+ *   the iterations with their individuals, steps, ranks and relationships, the texts of their
+ *   models, and the finished execution, each valid against its schema.
  */
 public class MemoryModelJsonTest {
     /**
@@ -805,6 +827,399 @@ public class MemoryModelJsonTest {
             Assertions.assertEquals("{\"formatVersion\":\"2027.4.0\",\"numberOfIterations\":5,\"best\":[4],"
                                     + "\"metrics\":{\"evaluations.real.budget\":20}}",
                                     written);
+        }
+    }
+
+    @Nested
+    @DisplayName("given model-to-text transformations of a search space with two models")
+    class Texts {
+        private final ListAppender<ILoggingEvent> appender = new ListAppender<>();
+
+        private Level levelBefore;
+
+        private final Logger logger = (Logger) LoggerFactory.getLogger(MemoryModelJson.class);
+
+        private EClass nodeClass;
+
+        private EReference other;
+
+        private Space searchSpace;
+
+        /**
+         * The labels of the models that the transformation of {@code tree} transformed, in order.
+         */
+        private final List<String> transformed = new ArrayList<>();
+
+        private EReference tree;
+
+        @Test
+        public void aFailingTransformationGivesNoTextAndIsLoggedOnce() throws Exception {
+            // given
+            final ModelToText failing = model -> {
+                final String label = labelOf(model);
+                return switch(label) {
+                    case "checked" -> throw new ModelToTextException("The template fails on " + label + ".");
+                    case "unchecked" -> throw new IllegalStateException("A plugin fails on " + label + ".");
+                    default -> "node " + label;
+                };
+            };
+            final MemoryModelJson converter = converter(failing);
+            final IndividualRecord checked = individual(0, "checked", null);
+            final IndividualRecord unchecked = individual(1, "unchecked", null);
+            final IndividualRecord fine = individual(2, "fine", null);
+            final IndividualRecord checkedAgain = individual(3, "checked", null);
+            final Iteration iteration = MemoryModels.iteration(0, checked, unchecked, fine, checkedAgain);
+
+            // when
+            final ObjectNode document = converter.toIteration(iteration, false);
+
+            // then
+            final String texts0 = textsOf(document, 0);
+            Assertions.assertNull(texts0);
+            final String texts1 = textsOf(document, 1);
+            Assertions.assertNull(texts1);
+            final String texts2 = textsOf(document, 2);
+            Assertions.assertEquals("{\"tree\":\"node fine\"}", texts2);
+            final String texts3 = textsOf(document, 3);
+            Assertions.assertNull(texts3);
+            final long errors = appender.list
+                                        .stream()
+                                        .filter(event -> event.getLevel() == Level.ERROR)
+                                        .count();
+            Assertions.assertEquals(1, errors);
+            final List<String> violations = violationsOf(document);
+            Assertions.assertEquals(NONE, violations);
+        }
+
+        @Test
+        public void aStackOverflowGivesNoTextAndIsLoggedOnce() throws Exception {
+            // given
+            final ModelToText overflowing = model -> {
+                throw new StackOverflowError();
+            };
+            final MemoryModelJson converter = converter(overflowing);
+            final IndividualRecord first = individual(0, "deep", null);
+            final IndividualRecord second = individual(1, "deeper", null);
+            final Iteration iteration = MemoryModels.iteration(0, first, second);
+
+            // when
+            final ObjectNode document = converter.toIteration(iteration, false);
+
+            // then
+            final String texts0 = textsOf(document, 0);
+            final String texts1 = textsOf(document, 1);
+            Assertions.assertNull(texts0);
+            Assertions.assertNull(texts1);
+            final long errors = appender.list
+                                        .stream()
+                                        .filter(event -> event.getLevel() == Level.ERROR)
+                                        .count();
+            Assertions.assertEquals(1, errors);
+        }
+
+        @Test
+        public void anUnsetModelHasNoText() throws Exception {
+            // given
+            final ModelToText labels = labels();
+            final MemoryModelJson converter = converter(labels);
+            final IndividualRecord individual = individual(0, null, "b");
+            final Iteration iteration = MemoryModels.iteration(0, individual);
+
+            // when
+            final ObjectNode document = converter.toIteration(iteration, false);
+
+            // then
+            final String texts0 = textsOf(document, 0);
+            Assertions.assertNull(texts0);
+            final List<String> nothing = List.of();
+            Assertions.assertEquals(nothing, transformed);
+            final List<String> violations = violationsOf(document);
+            Assertions.assertEquals(NONE, violations);
+        }
+
+        /**
+         * @return The converter with the transformation for {@code tree} only.
+         */
+        private MemoryModelJson converter(final ModelToText transformation) {
+            final EAnnotationHelper annotations = new EAnnotationHelper();
+            final ConfigurationJson configurations = new ConfigurationJson(EObject::eGet);
+            final Map<String, ModelToText> texts = new LinkedHashMap<>();
+            texts.put("tree", transformation);
+
+            return new MemoryModelJson(annotations, configurations, texts);
+        }
+
+        @BeforeEach
+        public void createSearchSpace() {
+            final EPackage modelPackage = EcoreFactory.eINSTANCE.createEPackage();
+            modelPackage.setName("texts");
+            modelPackage.setNsURI("http://evoal.de/test/texts");
+            nodeClass = EcoreFactory.eINSTANCE.createEClass();
+            nodeClass.setName("Node");
+            final EAttribute label = EcoreFactory.eINSTANCE.createEAttribute();
+            label.setName("label");
+            label.setEType(EcorePackage.Literals.ESTRING);
+            nodeClass.getEStructuralFeatures().add(label);
+            modelPackage.getEClassifiers().add(nodeClass);
+
+            tree = reference("tree");
+            other = reference("other");
+            final EClass space = EcoreFactory.eINSTANCE.createEClass();
+            space.setName("Space");
+            space.getEStructuralFeatures().add(tree);
+            space.getEStructuralFeatures().add(other);
+            final EPackage spacePackage = EcoreFactory.eINSTANCE.createEPackage();
+            spacePackage.getEClassifiers().add(space);
+            searchSpace = new Space(space);
+        }
+
+        @Test
+        public void eachIndividualIsTransformedOnceWhileItIsInTheIterations() {
+            // given
+            final ModelToText labels = labels();
+            final MemoryModelJson converter = converter(labels);
+            final IndividualRecord survivor = individual(0, "a", null);
+            final IndividualRecord child = individual(1, "b", null);
+
+            // when (an iteration contains its members, so each one is created right before it is written)
+            final Iteration first = MemoryModels.iteration(0, survivor);
+            converter.toIteration(first, false);
+            final Iteration second = MemoryModels.iteration(1, survivor, child);
+            converter.toIteration(second, false);
+            final Iteration third = MemoryModels.iteration(2, survivor, child);
+            final ObjectNode thirdDocument = converter.toIteration(third, false);
+            final Iteration fourth = MemoryModels.iteration(3, child);
+            converter.toIteration(fourth, false);
+            final Iteration fifth = MemoryModels.iteration(4, survivor);
+            converter.toIteration(fifth, false);
+
+            // then
+            final String texts0 = textsOf(thirdDocument, 0);
+            Assertions.assertEquals("{\"tree\":\"node a\"}", texts0);
+            final String texts1 = textsOf(thirdDocument, 1);
+            Assertions.assertEquals("{\"tree\":\"node b\"}", texts1);
+            // the texts are kept for the last iteration only, so 'a' is transformed again in iteration 4
+            final List<String> expectedLabels = List.of("a", "b", "a");
+            Assertions.assertEquals(expectedLabels, transformed);
+        }
+
+        @Test
+        public void failuresOfTwoDataAreLoggedOnceEach() {
+            // given
+            final ModelToText failing = model -> {
+                throw new IllegalStateException("A plugin fails.");
+            };
+            final EAnnotationHelper annotations = new EAnnotationHelper();
+            final ConfigurationJson configurations = new ConfigurationJson(EObject::eGet);
+            final Map<String, ModelToText> texts = Map.of("tree", failing, "other", failing);
+            final MemoryModelJson converter = new MemoryModelJson(annotations, configurations, texts);
+            final IndividualRecord first = individual(0, "a", "b");
+            final IndividualRecord second = individual(1, "c", "d");
+
+            // when (an iteration contains its members, so each one is created right before it is written)
+            final Iteration firstIteration = MemoryModels.iteration(0, first, second);
+            converter.toIteration(firstIteration, false);
+            final Iteration secondIteration = MemoryModels.iteration(1, second, first);
+            converter.toIteration(secondIteration, false);
+
+            // then
+            final long errors = appender.list
+                                        .stream()
+                                        .filter(event -> event.getLevel() == Level.ERROR)
+                                        .count();
+            Assertions.assertEquals(2, errors);
+        }
+
+        /**
+         * @return An individual whose models have the labels, {@code null} for an unset model.
+         */
+        private IndividualRecord individual(final int id, final String treeLabel, final String otherLabel) {
+            final TypedEObject input = searchSpace.newEObject();
+            if(treeLabel != null) {
+                final EObject treeNode = node(treeLabel);
+                input.eSet(tree, treeNode);
+            }
+            if(otherLabel != null) {
+                final EObject otherNode = node(otherLabel);
+                input.eSet(other, otherNode);
+            }
+
+            final IndividualRecord individual = MemoryModels.individual(id, new double[0], 1.0);
+            individual.setInput(input);
+
+            return individual;
+        }
+
+        /**
+         * @return The label of the node.
+         */
+        private String labelOf(final EObject node) {
+            final EStructuralFeature label = nodeClass.getEStructuralFeature("label");
+
+            return (String) node.eGet(label);
+        }
+
+        /**
+         * @return The transformation that records the label of every model and writes
+         *   {@code node <label>}.
+         */
+        private ModelToText labels() {
+            return model -> {
+                final String label = labelOf(model);
+                transformed.add(label);
+
+                return "node " + label;
+            };
+        }
+
+        @BeforeEach
+        public void listenToTheLog() {
+            levelBefore = logger.getLevel();
+            logger.setLevel(Level.INFO);
+            appender.start();
+            logger.addAppender(appender);
+        }
+
+        @Test
+        public void membersOutputsOfStepsAndTheBestSoFarHaveTexts() throws Exception {
+            // given
+            final ModelToText labels = labels();
+            final MemoryModelJson converter = converter(labels);
+            final IndividualRecord member = individual(0, "member", null);
+            final IndividualRecord output = individual(1, "output", null);
+            final IndividualRecord best = individual(2, "best", null);
+            final UnorderedIterationStep step = MemoryFactory.eINSTANCE.createUnorderedIterationStep();
+            step.setDescription("offspring");
+            step.getIndividuals().add(output);
+            final Iteration iteration = MemoryModels.iteration(0, member);
+            iteration.getSteps().add(step);
+
+            // when
+            final ObjectNode document = converter.toIteration(iteration, true, best);
+
+            // then
+            final String texts0 = textsOf(document, 0);
+            Assertions.assertEquals("{\"tree\":\"node output\"}", texts0);
+            final String texts1 = textsOf(document, 1);
+            Assertions.assertEquals("{\"tree\":\"node member\"}", texts1);
+            final String texts2 = textsOf(document, 2);
+            Assertions.assertEquals("{\"tree\":\"node best\"}", texts2);
+            final List<String> violations = violationsOf(document);
+            Assertions.assertEquals(NONE, violations);
+        }
+
+        private EObject node(final String label) {
+            final EObject node = EcoreUtil.create(nodeClass);
+            final EStructuralFeature labelFeature = nodeClass.getEStructuralFeature("label");
+            node.eSet(labelFeature, label);
+
+            return node;
+        }
+
+        @Test
+        public void onlyTheDataWithATransformationHasATextAndOnlyInItsInput() throws Exception {
+            // given
+            final ModelToText labels = labels();
+            final MemoryModelJson converter = converter(labels);
+            final IndividualRecord individual = individual(0, "a", "b");
+            final TypedEObject output = searchSpace.newEObject();
+            final EObject outputNode = node("in the output");
+            output.eSet(tree, outputNode);
+            individual.setOutput(output);
+            final Iteration iteration = MemoryModels.iteration(0, individual);
+
+            // when
+            final ObjectNode document = converter.toIteration(iteration, false);
+
+            // then
+            final String texts0 = textsOf(document, 0);
+            Assertions.assertEquals("{\"tree\":\"node a\"}", texts0);
+            final List<String> onlyTheTree = List.of("a");
+            Assertions.assertEquals(onlyTheTree, transformed);
+            final List<String> violations = violationsOf(document);
+            Assertions.assertEquals(NONE, violations);
+        }
+
+        private EReference reference(final String name) {
+            final EReference reference = EcoreFactory.eINSTANCE.createEReference();
+            reference.setName(name);
+            reference.setContainment(true);
+            reference.setEType(nodeClass);
+
+            return reference;
+        }
+
+        @AfterEach
+        public void stopListening() {
+            logger.detachAppender(appender);
+            logger.setLevel(levelBefore);
+        }
+
+        /**
+         * @return The text of the individual with the index in the document, {@code null} if it
+         *   has no texts.
+         */
+        private static String textsOf(final ObjectNode document, final int index) {
+            final JsonNode texts = document.get("individuals")
+                                           .get(index)
+                                           .get("texts");
+
+            return texts == null ? null : texts.toString();
+        }
+
+        @Test
+        public void textsThatAreNoStringsOrOutsideOfAnIndividualAreInvalid() throws Exception {
+            // given
+            final ModelToText labels = labels();
+            final MemoryModelJson converter = converter(labels);
+            final IndividualRecord individual = individual(0, "a", null);
+            final Iteration iteration = MemoryModels.iteration(0, individual);
+            final ObjectNode document = converter.toIteration(iteration, false);
+            final ObjectNode numberText = document.deepCopy();
+            final ObjectNode written = (ObjectNode) numberText.get("individuals").get(0);
+            final ObjectNode numberTexts = written.putObject("texts");
+            numberTexts.put("tree", 1);
+            final ObjectNode rankText = document.deepCopy();
+            final ObjectNode rank = (ObjectNode) rankText.get("ranks").get(0);
+            final ObjectNode rankTexts = rank.putObject("texts");
+            rankTexts.put("tree", "node a");
+
+            // when
+            final List<String> numberViolations = violationsOf(numberText);
+            final List<String> rankViolations = violationsOf(rankText);
+
+            // then
+            final boolean numberTextIsValid = numberViolations.isEmpty();
+            final boolean rankTextIsValid = rankViolations.isEmpty();
+            Assertions.assertFalse(numberTextIsValid);
+            Assertions.assertFalse(rankTextIsValid);
+        }
+
+        /**
+         * @return The violations of the document as iteration file.
+         */
+        private List<String> violationsOf(final ObjectNode document) throws Exception {
+            final Path file = folder.resolve("iteration-0.json");
+            final String content = document.toString();
+            Files.writeString(file, content);
+
+            return MemoryModelSchemas.violationsOf(file);
+        }
+
+        @Test
+        public void withoutTransformationTheIndividualHasNoTexts() throws Exception {
+            // given
+            final IndividualRecord individual = individual(0, "a", "b");
+            final Iteration iteration = MemoryModels.iteration(0, individual);
+
+            // when
+            final ObjectNode document = json.toIteration(iteration, false);
+
+            // then
+            final String texts0 = textsOf(document, 0);
+            Assertions.assertNull(texts0);
+            final List<String> violations = violationsOf(document);
+            Assertions.assertEquals(NONE, violations);
         }
     }
 }

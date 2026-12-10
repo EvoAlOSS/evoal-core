@@ -154,7 +154,8 @@
   }, {
     "type" : "de.evoal.optimisation.core.memory-model",
     "attributes" : {
-      "steps" : false
+      "steps" : false,
+      "texts" : [ ]
     }
   } ],
   "citations" : [ "berger2024evoal", "harik1997learning", "syswerda1989uniform", "muehlenbein1992how", "baeck1993optimal", "goldberg1991comparative", "rastrigin1974systems", "pearson1896mathematical", "spearman1904proof" ],

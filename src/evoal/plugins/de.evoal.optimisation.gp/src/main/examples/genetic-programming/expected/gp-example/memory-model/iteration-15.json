@@ -64,6 +64,9 @@
     "output" : {
       "error" : 2.6145435401685894E10
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - (x * x)) * x)"
+    },
     "fitness" : [ 2.6145435401685894E10 ],
     "relationships" : [ {
       "kind" : "recombination",
@@ -177,6 +180,9 @@
     },
     "output" : {
       "error" : 2.8659479663477104E10
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((-39.87634578196226 - x) + ((-39.87634578196226 - x) * (-39.87634578196226 - x)))) * x)"
     },
     "fitness" : [ 2.8659479663477104E10 ],
     "relationships" : [ {
@@ -292,6 +298,9 @@
     "output" : {
       "error" : 2.8813885224111336E10
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ((-39.87634578196226 - x) * (-39.87634578196226 - x)))) * x)"
+    },
     "fitness" : [ 2.8813885224111336E10 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -401,6 +410,9 @@
     },
     "output" : {
       "error" : 2.8813885224111336E10
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ((-39.87634578196226 - x) * (-39.87634578196226 - x)))) * x)"
     },
     "fitness" : [ 2.8813885224111336E10 ],
     "relationships" : [ {
@@ -512,6 +524,9 @@
     "output" : {
       "error" : 2.8813885224111336E10
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ((-39.87634578196226 - x) * (-39.87634578196226 - x)))) * x)"
+    },
     "fitness" : [ 2.8813885224111336E10 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -622,6 +637,9 @@
     "output" : {
       "error" : 2.8813885224111336E10
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ((-39.87634578196226 - x) * (-39.87634578196226 - x)))) * x)"
+    },
     "fitness" : [ 2.8813885224111336E10 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -731,6 +749,9 @@
     },
     "output" : {
       "error" : 2.8813885224111336E10
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ((-39.87634578196226 - x) * (-39.87634578196226 - x)))) * x)"
     },
     "fitness" : [ 2.8813885224111336E10 ],
     "relationships" : [ {
@@ -862,6 +883,9 @@
     "output" : {
       "error" : 2.2618395646479822E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - (((-21.849814504860742 - x) * (-46.36720407422851 - x)) + ((-39.87634578196226 - x) * (-39.87634578196226 - x)))) * x)"
+    },
     "fitness" : [ 2.2618395646479822E11 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -944,6 +968,9 @@
     "output" : {
       "error" : 2.77129006150091E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - (psqrt(-37.26082626171572) * psqrt(32.48231389006055))) * x)"
+    },
     "fitness" : [ 2.77129006150091E11 ],
     "relationships" : [ {
       "kind" : "recombination",
@@ -1022,6 +1049,9 @@
     },
     "output" : {
       "error" : 2.7714340643522266E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - (psqrt(-36.55049598814121) + x)) * x)"
     },
     "fitness" : [ 2.7714340643522266E11 ],
     "relationships" : [ {
@@ -1135,6 +1165,9 @@
     "output" : {
       "error" : 2.7714643527441187E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ((x % 40.79999713158355) + ppow(-9.299323781355042, -5.574982312974008)))) * x)"
+    },
     "fitness" : [ 2.7714643527441187E11 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -1204,6 +1237,9 @@
     },
     "output" : {
       "error" : 2.7714643527601324E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ppow(x, -5.574982312974008)) * x)"
     },
     "fitness" : [ 2.7714643527601324E11 ],
     "relationships" : [ {
@@ -1275,6 +1311,9 @@
     "output" : {
       "error" : 2.7714643527601324E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ppow(x, -5.574982312974008)) * x)"
+    },
     "fitness" : [ 2.7714643527601324E11 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -1344,6 +1383,9 @@
     },
     "output" : {
       "error" : 2.7714643527601324E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ppow(x, -5.574982312974008)) * x)"
     },
     "fitness" : [ 2.7714643527601324E11 ],
     "relationships" : [ {
@@ -1419,6 +1461,9 @@
     },
     "output" : {
       "error" : 2.7714643527601764E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - psqrt(ppow(x, -39.79148166754126))) * x)"
     },
     "fitness" : [ 2.7714643527601764E11 ],
     "relationships" : [ {
@@ -1509,6 +1554,9 @@
     },
     "output" : {
       "error" : 2.7714643527601764E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x - x) % (x * x))) * x)"
     },
     "fitness" : [ 2.7714643527601764E11 ],
     "relationships" : [ {
@@ -1604,6 +1652,9 @@
     "output" : {
       "error" : 2.7714643527620996E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ppow(x, -5.574982312974008))) * x)"
+    },
     "fitness" : [ 2.7714643527620996E11 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -1693,6 +1744,9 @@
     },
     "output" : {
       "error" : 2.7714643527620996E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ppow(x, -5.574982312974008))) * x)"
     },
     "fitness" : [ 2.7714643527620996E11 ],
     "relationships" : [ {
@@ -1784,6 +1838,9 @@
     "output" : {
       "error" : 2.7714643527620996E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ppow(x, -5.574982312974008))) * x)"
+    },
     "fitness" : [ 2.7714643527620996E11 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -1873,6 +1930,9 @@
     },
     "output" : {
       "error" : 2.7714643527620996E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ppow(x, -5.574982312974008))) * x)"
     },
     "fitness" : [ 2.7714643527620996E11 ],
     "relationships" : [ {

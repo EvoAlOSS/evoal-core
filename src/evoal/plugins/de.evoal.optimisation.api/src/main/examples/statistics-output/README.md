@@ -77,7 +77,10 @@ All files are in `output/search/`.
     that pulled the particle, with their role in `properties`
     (`"role": "personal-best"` or `"role": "neighbourhood-best"`). They can
     belong to any earlier iteration. `bestSoFar` is the id of the best
-    individual found so far, which can belong to an earlier iteration.
+    individual found so far, which can belong to an earlier iteration. The search
+    space of this example has no structured data, so the individuals have no
+    readable texts of models (`texts`, see the example `genetic-programming` of
+    `de.evoal.optimisation.gp`), and the writer's configuration has `"texts" : [ ]`.
   - `execution-finished.json` (after the last iteration): the number of
     iterations and the ids of the best individuals. Its existence shows that the
     run is complete.

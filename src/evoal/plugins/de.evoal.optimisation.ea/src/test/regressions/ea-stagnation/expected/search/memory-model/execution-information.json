@@ -140,7 +140,8 @@
   }, {
     "type" : "de.evoal.optimisation.core.memory-model",
     "attributes" : {
-      "steps" : false
+      "steps" : false,
+      "texts" : [ ]
     }
   } ],
   "citations" : [ "berger2024evoal", "zielinski2006examination", "muehlenbein1992how", "baeck1993optimal", "schwefel1977numerische", "rastrigin1974systems" ],

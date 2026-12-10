@@ -19,6 +19,12 @@
 			<artifactId>commons-csv</artifactId>
 		</dependency>
 
+		<!-- templates ('text-template'), shipped with core -->
+		<dependency>
+			<groupId>org.freemarker</groupId>
+			<artifactId>freemarker</artifactId>
+		</dependency>
+
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter</artifactId>

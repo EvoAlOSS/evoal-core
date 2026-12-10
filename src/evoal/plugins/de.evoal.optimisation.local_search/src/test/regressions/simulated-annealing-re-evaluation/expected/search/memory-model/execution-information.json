@@ -154,7 +154,8 @@
   }, {
     "type" : "de.evoal.optimisation.core.memory-model",
     "attributes" : {
-      "steps" : false
+      "steps" : false,
+      "texts" : [ ]
     }
   } ],
   "citations" : [ "berger2024evoal", "jin2005evolutionary", "zaitsev2017generalized", "lewis1999pattern", "kirkpatrick1983optimization", "cerny1985thermodynamical", "metropolis1953equation", "rosenbrock1960automatic" ],

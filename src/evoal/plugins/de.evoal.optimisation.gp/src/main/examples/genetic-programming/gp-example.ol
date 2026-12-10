@@ -13,7 +13,16 @@ module example {
 
         and minimise data 'error'
 
-        document := [ 'memory-model' {} ];
+        document := [
+            'memory-model' {
+                texts := [
+                    'text-template' {
+                        model := data 'regression-function';
+                        template := "expression.ftl";
+                    }
+                ];
+            }
+        ];
     }
 
     configure 'evolutionary-algorithm' for 'regression-function-search' {

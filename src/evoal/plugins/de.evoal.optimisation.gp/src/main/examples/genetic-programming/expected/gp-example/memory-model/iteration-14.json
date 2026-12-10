@@ -106,6 +106,9 @@
     "output" : {
       "error" : 2.8813885224111336E10
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ((-39.87634578196226 - x) * (-39.87634578196226 - x)))) * x)"
+    },
     "fitness" : [ 2.8813885224111336E10 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -216,6 +219,9 @@
     "output" : {
       "error" : 2.8813885224111336E10
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ((-39.87634578196226 - x) * (-39.87634578196226 - x)))) * x)"
+    },
     "fitness" : [ 2.8813885224111336E10 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -325,6 +331,9 @@
     },
     "output" : {
       "error" : 2.8813885224111336E10
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ((-39.87634578196226 - x) * (-39.87634578196226 - x)))) * x)"
     },
     "fitness" : [ 2.8813885224111336E10 ],
     "relationships" : [ {
@@ -456,6 +465,9 @@
     "output" : {
       "error" : 2.2618395646479822E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - (((-21.849814504860742 - x) * (-46.36720407422851 - x)) + ((-39.87634578196226 - x) * (-39.87634578196226 - x)))) * x)"
+    },
     "fitness" : [ 2.2618395646479822E11 ],
     "relationships" : [ {
       "kind" : "recombination",
@@ -534,6 +546,9 @@
     },
     "output" : {
       "error" : 2.7714340643522266E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - (psqrt(-36.55049598814121) + x)) * x)"
     },
     "fitness" : [ 2.7714340643522266E11 ],
     "relationships" : [ {
@@ -651,6 +666,9 @@
     "output" : {
       "error" : 2.7714643527441187E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ((x % 40.79999713158355) + ppow(-9.299323781355042, -5.574982312974008)))) * x)"
+    },
     "fitness" : [ 2.7714643527441187E11 ],
     "relationships" : [ {
       "kind" : "recombination",
@@ -726,6 +744,9 @@
     "output" : {
       "error" : 2.7714643527601324E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ppow(x, -5.574982312974008)) * x)"
+    },
     "fitness" : [ 2.7714643527601324E11 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -795,6 +816,9 @@
     },
     "output" : {
       "error" : 2.7714643527601324E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ppow(x, -5.574982312974008)) * x)"
     },
     "fitness" : [ 2.7714643527601324E11 ],
     "relationships" : [ {
@@ -870,6 +894,9 @@
     },
     "output" : {
       "error" : 2.7714643527601324E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ppow(x, -5.574982312974008)) * x)"
     },
     "fitness" : [ 2.7714643527601324E11 ],
     "relationships" : [ {
@@ -961,6 +988,9 @@
     "output" : {
       "error" : 2.7714643527620996E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ppow(x, -5.574982312974008))) * x)"
+    },
     "fitness" : [ 2.7714643527620996E11 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -1050,6 +1080,9 @@
     },
     "output" : {
       "error" : 2.7714643527620996E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ppow(x, -5.574982312974008))) * x)"
     },
     "fitness" : [ 2.7714643527620996E11 ],
     "relationships" : [ {
@@ -1141,6 +1174,9 @@
     "output" : {
       "error" : 2.7714643527620996E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ppow(x, -5.574982312974008))) * x)"
+    },
     "fitness" : [ 2.7714643527620996E11 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -1230,6 +1266,9 @@
     },
     "output" : {
       "error" : 2.7714643527620996E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ppow(x, -5.574982312974008))) * x)"
     },
     "fitness" : [ 2.7714643527620996E11 ],
     "relationships" : [ {
@@ -1321,6 +1360,9 @@
     "output" : {
       "error" : 2.7714643527620996E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ppow(x, -5.574982312974008))) * x)"
+    },
     "fitness" : [ 2.7714643527620996E11 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -1410,6 +1452,9 @@
     },
     "output" : {
       "error" : 2.7714643527620996E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ppow(x, -5.574982312974008))) * x)"
     },
     "fitness" : [ 2.7714643527620996E11 ],
     "relationships" : [ {
@@ -1521,6 +1566,9 @@
     "output" : {
       "error" : 2.7714643527640607E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + ((x % 40.79999713158355) + ppow(x, -5.574982312974008)))) * x)"
+    },
     "fitness" : [ 2.7714643527640607E11 ],
     "relationships" : [ {
       "kind" : "identity",
@@ -1599,6 +1647,9 @@
     },
     "output" : {
       "error" : 2.7714643528421423E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + x)) * x)"
     },
     "fitness" : [ 2.7714643528421423E11 ],
     "relationships" : [ {
@@ -1692,6 +1743,9 @@
     "output" : {
       "error" : 2.7714674617726843E11
     },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((-25.31910495450741 % 40.79999713158355) + ppow(x, -5.574982312974008))) * x)"
+    },
     "fitness" : [ 2.7714674617726843E11 ],
     "relationships" : [ {
       "kind" : "mutation",
@@ -1756,6 +1810,9 @@
     },
     "output" : {
       "error" : 2.771664132589208E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - -39.87634578196226) * x)"
     },
     "fitness" : [ 2.771664132589208E11 ],
     "relationships" : [ {
@@ -1850,6 +1907,9 @@
     },
     "output" : {
       "error" : 2.771664132589214E11
+    },
+    "texts" : {
+      "regression-function" : "(((psqrt(-37.26082626171572) * (x * x)) - ((x % 40.79999713158355) + (-39.87634578196226 - x))) * x)"
     },
     "fitness" : [ 2.771664132589214E11 ],
     "relationships" : [ {

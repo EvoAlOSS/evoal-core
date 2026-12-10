@@ -584,7 +584,8 @@ configured `'tree-method'`. It asks the DL front-end for the classes of DL types
 `EcoreModelTypes` for the classes of Ecore metamodels (below). `'random-population'` reports all
 problems of a model when its stream is created. The memory model writes a model as
 `{"type": "<type>", "values": {...}}` (the DL type, or `<nsURI>#//<class>` for a class of a
-metamodel), the feature as type `model` with its `modelType`.
+metamodel, `ModelTrees`), the feature as type `model` with its `modelType`. A model-to-text
+transformation also writes it as a readable text ("Readable texts of models" below).
 
 `ModelFeatures` gives the features of a class that the builder, the operators, the checks and the
 memory model fill and change: every feature except the reference to the container (the opposite
@@ -1088,3 +1089,53 @@ Writers with the same name share an output, also across the runs of an evaluatio
   do not affect the run. The per-individual writer takes only criteria of the type
   `'individual-stopping-criterion'`. The DL rejects other criteria when the file is loaded,
   and the writer checks them again when it is created.
+
+### Readable texts of models
+
+The memory model writes every model of structured search data as its JSON tree. A model-to-text
+transformation (OMG MOF Model to Text Transformation Language 1.0, 2008, sec. 7, Czarnecki and
+Helsen 2006, doi:10.1147/sj.453.0621) also writes it as a text that people can read, e.g. a GP
+expression as a formula:
+
+```
+document := [
+    'memory-model' {
+        texts := [ 'text-template' { model := data 'regression-function'; template := "expression.ftl"; } ];
+    }
+];
+```
+
+- `ModelToText` (`api.statistics.writer`, DL type `'model-to-text'`, `@ConfiguredBy`) has one
+  method, `String transform(EObject model)`, which gets the root object of the model and throws
+  the checked `ModelToTextException`. A plugin adds its own transformation with a DL type that
+  extends `'model-to-text'` and a `@Named("<module>.<type>")` bean, e.g. with Ecore helpers on the
+  full model.
+- `MemoryModelWriter.init` creates the transformations of `texts` with `ComponentProducer` and
+  checks that each `model` is structured search data (a containment of the search space) and
+  that no data has two transformations. Both errors stop the run at its start. No transformation
+  by default.
+- `MemoryModelJson` writes the texts of the input as `texts` of the individual
+  (`{"<data>": "<text>"}`, in the order of the search space) wherever it writes an individual:
+  members, outputs of steps and the best individual so far. An unset optional model has no text.
+  The texts are kept by the id of the individual until the next iteration, so an individual that
+  several iterations write is transformed once (the kernel keeps the input object of a member
+  under its id, `OptimisationRun.stubOf`). A `ModelToTextException`, any runtime exception or a
+  `StackOverflowError` (e.g. a recursive template on a deep tree) of `transform` gives no text for
+  the model, one error per data and run in the log, and the run goes on.
+- `TextTemplate` (`'text-template'`) runs an Apache FreeMarker template on the tree of
+  `ModelTrees`, turned into maps (in feature order), lists, strings, numbers and booleans:
+  `model.type`, `model.values`, `node.type?replace("^.*[./#]", "", "r")` for the short type name.
+  It parses the template in `init`, so a missing file or a syntax error stops the run. The path is
+  relative to the working directory, included templates relative to the template, and FreeMarker
+  refuses names outside of its folder (`../common.ftl`). Included and imported templates are
+  loaded at their first use, not in `init`: a missing or broken one does not stop the start, but
+  fails on every model. A loaded file is never loaded again (`StrongCacheStorage`, no update
+  delay), so an edit during the run does not change the later texts. Every loaded template file
+  is recorded with `RunRecord.configuration`, so the provenance holds copies (taken at the end of
+  the execution). The
+  configuration has the safety settings of the generator's `TemplateSink`, but the number format
+  `computer`, locale `ROOT`, time zone UTC and `\n` line ends, so the text is the same on every
+  machine.
+- FreeMarker (`requires freemarker`) is shipped with core in `modules/`, so plugins can use it
+  without shipping it again (managed scope `provided`).
+- Example: `de.evoal.optimisation.gp`, `genetic-programming` (`expression.ftl`).

@@ -145,7 +145,8 @@
   }, {
     "type" : "de.evoal.optimisation.core.memory-model",
     "attributes" : {
-      "steps" : false
+      "steps" : false,
+      "texts" : [ ]
     }
   }, {
     "type" : "de.evoal.optimisation.core.reference-values-per-individual",

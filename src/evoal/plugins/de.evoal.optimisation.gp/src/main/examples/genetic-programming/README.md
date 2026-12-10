@@ -22,6 +22,8 @@ In EvoAl, an expression is a model: a tree of DL objects that is the search data
 - `gp-example.ddl`: the expression `'regression-function'`, the objective `'error'` and the
   table columns `'x0'` (input) and `'y0'` (target).
 - `gp-example-function-data.csv`: the table, with the header `x0,y0`.
+- `expression.ftl`: a FreeMarker template that prints an expression as a formula (see "What to
+  look at").
 - `gp-example.ol`: the problem and the configuration of the EA:
   - `'size-of-population' := 20`, `'number-of-offspring' := 20`, 20 generations.
   - `'random-population'` with `'ramped-half-and-half'`: trees of depth 2 to 5 with at most
@@ -36,6 +38,8 @@ In EvoAl, an expression is a model: a tree of DL objects that is the search data
     problem minimises.
   - `'candidate-checks'`: `'maximum-size'` draws a new candidate instead of a tree with more
     than 64 nodes, `'uses-variable'` instead of an expression without `x` (a constant).
+  - `'memory-model'` with the model-to-text transformation `'text-template'`, which runs
+    `expression.ftl` on the expression of every candidate.
 
 ## Run
 
@@ -53,9 +57,18 @@ EVOAL_SEED=42 ./01-run-search.sh
 ## What to look at
 
 - `output/gp-example/memory-model/iteration-<n>.json`: the population of generation `n`, every
-  candidate with its tree (`"input"`) and its error (`"output"`). With the seed 42, the
-  smallest error falls from about 1.25e12 to about 1.7e10 within the 20 generations, but the
-  formula is not found in so few generations.
+  candidate with its tree (`"input"`), the tree as a formula (`"texts"`) and its error
+  (`"output"`). With the seed 42, the smallest error falls from about 1.25e12 to about 1.7e10
+  within the 20 generations, but the formula is not found in so few generations. The best
+  candidate of the last generation is
+  `(((psqrt(-36.813578186194405) * (x * x)) - (x * x)) * x)`.
+- The formulas write `plus`, `minus` and `multiply` as `+`, `-` and `*`. The protected
+  operators have no common infix notation: the protected division is written `%`, as GP often
+  writes it (Poli, Langdon and McPhee 2008, sec. 3.2.1), although `%` is the remainder in most
+  programming languages. The protected square root and power, which have no symbol, are the
+  functions `psqrt` and `ppow`. A constant is written by its value, the variable by its type
+  name `x`. Change `expression.ftl` to print the trees in another notation, e.g. prefix
+  S-expressions as in Lisp.
 - Some initial trees divide by expressions such as `x - x`: the protected division returns 1
   there. Trees whose values overflow have the error `Infinity` and are ranked worst.
 

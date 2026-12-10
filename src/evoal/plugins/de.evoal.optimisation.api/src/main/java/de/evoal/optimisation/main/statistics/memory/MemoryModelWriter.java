@@ -4,7 +4,9 @@ import java.lang.module.ModuleDescriptor;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -17,13 +19,18 @@ import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.node.ObjectNode;
 
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
+import de.evoal.core.api.cdi.ComponentProducer;
 import de.evoal.core.api.cdi.ConfigurationValue;
+import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.utils.EvoalIOException;
+import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.optimisation.memory.Execution;
 import de.evoal.models.v202704.optimisation.memory.Individual;
@@ -38,6 +45,7 @@ import de.evoal.optimisation.api.execution.ExecutionRecorder;
 import de.evoal.optimisation.api.fitness.Goals;
 import de.evoal.optimisation.api.run.CurrentRun;
 import de.evoal.optimisation.api.run.RunLiterature;
+import de.evoal.optimisation.api.statistics.writer.ModelToText;
 import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
 
 /**
@@ -52,6 +60,11 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  *   ranked members. With {@code 'steps' := true}, the steps version is written: every executed
  *   step additionally holds its outputs, and every individual is related to its direct
  *   predecessor. Both versions have the same individual ids.
+ * <p>
+ * With {@code texts}, the models of structured search data are also written as readable texts
+ *   ({@link ModelToText}, see {@link MemoryModelJson}). The writer creates the transformations
+ *   when it is created ({@link #init}) and checks that each one transforms structured search
+ *   data and that no data has two of them.
  * <p>
  * Both versions contain the individual that {@code bestSoFar} names. In the final version, the
  *   best individual so far can be one that no iteration has as a member, e.g., a candidate
@@ -174,6 +187,12 @@ public class MemoryModelWriter implements StatisticsWriter {
     private List<EObject> problemWriters;
 
     /**
+     * Creates the model-to-text transformations.
+     */
+    @Inject
+    private ComponentProducer producer;
+
+    /**
      * Provides the seed of the execution.
      */
     @Inject
@@ -186,9 +205,21 @@ public class MemoryModelWriter implements StatisticsWriter {
     private ExecutionRecorder recorder;
 
     /**
+     * The search space of the problem, whose structured data the transformations write.
+     */
+    @Inject
+    @Named("search-space")
+    private Space searchSpace;
+
+    /**
      * Whether the steps version is written instead of the final version.
      */
     private boolean steps;
+
+    /**
+     * The model-to-text transformations ({@code texts}) by the name of their data.
+     */
+    private Map<String, ModelToText> texts = Map.of();
 
     /**
      * The ids of the individuals that the written iteration files of the final version hold.
@@ -243,12 +274,55 @@ public class MemoryModelWriter implements StatisticsWriter {
     }
 
     /**
-     * Reads whether the executed steps are written ({@code 'steps'}).
+     * Creates the model-to-text transformations of {@code texts}, a missing list counts as
+     *   empty.
+     *
+     * @return The transformations by the name of their data, in the order of the list.
+     * @throws IllegalArgumentException if the data of a transformation is no structured search
+     *   data, or a data has two transformations.
+     */
+    private Map<String, ModelToText> createTexts(final List<? extends EObject> configurations) {
+        final Map<String, ModelToText> transformations = new LinkedHashMap<>();
+        final Map<String, String> typesByData = new LinkedHashMap<>();
+        if(configurations == null) {
+            return transformations;
+        }
+
+        for(final EObject configuration : configurations) {
+            final String type = DynamicEClassProvider.dlTypeOf(configuration);
+            final EStructuralFeature data = attributes.lookup(configuration, "model");
+            final String dataName = data.getName();
+            requireStructuredSearchData(dataName, type);
+
+            final String otherType = typesByData.putIfAbsent(dataName, type);
+            if(otherType != null) {
+                throw new IllegalArgumentException("The 'texts' of 'memory-model' have two model-to-text "
+                                                   + "transformations of the data '" + dataName + "': '"
+                                                   + otherType + "' and '" + type + "'. A data has at most "
+                                                   + "one.");
+            }
+
+            final ModelToText transformation = producer.create(ModelToText.class, configuration);
+            transformations.put(dataName, transformation);
+        }
+
+        return transformations;
+    }
+
+    /**
+     * Reads whether the executed steps are written ({@code 'steps'}) and creates the
+     *   model-to-text transformations ({@code texts}).
+     *
+     * @throws IllegalArgumentException if the data of a transformation is no structured search
+     *   data, or a data has two transformations.
      */
     @Override
     public StatisticsWriter init(final EObject configuration) {
         final Boolean writeSteps = attributes.lookup(configuration, "steps");
         steps = Boolean.TRUE.equals(writeSteps);
+
+        final List<EObject> textConfigurations = attributes.lookup(configuration, "texts");
+        texts = createTexts(textConfigurations);
 
         return this;
     }
@@ -266,7 +340,7 @@ public class MemoryModelWriter implements StatisticsWriter {
         }
 
         final ConfigurationJson configurations = ConfigurationJson.of(evaluator);
-        json = new MemoryModelJson(annotationHelper, configurations);
+        json = new MemoryModelJson(annotationHelper, configurations, texts);
 
         final Path runFolder = runFolder();
         folder = new MemoryModelFolder(runFolder);
@@ -310,6 +384,22 @@ public class MemoryModelWriter implements StatisticsWriter {
 
         throw new IllegalStateException("The memory model expects iteration " + numberOfIterations
                                         + ", but got iteration " + iteration.getNumber() + ".");
+    }
+
+    /**
+     * @throws IllegalArgumentException if the data is no structured search data, i.e. no
+     *   containment of the search space.
+     */
+    private void requireStructuredSearchData(final String dataName, final String type) {
+        final EStructuralFeature found = searchSpace.find(dataName)
+                                                    .orElse(null);
+        if(found instanceof EReference reference && reference.isContainment()) {
+            return;
+        }
+
+        throw new IllegalArgumentException("The 'model' of the model-to-text transformation '" + type + "' in the "
+                                           + "'texts' of 'memory-model' has to be structured search data, but '"
+                                           + dataName + "' is not.");
     }
 
     /**

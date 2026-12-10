@@ -108,7 +108,10 @@ the `'initialisation'`.
 ## Example
 
 `src/main/examples/genetic-programming` searches an expression for the table of
-`y = 5 x^3 + 42` on `x = -1000, -998, ..., 1000` with the EA; see its README.
+`y = 5 x^3 + 42` on `x = -1000, -998, ..., 1000` with the EA (see its README). Its memory model
+also writes every expression as a formula: the model-to-text transformation `'text-template'` runs
+`expression.ftl` on the tree, and the reference iterations hold the formulas as `texts` of the
+individuals, e.g. `(((psqrt(-36.813578186194405) * (x * x)) - (x * x)) * x)`.
 
 ## Tests
 

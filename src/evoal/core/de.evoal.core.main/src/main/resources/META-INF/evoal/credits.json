@@ -172,6 +172,10 @@
             "purpose": "Part of the Xtend runtime library."
         },
         {
+            "library": "org.freemarker:freemarker",
+            "purpose": "Apache FreeMarker: renders text templates, e.g. the readable texts of models in the memory model ('text-template') and the pipeline component 'template' of the generator."
+        },
+        {
             "library": "org.fusesource.jansi:jansi",
             "purpose": "Coloured console output of the diagnostics (with native libraries)."
         },
