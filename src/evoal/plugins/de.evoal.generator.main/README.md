@@ -259,11 +259,12 @@ the same values for the same data.
 ### `template`
 
 Renders an Apache FreeMarker template (`template`) with the pipeline values in `values` into
-`filename`. Locale `ROOT`, numbers with a point, at most 16 decimals and no exponent (valid
-literals of the languages). A missing value is an error. Only plain data is exposed
-(`SimpleObjectWrapper`), and `?new` and `?api` are disabled. FreeMarker is shipped with core in
-`modules/` (`META-INF/evoal/credits.json` of `de.evoal.core.main`), so this plugin does not ship
-it again.
+`filename`. Locale `ROOT`, no localized lookup (the template and its includes are found by their
+exact names, also after `<#setting locale=…>`), numbers with a point, at most 16 decimals and no
+exponent (valid literals of the languages). A missing value is an error. Only plain data is
+exposed (`SimpleObjectWrapper`), and `?new` and `?api` are disabled. FreeMarker is shipped with
+core in `modules/` (`META-INF/evoal/credits.json` of `de.evoal.core.main`), so this plugin does not
+ship it again.
 
 ### `'csv-writer'`
 

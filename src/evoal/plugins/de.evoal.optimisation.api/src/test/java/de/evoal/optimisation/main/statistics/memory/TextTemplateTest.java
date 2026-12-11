@@ -111,52 +111,6 @@ public class TextTemplateTest {
     class DlModel {
         private DefinitionModule module;
 
-        private EClass classOf(final String name) {
-            final ClassDefinition type = module.getTypes()
-                                               .stream()
-                                               .filter(definition -> name.equals(definition.getName()))
-                                               .findFirst()
-                                               .orElseThrow();
-
-            return provider.toEClass(type);
-        }
-
-        private EObject constant(final double value) {
-            final EObject constant = create("constant");
-            set(constant, "value", value);
-
-            return constant;
-        }
-
-        private EObject create(final String name) {
-            final EClass type = classOf(name);
-
-            return EcoreUtil.create(type);
-        }
-
-        /**
-         * @return {@code plus} with the operands.
-         */
-        private EObject plus(final EObject left, final EObject right) {
-            final EObject plus = create("plus");
-            set(plus, "left", left);
-            set(plus, "right", right);
-
-            return plus;
-        }
-
-        @BeforeEach
-        public void setUp() {
-            module = LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/expressions.dl");
-        }
-
-        private EObject variable(final int index) {
-            final EObject variable = create("variable");
-            set(variable, "index", index);
-
-            return variable;
-        }
-
         @Test
         public void aMissingIncludeFailsWhenTheTemplateRunsNotWhenItIsLoaded() throws Exception {
             // given
@@ -218,6 +172,48 @@ public class TextTemplateTest {
         }
 
         @Test
+        public void anIncludeIsFoundByItsExactNameAfterTheTemplateSetsALocale() throws Exception {
+            // given
+            write("common.ftl", "common");
+            final Path localized = write("common_de.ftl", "localized");
+            final TextTemplate template = templateOf("main.ftl", "<#setting locale=\"de\"><#include \"common.ftl\">");
+            final EObject constant = constant(0.5);
+
+            // when
+            final String text = template.transform(constant);
+
+            // then
+            Assertions.assertEquals("common", text);
+            final List<Path> recorded = RunRecord.current()
+                                                 .configurationFiles();
+            // FreeMarker loads the files by their canonical paths (on macOS /private/var instead of /var)
+            final Path variant = localized.toRealPath();
+            final boolean recordsTheVariant = recorded.contains(variant);
+            Assertions.assertFalse(recordsTheVariant);
+        }
+
+        @Test
+        public void anIncludeIsFoundByItsExactNameAtTheRootLocale() throws Exception {
+            // given
+            write("common.ftl", "common");
+            final Path stray = write("common_.ftl", "stray");
+            final TextTemplate template = templateOf("main.ftl", "<#include \"common.ftl\">");
+            final EObject constant = constant(0.5);
+
+            // when
+            final String text = template.transform(constant);
+
+            // then
+            Assertions.assertEquals("common", text);
+            final List<Path> recorded = RunRecord.current()
+                                                 .configurationFiles();
+            // FreeMarker loads the files by their canonical paths (on macOS /private/var instead of /var)
+            final Path variant = stray.toRealPath();
+            final boolean recordsTheVariant = recorded.contains(variant);
+            Assertions.assertFalse(recordsTheVariant);
+        }
+
+        @Test
         public void anIncludeOutsideOfTheFolderOfTheTemplateIsRefused() throws Exception {
             // given
             write("common.ftl", "${model.values.value}");
@@ -273,6 +269,29 @@ public class TextTemplateTest {
             Assertions.assertTrue(keepsEveryTemplate);
         }
 
+        private EClass classOf(final String name) {
+            final ClassDefinition type = module.getTypes()
+                                               .stream()
+                                               .filter(definition -> name.equals(definition.getName()))
+                                               .findFirst()
+                                               .orElseThrow();
+
+            return provider.toEClass(type);
+        }
+
+        private EObject constant(final double value) {
+            final EObject constant = create("constant");
+            set(constant, "value", value);
+
+            return constant;
+        }
+
+        private EObject create(final String name) {
+            final EClass type = classOf(name);
+
+            return EcoreUtil.create(type);
+        }
+
         @Test
         public void initReadsTheTemplateFileOfTheConfiguration() throws Exception {
             // given
@@ -280,8 +299,9 @@ public class TextTemplateTest {
             final String path = file.toString();
             final EObject configuration = create("constant");
             final AttributeHelper attributes = Mockito.mock(AttributeHelper.class);
-            Mockito.when(attributes.lookupRequired(configuration, "template"))
-                   .thenReturn(path);
+            Mockito.doReturn(path)
+                   .when(attributes)
+                   .lookupRequired(configuration, "template");
             final TextTemplate template = new TextTemplate();
             final Field field = TextTemplate.class.getDeclaredField("attributes");
             field.setAccessible(true);
@@ -294,6 +314,23 @@ public class TextTemplateTest {
             // then
             final String text = template.transform(constant);
             Assertions.assertEquals("0.5", text);
+        }
+
+        @Test
+        public void nonFiniteNumbersAreTheStringsOfTheJson() throws Exception {
+            // given
+            final TextTemplate template = templateOf("non-finite.ftl", EXPRESSION_TEMPLATE);
+            final EObject notANumber = constant(Double.NaN);
+            final EObject infinity = constant(Double.POSITIVE_INFINITY);
+            final EObject negativeInfinity = constant(Double.NEGATIVE_INFINITY);
+            final EObject left = plus(notANumber, infinity);
+            final EObject values = plus(left, negativeInfinity);
+
+            // when
+            final String text = template.transform(values);
+
+            // then
+            Assertions.assertEquals("((NaN + Infinity) + -Infinity)", text);
         }
 
         @Test
@@ -315,21 +352,20 @@ public class TextTemplateTest {
             Assertions.assertEquals("((0.5 + 1000) + (-1E-7 + x2))", text);
         }
 
-        @Test
-        public void nonFiniteNumbersAreTheStringsOfTheJson() throws Exception {
-            // given
-            final TextTemplate template = templateOf("non-finite.ftl", EXPRESSION_TEMPLATE);
-            final EObject notANumber = constant(Double.NaN);
-            final EObject infinity = constant(Double.POSITIVE_INFINITY);
-            final EObject negativeInfinity = constant(Double.NEGATIVE_INFINITY);
-            final EObject left = plus(notANumber, infinity);
-            final EObject values = plus(left, negativeInfinity);
+        /**
+         * @return {@code plus} with the operands.
+         */
+        private EObject plus(final EObject left, final EObject right) {
+            final EObject plus = create("plus");
+            set(plus, "left", left);
+            set(plus, "right", right);
 
-            // when
-            final String text = template.transform(values);
+            return plus;
+        }
 
-            // then
-            Assertions.assertEquals("((NaN + Infinity) + -Infinity)", text);
+        @BeforeEach
+        public void setUp() {
+            module = LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/expressions.dl");
         }
 
         @Test
@@ -427,18 +463,39 @@ public class TextTemplateTest {
             Assertions.assertTrue(recordsTheTemplate);
             Assertions.assertTrue(recordsTheInclude);
         }
+
+        @Test
+        public void theTemplateIsFoundByItsExactNameAtTheRootLocale() throws Exception {
+            // given
+            final Path stray = write("main_.ftl", "stray");
+            final TextTemplate template = templateOf("main.ftl", "main");
+            final EObject constant = constant(0.5);
+
+            // when
+            final String text = template.transform(constant);
+
+            // then
+            Assertions.assertEquals("main", text);
+            final List<Path> recorded = RunRecord.current()
+                                                 .configurationFiles();
+            // FreeMarker loads the files by their canonical paths (on macOS /private/var instead of /var)
+            final Path variant = stray.toRealPath();
+            final boolean recordsTheVariant = recorded.contains(variant);
+            Assertions.assertFalse(recordsTheVariant);
+        }
+
+        private EObject variable(final int index) {
+            final EObject variable = create("variable");
+            set(variable, "index", index);
+
+            return variable;
+        }
     }
 
     @Nested
     @DisplayName("given a policy of an Ecore metamodel")
     class EcoreModel {
         private EPackage conditions;
-
-        private EObject create(final String name) {
-            final EClass type = (EClass) conditions.getEClassifier(name);
-
-            return EcoreUtil.create(type);
-        }
 
         /**
          * @return The comparison {@code direction 2 greater direction 0} of the score gains,
@@ -466,6 +523,12 @@ public class TextTemplateTest {
             list.add(comparison);
 
             return and;
+        }
+
+        private EObject create(final String name) {
+            final EClass type = (EClass) conditions.getEClassifier(name);
+
+            return EcoreUtil.create(type);
         }
 
         @BeforeEach
@@ -499,7 +562,8 @@ public class TextTemplateTest {
             final String text = template.transform(conjunction);
 
             // then
-            Assertions.assertEquals("ScoreGain(2) greater ScoreGain(0) [http://evoal.de/test/conditions#//AndExpression]",
+            Assertions.assertEquals("ScoreGain(2) greater ScoreGain(0) "
+                                    + "[http://evoal.de/test/conditions#//AndExpression]",
                                     text);
         }
     }

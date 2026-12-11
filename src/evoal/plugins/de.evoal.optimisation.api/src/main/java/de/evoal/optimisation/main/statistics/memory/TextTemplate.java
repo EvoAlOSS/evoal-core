@@ -56,13 +56,17 @@ import de.evoal.optimisation.api.statistics.writer.ModelToTextException;
  * The template is a file. A relative path is resolved against the working directory, the
  *   execution folder of the run. Included and imported templates are found relative to the
  *   folder of the template, and FreeMarker refuses names outside of it (e.g.
- *   {@code ../common.ftl}). Every file that FreeMarker loads is recorded as a configuration file
+ *   {@code ../common.ftl}). The template and every included or imported one are found by their
+ *   exact names, also after {@code <#setting locale="de">}: the localized lookup of FreeMarker is
+ *   off, so a variant such as {@code common_de.ftl} or {@code common_.ftl} is never used. EvoAl
+ *   has no localized templates, and the advisory of CVE-2026-84939 names this setting as the
+ *   mitigation. Every file that FreeMarker loads is recorded as a configuration file
  *   of the run ({@link RunRecord#configuration}), so the provenance holds a copy of it. A loaded
  *   file is never loaded again, so editing it during the run does not change the later texts.
  * <p>
  * FreeMarker is configured so that the text does not depend on the platform and templates stay
  *   data-only, with the safety settings of the generator's {@code template} sink: locale
- *   {@link Locale#ROOT}, time zone UTC, numbers in the format {@code computer} (e.g.
+ *   {@link Locale#ROOT}, no localized lookup, time zone UTC, numbers in the format {@code computer} (e.g.
  *   {@code 0.5}, {@code 1000}), booleans as {@code true} and {@code false}, only plain data is
  *   exposed ({@link SimpleObjectWrapper}), {@code ?new} and {@code ?api} are disabled, and an
  *   error stops the template. The text has {@code \n} line ends, also for a template with
@@ -117,6 +121,7 @@ public class TextTemplate implements ModelToText {
         configuration.setTemplateUpdateDelayMilliseconds(Long.MAX_VALUE);
         configuration.setDefaultEncoding(encoding);
         configuration.setLocale(Locale.ROOT);
+        configuration.setLocalizedLookup(false);
         configuration.setTimeZone(utc);
         configuration.setNumberFormat("computer");
         configuration.setBooleanFormat("c");

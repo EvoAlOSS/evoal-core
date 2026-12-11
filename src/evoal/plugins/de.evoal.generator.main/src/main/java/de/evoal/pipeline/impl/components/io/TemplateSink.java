@@ -43,11 +43,17 @@ import de.evoal.pipeline.api.values.PipelineValues;
  *   {@code 'correlation-estimation'}. The template sees every value under its name.
  * <p>
  * FreeMarker is configured so that the output does not depend on the platform and templates
- *   stay data-only: locale {@link Locale#ROOT}, numbers with a point, at most 16 decimals and
- *   never an exponent (e.g. {@code 0.8031}, {@code -0.0001} or {@code 1000}, valid DSL
- *   literals), a missing value is an error, only plain data is exposed
+ *   stay data-only: locale {@link Locale#ROOT}, no localized lookup, numbers with a point, at
+ *   most 16 decimals and never an exponent (e.g. {@code 0.8031}, {@code -0.0001} or
+ *   {@code 1000}, valid DSL literals), a missing value is an error, only plain data is exposed
  *   ({@link SimpleObjectWrapper}), and {@code ?new} and {@code ?api} are disabled. A template
  *   can format a number differently, e.g. {@code ${c.coefficient?string("0.00")}}.
+ * <p>
+ * The template and every template it includes are found by their exact names in the folder of
+ *   the template, also after {@code <#setting locale="de">}: the localized lookup of FreeMarker
+ *   is off, so a variant such as {@code common_de.ftl} or {@code common_.ftl} is never used.
+ *   EvoAl has no localized templates, and the advisory of CVE-2026-84939 names this setting as
+ *   the mitigation.
  */
 @Dependent
 @Named("de.evoal.pipeline.io.template")
@@ -157,6 +163,7 @@ public class TemplateSink extends PipelineComponentImpl implements PipelineSink 
         configuration.setTemplateLoader(new FileTemplateLoader(template.getAbsoluteFile().getParentFile()));
         configuration.setDefaultEncoding(StandardCharsets.UTF_8.name());
         configuration.setLocale(Locale.ROOT);
+        configuration.setLocalizedLookup(false);
         configuration.setNumberFormat(NUMBER_FORMAT);
         configuration.setBooleanFormat("c");
         configuration.setObjectWrapper(new SimpleObjectWrapper(Configuration.VERSION_2_3_34));

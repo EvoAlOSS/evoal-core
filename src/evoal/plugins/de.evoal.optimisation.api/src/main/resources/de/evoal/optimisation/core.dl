@@ -1453,8 +1453,10 @@ module de.evoal.optimisation.core {
          * The FreeMarker template file. A relative path is resolved against the execution
          *   folder (the working directory of the run), as the other files of a configuration.
          *   Templates that it includes or imports (<tt>&lt;#include&gt;</tt>,
-         *   <tt>&lt;#import&gt;</tt>) are found relative to its folder. Names outside of it
-         *   (e.g. <tt>../common.ftl</tt>) are refused.
+         *   <tt>&lt;#import&gt;</tt>) are found by their exact names, relative to its folder.
+         *   Names outside of it (e.g. <tt>../common.ftl</tt>) are refused. A variant for a locale
+         *   (e.g. <tt>common_de.ftl</tt>) is not used, also after
+         *   <tt>&lt;#setting locale="de"&gt;</tt>.
          */
         template : string;
     }

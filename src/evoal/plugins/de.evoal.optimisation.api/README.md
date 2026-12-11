@@ -1127,15 +1127,16 @@ document := [
   `model.type`, `model.values`, `node.type?replace("^.*[./#]", "", "r")` for the short type name.
   It parses the template in `init`, so a missing file or a syntax error stops the run. The path is
   relative to the working directory, included templates relative to the template, and FreeMarker
-  refuses names outside of its folder (`../common.ftl`). Included and imported templates are
-  loaded at their first use, not in `init`: a missing or broken one does not stop the start, but
-  fails on every model. A loaded file is never loaded again (`StrongCacheStorage`, no update
-  delay), so an edit during the run does not change the later texts. Every loaded template file
-  is recorded with `RunRecord.configuration`, so the provenance holds copies (taken at the end of
-  the execution). The
-  configuration has the safety settings of the generator's `TemplateSink`, but the number format
-  `computer`, locale `ROOT`, time zone UTC and `\n` line ends, so the text is the same on every
-  machine.
+  refuses names outside of its folder (`../common.ftl`). The template and its includes are found
+  by their exact names (no localized lookup), so neither `<#setting locale=…>` nor the locale
+  `ROOT` selects a variant such as `common_de.ftl` or `common_.ftl`. Included and imported
+  templates are loaded at their first use, not in `init`: a missing or broken one does not stop
+  the start, but fails on every model. A loaded file is never loaded again (`StrongCacheStorage`,
+  no update delay), so an edit during the run does not change the later texts. Every loaded
+  template file is recorded with `RunRecord.configuration`, so the provenance holds copies (taken
+  at the end of the execution). The configuration has the safety settings of the generator's
+  `TemplateSink`, but the number format `computer`, locale `ROOT`, no localized lookup, time zone
+  UTC and `\n` line ends, so the text is the same on every machine.
 - FreeMarker (`requires freemarker`) is shipped with core in `modules/`, so plugins can use it
   without shipping it again (managed scope `provided`).
 - Example: `de.evoal.optimisation.gp`, `genetic-programming` (`expression.ftl`).

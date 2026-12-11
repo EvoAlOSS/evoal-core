@@ -37,9 +37,10 @@ module 'de.evoal.pipeline.io' {
 	 * Sink that renders a FreeMarker template (https://freemarker.apache.org) with named
 	 *   pipeline values when the stream has ended, e.g., a DDL module from the estimates of
 	 *   'correlation-estimation'. The step reads and writes no data. In the template, every
-	 *   value is available under its name; numbers are written with a point, at most 16
+	 *   value is available under its name. Numbers are written with a point, at most 16
 	 *   decimals and no exponent (e.g. 0.8031 or 1000), a missing value is an error, and
-	 *   templates cannot create or call Java objects.
+	 *   templates cannot create or call Java objects. The template and the templates it
+	 *   includes are found by their exact names in the folder of the template.
 	 */
 	type template extends Sink {
 		/**
