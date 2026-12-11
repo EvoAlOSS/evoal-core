@@ -53,7 +53,7 @@ the files may contain spaces.
 | `api.interpreter` | The interpreter of `begin ... end` programs. |
 | `api.literature`, `api.provenance` | The literature of a run (`citations.bib`) and its record (`RunRecord`). |
 | `api.random` | `RandomService`: one stream per component instance, named by its CDI name and its configuration path, derived from the seed and the run. |
-| `api.validation` | The validators of configurations and the checkers of DL constraint annotations. |
+| `api.validation` | The validators of configurations and the checkers of DL constraint annotations: `ConfigurationChecker` checks a configuration when it is loaded, `RuntimeChecker` checks values of a run, and `ConstraintCheckers` creates a checker for one of the two roles. |
 | `api.math`, `api.utils` | Platform-independent mathematics (`EvoalMath`), `Requirements`, `AttributeHelper`. |
 
 The implementations are in `de.evoal.core.main.*`: CSV and JSON readers and writers, the

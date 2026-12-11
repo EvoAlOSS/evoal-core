@@ -7,6 +7,12 @@ module 'de.evoal.core.constraints' {
      *   - warning: the value works but is likely a mistake, e.g. a kernel that is likely not
      *     positive definite. The run reports it and continues, and 'constraint-validation'
      *     keeps such a row by default.
+     * Data that belongs to the problem and is read during the run, e.g. the fitness cases of
+     *   'symbolic-regression' (de.evoal.optimisation.gp.genetic-programming), which the problem
+     *   gives with 'given', counts as part of the configuration: a row with an error stops the
+     *   run and names the file, the row and the annotation, and a row with a warning is kept and
+     *   counted in a warning. Only 'constraint-validation' drops rows, because it filters
+     *   generated data.
      */
     nominal enum Severity ( error, warning );
 
@@ -23,7 +29,13 @@ module 'de.evoal.core.constraints' {
     nominal enum representation ( 'real', 'integer', 'boolean', 'string', 'enum' );
 
     /**
-     * Base type for EvoAl constraints.
+     * Base type for EvoAl constraints. An annotation type is checked by its checker, at one or
+     *   both of two moments, which the comment of each type names:
+     *   - in the configuration, when a configuration is loaded, before the run starts, and
+     *   - at run time, on values that exist only during the run, e.g. the rows of the pipeline
+     *     step 'constraint-validation'.
+     *   A component that checks values of a run stops at its start if one of their annotations
+     *   can only be checked in the configuration.
      */
     abstract type Constraint {
         /**
@@ -35,7 +47,8 @@ module 'de.evoal.core.constraints' {
 
     /**
      * A lower bound for numeric values. On a numeric attribute of a DL type it is also the
-     *   bound the random builder of model candidates draws within.
+     *   bound the random builder of model candidates draws within. Checked in the configuration
+     *   and at run time, for an array on every element.
      */
     type LowerBoundary extends Constraint {
         /**
@@ -51,7 +64,8 @@ module 'de.evoal.core.constraints' {
 
     /**
      * An upper bound for numeric values. On a numeric attribute of a DL type it is also the
-     *   bound the random builder of model candidates draws within.
+     *   bound the random builder of model candidates draws within. Checked in the configuration
+     *   and at run time, for an array on every element.
      */
     type UpperBoundary extends Constraint {
         /**
@@ -75,6 +89,11 @@ module 'de.evoal.core.constraints' {
      *   which hides a constant of the same name. The condition can also select objects of the
      *   configuration tree with path expressions ({@code path "…"}, evaluated from the instance) and
      *   the functions {@code count}, {@code exists}, {@code min} and {@code max} on their selections.
+     *
+     * Checked in the configuration on the parsed instance and at run time on the object of the
+     *   type, e.g. structured data of a row in 'constraint-validation'. A condition with a path
+     *   expression or a function call is only checked in the configuration: a value of the run
+     *   has no configuration tree.
      */
     type MultiVariateConstraint extends Constraint {
         'expression' : expression;
@@ -104,7 +123,7 @@ module 'de.evoal.core.constraints' {
     /**
      * Constraint that specifies a minimum number of elements for arrays. On an attribute of a DL
      *   type it is also the lower multiplicity of the attribute, which the random builder of
-     *   model candidates respects.
+     *   model candidates respects. Checked in the configuration and at run time.
      */
     type MinimumNumberOfElements extends Constraint {
         /**
@@ -116,7 +135,8 @@ module 'de.evoal.core.constraints' {
     /**
      * Constraint that specifies a maximum number of elements for arrays. On an attribute of a DL
      *   type it is also the upper multiplicity of the attribute. The random builder of model
-     *   candidates needs it for every array of a model.
+     *   candidates needs it for every array of a model. Checked in the configuration and at run
+     *   time.
      */
     type MaximumNumberOfElements extends Constraint {
         /**
@@ -130,7 +150,8 @@ module 'de.evoal.core.constraints' {
      *   {@code @Scale { scale := 'measurement-scale.cardinal'; }} on a real attribute whose
      *   differences are meaningful. It plays the role the scale of DDL data plays: operators that
      *   change the attribute in a model candidate depend on it. An attribute without @Scale is
-     *   nominal. An attribute of an enum type has the scale of its enum.
+     *   nominal. An attribute of an enum type has the scale of its enum. It has no checker: values
+     *   are not checked against it.
      */
     type Scale extends Constraint {
         /**
@@ -142,7 +163,8 @@ module 'de.evoal.core.constraints' {
     /**
      * A requirement of a component on the data it works on, e.g. a particle swarm on the search
      *   variables of its problem. The requirement is checked for every instance of the annotated
-     *   type when a configuration is loaded, for every data its 'features' select.
+     *   type when a configuration is loaded, for every data its 'features' select. It is only
+     *   checked in the configuration.
      */
     abstract type FeatureRequirement extends Constraint {
         /**
@@ -200,8 +222,9 @@ module 'de.evoal.core.constraints' {
      * The path must select at least one object, e.g.
      *   {@code @Requires { selection := path "../mover[arpso-mover]"; }} on a component that only
      *   works with a particular sibling. Alternatives are a union in the path
-     *   ({@code path "../mover[a] | ../mover[b]"}); several {@code @Requires} on a type must all
-     *   hold. Checked for every instance of the annotated type when a configuration is loaded.
+     *   ({@code path "../mover[a] | ../mover[b]"}), and several {@code @Requires} on a type must all
+     *   hold. Checked for every instance of the annotated type when a configuration is loaded,
+     *   only in the configuration.
      */
     type Requires extends Constraint {
         /**
@@ -212,7 +235,8 @@ module 'de.evoal.core.constraints' {
 
     /**
      * The path must select nothing, e.g. {@code @Excludes { selection := path "../mover[basic-mover]"; }}.
-     *   Checked for every instance of the annotated type when a configuration is loaded.
+     *   Checked for every instance of the annotated type when a configuration is loaded, only in
+     *   the configuration.
      */
     type Excludes extends Constraint {
         /**
@@ -227,7 +251,8 @@ module 'de.evoal.core.constraints' {
      *   works on a single fitness value. The number follows from the goals of the problem and the
      *   steps of the fitness pipeline (a scalarisation makes one), so it is checked when the
      *   optimisation run builds its fitness pipeline, before the first evaluation, for every
-     *   configuration of the annotated type in the algorithm.
+     *   configuration of the annotated type in the algorithm. It has no checker of the
+     *   configuration or of values of a run.
      */
     type RequiresFitnessComponents extends Constraint {
         /**
@@ -237,7 +262,7 @@ module 'de.evoal.core.constraints' {
         minimum : int := 1;
 
         /**
-         * The largest number of fitness components; no limit if it is not set.
+         * The largest number of fitness components, no limit if it is not set.
          */
         @LowerBoundary { boundary := 1; }
         maximum : optional int;
@@ -252,7 +277,8 @@ module 'de.evoal.core.constraints' {
      *   configuration uses in <tt>citations.bib</tt>. A search also cites the functions that
      *   its problem calls, e.g. {@code correlation} or {@code 'building-block'}. A training
      *   run does not follow calls, so the literature of a function that an MLL file calls is
-     *   listed by the credits (<tt>--credits</tt>) only.
+     *   listed by the credits (<tt>--credits</tt>) only. It has no checker: values are not
+     *   checked against it.
      */
     type Literature extends Constraint {
         /**

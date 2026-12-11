@@ -4,86 +4,98 @@ import "definitions" from 'de.evoal.core.base';
 import "definitions" from 'de.evoal.core.constraints';
 
 module 'de.evoal.pipeline.misc' {
-	/**
-	 * Adds constant values for the specified data.
-	 */
-	type constants extends configuration {
-		/**
-		 * The constant values to append.
-		 */
-		constants : array real;
-	}
+    /**
+     * Adds constant values for the specified data.
+     */
+    type constants extends configuration {
+        /**
+         * The constant values to append.
+         */
+        constants : array real;
+    }
 
-	/**
-	 * The reaction of 'constraint-validation' to a row that violates a constraint:
-	 *   - drop: the row is dropped;
-	 *   - keep: the row is passed on, and at the end the step logs how many passed rows
-	 *     violated the constraint;
-	 *   - stop: the run stops with the row and the violated constraint.
-	 */
-	nominal enum 'row-reaction' ( drop, keep, stop );
+    /**
+     * The reaction of 'constraint-validation' to a row that violates a constraint:
+     *   - drop: the row is dropped.
+     *   - keep: the row is passed on, and at the end the step logs how many passed rows
+     *     violated the constraint.
+     *   - stop: the run stops with the row and the violated constraint.
+     */
+    nominal enum 'row-reaction' ( drop, keep, stop );
 
-	/**
-	 * Checks the rows against the constraints of the data description language (DDL) of their
-	 *   read data. It checks
-	 *   - the annotations of the read data and of their data types that have a checker, e.g.
-	 *     @LowerBoundary and @UpperBoundary, and
-	 *   - the declarations constraint(comparison, "group") in the constraints sections of the
-	 *     DDL modules that declare the read data.
-	 *   A violated annotation leads to the reaction to its severity. A violated declaration
-	 *   has no severity and leads to the reaction to errors. If a row violates several
-	 *   constraints, stop takes precedence over drop, and drop over keep.
-	 *   The run stops at start-up if a constraint compares data that the step does not read or
-	 *   if a constraint is an equality. Generated data almost never satisfies g = 0 exactly, so
-	 *   compute the dependent data in a step instead.
-	 */
-	type 'constraint-validation' extends Filter {
-		/**
-		 * The reaction to a row that violates an annotation with severity error or a
-		 *   constraint(...) declaration.
-		 */
-		'error-reaction' : enum 'row-reaction' := 'row-reaction.drop';
+    /**
+     * Checks the rows against the constraints of the data description language (DDL) of their
+     *   read data. It checks
+     *   - the annotations of the read data and of their data types that have a checker, e.g.
+     *     @LowerBoundary and @UpperBoundary. For structured data (data 'p' of instance T), these
+     *     are also the annotations of T and its super types, e.g. @MultiVariateConstraint, on
+     *     the object of the row, and the annotations of the attributes of T on the attribute
+     *     values of the object. This goes down the declared types: the objects of an attribute
+     *     of type instance U or array instance U are checked by U in the same way, and a
+     *     violation names its path, e.g. 'r'.'shape'.'width' (@LowerBoundary). An object is
+     *     checked by its declared type only, not by a subtype it may have. A row or an attribute
+     *     without an object passes the checks of its type. An attribute that the object does not
+     *     set has its default (the DL default, otherwise 0, false or the first literal of its
+     *     enum), which is checked. An array of arrays is checked as nested lists, so a boundary
+     *     applies to every element.
+     *   - the declarations constraint(comparison, "group") in the constraints sections of the
+     *     DDL modules that declare the read data.
+     *   A violated annotation leads to the reaction to its severity. A violated declaration
+     *   has no severity and leads to the reaction to errors. If a row violates several
+     *   constraints, stop takes precedence over drop, and drop over keep.
+     *   The run stops at start-up if an annotation can only be checked in the configuration
+     *   (e.g. @Requires, or a @MultiVariateConstraint with a path expression), at any depth of
+     *   the declared types, if a constraint compares data that the step does not read or if a
+     *   constraint is an equality. Generated data almost never satisfies g = 0 exactly, so
+     *   compute the dependent data in a step instead.
+     */
+    type 'constraint-validation' extends Filter {
+        /**
+         * The reaction to a row that violates an annotation with severity error or a
+         *   constraint(...) declaration.
+         */
+        'error-reaction' : enum 'row-reaction' := 'row-reaction.drop';
 
-		/**
-		 * The reaction to a row that violates an annotation with severity warning.
-		 */
-		'warning-reaction' : enum 'row-reaction' := 'row-reaction.keep';
-	}
+        /**
+         * The reaction to a row that violates an annotation with severity warning.
+         */
+        'warning-reaction' : enum 'row-reaction' := 'row-reaction.keep';
+    }
 
-	/**
-	 * Passes on the rows for which the condition is true and drops the others, e.g. to leave
-	 *   a gap in the data.
-	 */
-	type 'condition-filter' extends Filter {
-		/**
-		 * The condition, e.g. data 'x' < 0.7 OR data 'x' > 0.8. It may only use data the step
-		 *   reads. Data of an enum is compared with the literals of this enum, e.g.
-		 *   data 'c' != 'colour.red', and only an ordinal enum has an order. If the row has no
-		 *   value for it, = is false and != is true, and a comparison of the order stops the run.
-		 */
-		'condition' : expression;
-	}
+    /**
+     * Passes on the rows for which the condition is true and drops the others, e.g. to leave
+     *   a gap in the data.
+     */
+    type 'condition-filter' extends Filter {
+        /**
+         * The condition, e.g. data 'x' < 0.7 OR data 'x' > 0.8. It may only use data the step
+         *   reads. Data of an enum is compared with the literals of this enum, e.g.
+         *   data 'c' != 'colour.red', and only an ordinal enum has an order. If the row has no
+         *   value for it, = is false and != is true, and a comparison of the order stops the run.
+         */
+        'condition' : expression;
+    }
 
-	/**
-	 * Rejection sampling: keeps a row with the probability p that the acceptance probability
-	 *   computes from the read data, so the kept rows follow a density shaped by p, e.g. with
-	 *   uniform x and p = x the density 2x. For every row, a uniform random number u in [0, 1) is
-	 *   drawn from EvoAl's random numbers ('core:seed', or the environment variable EVOAL_SEED),
-	 *   and the row is kept if u < p. The classical form keeps a sample of the proposal density g
-	 *   with the probability f(x) / (M g(x)) for the target density f and a bound M of f / g.
-	 */
-	@Literature { keys := ["neumann1951various", "devroye1986nonuniform"]; }
-	type 'rejection-sampling' extends Filter {
-		/**
-		 * The acceptance probability p, e.g. data 'x'. It may only use data the step reads, and its
-		 *   value has to be in [0, 1] for every row; otherwise the run stops.
-		 */
-		@LowerBoundary { boundary := 0.0; }
-		@UpperBoundary { boundary := 1.0; }
-		'acceptance-probability' : expression;
-	}
+    /**
+     * Rejection sampling: keeps a row with the probability p that the acceptance probability
+     *   computes from the read data, so the kept rows follow a density shaped by p, e.g. with
+     *   uniform x and p = x the density 2x. For every row, a uniform random number u in [0, 1) is
+     *   drawn from EvoAl's random numbers ('core:seed', or the environment variable EVOAL_SEED),
+     *   and the row is kept if u < p. The classical form keeps a sample of the proposal density g
+     *   with the probability f(x) / (M g(x)) for the target density f and a bound M of f / g.
+     */
+    @Literature { keys := ["neumann1951various", "devroye1986nonuniform"]; }
+    type 'rejection-sampling' extends Filter {
+        /**
+         * The acceptance probability p, e.g. data 'x'. It may only use data the step reads, and its
+         *   value has to be in [0, 1] for every row, otherwise the run stops.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        @UpperBoundary { boundary := 1.0; }
+        'acceptance-probability' : expression;
+    }
 
-	type 'limit' extends configuration {
-	    count : int;
-	}
+    type 'limit' extends configuration {
+        count : int;
+    }
 }

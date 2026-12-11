@@ -3,13 +3,14 @@
 This plugin provides tree-based genetic programming (GP) for symbolic regression as a model
 search space, in the DL module `de.evoal.optimisation.gp.genetic-programming`. An expression is
 a tree of DL objects, the structured search data of a problem
-(`data 'f' of instance 'expression'`). The plugin adds only the primitives, an evaluator, a
-fitness function and a check; the search machinery is the one of all model search spaces:
+(`data 'f' of instance 'expression'`). The plugin adds the primitives, the problem data
+`'symbolic-regression'` with its provider, an evaluator, a fitness function and a check. The
+search machinery is the one of all model search spaces:
 
 - `'random-population'` builds the trees with grow, full or ramped half-and-half
-  (`de.evoal.optimisation.api`, "Model candidates");
+  (`de.evoal.optimisation.api`, "Model candidates"),
 - the operators of a `'model-chromosome'` change them (`de.evoal.optimisation.ea`, "Models"):
-  `'subtree-crossover'`, `'subtree-mutation'` and the value mutations of the constants;
+  `'subtree-crossover'`, `'subtree-mutation'` and the value mutations of the constants,
 - `'maximum-size'` and `'maximum-depth'` limit them.
 
 The library does not depend on the EA. Random search can search the same models, with the same
@@ -18,20 +19,29 @@ checks.
 ## Function set and terminal set
 
 The primitives form the function set and the terminal set (Poli, Langdon and McPhee 2008,
-sec. 3.1). The module declares the functions and the abstract terminal types; the terminals are
-problem-specific, so the problem's own DL module declares them as subtypes:
+sec. 3.1). The module declares the functions, the terminal `variable` and the abstract terminal
+type `constant`:
 
 | DL type | Value |
 |---|---|
 | `plus`, `minus`, `multiply` | `left + right`, `left - right`, `left * right` |
 | `'protected-division'` | `left / right`, 1 if `right` is 0 (Poli et al. 2008, sec. 3.2.1, after Koza 1992) |
-| `'protected-square-root'` | the square root of `|operand|` (EvoAl's choice; Poli et al. name protected roots without defining one) |
+| `'protected-square-root'` | the square root of `|operand|` (Koza 1990, sec. 4.8, p. 56, the function SRT, and sec. 5.2, p. 90) |
 | `'protected-power'` | `|left|^right`, 1 if the result is not finite (EvoAl's own) |
-| subtypes of `variable` | the value of the bound input data |
+| `variable` | the value of the input that its `'input'` names |
 | subtypes of `constant` | their attribute `'value'` |
 
+The inputs and the constants belong to the problem, so the problem's own DL module declares
+them. The inputs are the attributes of a DL type, which the problem gives as the `inputs` of its
+problem data `'symbolic-regression'` (see [Problem data](#problem-data-symbolic-regression)). A
+constant is a subtype of `constant`:
+
 ```
-type x extends variable {}
+type 'regression-inputs' {
+    @LowerBoundary { boundary := -1000.0; }
+    @UpperBoundary { boundary := 1000.0; }
+    x0 : real;
+}
 type 'c' extends constant {
     @Scale { scale := 'measurement-scale.cardinal'; }
     @LowerBoundary { boundary := -50.0; }
@@ -40,70 +50,116 @@ type 'c' extends constant {
 }
 ```
 
-A variable type has no attribute. A constant type has exactly one real attribute `'value'` with
-its boundaries and scale; the boundaries belong to the problem, since a DL subtype cannot change
-the annotations of its super type. A constant is an ephemeral random constant: its value is drawn
-when the tree is built and then changed only by mutation (`'gaussian-mutation'`,
-`'random-reset-mutation'`). A fixed constant (e.g. pi) has equal boundaries. A tree may contain
-every concrete subtype of `'expression'` of the loaded modules, and the builder draws them
-uniformly.
+A variable names its input by its string attribute `'input'`, which carries
+`@AttributeName { 'problem-data' := "inputs"; }` (`de.evoal.optimisation.api`, "Attribute
+names from the problem data"). The builder draws the name among the attributes of the type of
+the `inputs`, and `'subtree-mutation'` changes it with the subtree. In its default weights the
+builder counts `variable` once per input, so a terminal is a variable with the probability
+n/(n+k) for n inputs and k constant types, as in Koza (1990, sec. 3.3) and Poli, Langdon and
+McPhee (2008, Algorithm 2.1). The name is a string until models support references to
+attributes (#309). A subtype of `variable` (`type x extends variable {}`, the declaration of an
+input before #412) is rejected with the hint to declare the inputs as attributes.
+
+A constant type has exactly one real attribute `'value'` with its boundaries and scale. The
+boundaries belong to the problem, since a DL subtype cannot change the annotations of its super
+type. A constant is an ephemeral random constant: its value is drawn when the tree is built and
+then changed only by mutation (`'gaussian-mutation'`, `'random-reset-mutation'`). A fixed
+constant (e.g. pi) has equal boundaries. A tree may contain every concrete subtype of
+`'expression'` of the loaded modules. The builder takes them in the order of their qualified
+names (`DynamicEClassProvider.concreteSubclassesOf`) and draws by their place in that list, so
+the place of `variable` among the terminals follows the qualified names, e.g.
+`de.evoal.optimisation.gp.genetic-programming.variable` before `gp-example.c`. The trees of a
+seed depend on this order: renaming a constant type or its module can change them.
 
 `'expression'` is quoted because `expression` is a DL keyword.
 
 ## Evaluation
 
 `ExpressionEvaluator` (`api`) evaluates a tree with the reflective EMF API: a variable node takes
-the value of its row position, a constant node its `'value'`, a function node applies the
-`ExpressionFunction` of its DL type to the values of its containments, in the order of its
-attributes. The functions are found by the qualified names of their DL types
-(`ExpressionFunctions.standard()`), so another plugin can add functions by passing a larger
-map. A tree is compiled once (`compile`) and then evaluated for every row. `problemsOf` lists why
-trees of a set of types could not be evaluated: an unbound variable type, a constant type without
-exactly one real `'value'`, a type that is no known function, or a function with another number
-of single containments than operands.
+the value of the input that its `'input'` names, by the position of the input in a row, a
+constant node its `'value'`, a function node applies the `ExpressionFunction` of its DL type to
+the values of its containments, in the order of its attributes. The functions are found by the
+qualified names of their DL types (`ExpressionFunctions.standard()`), so another plugin can add
+functions by passing a larger map. A tree is compiled once (`compile`) and then evaluated for
+every row. `problemsOf` lists why trees of a set of types could not be evaluated: a subtype of
+`variable`, a constant type without exactly one real `'value'`, a type that is no known
+function, or a function with another number of single containments than operands.
 
 Non-finite results other than those of the protected functions (an overflow) are kept.
+
+## Problem data `'symbolic-regression'`
+
+```
+given 'symbolic-regression' {
+    inputs := data 'inputs';
+    'fitness-cases' := "gp-example-function-data.csv";
+    'target' := data 'y0';
+}
+```
+
+The problem gives the inputs, the fitness cases and the target (Poli, Langdon and McPhee 2008,
+sec. 3.3, call the rows of the table fitness cases). `inputs` is structured data
+(`data 'inputs' of instance 'regression-inputs'`), whose type declares the inputs as its
+attributes. `'fitness-cases'` is the table, with a column per input and a column of the target,
+named by the attributes and by the `'target'` data, e.g. a CSV file with the header `x0,y0`. The
+reader is chosen by the file extension. `'target'` is quoted because `target` is an OL keyword.
+The inputs and the target are neither searched nor optimised. `OptimisationConfigurationSetup`
+gives such data of the problem a class of its own, so the problem data can refer to it.
+
+`SymbolicRegressionData` (`main`, `@RunScoped`, named after the DL type) is the provider of the
+problem data. At the start of every run it reads the fitness cases once and checks:
+
+- `inputs` is structured data whose attributes are single numeric values, at least one,
+- the `'target'` is numeric data, and no input has its name (two columns of one name),
+- every row has a value of every column, and the table has a row,
+- every row satisfies the annotations of the type of the inputs, as `'constraint-validation'`
+  checks structured data: the annotations of each attribute on its value (e.g. the
+  boundaries) and the annotations of the type and its supertypes on the inputs of the row (e.g.
+  a `@MultiVariateConstraint`). The checkers are the runtime checkers of core
+  (`ConstraintCheckers.forRuntime`), so an annotation that cannot be checked at run time stops
+  the run before the first row. The severity decides: a violation of severity `error` stops
+  the run and names the file, the row and the annotation, a violation of severity `warning`
+  keeps the row. After the check, one warning per violated annotation gives the number of kept
+  rows, up to five of them and the first violation. Two annotations of the same name, e.g. on
+  the type and on a supertype, give two warnings. A violation of severity `error` logs the
+  warnings of the rows before it first. The fitness cases are part of the problem, so no row is
+  dropped, unlike in `'constraint-validation'`, which filters generated data.
 
 ## Fitness `'symbolic-regression-fitness'`
 
 ```
 'optimisation-function' := 'symbolic-regression-fitness' {
-    function  := data 'regression-function';
-    input     := [ 'variable-binding' { variable := x {}; 'data' := data 'x0'; } ];
-    output    := data 'y0';
-    reference := "gp-example-function-data.csv";
-    error     := data 'error';
-    measure   := 'regression-error.sum-of-absolute-errors';
+    function := data 'regression-function';
+    error    := data 'error';
+    measure  := 'regression-error.sum-of-absolute-errors';
 };
 ```
 
-Every mapping is explicit: `input` binds every variable type to the data that holds its value,
-`output` names the target, `error` the objective that gets the value, `measure` the error
+`function` names the expression, `error` the objective that gets the value, `measure` the error
 measure (`'sum-of-absolute-errors'`, the fitness of the Field Guide's example in sec. 4.1, or
-`'mean-squared-error'`). The reference table names its columns by the data, e.g. a CSV file
-with the header `x0,y0`; the reader is chosen by the file extension. The input and output data
-are neither searched nor optimised; `OptimisationConfigurationSetup` gives such data of a
-configuration a class of its own, so the configuration can refer to them.
+`'mean-squared-error'`). The fitness cases come from the problem data. The function can also be
+the function of the problem (`map with 'symbolic-regression-fitness' { ... }`) with
+`'problem-function'` in the algorithm.
 
-A variable type and a data must not have the same qualified name, e.g. a type `x0` in a DL
-module `'gp-example'` and a data `'x0'` in a DDL module `'gp-example'`: the reference
-`data 'x0'` then links to the type and the run fails. The example names its variable type `x`.
-
-When the function is loaded, it checks: the `function` is structured search data of type
-`'expression'`; every concrete variable type of the loaded modules has exactly one binding;
-every constant type has exactly one real `'value'`; every concrete subtype of `'expression'` is a
-function, a variable or a constant; the `error` is numeric optimisation data; the table has a
-value of every bound data and of the `output` in every row. A non-finite prediction gives a
-non-finite error, which the comparators rank worst when the error is minimised. The function is
-deterministic and thread-safe.
+When the function is loaded, it checks that the problem gives `'symbolic-regression'`, that the
+`function` is structured search data of type `'expression'`, that every concrete subtype of
+`'expression'` is a function, `variable` or a constant, that every constant type has exactly one
+real `'value'` and that the `error` is numeric optimisation data. It takes the arrays of the
+fitness cases and a copy of the positions of the inputs out of the run-scoped provider, so the
+threads that evaluate the candidates share plain arrays, which no one changes after the
+provider prepared them. A non-finite prediction gives a non-finite error, which the
+comparators rank worst when the error is minimised. The function is deterministic and
+thread-safe.
 
 ## Check `'uses-variable'`
 
 `'uses-variable' { model := data 'f'; count := 1; reaction := ...; 'replacement-source' := ...; }`
 fails a new candidate (including the initial candidates) whose expression uses fewer than
-`count` different variable types, e.g. a constant expression. Reactions: `warn`, `replace`,
-`resample`. A `'random-population'` as `'replacement-source'` needs a `method`, e.g. the one of
-the `'initialisation'`.
+`count` different inputs, e.g. a constant expression. It counts the distinct values of the
+`'input'` of the variables (`AttributeNames.valuesIn`). A `count` above the number of inputs of
+the problem stops the run at its start, since no expression could pass. Reactions: `warn`,
+`replace`, `resample`. A `'random-population'` as `'replacement-source'` needs a `method`, e.g.
+the one of the `'initialisation'`.
 
 ## Example
 
@@ -111,23 +167,40 @@ the `'initialisation'`.
 `y = 5 x^3 + 42` on `x = -1000, -998, ..., 1000` with the EA (see its README). Its memory model
 also writes every expression as a formula: the model-to-text transformation `'text-template'` runs
 `expression.ftl` on the tree, and the reference iterations hold the formulas as `texts` of the
-individuals, e.g. `(((psqrt(-36.813578186194405) * (x * x)) - (x * x)) * x)`.
+individuals, e.g.
+`((x0 * (x0 * (x0 + (x0 + x0)))) + (x0 * (x0 * (x0 + 15.663105310722987))))`.
 
 ## Tests
 
 - `ExpressionEvaluatorTest`: every function on hand-built trees, a nested tree, protected
-  division by 0, roots of negative numbers, non-finite powers, a kept overflow, and the problems of
-  unbound variables, unknown functions and constants without a real `'value'`.
-- `SymbolicRegressionFitnessTest`: the configuration of the DL type (the order of the bindings,
-  both measures on a small table, the objective, a non-finite error), the load-time checks
-  (unbound and twice bound variables, unstructured `function`, `error` outside the optimisation
-  space) and the rows of the table (a missing value, no rows).
-- `UsesVariableCheckTest`: constant expressions, variable types counted once, check point and
-  reactions.
-- The example runs in CI with its reference (memory model).
+  division by 0, roots of negative numbers, non-finite powers, a kept overflow, a variable that
+  takes the value of the input it names, an unknown input, a variable without input, and the
+  problems of a subtype of `variable`, unknown functions and constants without a real
+  `'value'`.
+- `SymbolicRegressionFitnessTest`: the problem data (the columns by the names of the
+  attributes, inputs that are no structured data or no numbers, a target that is no number or
+  has the name of an input, a missing value, no rows, a row below a boundary of severity
+  `error`, rows above a boundary of severity `warning` with one warning per annotation, the
+  wording for one and for more than five kept rows, two multivariate constraints of severity
+  `warning` with two warnings, the warnings logged before an error, a multivariate constraint,
+  an annotation that only the configuration checks, each run reads the file anew) and the
+  fitness (both measures, the objective, a non-finite error, no problem data, a subtype of
+  `variable`, unstructured `function`, `error` outside the optimisation space, the fitness
+  cases of each run, the same errors on 1 and 4 threads).
+- `UsesVariableCheckTest`: constant expressions, inputs counted once, the inputs of the problem,
+  a `count` above them, a problem without inputs, check point and reactions.
+- The example runs in CI with its reference (memory model). The regressions
+  `gp-subtype-weights` (explicit `'subtype-weights'`), `gp-problem-function` (the fitness as
+  the function of the problem) and `gp-two-inputs` (the inputs x0 and x1 with the default
+  weights, so the variable counts once per input, and a `@MultiVariateConstraint` on the input
+  type that every fitness case is checked against) run with their references, created with one
+  evaluation thread and checked with four in the pipeline.
 
 ## References
 
+- J. R. Koza: Genetic Programming: A Paradigm for Genetically Breeding Populations of Computer
+  Programs to Solve Problems. Technical report STAN-CS-90-1314, Stanford University, Computer
+  Science Department, June 1990.
 - J. R. Koza: Genetic Programming: On the Programming of Computers by Means of Natural
   Selection. MIT Press, 1992. ISBN 0-262-11170-5.
 - R. Poli, W. B. Langdon, N. F. McPhee: A Field Guide to Genetic Programming. lulu.com, 2008.

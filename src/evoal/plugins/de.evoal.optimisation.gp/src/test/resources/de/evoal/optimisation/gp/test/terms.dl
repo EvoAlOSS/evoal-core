@@ -2,18 +2,90 @@ import "definitions" from 'de.evoal.core.constraints';
 import "definitions" from 'de.evoal.optimisation.gp.genetic-programming';
 
 /**
- * The terminals of the tests: two variables and a constant in [-10, 10].
+ * The terminals and inputs of the tests: the inputs x0 and x1 and a constant in [-10, 10].
  */
 module 'de.evoal.optimisation.gp.test.terms' {
     /**
-     * The first variable.
+     * The inputs x0 and x1.
      */
-    type x0 extends variable {}
+    type 'test-inputs' {
+        /**
+         * The first input.
+         */
+        x0 : real;
+
+        /**
+         * The second input.
+         */
+        x1 : real;
+    }
 
     /**
-     * The second variable.
+     * The inputs x0 and x1 with annotations: x0 at least -10, x1 at most 10 as a warning, and x0
+     *   at most x1.
      */
-    type x1 extends variable {}
+    @MultiVariateConstraint { 'expression' := self.x0 <= self.x1; }
+    type 'bounded-inputs' {
+        /**
+         * The first input, at least -10.
+         */
+        @LowerBoundary { boundary := -10.0; }
+        x0 : real;
+
+        /**
+         * The second input, at most 10 as a warning.
+         */
+        @UpperBoundary { boundary := 10.0; severity := Severity.warning; }
+        x1 : real;
+    }
+
+    /**
+     * Inputs of which one is no number.
+     */
+    type 'text-inputs' {
+        /**
+         * A numeric input.
+         */
+        x0 : real;
+
+        /**
+         * A text.
+         */
+        label : string;
+    }
+
+    /**
+     * Inputs whose annotation only the configuration checks.
+     */
+    @Requires { selection := path "../inputs"; }
+    type 'requiring-inputs' {
+        /**
+         * The input.
+         */
+        x0 : real;
+    }
+
+    /**
+     * The inputs x0 and x1 whose sum is at most 10, as a warning.
+     */
+    @MultiVariateConstraint { 'expression' := self.x0 + self.x1 <= 10.0; severity := Severity.warning; }
+    type 'summed-inputs' {
+        /**
+         * The first input.
+         */
+        x0 : real;
+
+        /**
+         * The second input.
+         */
+        x1 : real;
+    }
+
+    /**
+     * Inputs whose x0 is also at most x1, as a warning, a second condition of the same name.
+     */
+    @MultiVariateConstraint { 'expression' := self.x0 <= self.x1; severity := Severity.warning; }
+    type 'ordered-inputs' extends 'summed-inputs' {}
 
     /**
      * A constant.

@@ -10,12 +10,48 @@ module de.evoal.optimisation.core {
 
     /**
      * Abstract base type for the data of a problem ({@code given} in the problem of an OL file),
-     *   e.g. the graph of a routing problem or the reference table of a regression: the values that
-     *   make the problem an instance (Garey and Johnson 1979, ISBN 0-7167-1045-5). A type may have
-     *   a problem data provider, a bean of the same name that prepares the data at the start of
-     *   every run. Components only read the object, since all runs of a configuration share it.
+     *   e.g. the graph of a routing problem or the fitness cases of a symbolic regression: the
+     *   values that make the problem an instance (Garey and Johnson 1979, ISBN 0-7167-1045-5). A
+     *   type may have a problem data provider, a bean of the same name that prepares the data at
+     *   the start of every run. Components only read the object, since all runs of a
+     *   configuration share it.
      */
     abstract type 'problem-data' extends configuration {}
+
+    /**
+     * Marks a string attribute of a DL type whose value names an attribute of a type given with
+     *   the problem, e.g. an input of the problem in a tree of genetic programming:
+     *
+     * <pre>
+     * type 'regression-inputs' { x0 : real; x1 : real; }
+     * type 'my-regression' extends 'problem-data' { inputs : data; }
+     * type variable extends term { @AttributeName { 'problem-data' := "inputs"; } 'input' : string; }
+     * </pre>
+     *
+     *   'problem-data' names an attribute of the data of the problem ({@code given}), which has
+     *   to hold structured data ({@code given 'my-regression' { inputs := data 'inputs'; }} with
+     *   {@code data 'inputs' of instance 'regression-inputs'}). The names are the attributes of
+     *   the type of that data, here "x0" and "x1", in their order.
+     *
+     * A model draws the value uniformly from the names, a single name without a random number.
+     *   'random-reset-mutation' draws it anew. The run stops at its start if the attribute is no
+     *   string, if the problem gives no data, if the data has no such attribute or it holds no
+     *   structured data, or if its type has no attributes. It also stops if a given initial
+     *   candidate ('specify-candidates', 'candidates-from-file') has a value that names no
+     *   attribute, or a required marked attribute has no value. An optional one may stay without
+     *   value, as 'random-population' leaves it. A class of an Ecore metamodel ('ecore-model')
+     *   carries the same marking as the annotation
+     *   'https://evoal.de/v202704/models/optimisation/attribute-name' with the detail
+     *   'problem-data' on the attribute. The value is a string until models support
+     *   references to the attributes. It has no checker: values are not checked against it when
+     *   the configuration is loaded.
+     */
+    type AttributeName extends Constraint {
+        /**
+         * The attribute of the problem data whose structured data gives the names.
+         */
+        'problem-data' : string;
+    }
 
     /**
      * Abstract base type for functions mapping a solution from the search to
@@ -922,10 +958,18 @@ module de.evoal.optimisation.core {
      *   tree of objects of T, its subtypes and the types of its attributes with the 'method'.
      *   The concrete subtype of an abstract-typed attribute is drawn among the subtypes of the
      *   loaded DL modules that fit the depth and size limits, by the 'subtype-weights' of the
-     *   'method' or uniformly without weights. The number of elements of an array is drawn
-     *   within its @MinimumNumberOfElements and @MaximumNumberOfElements. A model must not
-     *   contain attributes of the types string, data, path, expression or literal, arrays
-     *   without @MaximumNumberOfElements, or multi-dimensional arrays.
+     *   'method' or by the default weights without them: a type whose only attribute is marked
+     *   with @AttributeName counts once per name, every other type once, so with n names and k
+     *   other types the marked type is drawn with probability n/(n+k), as if every name were a
+     *   terminal of its own (Koza 1990, sec. 3.3, and Poli, Langdon and McPhee 2008,
+     *   Algorithm 2.1, count every variable as one terminal). The subtypes are listed in the
+     *   order of their qualified names, and a draw picks a place in that list, so the order
+     *   decides which subtype a random number gives.
+     *   A string attribute marked with @AttributeName gets one of the names drawn uniformly.
+     *   The number of elements of an array is drawn within its @MinimumNumberOfElements and
+     *   @MaximumNumberOfElements. A model must not contain attributes of the types data, path,
+     *   expression or literal, string attributes without @AttributeName, arrays without
+     *   @MaximumNumberOfElements, or multi-dimensional arrays.
      */
     type 'random-population' extends 'initial-population' {
         /**
@@ -963,7 +1007,9 @@ module de.evoal.optimisation.core {
          * The weights of the classes when the concrete class of an abstract-typed attribute is
          *   chosen: a class is drawn with a probability proportional to its weight among the
          *   classes that fit the limits. A class without a weight of its own or of a named
-         *   supertype has the weight 1, so without weights the classes are drawn uniformly. A
+         *   supertype has its default weight: the number of names if its only attribute is
+         *   marked with @AttributeName, else 1. So without weights and without such a class the
+         *   classes are drawn uniformly. A weight given here overrides the default weight. A
          *   class of weight 0 is never created by this method, e.g. an operation that genetic
          *   programming must not use. The repairs of the checks 'maximum-depth' and
          *   'maximum-size' do not know the weights: they may insert an excluded class that ends

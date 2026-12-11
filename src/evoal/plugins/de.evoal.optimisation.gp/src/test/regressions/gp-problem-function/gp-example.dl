@@ -1,0 +1,36 @@
+import "definitions" from 'de.evoal.core.constraints';
+import "definitions" from 'de.evoal.optimisation.gp.genetic-programming';
+
+/**
+ * The inputs and the constants of the example: the input x0 in [-1000, 1000] and an ephemeral
+ *   random constant c. The function set and the variable are the ones of the module
+ *   de.evoal.optimisation.gp.genetic-programming.
+ */
+module 'gp-example' {
+    /**
+     * The inputs of the regression, the type of the data 'inputs' that the problem gives with
+     *   'symbolic-regression'. A variable names an input by its 'input'. Every row of the fitness
+     *   cases is checked against the boundaries.
+     */
+    type 'regression-inputs' {
+        /**
+         * The only input.
+         */
+        @LowerBoundary { boundary := -1000.0; }
+        @UpperBoundary { boundary := 1000.0; }
+        x0 : real;
+    }
+
+    /**
+     * An ephemeral random constant in [-50, 50].
+     */
+    type 'c' extends constant {
+        /**
+         * The value, drawn when the tree is built and changed by the Gaussian mutation.
+         */
+        @Scale { scale := 'measurement-scale.cardinal'; }
+        @LowerBoundary { boundary := -50.0; }
+        @UpperBoundary { boundary := 50.0; }
+        'value' : real;
+    }
+}

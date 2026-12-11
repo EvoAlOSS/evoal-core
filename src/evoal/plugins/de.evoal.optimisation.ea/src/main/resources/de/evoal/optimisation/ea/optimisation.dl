@@ -335,7 +335,11 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Random reset mutation: a mutated gene gets a value drawn uniformly from the
      *   boundaries of its feature, an enum one of its literals. On a 'model-chromosome' it
-     *   changes every boolean, int, real and enum attribute, drawn as by 'random-population'.
+     *   changes every boolean, int, real and enum attribute and every string attribute marked
+     *   with @AttributeName, drawn as by 'random-population': a marked attribute gets one of the
+     *   names of the run. It resets all these attributes, the constants as well as the names. A
+     *   marked attribute is a gene also when the run has one name, so it gets a random number
+     *   like every gene.
      */
     @Requires { selection := path "(..)+[double-chromosome] | (..)+[integer-chromosome] | (..)+[categorical-chromosome] | (..)+[model-chromosome]"; }
     type 'random-reset-mutation' extends mutation {
@@ -343,8 +347,8 @@ module de.evoal.optimisation.ea.optimisation {
          * Whether a mutated gene may get the value it already has. {@code false} draws from the
          *   other values only (Doerr, Doerr and Koetzing 2016, doi:10.1145/2908812.2908891), and
          *   a gene with a single possible value keeps it. It applies to integers and enums, on
-         *   a 'model-chromosome' also to booleans, and has no effect on reals. The name is not
-         *   from the literature.
+         *   a 'model-chromosome' also to booleans and to the names of marked attributes, and has
+         *   no effect on reals. The name is not from the literature.
          */
         'allow-same-value' : boolean := true;
     }

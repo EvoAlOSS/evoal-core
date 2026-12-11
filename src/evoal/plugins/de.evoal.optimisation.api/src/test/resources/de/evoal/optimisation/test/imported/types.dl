@@ -1,3 +1,4 @@
+import "definitions" from 'de.evoal.core.constraints';
 import "definitions" from 'de.evoal.optimisation.core';
 
 module 'de.evoal.optimisation.test.imported.types' {
@@ -31,4 +32,151 @@ module 'de.evoal.optimisation.test.imported.types' {
      * A type that does not extend configuration, so its objects are no problem data.
      */
     type 'plain-data' {}
+
+    /**
+     * Data of a problem with inputs, whose attributes name the inputs ({@code @AttributeName}).
+     */
+    type 'test-regression' extends 'problem-data' {
+        /**
+         * The structured data of the inputs.
+         */
+        inputs : data;
+    }
+
+    /**
+     * Three inputs, the type of the structured data of 'inputs'.
+     */
+    type 'test-inputs' {
+        /**
+         * The first input.
+         */
+        x0 : real;
+
+        /**
+         * The second input.
+         */
+        x1 : real;
+
+        /**
+         * The third input.
+         */
+        x2 : real;
+    }
+
+    /**
+     * Abstract base type of the terms of the models.
+     */
+    abstract type 'test-term' {}
+
+    /**
+     * An input of the problem, named by its attribute.
+     */
+    type 'test-variable' extends 'test-term' {
+        /**
+         * The name of the input.
+         */
+        @AttributeName { 'problem-data' := "inputs"; }
+        'input' : string;
+    }
+
+    /**
+     * A constant.
+     */
+    type 'test-constant' extends 'test-term' {
+        /**
+         * The value.
+         */
+        @LowerBoundary { boundary := -1.0; }
+        @UpperBoundary { boundary := 1.0; }
+        'value' : real;
+    }
+
+    /**
+     * A comparison of an input with a threshold, a type with a further drawable attribute.
+     */
+    type 'test-atom' extends 'test-term' {
+        /**
+         * The compared input.
+         */
+        @AttributeName { 'problem-data' := "inputs"; }
+        signal : string;
+
+        /**
+         * The threshold.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        @UpperBoundary { boundary := 1.0; }
+        threshold : real;
+    }
+
+    /**
+     * The sum of two terms.
+     */
+    type 'test-plus' extends 'test-term' {
+        /**
+         * The left summand.
+         */
+        left : instance 'test-term';
+
+        /**
+         * The right summand.
+         */
+        right : instance 'test-term';
+    }
+
+    /**
+     * A marking on an attribute that is no string.
+     */
+    type 'test-marked-index' {
+        /**
+         * The index of an input.
+         */
+        @AttributeName { 'problem-data' := "inputs"; }
+        @LowerBoundary { boundary := 0; }
+        @UpperBoundary { boundary := 2; }
+        index : int;
+    }
+
+    /**
+     * An optional marked attribute, which the random builder may leave without value.
+     */
+    type 'test-optional-name' {
+        /**
+         * The name of an input, or none.
+         */
+        @AttributeName { 'problem-data' := "inputs"; }
+        name : optional string;
+    }
+
+    /**
+     * A string attribute without marking.
+     */
+    type 'test-label' {
+        /**
+         * The label.
+         */
+        label : string;
+    }
+
+    /**
+     * A marking that names another attribute of the problem data.
+     */
+    type 'test-column-name' {
+        /**
+         * The name.
+         */
+        @AttributeName { 'problem-data' := "column"; }
+        name : string;
+    }
+
+    /**
+     * A marking that names the file of the problem data.
+     */
+    type 'test-file-name' {
+        /**
+         * The name.
+         */
+        @AttributeName { 'problem-data' := "file"; }
+        name : string;
+    }
 }

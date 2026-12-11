@@ -20,7 +20,10 @@ import de.evoal.core.api.ecore.models.EcoreModels;
  *   class or one of its supertypes as the memory model names it ({@link EcoreModels#typeNameOf}:
  *   the qualified DL name, {@code <nsURI>#//<class>} for a class of an {@code .ecore} file). The
  *   weight of a class is the weight of the nearest named type among the class and its
- *   supertypes, 1 if none is named. A class of weight 0 is excluded: the builder never creates it.
+ *   supertypes, its default weight if none is named: the number of names for a class whose only
+ *   attribute is marked with {@code @AttributeName}, else 1 ({@link ModelTypes#defaultWeightOf}).
+ *   A named weight overrides the default weight. A class of weight 0 is excluded: the builder
+ *   never creates it.
  *
  * @param weights The weight per name, in the order of the configuration.
  * @param duplicates The names that the configuration gives more than once.
@@ -54,7 +57,8 @@ public record SubtypeWeights(@NonNull Map<String, Double> weights, @NonNull List
     }
 
     /**
-     * @return {@code true} if no weight is configured, i.e. the builder draws uniformly.
+     * @return {@code true} if no weight is configured, i.e. the builder draws by the default
+     *   weights, uniformly if they are all 1.
      */
     public boolean isEmpty() {
         return weights.isEmpty();
@@ -171,8 +175,21 @@ public record SubtypeWeights(@NonNull Map<String, Double> weights, @NonNull List
      *   weights ({@link #problems} reports it when the configuration is loaded).
      */
     public double weightOf(final @NonNull EClass eClass) {
+        return weightOf(eClass, DEFAULT_WEIGHT);
+    }
+
+    /**
+     * @param eClass A concrete class of a model.
+     * @param defaultWeight The weight of the class if neither it nor a supertype is named, e.g.
+     *   {@link ModelTypes#defaultWeightOf}.
+     * @return The weight of the nearest named type among the class and its supertypes, the
+     *   default weight if none is named.
+     * @throws IllegalStateException if two named supertypes at the same distance have different
+     *   weights ({@link #problems} reports it when the configuration is loaded).
+     */
+    public double weightOf(final @NonNull EClass eClass, final double defaultWeight) {
         if(isEmpty()) {
-            return DEFAULT_WEIGHT;
+            return defaultWeight;
         }
 
         final Set<Double> nearest = nearestWeights(eClass);
@@ -183,7 +200,7 @@ public record SubtypeWeights(@NonNull Map<String, Double> weights, @NonNull List
         }
 
         if(nearest.isEmpty()) {
-            return DEFAULT_WEIGHT;
+            return defaultWeight;
         }
 
         return nearest.iterator().next();

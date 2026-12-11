@@ -1,0 +1,119 @@
+import "definitions" from 'de.evoal.core.constraints';
+
+/**
+ * Types of structured data for the tests of 'constraint-validation'.
+ */
+module 'de.evoal.pipeline.test.shapes' {
+    /**
+     * A rectangle that is at most as wide as it is high.
+     */
+    @MultiVariateConstraint { 'expression' := self.'width' <= self.'height'; }
+    type 'rectangle' {
+        /**
+         * The width, at least 0.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        'width' : real;
+
+        /**
+         * The height, at most 10 as a warning.
+         */
+        @UpperBoundary { boundary := 10.0; severity := Severity.warning; }
+        'height' : real;
+    }
+
+    /**
+     * A box that is at most 5 wide, as a warning.
+     */
+    @MultiVariateConstraint { 'expression' := self.'width' <= 5.0; severity := Severity.warning; }
+    type 'box' {
+        /**
+         * The width.
+         */
+        'width' : real;
+
+        /**
+         * The height.
+         */
+        'height' : real;
+    }
+
+    /**
+     * A box that is also at most 5 high, as a warning, a second condition of the same name.
+     */
+    @MultiVariateConstraint { 'expression' := self.'height' <= 5.0; severity := Severity.warning; }
+    type 'small-box' extends 'box' {}
+
+    /**
+     * A grid of cells, row by row.
+     */
+    type 'grid' {
+        /**
+         * The values of the cells, each at least 0.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        'cells' : array array real;
+    }
+
+    /**
+     * A type whose annotation only the configuration checks.
+     */
+    @Requires { selection := path "../rectangle"; }
+    type 'requiring' {}
+
+    /**
+     * A type whose condition selects objects of the configuration tree.
+     */
+    @MultiVariateConstraint { 'expression' := exists(path "../rectangle"); }
+    type 'selecting' {}
+
+    /**
+     * A frame that contains rectangles.
+     */
+    type 'frame' {
+        /**
+         * The main shape.
+         */
+        'shape' : instance 'rectangle';
+
+        /**
+         * Further shapes.
+         */
+        'shapes' : array instance 'rectangle';
+    }
+
+    /**
+     * A type that contains an object whose type only the configuration checks.
+     */
+    type 'holder' {
+        'part' : instance 'requiring';
+    }
+
+    /**
+     * A tree of nodes, which contains its own type directly and through 'link'.
+     */
+    type 'node' {
+        /**
+         * The weight, at least 0.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        'weight' : real;
+
+        /**
+         * The child nodes.
+         */
+        'children' : array instance 'node';
+
+        /**
+         * A link that contains a node again.
+         */
+        'link' : instance 'link';
+    }
+
+    /**
+     * A link of a node, which contains a node.
+     */
+    type 'link' {
+        'target' : instance 'node';
+    }
+}

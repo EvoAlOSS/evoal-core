@@ -13,6 +13,12 @@ module example {
 
         and minimise data 'error'
 
+        given 'symbolic-regression' {
+            inputs := data 'inputs';
+            'fitness-cases' := "gp-example-function-data.csv";
+            'target' := data 'y0';
+        }
+
         document := [
             'memory-model' {
                 texts := [
@@ -59,9 +65,6 @@ module example {
 
         'optimisation-function' := 'symbolic-regression-fitness' {
             function := data 'regression-function';
-            input := [ 'variable-binding' { variable := x {}; 'data' := data 'x0'; } ];
-            output := data 'y0';
-            reference := "gp-example-function-data.csv";
             error := data 'error';
             measure := 'regression-error.sum-of-absolute-errors';
         };

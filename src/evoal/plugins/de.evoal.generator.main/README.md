@@ -76,18 +76,34 @@ of the stream, every filter logs how many rows it kept (`PipelineFilterImpl`).
   enum is compared with the literals of this enum (`data 'c' != 'colour.red'`), and only an ordinal
   enum has an order. A missing enum value is unequal to every value and has no order, but a missing
   number still counts as 0.0.
-- `'constraint-validation'` checks the rows against the data description of their read data:
-  the annotations of the data and of their data types that have a checker (`@LowerBoundary`,
-  `@UpperBoundary`; the checkers of the configuration checks, `ConstraintCheckers` in core), and
-  the declarations `constraint(comparison, "group")` of the DDL modules that declare the read
-  data (compiled by `ConstraintCompiler` of `de.evoal.optimisation.api`; a row satisfies one if
-  g >= 0, g > 0 for `<` and `>`). A violated annotation leads to the reaction to its `severity`,
-  a violated declaration to the reaction to errors: `'error-reaction'` (default `drop`) and
-  `'warning-reaction'` (default `keep`), each one of `drop`, `keep` (pass the row and log the
-  number of such rows per constraint at the end) and `stop`. Stop takes precedence over drop,
-  drop over keep. The run stops at start-up if a constraint compares data the step does
-  not read or if a constraint is an equality. Generated data almost never satisfies g = 0 exactly,
-  so compute the dependent data in a step instead.
+- `'constraint-validation'` checks the rows against the data description of their read data: the
+  annotations of the data and of their data types that have a checker (e.g. `@LowerBoundary`,
+  `@UpperBoundary`), and the declarations `constraint(comparison, "group")` of the DDL modules
+  that declare the read data (compiled by `ConstraintCompiler` of `de.evoal.optimisation.api`, a
+  row satisfies one if g >= 0, g > 0 for `<` and `>`). For structured data
+  (`data 'p' of instance T`), the annotations of T and its super types (e.g.
+  `@MultiVariateConstraint`) are checked on the object of the row, and the annotations of the
+  attributes of T on the attribute values of the object. This goes down the declared types: the
+  objects of an attribute of type `instance U` or `array instance U` are checked by U in the same
+  way, and a violation names its path, e.g. `'r'.'shape'.'width' (@LowerBoundary)`, with the index
+  of a list element in the message (`'r'.'shapes'[1].'width'`). An object is checked by its
+  declared type only, not by a subtype it may have. A row or an attribute without an object passes
+  the checks of its type. An attribute of a DL type that the object does not set has its default
+  (the DL default, otherwise 0, `false` or the first literal of its enum), since the attributes
+  of DL types are not unsettable, and the default is checked. An `array array real` attribute is
+  checked as nested lists, so a boundary applies to every element. A stop names the values of
+  the row, an object with its type and attribute values, e.g.
+  `'r' = 'rectangle' {'width' = -1.0, 'height' = 2.0}`. The step collects the checks of all
+  declared types at start-up, once per type, so a type may contain itself. The annotations are
+  checked by the runtime checkers of core (`ConstraintCheckers.forRuntime`). A violated
+  annotation leads to the reaction to its `severity`, a violated declaration to the reaction to
+  errors: `'error-reaction'` (default `drop`) and `'warning-reaction'` (default `keep`), each one
+  of `drop`, `keep` (pass the row and log the number of such rows per constraint at the end) and
+  `stop`. Stop takes precedence over drop, drop over keep. The run stops at start-up if an
+  annotation can only be checked in the configuration (e.g. `@Requires`, or a
+  `@MultiVariateConstraint` with a path expression), at any depth of the declared types, if a
+  constraint compares data the step does not read or if a constraint is an equality. Generated
+  data almost never satisfies g = 0 exactly, so compute the dependent data in a step instead.
 - `'rejection-sampling'` keeps a row with the probability p that its `'acceptance-probability'`
   computes from the read data (acceptance-rejection method, von Neumann 1951; Devroye 1986). It
   draws a uniform u in [0, 1) for every row from its own random stream (`RandomStreams`) and keeps

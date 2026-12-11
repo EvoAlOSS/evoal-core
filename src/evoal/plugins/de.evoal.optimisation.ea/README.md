@@ -66,7 +66,7 @@ and `check` rejects a mutation that applies to no attribute of the model types:
 
 | Mutation | Attributes of a model |
 |---|---|
-| `'random-reset-mutation'` | boolean, int, real, enum (drawn as by `'random-population'`) |
+| `'random-reset-mutation'` | boolean, int, real, enum, string marked with `@AttributeName` (drawn as by `'random-population'`) |
 | `'gaussian-mutation'`, `'polynomial-mutation'` | real, scale at least cardinal |
 | `'creep-mutation'` | int and enum, scale at least ordinal; an enum moves along its literals, the boundary handling keeps it among them |
 | `'bit-flip-mutation'` | boolean |
@@ -155,7 +155,9 @@ The scale is checked for all features of a chromosome, so a nominal enum needs a
 
 `'random-reset-mutation'` draws from all values by default, so a mutated gene may keep its value.
 `'allow-same-value' := false` draws from the other values only (Doerr, Doerr and Koetzing 2016).
-It applies to integers and enums, in models also to booleans, and has no effect on reals.
+It applies to integers and enums, in models also to booleans, and has no effect on reals. In a
+model, a string marked with `@AttributeName` is a gene also when the run has one name, so the
+mutation draws a random number for it as for every gene.
 
 ## Correlation-aware operators
 

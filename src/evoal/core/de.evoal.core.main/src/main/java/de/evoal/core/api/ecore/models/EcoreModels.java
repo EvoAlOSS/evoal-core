@@ -82,6 +82,8 @@ import de.evoal.core.api.ecore.info.FeatureScales;
  *     attached to the attribute as {@link FeatureBoundaries} (in memory: the files are never
  *     saved). The scale is the annotation of {@code FeatureScales} that the metamodel writes on
  *     the attribute.</li>
+ *   <li>The annotation {@link #ATTRIBUTE_NAME_SOURCE} marks a string attribute whose values name
+ *     attributes of a type given with the problem. The optimisation reads it.</li>
  *   <li>An annotation of a feature whose source starts like the ones of EvoAl, but is unknown, is
  *     logged as a warning, because it is probably misspelled.</li>
  * </ul>
@@ -107,12 +109,21 @@ public class EcoreModels {
     public static final String MODEL_TYPE = "ecore-model";
 
     /**
+     * Source of the annotation that marks a string attribute whose values name attributes of a
+     *   type given with the problem, with the detail {@code problem-data}. The optimisation reads
+     *   it ({@code AttributeNameMarks} of {@code de.evoal.optimisation.api}), the counterpart of
+     *   {@code @AttributeName} of the DL module {@code de.evoal.optimisation.core}.
+     */
+    public static final String ATTRIBUTE_NAME_SOURCE = "https://evoal.de/v202704/models/optimisation/attribute-name";
+
+    /**
      * The sources of the annotations that EvoAl reads from features.
      */
     private static final List<String> FEATURE_SOURCES = List.of(FeatureBoundaries.BOUNDARIES_SOURCE,
                                                                 FeatureScales.SCALE_SOURCE,
                                                                 DynamicEClassProvider.CONFIGURED_BY_SOURCE,
-                                                                DynamicPackage.eNS_URI);
+                                                                DynamicPackage.eNS_URI,
+                                                                ATTRIBUTE_NAME_SOURCE);
 
     /**
      * The generated packages of the plugins, looked up when they are first needed.

@@ -2,10 +2,11 @@ package de.evoal.core.main.validation.constraints;
 
 import java.util.List;
 
-import de.evoal.core.api.validation.constraints.ConstraintCheck;
-import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 import de.evoal.languages.v202704.base.definitions.Parameter;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
+
+import de.evoal.core.api.validation.constraints.ConfigurationChecker;
+import de.evoal.core.api.validation.constraints.ConstraintCheck;
 
 /**
  * The checkers of the annotated parameters of {@code de/evoal/core/test/parameters/functions.dl},
@@ -16,13 +17,14 @@ public final class TestCheckers {
     }
 
     /**
-     * @return The checkers of the parameter, as its annotations state them.
+     * @return The checkers of the configuration of the parameter, as its annotations state them.
      * @throws IllegalArgumentException for a parameter that the test functions do not have.
      */
-    private static List<ConstraintCheckerComponent> checkersOf(final Parameter parameter) {
+    private static List<ConfigurationChecker> checkersOf(final Parameter parameter) {
         return switch(parameter.getName()) {
             case "feature" -> List.of(new RequiresScaleChecker(".", ScaleType.ORDINAL));
-            case "weight" -> List.of(new LowerBoundaryChecker(0.0, true), new UpperBoundaryChecker(1.0, true));
+            case "weight" -> List.of(new LowerBoundaryChecker(0.0, true),
+                                     new UpperBoundaryChecker(1.0, true));
             case "features" -> List.of(new MinimumNumberOfElementsChecker(2));
             default -> throw new IllegalArgumentException("Unknown test parameter '" + parameter.getName() + "'.");
         };
@@ -33,7 +35,7 @@ public final class TestCheckers {
      *   satisfied.
      */
     public static ConstraintCheck check(final Parameter parameter, final Object value) {
-        for(final ConstraintCheckerComponent checker : checkersOf(parameter)) {
+        for(final ConfigurationChecker checker : checkersOf(parameter)) {
             final ConstraintCheck result = checker.check(value);
             if(!(result instanceof ConstraintCheck.Satisfied)) {
                 return result;

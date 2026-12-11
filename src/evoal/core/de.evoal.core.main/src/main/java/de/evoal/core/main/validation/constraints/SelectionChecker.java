@@ -6,21 +6,25 @@ import java.util.stream.Collectors;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import de.evoal.core.api.languages.paths.PathEvaluator;
-import de.evoal.core.api.languages.paths.PathException;
-import de.evoal.core.api.languages.paths.PathParser;
-import de.evoal.core.api.validation.constraints.ConstraintCheck;
-import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.models.core.exceptions.InitializationException;
 
+import de.evoal.core.api.languages.paths.PathEvaluator;
+import de.evoal.core.api.languages.paths.PathException;
+import de.evoal.core.api.languages.paths.PathParser;
+import de.evoal.core.api.validation.constraints.ConfigurationChecker;
+import de.evoal.core.api.validation.constraints.ConstraintCheck;
+import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
+
 /**
  * Base class of the checkers of {@code @Requires} and {@code @Excludes}: the path of
  *   {@code selection} is evaluated from the annotated instance, and its selection is checked.
+ *   The path selects objects of the configuration tree, so the checker only checks the
+ *   configuration.
  */
-abstract class SelectionChecker implements ConstraintCheckerComponent {
+abstract class SelectionChecker implements ConfigurationChecker {
     /**
      * The text of the path.
      */

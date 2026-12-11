@@ -7,14 +7,20 @@ import "definitions" from 'de.evoal.optimisation.core';
  *   data of a problem ('data f of instance expression'). 'random-population' builds the trees
  *   (grow, full, ramped half-and-half), the operators of a 'model-chromosome' change them and
  *   'maximum-size' and 'maximum-depth' limit them. This module adds the primitives of
- *   symbolic regression, its fitness and a check.
+ *   symbolic regression, its problem data, its fitness and a check.
  *
  * The primitives form the function set and the terminal set (Poli, Langdon and McPhee 2008,
- *   sec. 3.1). The module declares the functions and the abstract terminal types 'variable'
- *   and 'constant'; the terminals belong to the problem, so its own DL module declares them as
- *   subtypes:
+ *   sec. 3.1). The module declares the functions, the terminal 'variable' and the abstract
+ *   terminal type 'constant'. The inputs belong to the problem: they are the attributes of a DL
+ *   type of the problem's own DL module, which the problem gives as the 'inputs' of its
+ *   'symbolic-regression' data, and a variable names one of them. The constants belong to the
+ *   problem as well, so its DL module declares them as subtypes of 'constant':
  *
- *   type x0 extends variable {}
+ *   type 'regression-inputs' {
+ *       @LowerBoundary { boundary := -1000.0; }
+ *       @UpperBoundary { boundary := 1000.0; }
+ *       x0 : real;
+ *   }
  *   type 'c' extends constant {
  *       @Scale { scale := 'measurement-scale.cardinal'; }
  *       @LowerBoundary { boundary := -50.0; }
@@ -22,8 +28,12 @@ import "definitions" from 'de.evoal.optimisation.core';
  *       'value' : real;
  *   }
  *
- * A tree may contain every concrete subtype of 'expression' of the loaded modules; the builder
- *   draws them uniformly.
+ * A tree may contain every concrete subtype of 'expression' of the loaded modules. The builder
+ *   draws them uniformly, and 'variable' once per input, so a terminal is a variable as often
+ *   as in Koza (1990, sec. 3.3). The types are sorted by their qualified names, so the place of
+ *   'variable' among the terminals follows that order, e.g.
+ *   de.evoal.optimisation.gp.genetic-programming.variable before gp-example.c, and the trees of
+ *   a seed depend on it.
  */
 module de.evoal.optimisation.gp.'genetic-programming' {
     /**
@@ -94,11 +104,11 @@ module de.evoal.optimisation.gp.'genetic-programming' {
     }
 
     /**
-     * The square root of the absolute value of an expression. Poli, Langdon and McPhee (2008,
-     *   sec. 3.2.1) name protected square roots without defining one; the absolute value is
-     *   EvoAl's choice.
+     * The square root of the absolute value of an expression, the protected square root of Koza
+     *   (1990, sec. 4.8, p. 56, the function SRT, and sec. 5.2, p. 90). Poli, Langdon and McPhee
+     *   (2008, sec. 3.2.1) name protected square roots as well.
      */
-    @Literature { keys := ["poli2008field"]; }
+    @Literature { keys := ["koza1990genetic", "poli2008field"]; }
     type 'protected-square-root' extends 'expression' {
         /**
          * The radicand.
@@ -123,15 +133,25 @@ module de.evoal.optimisation.gp.'genetic-programming' {
     }
 
     /**
-     * Abstract base type of the input variables of an expression, a terminal. The problem
-     *   declares one subtype without attributes per variable; 'symbolic-regression-fitness'
-     *   binds each of them to an input data.
+     * An input variable of an expression, a terminal ("named variables", Poli, Langdon and
+     *   McPhee 2008, sec. 3.1). Its 'input' names an attribute of the type of the 'inputs' of
+     *   the problem data 'symbolic-regression', and the variable takes the value of that
+     *   attribute in a fitness case. The builder draws the name among the attributes. There are
+     *   no subtypes of 'variable': the inputs are the attributes of the type of the 'inputs'.
      */
-    abstract type variable extends 'expression' {}
+    type variable extends 'expression' {
+        /**
+         * The name of the input, an attribute of the type of the 'inputs' of the problem data,
+         *   e.g. "x0". The name is a string until models support references to attributes
+         *   (#309).
+         */
+        @AttributeName { 'problem-data' := "inputs"; }
+        'input' : string;
+    }
 
     /**
      * Abstract base type of the constants of an expression, a terminal. The problem declares
-     *   the subtypes; each has exactly one real attribute 'value' with its boundaries and
+     *   the subtypes, each with exactly one real attribute 'value' with its boundaries and
      *   scale. A constant is an ephemeral random constant: its value is drawn when the tree is
      *   built and changed only by mutation (Poli, Langdon and McPhee 2008, sec. 3.1). A fixed
      *   constant (e.g. pi) has equal boundaries.
@@ -140,24 +160,50 @@ module de.evoal.optimisation.gp.'genetic-programming' {
     abstract type constant extends 'expression' {}
 
     /**
-     * Binds a variable type to the data that holds its value, a column of the reference table
-     *   of 'symbolic-regression-fitness'.
+     * The data of a symbolic regression problem, given with the problem: the inputs, the
+     *   fitness cases and the target.
+     *
+     *   given 'symbolic-regression' {
+     *       inputs := data 'inputs';
+     *       'fitness-cases' := "gp-example-function-data.csv";
+     *       'target' := data 'y0';
+     *   }
+     *
+     * At the start of every run its provider reads the fitness cases and checks every row
+     *   against the annotations of the type of the 'inputs': the annotations of each attribute
+     *   on its value, e.g. the boundaries, and the annotations of the type on the row, e.g. a
+     *   @MultiVariateConstraint. The severity of the violated annotation decides: with error the
+     *   run stops and names the file, the row and the annotation, with warning the row is kept,
+     *   and one warning per violated annotation gives the number of kept rows, the first of them
+     *   and the first violation. The fitness cases are part of the problem, so a row is never
+     *   dropped, unlike in 'constraint-validation', which filters generated data.
      */
-    type 'variable-binding' {
+    type 'symbolic-regression' extends 'problem-data' {
         /**
-         * An instance of the variable type, e.g. x0 {}.
+         * The structured data of the inputs, e.g. data 'inputs' of instance 'regression-inputs'.
+         *   Every attribute of its type is an input, a single numeric value, and a variable
+         *   names it.
          */
-        variable : instance variable;
+        inputs : data;
 
         /**
-         * The data that holds the value of the variable.
+         * The file of the fitness cases, a table with a column per input and a column of the
+         *   target, named by the attributes of the type of the 'inputs' and by the 'target'
+         *   (e.g. a CSV file with the header "x0,y0"). The reader is chosen by the file
+         *   extension.
          */
-        'data' : data;
+        'fitness-cases' : string;
+
+        /**
+         * The numeric data of the target, the value that an expression should compute in a
+         *   fitness case. No input may have its name.
+         */
+        'target' : data;
     }
 
     /**
-     * The error measure of a regression over the n rows of a reference table, with the
-     *   targets y and the predictions f(x).
+     * The error measure of a regression over the n fitness cases, with the targets y and the
+     *   predictions f(x).
      *   'sum-of-absolute-errors': the sum of |y - f(x)| (the fitness of the symbolic regression
      *     example of Poli, Langdon and McPhee 2008, sec. 4.1).
      *   'mean-squared-error': the sum of (y - f(x))^2 divided by n.
@@ -165,17 +211,16 @@ module de.evoal.optimisation.gp.'genetic-programming' {
     nominal enum 'regression-error' ( 'sum-of-absolute-errors', 'mean-squared-error' );
 
     /**
-     * The error of an expression on a reference table (symbolic regression): the expression is
-     *   evaluated on every row with the values of its variables and compared with the target
-     *   by the error 'measure'. The 'error' gets the value; the problem minimises it. A
-     *   non-finite prediction gives a non-finite error, which the comparators rank worst
-     *   when the error is minimised.
+     * The error of an expression on the fitness cases of the problem data 'symbolic-regression'
+     *   (symbolic regression): the expression is evaluated on every fitness case with the values
+     *   of its inputs and compared with the target by the error 'measure'. The 'error' gets the
+     *   value, and the problem minimises it. A non-finite prediction gives a non-finite error,
+     *   which the comparators rank worst when the error is minimised.
      *
-     * When the function is loaded, it checks that every concrete subtype of 'expression' of
-     *   the loaded modules is a function of this module, a variable or a constant, that every
-     *   concrete variable type has exactly one binding, that every constant type has exactly
-     *   one real attribute 'value', and that the reference table has a value of every bound
-     *   data and of the 'output' in every row. The function is deterministic.
+     * When the function is loaded, it checks that the problem gives 'symbolic-regression' data
+     *   and that every concrete subtype of 'expression' of the loaded modules is a function of
+     *   this module, 'variable' or a constant, and that every constant type has exactly one real
+     *   attribute 'value'. The function is deterministic.
      */
     @Literature { keys := ["koza1992genetic", "poli2008field"]; }
     type 'symbolic-regression-fitness' extends 'fitness-function' {
@@ -183,23 +228,6 @@ module de.evoal.optimisation.gp.'genetic-programming' {
          * The structured search data with the expression ('data f of instance expression').
          */
         function : data;
-
-        /**
-         * The bindings of the variable types to the data with their values.
-         */
-        @MinimumNumberOfElements { bound := 1; }
-        input : array instance 'variable-binding';
-
-        /**
-         * The data with the target value of a row.
-         */
-        output : data;
-
-        /**
-         * The reference table, a file with the bound data and the 'output' as columns, named
-         *   by the data (e.g. a CSV file with the header "x0,y0").
-         */
-        reference : string;
 
         /**
          * The numeric optimisation data that gets the error.
@@ -214,7 +242,8 @@ module de.evoal.optimisation.gp.'genetic-programming' {
 
     /**
      * Fails a new candidate (including the initial candidates) whose expression uses fewer
-     *   than 'count' different variable types, e.g. a constant expression.
+     *   than 'count' different inputs, e.g. a constant expression. A 'count' above the number of
+     *   inputs of the problem stops the run at its start, since no expression could pass.
      *
      * Check point: new candidates. Reactions: 'warn', 'replace', 'resample'.
      */
@@ -225,7 +254,7 @@ module de.evoal.optimisation.gp.'genetic-programming' {
         model : data;
 
         /**
-         * The smallest number of different variable types the expression uses.
+         * The smallest number of different inputs the expression uses.
          */
         @LowerBoundary { boundary := 1; }
         count : int := 1;

@@ -39,18 +39,26 @@ import de.evoal.core.api.dynamic.DynamicArrays;
  *   alternative) has no finite minimal depth and cannot be built.
  * <p>
  * The tables also collect the problems that keep a model from being built (see
- *   {@link #problems()}): attributes whose values cannot be drawn, multi-valued features
- *   without upper bound, multi-dimensional arrays, non-containment references, abstract types
- *   without concrete subtype and classes that cannot terminate.
+ *   {@link #problems()}): attributes whose values cannot be drawn (also a string attribute
+ *   marked with {@code @AttributeName} that gets no names in the run, and a marked attribute
+ *   that is no string, see {@link ValueDrawer#problemOf}), multi-valued features without upper
+ *   bound, multi-dimensional arrays, non-containment references, abstract types without
+ *   concrete subtype and classes that cannot terminate.
  * <p>
  * {@link #withWeights} gives the tables without the classes that the {@link SubtypeWeights}
  *   exclude, so the minimal depths and sizes only count the classes a builder may create.
+ *   {@link #defaultWeightOf} gives the weight of a class that the weights do not name.
  */
 public final class ModelTypes {
     /**
      * The depth or size of a tree that is not bounded (or not reachable).
      */
     public static final int UNBOUNDED = Integer.MAX_VALUE;
+
+    /**
+     * The weight of a class that is not weighted by its names.
+     */
+    private static final double DEFAULT_WEIGHT = 1.0;
 
     /**
      * The size of a tree that cannot be built: large enough to never fit a budget, small enough
@@ -67,6 +75,11 @@ public final class ModelTypes {
      * The maximal depth of a tree per concrete class.
      */
     private final Map<EClass, Integer> maximumDepths = new HashMap<>();
+
+    /**
+     * The default weight per concrete class, computed when first needed.
+     */
+    private final Map<EClass, Double> defaultWeights = new ConcurrentHashMap<>();
 
     /**
      * The minimal depth of a tree per concrete class.
@@ -218,6 +231,53 @@ public final class ModelTypes {
                             .map(EReference::getEReferenceType)
                             .filter(type -> !DynamicArrays.isArrayClass(type))
                             .toList();
+    }
+
+    /**
+     * The weight of a class when the builder chooses the concrete class of a place and the
+     *   {@link SubtypeWeights} name neither the class nor a supertype: the number of names if
+     *   the only attribute of the class is a single-valued one marked with {@code @AttributeName}
+     *   that gets names in the run ({@link ValueDrawer#namesOf}), else 1.
+     *   So a variable of genetic programming with n inputs counts like n terminals, as in Koza
+     *   1990 (sec. 3.3) and Poli, Langdon and McPhee 2008 (Algorithm 2.1), and a class with
+     *   further attributes, e.g. a comparison with a threshold, counts once. Containments do
+     *   not count. With a single name every class has the weight 1.
+     *
+     * @param concrete A concrete class of the models.
+     * @return The default weight, at least 1.
+     */
+    public double defaultWeightOf(final @NonNull EClass concrete) {
+        return defaultWeights.computeIfAbsent(concrete, this::computeDefaultWeight);
+    }
+
+    private double computeDefaultWeight(final EClass concrete) {
+        final List<EAttribute> attributes = ModelFeatures.of(concrete)
+                                                         .stream()
+                                                         .filter(EAttribute.class::isInstance)
+                                                         .map(EAttribute.class::cast)
+                                                         .toList();
+        if(attributes.size() != 1) {
+            return DEFAULT_WEIGHT;
+        }
+
+        final EAttribute only = attributes.getFirst();
+        if(only.isMany()) {
+            return DEFAULT_WEIGHT;
+        }
+
+        final List<String> names = values.namesOf(only);
+
+        return names.isEmpty() ? DEFAULT_WEIGHT : names.size();
+    }
+
+    /**
+     * @param candidates Concrete classes of the models.
+     * @return {@code true} if every candidate has the default weight 1, so a builder without
+     *   {@link SubtypeWeights} draws them uniformly.
+     */
+    public boolean haveUnitDefaultWeights(final @NonNull Collection<EClass> candidates) {
+        return candidates.stream()
+                         .allMatch(candidate -> defaultWeightOf(candidate) == DEFAULT_WEIGHT);
     }
 
     /**
@@ -373,10 +433,9 @@ public final class ModelTypes {
         }
 
         if(feature instanceof EAttribute attribute) {
-            final String attributeName = attribute.getName();
+            final String subject = "'" + name + "'";
 
-            return values.problemOf(attribute)
-                         .map(problem -> problem.replace("'" + attributeName + "'", "'" + name + "'"));
+            return values.problemOf(attribute, subject);
         }
 
         if(!isContainment(feature)) {

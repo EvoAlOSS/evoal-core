@@ -252,10 +252,10 @@ public class EClassProvider {
 
     /**
      * Returns a class for data that a configuration names but that belongs to no space of the
-     *   problem, e.g. the columns of a reference table of a fitness function
-     *   ({@code data 'x0'}). Its attributes let the configuration refer to the data and a
-     *   reader read it. The class is not cached: the caller passes only data without a
-     *   feature, so no data gets two features.
+     *   problem, e.g. the inputs and the target of the fitness cases of a symbolic regression
+     *   ({@code data 'inputs'} and {@code data 'y0'} in {@code given}). Its features let the
+     *   configuration refer to the data and a reader read it. The class is not cached: the caller
+     *   passes only data without a feature, so no data gets two features.
      *
      * @param descriptions The data descriptions, in the order of their first use.
      * @return The newly created class.

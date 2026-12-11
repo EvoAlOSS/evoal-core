@@ -9,6 +9,14 @@
     "function" : {
       "type" : "de.evoal.optimisation.core.unknown-function",
       "attributes" : { }
+    },
+    "problemData" : {
+      "type" : "de.evoal.optimisation.gp.genetic-programming.symbolic-regression",
+      "attributes" : {
+        "inputs" : "inputs",
+        "fitness-cases" : "gp-example-function-data.csv",
+        "target" : "y0"
+      }
     }
   },
   "algorithm" : {
@@ -33,18 +41,6 @@
         "type" : "de.evoal.optimisation.gp.genetic-programming.symbolic-regression-fitness",
         "attributes" : {
           "function" : "regression-function",
-          "input" : [ {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.variable-binding",
-            "attributes" : {
-              "variable" : {
-                "type" : "gp-example.x",
-                "attributes" : { }
-              },
-              "data" : "x0"
-            }
-          } ],
-          "output" : "y0",
-          "reference" : "gp-example-function-data.csv",
           "error" : "error",
           "measure" : "sum-of-absolute-errors"
         }

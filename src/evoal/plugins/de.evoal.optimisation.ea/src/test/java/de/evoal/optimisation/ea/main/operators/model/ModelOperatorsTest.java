@@ -1,13 +1,17 @@
 package de.evoal.optimisation.ea.main.operators.model;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
@@ -19,6 +23,10 @@ import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.models.v202704.core.Configuration;
+import de.evoal.models.v202704.core.CorePackage;
+import de.evoal.models.v202704.optimisation.model.ModelFactory;
+import de.evoal.models.v202704.optimisation.model.Problem;
 
 import de.evoal.optimisation.api.builder.AttributeSlots;
 import de.evoal.optimisation.api.builder.AttributeSlots.Slot;
@@ -26,6 +34,8 @@ import de.evoal.optimisation.api.builder.BuildSettings;
 import de.evoal.optimisation.api.builder.ModelTrees;
 import de.evoal.optimisation.api.builder.SubtypeWeights;
 import de.evoal.optimisation.api.builder.TreeMethod;
+import de.evoal.optimisation.api.models.AttributeNameMarks;
+import de.evoal.optimisation.api.models.AttributeNames;
 import de.evoal.optimisation.ea.Candidates;
 import de.evoal.optimisation.ea.ModelSpace;
 import de.evoal.optimisation.ea.api.genotype.BoundaryHandling;
@@ -43,12 +53,15 @@ import de.evoal.optimisation.ea.test.PolicyRotation;
 
 /**
  * The value mutations on models and the structural operators of a model chromosome, on the
- *   policy types of the 2048 example and on recursive terms.
+ *   policy types of the 2048 example, on recursive terms and on terms whose variables name the
+ *   inputs of the problem ({@code @AttributeName}).
  */
 public class ModelOperatorsTest {
     private static final int MODELS = 300;
 
     private static final String POLICY = "de/evoal/optimisation/ea/test/models/policy.dl";
+
+    private static final String NAMES = "de/evoal/optimisation/ea/test/models/names.dl";
 
     private static final String TERMS = "de/evoal/optimisation/ea/test/models/terms.dl";
 
@@ -473,6 +486,102 @@ public class ModelOperatorsTest {
             // then
             Assertions.assertNotSame(genes.root(0), decoded.getFirst());
             Assertions.assertTrue(EcoreUtil.equals(genes.root(0), decoded.getFirst()));
+        }
+    }
+    @Nested
+    @DisplayName("given terms whose variables name the inputs x0, x1 and x2 of the problem")
+    class NamedInputs {
+        private static final Set<Object> INPUTS = Set.of("x0", "x1", "x2");
+
+        private final ModelSpace space = new ModelSpace(NAMES, "plus", true, namesOfTheInputs());
+
+        private final ModelChromosome chromosome = space.chromosome(BoundaryHandling.STICK);
+
+        private final List<EObject> models = space.models(new TreeMethod.RampedHalfAndHalf(2, 4), null, MODELS, 21);
+
+        /**
+         * @return The names of the problem whose data gives 'test-inputs' as its inputs.
+         */
+        private static AttributeNames namesOfTheInputs() {
+            final DynamicEClassProvider dynamicClasses = new DynamicEClassProvider();
+            dynamicClasses.registerPackage(CorePackage.eINSTANCE);
+            final DefinitionModule module = LanguageHelper.loadFromClasspath(NAMES);
+            final EClass regression = dynamicClasses.toEClass(module.getTypes().getFirst());
+            final EClass inputsType = dynamicClasses.toEClass(module.getTypes().get(1));
+
+            final EReference inputs = EcoreFactory.eINSTANCE.createEReference();
+            inputs.setName("inputs");
+            inputs.setEType(inputsType);
+            inputs.setContainment(true);
+            final Configuration data = (Configuration) EcoreUtil.create(regression);
+            data.eSet(regression.getEStructuralFeature("inputs"), inputs);
+
+            final Problem problem = ModelFactory.eINSTANCE.createProblem();
+            problem.setName("regression");
+            problem.setProblemData(data);
+
+            return new AttributeNames(problem, new AttributeNameMarks());
+        }
+
+        private static List<Slot> inputSlots(final ModelGenes genes) {
+            return genes.slots(slot -> "input".equals(slot.attribute().getName()));
+        }
+
+        @Test
+        public void randomResetAppliesToTheMarkedAttribute() {
+            // then
+            Assertions.assertDoesNotThrow(() -> new RandomResetMutation(1.0, Double.NaN).check(chromosome));
+        }
+
+        @Test
+        public void randomResetRedrawsTheNamesFromTheInputs() {
+            // given
+            final RandomResetMutation mutation = new RandomResetMutation(1.0, 1.0);
+            final RandomGenerator random = ModelSpace.random(22);
+
+            // when / then
+            final Set<Object> drawn = new HashSet<>();
+            long changed = 0;
+            for(final ModelGenes genes : genes(chromosome, models)) {
+                final List<Object> before = inputSlots(genes).stream()
+                                                             .map(Slot::get)
+                                                             .toList();
+                Assertions.assertTrue(INPUTS.containsAll(before), "built " + before);
+
+                mutation.mutate(genes, 1.0, random);
+                final List<Object> after = inputSlots(genes).stream()
+                                                            .map(Slot::get)
+                                                            .toList();
+                Assertions.assertTrue(INPUTS.containsAll(after), "mutated " + after);
+                drawn.addAll(after);
+                for(int i = 0; i < before.size(); ++i) {
+                    changed += before.get(i).equals(after.get(i)) ? 0 : 1;
+                }
+            }
+            Assertions.assertEquals(INPUTS, drawn);
+            Assertions.assertTrue(changed > 0, "no name changed");
+        }
+
+        @Test
+        public void randomResetWithoutTheSameValueChangesEveryName() {
+            // given
+            final RandomResetMutation mutation = new RandomResetMutation(1.0, 1.0, false);
+            final RandomGenerator random = ModelSpace.random(23);
+
+            // when / then
+            for(final ModelGenes genes : genes(chromosome, models)) {
+                final List<Object> before = inputSlots(genes).stream()
+                                                             .map(Slot::get)
+                                                             .toList();
+                mutation.mutate(genes, 1.0, random);
+                final List<Object> after = inputSlots(genes).stream()
+                                                            .map(Slot::get)
+                                                            .toList();
+                for(int i = 0; i < before.size(); ++i) {
+                    Assertions.assertNotEquals(before.get(i), after.get(i));
+                    Assertions.assertTrue(INPUTS.contains(after.get(i)), "mutated " + after.get(i));
+                }
+            }
         }
     }
 }

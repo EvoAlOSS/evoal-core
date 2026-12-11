@@ -7,127 +7,312 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+
+import de.evoal.core.api.dynamic.DynamicEClassProvider;
 
 import de.evoal.optimisation.gp.Expressions;
 
 /**
- * The evaluation of expressions built from the library and the terminals x0, x1 and c.
+ * The evaluation of expressions built from the library, the variables of the inputs x0 and x1
+ *   and the constant c.
  */
 public class ExpressionEvaluatorTest {
+    /**
+     * The functions of the library.
+     */
+    private static final Map<String, ExpressionFunction> FUNCTIONS = ExpressionFunctions.standard();
+
     private final Expressions expressions = new Expressions("de/evoal/optimisation/gp/test/terms.dl");
 
-    private final ExpressionEvaluator evaluator = new ExpressionEvaluator(ExpressionFunctions.standard(),
-                                                                          Map.of(expressions.test("x0"), 0,
-                                                                                 expressions.test("x1"), 1));
+    /**
+     * The inputs x0 and x1 in this order.
+     */
+    private final Map<String, Integer> inputs = Map.of("x0", 0, "x1", 1);
 
-    private double evaluate(final EObject root, final double x0, final double x1) {
-        return evaluator.evaluate(root, new double[] {x0, x1});
-    }
+    private final ExpressionEvaluator evaluator = new ExpressionEvaluator(FUNCTIONS, inputs);
 
-    @Test
-    public void everyFunctionIsEvaluated() {
-        // given
+    /**
+     * @return The function of the variables of x0 and x1, e.g. {@code x0 + x1}.
+     */
+    private EObject functionOfTheInputs(final String function) {
         final EObject x0 = expressions.variable("x0");
         final EObject x1 = expressions.variable("x1");
 
-        // then
-        Assertions.assertEquals(5.0, evaluate(expressions.function("plus", expressions.variable("x0"), expressions.variable("x1")), 2, 3));
-        Assertions.assertEquals(-1.0, evaluate(expressions.function("minus", expressions.variable("x0"), expressions.variable("x1")), 2, 3));
-        Assertions.assertEquals(6.0, evaluate(expressions.function("multiply", expressions.variable("x0"), expressions.variable("x1")), 2, 3));
-        Assertions.assertEquals(0.5, evaluate(expressions.function("protected-division", x0, x1), 1, 2));
-        Assertions.assertEquals(3.0, evaluate(expressions.function("protected-square-root", expressions.constant("c", 9.0)), 0, 0));
-        Assertions.assertEquals(8.0, evaluate(expressions.function("protected-power", expressions.variable("x0"),
-                                                                   expressions.variable("x1")), 2, 3));
+        return expressions.function(function, x0, x1);
     }
 
-    @Test
-    public void aTreeCombinesItsSubtrees() {
-        // given: 5 * x0 * x0 * x0 + 42
-        final EObject cube = expressions.function("multiply", expressions.variable("x0"),
-                                                  expressions.function("multiply", expressions.variable("x0"),
-                                                                       expressions.variable("x0")));
-        final EObject root = expressions.function("plus",
-                                                  expressions.function("multiply", expressions.constant("c", 5.0), cube),
-                                                  expressions.constant("c", 42.0));
+    /**
+     * @return The value of the expression for the given inputs.
+     */
+    private double valueOf(final EObject root, final double x0, final double x1) {
+        final double[] row = {x0, x1};
 
-        // when
-        final ExpressionEvaluator.CompiledExpression compiled = evaluator.compile(root);
-
-        // then
-        Assertions.assertEquals(42.0, compiled.evaluate(new double[] {0, 0}));
-        Assertions.assertEquals(-4999999958.0, compiled.evaluate(new double[] {-1000, 0}));
-        Assertions.assertEquals(82.0, compiled.evaluate(new double[] {2, 7}));
+        return evaluator.evaluate(root, row);
     }
 
-    @Test
-    public void theProtectedFunctionsAreDefinedEverywhere() {
-        // then: protected division by 0
-        final EObject division = expressions.function("protected-division", expressions.variable("x0"), expressions.variable("x1"));
-        Assertions.assertEquals(1.0, evaluate(division, 7, 0));
-        Assertions.assertEquals(1.0, evaluate(division, 0, 0));
-        Assertions.assertEquals(1.0, evaluate(division, 7, -0.0));
+    @Nested
+    @DisplayName("given the functions of the library on the inputs x0 and x1")
+    class GivenTheFunctions {
+        @Test
+        public void anOverflowOfOtherFunctionsIsKept() {
+            // given
+            final EObject product = functionOfTheInputs("multiply");
 
-        // then: the root of a negative number is the root of its absolute value
-        final EObject root = expressions.function("protected-square-root", expressions.variable("x0"));
-        Assertions.assertEquals(2.0, evaluate(root, -4, 0));
+            // when
+            final double value = valueOf(product, 1e200, 1e200);
 
-        // then: |base|^exponent, 1 if the power is not finite
-        final EObject power = expressions.function("protected-power", expressions.variable("x0"), expressions.variable("x1"));
-        Assertions.assertEquals(2.0, evaluate(power, -8, 1.0 / 3.0), 1e-12);
-        Assertions.assertEquals(1.0, evaluate(power, 0, -1), "0^-1 is infinite");
-        Assertions.assertEquals(1.0, evaluate(power, 10, 400), "10^400 overflows");
-        Assertions.assertEquals(1.0, evaluate(power, 5, 0));
+            // then
+            Assertions.assertEquals(Double.POSITIVE_INFINITY, value);
+        }
+
+        @Test
+        public void everyFunctionIsEvaluated() {
+            // given
+            final EObject plus = functionOfTheInputs("plus");
+            final EObject minus = functionOfTheInputs("minus");
+            final EObject multiply = functionOfTheInputs("multiply");
+            final EObject division = functionOfTheInputs("protected-division");
+            final EObject power = functionOfTheInputs("protected-power");
+            final EObject nine = expressions.constant("c", 9.0);
+            final EObject root = expressions.function("protected-square-root", nine);
+
+            // when
+            final double sum = valueOf(plus, 2, 3);
+            final double difference = valueOf(minus, 2, 3);
+            final double product = valueOf(multiply, 2, 3);
+            final double quotient = valueOf(division, 1, 2);
+            final double powerValue = valueOf(power, 2, 3);
+            final double rootValue = valueOf(root, 0, 0);
+
+            // then
+            Assertions.assertEquals(5.0, sum);
+            Assertions.assertEquals(-1.0, difference);
+            Assertions.assertEquals(6.0, product);
+            Assertions.assertEquals(0.5, quotient);
+            Assertions.assertEquals(8.0, powerValue);
+            Assertions.assertEquals(3.0, rootValue);
+        }
+
+        @Test
+        public void theProtectedDivisionByZeroIsOne() {
+            // given
+            final EObject division = functionOfTheInputs("protected-division");
+
+            // when
+            final double byZero = valueOf(division, 7, 0);
+            final double zeroByZero = valueOf(division, 0, 0);
+            final double byNegativeZero = valueOf(division, 7, -0.0);
+
+            // then
+            Assertions.assertEquals(1.0, byZero);
+            Assertions.assertEquals(1.0, zeroByZero);
+            Assertions.assertEquals(1.0, byNegativeZero);
+        }
+
+        @Test
+        public void theProtectedPowerIsTheAbsoluteBaseToTheExponentOrOneIfItIsNotFinite() {
+            // given
+            final EObject power = functionOfTheInputs("protected-power");
+
+            // when
+            final double cubeRoot = valueOf(power, -8, 1.0 / 3.0);
+            final double infinite = valueOf(power, 0, -1);
+            final double overflow = valueOf(power, 10, 400);
+            final double zeroExponent = valueOf(power, 5, 0);
+
+            // then
+            Assertions.assertEquals(2.0, cubeRoot, 1e-12);
+            Assertions.assertEquals(1.0, infinite, "0^-1 is infinite");
+            Assertions.assertEquals(1.0, overflow, "10^400 overflows");
+            Assertions.assertEquals(1.0, zeroExponent);
+        }
+
+        @Test
+        public void theProtectedSquareRootOfANegativeNumberIsTheRootOfItsAbsoluteValue() {
+            // given
+            final EObject x0 = expressions.variable("x0");
+            final EObject root = expressions.function("protected-square-root", x0);
+
+            // when
+            final double value = valueOf(root, -4, 0);
+
+            // then
+            Assertions.assertEquals(2.0, value);
+        }
     }
 
-    @Test
-    public void anOverflowOfOtherFunctionsIsKept() {
-        // given
-        final EObject product = expressions.function("multiply", expressions.variable("x0"), expressions.variable("x1"));
+    @Nested
+    @DisplayName("given the tree 5 * x0 * x0 * x0 + 42")
+    class GivenATree {
+        private final EObject root;
 
-        // then
-        Assertions.assertEquals(Double.POSITIVE_INFINITY, evaluate(product, 1e200, 1e200));
+        GivenATree() {
+            final EObject innerSquare = squareOf("x0");
+            final EObject x0 = expressions.variable("x0");
+            final EObject cube = expressions.function("multiply", x0, innerSquare);
+            final EObject five = expressions.constant("c", 5.0);
+            final EObject scaled = expressions.function("multiply", five, cube);
+            final EObject fortyTwo = expressions.constant("c", 42.0);
+            root = expressions.function("plus", scaled, fortyTwo);
+        }
+
+        /**
+         * @return The square of the variable of the input.
+         */
+        private EObject squareOf(final String input) {
+            final EObject left = expressions.variable(input);
+            final EObject right = expressions.variable(input);
+
+            return expressions.function("multiply", left, right);
+        }
+
+        @Test
+        public void theTreeCombinesItsSubtrees() {
+            // when
+            final ExpressionEvaluator.CompiledExpression compiled = evaluator.compile(root);
+            final double atZero = compiled.evaluate(new double[] {0, 0});
+            final double atMinusThousand = compiled.evaluate(new double[] {-1000, 0});
+            final double atTwo = compiled.evaluate(new double[] {2, 7});
+
+            // then
+            Assertions.assertEquals(42.0, atZero);
+            Assertions.assertEquals(-4999999958.0, atMinusThousand);
+            Assertions.assertEquals(82.0, atTwo);
+        }
     }
 
-    @Test
-    public void theLibraryAndTheTerminalsHaveNoProblems() {
-        // given
-        final EClass root = expressions.library("expression");
-        final List<EClass> types = expressions.dynamicClasses().concreteSubclassesOf(root);
+    @Nested
+    @DisplayName("given variables of the inputs x0 and x1")
+    class GivenVariables {
+        @Test
+        public void aVariableOfAnUnknownInputCannotBeCompiled() {
+            // given
+            final EObject unknown = expressions.variable("x9");
 
-        // then
-        Assertions.assertEquals(9, types.size(), "six functions, two variables and a constant");
-        Assertions.assertEquals(List.of(), evaluator.problemsOf(types));
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> evaluator.compile(unknown));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals("A variable names the input 'x9', but the inputs are x0, x1.", message);
+        }
+
+        @Test
+        public void aVariableTakesTheValueOfTheInputItNames() {
+            // given
+            final Map<String, Integer> swappedInputs = Map.of("x1", 0, "x0", 1);
+            final ExpressionEvaluator swapped = new ExpressionEvaluator(FUNCTIONS, swappedInputs);
+            final EObject x0 = expressions.variable("x0");
+            final EObject x1 = expressions.variable("x1");
+            final EObject difference = functionOfTheInputs("minus");
+            final double[] row = {2, 3};
+
+            // when
+            final double x0Value = valueOf(x0, 2, 3);
+            final double x1Value = valueOf(x1, 2, 3);
+            final double inOrder = evaluator.evaluate(difference, row);
+            final double inSwappedOrder = swapped.evaluate(difference, row);
+
+            // then
+            Assertions.assertEquals(2.0, x0Value);
+            Assertions.assertEquals(3.0, x1Value);
+            Assertions.assertEquals(-1.0, inOrder);
+            Assertions.assertEquals(1.0, inSwappedOrder);
+        }
+
+        @Test
+        public void aVariableWithoutInputCannotBeCompiled() {
+            // given
+            final EClass variable = expressions.library("variable");
+            final EObject unnamed = expressions.node(variable);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> evaluator.compile(unnamed));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals("A variable names no input.", message);
+        }
     }
 
-    @Test
-    public void anUnboundVariableIsAProblem() {
-        // given
-        final ExpressionEvaluator onlyX0 = new ExpressionEvaluator(ExpressionFunctions.standard(),
-                                                                   Map.of(expressions.test("x0"), 0));
-        final List<EClass> types = expressions.dynamicClasses().concreteSubclassesOf(expressions.library("expression"));
+    @Nested
+    @DisplayName("given the types of terms.dl: the library, the variable and the constant c")
+    class GivenTheTypesOfTheTerms {
+        @Test
+        public void theLibraryAndTheTerminalsHaveNoProblems() {
+            // given
+            final EClass root = expressions.library("expression");
+            final DynamicEClassProvider classes = expressions.dynamicClasses();
+            final List<EClass> types = classes.concreteSubclassesOf(root);
 
-        // then
-        Assertions.assertEquals(List.of("the variable type de.evoal.optimisation.gp.test.terms.x1 has no binding"),
-                                onlyX0.problemsOf(types));
-        final IllegalArgumentException failure = Assertions.assertThrows(IllegalArgumentException.class,
-                                                                         () -> onlyX0.compile(expressions.variable("x1")));
-        Assertions.assertTrue(failure.getMessage().contains("neither a bound variable"), failure.getMessage());
+            // when
+            final List<String> problems = evaluator.problemsOf(types);
+
+            // then
+            final int numberOfTypes = types.size();
+            final boolean hasNoProblems = problems.isEmpty();
+            Assertions.assertEquals(8, numberOfTypes, "six functions, the variable and a constant");
+            Assertions.assertTrue(hasNoProblems, problems::toString);
+        }
     }
 
-    @Test
-    public void unknownFunctionsAndConstantsWithoutRealValueAreProblems() {
-        // given
-        final Expressions broken = new Expressions("de/evoal/optimisation/gp/test/broken.dl");
-        final ExpressionEvaluator brokenEvaluator = new ExpressionEvaluator(ExpressionFunctions.standard(),
-                                                                            Map.of(broken.test("x0"), 0));
-        final List<EClass> types = List.of(broken.test("x0"), broken.test("integer-constant"), broken.test("sine"));
+    @Nested
+    @DisplayName("given the types of broken.dl: a subtype of variable, an integer constant and a function without "
+                 + "implementation")
+    class GivenBrokenTypes {
+        /**
+         * The hint for the subtype of variable after its start.
+         */
+        private static final String HINT = " de.evoal.optimisation.gp.test.broken.x0 extends variable, but the "
+                                           + "inputs are no subtypes of variable any more: declare them as attributes "
+                                           + "of the type of the 'inputs' of the problem data 'symbolic-regression' "
+                                           + "('given' in the OL file), and the variable names its input by its "
+                                           + "'input'";
 
-        // then
-        Assertions.assertEquals(List.of("the constant type de.evoal.optimisation.gp.test.broken.integer-constant needs exactly "
-                                        + "one real attribute 'value'",
-                                        "the type de.evoal.optimisation.gp.test.broken.sine is neither a variable, a constant "
-                                        + "nor a function"),
-                                brokenEvaluator.problemsOf(types));
+        private final Expressions broken = new Expressions("de/evoal/optimisation/gp/test/broken.dl");
+
+        private final Map<String, Integer> brokenInputs = Map.of("x0", 0);
+
+        private final ExpressionEvaluator brokenEvaluator = new ExpressionEvaluator(FUNCTIONS, brokenInputs);
+
+        @Test
+        public void aSubtypeOfVariableCannotBeCompiled() {
+            // given
+            final EClass subtype = broken.test("x0");
+            final EObject variable = broken.node(subtype);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> brokenEvaluator.compile(variable));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals("The type" + HINT + ".", message);
+        }
+
+        @Test
+        public void aSubtypeOfVariableUnknownFunctionsAndConstantsWithoutRealValueAreProblems() {
+            // given
+            final EClass subtype = broken.test("x0");
+            final EClass integerConstant = broken.test("integer-constant");
+            final EClass sine = broken.test("sine");
+            final List<EClass> types = List.of(subtype, integerConstant, sine);
+
+            // when
+            final List<String> problems = brokenEvaluator.problemsOf(types);
+
+            // then
+            final List<String> expected = List.of("the type" + HINT,
+                                                  "the constant type de.evoal.optimisation.gp.test.broken."
+                                                  + "integer-constant needs exactly one real attribute 'value'",
+                                                  "the type de.evoal.optimisation.gp.test.broken.sine is neither a "
+                                                  + "variable, a constant nor a function");
+            Assertions.assertEquals(expected, problems);
+        }
     }
 }

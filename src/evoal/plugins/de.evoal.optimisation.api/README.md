@@ -9,7 +9,8 @@ eight parts an algorithm, step, function or listener author works with:
 - the **run kernel** (`de.evoal.optimisation.api.run`): executes a template and records
   the memory model,
 - the **problem data** (`de.evoal.optimisation.api.model`): the data that a problem gives
-  with `given` and the provider that prepares it for each run,
+  with `given`, the provider that prepares it for each run and the names of its attributes
+  that marked string attributes of models take,
 - the **fitness pipeline** (`de.evoal.optimisation.api.fitness`): turns the objectives of
   a candidate into the fitness the comparator compares,
 - the **constraints** (`de.evoal.optimisation.api.constraints`): how the constraints of
@@ -131,7 +132,7 @@ its class.
 ## Problem data
 
 A problem can give data of its own with the optional clause `given`, e.g. the graph of a
-routing problem or the reference table of a regression. The data is one object of a DL type
+routing problem or the fitness cases of a symbolic regression. The data is one object of a DL type
 that extends `'problem-data'` ([core.dl](src/main/resources/de/evoal/optimisation/core.dl)).
 A plugin or the DL module of the user defines the type. The type `'tsp-graph'` below is an
 example and not part of EvoAl:
@@ -205,7 +206,9 @@ public class TspGraphProvider extends AbstractProblemDataProvider {
 
 Components inject the concrete class, e.g. `@Inject TspGraphProvider graph;`, and get the
 instance of their run. The threads that evaluate the candidates of a run share it, so the
-prepared data must not change after `prepare`.
+prepared data must not change after `prepare`. A provider of EvoAl is `SymbolicRegressionData`
+of the genetic programming plugin, which reads and checks the fitness cases of
+`'symbolic-regression'`.
 
 At the start of each run, `SearchRunner` looks up the provider
 ([ProblemDataProviders](src/main/java/de/evoal/optimisation/api/run/ProblemDataProviders.java))
@@ -224,6 +227,66 @@ provider of `'tsp-graph'`.
   the run with a message that names the problem and the type.
 - A component that asks a provider for data that the problem does not give gets an
   `IllegalStateException`.
+
+### Attribute names from the problem data
+
+A string attribute of a model type can take the names of the attributes of a type that the
+problem gives, e.g. the inputs of a regression in a tree of genetic programming. The attribute
+is marked with `@AttributeName` ([core.dl](src/main/resources/de/evoal/optimisation/core.dl)),
+whose `'problem-data'` names the attribute of the problem data that holds structured data. The
+names are the attributes of the type of that data, in their order:
+
+```
+type 'regression-inputs' { x0 : real; x1 : real; }
+type 'my-regression' extends 'problem-data' { inputs : data; }
+type variable extends term { @AttributeName { 'problem-data' := "inputs"; } 'input' : string; }
+```
+
+```
+data 'inputs' of instance 'regression-inputs';
+...
+given 'my-regression' { inputs := data 'inputs'; }
+```
+
+A class of an Ecore metamodel carries the same marking as the annotation
+`https://evoal.de/v202704/models/optimisation/attribute-name` with the detail `problem-data` on
+the attribute (core knows the source, so it logs no warning about it). The names are strings
+until models support references to the attributes.
+
+- `AttributeNameMarks` (`api.models`, application-scoped) reads the marking of an attribute on
+  both routes: for a DL type from the parsed attribute that the attribute mapping of the
+  generated attribute refers to, for an Ecore class from the annotation (a source of an earlier
+  version is accepted).
+- `AttributeNames` (`api.models`, one instance per component and so per run) reads the problem
+  of the run from the runtime model only when it meets a marked attribute, so a run without
+  marked attributes reads nothing and logs nothing (the `@ConfigurationValue` of
+  `problem.problemData` would warn without `given`). `problemOf` says why a marked attribute gets
+  no names: it is no string, the problem gives no data, the data has no such attribute, the
+  attribute holds no structured data, or its type has no attributes. `problemsOf(model)` lists
+  the values that name no attribute and the required single-valued marked attributes without a
+  value. An optional one (`optional` in a DL type, lower bound 0 and `unsettable` in an Ecore
+  class) may stay without value, as the builder leaves it. `valuesIn(model)` lists the distinct
+  values of the marked attributes in the order of the objects.
+- `ValueDrawer` draws a name uniformly and a single name without a random number, so with one
+  input the builder (initialisation, subtree mutation, repairs) draws the same random numbers as
+  for a type without attributes. `drawOther` draws another name, a single name stays.
+  It gets the names through the interface `AttributeNameSource` of `api.builder` (whether an
+  attribute is marked, its names, why it has none), which `AttributeNames` implements, so the
+  builder does not depend on `api.models`. `ModelCandidates.values()` passes the names of the
+  run in. The test constructors of
+  `ModelCandidates` and `new ValueDrawer(FeatureBoundaries)` have no names, so a marked string
+  stays undrawable there.
+- The problems of a marked attribute are problems of the `ModelTypes`, so `'random-population'`,
+  the model limit checks and the operators of a `'model-chromosome'` stop the run at its start
+  with the attribute, its type and the problem in the message.
+- The initial populations `'specify-candidates'` and `'candidates-from-file'`
+  (`GivenInitialCandidates`) check their candidates with `problemsOf` and stop the run if a value
+  names no attribute or a required marked attribute has no value. Drawn values always name one.
+- `'random-reset-mutation'` redraws the marked attributes like the other drawable attributes.
+  It draws a random number per gene, and a marked attribute is a gene also with one input, so
+  its random numbers change with the marking.
+  The other value mutations leave strings alone, and the structural operators move subtrees, so
+  the values stay names.
 
 ## Writing an algorithm
 
@@ -546,7 +609,8 @@ a containment reference of the space class. `DynamicEClassProvider` maps `instan
 scale (`@Scale`, the scale of an enum, else nominal) to `FeatureScales`.
 
 The package `de.evoal.optimisation.api.builder` builds random models. It uses only the
-reflective EMF API and `ModelTypeSource` (concrete subtypes, optional features), so other
+reflective EMF API, `ModelTypeSource` (concrete subtypes, optional features) and
+`AttributeNameSource` (the names of the attributes marked with `@AttributeName`), so other
 sources of classes than the DL can use it:
 
 - `ModelTypes` computes per concrete class the minimal depth and size of a tree (fixpoints over
@@ -560,15 +624,25 @@ sources of classes than the DL can use it:
   concrete class of a place with probabilities proportional to the weights (one `nextDouble`),
   uniformly without weights (one `nextInt` as before, so runs without weights are unchanged). The
   weight of a class is the one of the nearest named type among the class and its supertypes
-  (names as in the memory model, `EcoreModels.typeNameOf`), 1 if none is named. A class of weight
+  (names as in the memory model, `EcoreModels.typeNameOf`), its default weight if none is named
+  (`ModelTypes.defaultWeightOf`, #412): the number of names if its only attribute is a
+  single-valued string marked with `@AttributeName`, else 1. So a variable of genetic programming
+  with n inputs is drawn like n terminals (Koza 1990, sec. 3.3, and Poli, Langdon and McPhee
+  2008, Algorithm 2.1), a class with a further attribute, such as a comparison with a threshold,
+  like one. The builder draws uniformly as long as no weight is configured and the default
+  weights of the candidates are 1, so with one input the builder (initialisation, subtree
+  mutation, repairs) makes the draws of a type without attributes. A class of weight
   0 is excluded: `ModelTypes.withWeights` gives the tables without it (cached per weights), so the
   minimal depths and sizes, full's preference and the fallback only see allowed classes.
   `ModelCandidates.problemsOfSettings` reports unknown and repeated names, different weights of
   supertypes at the same distance and the problems of the reduced tables. `excludedLeavesOf`
   names the excluded classes that end a branch, which the repairs (no weights) can still insert
   (a warning when the configuration is loaded).
-- `ValueDrawer` draws the values of attributes. The tabular search spaces get exactly the
-  draws of the population before models, so their references did not change.
+- `ValueDrawer` draws the values of attributes, and the names of the run for a string attribute
+  marked with `@AttributeName` from an `AttributeNameSource`
+  ([Attribute names from the problem data](#attribute-names-from-the-problem-data)).
+  The tabular search spaces get exactly the draws of the population before models, so their
+  references did not change.
 - `ModelTrees` measures a tree (size, depth of an object, height) and replaces a subtree in its
   place. `AttributeSlots` lists the attribute values of a model in a fixed order (objects in
   pre-order, attributes in their order, one slot per array element, no slot for an unset optional
@@ -621,7 +695,15 @@ module policy {
   `minExclusive` and `maxExclusive` of the attribute's data type, along its base types for a side
   without facet. Data types count by their instance class (`EClassifierHelper`), so a restricted
   `int` type is drawn and mutated like `EInt`. Strings, `ELong`, `EFloat` and the like stay
-  undrawable and are reported.
+  undrawable and are reported. A string attribute with the annotation
+  `https://evoal.de/v202704/models/optimisation/attribute-name` (detail `problem-data`) takes the
+  names of the problem data instead
+  ([Attribute names from the problem data](#attribute-names-from-the-problem-data)). The
+  comparison with a generated package does not compare annotations
+  (`EcoreModels.PackageComparison`), and the models then consist of the generated classes: a
+  generated package built before the annotation was added to the `.ecore` file loses the
+  marking, and the attribute is an undrawable string again. Regenerate the package after adding
+  the annotation.
 - The scale is the annotation `https://evoal.de/v202704/models/core/scale` (detail `scale`, e.g.
   `ordinal`) on the attribute, else nominal. A source with an earlier version, such as `v202610`,
   is accepted. A warning is logged if the source of a feature's annotation starts with
@@ -767,11 +849,13 @@ input ──optimisation function──▶ objectives ──FitnessPipeline─�
   to an objective refers to its `Goal`.
 - The **optimisation value** is what the steps of an algorithm compare (`FitnessValue`).
 
-An optimisation function may name data that is neither searched nor optimised, e.g. the
-columns of a reference table (`data 'x0'` in `'symbolic-regression-fitness'`).
-`OptimisationConfigurationSetup` gives such data of the problem and the algorithm configuration
-a class of its own (`EClassProvider.eClassForConfigurationData`) before the configuration is
-converted, so the configuration refers to a feature with the name and type of the data.
+A configuration may name data that is neither searched nor optimised, e.g. the inputs and the
+target of the fitness cases of a symbolic regression (`data 'inputs'` and `data 'y0'` in
+`given 'symbolic-regression'` of the genetic programming plugin).
+`OptimisationConfigurationSetup` gives such data of the problem, its problem data and the
+algorithm configuration a class of its own (`EClassProvider.eClassForConfigurationData`) before
+the configuration is converted, so the configuration refers to a feature with the name and type
+of the data.
 
 ### Order of the steps
 

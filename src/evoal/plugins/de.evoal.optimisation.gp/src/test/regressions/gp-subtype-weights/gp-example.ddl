@@ -1,4 +1,5 @@
 import "definitions" from 'de.evoal.optimisation.gp.genetic-programming';
+import "definitions" from 'gp-example';
 
 module 'gp-example' {
     data:
@@ -8,17 +9,17 @@ module 'gp-example' {
         data 'regression-function' of instance 'expression';
 
         /**
-         * The error of the expression on the reference table.
+         * The error of the expression on the fitness cases.
          */
         quotient real data 'error';
 
         /**
-         * The input of the reference table.
+         * The inputs of the fitness cases, whose attributes name the columns.
          */
-        quotient real data 'x0';
+        data 'inputs' of instance 'regression-inputs';
 
         /**
-         * The target of the reference table.
+         * The target of the fitness cases.
          */
         quotient real data 'y0';
 }

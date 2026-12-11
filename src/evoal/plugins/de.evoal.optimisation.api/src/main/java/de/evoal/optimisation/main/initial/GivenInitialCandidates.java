@@ -1,5 +1,6 @@
 package de.evoal.optimisation.main.initial;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
@@ -21,16 +22,26 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 
 import de.evoal.optimisation.api.model.InitialCandidatesProvider;
+import de.evoal.optimisation.api.models.AttributeNames;
 
 /**
  * Base of the initial populations of given candidates ({@code 'specify-candidates'},
  *   {@code 'candidates-from-file'}): the candidates are drawn uniformly with repetition
- *   ({@code random}), or one after the other, starting again after the last one.
+ *   ({@code random}), or one after the other, starting again after the last one. EvoAl does not
+ *   draw them, so the values of their string attributes marked with {@code @AttributeName} are
+ *   checked against the names of the run ({@link AttributeNames#problemsOf}), and the run stops
+ *   if a value names no attribute.
  */
 @Slf4j
 public abstract class GivenInitialCandidates implements InitialCandidatesProvider {
     @Inject
     protected AttributeHelper helper;
+
+    /**
+     * The names of the marked attributes in the run.
+     */
+    @Inject
+    private AttributeNames names;
 
     /**
      * Whether the candidates are drawn uniformly with repetition.
@@ -57,23 +68,29 @@ public abstract class GivenInitialCandidates implements InitialCandidatesProvide
     /**
      * @param supplier The supplier of the given candidates.
      * @param searchSpace The space of the candidates.
+     * @param names The names of the marked attributes in the run.
      * @param source The source of the candidates, for the message.
      * @return The candidates with a value for every feature.
-     * @throws IllegalStateException for the first candidate without a value for an enum.
+     * @throws IllegalStateException for the first candidate without a value for an enum, or with
+     *   all values of marked attributes of the models that name no attribute.
      */
     static List<TypedEObject> candidatesOf(final EObjectStreamSupplier supplier,
                                            final Space searchSpace,
+                                           final AttributeNames names,
                                            final String source) {
         final List<TypedEObject> candidates = supplier.get().toList();
         requireEnumValues(candidates, searchSpace, source);
 
-        return supplier.apply(searchSpace).toList();
+        final List<TypedEObject> converted = supplier.apply(searchSpace).toList();
+        requireNames(converted, names, source);
+
+        return converted;
     }
 
     @Override
     public Stream<TypedEObject> create() {
         final String source = getClass().getSimpleName();
-        final List<TypedEObject> candidates = candidatesOf(streamSupplier, searchSpace, source);
+        final List<TypedEObject> candidates = candidatesOf(streamSupplier, searchSpace, names, source);
         final RandomGenerator generator = random ? randomService.random(streamName) : null;
 
         return order(candidates, generator, source);
@@ -146,6 +163,32 @@ public abstract class GivenInitialCandidates implements InitialCandidatesProvide
                 }
             }
         }
+    }
+
+    /**
+     * @throws IllegalStateException with the problems of all candidates if a value of a marked
+     *   attribute names no attribute or a marked attribute gets no names in the run.
+     */
+    private static void requireNames(final List<TypedEObject> candidates,
+                                     final AttributeNames names,
+                                     final String source) {
+        final List<String> problems = new ArrayList<>();
+        for(int i = 0; i < candidates.size(); ++i) {
+            final int number = i + 1;
+            names.problemsOf(candidates.get(i))
+                 .stream()
+                 .map(problem -> "Candidate " + number + ": " + problem + ".")
+                 .forEach(problems::add);
+        }
+
+        if(problems.isEmpty()) {
+            return;
+        }
+
+        final String listed = String.join(" ", problems);
+        throw new IllegalStateException("The initial population " + source + " has candidates whose values of "
+                                        + "attributes marked with @AttributeName name no attribute of the problem "
+                                        + "data. " + listed);
     }
 
     /**

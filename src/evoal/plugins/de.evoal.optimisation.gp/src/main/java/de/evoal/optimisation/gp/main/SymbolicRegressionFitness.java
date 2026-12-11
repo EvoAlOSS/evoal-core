@@ -1,8 +1,6 @@
 package de.evoal.optimisation.gp.main;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -29,15 +27,22 @@ import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionI
 
 import de.evoal.optimisation.gp.api.ExpressionEvaluator;
 import de.evoal.optimisation.gp.api.ExpressionEvaluator.CompiledExpression;
+import de.evoal.optimisation.gp.api.ExpressionFunction;
 import de.evoal.optimisation.gp.api.ExpressionFunctions;
 import de.evoal.optimisation.gp.api.ExpressionTypes;
 
 /**
- * The error of an expression on a reference table (DL type {@code 'symbolic-regression-fitness'},
- *   symbolic regression): the expression of a candidate is evaluated on every row with the values
- *   of its variables, and the error measure compares the predictions with the targets. The
- *   function checks when it is loaded that every tree of the search data can be evaluated and
- *   that the table has every value. It is deterministic and only reads the candidate.
+ * The error of an expression on the fitness cases of the problem (DL type
+ *   {@code 'symbolic-regression-fitness'}, symbolic regression): the expression of a candidate is
+ *   evaluated on every fitness case with the values of its inputs, and the error measure compares
+ *   the predictions with the targets. The fitness cases come from the problem data
+ *   {@code 'symbolic-regression'} ({@link SymbolicRegressionData}), which the run prepares before
+ *   the function is loaded. The function takes their arrays in {@link #init} without copying
+ *   them: the problem data does not change them after it prepared them, and the function only
+ *   reads them, so the threads that evaluate the candidates share plain arrays and no proxy of
+ *   the run-scoped problem data. It checks when it is loaded that the problem gives the data and
+ *   that every tree of the search data can be evaluated. It is deterministic and only reads the
+ *   candidate.
  */
 @Dependent
 @Named("de.evoal.optimisation.gp.genetic-programming.symbolic-regression-fitness")
@@ -47,6 +52,12 @@ public class SymbolicRegressionFitness extends OptimisationFunctionImpl {
      * The name of the DL type for messages.
      */
     private static final String NAME = "'symbolic-regression-fitness'";
+
+    /**
+     * The fitness cases of the run.
+     */
+    @Inject
+    private SymbolicRegressionData data;
 
     @Inject
     private DynamicEClassProvider dynamicClasses;
@@ -81,75 +92,38 @@ public class SymbolicRegressionFitness extends OptimisationFunctionImpl {
     private Space searchSpace;
 
     /**
-     * The rows of the reference table.
+     * The fitness cases, the arrays of the problem data, which are only read.
      */
     private ReferenceTable table;
 
     /**
-     * Adds the variable type of a binding with the position of its value, and its data.
-     */
-    private void bind(final EObject binding, final Map<EClass, Integer> variables,
-                      final List<EStructuralFeature> inputs) {
-        final EObject variable = helper.lookup(binding, "variable");
-        final EClass type = variable.eClass();
-        if(variables.containsKey(type)) {
-            throw new IllegalArgumentException("The variable type " + DynamicEClassProvider.dlTypeOf(type)
-                                               + " has more than one binding in " + NAME + ".");
-        }
-
-        final EStructuralFeature bound = helper.lookup(binding, "data");
-        final EStructuralFeature data = numericData(bound, "data");
-        variables.put(type, inputs.size());
-        inputs.add(data);
-    }
-
-    /**
-     * Reads and checks the configuration except the reference table.
+     * Reads and checks the configuration.
      *
-     * @return The file of the reference table and the data of its columns.
      * @throws IllegalArgumentException if the configuration cannot be used.
      */
-    TableColumns configure(final EObject configuration) {
+    void configure(final EObject configuration) {
         function = functionOf(configuration);
-
-        final Map<EClass, Integer> variables = new LinkedHashMap<>();
-        final List<EStructuralFeature> inputs = new ArrayList<>();
-        final List<EObject> bindings = helper.lookup(configuration, "input");
-        for(final EObject binding : bindings) {
-            bind(binding, variables, inputs);
-        }
-
-        final EStructuralFeature outputData = helper.lookup(configuration, "output");
-        final EStructuralFeature output = numericData(outputData, "output");
         error = objectiveOf(configuration);
         final EEnumLiteral measureLiteral = helper.lookup(configuration, "measure");
         measure = RegressionError.of(measureLiteral);
-
-        evaluator = new ExpressionEvaluator(ExpressionFunctions.standard(), variables);
-        final List<EClass> types = dynamicClasses.concreteSubclassesOf(function.getEReferenceType());
-        final List<String> problems = evaluator.problemsOf(types);
-        if(!problems.isEmpty()) {
-            throw new IllegalArgumentException("The expressions of '" + function.getName() + "' cannot be evaluated by "
-                                               + NAME + ": " + String.join("; ", problems) + ".");
-        }
-
-        final String reference = helper.lookup(configuration, "reference");
-
-        return new TableColumns(new File(reference), inputs, output);
     }
 
     /**
      * @param root The root of an expression.
-     * @return The error of the expression on the reference table.
+     * @return The error of the expression on the fitness cases.
      */
     double errorOf(final EObject root) {
         final CompiledExpression expression = evaluator.compile(root);
+        final double[][] inputs = table.inputs();
         final double[] predictions = new double[table.size()];
         for(int i = 0; i < predictions.length; ++i) {
-            predictions[i] = expression.evaluate(table.inputs()[i]);
+            final double[] row = inputs[i];
+            predictions[i] = expression.evaluate(row);
         }
 
-        return measure.of(table.targets(), predictions);
+        final double[] targets = table.targets();
+
+        return measure.of(targets, predictions);
     }
 
     @Override
@@ -165,17 +139,17 @@ public class SymbolicRegressionFitness extends OptimisationFunctionImpl {
     }
 
     private EReference functionOf(final EObject configuration) {
-        final EStructuralFeature data = helper.lookup(configuration, "function");
-        final EStructuralFeature found = searchSpace.find(data.getName()).orElse(null);
+        final EStructuralFeature functionData = helper.lookup(configuration, "function");
+        final EStructuralFeature found = searchSpace.find(functionData.getName()).orElse(null);
         if(!(found instanceof EReference reference)) {
             throw new IllegalArgumentException("The 'function' of " + NAME + " has to be structured search data, but '"
-                                               + data.getName() + "' is not.");
+                                               + functionData.getName() + "' is not.");
         }
 
         final EClass rootType = reference.getEReferenceType();
         if(!ExpressionTypes.isExpression(rootType)) {
             throw new IllegalArgumentException("The 'function' of " + NAME + " has to be an 'expression', but '"
-                                               + data.getName() + "' is " + rootType.getName() + ".");
+                                               + functionData.getName() + "' is " + rootType.getName() + ".");
         }
 
         return reference;
@@ -183,10 +157,12 @@ public class SymbolicRegressionFitness extends OptimisationFunctionImpl {
 
     @Override
     public OptimisationFunction init(final EObject configuration) {
-        final TableColumns columns = configure(configuration);
-        table = ReferenceTable.read(columns.file(), columns.inputs(), columns.output());
-        log.info("Symbolic regression of '{}' on the {} rows of '{}'.", function.getName(), table.size(),
-                 columns.file());
+        configure(configuration);
+        useFitnessCases();
+
+        final File file = data.file();
+        log.info("Symbolic regression of '{}' on the {} fitness cases of '{}'.", function.getName(), table.size(),
+                 file);
 
         return this;
     }
@@ -194,7 +170,7 @@ public class SymbolicRegressionFitness extends OptimisationFunctionImpl {
     /**
      * {@inheritDoc}
      * <p>
-     * The function only reads the candidate and the table.
+     * The function only reads the candidate and the fitness cases.
      */
     @Override
     public boolean isThreadSafe() {
@@ -211,22 +187,44 @@ public class SymbolicRegressionFitness extends OptimisationFunctionImpl {
     }
 
     private EStructuralFeature objectiveOf(final EObject configuration) {
-        final EStructuralFeature data = helper.lookup(configuration, "error");
-        final String message = "The 'error' of " + NAME + " has to be optimisation data, but '" + data.getName()
+        final EStructuralFeature errorData = helper.lookup(configuration, "error");
+        final String message = "The 'error' of " + NAME + " has to be optimisation data, but '" + errorData.getName()
                                + "' is not.";
-        final EStructuralFeature objective = optimisationSpace.find(data.getName())
+        final EStructuralFeature objective = optimisationSpace.find(errorData.getName())
                                                               .orElseThrow(() -> new IllegalArgumentException(message));
 
         return numericData(objective, "error");
     }
 
     /**
-     * The reference table of the configuration.
+     * Takes the fitness cases out of the problem data of the run, the map of the inputs as a copy
+     *   and the arrays as they are, and checks that every tree of the {@code function} can be
+     *   evaluated with its inputs.
      *
-     * @param file The file of the table.
-     * @param inputs The data of the variables, by the positions of the variable types.
-     * @param output The data of the target.
+     * @throws IllegalArgumentException if the problem gives no {@code 'symbolic-regression'} or a
+     *   tree cannot be evaluated.
      */
-    record TableColumns(File file, List<EStructuralFeature> inputs, EStructuralFeature output) {
+    void useFitnessCases() {
+        if(!data.isInitialised()) {
+            throw new IllegalArgumentException(NAME + " needs the problem data 'symbolic-regression', but the problem "
+                                               + "of the run gives none: add given 'symbolic-regression' { inputs := "
+                                               + "...; 'fitness-cases' := ...; 'target' := ...; } to the problem.");
+        }
+
+        final Map<String, Integer> dataColumns = data.columns();
+        final Map<String, Integer> columns = Map.copyOf(dataColumns);
+        final double[][] inputs = data.inputs();
+        final double[] targets = data.targets();
+        table = new ReferenceTable(inputs, targets);
+
+        final Map<String, ExpressionFunction> functions = ExpressionFunctions.standard();
+        evaluator = new ExpressionEvaluator(functions, columns);
+        final EClass rootType = function.getEReferenceType();
+        final List<EClass> types = dynamicClasses.concreteSubclassesOf(rootType);
+        final List<String> problems = evaluator.problemsOf(types);
+        if(!problems.isEmpty()) {
+            throw new IllegalArgumentException("The expressions of '" + function.getName() + "' cannot be evaluated by "
+                                               + NAME + ": " + String.join("; ", problems) + ".");
+        }
     }
 }

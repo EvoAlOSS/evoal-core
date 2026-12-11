@@ -36,7 +36,8 @@ public final class ExpressionFunctions {
     }
 
     /**
-     * Protected square root: the square root of the absolute value (EvoAl's choice).
+     * Protected square root: the square root of the absolute value (Koza 1990, sec. 4.8, p. 56,
+     *   the function SRT, and sec. 5.2, p. 90).
      */
     public static double protectedSquareRoot(final double radicand) {
         final double absoluteRadicand = Math.abs(radicand);

@@ -24,8 +24,11 @@ import de.evoal.optimisation.ea.api.operators.AbstractMutation;
  * Random reset mutation (DL type {@code 'random-reset-mutation'}): a mutated gene gets a
  *   value drawn uniformly from the boundaries of its feature, or with
  *   {@code 'allow-same-value' := false} from its other values. On a model it changes every
- *   boolean, integer, real and enum attribute: a value is drawn as by the random population
- *   (uniformly within the boundaries, a boolean or an enum literal uniformly).
+ *   boolean, integer, real and enum attribute and every string attribute marked with
+ *   {@code @AttributeName}: a value is drawn as by the random population (uniformly within the
+ *   boundaries, a boolean, an enum literal or a name of the run uniformly). A marked attribute is
+ *   a gene also when the run has one name, so the mutation draws a random number for it as for
+ *   every gene.
  */
 @Dependent
 @Named("de.evoal.optimisation.ea.optimisation.random-reset-mutation")
@@ -84,7 +87,12 @@ public class RandomResetMutation extends AbstractMutation {
                     real.set(gene, ratio * real.upper(gene) + (1.0 - ratio) * real.lower(gene));
                 }
                 case IntegerGenes integer -> reset(integer, gene, random);
-                default -> throw new IllegalArgumentException("Random reset mutation does not apply to " + genes.getClass().getSimpleName() + ".");
+                default -> {
+                    final String type = genes.getClass()
+                                             .getSimpleName();
+
+                    throw new IllegalArgumentException("Random reset mutation does not apply to " + type + ".");
+                }
             }
         }
     }

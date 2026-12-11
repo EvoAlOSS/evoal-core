@@ -7,6 +7,7 @@ import java.util.Map;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.resource.Resource;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
@@ -14,12 +15,19 @@ import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.Module;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.models.v202704.core.Configuration;
+import de.evoal.models.v202704.core.CorePackage;
+import de.evoal.models.v202704.optimisation.model.ModelFactory;
+import de.evoal.models.v202704.optimisation.model.Problem;
+
+import de.evoal.optimisation.api.models.AttributeNameMarks;
+import de.evoal.optimisation.api.models.AttributeNames;
 
 import de.evoal.optimisation.gp.api.ExpressionTypes;
 
 /**
  * The types of a test DL module that imports the genetic programming library, and trees built
- *   from them.
+ *   from them. The variables name the inputs by their {@code 'input'}.
  */
 public final class Expressions {
     /**
@@ -39,6 +47,7 @@ public final class Expressions {
      *   {@code de/evoal/optimisation/gp/test/terms.dl}.
      */
     public Expressions(final String resource) {
+        dynamicClasses.registerPackage(CorePackage.eINSTANCE);
         final DefinitionModule loaded = LanguageHelper.loadFromClasspath(resource);
         module = loaded.getName();
 
@@ -46,6 +55,32 @@ public final class Expressions {
             each.getAllContents()
                 .forEachRemaining(this::addIfType);
         }
+    }
+
+    /**
+     * @return The feature of structured data ({@code data 'name' of instance T}) of the test type
+     *   T, as a configuration refers to it.
+     */
+    public EReference structuredData(final String name, final String type) {
+        final EReference reference = EcoreFactory.eINSTANCE.createEReference();
+        reference.setName(name);
+        reference.setEType(test(type));
+        reference.setContainment(true);
+
+        return reference;
+    }
+
+    /**
+     * @return The problem data {@code 'symbolic-regression'} with the values, pairs of the name
+     *   of an attribute and its value.
+     */
+    public EObject symbolicRegression(final Object... namesAndValues) {
+        final EObject data = node(library("symbolic-regression"));
+        for(int i = 0; i + 1 < namesAndValues.length; i += 2) {
+            data.eSet(data.eClass().getEStructuralFeature((String) namesAndValues[i]), namesAndValues[i + 1]);
+        }
+
+        return data;
     }
 
     /**
@@ -86,6 +121,18 @@ public final class Expressions {
     }
 
     /**
+     * @return The names of the inputs of a run whose problem gives the problem data: the
+     *   attributes of the type of its {@code inputs}.
+     */
+    public AttributeNames namesOf(final EObject problemData) {
+        final Problem problem = ModelFactory.eINSTANCE.createProblem();
+        problem.setName("regression");
+        problem.setProblemData((Configuration) problemData);
+
+        return new AttributeNames(problem, new AttributeNameMarks());
+    }
+
+    /**
      * @return A new object of the class.
      */
     public EObject node(final EClass type) {
@@ -112,10 +159,13 @@ public final class Expressions {
     }
 
     /**
-     * @return A variable node of the test type.
+     * @return A variable node that names the input.
      */
-    public EObject variable(final String type) {
-        return node(test(type));
+    public EObject variable(final String input) {
+        final EObject variable = node(library("variable"));
+        variable.eSet(variable.eClass().getEStructuralFeature(ExpressionTypes.INPUT), input);
+
+        return variable;
     }
 
     private void addIfType(final EObject element) {

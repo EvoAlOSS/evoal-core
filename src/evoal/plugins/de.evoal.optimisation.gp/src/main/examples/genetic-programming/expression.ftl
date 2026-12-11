@@ -1,9 +1,9 @@
 <#--
-  Prints an expression of the GP example infix with parentheses, e.g. ((x * x) + 42.5): the
+  Prints an expression of the GP example infix with parentheses, e.g. ((x0 * 5.0) - 42.0): the
   operators of de.evoal.optimisation.gp.genetic-programming by their usual symbols, the
   protected division as %, as GP often writes it (Poli, Langdon and McPhee 2008, sec. 3.2.1),
   the protected square root and power, which have no symbol, as the functions psqrt and ppow,
-  a constant by its value and a variable by the short name of its type (x).
+  a constant by its value and a variable by the input it names (x0).
   The memory model writes the text as "texts" of every individual ('text-template' in
   gp-example.ol).
 -->
@@ -17,6 +17,7 @@
   <#elseif kind == "protected-division">(<@expression values.left/> % <@expression values.right/>)<#t>
   <#elseif kind == "protected-square-root">psqrt(<@expression values.operand/>)<#t>
   <#elseif kind == "protected-power">ppow(<@expression values.left/>, <@expression values.right/>)<#t>
+  <#elseif kind == "variable">${values.input}<#t>
   <#elseif values.value??>${values.value}<#t>
   <#else>${kind}<#t>
   </#if>

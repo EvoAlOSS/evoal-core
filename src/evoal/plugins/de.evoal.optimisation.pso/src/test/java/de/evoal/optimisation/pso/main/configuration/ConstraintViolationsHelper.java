@@ -8,8 +8,8 @@ import java.util.Optional;
 import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EObject;
 
+import de.evoal.core.api.validation.constraints.ConfigurationChecker;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
-import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 import de.evoal.core.main.validation.constraints.LowerBoundaryChecker;
 import de.evoal.core.main.validation.constraints.MultiVariateChecker;
 import de.evoal.core.main.validation.constraints.RequiresBoundariesChecker;
@@ -23,7 +23,7 @@ import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 
 /**
- * Runs the checkers of {@code @LowerBoundary}, {@code @UpperBoundary},
+ * Runs the {@link ConfigurationChecker}s of {@code @LowerBoundary}, {@code @UpperBoundary},
  *   {@code @MultiVariateConstraint} and {@code @RequiresBoundaries} on every instance of a loaded
  *   configuration, as the configuration check of a run does: the annotations of the instance's
  *   type and its super types against the instance, and the annotations of each set attribute
@@ -37,7 +37,7 @@ final class ConstraintViolationsHelper {
     /**
      * @return The checker of a {@code @LowerBoundary} or {@code @UpperBoundary}.
      */
-    private static ConstraintCheckerComponent boundaryChecker(final Class<? extends ConstraintCheckerComponent> type,
+    private static ConfigurationChecker boundaryChecker(final Class<? extends ConfigurationChecker> type,
                                                               final Instance annotation) {
         final Object boundary = valueOf(annotation, "boundary", null);
         final Object inclusive = valueOf(annotation, "inclusive", true);
@@ -60,7 +60,7 @@ final class ConstraintViolationsHelper {
      * @return The configured checker of the annotation, or empty for an annotation that this
      *   helper does not check.
      */
-    private static Optional<ConstraintCheckerComponent> checkerOf(final Expression constraint) {
+    private static Optional<ConfigurationChecker> checkerOf(final Expression constraint) {
         if(!(constraint instanceof Instance annotation) || annotation.getDefinition() == null) {
             return Optional.empty();
         }
@@ -78,11 +78,11 @@ final class ConstraintViolationsHelper {
      * Calls the configuring constructor of a checker, which the checkers keep package-private
      *   for their own tests.
      */
-    private static ConstraintCheckerComponent create(final Class<? extends ConstraintCheckerComponent> type,
+    private static ConfigurationChecker create(final Class<? extends ConfigurationChecker> type,
                                                      final Class<?>[] parameters,
                                                      final Object... arguments) {
         try {
-            final Constructor<? extends ConstraintCheckerComponent> constructor =
+            final Constructor<? extends ConfigurationChecker> constructor =
                     type.getDeclaredConstructor(parameters);
             constructor.setAccessible(true);
 
@@ -105,7 +105,7 @@ final class ConstraintViolationsHelper {
     /**
      * @return The checker of a {@code @MultiVariateConstraint}.
      */
-    private static ConstraintCheckerComponent multiVariateChecker(final Instance annotation) {
+    private static ConfigurationChecker multiVariateChecker(final Instance annotation) {
         final Expression expression = annotation.findAttribute("expression").getValue();
 
         return new MultiVariateChecker(expression);
@@ -174,7 +174,7 @@ final class ConstraintViolationsHelper {
     /**
      * @return The checker of a {@code @RequiresBoundaries}.
      */
-    private static ConstraintCheckerComponent requiresBoundariesChecker(final Instance annotation) {
+    private static ConfigurationChecker requiresBoundariesChecker(final Instance annotation) {
         final String features = pathOf(annotation, "features");
         final Object lower = valueOf(annotation, "lower", false);
         final Object upper = valueOf(annotation, "upper", false);

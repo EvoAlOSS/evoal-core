@@ -1,12 +1,13 @@
 import "definitions" from 'de.evoal.optimisation.gp.genetic-programming';
 
 /**
- * Terminals and functions that cannot be evaluated: a constant without a real 'value' and a
- *   function without an operation.
+ * Terminals and functions that cannot be evaluated: an input declared as a subtype of
+ *   'variable', a constant without a real 'value' and a function without an operation.
  */
 module 'de.evoal.optimisation.gp.test.broken' {
     /**
-     * A variable.
+     * An input declared as a subtype of 'variable', as before the inputs were attributes of the
+     *   type of the problem data.
      */
     type x0 extends variable {}
 

@@ -39,10 +39,10 @@ import de.evoal.optimisation.main.producer.OptimisationModuleLoader;
 /**
  * Prepares the optimisation configuration of an OL file for the search applications:
  *   it loads the file, sets up the search and optimisation space and a class for the data
- *   that only the configuration names (e.g. the columns of a reference table), transforms the OL
- *   model into the runtime model, binds the DDL modules imported by the OL module of the
- *   problem ({@link ImportedDataModules}), checks its constraint groups
- *   ({@link ConstraintGroupCheck}) and binds the runtime model to
+ *   that only the configuration names (e.g. the inputs and the target of the fitness cases of a
+ *   symbolic regression), transforms the OL model into the runtime model, binds the DDL modules
+ *   imported by the OL module of the problem ({@link ImportedDataModules}), checks its
+ *   constraint groups ({@link ConstraintGroupCheck}) and binds the runtime model to
  *   {@link OptimisationBlackboardEntries#OPTIMISATION_CONFIGURATION}.
  * <p>
  * The problem of a run is the problem of its algorithm configuration
@@ -174,10 +174,11 @@ public class OptimisationConfigurationSetup {
     }
 
     /**
-     * Gives the data that the problem or the algorithm configuration names, but that is
-     *   neither searched nor optimised, a feature of its own class, e.g. the columns of a
-     *   reference table of a fitness function. Without a feature, the configuration could not
-     *   refer to the data.
+     * Gives the data that the problem, its problem data ({@code given}) or the algorithm
+     *   configuration names, but that is neither searched nor optimised, a feature of its own
+     *   class, e.g. the inputs and the target of the fitness cases of
+     *   {@code given 'symbolic-regression'}. Without a feature, the configuration could not refer
+     *   to the data.
      */
     void setupConfigurationData(final ProblemInstance problem, final AlgorithmInstance algorithm) {
         final Set<DataDescription> unmapped = new LinkedHashSet<>();

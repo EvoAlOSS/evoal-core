@@ -11,8 +11,8 @@ import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
 
 /**
- * The DL types of the module {@value #MODULE} as classes: which class of a tree is a variable,
- *   a constant or a function.
+ * The DL types of the module {@value #MODULE} as classes: which class of a tree is the
+ *   variable, a constant or a function.
  */
 public final class ExpressionTypes {
     /**
@@ -24,6 +24,11 @@ public final class ExpressionTypes {
      * The DL type of the nodes of an expression.
      */
     public static final String EXPRESSION = ExpressionTypes.MODULE + ".expression";
+
+    /**
+     * The name of the attribute of a variable that names its input.
+     */
+    public static final String INPUT = "input";
 
     /**
      * The name of the DL module of genetic programming.
@@ -70,10 +75,31 @@ public final class ExpressionTypes {
     }
 
     /**
-     * @return Whether the class is a subtype of {@code variable}.
+     * @return Whether the class is {@code variable} itself. A subtype of {@code variable} is no
+     *   variable: the inputs are the attributes of the type of the problem data, not subtypes
+     *   (see {@link #isVariableSubtype}).
      */
     public static boolean isVariable(final EClass type) {
-        return isOfType(type, VARIABLE);
+        return VARIABLE.equals(DynamicEClassProvider.dlTypeOf(type));
+    }
+
+    /**
+     * @return Whether the class is a subtype of {@code variable}, the declaration of an input
+     *   before the inputs were attributes of the type of the problem data, e.g.
+     *   {@code type x extends variable {}}.
+     */
+    public static boolean isVariableSubtype(final EClass type) {
+        return !isVariable(type) && isOfType(type, VARIABLE);
+    }
+
+    /**
+     * @return The attribute {@code 'input'} of the class {@code variable}, empty if the class
+     *   has none.
+     */
+    public static Optional<EAttribute> inputAttributeOf(final EClass variableType) {
+        final EStructuralFeature feature = variableType.getEStructuralFeature(INPUT);
+
+        return feature instanceof EAttribute attribute ? Optional.of(attribute) : Optional.empty();
     }
 
     /**

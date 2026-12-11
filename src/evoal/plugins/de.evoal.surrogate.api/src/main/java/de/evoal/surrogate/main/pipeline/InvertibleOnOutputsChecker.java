@@ -1,5 +1,14 @@
 package de.evoal.surrogate.main.pipeline;
 
+import java.util.List;
+import java.util.Optional;
+
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Named;
+
+import org.eclipse.emf.ecore.EObject;
+
+import de.evoal.core.api.validation.constraints.ConfigurationChecker;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
@@ -9,29 +18,25 @@ import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.languages.v202704.mll.MachineLearningModule;
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Named;
-import org.eclipse.emf.ecore.EObject;
-
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Checks {@code @InvertibleOnOutputs} (on {@code 'preparation-step'}): a preparation step that
  *   is not an {@code 'invertible-preparation-step'} must not name an output feature of the
  *   learning task of its MLL module, because its effect on the output cannot be undone after
- *   the prediction.
+ *   the prediction. The checker only checks the configuration.
  */
 @Dependent
 @Named("de.evoal.surrogate.pipeline.InvertibleOnOutputs")
-public class InvertibleOnOutputsChecker implements ConstraintCheckerComponent {
-    private static final String MODULE = "de.evoal.surrogate.pipeline";
+public class InvertibleOnOutputsChecker implements ConfigurationChecker {
+    /**
+     * The DL type of the preparation steps whose effect can be undone.
+     */
     private static final String INVERTIBLE = "invertible-preparation-step";
 
-    @Override
-    public ConstraintCheckerComponent init(final EObject configuration) {
-        return this;
-    }
+    /**
+     * The DL module that declares {@link #INVERTIBLE}.
+     */
+    private static final String MODULE = "de.evoal.surrogate.pipeline";
 
     @Override
     public ConstraintCheck check(final Object value) {
@@ -53,32 +58,10 @@ public class InvertibleOnOutputsChecker implements ConstraintCheckerComponent {
                                                             .map(TypeDefinitionReference::getDefinition)
                                                             .filter(outputs::contains)
                                                             .findFirst()
-                                                            .map(f -> f.getName());
-        return output.map(name -> ConstraintCheck.violated("transforms the output feature '" + name
-                                                          + "' but cannot be undone after the prediction; use an invertible preparation step"))
+                                                            .map(feature -> feature.getName());
+
+        return output.map(InvertibleOnOutputsChecker::violationFor)
                      .orElseGet(ConstraintCheck::satisfied);
-    }
-
-    private static Optional<MachineLearningModule> moduleOf(final EObject element) {
-        for(EObject current = element; current != null; current = current.eContainer()) {
-            if(current instanceof MachineLearningModule module) {
-                return Optional.of(module);
-            }
-        }
-
-        return Optional.empty();
-    }
-
-    private static boolean isInvertible(final ClassDefinition type) {
-        for(ClassDefinition current = type; current != null; current = current.getSuperType()) {
-            if(INVERTIBLE.equals(current.getName())
-                    && current.eContainer() instanceof DefinitionModule module
-                    && MODULE.equals(module.getName())) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -95,5 +78,40 @@ public class InvertibleOnOutputsChecker implements ConstraintCheckerComponent {
                     .filter(TypeDefinitionReference.class::isInstance)
                     .map(TypeDefinitionReference.class::cast)
                     .toList();
+    }
+
+    @Override
+    public ConstraintCheckerComponent init(final EObject configuration) {
+        return this;
+    }
+
+    private static boolean isInvertible(final ClassDefinition type) {
+        for(ClassDefinition current = type; current != null; current = current.getSuperType()) {
+            if(INVERTIBLE.equals(current.getName())
+                    && current.eContainer() instanceof DefinitionModule module
+                    && MODULE.equals(module.getName())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static Optional<MachineLearningModule> moduleOf(final EObject element) {
+        for(EObject current = element; current != null; current = current.eContainer()) {
+            if(current instanceof MachineLearningModule module) {
+                return Optional.of(module);
+            }
+        }
+
+        return Optional.empty();
+    }
+
+    /**
+     * @return The violation of a step that transforms the given output feature.
+     */
+    private static ConstraintCheck violationFor(final String output) {
+        return ConstraintCheck.violated("transforms the output feature '" + output + "' but cannot be undone after "
+                                        + "the prediction; use an invertible preparation step");
     }
 }

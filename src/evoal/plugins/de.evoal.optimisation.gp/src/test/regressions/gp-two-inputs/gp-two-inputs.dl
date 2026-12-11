@@ -1,0 +1,44 @@
+import "definitions" from 'de.evoal.core.constraints';
+import "definitions" from 'de.evoal.optimisation.gp.genetic-programming';
+
+/**
+ * The inputs and the constants of the regression with two inputs: x0 and x1 in [-10, 10] with
+ *   x0 at most x1, and an ephemeral random constant c. The function set and the variable are the
+ *   ones of the module de.evoal.optimisation.gp.genetic-programming.
+ */
+module 'gp-two-inputs' {
+    /**
+     * The inputs of the regression, the type of the data 'inputs' that the problem gives with
+     *   'symbolic-regression'. A variable names an input by its 'input'. Every row of the fitness
+     *   cases is checked against the boundaries and the condition.
+     */
+    @MultiVariateConstraint { 'expression' := self.x0 <= self.x1; }
+    type 'regression-inputs' {
+        /**
+         * The first input.
+         */
+        @LowerBoundary { boundary := -10.0; }
+        @UpperBoundary { boundary := 10.0; }
+        x0 : real;
+
+        /**
+         * The second input, at least x0.
+         */
+        @LowerBoundary { boundary := -10.0; }
+        @UpperBoundary { boundary := 10.0; }
+        x1 : real;
+    }
+
+    /**
+     * An ephemeral random constant in [-5, 5].
+     */
+    type 'c' extends constant {
+        /**
+         * The value, drawn when the tree is built and changed by the Gaussian mutation.
+         */
+        @Scale { scale := 'measurement-scale.cardinal'; }
+        @LowerBoundary { boundary := -5.0; }
+        @UpperBoundary { boundary := 5.0; }
+        'value' : real;
+    }
+}

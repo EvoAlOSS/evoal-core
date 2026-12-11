@@ -35,7 +35,10 @@ import de.evoal.optimisation.api.builder.TreeMethod.Shape;
  *     reached). Each element is an object of a concrete subtype drawn among the subtypes that
  *     fit the depth limit and the size limit (full: among those that can reach the depth limit,
  *     if there are any), with probabilities proportional to the {@link SubtypeWeights} of the
- *     settings, uniformly without weights.</li>
+ *     settings and, for the classes they do not name, the default weights of the tables
+ *     ({@link ModelTypes#defaultWeightOf}). Without configured weights and with default
+ *     weights of 1 the class is drawn uniformly (one {@code nextInt}), otherwise by the weights
+ *     (one {@code nextDouble}).</li>
  * </ul>
  * A class of weight 0 is never created: the builder works with the tables without it
  *   ({@link ModelTypes#withWeights}).
@@ -191,8 +194,9 @@ public final class ModelBuilder {
 
     /**
      * Builds a tree of the smallest size that fits the depth limit, e.g. to repair a model that
-     *   exceeds a limit. The subtype is drawn uniformly among the smallest ones that fit the
-     *   depth limit. Only required features get values (with the optional probability 0 of
+     *   exceeds a limit. The subtype is drawn among the smallest ones that fit the depth limit,
+     *   by the weights of the settings (the default weights for {@link #minimal}, uniformly if
+     *   they are all 1). Only required features get values (with the optional probability 0 of
      *   {@link #minimal}).
      *
      * @param type The type of the root of the tree.
@@ -239,9 +243,10 @@ public final class ModelBuilder {
     }
 
     /**
-     * Chooses a class among the candidates, by their weights or uniformly without weights. Full
-     *   prefers the candidates that can reach the depth limit, else the deepest ones. Without
-     *   candidate that fits the size limit, the smallest class that fits the depth limit is taken.
+     * Chooses a class among the candidates, by their weights or uniformly if they all have the
+     *   weight 1 by default. Full prefers the candidates that can reach the depth limit, else the
+     *   deepest ones. Without candidate that fits the size limit, the smallest class that fits the
+     *   depth limit is taken.
      */
     private EClass choose(final List<EClass> candidates, final EClass type, final int depth, final Plan plan) {
         if(candidates.isEmpty()) {
@@ -253,7 +258,7 @@ public final class ModelBuilder {
             return preferred.getFirst();
         }
 
-        if(settings.weights().isEmpty()) {
+        if(drawsUniformly(preferred)) {
             final int numberOfPreferred = preferred.size();
             final int index = randomness.nextInt(numberOfPreferred);
 
@@ -264,8 +269,17 @@ public final class ModelBuilder {
     }
 
     /**
-     * @return A candidate drawn with a probability proportional to its weight. The candidates
-     *   have positive weights, since the tables leave out the classes of weight 0.
+     * @return {@code true} if no weights are configured and every candidate has the default
+     *   weight 1, so the candidates are drawn uniformly as without weights.
+     */
+    private boolean drawsUniformly(final List<EClass> candidates) {
+        return settings.weights().isEmpty() && types.haveUnitDefaultWeights(candidates);
+    }
+
+    /**
+     * @return A candidate drawn with a probability proportional to its weight, the configured one
+     *   or its default weight. The candidates have positive weights, since the tables leave out
+     *   the classes of weight 0.
      */
     private EClass chooseByWeight(final List<EClass> candidates) {
         final SubtypeWeights weights = settings.weights();
@@ -273,7 +287,8 @@ public final class ModelBuilder {
         double total = 0.0;
         for(int i = 0; i < candidates.size(); i++) {
             final EClass candidate = candidates.get(i);
-            total += weights.weightOf(candidate);
+            final double defaultWeight = types.defaultWeightOf(candidate);
+            total += weights.weightOf(candidate, defaultWeight);
             cumulative[i] = total;
         }
 

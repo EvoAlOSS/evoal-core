@@ -33,11 +33,20 @@ import de.evoal.optimisation.api.builder.ValueDrawer;
  *   ({@link EcoreModelTypes}), and the tables ask the front-end of each class. The
  *   components that create or change models ({@code 'random-population'}, the operators of a
  *   {@code 'model-chromosome'}, {@code 'maximum-size'} and {@code 'maximum-depth'}) share it.
+ *   Its {@link ValueDrawer} draws the string attributes marked with {@code @AttributeName} from
+ *   the names of the run ({@link AttributeNames}).
  */
 @Dependent
 public class ModelCandidates {
     @Inject
     private FeatureBoundaries boundaries;
+
+    /**
+     * The names of the marked attributes in the run, {@code null} for the test front-ends
+     *   without names.
+     */
+    @Inject
+    private AttributeNames names;
 
     @Inject
     private DynamicEClassProvider dynamicClasses;
@@ -72,7 +81,8 @@ public class ModelCandidates {
     }
 
     /**
-     * Creates the front-end without CDI, e.g., for tests.
+     * Creates the front-end without CDI and without names, e.g., for tests: a string attribute
+     *   marked with {@code @AttributeName} cannot be drawn.
      *
      * @param searchSpace The search space.
      * @param boundaries The boundaries of the attributes.
@@ -81,10 +91,26 @@ public class ModelCandidates {
      */
     public ModelCandidates(final Space searchSpace, final FeatureBoundaries boundaries,
                            final DynamicEClassProvider dynamicClasses, final EcoreModels ecoreModels) {
+        this(searchSpace, boundaries, dynamicClasses, ecoreModels, null);
+    }
+
+    /**
+     * Creates the front-end without CDI, e.g., for tests.
+     *
+     * @param searchSpace The search space.
+     * @param boundaries The boundaries of the attributes.
+     * @param dynamicClasses The classes of the DL types.
+     * @param ecoreModels The classes of the Ecore metamodels.
+     * @param names The names of the marked attributes in the run, {@code null} for none.
+     */
+    public ModelCandidates(final Space searchSpace, final FeatureBoundaries boundaries,
+                           final DynamicEClassProvider dynamicClasses, final EcoreModels ecoreModels,
+                           final AttributeNames names) {
         this.searchSpace = searchSpace;
         this.boundaries = boundaries;
         this.dynamicClasses = dynamicClasses;
         this.ecoreModels = ecoreModels;
+        this.names = names;
     }
 
     /**
@@ -257,10 +283,15 @@ public class ModelCandidates {
     }
 
     /**
-     * @return Draws the values of the attributes within their boundaries.
+     * @return Draws the values of the attributes within their boundaries, and the values of the
+     *   marked string attributes from the names of the run.
      */
     public ValueDrawer values() {
-        return new ValueDrawer(boundaries);
+        if(names == null) {
+            return new ValueDrawer(boundaries);
+        }
+
+        return new ValueDrawer(boundaries, names);
     }
 
     /**

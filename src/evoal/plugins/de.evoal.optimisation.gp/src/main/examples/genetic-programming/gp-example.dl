@@ -2,15 +2,24 @@ import "definitions" from 'de.evoal.core.constraints';
 import "definitions" from 'de.evoal.optimisation.gp.genetic-programming';
 
 /**
- * The terminal set of the example: the input variable x and an ephemeral random constant c.
- *   The function set is the one of the module de.evoal.optimisation.gp.genetic-programming.
+ * The inputs and the constants of the example: the input x0 in [-1000, 1000] and an ephemeral
+ *   random constant c. The function set and the variable are the ones of the module
+ *   de.evoal.optimisation.gp.genetic-programming.
  */
 module 'gp-example' {
     /**
-     * The input variable, bound to the data 'x0' by the fitness. The type is not named x0:
-     *   this module and the data module share the name 'gp-example', so the names would clash.
+     * The inputs of the regression, the type of the data 'inputs' that the problem gives with
+     *   'symbolic-regression'. A variable names an input by its 'input'. Every row of the fitness
+     *   cases is checked against the boundaries.
      */
-    type x extends variable {}
+    type 'regression-inputs' {
+        /**
+         * The only input.
+         */
+        @LowerBoundary { boundary := -1000.0; }
+        @UpperBoundary { boundary := 1000.0; }
+        x0 : real;
+    }
 
     /**
      * An ephemeral random constant in [-50, 50].
