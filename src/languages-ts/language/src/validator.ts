@@ -18,9 +18,12 @@ import type {
     Import,
     Instance,
     IntegerLiteral,
+    Module,
     NumberLiteral
 } from './generated/ast.js';
 import { IMPORT_EXTENSIONS, pathOf, type ImportedModules } from './imports.js';
+import { MICRO_SIGN, SI_PREFIXES } from './interpreter/si-prefixes.js';
+import { LARGEST_INT } from './interpreter/values.js';
 import { attributesOf } from './scope-provider.js';
 
 /**
@@ -35,16 +38,6 @@ const IMPORTABLE_LANGUAGES: ReadonlyMap<string, readonly string[]> = new Map([
     ['evoal-optimisation-language', ['definitions', 'data', 'optimisation']]
 ]);
 
-/** The largest integer, as in Java, where an integer of the languages is an `int`. */
-const LARGEST_INTEGER = 2147483647;
-
-/** The micro sign U+00B5, the symbol of micro. */
-const MICRO_SIGN = 'µ';
-
-/** The symbols of the SI prefixes, as in the enum `SiPrefix` of `expressions.ecore`. */
-const SI_PREFIXES = ['Q', 'R', 'Y', 'Z', 'E', 'P', 'T', 'G', 'M', 'k', 'h', 'da',
-                     'd', 'c', 'm', MICRO_SIGN, 'n', 'p', 'f', 'a', 'z', 'y', 'r', 'q'];
-
 /**
  * An escape in a string. The first group is an escape that Java knows: `\b`, `\t`, `\n`, `\f`, `\r`,
  *   `\"`, `\'`, `\\` or `\u` with four hexadecimal digits. The second group is any other escape.
@@ -53,8 +46,8 @@ const ESCAPE = /\\(u[0-9a-fA-F]{4}|[btnfr"'\\])|\\(u[0-9a-fA-F]{0,3}|[\s\S]?)/g;
 
 /**
  * The checks of a language. They report what Xtext reports while parsing (SI prefixes, the size of
- *   integers and the escapes in strings), imports whose language or file is unknown, and mistakes in
- *   the definitions of types and in instances.
+ *   integers and the escapes in strings), a module name that does not match the file, imports whose
+ *   language or file is unknown, and mistakes in the definitions of types and in instances.
  */
 export class EvoalValidator {
     /** The extension of the files of the language, e.g. `.dl`. */
@@ -71,6 +64,29 @@ export class EvoalValidator {
         const metaData = services.LanguageMetaData;
         this.fileExtension = metaData.fileExtensions[0] ?? '';
         this.importableLanguages = IMPORTABLE_LANGUAGES.get(metaData.languageId) ?? [];
+    }
+
+    /**
+     * Reports each attribute that gets more than one value in the instance, once, at its second value.
+     */
+    checkAttributesAreAssignedOnce(instance: Instance, accept: ValidationAcceptor): void {
+        const assigned = new Set<AttributeDefinition>();
+        const reported = new Set<AttributeDefinition>();
+        for(const attribute of instance.attributes) {
+            const definition = attribute.definition?.ref;
+            if(definition === undefined) {
+                continue;
+            }
+
+            const isRepeated = assigned.has(definition) && !reported.has(definition);
+            if(isRepeated) {
+                accept('error', `Attribute '${definition.name}' is defined multiple times.`,
+                       { node: attribute, property: 'definition' });
+                reported.add(definition);
+            }
+
+            assigned.add(definition);
+        }
     }
 
     /**
@@ -188,8 +204,8 @@ export class EvoalValidator {
     checkIntegerSize(literal: IntegerLiteral, accept: ValidationAcceptor): void {
         const node = GrammarUtils.findNodeForProperty(literal.$cstNode, 'literal');
         const text = node?.text ?? String(literal.literal);
-        if(Number(text) > LARGEST_INTEGER) {
-            accept('error', `The integer ${text} is too large. The largest integer is ${LARGEST_INTEGER}.`,
+        if(Number(text) > LARGEST_INT) {
+            accept('error', `The integer ${text} is too large. The largest integer is ${LARGEST_INT}.`,
                    { node: literal, property: 'literal' });
         }
     }
@@ -232,14 +248,32 @@ export class EvoalValidator {
      */
     checkSiPrefix(literal: NumberLiteral, accept: ValidationAcceptor): void {
         const prefix = literal.prefix;
-        if(prefix === undefined || SI_PREFIXES.includes(prefix)) {
+        if(prefix === undefined || SI_PREFIXES.has(prefix)) {
             return;
         }
 
-        const allowed = SI_PREFIXES.map(symbol => symbol === MICRO_SIGN ? `${MICRO_SIGN} (or μ)` : symbol)
-                                   .join(', ');
+        const allowed = [...SI_PREFIXES.keys()].map(symbol => symbol === MICRO_SIGN ? `${MICRO_SIGN} (or μ)` : symbol)
+                                               .join(', ');
         accept('error', `Unknown SI prefix '${prefix}'. Allowed: ${allowed}. Is a ';' missing before '${prefix}'?`,
                { node: literal, property: 'prefix' });
+    }
+
+    /**
+     * Reports a module whose name does not match the path of its file, with the message of Xtext. As in
+     *   Xtext, the path has to end with the name: the module `example` can be in `gp-example.ol`.
+     */
+    checkModuleName(module: Module, accept: ValidationAcceptor): void {
+        if(module.name === undefined) {
+            // an unfinished module, whose syntax error the parser reports
+            return;
+        }
+
+        const folders = module.name.replaceAll('.', '/');
+        const expected = `${folders}${this.fileExtension}`;
+        const document = AstUtils.getDocument(module);
+        if(!document.uri.path.endsWith(expected)) {
+            accept('error', `The filename is expected to be '${expected}'.`, { node: module, property: 'name' });
+        }
     }
 
     /**
@@ -284,8 +318,13 @@ export function registerValidationChecks(services: LangiumCoreServices, validato
         ClassDefinition: [validator.checkAttributesAreUnique, validator.checkInheritanceIsAcyclic],
         EnumDefinition: validator.checkEnumLiteralsAreUnique,
         Import: validator.checkImport,
-        Instance: [validator.checkInstanceIsOfConcreteType, validator.checkRequiredAttributes],
+        Instance: [
+            validator.checkAttributesAreAssignedOnce,
+            validator.checkInstanceIsOfConcreteType,
+            validator.checkRequiredAttributes
+        ],
         IntegerLiteral: validator.checkIntegerSize,
+        Module: validator.checkModuleName,
         NumberLiteral: validator.checkSiPrefix
     };
     const registry = services.validation.ValidationRegistry;

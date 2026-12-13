@@ -9,6 +9,7 @@ import { NodeFileSystem } from 'langium/node';
 import { describe, expect, test } from 'vitest';
 
 import { createDefinitionSource } from '../src/index.js';
+import { ERRORS_ON_PURPOSE, LINEAR_DECREASE_TEST, SWARM_BOUNDS_TEST, WRAPPERS_TEST } from './errors-on-purpose.js';
 
 /** The URL of the repository, four folders above this file. */
 const REPOSITORY_URL = new URL('../../../../', import.meta.url);
@@ -75,14 +76,32 @@ const INCOMPLETE_CONFIGURATIONS: ReadonlyMap<string, string> = new Map([
     [`${OPTIMISATION_API_TEST}/imported`,
      'configurations of the tests of imports (ProblemOfTest, OptimisationModelTransformerTest, '
      + 'ImportedDataModulesTest)'],
-    ['src/evoal/plugins/de.evoal.optimisation.ea/src/test/resources/de/evoal/optimisation/ea/test/wrappers',
+    [WRAPPERS_TEST,
      "the wrappers of CorrelationVariationTest, which checks their '@Requires'"],
-    ['src/evoal/plugins/de.evoal.optimisation.local_search/src/test/resources'
-     + '/de/evoal/optimisation/local_search/test/linear',
+    [LINEAR_DECREASE_TEST,
      "configurations of LinearDecreaseConstraintTest, which checks the constraint of 'linear-decrease'"],
-    ['src/evoal/plugins/de.evoal.optimisation.pso/src/test/resources/de/evoal/optimisation/pso/test/bounds',
+    [SWARM_BOUNDS_TEST,
      'configurations of ConfigurationBoundsTest, which checks the bounds of the swarms and movers']
 ]);
+
+/**
+ * The files of Java tests whose module name does not match the file, e.g. the module `negative_c1` in
+ *   `negative-c1.ol`. The Java tests load them anyway, and the files go with these tests. The check of
+ *   the module name reports them, every other check has to pass.
+ */
+const MISMATCHED_MODULE_NAMES: ReadonlySet<string> = new Set([
+    'src/evoal/plugins/de.evoal.core.arff/src/test/resources/missing/specification.ddl',
+    'src/evoal/plugins/de.evoal.optimisation.ea/src/test/resources/de/evoal/optimisation/ea/test/rotation/rotation.dl',
+    ...['all-of', 'nested-any-of', 'top-level'].map(name => `${LINEAR_DECREASE_TEST}/${name}.ol`),
+    ...[
+        'arpso-diversity-order', 'arpso-diversity-range', 'arpso-valid', 'arpso-zero-coefficients', 'constriction-4',
+        'constriction-4-1', 'empty-swarm', 'fips-phi-4', 'fips-phi-4-1', 'inertia-end-minus-one',
+        'inertia-start-above-one', 'larger-neighbourhood', 'negative-c1', 'one-sided-variable', 'zero-coefficients'
+    ].map(name => `${SWARM_BOUNDS_TEST}/${name}.ol`)
+]);
+
+/** The start of the message of a module name that does not match the file. */
+const MISMATCHED_MODULE_NAME = 'The filename is expected to be ';
 
 /** The folder of an example or a regression, e.g. `…/src/main/examples/ea-basic`. */
 const RUN_FOLDER = /^(.*\/src\/(main\/examples|test\/regressions)\/[^/]+)\//;
@@ -247,8 +266,8 @@ function describeUnlinked(file: string, reference: Reference): string {
 
 /**
  * @returns The errors of the document, e.g. of the checks, e.g. `search.ol:3 The module … is not
- *   found …`. Left out are the imports of files that an example generates, and the attributes that
- *   need a value in the {@link INCOMPLETE_CONFIGURATIONS}.
+ *   found …`. Left out are the imports of files that an example generates, the attributes that need a
+ *   value in the {@link INCOMPLETE_CONFIGURATIONS} and the {@link MISMATCHED_MODULE_NAMES}.
  */
 function errorsOf(document: LangiumDocument, generatedImports: string[]): string[] {
     const file = relative(REPOSITORY, document.uri.fsPath);
@@ -257,14 +276,24 @@ function errorsOf(document: LangiumDocument, generatedImports: string[]): string
         const text = typeof message === 'string' ? message : message.value;
         const isGeneratedImport = generatedImports.some(name => text.startsWith(`The module '${name}' `));
         const isMissingValue = isIncomplete && text.endsWith(NEEDS_A_VALUE);
+        const isMismatchedName = MISMATCHED_MODULE_NAMES.has(file) && text.startsWith(MISMATCHED_MODULE_NAME);
 
-        return isGeneratedImport || isMissingValue;
+        return isGeneratedImport || isMissingValue || isMismatchedName;
     };
 
     const errors = (document.diagnostics ?? []).filter(diagnostic => diagnostic.severity === ERROR)
                                                .filter(diagnostic => !isOnPurpose(diagnostic.message));
 
     return errors.map(diagnostic => `${file}:${diagnostic.range.start.line + 1} ${diagnostic.message}`);
+}
+
+/**
+ * @returns The errors that the file has on purpose, as {@link errorsOf} describes them.
+ */
+function errorsOnPurposeIn(file: string): string[] {
+    const errors = ERRORS_ON_PURPOSE.get(file) ?? [];
+
+    return errors.map(error => `${file}:${error}`);
 }
 
 /**
@@ -295,11 +324,12 @@ describe('given the DSL files, the examples and the regressions of core', () => 
         const missingImports = documents.flatMap(document => missingImportsOf(services, document, generatedImports));
         const unlinkedNames = documents.flatMap(unlinkedNamesOf);
         const errors = documents.flatMap(document => errorsOf(document, generatedImports));
+        const errorsOnPurpose = files.flatMap(errorsOnPurposeIn);
 
         // then
         expect(missingImports).toEqual([]);
         expect(unlinkedNames).toEqual([]);
-        expect(errors).toEqual([]);
+        expect(errors).toEqual(errorsOnPurpose);
     });
 });
 
@@ -320,6 +350,22 @@ describe('given the folders of incomplete test configurations', () => {
         // then
         expect(reason).not.toBe('');
         expect(missingValues.length).toBeGreaterThan(0);
+    });
+});
+
+describe('given the files of Java tests whose module name does not match the file', () => {
+    test.each([...MISMATCHED_MODULE_NAMES])('%s has the error of its module name once', async file => {
+        // given
+        const workspaceFolder = workspaceFolderOf(file);
+        const services = servicesFor(workspaceFolder);
+
+        // when
+        const [document] = await build(services, [file]);
+        const mismatched = (document.diagnostics ?? [])
+            .filter(diagnostic => String(diagnostic.message).startsWith(MISMATCHED_MODULE_NAME));
+
+        // then
+        expect(mismatched).toHaveLength(1);
     });
 });
 

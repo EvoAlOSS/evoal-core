@@ -293,6 +293,102 @@ describe('given documents whose imports were found with a definition source', ()
     });
 });
 
+describe('given a document that imports a file through another one, without names that link to it', () => {
+    const base = 'de/x/base.dl';
+    const middle = 'de/x/middle.dl';
+    const changedBase = "module 'de.x.base' { type 'B' { 'b' : int; } }";
+    let workspace: Workspace;
+
+    /**
+     * @returns The messages of the checks of the opened document.
+     */
+    function messages(): string[] {
+        const uri = uriOf(OPENED);
+        const document = workspace.services.shared.workspace.LangiumDocuments.getDocument(uri);
+
+        return (document?.diagnostics ?? []).map(diagnostic => String(diagnostic.message));
+    }
+
+    beforeEach(async () => {
+        workspace = new Workspace().write({
+            [base]: "module 'de.x.base' { type 'B' {} }",
+            [middle]: `
+                import "definitions" from 'de.x.base';
+                module 'de.x.middle' { type 'M' extends 'B' {} }`,
+            [OPENED]: `
+                import "definitions" from 'de.x.middle';
+                module 'test.opened' { type 'T' { 'm' : instance 'M' := 'M' {}; } }`
+        });
+        await workspace.update(OPENED);
+    });
+
+    test('a change of the file checks the document again', async () => {
+        // given
+        const before = messages();
+        workspace.write({ [base]: changedBase });
+
+        // when
+        await workspace.update(base);
+
+        // then
+        expect(before).toEqual([]);
+        expect(messages()).toEqual(["The attribute 'b' of 'M' needs a value."]);
+    });
+
+    test('a created file that shadows the file checks the document again', async () => {
+        // given
+        const shadowing = workspace.sourceIn('other');
+        const shadowed = workspace.sourceIn('');
+        workspace.services.shared.imports.ImportedModules.replaceSource({
+            async find(path, importer): Promise<DefinitionFile | undefined> {
+                return await shadowing.find(path, importer) ?? await shadowed.find(path, importer);
+            }
+        });
+        const path = `other/${base}`;
+        workspace.write({ [path]: changedBase });
+        const created = uriOf(path);
+
+        // when
+        await workspace.services.shared.workspace.DocumentBuilder.update([created], []);
+
+        // then
+        expect(messages()).toEqual(["The attribute 'b' of 'M' needs a value."]);
+    });
+
+    test('the importers of files that import each other are each found once', async () => {
+        // given
+        workspace.write({ [base]: "import \"definitions\" from 'de.x.middle'; module 'de.x.base' { type 'B' {} }" });
+        await workspace.update(base);
+        const imports = workspace.services.shared.imports.ImportedModules;
+        const uri = uriOf(base);
+
+        // when
+        const importers = imports.importersOf([uri]);
+
+        // then
+        expect(importers.map(pathOf)).toEqual(['/test/opened.dl', '/de/x/middle.dl', '/de/x/base.dl']);
+    });
+
+    test('a change of a file that is not imported does not check the document again', async () => {
+        // given
+        const other = 'test/other.dl';
+        workspace.write({ [other]: "module 'test.other' {}" });
+        await workspace.update(other);
+        const validated: string[] = [];
+        const builder = workspace.services.shared.workspace.DocumentBuilder;
+        builder.onDocumentPhase(DocumentState.Validated, document => {
+            const path = pathOf(document);
+            validated.push(path);
+        });
+
+        // when
+        await workspace.update(other);
+
+        // then
+        expect(validated).toEqual(['/test/other.dl']);
+    });
+});
+
 /** An MLL module without validation, preparation and goodness of fit. */
 const TRAINING = `
     module 'test.training' {

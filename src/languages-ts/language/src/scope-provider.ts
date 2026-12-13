@@ -423,7 +423,7 @@ function attributesAfter(reference: AttributeReference): AttributeDefinition[] {
 /**
  * @returns Whether the node is an annotation, e.g. `@LowerBoundary { … }` on a type.
  */
-function isAnnotation(node: AstNode): boolean {
+export function isAnnotation(node: AstNode): boolean {
     return isConstrained(node.$container) && node.$containerProperty === 'constraints';
 }
 
@@ -431,12 +431,17 @@ function isAnnotation(node: AstNode): boolean {
  * @returns The attributes of the type and of its supertypes, its own first.
  */
 export function attributesOf(type: ClassDefinition | undefined): AttributeDefinition[] {
-    const attributes: AttributeDefinition[] = [];
-    const visited = new Set<ClassDefinition>();
-    for(let current = type; current !== undefined && !visited.has(current); current = current.superType?.ref) {
-        visited.add(current);
-        attributes.push(...current.attributes);
+    return supertypesOf(type).flatMap(current => current.attributes);
+}
+
+/**
+ * @returns The type and its supertypes, as far as they link, each once.
+ */
+export function supertypesOf(type: ClassDefinition | undefined): ClassDefinition[] {
+    const types = new Set<ClassDefinition>();
+    for(let current = type; current !== undefined && !types.has(current); current = current.superType?.ref) {
+        types.add(current);
     }
 
-    return attributes;
+    return [...types];
 }

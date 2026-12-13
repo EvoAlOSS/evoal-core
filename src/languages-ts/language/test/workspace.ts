@@ -8,6 +8,9 @@ import { createEvoalLspServices, type EvoalLspServices } from '../src/services.j
 /** A diagnostic of a document, e.g. of a check. */
 export type Diagnostic = NonNullable<LangiumDocument['diagnostics']>[number];
 
+/** The severities of LSP, by their number. */
+const SEVERITIES = ['', 'error', 'warning', 'information', 'hint'];
+
 /**
  * Files in memory that the languages build, with the services of a language server. The
  *   definition source finds every file by its path, for every importing document, and counts the
@@ -121,6 +124,13 @@ export class Workspace {
 
         return this;
     }
+}
+
+/**
+ * @returns The severity and the message of the diagnostic, e.g. `error: The type 'A' is abstract …`.
+ */
+export function describeDiagnostic(diagnostic: Diagnostic): string {
+    return `${SEVERITIES[diagnostic.severity ?? 1]}: ${diagnostic.message}`;
 }
 
 /**

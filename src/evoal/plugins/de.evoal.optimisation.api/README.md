@@ -1011,7 +1011,8 @@ functions, e.g. one objective with a `surrogate` and one with a benchmark. Every
 run in their order in the task of the evaluation, for every sample, and the function copies
 their writes into one output object. `init` checks that the writes do not overlap, cover every
 output of the optimisation space and that no part is a mixed function itself. Otherwise the run
-stops before the first evaluation.
+stops before the first evaluation. A part that is a mixed function itself is already an error when
+the configuration is loaded (`@Excludes` on the DL type).
 
 The `EvaluationService` counts every call once for every source the function reports
 (`EvaluationSourceProvider.getEvaluationSources()`, `EvaluationSource.of`): `{surrogate}` for a

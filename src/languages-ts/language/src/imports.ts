@@ -2,11 +2,13 @@ import {
     AstUtils,
     Cancellation,
     interruptAndCheck,
+    MultiMap,
+    URI,
+    UriUtils,
     type LangiumDocument,
     type LangiumDocumentFactory,
     type LangiumDocuments,
-    type LangiumSharedCoreServices,
-    type URI
+    type LangiumSharedCoreServices
 } from 'langium';
 
 import type { DefinitionFile, DefinitionSource } from './definition-source.js';
@@ -40,6 +42,16 @@ export function pathOf(importStatement: Import): string | undefined {
     const folders = importStatement.importedNamespace.replaceAll('.', '/');
 
     return `${folders}.${extension}`;
+}
+
+/**
+ * A document with the documents that its imports lead to.
+ */
+export interface DocumentsOfImports {
+    readonly documents: readonly LangiumDocument[];
+
+    /** Whether the file of every import was found. */
+    readonly isComplete: boolean;
 }
 
 /**
@@ -151,6 +163,37 @@ export class ImportedModules {
             this.found.delete(key);
             this.chainStarts.delete(key);
         }
+    }
+
+    /**
+     * Finds the documents whose imports lead to one of the files, directly or through the imports of
+     *   other documents, e.g. the optimisation that imports a problem, for the file of the data that
+     *   the problem imports.
+     *
+     * @param uris The URIs of files, or of folders for all files below them.
+     * @returns The documents that import, without those that are only imported.
+     */
+    importersOf(uris: URI[]): LangiumDocument[] {
+        const importers = new MultiMap<string, string>();
+        for(const [importer, files] of this.found) {
+            files.forEach(file => importers.add(file.toString(), importer));
+        }
+
+        const pending = [...importers.keys()].filter(file => {
+            const fileUri = URI.parse(file);
+
+            return uris.some(uri => UriUtils.contains(uri, fileUri));
+        });
+        const affected = new Set<string>();
+        for(let file = pending.pop(); file !== undefined; file = pending.pop()) {
+            const added = importers.get(file).filter(importer => !affected.has(importer));
+            added.forEach(importer => affected.add(importer));
+            pending.push(...added);
+        }
+
+        return this.documents.all
+                             .filter(document => affected.has(document.uri.toString()))
+                             .toArray();
     }
 
     /**
@@ -287,6 +330,28 @@ export class ImportedModules {
      */
     replaceSource(source: DefinitionSource | undefined): void {
         this.source = source;
+    }
+
+    /**
+     * @returns The document and the documents that its imports lead to, directly or through the imports of other
+     *   documents.
+     */
+    withImportedDocuments(document: LangiumDocument): DocumentsOfImports {
+        const documents = new Set([document]);
+        let isComplete = true;
+        // a set visits the documents that are added on the way
+        for(const importer of documents) {
+            for(const importStatement of importsOf(importer)) {
+                const imported = this.documentOf(importStatement);
+                if(imported === undefined) {
+                    isComplete = false;
+                } else {
+                    documents.add(imported);
+                }
+            }
+        }
+
+        return { documents: [...documents], isComplete };
     }
 }
 

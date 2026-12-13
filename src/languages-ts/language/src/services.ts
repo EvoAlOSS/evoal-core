@@ -1,7 +1,9 @@
 import {
     createDefaultCoreModule,
     createDefaultSharedCoreModule,
+    DocumentState,
     inject,
+    WorkspaceCache,
     type DefaultSharedCoreModuleContext,
     type LangiumCoreServices,
     type LangiumGeneratedCoreServices,
@@ -20,10 +22,16 @@ import {
     type PartialLangiumSharedServices
 } from 'langium/lsp';
 
+import { AnnotationChecks, registerAnnotationChecks } from './checks/annotation-checks.js';
+import { registerConstantChecks } from './checks/constant-checks.js';
+import { registerEcoreTypeChecks } from './checks/ecore-type-checks.js';
+import { registerSectionChecks } from './checks/section-checks.js';
+import { registerTypeCheckers } from './checks/type-checkers.js';
 import { EvoalCompletionProvider } from './completion-provider.js';
 import type { DefinitionSource } from './definition-source.js';
 import { EvoalDocumentBuilder } from './document-builder.js';
 import { EvoalDocumentFactory } from './document-factory.js';
+import type { ConstantDefinition } from './generated/ast.js';
 import {
     DataDescriptionLanguageGeneratedModule,
     DefinitionLanguageGeneratedModule,
@@ -33,8 +41,11 @@ import {
     OptimisationLanguageGeneratedModule
 } from './generated/module.js';
 import { ImportedModules } from './imports.js';
+import { ConstantEvaluator } from './interpreter/constant-evaluator.js';
+import type { Evaluation } from './interpreter/evaluation.js';
 import { EvoalScopeComputation } from './names.js';
 import { EvoalScopeProvider } from './scope-provider.js';
+import { registerTypeChecks, TypeChecks } from './types/type-checks.js';
 import { EvoalValidator, registerValidationChecks } from './validator.js';
 import { EvoalValueConverter } from './value-converter.js';
 
@@ -154,10 +165,24 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
     shared: S,
     createLanguage: (generatedModule: Module<LangiumCoreServices, LangiumGeneratedCoreServices>) => L
 ): EvoalServices<S, L> {
+    // the names of the documents link in this phase again, so the values from before can be outdated
+    const constants = new WorkspaceCache<ConstantDefinition, Evaluation>(shared, DocumentState.IndexedReferences);
+    const evaluator = new ConstantEvaluator(constants);
+    const typeChecks = new TypeChecks(evaluator);
     const createRegistered = (generatedModule: Module<LangiumCoreServices, LangiumGeneratedCoreServices>) => {
         const language = createLanguage(generatedModule);
         const validator = new EvoalValidator(language, shared.imports.ImportedModules);
         registerValidationChecks(language, validator);
+        registerTypeChecks(language, typeChecks);
+        const annotationChecks = new AnnotationChecks(language,
+                                                      shared.imports.ImportedModules,
+                                                      evaluator,
+                                                      typeChecks);
+        registerAnnotationChecks(language, annotationChecks);
+        registerConstantChecks(language, evaluator, typeChecks);
+        registerEcoreTypeChecks(language);
+        registerSectionChecks(language);
+        registerTypeCheckers(language);
         shared.ServiceRegistry.register(language);
 
         return language;

@@ -1,15 +1,11 @@
 import { resolve } from 'node:path';
 import { buffer } from 'node:stream/consumers';
 
-import { IMPORT_EXTENSIONS, type DefinitionFile, type DefinitionSource } from '@evoal/language';
+import { IMPORT_EXTENSIONS, JAR_SCHEME, type DefinitionFile, type DefinitionSource } from '@evoal/language';
 import { URI } from 'langium';
 import yauzl from 'yauzl';
 
-/**
- * The scheme of the URIs of files in jars, e.g. `evoal-jar:/opt/evoal/modules/core.jar!de/evoal/core/math.dl`.
- *   The VS Code extension shows these files.
- */
-export const JAR_SCHEME = 'evoal-jar';
+export { JAR_SCHEME };
 
 /** The extensions of the files that an import can name, with their dot, e.g. `.dl`. */
 const IMPORTABLE_EXTENSIONS = [...IMPORT_EXTENSIONS.values()].map(extension => `.${extension}`);

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 
-import { Workspace, type Diagnostic } from './workspace.js';
+import { describeDiagnostic, Workspace } from './workspace.js';
 
 /** The imported modules: types with attributes of each kind, and data. */
 const MODULES = {
@@ -25,9 +25,6 @@ const MODULES = {
         }`
 };
 
-/** The severities of LSP, by their number. */
-const SEVERITIES = ['', 'error', 'warning', 'information', 'hint'];
-
 let workspace: Workspace;
 
 beforeAll(() => {
@@ -43,13 +40,6 @@ async function diagnosticsOf(path: string, text: string): Promise<string[]> {
     const diagnostics = await workspace.write({ [path]: text }).validate(path);
 
     return diagnostics.map(describeDiagnostic);
-}
-
-/**
- * @returns The severity and the message of the diagnostic, e.g. `error: The type 'A' is abstract …`.
- */
-function describeDiagnostic(diagnostic: Diagnostic): string {
-    return `${SEVERITIES[diagnostic.severity ?? 1]}: ${diagnostic.message}`;
 }
 
 /**
@@ -69,7 +59,7 @@ describe('given imports', () => {
             module 'test' {}`;
 
         // when
-        const diagnostics = await diagnosticsOf('test/imports.ol', text);
+        const diagnostics = await diagnosticsOf('imports/test.ol', text);
 
         // then
         expect(diagnostics).toEqual([]);
@@ -80,7 +70,7 @@ describe('given imports', () => {
         const text = "import \"definitions\" from 'de.x.missing'; module 'test' {}";
 
         // when
-        const diagnostics = await diagnosticsOf('test/missing.dl', text);
+        const diagnostics = await diagnosticsOf('missing/test.dl', text);
 
         // then
         expect(diagnostics).toEqual([
@@ -93,7 +83,7 @@ describe('given imports', () => {
         const text = "import \"definition\" from 'de.x.types'; module 'test' {}";
 
         // when
-        const diagnostics = await diagnosticsOf('test/unknown.dl', text);
+        const diagnostics = await diagnosticsOf('unknown/test.dl', text);
 
         // then
         expect(diagnostics).toEqual([
@@ -103,13 +93,13 @@ describe('given imports', () => {
     });
 
     test.each([
-        ['test/language.dl', 'data', "A .dl file cannot import 'data', only 'definitions'."],
-        ['test/language.dl', 'optimisation', "A .dl file cannot import 'optimisation', only 'definitions'."],
-        ['test/language.ddl', 'optimisation',
+        ['language/test.dl', 'data', "A .dl file cannot import 'data', only 'definitions'."],
+        ['language/test.dl', 'optimisation', "A .dl file cannot import 'optimisation', only 'definitions'."],
+        ['language/test.ddl', 'optimisation',
          "A .ddl file cannot import 'optimisation', only 'definitions', 'data'."],
-        ['test/language.mll', 'optimisation',
+        ['language/test.mll', 'optimisation',
          "A .mll file cannot import 'optimisation', only 'definitions', 'data'."],
-        ['test/language.generator', 'optimisation',
+        ['language/test.generator', 'optimisation',
          "A .generator file cannot import 'optimisation', only 'definitions', 'data'."]
     ])('in %s an import of the language %s is an error', async (path, language, message) => {
         // given
@@ -134,7 +124,7 @@ describe('given imports', () => {
         const text = `${unfinished} module 'test' {}`;
 
         // when
-        const diagnostics = await diagnosticsOf('test/unfinished.dl', text);
+        const diagnostics = await diagnosticsOf('unfinished/test.dl', text);
 
         // then
         expect(diagnostics.length).toBeGreaterThan(0);
@@ -143,7 +133,7 @@ describe('given imports', () => {
         expect(diagnostics.filter(diagnostic => diagnostic.includes('is not found'))).toEqual([]);
     });
 
-    test.each(['test/allowed.ddl', 'test/allowed.mll', 'test/allowed.generator'])(
+    test.each(['allowed/test.ddl', 'allowed/test.mll', 'allowed/test.generator'])(
         'in %s imports of definitions and data have no error', async path => {
             // given
             const text = "import \"definitions\" from 'de.x.types'; import \"data\" from 'de.x.data'; "
@@ -163,7 +153,7 @@ describe('given types', () => {
         const text = definitions("type 'A' extends 'A' {}");
 
         // when
-        const diagnostics = await diagnosticsOf('test/self.dl', text);
+        const diagnostics = await diagnosticsOf('self/test.dl', text);
 
         // then
         expect(diagnostics).toEqual(["error: The type 'A' inherits from itself: A extends A."]);
@@ -174,7 +164,7 @@ describe('given types', () => {
         const text = definitions("type 'A' extends 'B' {} type 'B' extends 'C' {} type 'C' extends 'B' {}");
 
         // when
-        const diagnostics = await diagnosticsOf('test/cycle.dl', text);
+        const diagnostics = await diagnosticsOf('cycle/test.dl', text);
 
         // then
         expect(diagnostics).toEqual([
@@ -188,7 +178,7 @@ describe('given types', () => {
         const text = definitions("type 'A' extends 'B' { 'x' : int; } type 'B' extends 'A' {}");
 
         // when
-        const diagnostics = await diagnosticsOf('test/cycle-attributes.dl', text);
+        const diagnostics = await diagnosticsOf('cycle-attributes/test.dl', text);
 
         // then
         expect(diagnostics).toEqual([
@@ -202,7 +192,7 @@ describe('given types', () => {
         const text = definitions("type 'A' { 'x' : real; 'x' : int; }");
 
         // when
-        const diagnostics = await diagnosticsOf('test/twice.dl', text);
+        const diagnostics = await diagnosticsOf('twice/test.dl', text);
 
         // then
         expect(diagnostics).toEqual(["error: The attribute 'x' is defined twice in 'A'."]);
@@ -213,7 +203,7 @@ describe('given types', () => {
         const text = definitions("type 'A' extends 'Concrete' { 'a' : real; }");
 
         // when
-        const diagnostics = await diagnosticsOf('test/inherited.dl', text);
+        const diagnostics = await diagnosticsOf('inherited/test.dl', text);
 
         // then
         expect(diagnostics).toEqual(["error: The attribute 'a' of 'A' is defined in a supertype already."]);
@@ -224,7 +214,7 @@ describe('given types', () => {
         const text = definitions("nominal enum 'E' ('red', 'green', 'red');");
 
         // when
-        const diagnostics = await diagnosticsOf('test/literals.dl', text);
+        const diagnostics = await diagnosticsOf('literals/test.dl', text);
 
         // then
         expect(diagnostics).toEqual(["error: The literal 'red' is defined twice in 'E'."]);
@@ -235,7 +225,7 @@ describe('given types', () => {
         const text = definitions("type 'A' { 'x' : optional real := 1.0; }");
 
         // when
-        const diagnostics = await diagnosticsOf('test/optional.dl', text);
+        const diagnostics = await diagnosticsOf('optional/test.dl', text);
 
         // then
         expect(diagnostics).toEqual([
@@ -244,13 +234,63 @@ describe('given types', () => {
     });
 });
 
+describe('given a module', () => {
+    test.each([
+        ['a name with folders', 'de/x/y.dl', 'de.x.y'],
+        ['a name without the folders of the file', 'de/x/y.dl', 'y'],
+        ['a name that only ends the name of the file, as in Xtext', 'gp-example.dl', 'example']
+    ])('%s that matches the end of the path has no error', async (_, path, name) => {
+        // when
+        const diagnostics = await diagnosticsOf(path, `module '${name}' {}`);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ['de/x/y.dl', 'de.z.y', 'de/z/y.dl'],
+        ['example/search.ddl', 'example', 'example.ddl'],
+        ['example/search.ol', 'example', 'example.ol']
+    ])('in %s the name %s is an error', async (path, name, expected) => {
+        // when
+        const diagnostics = await diagnosticsOf(path, `module '${name}' {}`);
+
+        // then
+        expect(diagnostics).toContain(`error: The filename is expected to be '${expected}'.`);
+    });
+
+    test('an unfinished module without a name has only syntax errors', async () => {
+        // when
+        const diagnostics = await diagnosticsOf('nameless/test.dl', 'module {}');
+
+        // then
+        expect(diagnostics.length).toBeGreaterThan(0);
+        expect(diagnostics.filter(diagnostic => diagnostic.includes('filename'))).toEqual([]);
+    });
+});
+
 describe('given instances', () => {
+    test('an attribute with several values is an error once, at its second value', async () => {
+        // given
+        const instance = "'Concrete' { 'a' := 1.0; 'a' := 2.0; 'a' := 3.0; }";
+        const text = definitions(`const instance 'Concrete' 'i' := ${instance};`);
+
+        // when
+        const diagnostics = await workspace.write({ 'repeated/test.dl': text }).validate('repeated/test.dl');
+
+        // then
+        expect(diagnostics.map(describeDiagnostic)).toEqual([
+            "error: Attribute 'a' is defined multiple times."
+        ]);
+        expect(diagnostics[0].range.start.character).toBe(text.indexOf("'a' := 2.0"));
+    });
+
     test('an instance with a value for each attribute that needs one has no error', async () => {
         // given
         const text = definitions("const instance 'Concrete' 'i' := 'Concrete' { 'a' := 2.0; };");
 
         // when
-        const diagnostics = await diagnosticsOf('test/complete.dl', text);
+        const diagnostics = await diagnosticsOf('complete/test.dl', text);
 
         // then
         expect(diagnostics).toEqual([]);
@@ -261,7 +301,7 @@ describe('given instances', () => {
         const text = definitions("const instance 'Abstract' 'i' := 'Abstract' { 'a' := 2.0; };");
 
         // when
-        const diagnostics = await diagnosticsOf('test/abstract.dl', text);
+        const diagnostics = await diagnosticsOf('abstract/test.dl', text);
 
         // then
         expect(diagnostics).toEqual(["error: The type 'Abstract' is abstract and has no instances."]);
@@ -272,7 +312,7 @@ describe('given instances', () => {
         const text = definitions("const instance 'Concrete' 'i' := 'Concrete' { 'c' := 2.0; };");
 
         // when
-        const diagnostics = await diagnosticsOf('test/required.dl', text);
+        const diagnostics = await diagnosticsOf('required/test.dl', text);
 
         // then
         expect(diagnostics).toEqual(["error: The attribute 'a' of 'Concrete' needs a value."]);
@@ -302,7 +342,7 @@ describe('given the data of a problem', () => {
         const text = problemWithData("'Concrete' { 'a' := 2.0; }");
 
         // when
-        const diagnostics = await diagnosticsOf('test/given-complete.ol', text);
+        const diagnostics = await diagnosticsOf('given-complete/test.ol', text);
 
         // then
         expect(diagnostics).toEqual([]);
@@ -313,7 +353,7 @@ describe('given the data of a problem', () => {
         const text = problemWithData("'Abstract' { 'a' := 2.0; }");
 
         // when
-        const diagnostics = await diagnosticsOf('test/given-abstract.ol', text);
+        const diagnostics = await diagnosticsOf('given-abstract/test.ol', text);
 
         // then
         expect(diagnostics).toEqual(["error: The type 'Abstract' is abstract and has no instances."]);
@@ -324,7 +364,7 @@ describe('given the data of a problem', () => {
         const text = problemWithData("'Concrete' { 'c' := 2.0; }");
 
         // when
-        const diagnostics = await diagnosticsOf('test/given-required.ol', text);
+        const diagnostics = await diagnosticsOf('given-required/test.ol', text);
 
         // then
         expect(diagnostics).toEqual(["error: The attribute 'a' of 'Concrete' needs a value."]);
@@ -339,7 +379,7 @@ describe('given literals', () => {
             const text = definitions(`const ${type} 'v' := ${value};`);
 
             // when
-            const diagnostics = await diagnosticsOf('test/valid-value.dl', text);
+            const diagnostics = await diagnosticsOf('valid-value/test.dl', text);
 
             // then
             expect(diagnostics).toEqual([]);
@@ -350,7 +390,7 @@ describe('given literals', () => {
         const text = definitions("const real 'v' := 2.5 x;");
 
         // when
-        const diagnostics = await diagnosticsOf('test/prefix.dl', text);
+        const diagnostics = await diagnosticsOf('prefix/test.dl', text);
 
         // then
         expect(diagnostics).toEqual([
@@ -364,7 +404,7 @@ describe('given literals', () => {
         const text = definitions("const int 'v' := 2147483648;");
 
         // when
-        const diagnostics = await diagnosticsOf('test/integer.dl', text);
+        const diagnostics = await diagnosticsOf('integer/test.dl', text);
 
         // then
         expect(diagnostics).toEqual(['error: The integer 2147483648 is too large. The largest integer is 2147483647.']);
@@ -375,7 +415,7 @@ describe('given literals', () => {
         const text = definitions(`const string 'v' := "a${escape} b";`);
 
         // when
-        const diagnostics = await workspace.write({ 'test/escape.dl': text }).validate('test/escape.dl');
+        const diagnostics = await workspace.write({ 'escape/test.dl': text }).validate('escape/test.dl');
 
         // then
         expect(diagnostics.map(describeDiagnostic)).toEqual([
@@ -390,7 +430,7 @@ describe('given literals', () => {
         const text = definitions("const real 'v\\q' := 1.0;");
 
         // when
-        const diagnostics = await diagnosticsOf('test/name.dl', text);
+        const diagnostics = await diagnosticsOf('name/test.dl', text);
 
         // then
         expect(diagnostics).toEqual([]);

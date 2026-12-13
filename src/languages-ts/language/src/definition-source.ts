@@ -1,6 +1,12 @@
 import type { URI } from 'langium';
 
 /**
+ * The scheme of the URIs of files in jars, e.g. `evoal-jar:/opt/evoal/modules/core.jar!de/evoal/core/math.dl`.
+ *   The VS Code extension shows these files.
+ */
+export const JAR_SCHEME = 'evoal-jar';
+
+/**
  * A file that a definition source holds.
  */
 export interface DefinitionFile {

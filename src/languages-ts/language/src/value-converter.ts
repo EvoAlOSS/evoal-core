@@ -1,7 +1,6 @@
 import { DefaultValueConverter, type CstNode, type GrammarAST, type ValueType } from 'langium';
 
-/** The micro sign U+00B5, the symbol of micro in the SI prefixes of the metamodel. */
-const MICRO_SIGN = 'µ';
+import { MICRO_SIGN } from './interpreter/si-prefixes.js';
 
 /** The Greek small letter mu U+03BC, a second spelling of micro. */
 const GREEK_MU = 'μ';

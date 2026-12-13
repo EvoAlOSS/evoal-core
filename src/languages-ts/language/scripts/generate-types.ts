@@ -3,6 +3,10 @@
  *   from their metamodels, the `.ecore` files of `de.evoal.languages.models`. A class becomes an
  *   interface, an enum a union of its literals. Operations, data types and transient features are
  *   left out.
+ *
+ * It also writes `src/interpreter/generated/ast-switch.ts` with the visitor of these classes,
+ *   `AstSwitch`, and their features, `AST_FEATURES`. The file is not in `src/generated`, the output
+ *   folder of Langium: `langium generate` asks before it deletes a file there that it does not know.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -12,6 +16,7 @@ import { XMLParser } from 'fast-xml-parser';
 
 const PACKAGE_FOLDER = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MODEL_FOLDER = join(PACKAGE_FOLDER, '../../languages/de.evoal.languages.models/model');
+const SWITCH_FILE = join(PACKAGE_FOLDER, 'src/interpreter/generated/ast-switch.ts');
 const TYPES_FILE = join(PACKAGE_FOLDER, 'src/grammars/generated/types.langium');
 
 /** The metamodels of the languages, without the runtime models. */
@@ -49,6 +54,7 @@ interface EcoreElement {
     lowerBound?: string;
     upperBound?: string;
     containment?: string;
+    defaultValueLiteral?: string;
     transient?: string;
     literal?: string;
     eStructuralFeatures?: EcoreElement[];
@@ -102,17 +108,41 @@ function featureNamesOf(eClass: EcoreElement): string[] {
 }
 
 /**
+ * @returns The names of the direct supertypes of the class, in the order of the metamodel.
+ */
+function superTypeNamesOf(eClass: EcoreElement): string[] {
+    return (eClass.eSuperTypes ?? '').split(' ')
+                                     .filter(superType => superType !== '')
+                                     .map(classifierName);
+}
+
+/**
  * @returns The interface of the class: its supertypes and its features without the transient ones.
  */
 function toInterface(eClass: EcoreElement): string {
-    const superTypes = (eClass.eSuperTypes ?? '').split(' ')
-                                                .filter(superType => superType !== '')
-                                                .map(classifierName);
+    const superTypes = superTypeNamesOf(eClass);
     const extendsClause = superTypes.length === 0 ? '' : ` extends ${superTypes.join(', ')}`;
     const properties = (eClass.eStructuralFeatures ?? []).filter(feature => feature.transient !== 'true')
                                                          .map(feature => toProperty(eClass.name, feature));
 
     return `interface ${eClass.name}${extendsClause} {\n${properties.join('')}}\n`;
+}
+
+/**
+ * @returns Whether the feature is a list: it has an upper bound above 1 or none (-1).
+ */
+function isManyValued(feature: EcoreElement): boolean {
+    const upperBound = Number(feature.upperBound ?? '1');
+
+    return upperBound === -1 || upperBound > 1;
+}
+
+/**
+ * @returns Whether every finished file sets the single-valued feature: the metamodel gives it a lower
+ *   bound and `OPTIONAL_FEATURES` does not name it.
+ */
+function isRequired(qualifiedName: string, feature: EcoreElement): boolean {
+    return !isManyValued(feature) && feature.lowerBound !== undefined && !OPTIONAL_FEATURES.has(qualifiedName);
 }
 
 /**
@@ -123,10 +153,8 @@ function toInterface(eClass: EcoreElement): string {
  */
 function toProperty(className: string, feature: EcoreElement): string {
     const qualifiedName = `${className}.${feature.name}`;
-    const upperBound = Number(feature.upperBound ?? '1');
-    const isMany = upperBound === -1 || upperBound > 1;
-    const isRequired = feature.lowerBound !== undefined && !OPTIONAL_FEATURES.has(qualifiedName);
-    const isOptional = !isMany && !isRequired;
+    const isMany = isManyValued(feature);
+    const isOptional = !isMany && !isRequired(qualifiedName, feature);
     const type = TYPE_OVERRIDES.get(qualifiedName) ?? toType(feature);
 
     return `    ${feature.name}${isOptional ? '?' : ''}: ${type}${isMany ? '[]' : ''};\n`;
@@ -188,6 +216,186 @@ function declarationsOf(classifiers: EcoreElement[]): string[] {
                       .filter(declaration => declaration !== undefined);
 }
 
+/**
+ * The visitor of the classes and the features of the classes, as TypeScript.
+ */
+class SwitchWriter {
+    private readonly classes: Map<string, EcoreElement>;
+    private readonly enums: Map<string, EcoreElement>;
+
+    /**
+     * @param classifiers The classifiers of all metamodels.
+     */
+    constructor(classifiers: EcoreElement[]) {
+        const classes = classifiers.filter(classifier => classifier['xsi:type'] === 'ecore:EClass')
+                                   .filter(eClass => !RUNTIME_CLASSES.has(eClass.name))
+                                   .map(eClass => [eClass.name, eClass] as const);
+        const enums = classifiers.filter(classifier => classifier['xsi:type'] === 'ecore:EEnum')
+                                 .map(eEnum => [eEnum.name, eEnum] as const);
+        this.classes = new Map(classes);
+        this.enums = new Map(enums);
+    }
+
+    /**
+     * @returns The features of the class by their qualified names, e.g. `Definition.name`, without the
+     *   transient ones, those of its supertypes first, as `getEAllStructuralFeatures` of Ecore gives them.
+     */
+    private allFeaturesOf(className: string): Map<string, EcoreElement> {
+        const eClass = this.classNamed(className);
+        const inherited = superTypeNamesOf(eClass).flatMap(superType => [...this.allFeaturesOf(superType)]);
+        const features = eClass.eStructuralFeatures ?? [];
+        const own = features.filter(feature => feature.transient !== 'true')
+                            .map(feature => [`${className}.${feature.name}`, feature] as const);
+
+        return new Map([...inherited, ...own]);
+    }
+
+    /**
+     * @returns The methods that a node of the class visits: the one of the class, then those of its
+     *   supertypes, each class before its own supertypes.
+     */
+    private casesOf(className: string): string[] {
+        const visited: string[] = [];
+        const visit = (name: string) => {
+            if(!visited.includes(name)) {
+                const eClass = this.classNamed(name);
+                superTypeNamesOf(eClass).toReversed()
+                                        .forEach(visit);
+                visited.push(name);
+            }
+        };
+        visit(className);
+
+        return visited.toReversed();
+    }
+
+    /**
+     * @returns The class of the metamodels with the name.
+     */
+    private classNamed(name: string): EcoreElement {
+        const eClass = this.classes.get(name);
+        if(eClass === undefined) {
+            throw new Error(`The metamodels have no class ${name} for the syntax tree.`);
+        }
+
+        return eClass;
+    }
+
+    /**
+     * @returns The value of the feature if a file does not set it, as in Ecore: `false` or a literal of
+     *   the enum, `undefined` for every other feature and for a list.
+     */
+    private defaultOf(feature: EcoreElement): string | undefined {
+        if(isManyValued(feature)) {
+            return undefined;
+        }
+
+        const typeName = classifierName(feature.eType ?? '');
+        const eEnum = this.enums.get(typeName);
+        if(eEnum !== undefined) {
+            const first = eEnum.eLiterals?.[0];
+
+            return `'${feature.defaultValueLiteral ?? first?.literal ?? first?.name}'`;
+        }
+
+        return typeName === 'EBoolean' ? 'false' : undefined;
+    }
+
+    /**
+     * @returns The branch of `doSwitch` for the nodes of the class.
+     */
+    private toBranch(className: string): string {
+        const calls = this.casesOf(className).map(name => `this.case${name}(node as ast.${name})`);
+
+        return `            case '${className}':\n                return ${calls.join('\n                    ?? ')}\n`
+               + '                    ?? this.defaultCase(node);\n';
+    }
+
+    /**
+     * @returns The features of the class as an entry of `AST_FEATURES`.
+     */
+    private toFeatures(className: string): string {
+        const features = [...this.allFeaturesOf(className)].map(([qualifiedName, feature]) => {
+            const defaultValue = this.defaultOf(feature);
+            const defaultProperty = defaultValue === undefined ? '' : `, defaultValue: ${defaultValue}`;
+            const isContainment = feature.containment === 'true';
+            const isRequiredFeature = isRequired(qualifiedName, feature);
+
+            return `        { name: '${feature.name}', isContainment: ${isContainment}, `
+                   + `isRequired: ${isRequiredFeature}${defaultProperty} }`;
+        });
+
+        return `    ['${className}', [\n${features.join(',\n')}\n    ]]`;
+    }
+
+    /**
+     * @returns The method of the class.
+     */
+    private toMethod(className: string): string {
+        return `    case${className}(_node: ast.${className}): T | undefined {\n        return undefined;\n    }\n`;
+    }
+
+    /**
+     * @returns The text of the file.
+     */
+    write(): string {
+        const names = [...this.classes.keys()];
+
+        return `// Generated by scripts/generate-types.ts from the .ecore files of de.evoal.languages.models.
+
+import type { AstNode } from 'langium';
+
+import type * as ast from '../../generated/ast.js';
+
+/**
+ * A feature of a class of the metamodels, which is a property of its nodes.
+ */
+export interface AstFeature {
+    readonly name: string;
+
+    /** Whether a node contains the values, \`false\` for a cross-reference and for an attribute. */
+    readonly isContainment: boolean;
+
+    /** Whether every finished file sets the feature. A list is never required, since it can be empty. */
+    readonly isRequired: boolean;
+
+    /** The value of a feature that the file does not set, as in Ecore. */
+    readonly defaultValue?: string | boolean;
+}
+
+/**
+ * The features of each class by its name, inherited ones first, in the order of the metamodels.
+ */
+export const AST_FEATURES: ReadonlyMap<string, readonly AstFeature[]> = new Map<string, readonly AstFeature[]>([
+${names.map(name => this.toFeatures(name)).join(',\n')}
+]);
+
+/**
+ * A visitor of the nodes of all languages, as the switch classes that EMF generates: \`doSwitch\` calls
+ *   the method of the node's class. A method that returns \`undefined\` hands over to the methods of the
+ *   supertypes, and the last one to \`defaultCase\`.
+ */
+export abstract class AstSwitch<T> {
+${names.map(name => this.toMethod(name)).join('\n')}
+    /**
+     * @returns The result of a node that no other method handles.
+     */
+    abstract defaultCase(node: AstNode): T;
+
+    /**
+     * @returns The result of the first method that handles the node.
+     */
+    doSwitch(node: AstNode): T {
+        switch(node.$type) {
+${names.map(name => this.toBranch(name)).join('')}            default:
+                return this.defaultCase(node);
+        }
+    }
+}
+`;
+    }
+}
+
 const classifiers = METAMODELS.flatMap(classifiersOf);
 const unknownEntries = unknownEntriesOf(classifiers);
 if(unknownEntries.length > 0) {
@@ -200,3 +408,7 @@ const declarations = declarationsOf(classifiers);
 
 mkdirSync(dirname(TYPES_FILE), { recursive: true });
 writeFileSync(TYPES_FILE, header + declarations.join('\n'));
+
+const switchText = new SwitchWriter(classifiers).write();
+mkdirSync(dirname(SWITCH_FILE), { recursive: true });
+writeFileSync(SWITCH_FILE, switchText);

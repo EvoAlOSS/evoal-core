@@ -330,10 +330,17 @@ module de.evoal.optimisation.core {
      *   far without removing it. A member that is re-evaluated and leaves the population in
      *   the same iteration keeps the estimate of its re-evaluation.
      */
+    @MultiVariateConstraint {
+        'expression' := !exists(path "..[resampling]")
+            OR self.'minimum-samples' <= min(path "..[resampling]/samples");
+        message := "no candidate ever has the 'minimum-samples', since 'resampling' takes fewer 'samples'";
+        severity := Severity.warning;
+    }
     type 'best-current-estimate' extends 'best-so-far' {
         /**
          * The number of samples a candidate needs to count. Until a candidate has them,
-         *   there is no best candidate so far.
+         *   there is no best candidate so far. With 'resampling', every candidate has exactly
+         *   its 'samples', so a larger number is reported as a warning.
          */
         @LowerBoundary { boundary := 1; }
         'minimum-samples' : int := 1;
@@ -353,6 +360,12 @@ module de.evoal.optimisation.core {
      *   ({@code fitness-bound}).
      */
     @Literature { keys := ["kim2006selecting"]; }
+    @MultiVariateConstraint {
+        'expression' := !exists(path "..[resampling]")
+            OR self.'minimum-samples' <= min(path "..[resampling]/samples");
+        message := "no candidate ever has the 'minimum-samples', since 'resampling' takes fewer 'samples'";
+        severity := Severity.warning;
+    }
     type 'best-confidence-bound' extends 'best-so-far' {
         /**
          * The number of standard errors that are added to the fitness, e.g. 2 for a bound
@@ -364,7 +377,8 @@ module de.evoal.optimisation.core {
         /**
          * The number of samples a candidate needs to count, at least two, since the
          *   standard deviation needs two samples. Until a candidate has them, there is no
-         *   best candidate so far.
+         *   best candidate so far. With 'resampling', every candidate has exactly its
+         *   'samples', so a larger number is reported as a warning.
          */
         @LowerBoundary { boundary := 2; }
         'minimum-samples' : int := 2;
@@ -891,6 +905,7 @@ module de.evoal.optimisation.core {
      * An evaluation counts once for every source of its parts, e.g. as one real evaluation and
      *   one surrogate prediction for a real and a surrogate part.
      */
+    @Excludes { selection := path "parts/function[mixed-function]"; }
     type 'mixed-function' extends 'fitness-function' {
         /**
          * The parts, in the order in which they run.

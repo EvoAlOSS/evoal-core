@@ -4,7 +4,8 @@ This npm workspace holds the Langium language packages of EvoAl. Xtext stays the
 runtime, the packages serve the editor and the checks.
 
 - `@evoal/language` (folder `language/`): the grammars of DL, DDL, OL, generator and MLL, the
-  linking of their names, the checks and the completion. It imports neither Node nor VS Code.
+  linking of their names, the evaluation of expressions, the types, the checks and the completion.
+  It imports neither Node nor VS Code.
 - `@evoal/language-node` (folder `language-node/`): the language server, and the files of imported
   modules from folders and from the jars of an installation. It runs in Node.
 - `@evoal/models` (folder `models/`): the classes of the language models for TypeMF, generated from
@@ -38,6 +39,9 @@ The build generates, and Git ignores:
   `validation`, `preparation` and `gof` and the SI prefix of a number are optional, and the prefix is
   a string, because the grammar accepts any name there.
 - `src/generated/`: the AST, the grammars and the modules from `langium generate`.
+- `src/interpreter/generated/ast-switch.ts`: the visitor `AstSwitch`, also from
+  `scripts/generate-types.ts` (see "Expressions"). It is not in `src/generated/`, where
+  `langium generate` asks before it deletes files that it does not know.
 - `syntaxes/`: the TextMate grammars.
 
 Langium 4.5.0 computes the types of `$container` wrongly, and TypeScript rejects the generated
@@ -109,7 +113,8 @@ file (core issue #314). So for `problems/p.ol` with `import "data" from 'search'
 A document is linked again when its imports name other files, e.g. when a file is created that
 shadows an imported one, or when an imported file is deleted. The imports are searched again only
 when a DSL file or a folder is created or deleted, not when another file changes, e.g. a CSV file or
-the output of a run.
+the output of a run. An open document is checked again when a file changes that it imports, directly
+or through other files: `ea.ol` can use the problem of `problem.ol`, whose data is in `search.ddl`.
 
 The table of contents of a jar is read once, to know the paths of its DL, DDL and OL files. A file in
 it is read only when its text is needed: each read opens the jar again and finds the entry, so that
@@ -131,8 +136,12 @@ has to read it with `jarEntryOf` after `URI.parse`, or decode it, before it spli
 ## Checks
 
 The services of `createEvoalServices` and `createEvoalLspServices` check the documents when they are
-built with validation, as the language server does. All checks report errors, except the optional
-attribute with a default value, which is a warning.
+built with validation, as the language server does. The checks report what EvoAl reports when it
+loads a configuration, with the same messages where it has one, and some mistakes that stop a run
+only later. A value that is only known during the run is no error. One mistake gives one message: a
+check stays silent about a name that links to nothing and about what another check reports. An
+attribute that seems to be missing has no default next to a name that links to nothing, since that
+name can be the misspelled one of the attribute.
 
 - The checks of the VS Code extension:
   - The file of an import exists in the search path: "The module 'de.x.missing' is not found: the
@@ -149,9 +158,91 @@ attribute with a default value, which is a warning.
   - An integer is at most 2147483647, the largest `int` of Java.
   - A string has only the escapes `\b`, `\t`, `\n`, `\f`, `\r`, `\"`, `\'`, `\\` and `\u` with four
     hexadecimal digits.
+  - A real number, with its SI prefix, is in the range of a `double` of Java.
+- The name of a module matches the end of the path of its file: the module `de.x.m` is in
+  `de/x/m.dl`.
+- An instance gives a value to an attribute once.
 - The language of an import is known (`definitions`, `data` or `optimisation`) and allowed in the
   importing language: a DL file imports `definitions`, DDL, generator and MLL files also `data`, and
   an OL file also `optimisation`.
+- The types of the expressions, see "Types".
+- The annotations of attributes, DL types and parameters, see "Annotations".
+- The rules for one DL type that no annotation can express (`src/checks/type-checkers.ts`): the
+  parts of a `'mixed-function'` write each output of the problem once, and a search without real
+  evaluations has a criterion that can stop it (warning).
+- `@EcoreType` is on data of type `'ecore-model'`, which has exactly one, and its `root` has the
+  form `<file>#//<class>` with a file of `files`. The `.ecore` files are not read.
+- A constant does not use itself, directly or through other constants, also of other modules. Each
+  constant of the cycle has the error.
+- The target of a goal is a finite number, and the number of samples of a `write` is not negative.
+- A pipeline `'validation'` or `'preparation'` that an MLL file names has its section (warning).
+
+### Expressions
+
+`src/interpreter/` evaluates expressions without a run, with the results and the messages of Java:
+
+- `AstSwitch<T>` has a method `case<Type>` for each class of the syntax tree, as the switches of
+  EMF. A method that is not overridden calls the one of the supertype. The build generates it from
+  the `.ecore` files.
+- `ConstantEvaluator` evaluates literals, operators and constants. `InstanceEvaluator` evaluates the
+  condition of an annotation for an instance, with `self`, paths and `count`, `exists`, `min` and
+  `max`. `evaluatePath` evaluates a path such as `path "../features"`.
+- The value of a constant is computed once and kept until a file changes.
+- The result is an `Evaluation`: a value, `notComputable` (only known during the run, or the file is
+  not finished) or `invalid` with a message. Nothing throws an error.
+- A number keeps its Java kind, `int`, `long` or `real`, so `10 / 2` is the real `5.0`, an `int`
+  overflows as in Java and a message names `1.0E-4`.
+
+One difference from Java: where an `int` is expected, the fraction of a division of integers is cut,
+so `5 / 2` is 2 there. The intermediate results are computed as reals, only the result is cut. A run
+does not cut yet, which the information of the check says: it stops at the fraction, but goes on
+with the fraction of a constant, whose declared type it does not read.
+
+### Types
+
+`src/types/` gives each expression its type (`typeOf`) and compares it with the one that its context
+asks for (`expectationOf`): the type of an attribute, a constant, a parameter or an element of an
+array, the operand of an operator, the bounds of a loop, the number of samples, the target of a goal
+or the condition of a `@MultiVariateConstraint`. A mismatch is reported at the innermost expression,
+e.g. "'rate' expects a real, but the value is the string "a"." An `int` is also a real, and an
+instance of a subtype fits its supertype. A call has as many arguments as the function has
+parameters. Another real that is only known during the run where an `int` is expected, e.g. a loop
+variable over reals as the number of samples, is an information, since a run accepts it if it is
+whole. A variable of a loop has the type that all elements of the loop have: plain `data` for
+different data and the nearest common supertype for instances. A comparison with `=` or `!=` whose
+sides are never equal is a warning.
+
+### Annotations
+
+`AnnotationChecks` (`src/checks/annotation-checks.ts`) checks the value of an attribute in an
+instance, the default of an attribute, an argument of a call and, for an annotation on a DL type,
+each instance of the type and its subtypes. A violation has the `severity` of the annotation and is
+at the value, or at the type of the instance. An annotation that is wrong itself, e.g. a path with a
+syntax error, is reported where it is written and not at its uses. Where the types have an error,
+in the annotation or in the value, the annotation is not checked.
+
+`ANNOTATION_CHECKERS` lists the checkers, one for each `ConfigurationChecker` of Java. An annotation
+of a type without a checker gets one hint where it is written, except in a jar: "The language
+packages have no check for @X." `ANNOTATIONS_WITHOUT_CHECK` lists the types that have none by design
+and get no hint, e.g. `@Literature`.
+
+To add a check for an annotation:
+
+1. Write an `AnnotationChecker` in a file of its own in `src/checks/annotations/`. `annotation` is
+   the qualified name of the annotation type. `configure` reads the settings once for each
+   annotation, with the defaults of the DL, and returns the check of a value, or
+   `invalidAnnotation(message)`. The check returns `satisfied()`, `notCheckable(reason)` or
+   `violated(message)`. The message follows the subject and has no full stop, e.g.
+   `is 1.3, but must be <= 1.0`.
+2. Add it to `ANNOTATION_CHECKERS` in `src/checks/annotation-checkers.ts`.
+3. Add its cases to `test/annotation-checkers.test.ts`: values that satisfy it, values that violate
+   it with the message, and values that are only known during the run. The tests read the DL files
+   of EvoAl. A test compares the list with the Java checkers, another one checks that each name is a
+   DL type.
+
+A rule for one DL type belongs into the DL if an annotation can express it, e.g. `@Excludes` or a
+`@MultiVariateConstraint` with a `message`. Otherwise it is a `TypeChecker` in `src/checks/types/`,
+listed in `TYPE_CHECKERS`.
 
 ## Language server
 
@@ -332,7 +423,10 @@ generates. The files that fail on purpose are listed in `language-node/test/core
 with the reason: the five files with syntax errors of `de.evoal.core.junit` (`dsl/syntax`) are left
 out, and the files whose names link to nothing on purpose (`dsl/linking` of `de.evoal.core.junit`
 and `unresolved.ol` of `de.evoal.optimisation.api`) have to leave exactly these names unlinked.
-The same files have no error of the checks, except the import of `estimated-correlations` and the
+The same files have no error of the checks, except the import of `estimated-correlations`, the
+errors that test configurations contain on purpose, e.g. a value beyond its boundary
+(`language-node/test/errors-on-purpose.ts`, with their messages), the module names of test
+configurations that do not match their file (`MISMATCHED_MODULE_NAMES` in `core-files.test.ts`) and the
 missing values of required attributes in four folders of test configurations, which the Java tests
 read only in part (`INCOMPLETE_CONFIGURATIONS` in `core-files.test.ts`, with the reasons):
 `test/imported` of `de.evoal.optimisation.api`, `test/wrappers` of `de.evoal.optimisation.ea`,

@@ -96,7 +96,16 @@ module 'de.evoal.core.constraints' {
      *   has no configuration tree.
      */
     type MultiVariateConstraint extends Constraint {
+        /**
+         * The condition.
+         */
         'expression' : expression;
+
+        /**
+         * What is wrong if the condition does not hold, without a full stop, e.g. "the lower
+         *   limit is above the upper one". The editor shows it instead of the condition.
+         */
+        message : optional string;
     }
 
     /**

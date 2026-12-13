@@ -18,6 +18,8 @@ import type { EvoalSharedServices } from './services.js';
  *   to a document in an editor. A document whose imports name other files than in its last build is
  *   linked again, e.g. when a file that shadows an imported one is created or an imported file is
  *   deleted. The imports are searched again only when a DSL file or a folder is created or deleted.
+ *   A document is checked again when a file changes that it imports directly or through other files,
+ *   since its checks read over the files, e.g. the boundaries of the data of an imported problem.
  */
 export class EvoalDocumentBuilder extends DefaultDocumentBuilder {
     private readonly importedModules: ImportedModules;
@@ -125,6 +127,19 @@ export class EvoalDocumentBuilder extends DefaultDocumentBuilder {
     }
 
     /**
+     * Resets the checked documents whose imports lead to one of the files to the state before the
+     *   checks, so that the next build checks them again. Their names keep their links: Langium links
+     *   the documents again whose names link to a changed document.
+     *
+     * @param uris The URIs of files or folders.
+     */
+    private recheckImportersOf(uris: URI[]): void {
+        this.importedModules.importersOf(uris)
+                            .filter(document => document.state > DocumentState.IndexedReferences)
+                            .forEach(document => this.resetToState(document, DocumentState.IndexedReferences));
+    }
+
+    /**
      * Resets the documents that are linked to the state before linking, so that their names are
      *   linked again in the next build.
      */
@@ -135,7 +150,8 @@ export class EvoalDocumentBuilder extends DefaultDocumentBuilder {
 
     /**
      * Resets the documents whose imports name other files than in their last build to the state
-     *   before linking, e.g. since a file that shadows an imported one was created.
+     *   before linking, e.g. since a file that shadows an imported one was created. The documents that
+     *   import them are checked again.
      *
      * @param deleted The URIs of the documents that are deleted. Their importers are reset, since
      *   the deleted documents are created again when their files are found.
@@ -143,6 +159,9 @@ export class EvoalDocumentBuilder extends DefaultDocumentBuilder {
     private async relinkChangedImporters(deleted: URI[]): Promise<void> {
         const importers = await this.importedModules.findChangedImporters(deleted);
         this.relink(importers);
+
+        const uris = importers.map(document => document.uri);
+        this.recheckImportersOf(uris);
     }
 
     /**
@@ -167,7 +186,8 @@ export class EvoalDocumentBuilder extends DefaultDocumentBuilder {
      *   If a DSL file or a folder is created or deleted, the imports of all documents can name other
      *   files, e.g. a created file shadows a file of a jar. Langium relinks only the documents with a
      *   name that links to a changed document, so the documents whose imports name other files are
-     *   reset to the state before linking first.
+     *   reset to the state before linking first. The documents whose imports lead to a changed or
+     *   deleted document are checked again.
      */
     override async update(changed: URI[],
                           deleted: URI[],
@@ -177,6 +197,7 @@ export class EvoalDocumentBuilder extends DefaultDocumentBuilder {
             await this.relinkChangedImporters(deleted);
         }
 
+        this.recheckImportersOf([...changed, ...deleted]);
         await super.update(changed, deleted, cancelToken);
     }
 }

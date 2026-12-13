@@ -1,0 +1,44 @@
+import { CONSTRAINTS_MODULE, type AnnotationChecker } from './annotation-checker.js';
+import { EXCLUDES } from './annotations/excludes.js';
+import { INVERTIBLE_ON_OUTPUTS } from './annotations/invertible-on-outputs.js';
+import { LOWER_BOUNDARY } from './annotations/lower-boundary.js';
+import { MAXIMUM_NUMBER_OF_ELEMENTS } from './annotations/maximum-number-of-elements.js';
+import { MINIMUM_NUMBER_OF_ELEMENTS } from './annotations/minimum-number-of-elements.js';
+import { MULTI_VARIATE_CONSTRAINT } from './annotations/multi-variate-constraint.js';
+import { REQUIRES } from './annotations/requires.js';
+import { REQUIRES_BOUNDARIES } from './annotations/requires-boundaries.js';
+import { REQUIRES_REPRESENTATION } from './annotations/requires-representation.js';
+import { REQUIRES_SCALE } from './annotations/requires-scale.js';
+import { UPPER_BOUNDARY } from './annotations/upper-boundary.js';
+import { ECORE_TYPE } from './ecore-type-checks.js';
+
+/**
+ * The checkers of the annotations, one line for each, as the `ConfigurationChecker`s of Java.
+ */
+export const ANNOTATION_CHECKERS: readonly AnnotationChecker[] = [
+    EXCLUDES,
+    INVERTIBLE_ON_OUTPUTS,
+    LOWER_BOUNDARY,
+    MAXIMUM_NUMBER_OF_ELEMENTS,
+    MINIMUM_NUMBER_OF_ELEMENTS,
+    MULTI_VARIATE_CONSTRAINT,
+    REQUIRES,
+    REQUIRES_BOUNDARIES,
+    REQUIRES_REPRESENTATION,
+    REQUIRES_SCALE,
+    UPPER_BOUNDARY
+];
+
+/**
+ * The annotation types that have no check of the configuration by design: they document something, or the run
+ *   reads them. `@EcoreType` is checked together with its data. An annotation of any other type without a checker
+ *   gets a hint.
+ */
+export const ANNOTATIONS_WITHOUT_CHECK: ReadonlySet<string> = new Set([
+    `${CONSTRAINTS_MODULE}.Literature`,
+    `${CONSTRAINTS_MODULE}.RequiresFitnessComponents`,
+    `${CONSTRAINTS_MODULE}.Scale`,
+    ECORE_TYPE,
+    'de.evoal.optimisation.core.AttributeName',
+    'de.evoal.pipeline.base.Finite'
+]);
