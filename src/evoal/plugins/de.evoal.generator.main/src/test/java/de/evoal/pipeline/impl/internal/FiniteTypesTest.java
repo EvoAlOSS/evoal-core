@@ -19,6 +19,7 @@ import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.pipeline.api.model.FiniteComponent;
 import de.evoal.pipeline.impl.components.io.Reader;
+import de.evoal.pipeline.impl.components.optimisation.MemoryModelSource;
 
 /**
  * The DL annotation {@code @Finite} and the Java interface {@link FiniteComponent} belong
@@ -29,7 +30,8 @@ public class FiniteTypesTest {
     /**
      * The finite DL types and their beans.
      */
-    private static final Map<String, Class<?>> FINITE = Map.of("reader", Reader.class);
+    private static final Map<String, Class<?>> FINITE = Map.of("memory-model-reader", MemoryModelSource.class,
+                                                                 "reader", Reader.class);
 
     private static Set<String> finiteTypesOfTheDl() throws IOException, URISyntaxException {
         final Path folder = Path.of(FiniteTypesTest.class.getResource("/de/evoal/pipeline/io.dl").toURI()).getParent();

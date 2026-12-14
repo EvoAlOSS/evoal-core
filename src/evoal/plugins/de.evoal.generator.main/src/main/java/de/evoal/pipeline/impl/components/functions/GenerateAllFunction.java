@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
+import de.evoal.pipeline.api.values.FileNameVariables;
 import de.evoal.pipeline.impl.internal.FiniteSteps;
 import de.evoal.pipeline.impl.internal.GeneratorDSLConverter;
 
@@ -24,18 +25,20 @@ import de.evoal.pipeline.impl.internal.GeneratorDSLConverter;
 @Named("de.evoal.pipeline.base.generate-all")
 public class GenerateAllFunction extends GenerateFunction {
     /**
-     * @throws IllegalArgumentException if no step of the pipelines has a DL type with
-     *   {@code @Finite}, before the file is created, so the write cannot run forever.
+     * @throws IllegalArgumentException if the file name uses an unknown variable, the pipelines use
+     *   structured data, or no step of the pipelines has a DL type with {@code @Finite}, before the
+     *   file is created, so the write cannot run forever.
      */
     @Override
     public Optional<Object> call(final InterpreterState context, final Object[] arguments) {
-        final String filename = resolveFilename(context, (String) arguments[0]);
+        final String configuredName = (String) arguments[0];
+        final String filename = FileNameVariables.resolve(configuredName, context);
         final List<PipelineDefinition> pipelines = (List<PipelineDefinition>) arguments[1];
 
         requireFiniteStep(filename, pipelines);
 
         log.info("Writing all data points.");
-        run(context, filename, pipelines);
+        run(context, configuredName, pipelines);
 
         return Optional.empty();
     }

@@ -32,11 +32,13 @@ module 'de.evoal.surrogate.pipeline' {
 
 		/**
 		 * The input features to read; derived from <code>input features</code> if left out.
+		 *   Structured data is not possible, since a data file cannot hold models.
 		 */
          'input-features' : optional array data;
 
          /**
           * The output features to read; derived from <code>output features</code> if left out.
+          *   Structured data is not possible, since a data file cannot hold models.
           */
          'output-features' : optional array data;
 	}
@@ -185,11 +187,13 @@ module 'de.evoal.surrogate.pipeline' {
 
 		/**
 		 * The input features to read; derived from <code>input features</code> if left out.
+		 *   Structured data is not possible, since a data file cannot hold models.
 		 */
 		'input-features' : optional array data;
 
 		/**
 		 * The output features to read; derived from <code>output features</code> if left out.
+		 *   Structured data is not possible, since a data file cannot hold models.
 		 */
 		'output-features' : optional array data;
 	}

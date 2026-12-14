@@ -1,0 +1,120 @@
+/**
+ * Types with every kind of attribute that a model can have, for the tests that write a model into the
+ *   memory model and read it again.
+ */
+module 'de.evoal.optimisation.test.models.kinds' {
+    /**
+     * An enum of the attributes.
+     */
+    nominal enum 'colour' ( 'red', 'green', 'blue' );
+
+    /**
+     * Abstract base type of the nodes.
+     */
+    abstract type node {}
+
+    /**
+     * A node with one value of every kind.
+     */
+    type leaf extends node {
+        /**
+         * A real number.
+         */
+        amount : real;
+
+        /**
+         * An integer number.
+         */
+        count : int;
+
+        /**
+         * A truth value.
+         */
+        flag : boolean;
+
+        /**
+         * A text.
+         */
+        label : string;
+
+        /**
+         * A literal.
+         */
+        colour : enum 'colour';
+    }
+
+    /**
+     * A node whose values can be missing.
+     */
+    type 'optional-leaf' extends node {
+        /**
+         * A real number.
+         */
+        amount : optional real;
+
+        /**
+         * An integer number.
+         */
+        count : optional int;
+
+        /**
+         * A truth value.
+         */
+        flag : optional boolean;
+
+        /**
+         * A text.
+         */
+        label : optional string;
+
+        /**
+         * A literal. EMF cannot tell a missing one from the first literal.
+         */
+        colour : optional enum 'colour';
+
+        /**
+         * A contained node.
+         */
+        child : optional instance node;
+    }
+
+    /**
+     * A node with arrays.
+     */
+    type branch extends node {
+        /**
+         * The contained nodes.
+         */
+        children : array instance node;
+
+        /**
+         * Literals.
+         */
+        colours : array enum 'colour';
+
+        /**
+         * Contained nodes in two dimensions.
+         */
+        grid : array array instance node;
+
+        /**
+         * Texts.
+         */
+        labels : array string;
+
+        /**
+         * Numbers in two dimensions.
+         */
+        matrix : array array real;
+
+        /**
+         * Numbers.
+         */
+        numbers : array real;
+    }
+
+    /**
+     * A type that is no node.
+     */
+    type other {}
+}

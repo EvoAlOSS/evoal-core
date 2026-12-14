@@ -77,7 +77,8 @@ final class ModelTrees {
      *   the DL type or {@code <nsURI>#//<class>} for a class of a metamodel) and the values of its
      *   features ({@link ModelFeatures}), keyed by feature name. A contained object is written the
      *   same way (a tree). An array object of a multi-dimensional array is written as the array of
-     *   its elements.
+     *   its elements. {@link de.evoal.optimisation.api.statistics.memory.ModelTreeReader} creates the
+     *   object of such a tree.
      */
     static JsonNode toModel(final EObject object) {
         if(DynamicArrays.isArray(object)) {
@@ -90,7 +91,7 @@ final class ModelTrees {
         final ObjectNode valuesNode = NODES.objectNode();
         for(final EStructuralFeature feature : ModelFeatures.of(modelClass)) {
             final String name = feature.getName();
-            final Object value = object.eGet(feature);
+            final Object value = valueOf(object, feature);
             final JsonNode valueNode = toValue(value);
             valuesNode.set(name, valueNode);
         }
@@ -148,5 +149,18 @@ final class ModelTrees {
             default -> throw new IllegalStateException("Unsupported value type " + value.getClass().getName()
                                                        + ".");
         };
+    }
+
+    /**
+     * @return The value of the feature, {@code null} if it has no value. Only an {@code unsettable}
+     *   attribute of a metamodel can be unset and still return a value, its default. EMF cannot tell
+     *   the unset value of an optional enum attribute of a DL type from the first literal, so it is
+     *   written as this literal.
+     */
+    private static Object valueOf(final EObject object, final EStructuralFeature feature) {
+        final boolean canBeUnset = feature.isUnsettable() && !feature.isMany();
+        final boolean isUnset = canBeUnset && !object.eIsSet(feature);
+
+        return isUnset ? null : object.eGet(feature);
     }
 }

@@ -550,6 +550,27 @@ public class TextTemplateTest {
         }
 
         @Test
+        public void anUnsetAttributeIsMissingInTheTemplate() throws Exception {
+            // given
+            final URL resource = getClass().getResource("/de/evoal/optimisation/test/models/ecore/kinds.ecore");
+            final String location = resource.toURI()
+                                            .toString();
+            final URI base = URI.createURI(location);
+            final EcoreModels models = new EcoreModels(List.of());
+            final EClass type = models.classOf(List.of("kinds.ecore"), "kinds.ecore#//OptionalLeaf", base, "the test");
+            final EObject optional = EcoreUtil.create(type);
+            set(optional, "real", 0.0);
+            final TextTemplate template = templateOf("optional.ftl",
+                                                     "${model.values.count???c} ${model.values.real???c}");
+
+            // when
+            final String text = template.transform(optional);
+
+            // then
+            Assertions.assertEquals("false true", text);
+        }
+
+        @Test
         public void theTypesAreTheClassesOfTheMetamodelAndEnumLiteralsTheirNames() throws Exception {
             // given
             final TextTemplate template = templateOf("conditions.ftl", """

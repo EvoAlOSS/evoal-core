@@ -1,0 +1,43 @@
+// Reads the best expressions of every iteration from the memory model of search.ol and calculates
+// their size and depth, see README.md.
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.io';
+import "definitions" from 'de.evoal.pipeline.optimisation';
+
+import "data" from 'search';
+
+module 'measure' {
+    pipeline 'best-expressions' [
+        step {
+            component 'memory-model-reader' {
+                folder := "output/search/memory-model";
+                candidates := 'model-candidates.best-per-iteration';
+                iteration := data 'iteration';
+                individual := data 'individual';
+            }
+            writes [data 'iteration', data 'individual', data 'formula', data 'size'];
+        }
+
+        step {
+            component 'tree-measures' {
+                model := data 'formula';
+                size := data 'calculated-size';
+                depth := data 'calculated-depth';
+            }
+            reads [data 'formula'];
+            writes [data 'calculated-size', data 'calculated-depth'];
+        }
+    ]
+
+    begin
+        // a data file cannot hold the expressions, so 'writer' names the data instead of 'write'
+        execute([
+            pipeline 'best-expressions',
+            step {
+                component 'writer' { filename := "output/measures.csv"; }
+                reads [data 'iteration', data 'individual', data 'size', data 'calculated-size', data 'calculated-depth'];
+            }
+        ]);
+    end
+}

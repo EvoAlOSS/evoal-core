@@ -7,6 +7,7 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
+import java.util.List;
 import java.util.stream.Stream;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -21,6 +22,7 @@ import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.languages.v202704.base.definitions.Definition;
 import de.evoal.models.v202704.dynamic.DynamicPackage;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
+import de.evoal.pipeline.api.model.StructuredData;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.ecore.Space;
 
@@ -48,8 +50,8 @@ public class Writer extends PipelineComponentImpl {
     /**
      * Opens the file for the features of the step's {@code reads}, in their order.
      *
-     * @throws InitializationException if the step reads no features (#357) or the file cannot
-     *   be opened.
+     * @throws InitializationException if the step reads no features (#357) or structured data, the
+     *   file name uses an unknown variable or the file cannot be opened.
      */
     @Override
     public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
@@ -60,7 +62,15 @@ public class Writer extends PipelineComponentImpl {
             throw new InitializationException("'writer' writes the features of its 'reads'; add reads [...] to the step.");
         }
 
-        final String filename = helper.lookup(configuration, "filename");
+        final List<String> models = StructuredData.namesIn(reads);
+        if(!models.isEmpty()) {
+            final String message = StructuredData.messageFor("'writer' cannot write", models,
+                                                             "Remove it from the 'reads' of the step.");
+            throw new InitializationException(message);
+        }
+
+        final String configuredName = helper.lookup(configuration, "filename");
+        final String filename = resolveFileName(configuredName);
         final File file = new File(filename);
 
         log.info("Writing data to {}", file.getAbsolutePath());

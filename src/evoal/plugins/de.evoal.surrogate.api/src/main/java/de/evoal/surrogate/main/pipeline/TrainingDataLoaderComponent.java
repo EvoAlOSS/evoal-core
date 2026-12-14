@@ -2,12 +2,14 @@ package de.evoal.surrogate.main.pipeline;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.pipeline.api.model.PipelineComponent;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.api.model.PipelineSource;
+import de.evoal.pipeline.api.model.StructuredData;
 import de.evoal.surrogate.api.training.TrainingTaskHelper;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
@@ -54,6 +56,10 @@ public class TrainingDataLoaderComponent extends PipelineComponentImpl implement
     @Inject
     private AttributeEvaluator evaluator;
 
+    /**
+     * @throws InitializationException if the files are no array of names or a feature is structured data,
+     *   before a file is opened.
+     */
     @Override
     public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
         super.init(configuration);
@@ -62,6 +68,14 @@ public class TrainingDataLoaderComponent extends PipelineComponentImpl implement
         final List<EStructuralFeature> inputs = attributes.lookup(configuration, "input-features");
         final List<EStructuralFeature> outputs = attributes.lookup(configuration, "output-features");
         features = Stream.concat(inputs.stream(), outputs.stream()).toList();
+
+        final Space space = getPipelineSpace().subSpace(features);
+        final List<String> models = StructuredData.namesIn(space);
+        if(!models.isEmpty()) {
+            final String message = StructuredData.messageFor("'training-data-loader' cannot read", models,
+                                                             "Remove it from the input and output features.");
+            throw new InitializationException(message);
+        }
 
         return this;
     }

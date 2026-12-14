@@ -64,6 +64,7 @@ import de.evoal.optimisation.api.run.CurrentRun;
 import de.evoal.optimisation.api.run.OptimisationRun;
 import de.evoal.optimisation.api.run.RunLiterature;
 import de.evoal.optimisation.api.run.RunParameters;
+import de.evoal.optimisation.api.statistics.memory.MemoryModelFormat;
 import de.evoal.optimisation.api.steps.EvaluateCandidates;
 import de.evoal.optimisation.api.steps.ReplacePopulation;
 import de.evoal.optimisation.api.steps.SampleCandidates;
@@ -255,7 +256,7 @@ public class ParallelEvaluationReproducibilityTest {
             executor.shutdown();
         }
 
-        final Path memoryModel = outputFolder.resolve(MemoryModelWriter.FOLDER_NAME);
+        final Path memoryModel = outputFolder.resolve(MemoryModelFormat.FOLDER_NAME);
         final Map<String, String> files = contentOf(memoryModel);
 
         return new RunResult(files, function.threads);

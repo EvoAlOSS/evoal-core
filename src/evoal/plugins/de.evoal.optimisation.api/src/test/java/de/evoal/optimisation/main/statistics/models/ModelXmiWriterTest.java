@@ -59,6 +59,7 @@ import de.evoal.optimisation.api.builder.ModelBuilder;
 import de.evoal.optimisation.api.builder.ModelTypes;
 import de.evoal.optimisation.api.builder.TreeMethod;
 import de.evoal.optimisation.api.builder.ValueDrawer;
+import de.evoal.optimisation.api.execution.EvaluationPosition;
 import de.evoal.optimisation.api.models.EcoreModelTypes;
 import de.evoal.optimisation.api.run.CurrentRun;
 import de.evoal.optimisation.api.run.RunParameters;
@@ -72,6 +73,11 @@ public class ModelXmiWriterTest {
     private int built;
 
     private EReference feature;
+
+    /**
+     * The position of the run in an evaluation, {@code null} for a single run.
+     */
+    private EvaluationPosition position;
 
     @TempDir
     private Path output;
@@ -228,7 +234,7 @@ public class ModelXmiWriterTest {
                .thenReturn(literal);
 
         final File folder = output.toFile();
-        final RunParameters parameters = RunParameters.single(0, folder);
+        final RunParameters parameters = new RunParameters(0, folder, position, null);
         final CurrentRun currentRun = CurrentRun.of(parameters);
 
         final ModelXmiWriter writer = new ModelXmiWriter();
@@ -278,6 +284,143 @@ public class ModelXmiWriterTest {
             final List<String> files = writtenFiles();
             final List<String> expected = List.of("0-1.xmi", "2-2.xmi");
             Assertions.assertEquals(expected, files);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a writer of the best candidates of the last iteration")
+    class BestOfLastIteration {
+        private ModelXmiWriter writer;
+
+        @BeforeEach
+        public void setUp() throws Exception {
+            writer = startedWriter("best-of-last-iteration");
+        }
+
+        @Test
+        public void theFirstRankOfTheLastIterationIsWrittenWhenTheRunEnds() throws Exception {
+            // given
+            final IndividualRecord first = individual(1);
+            final IndividualRecord second = individual(2);
+            final IndividualRecord third = individual(3);
+            final Iteration initial = iterationWithOneRank(0, first, first);
+            final Iteration last = iteration(1, first, List.of(List.of(first, second), List.of(third)));
+
+            // when
+            writer.add(initial);
+            writer.add(last);
+            final List<String> filesBeforeTheEnd = writtenFiles();
+            writer.write();
+
+            // then
+            Assertions.assertEquals(List.of(), filesBeforeTheEnd);
+            Assertions.assertEquals(List.of("1-1.xmi", "1-2.xmi"), writtenFiles());
+        }
+
+        @Test
+        public void anInterruptedIterationCountsWithThePopulationBeforeIt() throws Exception {
+            // given
+            final IndividualRecord survivor = individual(1);
+            final IndividualRecord cutOff = individual(2);
+            final Iteration complete = iterationWithOneRank(0, survivor, survivor);
+            final Iteration interrupted = iterationWithOneRank(1, cutOff, survivor);
+
+            // when
+            writer.add(complete);
+            writer.add(interrupted);
+            writer.write();
+
+            // then
+            Assertions.assertEquals(List.of("1-1.xmi"), writtenFiles());
+        }
+
+        @Test
+        public void aLastIterationWithoutRanksGivesNoFile() throws Exception {
+            // given
+            final Iteration withoutRanks = iteration(0, null, List.of());
+
+            // when
+            writer.add(withoutRanks);
+            writer.write();
+
+            // then
+            Assertions.assertEquals(List.of(), writtenFiles());
+        }
+    }
+
+    @Nested
+    @DisplayName("given evaluations with a writer for each of two data")
+    class Evaluations {
+        private EReference other;
+
+        private List<String> allFiles() throws Exception {
+            final Path models = output.resolve("models");
+            try(final Stream<Path> files = Files.walk(models)) {
+                return files.filter(file -> !file.equals(models))
+                            .map(file -> models.relativize(file).toString())
+                            .sorted()
+                            .toList();
+            }
+        }
+
+        private void run(final EvaluationPosition runPosition) throws Exception {
+            position = runPosition;
+            final EObject configuration = EcoreFactory.eINSTANCE.createEObject();
+            final ModelXmiWriter writer = writer(searchSpace, feature, "all");
+            final ModelXmiWriter otherWriter = writer(searchSpace, other, "all");
+            writer.init(configuration);
+            otherWriter.init(configuration);
+            writer.start();
+            otherWriter.start();
+
+            final IndividualRecord individual = individual(1);
+            final EObject model = builder.build(policy, built++);
+            individual.getInput()
+                      .eSet(other, model);
+            final Iteration iteration = iterationWithOneRank(0, individual, individual);
+            writer.add(iteration);
+            otherWriter.add(iteration);
+            writer.write();
+            otherWriter.write();
+        }
+
+        @BeforeEach
+        public void setUp() {
+            other = modelFeature("other", policy);
+            feature = modelFeature("policy", policy);
+            searchSpace = spaceWith(feature, other);
+        }
+
+        @Test
+        public void bothWritersKeepTheModelsOfTheOtherDataAndDeleteTheRunsOfTheEarlierEvaluation() throws Exception {
+            // given
+            for(int repetition = 0; repetition < 3; repetition++) {
+                run(EvaluationPosition.withTarget(repetition, 3, 0, 1));
+            }
+
+            // when
+            run(EvaluationPosition.withoutTarget(0, 2));
+            run(EvaluationPosition.withoutTarget(1, 2));
+
+            // then
+            Assertions.assertEquals(List.of("repetition-0", "repetition-0/other", "repetition-0/other/0-1.xmi",
+                                            "repetition-0/policy", "repetition-0/policy/0-1.xmi",
+                                            "repetition-1", "repetition-1/other", "repetition-1/other/0-1.xmi",
+                                            "repetition-1/policy", "repetition-1/policy/0-1.xmi"),
+                                    allFiles());
+        }
+
+        @Test
+        public void otherFilesInTheFolderStay() throws Exception {
+            // given
+            final Path foreign = output.resolve("models/repetition-5/notes");
+            Files.createDirectories(foreign);
+
+            // when
+            run(EvaluationPosition.withoutTarget(0, 1));
+
+            // then
+            Assertions.assertTrue(Files.exists(foreign));
         }
     }
 

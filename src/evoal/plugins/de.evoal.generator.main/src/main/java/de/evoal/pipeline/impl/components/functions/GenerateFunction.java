@@ -11,6 +11,8 @@ import de.evoal.pipeline.api.executor.StreamExecutor;
 import de.evoal.pipeline.api.model.FiniteComponent;
 import de.evoal.pipeline.api.model.PipelineComponent;
 import de.evoal.pipeline.api.model.PipelineComposite;
+import de.evoal.pipeline.api.model.StructuredData;
+import de.evoal.pipeline.api.values.FileNameVariables;
 import de.evoal.pipeline.api.values.PipelineValues;
 import de.evoal.pipeline.impl.internal.GeneratorDSLConverter;
 import de.evoal.pipeline.impl.internal.PipelineInstantiator;
@@ -22,12 +24,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 import java.io.File;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Runs {@code write "f" with n samples from executing [...]} (DL function {@code generate}):
@@ -38,8 +36,6 @@ import java.util.regex.Pattern;
 @ApplicationScoped
 @Named("de.evoal.pipeline.base.generate")
 public class GenerateFunction implements EvoalBuiltinFunction {
-    private final Pattern varPattern = Pattern.compile("\\$\\{[^}]*}");
-
     /**
      * The result of running the pipelines.
      *
@@ -53,24 +49,26 @@ public class GenerateFunction implements EvoalBuiltinFunction {
     /**
      * Executes the pipelines. The last pipeline is the writer pipeline that is created during
      *   the transformation (see {@link GeneratorDSLConverter#WRITER_PIPELINE}). Its file name
-     *   may contain variables ({@code ${name}}) that are resolved using the interpreter state.
+     *   may contain variables (see {@link FileNameVariables}).
      *   The pipeline before it limits the rows (see {@link GeneratorDSLConverter#LIMIT_PIPELINE}).
      *
-     * @throws IllegalArgumentException if the number of rows is no whole number, negative or too
-     *   large, before the file is created.
+     * @throws IllegalArgumentException if the file name uses an unknown variable, the number of
+     *   rows is no whole number, negative or too large, or the pipelines use structured data, before
+     *   the file is created.
      * @throws IllegalStateException if fewer rows than requested were written because a
      *   finite component had no more rows.
      */
     @Override
     public Optional<Object> call(final InterpreterState context, final Object[] arguments) {
-        final String filename = resolveFilename(context, (String) arguments[0]);
+        final String configuredName = (String) arguments[0];
+        final String filename = FileNameVariables.resolve(configuredName, context);
         final int count = countOf(filename, arguments[1]);
         final List<PipelineDefinition> pipelines  = (List<PipelineDefinition>) arguments[2];
 
         configureLimit(pipelines, count);
 
         log.info("Writing {} data points.", count);
-        final Result result = run(context, filename, pipelines);
+        final Result result = run(context, configuredName, pipelines);
 
         if(result.written() < count && !result.exhausted().isEmpty()) {
             throw new IllegalStateException(tooFewRows(filename, count, result));
@@ -117,18 +115,24 @@ public class GenerateFunction implements EvoalBuiltinFunction {
      * Runs the pipelines and writes the rows to the file.
      *
      * @param context The interpreter state.
-     * @param filename The resolved file name.
+     * @param configuredName The file name, possibly with variables. The step {@code writer} of the
+     *   writer pipeline replaces them, so they are replaced only once.
      * @param pipelines The pipelines, the writer pipeline last.
      * @return The number of rows written and the finite components without more rows.
+     * @throws IllegalArgumentException if the space has structured data, before the file is created.
      */
-    protected Result run(final InterpreterState context, final String filename, final List<PipelineDefinition> pipelines) {
+    protected Result run(final InterpreterState context, final String configuredName,
+                         final List<PipelineDefinition> pipelines) {
         final Space space = context.getSpace();
 
-        configureWriter(pipelines, filename);
+        configureWriter(pipelines, configuredName);
+        final String filename = FileNameVariables.resolve(configuredName, context);
+        requireNoModels(filename, space);
+        createFolderOf(filename);
 
         log.info("There are {} pipelines.", pipelines.size());
 
-        final PipelineInstantiator converter = new PipelineInstantiator(space);
+        final PipelineInstantiator converter = new PipelineInstantiator(space, context);
         final PipelineComposite pipeline = converter.definitionsToComposite(pipelines);
         pipeline.setContext(context);
 
@@ -186,17 +190,19 @@ public class GenerateFunction implements EvoalBuiltinFunction {
     }
 
     /**
-     * Sets the resolved file name in the configuration of the writer pipeline.
+     * Sets the file name with its variables in the configuration of the writer pipeline.
      */
-    private void configureWriter(final List<PipelineDefinition> pipelines, final String filename) {
+    private static void configureWriter(final List<PipelineDefinition> pipelines, final String configuredName) {
         final PipelineDefinition writer = pipelines.isEmpty() ? null : pipelines.get(pipelines.size() - 1);
         if(writer == null || !GeneratorDSLConverter.WRITER_PIPELINE.equals(writer.getName())) {
             throw new IllegalStateException("The last pipeline passed to generate has to be the writer pipeline.");
         }
 
         final EObject configuration = ((ConcreteStep) writer.getSteps().get(0)).getConfiguration();
-        configuration.eSet(configuration.eClass().getEStructuralFeature("filename"), filename);
+        configuration.eSet(configuration.eClass().getEStructuralFeature("filename"), configuredName);
+    }
 
+    private static void createFolderOf(final String filename) {
         log.info("Writing results to {}.", filename);
         new File(filename)
                 .getAbsoluteFile()
@@ -205,29 +211,19 @@ public class GenerateFunction implements EvoalBuiltinFunction {
     }
 
     /**
-     * @param context The interpreter state.
-     * @param filename The file name, possibly with variables ({@code ${name}}).
-     * @return The file name with the variables replaced.
+     * Checks the data of the file before the step {@code writer} does, since a user knows only
+     *   {@code write}, which writes the whole space.
      */
-    protected String resolveFilename(final InterpreterState context, String filename) {
-        final Matcher matcher = varPattern.matcher(filename);
-
-        final Set<String> vars = new HashSet<>();
-        while (matcher.find()) {
-            vars.add(filename.substring(matcher.start() + 2, matcher.end() - 1));
+    private static void requireNoModels(final String filename, final Space space) {
+        final List<String> models = StructuredData.namesIn(space);
+        if(models.isEmpty()) {
+            return;
         }
 
-        for (final String var : vars) {
-            final Object value = context.getByName(var);
-
-            if (value == null) {
-                log.warn("Unable to replace ${{}}", var);
-                continue;
-            }
-
-            filename = filename.replace("${" + var + "}", value.toString());
-        }
-
-        return filename;
+        final String action = "'write \"" + filename + "\"' writes all data of the module, but cannot write";
+        final String message = StructuredData.messageFor(action, models,
+                                                         "Use 'execute' with a step 'writer' that reads only the other "
+                                                         + "data.");
+        throw new IllegalArgumentException(message);
     }
 }

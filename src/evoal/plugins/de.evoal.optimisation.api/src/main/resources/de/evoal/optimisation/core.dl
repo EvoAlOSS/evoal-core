@@ -1580,13 +1580,23 @@ module de.evoal.optimisation.core {
      *
      * Every file is first written into the subfolder <tt>.incomplete</tt> and then moved
      *   into place, so readers never see a partially written file. The folder of a run is
-     *   deleted when the run starts. The format is described by JSON schemas
+     *   deleted when the run starts, and a new search or evaluation deletes the whole folder
+     *   <tt>memory-model</tt> with the results of the one before. The format is described by JSON schemas
      *   (<tt>https://www.evoal.de/schemas/memory-model/2027.4.0/</tt>).
      *
      * In the evaluation setup ({@code heuristic-search-evaluation}), every run gets its own
      *   folder <tt>memory-model/repetition-&lt;repetition&gt;</tt>, or
      *   <tt>memory-model/target-&lt;target&gt;/repetition-&lt;repetition&gt;</tt> if target
-     *   points are used.
+     *   points are used. The numbers start at 0 and have as many digits as the largest one,
+     *   e.g. <tt>repetition-0</tt> with 10 repetitions and <tt>repetition-07</tt> with 30.
+     *   <tt>execution-information.json</tt> holds the position of the run and the planned numbers
+     *   of repetitions and targets, so a reader finds out whether a run is missing.
+     *
+     * The pipeline step 'memory-model-reader' of <tt>de.evoal.pipeline.optimisation</tt> reads the
+     *   candidates of a finished run or of all runs of an evaluation with their models. Data
+     *   without a value is written as <tt>null</tt>. Only an optional enum attribute of a DL type
+     *   without a value is written as the first literal of its enum, since both look the same at run
+     *   time.
      *
      * <tt>execution-information.json</tt> lists the BibTeX keys of the literature of the
      *   configuration ({@code citations}). The entries are in <tt>citations.bib</tt> in the
@@ -1690,14 +1700,18 @@ module de.evoal.optimisation.core {
     }
 
     /**
-     * The candidates whose models 'model-xmi' writes:
+     * The candidates whose models 'model-xmi' writes and which the pipeline step
+     *   'memory-model-reader' of <tt>de.evoal.pipeline.optimisation</tt> reads:
      *   'all': every surviving candidate of every iteration.
      *   'best-per-iteration': the best candidates of every iteration (several for several
      *     objectives).
-     *   'best-so-far': the best candidate so far, written only when it changes, so the last
-     *     file is the result of the run.
+     *   'best-so-far': the best candidate so far, only in the iterations in which it changes, so
+     *     the last one is the result of the run. A candidate that is evaluated again counts as
+     *     changed.
+     *   'best-of-last-iteration': the best candidates of the last iteration, the result of a run
+     *     with several objectives.
      */
-    nominal enum 'model-candidates' ( 'all', 'best-per-iteration', 'best-so-far' );
+    nominal enum 'model-candidates' ( 'all', 'best-per-iteration', 'best-so-far', 'best-of-last-iteration' );
 
     /**
      * Writes the models of structured search data whose class comes from an Ecore metamodel
@@ -1709,7 +1723,9 @@ module de.evoal.optimisation.core {
      *   <tt>models/&lt;data&gt;/&lt;iteration&gt;-&lt;individual id&gt;.xmi</tt>
      *
      *   in the output folder of the run (in the evaluation setup in the subfolder of the run, as
-     *   for 'memory-model'). The folder is deleted when the run starts. The files have no
+     *   for 'memory-model'). The folder is deleted when the run starts, and a new search or
+     *   evaluation deletes the models of the data in the folders of all runs of the one before.
+     *   The models of 'best-of-last-iteration' are written when the run ends. The files have no
      *   schema location: a reader registers the packages of the metamodel by their namespace
      *   URIs. Attributes whose value is their default are left out, as EMF does.
      *

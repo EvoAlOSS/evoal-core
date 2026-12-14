@@ -50,6 +50,7 @@ module de.evoal.generator.main {
     opens de.evoal.pipeline.impl.components.functions to weld.core.impl;
     opens de.evoal.pipeline.impl.components.misc to weld.core.impl;
     opens de.evoal.pipeline.impl.components.distributions to weld.core.impl;
+    opens de.evoal.pipeline.impl.components.optimisation to weld.core.impl;
     opens de.evoal.pipeline.impl.internal to weld.core.impl;
     opens de.evoal.pipeline.impl.optimisation to weld.core.impl;
     opens de.evoal.pipeline.impl.components.sequences to weld.core.impl;

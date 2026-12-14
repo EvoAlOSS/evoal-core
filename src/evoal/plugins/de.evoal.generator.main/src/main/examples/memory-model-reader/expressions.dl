@@ -1,0 +1,58 @@
+import "definitions" from 'de.evoal.core.constraints';
+
+/**
+ * The types of the models: small arithmetic expressions.
+ */
+module 'expressions' {
+    /**
+     * Base type of the expressions.
+     */
+    abstract type 'expression' {}
+
+    /**
+     * A number.
+     */
+    type 'number' extends 'expression' {
+        /**
+         * The value of the number.
+         */
+        @LowerBoundary { boundary := 0; }
+        @UpperBoundary { boundary := 9; }
+        'value' : int;
+    }
+
+    /**
+     * The negation of an expression.
+     */
+    type 'negation' extends 'expression' {
+        /**
+         * The negated expression.
+         */
+        'operand' : instance 'expression';
+    }
+
+    /**
+     * An operation on two expressions.
+     */
+    type 'operation' extends 'expression' {
+        /**
+         * The operator.
+         */
+        'operator' : enum 'operator';
+
+        /**
+         * The left operand.
+         */
+        'left' : instance 'expression';
+
+        /**
+         * The right operand.
+         */
+        'right' : instance 'expression';
+    }
+
+    /**
+     * The operators of operations.
+     */
+    nominal enum 'operator' ( add, subtract, multiply );
+}

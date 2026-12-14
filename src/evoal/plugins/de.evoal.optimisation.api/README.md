@@ -706,8 +706,9 @@ sources of classes than the DL can use it:
 
 `ModelCandidates` (package `api.models`) is the front-end that the components share: the model
 features of the search space, their `ModelTypes`, the `ValueDrawer` and the `BuildSettings` of a
-configured `'tree-method'`. It asks the DL front-end for the classes of DL types and
-`EcoreModelTypes` for the classes of Ecore metamodels (below). `'random-population'` reports all
+configured `'tree-method'`. It asks `DlModelTypes` for the classes of DL types and
+`EcoreModelTypes` for the classes of Ecore metamodels (below). `ClassModelTypes` is the front-end
+of both, and other components can use it without a search space, e.g. the reader of memory models. `'random-population'` reports all
 problems of a model when its stream is created. The memory model writes a model as
 `{"type": "<type>", "values": {...}}` (the DL type, or `<nsURI>#//<class>` for a class of a
 metamodel, `ModelTrees`), the feature as type `model` with its `modelType`. A model-to-text
@@ -821,8 +822,10 @@ module policy {
   models as XMI of their metamodel, one file per candidate:
   `models/<data>/<iteration>-<individual id>.xmi` in the output folder of the run (in the
   evaluation setup in the run's subfolder). `candidates` is `'model-candidates.all'` (every
-  survivor of every iteration), `best-per-iteration` (the best rank) or `best-so-far` (written
-  only when it changes, so the last file is the result). A file holds only the model (a copy of
+  survivor of every iteration), `best-per-iteration` (the best rank), `best-so-far` (written
+  only when it changes, so the last file is the result) or `best-of-last-iteration` (the best rank
+  of the last iteration, the result of a run with several objectives, written when the run ends).
+  The first run of an evaluation deletes the models of the same data of an earlier evaluation. A file holds only the model (a copy of
   it, so the candidate keeps its model): no fitness, iteration or id, which the memory model and
   the file name give. The files are UTF-8 with `\n` line ends and without `schemaLocation`, so
   they are the same on every machine. A reader registers the metamodel's packages by `nsURI`.
@@ -1285,6 +1288,51 @@ Writers with the same name share an output, also across the runs of an evaluatio
   do not affect the run. The per-individual writer takes only criteria of the type
   `'individual-stopping-criterion'`. The DL rejects other criteria when the file is loaded,
   and the writer checks them again when it is created.
+
+### Reading a memory model
+
+The package `de.evoal.optimisation.api.statistics.memory` reads the files that the writer
+`'memory-model'` wrote, e.g. for the pipeline step `'memory-model-reader'`. It knows nothing about
+pipelines:
+
+```java
+final MemoryModelReader reader = MemoryModelReader.open(folder);
+final ModelTypeSource types = ClassModelTypes.of(dynamicClasses, ecoreModels);
+final Iterator<MemoryModelCandidate> candidates =
+        reader.candidates(CandidateSelection.BEST_SO_FAR, features, types);
+```
+
+- `open` takes the folder of one run or the folder with all runs of an evaluation
+  (`repetition-<n>` or `target-<m>/repetition-<n>`). It checks every run before the first candidate:
+  the run is finished (`execution-finished.json`), the files have the version
+  `MemoryModelFormat.VERSION`, and no iteration file is missing. The runs of an evaluation have to be
+  complete: `setup` of `execution-information.json` holds the number of the run (`repetition`,
+  `target`) and the planned numbers (`numberOfRepetitions`, `numberOfTargets`), so a missing run is an
+  error, also if the evaluation stopped between two runs. An evaluation that an earlier version of
+  EvoAl wrote has no planned numbers and has to be repeated. A folder `target-<m>` is neither of both.
+- `candidates` delivers a `MemoryModelCandidate` with the numbers of the target, the repetition, the
+  iteration and the individual and the values of the requested search data and objectives, ordered by
+  these runs, then by iteration, rank and position in the rank. `CandidateSelection` has the literals
+  of the DL enum `'model-candidates'`. The versions with and without steps give the same candidates.
+  Search data wins over an objective of the same name.
+- The requested features have to fit the run (`requireData`): the same representation, the same type
+  of the models, and an enum with all literals of the run.
+- The files are read one after the other while the iterator advances. `best-so-far` reads an earlier
+  file again if the best candidate is only in that file. A file or a model that cannot be read stops
+  the iterator with an `IllegalStateException` that names the file, the individual and the path in the
+  model, e.g. `f.operands[1].threshold`.
+- `ModelTreeReader` is the counterpart of `ModelTrees` (`main.statistics.memory`): it creates the
+  object of a tree `{type, values}`. A type has to be a concrete subtype of the type of its attribute
+  (`ModelTypeSource.concreteSubtypesOf`), so only types of loaded modules are known. An attribute that
+  only the class or only the tree has is an error, since the type changed after the run.
+- Every opened file is an input in the provenance (`RunRecord.input`).
+
+The memory model writes `null` for every value that is not set, and the reader leaves the feature
+unset. An optional enum attribute of a DL type is the exception: EMF cannot tell a missing value
+from the first literal there, so the first literal is written.
+
+The writer deletes the results of an earlier execution: a single run and the first run of an
+evaluation delete the whole folder `memory-model`.
 
 ### Readable texts of models
 

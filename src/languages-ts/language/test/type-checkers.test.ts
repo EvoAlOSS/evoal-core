@@ -8,6 +8,7 @@ import { describeDiagnostic, Workspace } from './workspace.js';
 const BASE = 'de/evoal/core/base.dl';
 const OPTIMISATION = 'de/evoal/optimisation/core.dl';
 const SURROGATE = 'de/evoal/surrogate/optimisation.dl';
+const SURROGATE_PIPELINE = 'de/evoal/surrogate/pipeline.dl';
 
 /** An algorithm, and a criterion and a function that the checks do not know. */
 const PLUGIN = `
@@ -306,13 +307,25 @@ describe("given the 'minimum-samples' of the best candidate so far", () => {
 });
 
 describe('given the registered DL types', () => {
-    test.each(TYPE_CHECKERS.map(checker => checker.type))('%s is a type of EvoAl', async name => {
+    // step-checks.test.ts has the types of the pipelines
+    const names = TYPE_CHECKERS.map(checker => checker.type)
+                               .filter(type => !type.startsWith('de.evoal.pipeline.'));
+
+    test.each(names)('%s is a type of EvoAl', async name => {
+        // given
+        workspace.write({
+            [SURROGATE_PIPELINE]: coreDefinitions('plugins/de.evoal.surrogate.api', SURROGATE_PIPELINE)
+        });
+
         // when
-        const document = await workspace.build(OPTIMISATION);
+        const types: string[] = [];
+        for(const path of [OPTIMISATION, SURROGATE_PIPELINE]) {
+            const document = await workspace.build(path);
+            const root = document.parseResult.value;
+            types.push(...isDefinitionModule(root) ? root.types.map(type => `${root.name}.${type.name}`) : []);
+        }
 
         // then
-        const root = document.parseResult.value;
-        const types = isDefinitionModule(root) ? root.types.map(type => `${root.name}.${type.name}`) : [];
         expect(types).toContain(name);
     });
 });

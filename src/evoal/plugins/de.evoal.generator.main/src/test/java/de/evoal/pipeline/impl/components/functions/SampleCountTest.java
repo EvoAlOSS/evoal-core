@@ -25,6 +25,7 @@ import de.evoal.models.v202704.pipeline.ConcreteStep;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 
+import de.evoal.pipeline.api.values.FileNameVariables;
 import de.evoal.pipeline.impl.internal.WriteConversionTest;
 
 /**
@@ -243,8 +244,9 @@ public class SampleCountTest {
      */
     private final class RecordingFunction extends GenerateFunction {
         @Override
-        protected Result run(final InterpreterState context, final String filename,
+        protected Result run(final InterpreterState context, final String configuredName,
                              final List<PipelineDefinition> pipelines) {
+            final String filename = FileNameVariables.resolve(configuredName, context);
             final List<Integer> limits = limitsOf(pipelines);
             limitsOfFiles.put(filename, limits);
 

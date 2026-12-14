@@ -1,17 +1,18 @@
 import "definitions" from 'de.evoal.core.constraints';
 import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
 import "definitions" from 'de.evoal.pipeline.benchmarks';
 
 module 'de.evoal.pipeline.optimisation' {
-	/**
-	 * A combination of known optimisation functions for benchmarking purposes.
-	 */
-	type 'benchmark-function' extends 'optimisation-function' {
-	    /**
+    /**
+     * A combination of known optimisation functions for benchmarking purposes.
+     */
+    type 'benchmark-function' extends 'optimisation-function' {
+        /**
          * The binding of benchmark functions to the generated data.
          */
-	     benchmarks : array instance 'benchmark-configuration';
-	}
+         benchmarks : array instance 'benchmark-configuration';
+    }
 
     /**
      * States the benchmark function to use and which data it generates. The data have to be real or
@@ -19,20 +20,131 @@ module 'de.evoal.pipeline.optimisation' {
      */
     @RequiresRepresentation { representations := ['representation.real', 'representation.integer'];
                               features := path "reads | writes"; }
-	type 'benchmark-configuration' {
-	    /**
-	     * Benchmark function to use during evaluation.
-	     */
-	    function : instance benchmark;
+    type 'benchmark-configuration' {
+        /**
+         * Benchmark function to use during evaluation.
+         */
+        function : instance benchmark;
 
-	    /**
-	     * The data the benchmark will read.
-	     */
-	    'reads' : array data;
+        /**
+         * The data the benchmark will read.
+         */
+        'reads' : array data;
 
-	    /**
-	     * The data the benchmark will generate.
-	     */
-	    'writes' : array data;
-	}
+        /**
+         * The data the benchmark will generate.
+         */
+        'writes' : array data;
+    }
+
+    /**
+     * Reads the candidates of finished runs from the memory model that the writer 'memory-model' of
+     *   'de.evoal.optimisation.core' wrote, with the models of structured search data. Every candidate
+     *   gives one row, ordered by target, repetition, iteration, rank and position in the rank. The step
+     *   writes search data and objectives of the run, found by their names, and the data of the
+     *   attributes below. Everything else of the run is ignored. A value that is missing in the
+     *   memory model is missing in the row.
+     *
+     *   It works like 'reader': it is the first step of a pipeline that execute runs, or fills its data
+     *   in the rows of earlier steps, and it ends the pipeline when there are no more candidates. A
+     *   configuration imports 'de.evoal.optimisation.core' and the module with the type of the models:
+     *
+     *   <pre>
+     *   execute([
+     *       step {
+     *           component 'memory-model-reader' {
+     *               folder := "output/memory-model";
+     *               candidates := 'model-candidates.best-so-far';
+     *               iteration := data 'i';
+     *           }
+     *           writes [data 'i', data 'formula', data 'error'];
+     *       },
+     *       step {
+     *           component 'tree-measures' { model := data 'formula'; size := data 'nodes'; }
+     *           reads [data 'formula'];
+     *           writes [data 'nodes'];
+     *       },
+     *       step {
+     *           component 'writer' { filename := "output/best.csv"; }
+     *           reads [data 'i', data 'error', data 'nodes'];
+     *       }
+     *   ]);
+     *   </pre>
+     *
+     *   Data files cannot hold models, and write ... from executing writes all data of the pipelines, so
+     *   the results are written with a step 'writer', as above.
+     *
+     *   Before the first row, the step checks that every run is finished and complete, and that the data
+     *   have the same types as in the run.
+     */
+    @Finite {}
+    @RequiresRepresentation { representations := ['representation.integer'];
+                              features := path "iteration | individual | repetition | target"; }
+    type 'memory-model-reader' extends Source {
+        /**
+         * The folder with the memory model of one run, or the folder 'memory-model' with all runs of an
+         *   evaluation (repetition-<n> or target-<m>/repetition-<n>). An evaluation has to be complete,
+         *   the finished runs of an incomplete one can be read with their own folders. The name can
+         *   contain variables, e.g. "output/memory-model/repetition-${i:2}" (see generate).
+         */
+        folder : string;
+
+        /**
+         * The candidates to read. With 'all' and 'best-per-iteration', a candidate that survives
+         *   several iterations gives a row for each of them.
+         */
+        candidates : enum 'model-candidates';
+
+        /**
+         * The integer data that gets the number of the iteration. The step has to write it, and the run
+         *   must not have data of this name. Both hold for the three attributes below as well.
+         */
+        iteration : optional data;
+
+        /**
+         * The integer data that gets the id of the individual. Ids are only unique within a run.
+         */
+        individual : optional data;
+
+        /**
+         * The integer data that gets the number of the repetition of an evaluation, from 0. It is
+         *   required if the folder holds several repetitions, and not allowed for a run that is no part
+         *   of an evaluation.
+         */
+        repetition : optional data;
+
+        /**
+         * The integer data that gets the number of the target point of an evaluation, from 0. It is
+         *   required if the folder holds the runs of several target points, and not allowed for runs
+         *   without one.
+         */
+        target : optional data;
+    }
+
+    /**
+     * Calculates the size and the depth of a model, as the fitness function 'model-measures' does in a
+     *   search. At least one of both is required. In a row without a model, both have no value.
+     */
+    @RequiresRepresentation { representations := ['representation.real', 'representation.integer'];
+                              features := path "size | depth"; }
+    @MultiVariateConstraint { 'expression' := exists(path "size") OR exists(path "depth");
+                              message := "neither 'size' nor 'depth' is set"; }
+    type 'tree-measures' extends Processor {
+        /**
+         * The structured data with the model. The step has to read it. An MLL file needs the quotes
+         *   of 'model', since model is a keyword there.
+         */
+        model : data;
+
+        /**
+         * The data that gets the number of objects of the model. The step has to write it.
+         */
+        size : optional data;
+
+        /**
+         * The data that gets the depth of the deepest object. The root has depth 0. The step has to write
+         *   it.
+         */
+        depth : optional data;
+    }
 }

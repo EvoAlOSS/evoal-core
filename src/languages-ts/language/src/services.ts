@@ -24,7 +24,9 @@ import {
 
 import { AnnotationChecks, registerAnnotationChecks } from './checks/annotation-checks.js';
 import { registerConstantChecks } from './checks/constant-checks.js';
+import { registerDataFileChecks } from './checks/data-file-checks.js';
 import { registerEcoreTypeChecks } from './checks/ecore-type-checks.js';
+import { registerFileNameChecks } from './checks/file-name-checks.js';
 import { registerSectionChecks } from './checks/section-checks.js';
 import { registerTypeCheckers } from './checks/type-checkers.js';
 import { EvoalCompletionProvider } from './completion-provider.js';
@@ -180,7 +182,9 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
                                                       typeChecks);
         registerAnnotationChecks(language, annotationChecks);
         registerConstantChecks(language, evaluator, typeChecks);
+        registerDataFileChecks(language);
         registerEcoreTypeChecks(language);
+        registerFileNameChecks(language);
         registerSectionChecks(language);
         registerTypeCheckers(language);
         shared.ServiceRegistry.register(language);

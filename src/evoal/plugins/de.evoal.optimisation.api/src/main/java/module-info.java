@@ -42,6 +42,7 @@ module de.evoal.optimisation.api {
     exports de.evoal.optimisation.api.model;
     exports de.evoal.optimisation.api.models;
     exports de.evoal.optimisation.api.statistics.io;
+    exports de.evoal.optimisation.api.statistics.memory;
     exports de.evoal.optimisation.api.statistics.writer;
     exports de.evoal.optimisation.api.producer;
     exports de.evoal.optimisation.api.run;

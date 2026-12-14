@@ -5,17 +5,19 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.Comparator;
-import java.util.stream.Stream;
 
 import lombok.Getter;
 import lombok.NonNull;
 
+import tools.jackson.core.StreamWriteConstraints;
+import tools.jackson.core.json.JsonFactory;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 import de.evoal.core.api.utils.EvoalIOException;
+
+import de.evoal.optimisation.api.execution.RunFolders;
 
 /**
  * The folder that holds the memory model files of one run. Every file is first written
@@ -29,11 +31,11 @@ public class MemoryModelFolder {
     public static final String INCOMPLETE_FOLDER = ".incomplete";
 
     /**
-     * Writes the documents indented, one property per line.
+     * Writes the documents indented, one property per line. A model is as deep as its run made it, so
+     *   the depth has no limit. Jackson allows only 500 levels otherwise, and an object in a list
+     *   takes three of them.
      */
-    private static final JsonMapper MAPPER = JsonMapper.builder()
-                                                       .enable(SerializationFeature.INDENT_OUTPUT)
-                                                       .build();
+    private static final JsonMapper MAPPER = createMapper();
 
     /**
      * The folder of the run.
@@ -67,22 +69,29 @@ public class MemoryModelFolder {
         }
     }
 
+    private static JsonMapper createMapper() {
+        final StreamWriteConstraints constraints = StreamWriteConstraints.builder()
+                                                                         .maxNestingDepth(Integer.MAX_VALUE)
+                                                                         .build();
+        final JsonFactory factory = JsonFactory.builder()
+                                               .streamWriteConstraints(constraints)
+                                               .build();
+
+        return JsonMapper.builder(factory)
+                         .enable(SerializationFeature.INDENT_OUTPUT)
+                         .build();
+    }
+
     /**
      * Deletes the folder and its content, e.g. the files of an earlier execution.
+     *
+     * @throws EvoalIOException if the folder cannot be deleted.
      */
-    private void deleteFolder() throws IOException {
-        if(!Files.exists(folder)) {
-            return;
-        }
-
-        try(Stream<Path> paths = Files.walk(folder)) {
-            final Comparator<Path> reverseOrder = Comparator.reverseOrder();
-            final Path[] deepestFirst = paths.sorted(reverseOrder)
-                                             .toArray(Path[]::new);
-
-            for(final Path path : deepestFirst) {
-                Files.delete(path);
-            }
+    public void delete() throws EvoalIOException {
+        try {
+            RunFolders.delete(folder);
+        } catch(final IOException e) {
+            throw new EvoalIOException("Cannot delete the memory model folder '" + folder + "'.", e);
         }
     }
 
@@ -93,8 +102,9 @@ public class MemoryModelFolder {
      * @throws EvoalIOException if the folder cannot be deleted or created.
      */
     public void prepare() throws EvoalIOException {
+        delete();
+
         try {
-            deleteFolder();
             Files.createDirectories(incompleteFolder);
         } catch(final IOException e) {
             throw new EvoalIOException("Cannot prepare the memory model folder '" + folder + "'.", e);

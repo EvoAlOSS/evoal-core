@@ -56,7 +56,7 @@ public class ExecuteFunction implements EvoalBuiltinFunction {
         }
 
         final Space space = context.getSpace();
-        final PipelineInstantiator converter = new PipelineInstantiator(space);
+        final PipelineInstantiator converter = new PipelineInstantiator(space, context);
 
         final PipelineComposite composite;
         if(arguments[0] instanceof PipelineDefinition pipe) {

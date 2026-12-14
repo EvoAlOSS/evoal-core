@@ -1,0 +1,85 @@
+import { AstUtils, type LangiumCoreServices, type ValidationAcceptor } from 'langium';
+
+import {
+    isConcreteStep,
+    isTaskDescription,
+    type ApplyStatement,
+    type EvoalAstType,
+    type MachineLearningModule
+} from '../generated/ast.js';
+import { loaderMessage, noModelsMessage, structuredNamesOf } from './structured-data.js';
+
+/**
+ * Registers the checks that the data files of `write` and of a derived use case hold no models with the language.
+ */
+export function registerDataFileChecks(services: LangiumCoreServices): void {
+    services.validation.ValidationRegistry.register<EvoalAstType>({
+        ApplyStatement: checkStatement,
+        MachineLearningModule: checkDerivedUseCase
+    });
+}
+
+/**
+ * Reports the structured features of the learning task if a use case that the module lacks reads them from the data
+ *   files. The derived use case of learning or testing starts with a loader, as `UseCaseDerivation` of Java says.
+ */
+function checkDerivedUseCase(module: MachineLearningModule, accept: ValidationAcceptor): void {
+    const { task } = module;
+    const loader = derivedLoaderOf(module);
+    // the task is missing while the file is written
+    if(task === undefined || loader === undefined) {
+        return;
+    }
+
+    const inputs = structuredNamesOf(task.inputs.map(({ ref }) => ref));
+    const outputs = structuredNamesOf(task.outputs.map(({ ref }) => ref));
+    const names = [...new Set([...inputs, ...outputs])];
+    if(names.length > 0) {
+        const property = inputs.length > 0 ? 'inputs' : 'outputs';
+        accept('error', loaderMessage(loader, names), { node: task, property });
+    }
+}
+
+/**
+ * Reports a `write` in a module with structured data, with the message of Java: it writes all data of the module,
+ *   also of the pipelines that it does not name.
+ */
+function checkStatement(statement: ApplyStatement, accept: ValidationAcceptor): void {
+    const names = structuredNamesOf(dataAround(statement));
+    if(names.length > 0) {
+        const action = `'write "${statement.file}"' writes all data of the module, but cannot write`;
+        const solution = "Use 'execute' with a step 'writer' that reads only the other data.";
+        accept('error', noModelsMessage(action, names, solution), { node: statement, property: 'file' });
+    }
+}
+
+/**
+ * @returns The data of the steps of the module, and of the learning task of an MLL module.
+ */
+function dataAround(statement: ApplyStatement): unknown[] {
+    const root = AstUtils.findRootNode(statement);
+    const data: unknown[] = [];
+    for(const node of AstUtils.streamAst(root)) {
+        if(isConcreteStep(node)) {
+            data.push(...node.reads.map(({ definition }) => definition?.ref),
+                      ...node.writes.map(({ definition }) => definition?.ref));
+        } else if(isTaskDescription(node)) {
+            data.push(...node.inputs.map(({ ref }) => ref), ...node.outputs.map(({ ref }) => ref));
+        }
+    }
+
+    return data;
+}
+
+/**
+ * @returns The loader of the first use case that EvoAl derives for the module, `undefined` if none reads a file.
+ */
+function derivedLoaderOf(module: MachineLearningModule): string | undefined {
+    if(module.learningUseCase === undefined) {
+        return 'training-data-loader';
+    }
+
+    const isTested = (module.task?.testingData.length ?? 0) > 0;
+
+    return module.testingUseCase === undefined && isTested ? 'test-data-loader' : undefined;
+}

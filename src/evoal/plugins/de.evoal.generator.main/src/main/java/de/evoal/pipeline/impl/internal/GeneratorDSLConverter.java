@@ -33,7 +33,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
 
     /**
      * Name of the pipeline that writes the generated data. It is the last pipeline passed
-     *   to the {@code generate} function, which sets the (resolved) file name at runtime.
+     *   to the {@code generate} function, which sets the file name at runtime.
      */
     public static final String WRITER_PIPELINE = "write-to-file";
 
@@ -154,14 +154,14 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
                 .map(TypeDefinitionReference::getDefinition)
                 .map(Definition::getName)
                 .map(features::get)
-                .forEach(ef -> result.getReads().add((EAttribute)ef));
+                .forEach(result.getReads()::add);
 
         obj.getWrites()
                 .stream()
                 .map(TypeDefinitionReference::getDefinition)
                 .map(Definition::getName)
                 .map(features::get)
-                .forEach(ef -> result.getWrites().add((EAttribute)ef));
+                .forEach(result.getWrites()::add);
 
         return result;
     }
@@ -199,7 +199,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
         final Call call = exprFactory.createCall();
         call.setFunction(generateFunction);
 
-        // the file name may contain ${variables}, it is resolved by the generate function
+        // the file name may contain ${variables}, the generate function and the writer resolve it
         final StringLiteral filename = exprFactory.createStringLiteral();
         filename.setLiteral(obj.getFile());
 

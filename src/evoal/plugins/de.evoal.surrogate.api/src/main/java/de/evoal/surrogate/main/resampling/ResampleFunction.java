@@ -238,7 +238,8 @@ public class ResampleFunction implements EvoalBuiltinFunction {
             return rows;
         }
 
-        final PipelineComposite composite = new PipelineInstantiator(state.getSpace()).stepsToComposite(steps);
+        final PipelineComposite composite = new PipelineInstantiator(state.getSpace(), state)
+                .stepsToComposite(steps);
         composite.setContext(state);
         PipelineValues.of(state).beginExecution();
 

@@ -15,6 +15,7 @@ import de.evoal.models.v202704.pipeline.PipelineStep;
 import de.evoal.models.v202704.pipeline.Step;
 
 import de.evoal.core.api.cdi.BeanFactory;
+import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.models.core.ecore.Space;
 
 import de.evoal.pipeline.api.model.PipelineComponent;
@@ -31,8 +32,19 @@ public class PipelineInstantiator {
      */
     private final Space space;
 
-    public PipelineInstantiator(final @NonNull Space space) {
+    /**
+     * The variables that the file names of the steps can use.
+     */
+    private final InterpreterState variables;
+
+    /**
+     * @param space The pipeline space.
+     * @param variables The state with the variables of the program. The components get it before
+     *   their {@code init}, since they open their files there.
+     */
+    public PipelineInstantiator(final @NonNull Space space, final @NonNull InterpreterState variables) {
         this.space = space;
+        this.variables = variables;
     }
 
     /**
@@ -105,7 +117,10 @@ public class PipelineInstantiator {
             final Space inputSpace = space.subSpace(concrete.getReads());
             final Space outputSpace = space.subSpace(concrete.getWrites());
 
-            return BeanFactory.createComponent(PipelineComponentImpl.class, concrete.getConfiguration(), c -> c.setFeatures(space, inputSpace, outputSpace));
+            return BeanFactory.createComponent(PipelineComponentImpl.class, concrete.getConfiguration(), component -> {
+                component.setFeatures(space, inputSpace, outputSpace);
+                component.setVariables(variables);
+            });
         } else if(step instanceof PipelineStep pipeline) {
             return definitionToComposite(pipeline.getDefinition());
         } else {

@@ -3,6 +3,8 @@ package de.evoal.pipeline.impl.internal;
 import java.lang.reflect.Field;
 import java.util.List;
 
+import org.eclipse.emf.ecore.EClass;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -44,21 +46,47 @@ public class WriteConversionTest {
      * Converts a module whose configurations have to be transformed, e.g. those of steps.
      */
     public static PipelineModule convert(final GeneratorModule module) {
-        final Space space = new Space(new EClassProvider().eClassFor(module));
+        final DynamicEClassProvider provider = new DynamicEClassProvider();
+        final EClass type = new EClassProvider(provider).eClassFor(module);
+        final Space space = new Space(type);
+
+        return convert(module, space, provider);
+    }
+
+    /**
+     * Converts a module whose configurations have to be transformed.
+     *
+     * @param space The space of the module.
+     * @param provider Created the classes of the structured data of the space.
+     */
+    public static PipelineModule convert(final GeneratorModule module, final Space space,
+                                         final DynamicEClassProvider provider) {
+        final GeneratorModelTransformer transformer = transformer(space, provider);
+
+        return new GeneratorDSLConverter(space, transformer).convert(module);
+    }
+
+    /**
+     * Creates the transformer of configurations. Steps have configurations, and the write statement
+     *   creates those of 'empty', 'limit' and 'writer', which needs the beans that CDI injects at run
+     *   time.
+     *
+     * @param space The space of the module.
+     * @param provider Creates the classes of the configurations.
+     */
+    public static GeneratorModelTransformer transformer(final Space space, final DynamicEClassProvider provider) {
         final GeneratorModelTransformer transformer = new GeneratorModelTransformer();
 
-        // steps have configurations, and the write statement creates those of 'empty', 'limit' and
-        // 'writer', which needs the beans that CDI injects at run time
-        final DynamicEClassProvider provider = new DynamicEClassProvider();
         final ValueConverter converter = new ValueConverter();
         inject(converter, "helper", new EAnnotationHelper());
         inject(converter, "provider", provider);
         inject(transformer, "converter", converter);
         inject(transformer, "provider", provider);
+        inject(transformer, "space", space);
         // the @PostConstruct of the transformer
         provider.registerPackage(CorePackage.eINSTANCE);
 
-        return new GeneratorDSLConverter(space, transformer).convert(module);
+        return transformer;
     }
 
     private static void inject(final Object target, final String name, final Object value) {

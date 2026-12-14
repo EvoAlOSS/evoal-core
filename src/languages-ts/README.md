@@ -169,7 +169,21 @@ name can be the misspelled one of the attribute.
 - The annotations of attributes, DL types and parameters, see "Annotations".
 - The rules for one DL type that no annotation can express (`src/checks/type-checkers.ts`): the
   parts of a `'mixed-function'` write each output of the problem once, and a search without real
-  evaluations has a criterion that can stop it (warning).
+  evaluations has a criterion that can stop it (warning). A step with a `'memory-model-reader'`
+  writes data, and the data of its `iteration`, `individual`, `repetition` and `target` is among
+  it. A step with `'tree-measures'` reads the data of `model`, which is structured, and writes the
+  data of `size` and `depth`. The attributes of a step with written data name different data. The
+  steps `reader`, `writer`, `'training-data-loader'` and `'test-data-loader'` use no structured data,
+  and `'csv-writer'` and `template` have no `reads` and `writes`.
+- The data of a module with a `write` is not structured, since a data file cannot hold models, and
+  neither are the features of a learning task whose use case for learning or testing is derived
+  (`src/checks/data-file-checks.ts`).
+- The variables in the file name of `write` and of the steps inside `execute([...])` are variables
+  of the loops around the statement, and `${i:2}` has a number of digits from 1 to 99 and a variable
+  that can be a number (`src/checks/file-name-checks.ts`, with the attributes of the steps). A
+  variable over values that a file name cannot hold, e.g. data, is an error also without digits. A
+  step of a named pipeline has no check, since its variables depend on the place that runs it. In
+  `specify gof`, an unknown variable is no error for the same reason.
 - `@EcoreType` is on data of type `'ecore-model'`, which has exactly one, and its `root` has the
   form `<file>#//<class>` with a file of `files`. The `.ecore` files are not read.
 - A constant does not use itself, directly or through other constants, also of other modules. Each

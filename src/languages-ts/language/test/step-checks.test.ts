@@ -1,0 +1,799 @@
+import { readFileSync } from 'node:fs';
+
+import { beforeEach, describe, expect, test } from 'vitest';
+
+import { FILE_NAME_ATTRIBUTES } from '../src/checks/file-name-checks.js';
+import { TYPE_CHECKERS } from '../src/checks/index.js';
+import { isDefinitionModule } from '../src/generated/ast.js';
+import { qualifiedNameOf } from '../src/names.js';
+import { coreDefinitions } from './core-definitions.js';
+import { describeDiagnostic, Workspace } from './workspace.js';
+
+const CORE = 'core/de.evoal.core.main';
+const GENERATOR = 'plugins/de.evoal.generator.main';
+const SURROGATE = 'plugins/de.evoal.surrogate.api';
+
+/** The DL files of EvoAl that the steps need, with their folders. */
+const DEFINITIONS = [
+    [CORE, 'de/evoal/core/base.dl'],
+    [CORE, 'de/evoal/core/constraints.dl'],
+    [CORE, 'de/evoal/core/math.dl'],
+    ['plugins/de.evoal.optimisation.api', 'de/evoal/optimisation/core.dl'],
+    [GENERATOR, 'de/evoal/pipeline/base.dl'],
+    [GENERATOR, 'de/evoal/pipeline/benchmarks.dl'],
+    [GENERATOR, 'de/evoal/pipeline/io.dl'],
+    [GENERATOR, 'de/evoal/pipeline/optimisation.dl'],
+    [SURROGATE, 'de/evoal/surrogate/ml.dl'],
+    [SURROGATE, 'de/evoal/surrogate/pipeline.dl']
+];
+
+const IMPORTS = `
+    import "definitions" from 'de.evoal.optimisation.core';
+    import "definitions" from 'de.evoal.pipeline.base';
+    import "definitions" from 'de.evoal.pipeline.io';
+    import "definitions" from 'de.evoal.pipeline.optimisation';
+    import "definitions" from 'de.evoal.surrogate.pipeline';
+    import "data" from 'data';`;
+
+const DATA = `
+    import "definitions" from 'trees';
+    module 'data' {
+        data:
+            data 'tree' of instance 'node';
+            quotient integer data 'i';
+            quotient integer data 'j';
+            quotient integer data 'nodes';
+            real data 'x';
+            real data 'y';
+    }`;
+
+/** The folder of the example that reads the candidates of a search. */
+const EXAMPLE = new URL(`../../../evoal/${GENERATOR}/src/main/examples/memory-model-reader/`, import.meta.url);
+
+let workspace: Workspace;
+
+beforeEach(() => {
+    const definitions = DEFINITIONS.map(([folder, path]) => [path, coreDefinitions(folder, path)]);
+    workspace = new Workspace().write(Object.fromEntries(definitions) as Record<string, string>).write({
+        'data.ddl': DATA,
+        'trees.dl': "module 'trees' { type 'node' { children : array instance 'node'; } }"
+    });
+});
+
+/**
+ * @returns The diagnostics of a generator module.
+ */
+async function generatorDiagnostics(pipelines: string, statements: string): Promise<string[]> {
+    workspace.write({ 'test.generator': `${IMPORTS} module 'test' { ${pipelines} begin ${statements} end }` });
+    const diagnostics = await workspace.validate('test.generator');
+
+    return diagnostics.map(describeDiagnostic);
+}
+
+/** The parts of an MLL module that differ between the tests. */
+interface LearningModule {
+    /** The features of the learning task. */
+    readonly inputs?: string;
+    readonly outputs?: string;
+
+    /** Further attributes of the learning task. */
+    readonly task?: string;
+
+    /** The sections before the model. */
+    readonly sections?: string;
+
+    /** The statements of the goodness of fit, `undefined` for a module without the section. */
+    readonly goodnessOfFit?: string;
+
+    /** The use cases, empty for a module whose use cases are derived. */
+    readonly useCases?: string;
+}
+
+/**
+ * @returns The diagnostics of an MLL module with the statements as its learning use case.
+ */
+async function learningDiagnostics(sections: string, statements: string): Promise<string[]> {
+    return moduleDiagnostics({ sections, useCases: learning(statements) });
+}
+
+/**
+ * @returns The learning use case with the statements.
+ */
+function learning(statements: string): string {
+    return `use cases specify learning begin ${statements} end; end`;
+}
+
+/**
+ * @returns The diagnostics of an MLL module.
+ */
+async function moduleDiagnostics({
+    inputs = "'x'",
+    outputs = "'y'",
+    task = '',
+    sections = '',
+    goodnessOfFit,
+    useCases = ''
+}: LearningModule): Promise<string[]> {
+    workspace.write({
+        'test.mll': `${IMPORTS}
+            import "definitions" from 'models';
+            module 'test' {
+                specify learning-task {
+                    input features ${inputs}
+                    output features ${outputs}
+                    learning from [ "data.csv" ]
+                    ${task}
+                    serialise to "model.pson"
+                }
+                ${sections}
+                specify model 'model' {}
+                ${goodnessOfFit === undefined ? '' : `specify gof begin ${goodnessOfFit} end`}
+                ${useCases}
+            }`,
+        'models.dl': "module 'models' { type 'model' {} }"
+    });
+    const diagnostics = await workspace.validate('test.mll');
+
+    return diagnostics.map(describeDiagnostic);
+}
+
+/** The places of a step: each gives the diagnostics of a file that contains the step there. */
+const PLACES: readonly (readonly [string, (step: string) => Promise<string[]>])[] = [
+    ['a named pipeline', step => generatorDiagnostics(`pipeline 'p' [ ${step} ]`, '')],
+    ["'execute([...])'", step => generatorDiagnostics('', `execute([${step}]);`)],
+    ['an MLL section', step => learningDiagnostics(`specify validation steps [ ${step} ]`, '')],
+    ["'execute([...])' of an MLL file", step => learningDiagnostics('', `execute([${step}]);`)]
+];
+
+describe.each(PLACES)("given a step with a 'memory-model-reader' in %s", (_, diagnosticsOf) => {
+    /**
+     * @param writes The data that the step writes, `undefined` for a step without writes.
+     * @returns The step.
+     */
+    function reader(attributes: string, writes: string | undefined): string {
+        const list = writes === undefined ? '' : `writes [${writes}];`;
+
+        return `step {
+            component 'memory-model-reader' {
+                folder := "memory-model"; candidates := 'model-candidates'.'all'; ${attributes}
+            }
+            ${list}
+        }`;
+    }
+
+    test.each([
+        ['', "data 'x'"],
+        ["iteration := data 'i';", "data 'i', data 'x'"],
+        ["iteration := data 'i'; individual := data 'j'; repetition := data 'nodes';",
+         "data 'i', data 'j', data 'nodes'"]
+    ])('the attributes "%s" fit the writes [%s]', async (attributes, writes) => {
+        // when
+        const diagnostics = await diagnosticsOf(reader(attributes, writes));
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each(['iteration', 'individual', 'repetition', 'target'])(
+        "the data of '%s' has to be written",
+        async attribute => {
+            // when
+            const diagnostics = await diagnosticsOf(reader(`${attribute} := data 'i';`, "data 'x'"));
+
+            // then
+            expect(diagnostics).toEqual([
+                `error: The data 'i' of '${attribute}' is not written by the step 'memory-model-reader'. Add it to its `
+                + 'writes.'
+            ]);
+        });
+
+    test('two attributes cannot name the same data', async () => {
+        // given
+        const attributes = "target := data 'i'; iteration := data 'i'; repetition := data 'j';";
+
+        // when
+        const diagnostics = await diagnosticsOf(reader(attributes, "data 'i', data 'j'"));
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'iteration' and 'target' of 'memory-model-reader' name the same data 'i'."
+        ]);
+    });
+
+    test('a step that writes nothing has one error', async () => {
+        // when
+        const diagnostics = await diagnosticsOf(reader("iteration := data 'i';", undefined));
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'memory-model-reader' writes the data that it reads from the memory model. Add writes [...] to the "
+            + 'step.'
+        ]);
+    });
+
+    test.each([
+        ["iteration := data 'missing';", "data 'x'"],
+        ["iteration := data 'i';", "data 'x', data 'missing'"]
+    ])('a name that links to nothing in "%s" or [%s] gives no second error', async (attributes, writes) => {
+        // when
+        const diagnostics = await diagnosticsOf(reader(attributes, writes));
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain('Could not resolve');
+    });
+});
+
+describe.each(PLACES)("given a step with 'tree-measures' in %s", (_, diagnosticsOf) => {
+    /**
+     * @returns The step. An MLL file needs the quotes of 'model', which is a keyword there.
+     */
+    function measures(attributes: string, lists: string): string {
+        return `step { component 'tree-measures' { 'model' := data 'tree'; ${attributes} } ${lists} }`;
+    }
+
+    const reads = "reads [data 'tree'];";
+
+    test.each([
+        ["size := data 'i';", `${reads} writes [data 'i'];`],
+        ["depth := data 'x';", `${reads} writes [data 'x'];`],
+        ["size := data 'i'; depth := data 'j';", `${reads} writes [data 'i', data 'j'];`]
+    ])('the attributes "%s" fit "%s"', async (attributes, lists) => {
+        // when
+        const diagnostics = await diagnosticsOf(measures(attributes, lists));
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ["size := data 'i';", "writes [data 'i'];",
+         ["The data 'tree' of 'model' is not read by the step 'tree-measures'. Add it to its reads."]],
+        ["size := data 'i';", reads,
+         ["The data 'i' of 'size' is not written by the step 'tree-measures'. Add it to its writes."]],
+        ["size := data 'i'; depth := data 'j';", `${reads} writes [data 'i'];`,
+         ["The data 'j' of 'depth' is not written by the step 'tree-measures'. Add it to its writes."]],
+        ["size := data 'i'; depth := data 'i';", `${reads} writes [data 'i'];`,
+         ["'size' and 'depth' of 'tree-measures' name the same data 'i'."]]
+    ])('the attributes "%s" do not fit "%s"', async (attributes, lists, problems) => {
+        // when
+        const diagnostics = await diagnosticsOf(measures(attributes, lists));
+
+        // then
+        expect(diagnostics).toEqual(problems.map(problem => `error: ${problem}`));
+    });
+
+    test("a step without 'size' and 'depth' is an error", async () => {
+        // when
+        const diagnostics = await diagnosticsOf(measures('', reads));
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'tree-measures' violates a constraint: neither 'size' nor 'depth' is set."
+        ]);
+    });
+
+    test("the data of 'size' has to be a number", async () => {
+        // when
+        const diagnostics = await diagnosticsOf(measures("size := data 'tree';", `${reads} writes [data 'tree'];`));
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'tree-measures' needs real or integer data, but 'tree' is structured data."
+        ]);
+    });
+
+    test.each([
+        ['read', "reads [data 'x'];"],
+        ['not read', "reads [data 'tree'];"],
+        ['not read, without any reads', '']
+    ])("the data of 'model' has to be structured, %s", async (_, lists) => {
+        // given
+        const step = measures("size := data 'i';", "LISTS writes [data 'i'];")
+            .replace("data 'tree'", "data 'x'")
+            .replace('LISTS', lists);
+
+        // when
+        const diagnostics = await diagnosticsOf(step);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The 'model' of 'tree-measures' has to be structured data, but 'x' is not."
+        ]);
+    });
+
+    test('a name that links to nothing gives no second error', async () => {
+        // when
+        const diagnostics = await diagnosticsOf(measures("size := data 'i';", "reads [data 'missing']; "
+                                                                             + "writes [data 'i'];"));
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain('Could not resolve');
+    });
+});
+
+/** The end of the messages about structured data in a data file, after the names. */
+const NO_MODELS = 'since a data file cannot hold models.';
+
+describe.each(PLACES)('given a step with a data file in %s', (_, diagnosticsOf) => {
+
+    test.each([
+        ["step { component reader { filename := \"a.csv\"; } writes [data 'i', data 'x']; }"],
+        ["step { component writer { filename := \"a.csv\"; } reads [data 'i', data 'x']; }"],
+        ["step { component 'csv-writer' { name := \"v\"; filename := \"a.csv\"; } }"],
+        ["step { component 'csv-writer' { name := \"v\"; filename := \"a.csv\"; } reads []; writes []; }"],
+        ["step { component template { template := \"a.ftl\"; filename := \"a.txt\"; values := [\"v\"]; } }"]
+    ])('%s is valid', async step => {
+        // when
+        const diagnostics = await diagnosticsOf(step);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ["step { component reader { filename := \"a.csv\"; } writes [data 'i', data 'tree']; }",
+         `error: 'reader' cannot read the structured data [tree], ${NO_MODELS} Remove it from the 'writes' of the `
+         + "step. The step 'memory-model-reader' reads the models of a finished run."],
+        ["step { component writer { filename := \"a.json\"; } reads [data 'tree', data 'i']; }",
+         `error: 'writer' cannot write the structured data [tree], ${NO_MODELS} Remove it from the 'reads' of the `
+         + 'step.']
+    ])('%s uses structured data', async (step, problem) => {
+        // when
+        const diagnostics = await diagnosticsOf(step);
+
+        // then
+        expect(diagnostics).toEqual([problem]);
+    });
+
+    const components = [
+        ['csv-writer', 'name := "v"; filename := "a.csv";'],
+        ['template', 'template := "a.ftl"; filename := "a.txt"; values := ["v"];']
+    ];
+    const lists = ["reads [data 'x'];", "writes [data 'x'];", "reads [data 'x']; writes [data 'i'];",
+                   "reads [data 'tree'];"];
+    const steps = components.flatMap(([name, attributes]) => lists.map(list => [name, attributes, list] as const));
+
+    test.each(steps)("'%s' { %s } uses no data, so %s is one error", async (name, attributes, list) => {
+        // when
+        const diagnostics = await diagnosticsOf(`step { component '${name}' { ${attributes} } ${list} }`);
+
+        // then
+        expect(diagnostics).toEqual([
+            `error: '${name}' reads and writes no data. Remove its 'reads' and 'writes'.`
+        ]);
+    });
+});
+
+/**
+ * @returns The message of a loader with the structured data `tree`.
+ */
+function loaderProblem(loader: string): string {
+    return `error: '${loader}' cannot read the structured data [tree], ${NO_MODELS} Remove it from the input and `
+           + 'output features.';
+}
+
+describe.each(['training-data-loader', 'test-data-loader'])("given a step with a '%s'", loader => {
+    /**
+     * @returns The diagnostics of a module whose learning use case executes the loader.
+     */
+    async function loaderDiagnostics(attributes: string, module: LearningModule): Promise<string[]> {
+        const step = `step { component '${loader}' { ${attributes} } writes [data 'x']; }`;
+
+        return moduleDiagnostics({ ...module, useCases: learning(`execute([${step}]);`) });
+    }
+
+    test.each([
+        ['', {}],
+        ["'input-features' := [data 'x']; 'output-features' := [data 'y'];", { inputs: "'tree'", outputs: "'tree'" }]
+    ])('the attributes "%s" without structured data in %o are valid', async (attributes, module) => {
+        // when
+        const diagnostics = await loaderDiagnostics(attributes, module);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ["'input-features' := [data 'x', data 'tree'];", {}],
+        ["'output-features' := [data 'tree'];", {}],
+        // one message, also for the same data in both
+        ["'input-features' := [data 'tree']; 'output-features' := [data 'tree'];", {}],
+        // an attribute that is left out has the features of the learning task
+        ['', { inputs: "'x', 'tree'" }],
+        ["'input-features' := [data 'x'];", { outputs: "'tree'" }]
+    ])('the attributes "%s" with structured data in %o are an error', async (attributes, module) => {
+        // when
+        const diagnostics = await loaderDiagnostics(attributes, module);
+
+        // then
+        expect(diagnostics).toEqual([loaderProblem(loader)]);
+    });
+
+    test('a name that links to nothing gives no second error', async () => {
+        // when
+        const diagnostics = await loaderDiagnostics("'input-features' := [data 'missing'];", { inputs: "'tree'" });
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain('Could not resolve');
+    });
+});
+
+describe('given a learning task with structured data', () => {
+    const testing = 'testing with [ "test.csv" ]';
+
+    test.each([
+        ['learning', { inputs: "'x', 'tree'" }, 'training-data-loader'],
+        ['learning', { outputs: "'tree'" }, 'training-data-loader'],
+        ['learning and testing', { inputs: "'tree'", outputs: "'tree'", task: testing }, 'training-data-loader'],
+        ['testing', { inputs: "'tree'", task: testing, useCases: learning('') }, 'test-data-loader']
+    ])('a derived use case for %s cannot read it', async (_, module, loader) => {
+        // when
+        const diagnostics = await moduleDiagnostics(module);
+
+        // then
+        expect(diagnostics).toEqual([loaderProblem(loader)]);
+    });
+
+    test.each([
+        ['a learning use case', { useCases: learning('') }],
+        ['both use cases', {
+            task: testing,
+            useCases: 'use cases specify learning begin end; specify testing begin end; end'
+        }]
+    ])('a module with %s decides itself what it reads', async (_, module) => {
+        // when
+        const diagnostics = await moduleDiagnostics({ inputs: "'tree'", ...module });
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+});
+
+describe("given a 'write' in a module with structured data", () => {
+    const problem = `error: 'write "a.csv"' writes all data of the module, but cannot write the structured data `
+                    + `[tree], ${NO_MODELS} Use 'execute' with a step 'writer' that reads only the other data.`;
+    const numbers = "pipeline 'numbers' [ step { component empty {} writes [data 'x']; } ]";
+    const step = "step { component empty {} writes [data 'tree']; }";
+    const write = 'write "a.csv" with 1 samples from executing [\'numbers\'];';
+
+    test.each([
+        ['another pipeline', `${numbers} pipeline 'models' [ ${step} ]`, write],
+        ["'execute([...])'", numbers, `execute([${step}]); ${write}`]
+    ])('a step in %s is an error', async (_, pipelines, statements) => {
+        // when
+        const diagnostics = await generatorDiagnostics(pipelines, statements);
+
+        // then
+        expect(diagnostics).toEqual([problem]);
+    });
+
+    test('a step in an MLL section is an error', async () => {
+        // when
+        const diagnostics = await learningDiagnostics(`specify validation steps [ ${step} ]`,
+                                                      write.replace('numbers', 'validation'));
+
+        // then
+        expect(diagnostics).toEqual([problem]);
+    });
+
+    test("'execute' is valid", async () => {
+        // given
+        const pipelines = `pipeline 'models' [ ${step} ]`;
+
+        // when
+        const diagnostics = await generatorDiagnostics(pipelines, "execute([pipeline 'models']);");
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+});
+
+/** The steps whose file names can contain variables, with the name in place of `NAME`. */
+const FILE_STEPS = [
+    ["step { component reader { filename := NAME; } writes [data 'x']; }"],
+    ["step { component writer { filename := NAME; } reads [data 'x']; }"],
+    ["step { component template { template := \"${t}.ftl\"; filename := NAME; values := [\"v\"]; } }"],
+    ["step { component 'csv-writer' { name := \"v\"; filename := NAME; } }"],
+    ["step { component 'memory-model-reader' { folder := NAME; candidates := 'model-candidates'.'all'; } "
+     + "writes [data 'x']; }"]
+];
+
+/** The end of the message about an unknown variable. */
+const UNKNOWN = 'which has no value here. Only the variables of the loops around the statement can be used.';
+
+/**
+ * @returns The statement in a loop over the numbers from 0 to 9.
+ */
+function loop(variable: string, statement: string): string {
+    return `for '${variable}' in [0 to 9 increment by 1] begin ${statement} end`;
+}
+
+describe("given the file name of a 'write'", () => {
+    const pipeline = "pipeline 'p' [ step { component empty {} writes [data 'x']; } ]";
+
+    /**
+     * @returns The statement.
+     */
+    function write(fileName: string): string {
+        return `write "${fileName}" with 1 samples from executing ['p'];`;
+    }
+
+    test.each([
+        write('data.csv'),
+        loop('i', write('data-${i}.csv')),
+        loop('i', write('data-${i:2}-${i:99}.csv')),
+        loop('i', loop('j', write('data-${i}-${j:1}.csv'))),
+        // the whole text between the braces comes first
+        loop('i:x', write('data-${i:x}-${i:x:2}.csv')),
+        `for s in ["a", "b"] begin ${write('data-${s}.csv')} end`,
+        // a real number without a fraction counts as a whole number
+        `for r in [1.0, 2.0] begin ${write('data-${r:2}.csv')} end`
+    ])('%s is valid', async statement => {
+        // when
+        const diagnostics = await generatorDiagnostics(pipeline, statement);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        [write('${n}.csv'), ["The file name '${n}.csv' uses the variable 'n', " + UNKNOWN]],
+        [write('${}.csv'), ["The file name '${}.csv' uses the variable '', " + UNKNOWN]],
+        [loop('i', write('${n:2}.csv')), ["The file name '${n:2}.csv' uses the variable 'n', " + UNKNOWN]],
+        // the loop ends before the statement
+        [`${loop('i', '')} ${write('${i}.csv')}`, ["The file name '${i}.csv' uses the variable 'i', " + UNKNOWN]],
+        // the same problem is reported once, different ones each
+        [write('${n}-${n}-${m}.csv'), ["The file name '${n}-${n}-${m}.csv' uses the variable 'n', " + UNKNOWN,
+                                       "The file name '${n}-${n}-${m}.csv' uses the variable 'm', " + UNKNOWN]]
+    ])('%s uses an unknown variable', async (statement, problems) => {
+        // when
+        const diagnostics = await generatorDiagnostics(pipeline, statement);
+
+        // then
+        expect(diagnostics).toEqual(problems.map(problem => `error: ${problem}`));
+    });
+
+    test.each(['', '0', '02', '100', '-2', '2.0', 'two', ' 2'])('"%s" is no number of digits', async digits => {
+        // given
+        const fileName = `\${i:${digits}}.csv`;
+
+        // when
+        const diagnostics = await generatorDiagnostics(pipeline, loop('i', write(fileName)));
+
+        // then
+        expect(diagnostics).toEqual([
+            `error: The file name '${fileName}' has a wrong number of digits in '\${i:${digits}}'. It has to be a `
+            + "whole number from 1 to 99, e.g. '${i:2}'."
+        ]);
+    });
+
+    test.each(['"a", "b"', 'true, false'])('[%s] has no digits', async values => {
+        // given
+        const statement = `for v in [${values}] begin ${write('${v:2}.csv')} end`;
+
+        // when
+        const diagnostics = await generatorDiagnostics(pipeline, statement);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The file name '${v:2}.csv' needs a whole number that is not negative for '${v:2}', but 'v' is no "
+            + 'number.'
+        ]);
+    });
+
+    test.each([
+        ['data', "data 'x', data 'y'"],
+        ['instances', 'empty {}, empty {}'],
+        ['arrays', '[1, 2], [3, 4]']
+    ])('a variable over %s is an error with and without digits', async (_, values) => {
+        // given
+        const statement = `for v in [${values}] begin ${write('${v}.csv')} ${write('${v:2}.csv')} end`;
+
+        // when
+        const diagnostics = await generatorDiagnostics(pipeline, statement);
+
+        // then
+        expect(diagnostics).toEqual(['${v}', '${v:2}'].map(
+            name => `error: The file name '${name}.csv' uses 'v', which is no number, string, boolean or enum literal.`
+        ));
+    });
+
+    test('a variable over the literals of an enum is valid', async () => {
+        // given
+        const literals = "'model-candidates'.'all', 'model-candidates'.'best-so-far'";
+        const statement = `for v in [${literals}] begin ${write('${v}.csv')} end`;
+
+        // when
+        const diagnostics = await generatorDiagnostics(pipeline, statement);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('the variable of the inner loop hides the one of the outer loop', async () => {
+        // given
+        const inner = `for i in ["a", "b"] begin ${write('${i:2}.csv')} end`;
+
+        // when
+        const diagnostics = await generatorDiagnostics(pipeline, loop('i', inner));
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain("'i' is no number");
+    });
+
+    test('an MLL file has the check as well', async () => {
+        // when
+        const diagnostics = await learningDiagnostics(
+            "specify validation steps [ step { component empty {} writes [data 'x']; } ]",
+            'write "${n}.csv" with 1 samples from executing [\'validation\'];'
+        );
+
+        // then
+        expect(diagnostics).toEqual([`error: The file name '\${n}.csv' uses the variable 'n', ${UNKNOWN}`]);
+    });
+});
+
+describe.each(FILE_STEPS)('given the file name of %s', step => {
+    test("variables of the loops around 'execute' are known", async () => {
+        // given
+        const executed = step.replace('NAME', '"${i}-${i:2}"');
+
+        // when
+        const diagnostics = await generatorDiagnostics('', loop('i', `execute([${executed}]);`));
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ['${n}', `uses the variable 'n', ${UNKNOWN}`],
+        ['${i:0}', "has a wrong number of digits in '${i:0}'. It has to be a whole number from 1 to 99, e.g. "
+                   + "'${i:2}'."],
+        ['${s:2}', "needs a whole number that is not negative for '${s:2}', but 's' is no number."]
+    ])("%s is an error inside 'execute'", async (fileName, problem) => {
+        // given
+        const executed = step.replace('NAME', `"${fileName}"`);
+        const statement = `for s in ["a", "b"] begin ${loop('i', `execute([${executed}]);`)} end`;
+
+        // when
+        const diagnostics = await generatorDiagnostics('', statement);
+
+        // then
+        expect(diagnostics).toEqual([`error: The file name '${fileName}' ${problem}`]);
+    });
+
+    test("an unknown variable is an error inside 'execute' of an MLL file", async () => {
+        // given
+        const executed = step.replace('NAME', '"${n}"');
+
+        // when
+        const diagnostics = await learningDiagnostics('', `execute([${executed}]);`);
+
+        // then
+        expect(diagnostics).toEqual([`error: The file name '\${n}' uses the variable 'n', ${UNKNOWN}`]);
+    });
+
+    test("variables of the loops around 'execute' of an MLL file are known", async () => {
+        // given
+        const executed = step.replace('NAME', '"${i}-${i:2}"');
+
+        // when
+        const diagnostics = await learningDiagnostics('', loop('i', `execute([${executed}]);`));
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('a named pipeline has no check, since its variables depend on the place that runs it', async () => {
+        // given
+        const named = step.replace('NAME', '"${n:0}"');
+
+        // when
+        const inGenerator = await generatorDiagnostics(`pipeline 'p' [ ${named} ]`,
+                                                       loop('n', "execute([pipeline 'p']);"));
+        const inSection = await learningDiagnostics(`specify validation steps [ ${named} ]`, '');
+
+        // then
+        expect(inGenerator).toEqual([]);
+        expect(inSection).toEqual([]);
+    });
+});
+
+describe.each([
+    ...FILE_STEPS.map(([step]) => `execute([${step}]);`),
+    'write NAME with 1 samples from executing [\'validation\'];'
+])("given the file name of %s in 'specify gof'", statement => {
+    /**
+     * @param calling The statements of the learning use case.
+     */
+    async function goodnessOfFitDiagnostics(goodnessOfFit: string, calling: string): Promise<string[]> {
+        return moduleDiagnostics({
+            sections: "specify validation steps [ step { component empty {} writes [data 'x']; } ]",
+            goodnessOfFit,
+            useCases: learning(calling)
+        });
+    }
+
+    test.each([
+        ['${n}-${n:2}', loop('n', "'gof-calculator'();")],
+        // the name of the variable of the calling loop contains the colon
+        ['${n:x}', loop('n:x', "'gof-calculator'();")],
+        // the caller decides, also if it has no loop
+        ['${n}', "'gof-calculator'();"]
+    ])('%s can be a variable of the caller in "%s"', async (fileName, calling) => {
+        // when
+        const diagnostics = await goodnessOfFitDiagnostics(statement.replace('NAME', `"${fileName}"`), calling);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ['${n:0}', "has a wrong number of digits in '${n:0}'. It has to be a whole number from 1 to 99, e.g. "
+                   + "'${n:2}'."],
+        ['${s:2}', "needs a whole number that is not negative for '${s:2}', but 's' is no number."]
+    ])('%s is an error', async (fileName, problem) => {
+        // given
+        const goodnessOfFit = `for s in ["a"] begin ${statement.replace('NAME', `"${fileName}"`)} end`;
+
+        // when
+        const diagnostics = await goodnessOfFitDiagnostics(goodnessOfFit, loop('n', "'gof-calculator'();"));
+
+        // then
+        expect(diagnostics).toEqual([`error: The file name '${fileName}' ${problem}`]);
+    });
+});
+
+describe('given the DL types that the checks name', () => {
+    /**
+     * @returns The names of the attributes of the types of the pipeline modules, by the full names of the types.
+     */
+    async function attributesOfSteps(): Promise<Map<string, string[]>> {
+        const attributes = new Map<string, string[]>();
+        for(const path of ['de/evoal/pipeline/io.dl', 'de/evoal/pipeline/optimisation.dl']) {
+            const document = await workspace.build(path);
+            const root = document.parseResult.value;
+            for(const type of isDefinitionModule(root) ? root.types : []) {
+                attributes.set(qualifiedNameOf(type)!, type.attributes.map(({ name }) => name!));
+            }
+        }
+
+        return attributes;
+    }
+
+    test.each([...FILE_NAME_ATTRIBUTES])("%s has the attribute '%s'", async (type, attribute) => {
+        // when
+        const attributes = await attributesOfSteps();
+
+        // then
+        expect(attributes.get(type)).toContain(attribute);
+    });
+
+    const pipelineTypes = TYPE_CHECKERS.map(checker => checker.type)
+                                       .filter(type => type.startsWith('de.evoal.pipeline.'));
+
+    test.each(pipelineTypes)('%s is a type of EvoAl', async type => {
+        // when
+        const attributes = await attributesOfSteps();
+
+        // then
+        expect([...attributes.keys()]).toContain(type);
+    });
+});
+
+test('the example that reads the candidates of a search has no diagnostics', async () => {
+    // given
+    const files = ['expressions.dl', 'measure.generator', 'search.ddl'];
+    const texts = files.map(file => [file, readFileSync(new URL(file, EXAMPLE), 'utf-8')]);
+    workspace.write(Object.fromEntries(texts) as Record<string, string>);
+
+    // when
+    const diagnostics = await workspace.validate('measure.generator');
+
+    // then
+    expect(diagnostics.map(describeDiagnostic)).toEqual([]);
+});

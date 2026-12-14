@@ -107,7 +107,7 @@ public final class PredictionPipeline {
         variable.setName("model-function");
         context.put(variable, new ModelFunctionData(function, Optional.empty(), Optional.empty(), implicit(function)));
 
-        final PipelineInstantiator instantiator = new PipelineInstantiator(space);
+        final PipelineInstantiator instantiator = new PipelineInstantiator(space, context);
         final PipelineComposite preparation = instantiator.stepsToComposite(steps.subList(0, prediction));
         final PipelineComposite all = instantiator.stepsToComposite(steps);
         final PipelineComposite postparation = instantiator.stepsToComposite(steps.subList(prediction + 1, steps.size()));

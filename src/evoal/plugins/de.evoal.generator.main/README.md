@@ -34,6 +34,12 @@ stops the run before the file is created, with the file name and the value in th
 expression without a value, e.g. a call or `5 % 0`, stops it with the message of the interpreter. Every
 `write` creates its components anew and draws its own rows, also in a loop.
 
+`write` writes all data that the steps of the module read or write. A data file cannot hold models, so
+`write`, `writer` and `reader` reject structured data before they open a file (`StructuredData`), and so
+do `'training-data-loader'`, `'test-data-loader'` and `'resample'` of `de.evoal.surrogate.pipeline`. A
+module with structured data writes its results with `execute` and a step `writer` that reads only the
+other data.
+
 `execute` refers to its pipeline, `execute('p');`, or names it with a string, `execute("p");`.
 `ExecutionDSLConverter` turns the string into a reference to the converted pipeline, so an unknown
 name is rejected before the program runs. It converts the steps of an array like those of a
@@ -43,11 +49,44 @@ with the first component behind them.
 Every run records its provenance in `provenance/<generator file>/` of the execution folder
 (`RunRecord` of core, written by core's main class after the run): `environment.json`,
 `files.json` (configuration files, the files of `reader`, `writer`, `template` and `'csv-writer'`
-with their SHA-256) and copies of the configuration files. `PipelineRunner` writes the literature
+and every file that `'memory-model-reader'` opens, with their SHA-256) and copies of the configuration files. `PipelineRunner` writes the literature
 of the pipelines' components into the same folder (`citations.bib`, `ConfigurationLiterature` of
 core over the pipeline, execution and expression packages of the runtime model); a
 `'trained-model'` step also cites the types its model file records (`SurrogateLiterature` of
 surrogate.api).
+
+### Variables in file names
+
+A file name can contain the variables of the loops around its statement (`FileNameVariables`):
+
+```
+for i in [0 to 29 increment by 1] begin
+    execute([
+        step { component 'reader' { filename := "input/data-${i:2}.csv"; } writes [data 'x']; },
+        step { component 'writer' { filename := "output/data-${i}.csv"; } reads [data 'x']; }
+    ]);
+end
+```
+
+- `${i}` is the value of `i`: a number, a string, a boolean or the name of an enum literal. Any other
+  value, e.g. a pipeline, is an error.
+- `${i:2}` is a whole number that is not negative, with at least two digits: `07`, `29`, `100`. The
+  number of digits is from 1 to 99. A real number without a fraction, e.g. `7.0`, counts as a whole
+  number. A variable whose name is the whole text between the braces comes first, since names can
+  contain a colon.
+- All variables are replaced in one pass, so a value that contains `${` is not replaced again.
+- An unknown variable and wrong digits stop the run before the file is opened.
+
+This works in the file name of `write`, in `filename` of `reader`, `writer`, `'csv-writer'` and
+`template`, and in `folder` of `'memory-model-reader'`. The attribute `template` of `template` and the
+file names of the MLL steps have no variables. `PipelineInstantiator` hands the variables over before
+`init` (`PipelineComponentImpl.setVariables`), since the components open their files there, and a
+component calls `resolveFileName`. The loops in the use cases of an MLL file work in the same way, and
+the statements of `specify gof` have the variables of the loops around the call of `'gof-calculator'`.
+The steps and the measures of `'resample'` and the steps of a prediction pipeline have no variables, also
+inside a loop, since they run with a state of their own, so a variable in a file name stops the run
+there. The `writer` of `write` gets the file name with its variables and replaces them once,
+`GenerateFunction` replaces them for its messages and creates the folder of the file.
 
 ## Sources, processors, filters and sinks
 
@@ -111,7 +150,9 @@ of the stream, every filter logs how many rows it kept (`PipelineFilterImpl`).
   a constant outside is rejected when the configuration is loaded, an expression of data is
   checked for every row and stops the run with an error.
 
-A `reader` leaves data without a value in the file unset, also if an earlier step set it.
+A step that delivers rows from files extends `RowSource` (`reader`, `'memory-model-reader'`): as the
+first step of `execute` it is the source, later in a pipeline it fills its written data in every row,
+and it is a finite component. It leaves data without a value unset, also if an earlier step set it.
 
 `'condition-filter'` and `'rejection-sampling'` evaluate their expression with
 `ReadDataExpression`, which also rejects expressions on data the step does not read.
@@ -133,7 +174,7 @@ set once per execution (`write` or `execute`); a later execution replaces it.
 | `de.evoal.pipeline.io` | `reader` (source), `writer`, `empty`, sinks `template` and `'csv-writer'` |
 | `de.evoal.pipeline.statistics` | sink `'correlation-estimation'` |
 | `de.evoal.pipeline.misc` | `constants`, `limit`, filters `'condition-filter'`, `'constraint-validation'` and `'rejection-sampling'` |
-| `de.evoal.pipeline.optimisation` | `'benchmark-function'`: the benchmarks as optimisation function of a search |
+| `de.evoal.pipeline.optimisation` | `'benchmark-function'`: the benchmarks as optimisation function of a search. `'memory-model-reader'` (source) and `'tree-measures'` (processor) for the candidates of finished runs |
 
 ### Univariate distributions
 
@@ -192,7 +233,34 @@ literal, any other as a `double`.
 ### Steps that calculate
 
 `constants`, `'sequence-generator'`, `'noise-data'` and the benchmarks extend `CalculatingComponent`,
-whose `init` rejects data of enums in `reads` and `writes` at start-up.
+whose `init` rejects data of enums and structured data in `reads` and `writes` at start-up.
+
+### `'memory-model-reader'` and `'tree-measures'`
+
+`'memory-model-reader'` (`MemoryModelSource`) reads the candidates of a finished run from the folder of
+its writer `'memory-model'`, one row per candidate, e.g. to evaluate the models of a search on other
+data. `MemoryModelReader` of `de.evoal.optimisation.api` reads and checks the files, see "Reading a
+memory model" in its README.
+
+- The step writes search data and objectives of the run by their names, and the numbers of a candidate
+  into the integer data of `iteration`, `individual`, `repetition` and `target`.
+- `candidates` is a literal of `'model-candidates'` of `de.evoal.optimisation.core`, e.g.
+  `'model-candidates.best-so-far'`. Imports are not transitive, so the generator file imports this
+  module, and also the one with the types of the models.
+- `folder` is the folder of one run or of all runs of an evaluation. With several repetitions (targets),
+  `repetition` (`target`) is required, since the rows would look alike. A run that is no part of an
+  evaluation has neither. The number of digits in a folder name follows the number of repetitions:
+  `repetition-0` with 10 repetitions, `repetition-07` with 30.
+- The step checks the folder, its data and the configuration in `init`, before the first row. Steps
+  are created when `execute` runs, so earlier statements have already written their files.
+- The files are read one after the other while the pipeline runs. To know whether there is another row,
+  the step reads ahead.
+
+`'tree-measures'` (`TreeMeasures`) calculates the size and the depth of a model as the fitness function
+`'model-measures'` does. Both are missing in a row without a model.
+
+In an MLL file, the space holds only the data of the learning task, so the steps are meant for
+generator files.
 
 ### Uniform point sets and low-discrepancy sequences
 
@@ -304,4 +372,5 @@ nested values are rejected; an empty list writes an empty file.
 | `generator-distributions` | parts with properties from truncated normal, triangular, beta, Weibull, Poisson, categorical and Gaussian mixture distributions; integer and nominal data; a copula with a discrete marginal |
 | `generator-enums` | drawing the literals of enums, also in a copula, filtering by them and reading them from a file |
 | `correlation-estimation` | estimating correlations from data, rendering them into a DDL module and using them in a search |
+| `memory-model-reader` | a search for models, then a pipeline that reads the best models of every iteration from the memory model and calculates their size and depth |
 | `search-with-benchmark`, `search-with-benchmark-and-target`, `search-with-benchmark-and-training` | the benchmarks as optimisation function |

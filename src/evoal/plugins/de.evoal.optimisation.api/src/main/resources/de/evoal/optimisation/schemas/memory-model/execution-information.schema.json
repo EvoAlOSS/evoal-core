@@ -132,10 +132,20 @@
           "type": "integer",
           "minimum": 0
         },
+        "numberOfRepetitions": {
+          "description": "Planned number of repetitions per target, so a reader finds out whether runs of the evaluation are missing. Only in the evaluation setup.",
+          "type": "integer",
+          "minimum": 1
+        },
         "target": {
           "description": "Index of the target point; only in the evaluation setup with a target file.",
           "type": "integer",
           "minimum": 0
+        },
+        "numberOfTargets": {
+          "description": "Planned number of target points. Only in the evaluation setup with a target file.",
+          "type": "integer",
+          "minimum": 1
         },
         "reproducibility": {
           "description": "The components whose results may not be reproducible on other platforms, even with the same seed, e.g. because they use native numeric libraries. Missing if the run is fully reproducible.",
@@ -161,7 +171,12 @@
         }
       },
       "required": ["evoalVersion", "seed", "run"],
-      "dependentRequired": { "target": ["repetition"] },
+      "dependentRequired": {
+        "repetition": ["numberOfRepetitions"],
+        "numberOfRepetitions": ["repetition"],
+        "target": ["repetition", "numberOfTargets"],
+        "numberOfTargets": ["target"]
+      },
       "additionalProperties": false
     }
   },

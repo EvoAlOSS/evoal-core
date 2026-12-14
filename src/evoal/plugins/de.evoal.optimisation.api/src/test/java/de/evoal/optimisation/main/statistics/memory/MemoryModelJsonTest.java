@@ -17,6 +17,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
@@ -473,7 +474,7 @@ public class MemoryModelJsonTest {
 
             // then
             final String expectedSetup = "{\"evoalVersion\":\"2027.4.0\",\"seed\":\"-7\",\"run\":13,"
-                    + "\"repetition\":3,\"target\":1}";
+                    + "\"repetition\":3,\"numberOfRepetitions\":10,\"target\":1,\"numberOfTargets\":2}";
             final String writtenSetup = document.get("setup")
                                                 .toString();
             Assertions.assertEquals(expectedSetup, writtenSetup);
@@ -751,6 +752,57 @@ public class MemoryModelJsonTest {
     @Nested
     @DisplayName("given values that are zero or not finite")
     class SpecialValues {
+        private static EAttribute attribute(final String name, final EDataType type) {
+            final EAttribute attribute = EcoreFactory.eINSTANCE.createEAttribute();
+            attribute.setName(name);
+            attribute.setEType(type);
+            attribute.setUnsettable(true);
+
+            return attribute;
+        }
+
+        private static Space spaceWith(final EAttribute... attributes) {
+            final EClass type = EcoreFactory.eINSTANCE.createEClass();
+            type.setName("Space");
+            type.getEStructuralFeatures().addAll(List.of(attributes));
+            final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+            ePackage.getEClassifiers().add(type);
+
+            return new Space(type);
+        }
+
+        @Test
+        public void missingValuesAreWrittenAsNullAndSetDefaultsAsValues() {
+            // given
+            final Space space = spaceWith(attribute("real", EcorePackage.Literals.EDOUBLE),
+                                          attribute("integer", EcorePackage.Literals.EINT),
+                                          attribute("truth", EcorePackage.Literals.EBOOLEAN));
+            final IndividualRecord unset = MemoryModels.individual(0, new double[0], 0.0);
+            final TypedEObject missing = space.newEObject();
+            unset.setInput(missing);
+
+            final IndividualRecord zero = MemoryModels.individual(1, new double[0], 0.0);
+            final TypedEObject defaults = space.newEObject();
+            for(final EStructuralFeature feature : space) {
+                final Object defaultValue = feature.getDefaultValue();
+                defaults.eSet(feature, defaultValue);
+            }
+            zero.setInput(defaults);
+            final TypedEObject missingObjective = MemoryModels.OPTIMISATION_SPACE.newEObject();
+            zero.setOutput(missingObjective);
+            final Iteration iteration = MemoryModels.iteration(0, unset, zero);
+
+            // when
+            final ObjectNode document = json.toIteration(iteration);
+
+            // then
+            Assertions.assertEquals("{\"real\":null,\"integer\":null,\"truth\":null}",
+                                    individualField(document, 0, "input"));
+            Assertions.assertEquals("{\"real\":0.0,\"integer\":0,\"truth\":false}",
+                                    individualField(document, 1, "input"));
+            Assertions.assertEquals("{\"y:0\":null}", individualField(document, 1, "output"));
+        }
+
         @Test
         public void nonFiniteNumbersAreWrittenAsStrings() {
             // given

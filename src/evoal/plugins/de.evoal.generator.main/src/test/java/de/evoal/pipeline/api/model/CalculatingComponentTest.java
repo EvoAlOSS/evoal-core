@@ -7,6 +7,7 @@ import lombok.NonNull;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
@@ -84,6 +85,31 @@ public class CalculatingComponentTest {
 
             // then
             Assertions.assertEquals("'calculation' calculates with numbers and cannot use the enum data [c].",
+                                    e.getMessage());
+        }
+    }
+
+    @Nested
+    @DisplayName("given structured data")
+    class StructuredData {
+        @Test
+        public void aComponentIsRejected() {
+            // given
+            final EReference model = EcoreFactory.eINSTANCE.createEReference();
+            model.setName("f");
+            final EClass type = EcoreFactory.eINSTANCE.createEClass();
+            type.getEStructuralFeatures()
+                .add(model);
+            final Space space = new Space(type);
+            final CalculatingComponent component = new Forrester();
+            component.setFeatures(space, space, space);
+
+            // when
+            final InitializationException e = Assertions.assertThrows(InitializationException.class,
+                                                                      () -> component.init(configuration()));
+
+            // then
+            Assertions.assertEquals("'calculation' calculates with numbers and cannot use the structured data [f].",
                                     e.getMessage());
         }
     }

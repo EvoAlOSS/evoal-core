@@ -94,7 +94,8 @@ public class EAnnotationHelper {
         }
 
         throw new IllegalArgumentException("No feature of a space class holds the data '"
-                                           + description.getName() + "'.");
+                                           + description.getName() + "', since no part of the configuration reads or "
+                                           + "writes it.");
     }
 
     /**

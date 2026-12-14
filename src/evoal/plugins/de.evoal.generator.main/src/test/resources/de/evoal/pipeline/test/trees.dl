@@ -1,0 +1,19 @@
+/**
+ * A type of models for the tests of the steps that read models.
+ */
+module 'de.evoal.pipeline.test.trees' {
+    /**
+     * A tree with a value in every node.
+     */
+    type 'tree' {
+        /**
+         * The value of the node.
+         */
+        'value' : int;
+
+        /**
+         * The child nodes.
+         */
+        'children' : array instance 'tree';
+    }
+}

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import lombok.NonNull;
@@ -47,6 +48,7 @@ import de.evoal.languages.v202704.mll.MachineLearningModule;
 import de.evoal.languages.v202704.mll.MllPackage;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.core.CoreFactory;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineModule;
@@ -141,9 +143,11 @@ public class OptionalSectionsTest {
 
     /**
      * @param argument The argument of {@code execute}, a pipeline or an array of steps.
+     * @param variables The state with the variables of the program.
      */
-    private static PipelineComposite instantiate(final Object argument, final Space space) {
-        final PipelineInstantiator instantiator = new PipelineInstantiator(space);
+    private static PipelineComposite instantiate(final Object argument, final Space space,
+                                                 final InterpreterState variables) {
+        final PipelineInstantiator instantiator = new PipelineInstantiator(space, variables);
 
         if(argument instanceof PipelineDefinition pipeline) {
             return instantiator.definitionsToComposite(List.of(pipeline));
@@ -160,6 +164,15 @@ public class OptionalSectionsTest {
      * @return How many rows every {@code execute} of the learning use case processes.
      */
     private static List<Long> run(final MachineLearningModule module) {
+        return run(module, TwoRows::new);
+    }
+
+    /**
+     * @param components Creates the component of every step.
+     * @return How many rows every {@code execute} of the learning use case processes.
+     */
+    private static List<Long> run(final MachineLearningModule module,
+                                  final Supplier<PipelineComponentImpl> components) {
         final EClass type = new EClassProvider().eClassFor(module);
         final Space space = new Space(type);
         final PipelineModule converted = convert(module, space);
@@ -173,7 +186,7 @@ public class OptionalSectionsTest {
                                                       .getParameters()
                                                       .getFirst();
                 final Object argument = new ExpressionInterpreter(context).execute(parameter);
-                final PipelineComposite pipeline = instantiate(argument, space);
+                final PipelineComposite pipeline = instantiate(argument, space, context);
                 final long executed = new StreamExecutor().execute(pipeline);
                 rows.add(executed);
 
@@ -186,11 +199,11 @@ public class OptionalSectionsTest {
                                                            ArgumentMatchers.any(EObject.class),
                                                            ArgumentMatchers.<Consumer<PipelineComponentImpl>>any()))
                    .thenAnswer(invocation -> {
-                       final PipelineComponentImpl component = new TwoRows();
+                       final PipelineComponentImpl component = components.get();
                        final Consumer<PipelineComponentImpl> preInit = invocation.getArgument(2);
                        preInit.accept(component);
 
-                       return component;
+                       return component.init(invocation.getArgument(1));
                    });
 
             interpreter.doSwitch(converted.getProgram());
@@ -276,6 +289,69 @@ public class OptionalSectionsTest {
     }
 
     @Nested
+    @DisplayName("given a step with a variable in its file name")
+    public class GivenAVariableInAFileName {
+        private static final String EXECUTE = "'execute'([step { component 'training-data-loader' {} }]);";
+
+        private final List<String> files = new ArrayList<>();
+
+        @Test
+        public void itHasItsValueInALoop() {
+            // when
+            final List<Long> rows = runWith("", "for 'n' in [7, 12] begin " + EXECUTE + " end");
+
+            // then
+            Assertions.assertEquals(List.of(2L, 2L), rows);
+            Assertions.assertEquals(List.of("data-7.csv", "data-12.csv"), files);
+        }
+
+        @Test
+        public void itHasItsValueInTheGoodnessOfFitThatALoopCalls() {
+            // when
+            final List<Long> rows = runWith(EXECUTE, "for 'n' in [7, 12] begin 'gof-calculator'(); end");
+
+            // then
+            Assertions.assertEquals(List.of(2L, 2L), rows);
+            Assertions.assertEquals(List.of("data-7.csv", "data-12.csv"), files);
+        }
+
+        @Test
+        public void itIsUnknownInTheGoodnessOfFitWithoutALoop() {
+            // when
+            final InitializationException e =
+                    Assertions.assertThrows(InitializationException.class,
+                                            () -> runWith(EXECUTE, "'gof-calculator'();"));
+
+            // then
+            final String expected = "The file name 'data-${n}.csv' uses the variable 'n', which has no value here.";
+            Assertions.assertTrue(e.getMessage().startsWith(expected), e.getMessage());
+        }
+
+        @Test
+        public void itIsUnknownWithoutALoop() {
+            // when
+            final InitializationException e = Assertions.assertThrows(InitializationException.class,
+                                                                      () -> runWith("", EXECUTE));
+
+            // then
+            final String expected = "The file name 'data-${n}.csv' uses the variable 'n', which has no value here.";
+            Assertions.assertTrue(e.getMessage().startsWith(expected), e.getMessage());
+        }
+
+        /**
+         * @param goodnessOfFit The statements of {@code specify gof}.
+         * @param statements The statements of the learning use case.
+         */
+        private List<Long> runWith(final String goodnessOfFit, final String statements) {
+            final String useCases = USE_CASES.formatted(statements);
+            final String text = MODULE.formatted("", "specify gof begin " + goodnessOfFit + " end" + useCases);
+            final MachineLearningModule module = LanguageHelper.parse("test.mll", text);
+
+            return run(module, () -> new FileOfAVariable(files));
+        }
+    }
+
+    @Nested
     @DisplayName("given a module without goodness of fit")
     public class GivenNoGoodnessOfFit {
         @Test
@@ -301,9 +377,32 @@ public class OptionalSectionsTest {
     }
 
     /**
+     * Uses a variable in the name of a file, as the step 'writer' of a module can.
+     */
+    private static final class FileOfAVariable extends TwoRows {
+        private final List<String> files;
+
+        /**
+         * @param files Gets the name of the file.
+         */
+        FileOfAVariable(final List<String> files) {
+            this.files = files;
+        }
+
+        @Override
+        public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
+            super.init(configuration);
+            final String file = resolveFileName("data-${n}.csv");
+            files.add(file);
+
+            return this;
+        }
+    }
+
+    /**
      * Delivers two rows, in place of the 'training-data-loader'.
      */
-    private static final class TwoRows extends PipelineComponentImpl implements PipelineSource {
+    private static class TwoRows extends PipelineComponentImpl implements PipelineSource {
         @Override
         public @NonNull TypedEObject apply(final @NonNull TypedEObject object) {
             return object;

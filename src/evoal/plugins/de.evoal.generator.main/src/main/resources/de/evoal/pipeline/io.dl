@@ -3,77 +3,82 @@ import "definitions" from 'de.evoal.pipeline.base';
 import "definitions" from 'de.evoal.core.base';
 
 module 'de.evoal.pipeline.io' {
-	/**
-	 * Reads the specified data from a file, one row per row of the file. It ends the pipeline
-	 *   when the file has no more rows, so <code>write ... with all samples</code> writes every
-	 *   row of the file.
-	 */
-	@Finite {}
-	type reader extends Source {
-		/**
-		 * Name of the file to read.
-		 */
-		filename : string;
-	}
-	
-	/**
-	 * Producer of empty instances, the source of write ... with n samples.
-	 */
-	type empty extends Source {
-	}
+    /**
+     * Reads the specified data from a file, one row per row of the file. It ends the pipeline
+     *   when the file has no more rows, so <code>write ... with all samples</code> writes every
+     *   row of the file. Structured data (models) cannot be read.
+     */
+    @Finite {}
+    type reader extends Source {
+        /**
+         * Name of the file to read, possibly with variables, e.g. "data-${i:2}.csv" (see
+         *   generate in 'de.evoal.pipeline.base').
+         */
+        filename : string;
+    }
+    
+    /**
+     * Producer of empty instances, the source of write ... with n samples.
+     */
+    type empty extends Source {
+    }
 
-	/**
-	 * Writes the features of the step's reads to a file, in the order of reads; the file
-	 *   extension selects the format (json, csv, arff). A step without reads is an error.
-	 */
-	type writer extends configuration {
-		/**
-		 * Name of the file to write.
-		 */
-		filename : string;
-	}
+    /**
+     * Writes the features of the step's reads to a file, in the order of reads; the file
+     *   extension selects the format (json, csv, arff). A step without reads is an error.
+     *   Structured data (models) cannot be written.
+     */
+    type writer extends configuration {
+        /**
+         * Name of the file to write, possibly with variables, e.g. "data-${i:2}.csv" (see
+         *   generate in 'de.evoal.pipeline.base').
+         */
+        filename : string;
+    }
 
-	/**
-	 * Sink that renders a FreeMarker template (https://freemarker.apache.org) with named
-	 *   pipeline values when the stream has ended, e.g., a DDL module from the estimates of
-	 *   'correlation-estimation'. The step reads and writes no data. In the template, every
-	 *   value is available under its name. Numbers are written with a point, at most 16
-	 *   decimals and no exponent (e.g. 0.8031 or 1000), a missing value is an error, and
-	 *   templates cannot create or call Java objects. The template and the templates it
-	 *   includes are found by their exact names in the folder of the template.
-	 */
-	type template extends Sink {
-		/**
-		 * Name of the template file.
-		 */
-		template : string;
+    /**
+     * Sink that renders a FreeMarker template (https://freemarker.apache.org) with named
+     *   pipeline values when the stream has ended, e.g., a DDL module from the estimates of
+     *   'correlation-estimation'. The step reads and writes no data. In the template, every
+     *   value is available under its name. Numbers are written with a point, at most 16
+     *   decimals and no exponent (e.g. 0.8031 or 1000), a missing value is an error, and
+     *   templates cannot create or call Java objects. The template and the templates it
+     *   includes are found by their exact names in the folder of the template.
+     */
+    type template extends Sink {
+        /**
+         * Name of the template file, without variables.
+         */
+        template : string;
 
-		/**
-		 * Name of the file to write.
-		 */
-		filename : string;
+        /**
+         * Name of the file to write, possibly with variables, e.g. "data-${i:2}.csv" (see
+         *   generate in 'de.evoal.pipeline.base').
+         */
+        filename : string;
 
-		/**
-		 * The names of the pipeline values the template uses.
-		 */
-		values : array string;
-	}
+        /**
+         * The names of the pipeline values the template uses.
+         */
+        values : array string;
+    }
 
-	/**
-	 * Sink that writes a named pipeline value, a list of maps, as a CSV file when the stream
-	 *   has ended: one row per map, one column per key (in the order of the first map), the
-	 *   keys as column names. The step reads and writes no data. An empty list writes an empty
-	 *   file.
-	 */
-	type 'csv-writer' extends Sink {
-		/**
-		 * The name of the pipeline value to write.
-		 */
-		name : string;
+    /**
+     * Sink that writes a named pipeline value, a list of maps, as a CSV file when the stream
+     *   has ended: one row per map, one column per key (in the order of the first map), the
+     *   keys as column names. The step reads and writes no data. An empty list writes an empty
+     *   file.
+     */
+    type 'csv-writer' extends Sink {
+        /**
+         * The name of the pipeline value to write.
+         */
+        name : string;
 
-		/**
-		 * Name of the file to write.
-		 */
-		filename : string;
-	}
+        /**
+         * Name of the file to write, possibly with variables, e.g. "data-${i:2}.csv" (see
+         *   generate in 'de.evoal.pipeline.base').
+         */
+        filename : string;
+    }
 }

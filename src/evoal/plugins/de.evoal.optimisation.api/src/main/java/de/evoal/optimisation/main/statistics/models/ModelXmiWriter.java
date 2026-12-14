@@ -3,7 +3,7 @@ package de.evoal.optimisation.main.statistics.models;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -32,7 +32,9 @@ import de.evoal.models.v202704.optimisation.memory.Individual;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 
 import de.evoal.optimisation.api.execution.EvaluationPosition;
+import de.evoal.optimisation.api.execution.RunFolders;
 import de.evoal.optimisation.api.run.CurrentRun;
+import de.evoal.optimisation.api.statistics.memory.CandidateSelection;
 import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
 
 /**
@@ -45,9 +47,12 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  *   <li>{@code all}: every surviving candidate of every iteration,</li>
  *   <li>{@code best-per-iteration}: the best candidates of every iteration,</li>
  *   <li>{@code best-so-far}: the best candidate so far, only when it changes, so the last file
- *     is the result of the run.</li>
+ *     is the result of the run,</li>
+ *   <li>{@code best-of-last-iteration}: the best candidates of the last iteration, written when
+ *     the run ends, the result of a run with several objectives.</li>
  * </ul>
- * The folder is deleted when the run starts. The files are UTF-8 with {@code \n} line ends and
+ * The folder is deleted when the run starts. The first run of an evaluation also deletes the models
+ *   of the data of all runs of an earlier evaluation. The files are UTF-8 with {@code \n} line ends and
  *   without schema location, so they are the same on every machine. A reader registers the
  *   packages of the metamodel by their namespace URIs. The model is copied into the resource,
  *   since a resource takes the objects it contains out of their container.
@@ -67,9 +72,14 @@ public class ModelXmiWriter implements StatisticsWriter {
     private AttributeHelper attributes;
 
     /**
+     * The best candidates of the last iteration so far, only with {@code best-of-last-iteration}.
+     */
+    private List<? extends Individual> bestOfLastIteration = List.of();
+
+    /**
      * The candidates whose models are written.
      */
-    private Candidates candidates;
+    private CandidateSelection candidates;
 
     /**
      * Provides the output folder and the position of the run.
@@ -98,6 +108,11 @@ public class ModelXmiWriter implements StatisticsWriter {
      */
     private Integer lastBest;
 
+    /**
+     * The number of the last iteration so far, only with {@code best-of-last-iteration}.
+     */
+    private int lastIteration;
+
     @Inject @Named("search-space")
     private Space searchSpace;
 
@@ -111,22 +126,62 @@ public class ModelXmiWriter implements StatisticsWriter {
                                             + " before the run started.");
         }
 
+        if(candidates == CandidateSelection.BEST_OF_LAST_ITERATION) {
+            rememberLastIteration(iteration);
+        }
+
         final int number = iteration.getNumber();
         selected(iteration).forEach(individual -> write(number, individual));
     }
 
-    private static void deleteFolder(final Path folder) throws IOException {
-        if(!Files.exists(folder)) {
+    /**
+     * @return The folder of the models in the output folder.
+     */
+    private Path baseFolder() {
+        return currentRun.outputFolder()
+                         .toPath()
+                         .resolve(FOLDER_NAME);
+    }
+
+    /**
+     * Deletes the models of the data of an earlier execution, before a single run and before the
+     *   first run of an evaluation: an earlier evaluation can have had more runs than the current
+     *   one. The models of other data stay, since a run can have a writer per data and every writer
+     *   starts before the first iteration. The folder of a run that holds no models any more is
+     *   deleted as well.
+     */
+    private void deleteEarlierExecution() throws IOException {
+        final boolean isFirstRun = currentRun.position()
+                                             .map(EvaluationPosition::isFirst)
+                                             .orElse(true);
+        if(!isFirstRun) {
             return;
         }
 
-        try(Stream<Path> paths = Files.walk(folder)) {
-            final Comparator<Path> reverseOrder = Comparator.reverseOrder();
-            final Path[] deepestFirst = paths.sorted(reverseOrder)
-                                             .toArray(Path[]::new);
-            for(final Path path : deepestFirst) {
-                Files.delete(path);
-            }
+        final String featureName = feature.getName();
+        final Path baseFolder = baseFolder();
+        final Path folderOfSingleRun = baseFolder.resolve(featureName);
+        RunFolders.delete(folderOfSingleRun);
+
+        for(final Path earlierRun : RunFolders.in(baseFolder)) {
+            final Path earlierModels = earlierRun.resolve(featureName);
+            RunFolders.delete(earlierModels);
+            deleteIfEmpty(earlierRun);
+        }
+        for(final Path earlierTarget : RunFolders.targetsIn(baseFolder)) {
+            deleteIfEmpty(earlierTarget);
+        }
+    }
+
+    private static void deleteIfEmpty(final Path folder) throws IOException {
+        final boolean isEmpty;
+        try(Stream<Path> children = Files.list(folder)) {
+            isEmpty = children.findAny()
+                              .isEmpty();
+        }
+
+        if(isEmpty) {
+            Files.delete(folder);
         }
     }
 
@@ -154,7 +209,7 @@ public class ModelXmiWriter implements StatisticsWriter {
         feature = reference;
 
         final EEnumLiteral configuredCandidates = attributes.lookup(configuration, "candidates");
-        candidates = Candidates.of(configuredCandidates);
+        candidates = CandidateSelection.of(configuredCandidates);
 
         return this;
     }
@@ -176,12 +231,20 @@ public class ModelXmiWriter implements StatisticsWriter {
     }
 
     /**
+     * Remembers the best candidates of the iteration until the run ends, since every iteration can
+     *   be the last one.
+     */
+    private void rememberLastIteration(final Iteration iteration) {
+        lastIteration = iteration.getNumber();
+        bestOfLastIteration = iteration.bestIndividuals()
+                                       .toList();
+    }
+
+    /**
      * @return The folder of the files of the current run.
      */
     private Path runFolder() {
-        final Path baseFolder = currentRun.outputFolder()
-                                          .toPath()
-                                          .resolve(FOLDER_NAME);
+        final Path baseFolder = baseFolder();
         final Optional<EvaluationPosition> position = currentRun.position();
         final Path runFolder = position.map(EvaluationPosition::relativeFolder)
                                        .map(baseFolder::resolve)
@@ -192,9 +255,14 @@ public class ModelXmiWriter implements StatisticsWriter {
         return runFolder.resolve(featureName);
     }
 
+    /**
+     * @return The candidates of the iteration that are written with it. The best candidates of the
+     *   last iteration are written when the run ends.
+     */
     private Stream<? extends Individual> selected(final Iteration iteration) {
         return switch(candidates) {
             case ALL -> iteration.survivedIndividuals();
+            case BEST_OF_LAST_ITERATION -> Stream.empty();
             case BEST_PER_ITERATION -> iteration.bestIndividuals();
             case BEST_SO_FAR -> newBestSoFar(iteration);
         };
@@ -204,7 +272,8 @@ public class ModelXmiWriter implements StatisticsWriter {
     public void start() {
         folder = runFolder();
         try {
-            deleteFolder(folder);
+            deleteEarlierExecution();
+            RunFolders.delete(folder);
             Files.createDirectories(folder);
         } catch(final IOException e) {
             stopWriting(e);
@@ -217,9 +286,13 @@ public class ModelXmiWriter implements StatisticsWriter {
         log.error("'model-xmi' cannot write the models of '{}' into '{}' and stops writing.", featureName, folder, e);
     }
 
+    /**
+     * Writes the best candidates of the last iteration if they are selected. Every other candidate is
+     *   written with its iteration.
+     */
     @Override
     public void write() {
-        // every iteration is written when it is added
+        bestOfLastIteration.forEach(individual -> write(lastIteration, individual));
     }
 
     private void write(final int iteration, final Individual individual) {
@@ -247,26 +320,6 @@ public class ModelXmiWriter implements StatisticsWriter {
             resource.save(options);
         } catch(final IOException e) {
             stopWriting(e);
-        }
-    }
-
-    /**
-     * The candidates whose models are written.
-     */
-    private enum Candidates {
-        ALL,
-        BEST_PER_ITERATION,
-        BEST_SO_FAR;
-
-        static Candidates of(final EEnumLiteral literal) {
-            final String name = literal.getName();
-
-            return switch(name) {
-                case "all" -> ALL;
-                case "best-per-iteration" -> BEST_PER_ITERATION;
-                case "best-so-far" -> BEST_SO_FAR;
-                default -> throw new IllegalArgumentException("Unknown 'model-candidates' literal '" + name + "'.");
-            };
         }
     }
 }

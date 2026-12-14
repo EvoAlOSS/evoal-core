@@ -19,6 +19,13 @@ public record EvaluationPosition(int repetition, int numberOfRepetitions, int ta
     }
 
     /**
+     * @return {@code true} if the run is the first one of the evaluation: repetition 0 of target 0.
+     */
+    public boolean isFirst() {
+        return repetition == 0 && target == 0;
+    }
+
+    /**
      * @return The index, padded with zeros to the number of digits of the largest index
      *   ({@code count - 1}).
      */

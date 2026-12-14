@@ -819,6 +819,34 @@ public class MemoryModelWriterTest {
     @Nested
     @DisplayName("given a run of the evaluation setup with target points")
     class EvaluationSetup {
+        private void run(final EvaluationPosition runPosition) throws Exception {
+            createRecorder();
+            startRun(runPosition);
+            final File output = outputFolder.toFile();
+            final MemoryModelWriter writer = writer(output);
+            addTwoIterations(writer);
+            writer.write();
+        }
+
+        @Test
+        public void aSmallerEvaluationLeavesNoFoldersOfALargerOneBeforeIt() throws Exception {
+            // given
+            for(int target = 0; target < 2; target++) {
+                for(int repetition = 0; repetition < 3; repetition++) {
+                    run(EvaluationPosition.withTarget(repetition, 3, target, 2));
+                }
+            }
+
+            // when
+            run(EvaluationPosition.withoutTarget(0, 2));
+            run(EvaluationPosition.withoutTarget(1, 2));
+
+            // then
+            final Path memoryModel = outputFolder.resolve("memory-model");
+            final List<String> folders = contentOf(memoryModel);
+            Assertions.assertEquals(List.of("repetition-0", "repetition-1"), folders);
+        }
+
         @Test
         public void theRunHasItsOwnFolder() throws Exception {
             // given

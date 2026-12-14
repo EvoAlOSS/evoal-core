@@ -5,14 +5,26 @@ import { qualifiedNameOf } from '../names.js';
 import { supertypesOf } from '../scope-provider.js';
 import type { TypeChecker } from './type-checker.js';
 import { ALGORITHM } from './types/algorithm.js';
+import { CSV_WRITER, READER, TEMPLATE, WRITER } from './types/data-files.js';
+import { TEST_DATA_LOADER, TRAINING_DATA_LOADER } from './types/data-loaders.js';
+import { MEMORY_MODEL_READER } from './types/memory-model-reader.js';
 import { MIXED_FUNCTION } from './types/mixed-function.js';
+import { TREE_MEASURES } from './types/tree-measures.js';
 
 /**
  * The checkers of the rules for one DL type, one line for each.
  */
 export const TYPE_CHECKERS: readonly TypeChecker[] = [
     ALGORITHM,
-    MIXED_FUNCTION
+    CSV_WRITER,
+    MEMORY_MODEL_READER,
+    MIXED_FUNCTION,
+    READER,
+    TEMPLATE,
+    TEST_DATA_LOADER,
+    TRAINING_DATA_LOADER,
+    TREE_MEASURES,
+    WRITER
 ];
 
 /**

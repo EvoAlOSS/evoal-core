@@ -24,7 +24,6 @@ import org.eclipse.emf.common.util.EMap;
 import org.eclipse.emf.common.util.Enumerator;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EEnumLiteral;
@@ -35,7 +34,6 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
-import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.core.api.ecore.models.EcoreModels;
 import de.evoal.core.api.utils.TypedEObjects;
 import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
@@ -71,13 +69,14 @@ import de.evoal.models.v202704.optimisation.model.TargetGoal;
 import de.evoal.optimisation.api.execution.EvaluationPosition;
 import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.api.fitness.Goals;
+import de.evoal.optimisation.api.statistics.memory.MemoryModelFormat;
 import de.evoal.optimisation.api.statistics.writer.ModelToText;
 import de.evoal.optimisation.api.statistics.writer.ModelToTextException;
 
 /**
  * Converts the memory model of a run into the JSON documents of the memory model format
  *   (schemas in {@code de/evoal/optimisation/schemas/memory-model}, version
- *   {@value #FORMAT_VERSION}). The properties are created in a fixed order, so the same
+ *   {@value MemoryModelFormat#VERSION}). The properties are created in a fixed order, so the same
  *   run always gives the same documents.
  * <p>
  * Numbers that JSON cannot represent ({@code NaN}, infinity) are written as the strings
@@ -100,11 +99,6 @@ import de.evoal.optimisation.api.statistics.writer.ModelToTextException;
  */
 @Slf4j
 public class MemoryModelJson {
-    /**
-     * The version of the format, the EvoAl release that defined it.
-     */
-    public static final String FORMAT_VERSION = "2027.4.0";
-
     /**
      * Creates the JSON nodes.
      */
@@ -178,15 +172,22 @@ public class MemoryModelJson {
     }
 
     /**
-     * Adds the repetition and, if target points are used, the target index.
+     * Adds the repetition and, if target points are used, the target index, each with the planned
+     *   number, so a reader finds out whether runs of the evaluation are missing.
      */
     private static void addEvaluationPosition(final ObjectNode setup, final EvaluationPosition position) {
         final int repetition = position.repetition();
         setup.put("repetition", repetition);
 
+        final int numberOfRepetitions = position.numberOfRepetitions();
+        setup.put("numberOfRepetitions", numberOfRepetitions);
+
         if(position.hasTarget()) {
             final int target = position.target();
             setup.put("target", target);
+
+            final int numberOfTargets = position.numberOfTargets();
+            setup.put("numberOfTargets", numberOfTargets);
         }
     }
 
@@ -349,7 +350,7 @@ public class MemoryModelJson {
      */
     private static ObjectNode newDocument() {
         final ObjectNode document = NODES.objectNode();
-        document.put("formatVersion", FORMAT_VERSION);
+        document.put("formatVersion", MemoryModelFormat.VERSION);
 
         return document;
     }
@@ -564,7 +565,7 @@ public class MemoryModelJson {
         final String name = feature.getName();
         featureNode.put("name", name);
 
-        final String type = toFeatureType(feature);
+        final String type = MemoryModelFormat.typeOf(feature);
         featureNode.put("type", type);
 
         if(feature instanceof EReference reference) {
@@ -598,31 +599,6 @@ public class MemoryModelJson {
              .forEach(features::add);
 
         return features;
-    }
-
-    /**
-     * @return The type of the feature in the format: boolean, integer, real, string, enum, or model
-     *   for structured data.
-     */
-    private static String toFeatureType(final EStructuralFeature feature) {
-        final EClassifier type = feature.getEType();
-
-        if(feature instanceof EReference) {
-            return "model";
-        } else if(EClassifierHelper.isBoolean(type)) {
-            return "boolean";
-        } else if(EClassifierHelper.isLongOrShorter(type)) {
-            return "integer";
-        } else if(EClassifierHelper.isReal(type)) {
-            return "real";
-        } else if(EClassifierHelper.isString(type)) {
-            return "string";
-        } else if(type instanceof EEnum) {
-            return "enum";
-        }
-
-        throw new IllegalStateException("The data '" + feature.getName() + "' has the unsupported type "
-                                        + type.getName() + ".");
     }
 
     /**
@@ -1003,7 +979,7 @@ public class MemoryModelJson {
     /**
      * @return The setup of the run: EvoAl version, seed (as a string, since it may exceed the
      *   integers that every JSON reader represents exactly), run and, in the evaluation setup,
-     *   repetition and target.
+     *   repetition and target with their planned numbers.
      */
     private static ObjectNode toSetup(final RunSetup setup) {
         final ObjectNode setupNode = NODES.objectNode();
@@ -1122,13 +1098,11 @@ public class MemoryModelJson {
     }
 
     /**
-     * @return The value of the feature, {@code null} if it has no value. {@code eIsSet} is only
-     *   used for enums, since it can be {@code false} for values equal to the default (e.g.
-     *   {@code 0.0}), and the value of an unset enum is its first literal.
+     * @return The value of the feature, {@code null} if it has no value. The features of a space are
+     *   unsettable, so a value that equals the default, e.g. {@code 0.0}, counts as set.
      */
     private static JsonNode valueOf(final TypedEObject values, final EStructuralFeature feature) {
-        final boolean missing = feature.getEType() instanceof EEnum && !values.eIsSet(feature);
-        final Object value = missing ? null : values.eGet(feature);
+        final Object value = values.eIsSet(feature) ? values.eGet(feature) : null;
 
         return ModelTrees.toValue(value);
     }

@@ -310,6 +310,21 @@ export function typeOfComparisons(expression: ComparisonExpression, count: numbe
 }
 
 /**
+ * @returns The type of the values that the loop gives its variable.
+ */
+export function typeOfVariable(variable: NamedVariable): EvoalType {
+    const loop = variable.$container;
+    const range = isForStatement(loop) ? loop.range : undefined;
+    if(isCounterRange(range)) {
+        return INT;
+    }
+
+    const type = typeOfElements(isValueRange(range) ? range.elements : []);
+
+    return type.kind === 'real' ? REAL : type;
+}
+
+/**
  * @returns The type that the values of both types have: a real for an integer and a real, data without a description
  *   for different data, the nearest common supertype for instances, otherwise `unknown` for different types.
  */
@@ -414,19 +429,4 @@ function typeOfOperation(left: EvoalType, operator: NumberOperator, right: Evoal
  */
 function isComputedFromInts(type: EvoalType): boolean {
     return type.kind === 'int' || (type.kind === 'real' && type.isIntDivision);
-}
-
-/**
- * @returns The type of the values that the loop gives its variable.
- */
-function typeOfVariable(variable: NamedVariable): EvoalType {
-    const loop = variable.$container;
-    const range = isForStatement(loop) ? loop.range : undefined;
-    if(isCounterRange(range)) {
-        return INT;
-    }
-
-    const type = typeOfElements(isValueRange(range) ? range.elements : []);
-
-    return type.kind === 'real' ? REAL : type;
 }

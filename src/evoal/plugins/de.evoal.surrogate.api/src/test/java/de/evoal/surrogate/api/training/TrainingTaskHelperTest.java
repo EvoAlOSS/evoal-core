@@ -1,5 +1,6 @@
 package de.evoal.surrogate.api.training;
 
+import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.ecore.io.EObjectIOFactory;
 import de.evoal.core.api.ecore.io.EObjectReader;
 import de.evoal.core.api.interpreter.InterpreterState;
@@ -9,6 +10,7 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
@@ -22,6 +24,7 @@ import org.mockito.Mockito;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.util.List;
 
 /**
@@ -89,6 +92,57 @@ public class TrainingTaskHelperTest {
         io.verify(() -> EObjectIOFactory.reader(Mockito.eq(file),
                                                 Mockito.argThat(space -> List.copyOf(space).equals(features))),
                   Mockito.times(times));
+    }
+
+    /**
+     * Gives the helper the features of the learning task, which the space of the state has.
+     */
+    private void useFeaturesOfTask(final EStructuralFeature... features) throws ReflectiveOperationException {
+        final Space space = context.getSpace()
+                                   .subSpace(List.of(features));
+        final EAnnotationHelper provider = Mockito.mock(EAnnotationHelper.class);
+        Mockito.when(provider.subSpaceOf(Mockito.any(), Mockito.any()))
+               .thenReturn(space);
+        final Field field = TrainingTaskHelper.class.getDeclaredField("provider");
+        field.setAccessible(true);
+        field.set(helper, provider);
+    }
+
+    @Test
+    public void withoutALoaderTheFilesAndFeaturesOfTheTaskAreRead() throws Exception {
+        // given
+        final File task = file("task.json");
+        useFeaturesOfTask(x, y);
+
+        // when
+        helper.loadInputStreams(context, List.of())
+              .count();
+
+        // then
+        verifyRead(task, List.of(x, y), 1);
+    }
+
+    @Test
+    public void withoutALoaderStructuredDataOfTheTaskIsRejected() throws Exception {
+        // given
+        file("task.json");
+        final EReference model = EcoreFactory.eINSTANCE.createEReference();
+        model.setName("f");
+        context.getSpace()
+               .getEClass()
+               .getEStructuralFeatures()
+               .add(model);
+        useFeaturesOfTask(x, model);
+
+        // when
+        final IllegalStateException e =
+                Assertions.assertThrows(IllegalStateException.class,
+                                        () -> helper.loadInputStreams(context, List.of()));
+
+        // then
+        Assertions.assertEquals("'resample' cannot read the structured data [f], since a data file cannot hold models. "
+                                + "Remove it from the input and output features.", e.getMessage());
+        io.verifyNoInteractions();
     }
 
     @Test

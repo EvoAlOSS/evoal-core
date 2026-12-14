@@ -362,9 +362,7 @@ public class ModelCandidates {
             final List<EClass> roots = modelFeatures().stream()
                                                       .map(EReference::getEReferenceType)
                                                       .toList();
-            final ModelTypeSource dlTypes = new DlModelTypes(dynamicClasses);
-            final ModelTypeSource ecoreTypes = new EcoreModelTypes(ecoreModels);
-            final ModelTypeSource source = new ClassModelTypes(dlTypes, ecoreTypes);
+            final ModelTypeSource source = ClassModelTypes.of(dynamicClasses, ecoreModels);
             final ValueDrawer values = values();
             types = new ModelTypes(source, values, roots);
         }
@@ -418,50 +416,5 @@ public class ModelCandidates {
         }
 
         return SubtypeWeights.of(names, weights);
-    }
-
-    /**
-     * Asks the front-end of each class: the DL front-end for a class of a DL type, the Ecore
-     *   front-end for every other class.
-     *
-     * @param dl The front-end of the DL types.
-     * @param ecore The front-end of the Ecore metamodels.
-     */
-    private record ClassModelTypes(ModelTypeSource dl, ModelTypeSource ecore) implements ModelTypeSource {
-        @Override
-        public List<EClass> concreteSubtypesOf(final EClass type) {
-            return sourceOf(type).concreteSubtypesOf(type);
-        }
-
-        @Override
-        public boolean isOptional(final EStructuralFeature feature) {
-            final EClass containingClass = feature.getEContainingClass();
-
-            return sourceOf(containingClass).isOptional(feature);
-        }
-
-        private ModelTypeSource sourceOf(final EClass eClass) {
-            final boolean isDlClass = DynamicEClassProvider.toClassDefinition(eClass)
-                                                           .isPresent();
-
-            return isDlClass ? dl : ecore;
-        }
-    }
-
-    /**
-     * The DL types answer which subtypes a type has and which attributes are optional.
-     *
-     * @param provider The provider of the classes of the DL types.
-     */
-    private record DlModelTypes(DynamicEClassProvider provider) implements ModelTypeSource {
-        @Override
-        public List<EClass> concreteSubtypesOf(final EClass type) {
-            return provider.concreteSubclassesOf(type);
-        }
-
-        @Override
-        public boolean isOptional(final EStructuralFeature feature) {
-            return DynamicEClassProvider.isOptional(feature);
-        }
     }
 }

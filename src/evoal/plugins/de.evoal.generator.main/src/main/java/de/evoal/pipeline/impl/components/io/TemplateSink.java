@@ -107,19 +107,21 @@ public class TemplateSink extends PipelineComponentImpl implements PipelineSink 
     }
 
     /**
-     * @throws InitializationException if the step reads or writes data, or the template
-     *   cannot be read.
+     * @throws InitializationException if the step reads or writes data, the file name uses an
+     *   unknown variable, or the template cannot be read.
      */
     @Override
     public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
         super.init(configuration);
 
         if(!isEmpty(getReads()) || !isEmpty(getWrites())) {
-            throw new InitializationException("'template' reads and writes no data; remove its 'reads' and 'writes'.");
+            throw new InitializationException("'template' reads and writes no data. Remove its 'reads' and 'writes'.");
         }
 
         template = new File(evaluator.attributeToString(configuration, "template"));
-        output = new File(evaluator.attributeToString(configuration, "filename"));
+        final String configuredName = evaluator.attributeToString(configuration, "filename");
+        final String filename = resolveFileName(configuredName);
+        output = new File(filename);
         values = stringsOf(evaluator.attributeToJava(configuration, "values", EcorePackage.Literals.EJAVA_OBJECT));
 
         if(!template.isFile() || !template.canRead()) {

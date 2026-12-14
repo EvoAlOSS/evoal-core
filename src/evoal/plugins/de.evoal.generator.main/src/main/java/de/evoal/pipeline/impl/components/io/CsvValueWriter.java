@@ -75,18 +75,22 @@ public class CsvValueWriter extends PipelineComponentImpl implements PipelineSin
     }
 
     /**
-     * @throws InitializationException if the step reads or writes data.
+     * @throws InitializationException if the step reads or writes data, or the file name uses an
+     *   unknown variable.
      */
     @Override
     public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
         super.init(configuration);
 
         if(!isEmpty(getReads()) || !isEmpty(getWrites())) {
-            throw new InitializationException("'csv-writer' reads and writes no data; remove its 'reads' and 'writes'.");
+            throw new InitializationException("'csv-writer' reads and writes no data. Remove its 'reads' and "
+                                              + "'writes'.");
         }
 
         name = evaluator.attributeToString(configuration, "name");
-        output = new File(evaluator.attributeToString(configuration, "filename"));
+        final String configuredName = evaluator.attributeToString(configuration, "filename");
+        final String filename = resolveFileName(configuredName);
+        output = new File(filename);
 
         return this;
     }

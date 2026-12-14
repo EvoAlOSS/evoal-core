@@ -5,9 +5,11 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.core.api.ecore.stream.FileBasedEObjectStreamSupplier;
 import de.evoal.core.api.interpreter.InterpreterState;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.execution.ExecutionFactory;
 import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.languages.v202704.mll.TaskDescription;
+import de.evoal.pipeline.api.model.StructuredData;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -68,6 +70,8 @@ public class TrainingTaskHelper {
      * @param context The state of the interpreter, which holds the learning task.
      * @param additional Features to read in addition to the loaded ones.
      * @return The data objects of all training files, file after file.
+     * @throws IllegalStateException if the learning task has structured data and no loader ran,
+     *   before a file is opened.
      */
     public Stream<TypedEObject> loadInputStreams(final InterpreterState context, final @NonNull List<EStructuralFeature> additional) {
         final List<String> files;
@@ -78,9 +82,11 @@ public class TrainingTaskHelper {
         } else {
             final TaskDescription task = (TaskDescription)context.getByName("learning-task");
             files = task.getLearningData();
-            features.addAll(provider.subSpaceOf(context.getSpace(), Stream.concat(task.getInputs().stream(), task.getOutputs().stream()).toList())
-                                    .stream()
-                                    .toList());
+            final List<DataDescription> descriptions = new ArrayList<>(task.getInputs());
+            descriptions.addAll(task.getOutputs());
+            final Space space = provider.subSpaceOf(context.getSpace(), descriptions);
+            requireNoModels(space);
+            features.addAll(space);
         }
 
         additional.stream()
@@ -151,5 +157,17 @@ public class TrainingTaskHelper {
         log.info("Reading data from {}", absolute);
 
         return new FileBasedEObjectStreamSupplier(file, space).apply(space);
+    }
+
+    /**
+     * Checks the features of the learning task, as the loaders check theirs.
+     */
+    private static void requireNoModels(final Space space) {
+        final List<String> models = StructuredData.namesIn(space);
+        if(!models.isEmpty()) {
+            final String message = StructuredData.messageFor("'resample' cannot read", models,
+                                                             "Remove it from the input and output features.");
+            throw new IllegalStateException(message);
+        }
     }
 }

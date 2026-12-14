@@ -45,14 +45,18 @@ import de.evoal.optimisation.api.execution.ExecutionRecorder;
 import de.evoal.optimisation.api.fitness.Goals;
 import de.evoal.optimisation.api.run.CurrentRun;
 import de.evoal.optimisation.api.run.RunLiterature;
+import de.evoal.optimisation.api.statistics.memory.MemoryModelFormat;
 import de.evoal.optimisation.api.statistics.writer.ModelToText;
 import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
 
 /**
  * Writes the memory model of a run as JSON files (DL type {@code memory-model}) into the
- *   folder {@value #FOLDER_NAME} of the output folder of the run ({@link CurrentRun}), or
+ *   folder {@value MemoryModelFormat#FOLDER_NAME} of the output folder of the run ({@link CurrentRun}), or
  *   into its subfolder of the run in the evaluation setup
  *   ({@link EvaluationPosition#relativeFolder()}).
+ * <p>
+ * The first run of an evaluation deletes the memory models of an earlier execution, as a single
+ *   run does.
  * <p>
  * The EvoAl version is the version of this module, since all EvoAl modules share one version.
  * <p>
@@ -83,11 +87,6 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
 @Named("de.evoal.optimisation.core.memory-model")
 @Slf4j
 public class MemoryModelWriter implements StatisticsWriter {
-    /**
-     * The name of the folder in the output folder.
-     */
-    public static final String FOLDER_NAME = "memory-model";
-
     /**
      * The version that is written if the module has no version, e.g. in unit tests.
      */
@@ -251,13 +250,24 @@ public class MemoryModelWriter implements StatisticsWriter {
             final IndividualRecord unwrittenBest = unwrittenBestSoFar(iteration);
             final ObjectNode document = json.toIteration(iteration, steps, unwrittenBest);
             final int number = iteration.getNumber();
-            folder.write("iteration-" + number + ".json", document);
+            final String fileName = MemoryModelFormat.iterationFile(number);
+            folder.write(fileName, document);
 
             numberOfIterations += 1;
             best = bestOf(iteration);
         } catch(final EvoalIOException e) {
             stopWriting(e);
         }
+    }
+
+    /**
+     * @return The folder of the memory models in the output folder, which holds the files of a
+     *   single run or the folders of the runs of an evaluation.
+     */
+    private Path baseFolder() {
+        return currentRun.outputFolder()
+                         .toPath()
+                         .resolve(MemoryModelFormat.FOLDER_NAME);
     }
 
     /**
@@ -310,6 +320,25 @@ public class MemoryModelWriter implements StatisticsWriter {
     }
 
     /**
+     * Deletes the memory models of an earlier execution before a single run and before the first run
+     *   of an evaluation. An earlier evaluation can have had more runs than the current one.
+     *
+     * @throws EvoalIOException if the folder cannot be deleted.
+     */
+    private void deleteEarlierExecution() throws EvoalIOException {
+        final boolean isFirstRun = currentRun.position()
+                                             .map(EvaluationPosition::isFirst)
+                                             .orElse(true);
+        if(!isFirstRun) {
+            return;
+        }
+
+        final Path baseFolder = baseFolder();
+        final MemoryModelFolder earlierExecution = new MemoryModelFolder(baseFolder);
+        earlierExecution.delete();
+    }
+
+    /**
      * Reads whether the executed steps are written ({@code 'steps'}) and creates the
      *   model-to-text transformations ({@code texts}).
      *
@@ -342,6 +371,8 @@ public class MemoryModelWriter implements StatisticsWriter {
         final ConfigurationJson configurations = ConfigurationJson.of(evaluator);
         json = new MemoryModelJson(annotationHelper, configurations, texts);
 
+        deleteEarlierExecution();
+
         final Path runFolder = runFolder();
         folder = new MemoryModelFolder(runFolder);
         folder.prepare();
@@ -360,7 +391,7 @@ public class MemoryModelWriter implements StatisticsWriter {
                                                                 execution,
                                                                 setup,
                                                                 citations);
-        folder.write("execution-information.json", document);
+        folder.write(MemoryModelFormat.EXECUTION_INFORMATION, document);
 
         final Path folderPath = folder.getFolder();
         log.info("Writing the memory model to '{}'.", folderPath);
@@ -406,9 +437,7 @@ public class MemoryModelWriter implements StatisticsWriter {
      * @return The folder of the current run.
      */
     private Path runFolder() {
-        final Path baseFolder = currentRun.outputFolder()
-                                          .toPath()
-                                          .resolve(FOLDER_NAME);
+        final Path baseFolder = baseFolder();
         final Optional<EvaluationPosition> position = currentRun.position();
 
         return position.map(EvaluationPosition::relativeFolder)
@@ -524,7 +553,7 @@ public class MemoryModelWriter implements StatisticsWriter {
         final ObjectNode document = json.toExecutionFinished(numberOfIterations, best, execution);
 
         try {
-            folder.write("execution-finished.json", document);
+            folder.write(MemoryModelFormat.EXECUTION_FINISHED, document);
             folder.complete();
         } catch(final EvoalIOException e) {
             stopWriting(e);

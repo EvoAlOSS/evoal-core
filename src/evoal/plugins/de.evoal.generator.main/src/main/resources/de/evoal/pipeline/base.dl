@@ -56,8 +56,20 @@ module 'de.evoal.pipeline.base' {
 
     /**
      * Function for calling the pipeline-based generator: <code>write ... with n samples</code>.
+     *   It writes all data that the steps of the module read or write. A data file cannot hold
+     *   models, so write stops the run if a step of the module uses structured data. Such a module
+     *   writes its results with execute and a step 'writer' that reads only the other data.
      *
-     * @param filename The filename to write.
+     * The file name can contain variables of the loops around the statement: ${i} is the value of
+     *   the variable i (a number, a string, a boolean or the name of an enum literal), and ${i:2} is
+     *   a whole number with at least two digits, e.g. 07, 29 or 100. The number of digits is from 1
+     *   to 99. A real number without a fraction, e.g. 7.0, counts as a whole number. An unknown
+     *   variable, and digits for a value that is no whole number or is negative, stop the run. The
+     *   following attributes support variables in the same way: filename of 'reader', 'writer',
+     *   'csv-writer' and 'template', and folder of 'memory-model-reader'. The steps of 'resample' and
+     *   of a prediction pipeline have no variables, so a variable stops the run there.
+     *
+     * @param filename The filename to write, possibly with variables.
      * @param count The number of data points to write, a whole number that is not negative. Any
      *   other value stops the run before the file is created. The data points are counted after the
      *   filters. If a component with @Finite has no more rows before, the run stops.
@@ -68,9 +80,10 @@ module 'de.evoal.pipeline.base' {
     /**
      * Function for calling the pipeline-based generator: <code>write ... with all samples</code>.
      *   It writes until a component with @Finite has no more rows. The pipelines must contain
-     *   such a component, otherwise the run stops before the file is created.
+     *   such a component, otherwise the run stops before the file is created. The data that is
+     *   written and the variables in the file name are the same as for generate.
      *
-     * @param filename The filename to write.
+     * @param filename The filename to write, possibly with variables.
      * @param pipelines The pipelines to execute for data generation.
      */
     def void 'generate-all'(string filename, array literal pipelines);

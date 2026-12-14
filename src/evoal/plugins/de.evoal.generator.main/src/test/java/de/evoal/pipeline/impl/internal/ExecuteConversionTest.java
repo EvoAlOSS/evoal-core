@@ -2,7 +2,10 @@ package de.evoal.pipeline.impl.internal;
 
 import java.util.List;
 
+import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.xtext.resource.XtextSyntaxDiagnostic;
 
@@ -171,6 +174,46 @@ public class ExecuteConversionTest {
                                                           .getFirst();
             Assertions.assertEquals(1, step.getReads().size());
             Assertions.assertEquals("y", step.getReads().getFirst().getName());
+        }
+
+        @Test
+        public void theyCanReadAndWriteStructuredData() {
+            // given
+            final String text = """
+                    import "definitions" from 'de.evoal.pipeline.base';
+                    import "definitions" from 'de.evoal.pipeline.misc';
+                    import "data" from 'de.evoal.pipeline.test.tree-data';
+
+                    module test {
+                        pipeline 'main' [
+                            step {
+                                component 'limit' { count := 5; }
+                                reads [data 'f', data 'error'];
+                                writes [data 'f'];
+                            }
+                        ]
+
+                        begin
+                            execute('main');
+                        end
+                    }
+                    """;
+            final GeneratorModule module = LanguageHelper.parse("test.generator", text);
+
+            // when
+            final PipelineModule converted = WriteConversionTest.convert(module);
+
+            // then
+            final ValueDefinitionReference reference = (ValueDefinitionReference) argumentOf(converted);
+            final PipelineDefinition pipeline = (PipelineDefinition) reference.getDefinition();
+            final ConcreteStep step = (ConcreteStep) pipeline.getSteps()
+                                                             .getFirst();
+            final EStructuralFeature written = step.getWrites()
+                                                   .getFirst();
+            Assertions.assertInstanceOf(EReference.class, written);
+            Assertions.assertEquals("f", written.getName());
+            Assertions.assertSame(written, step.getReads().getFirst());
+            Assertions.assertInstanceOf(EAttribute.class, step.getReads().getLast());
         }
 
         @Test

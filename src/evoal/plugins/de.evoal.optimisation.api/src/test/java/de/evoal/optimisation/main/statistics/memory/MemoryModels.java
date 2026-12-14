@@ -168,6 +168,8 @@ final class MemoryModels {
         final EAttribute feature = EcoreFactory.eINSTANCE.createEAttribute();
         feature.setName(name);
         feature.setEType(EcorePackage.Literals.EDOUBLE);
+        // as the features of the spaces at run time, so a set 0.0 counts as set
+        feature.setUnsettable(true);
 
         if(declared) {
             addBounds(feature);

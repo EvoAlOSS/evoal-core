@@ -202,6 +202,8 @@
     "seed" : "42",
     "run" : 0,
     "repetition" : 0,
-    "target" : 0
+    "numberOfRepetitions" : 1,
+    "target" : 0,
+    "numberOfTargets" : 2
   }
 }
