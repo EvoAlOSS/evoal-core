@@ -1,5 +1,5 @@
 /**
- * The publishing of the npm packages `@evoal/language`, `@evoal/language-node` and `@evoal/models` to
+ * The publishing of the npm packages `@evoal/models`, `@evoal/language` and `@evoal/language-node` to
  *   core's npm registry (#392): the version and the dist-tag of a pipeline, the copies of the packages
  *   with the exact versions by which they refer to each other, the publishing of the packages that the
  *   registry does not hold yet after a check of the files of their packed copies, the wait until GitLab
@@ -21,19 +21,19 @@ export interface PublishedPackage {
 }
 
 /**
- * The published packages, each after the packages it depends on. `@evoal/models` depends on neither
- *   of the other two. `npm run bundle` writes the browser bundles and the language server into
- *   `out/`, and `files` of their `package.json` leaves them out: they bundle other npm packages without
- *   their licences.
+ * The published packages, each after the packages it depends on: `@evoal/language` depends on
+ *   `@evoal/models`, and `@evoal/language-node` on `@evoal/language`. `npm run bundle` writes the
+ *   browser bundles and the language server into `out/`, and `files` of their `package.json` leaves
+ *   them out: they bundle other npm packages without their licences.
  */
 export const PACKAGES: readonly PublishedPackage[] = [
+    { name: '@evoal/models', folder: 'models', excluded: ['out/browser/'] },
     { name: '@evoal/language', folder: 'language', excluded: ['out/browser/'] },
     {
         name: '@evoal/language-node',
         folder: 'language-node',
         excluded: ['out/language-server/', 'out/language-server.cdx.json']
-    },
-    { name: '@evoal/models', folder: 'models', excluded: ['out/browser/'] }
+    }
 ];
 
 /** The licence of core, relative to the workspace, which each package contains as `LICENCE_FILE`. */
@@ -95,9 +95,19 @@ export interface Repository {
     readonly url?: string;
 }
 
+/**
+ * A value in the `exports` of a `package.json`: the path of a file, `null` for a name that cannot be
+ *   imported, several values in their order, or values by the name of an import or by a condition.
+ */
+export type ExportTarget = string | null | readonly ExportTarget[] | { readonly [name: string]: ExportTarget };
+
 /** The `package.json` of a package, as far as the publishing reads and changes it. */
 export interface Manifest {
+    /** The file of the command, or the file of each command by its name. */
+    bin?: Readonly<Record<string, string>> | string;
     dependencies?: Record<string, string>;
+    /** The files that can be imported, by their names in an import. */
+    exports?: ExportTarget;
     /** The paths that the package contains, `!` leaves a path out. */
     files?: readonly string[];
     main?: string;
@@ -483,23 +493,41 @@ export function excludedFilesOf(files: readonly string[], published: PublishedPa
 /**
  * @param files The paths in a packed package, e.g. from `npm pack --json`.
  * @param manifest The `package.json` of the package.
- * @returns What the package lacks, in this order: the `REQUIRED_FILES` (e.g. `LICENSE`), `main` and
- *   `types` of the manifest, and each entry of its `files` that contributes no file (e.g. `syntaxes`).
- *   An entry contributes the file of its path or a file in the folder of its path. Entries with `!`
- *   leave paths out and are not checked. An entry with a glob pattern counts as lacking, since the
- *   paths are compared, not matched.
+ * @returns What the package lacks, in this order: the `REQUIRED_FILES` (e.g. `LICENSE`), `main`, `types`,
+ *   the targets of `exports` without a pattern (e.g. not `./syntaxes/*`) and those of `bin` of the
+ *   manifest, and each entry of its `files` that contributes no file (e.g. `syntaxes`). An entry
+ *   contributes the file of its path or a file in the folder of its path. Entries with `!` leave paths
+ *   out and are not checked. An entry with a glob pattern counts as lacking, since the paths are
+ *   compared, not matched.
  */
 export function missingFilesOf(files: readonly string[], manifest: Manifest): string[] {
     const required = REQUIRED_FILES.filter(file => !files.includes(file));
-    const entryPoints = [manifest.main, manifest.types].filter(path => path !== undefined)
-                                                       .map(pathOf)
-                                                       .filter(path => !files.includes(path));
+    const { bin = {}, exports = null, main, types } = manifest;
+    const commands = typeof bin === 'string' ? [bin] : Object.values(bin);
+    const entryPoints = [main, types, ...targetsOf(exports), ...commands].filter(path => path !== undefined)
+                                                                         .map(pathOf)
+                                                                         .filter(path => !files.includes(path));
     const entries = (manifest.files ?? []).filter(entry => !entry.startsWith('!'))
                                           .map(pathOf)
                                           .filter(entry => !files.some(file => file === entry
                                                                                || file.startsWith(`${entry}/`)));
 
     return [...new Set([...required, ...entryPoints, ...entries])];
+}
+
+/**
+ * @returns The paths that the value of `exports` names, without those that have a pattern.
+ */
+function targetsOf(target: ExportTarget): string[] {
+    if(target === null) {
+        return [];
+    }
+
+    if(typeof target === 'string') {
+        return target.includes('*') ? [] : [target];
+    }
+
+    return Object.values(target).flatMap(targetsOf);
 }
 
 /**

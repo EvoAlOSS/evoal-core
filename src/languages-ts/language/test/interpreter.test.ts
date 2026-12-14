@@ -144,6 +144,11 @@ describe('given an arithmetic expression', () => {
         ['2 ^ 3', 'int 8'],
         ['2 ^ 3 ^ 2', 'int 512'],
         ['2 ^ -1', 'real 0.5'],
+        ['-2^2', 'int 4'],
+        ['-(2^2)', 'int -4'],
+        ['(2^3)^2', 'int 64'],
+        ['1 + 2 * 3', 'int 7'],
+        ['(1 + 2) * 3', 'int 9'],
         ['2.0 ^ 2', 'real 4.0'],
         ['10 % 3', 'int 1'],
         ['-10 % 3', 'int -1'],
@@ -221,8 +226,25 @@ describe('given constants that use others', () => {
     });
 });
 
+describe('given a number with an exponent', () => {
+    test.each([
+        ['1E-7', 'real 1.0E-7'],
+        ['1e-7', 'real 1.0E-7'],
+        ['1E7', 'real 1.0E7'],
+        ['1E+7', 'real 1.0E7'],
+        ['1e+7', 'real 1.0E7'],
+        ['2.5E-3', 'real 0.0025']
+    ])('%s is %s', expectValue);
+});
+
 describe('given a number with an SI prefix', () => {
     test.each([
+        ['100M', 'int 100000000'],
+        ['100 M', 'int 100000000'],
+        ['2da', 'int 20'],
+        ['2.5 k', 'real 2500.0'],
+        ['280µ', 'real 2.8E-4'],
+        ['2 E', 'real 2.0E18'],
         ['5k', 'int 5000'],
         ['3000m', 'int 3'],
         ['1500m', 'real 1.5'],
@@ -232,6 +254,16 @@ describe('given a number with an SI prefix', () => {
         ['100.0µ', 'real 1.0E-4'],
         ['5.0k', 'real 5000.0']
     ])('%s is %s', expectValue);
+
+    test.each([
+        ['Q', 30], ['R', 27], ['Y', 24], ['Z', 21], ['E', 18], ['P', 15], ['T', 12], ['G', 9], ['M', 6], ['k', 3],
+        ['h', 2], ['da', 1], ['d', -1], ['c', -2], ['m', -3], ['µ', -6], ['n', -9], ['p', -12], ['f', -15],
+        ['a', -18], ['z', -21], ['y', -24], ['r', -27], ['q', -30]
+    ])('%s scales by 10^%i', async (symbol, exponent) => {
+        const scaled = Number(`2.5E${exponent}`);
+
+        await expectValue(`2.5 ${symbol}`, `real ${textOfReal(scaled)}`);
+    });
 });
 
 describe('given a text', () => {

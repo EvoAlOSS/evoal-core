@@ -23,6 +23,7 @@ import {
 } from 'langium/lsp';
 
 import { AnnotationChecks, registerAnnotationChecks } from './checks/annotation-checks.js';
+import { registerCharacterChecks } from './checks/character-checks.js';
 import { registerConstantChecks } from './checks/constant-checks.js';
 import { registerDataFileChecks } from './checks/data-file-checks.js';
 import { registerEcoreTypeChecks } from './checks/ecore-type-checks.js';
@@ -181,6 +182,7 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
                                                       evaluator,
                                                       typeChecks);
         registerAnnotationChecks(language, annotationChecks);
+        registerCharacterChecks(language);
         registerConstantChecks(language, evaluator, typeChecks);
         registerDataFileChecks(language);
         registerEcoreTypeChecks(language);

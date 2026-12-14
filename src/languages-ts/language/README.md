@@ -1,12 +1,16 @@
 # @evoal/language
 
-EvoAl's languages for [Langium](https://langium.org): the grammars of DL, DDL, OL, generator and MLL,
-the linking of their names, their checks and the completion, with the TypeScript types of their
-syntax trees and the TextMate grammars in `syntaxes/`. The package imports neither Node nor VS Code,
-so it also runs in a browser. `createEvoalServices` creates the services for a program,
-`createEvoalLspServices` those for a language server. The files of imported modules come from a
-`DefinitionSource`: `@evoal/language-node` provides one that searches folders and the jars of an
-EvoAl installation in Node.
+EvoAl's languages for [Langium](https://langium.org): the grammars of DL, DDL, OL, generator and
+MLL, the linking of their names, their checks, the completion and the export of the models as XMI,
+with the TypeScript types of their syntax trees and the TextMate grammars in `syntaxes/`. The
+package imports neither Node nor VS Code, so it also runs in a browser. `createEvoalServices`
+creates the services for a program, `createEvoalLspServices` those for a language server. The files
+of imported modules come from a `DefinitionSource`: `@evoal/language-node` provides one that
+searches folders and the jars of an EvoAl installation in Node.
+
+`exportModels` of `@evoal/language/export` translates a configuration and the files that it imports
+into the models of `@evoal/models` and writes them as XMI, which EMF loads. It is an entry point of
+its own, so that a program without the export does not load TypeMF.
 
 ## Installing
 
@@ -24,7 +28,8 @@ Then `npm install @evoal/language` installs the latest release, and
 ## More
 
 - [Documentation](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/languages-ts) of the
-  packages: the grammars, the names and imports, the checks, the language server and the publishing.
+  packages: the grammars, the names and imports, the checks, the export, the language server and the
+  publishing.
 - [Issues](https://github.com/EvoAlOSS/evoal-core/issues) for bugs, questions and ideas.
 
 ## Licence

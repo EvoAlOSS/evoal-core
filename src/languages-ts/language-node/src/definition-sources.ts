@@ -51,8 +51,8 @@ export interface WorkspaceFolderSettings {
  *   {@link searchPathOf}), then in the jars of the installation, each in their order. For a file
  *   that an import loaded, e.g. from a jar or from a folder outside the workspace, the importing
  *   document is the one that started the import chain, so its imports are found with the search
- *   path of that document. The list of the jars is read now, the table of contents of a jar when
- *   the first file is searched in it.
+ *   path of that document. The list of the jars is read now, their tables of contents when
+ *   the first file is searched in them.
  */
 export function createDefinitionSource(settings: DefinitionSourceSettings): DefinitionSource {
     return definitionSourceOf(settings, jarSourceOf);
@@ -215,12 +215,22 @@ function jarsOf(home: string): string[] {
 
 /**
  * @returns A source of the jars of the installation, each asked in the order of their paths. The
- *   list of the jars is read now.
+ *   list of the jars is read now. The tables of contents of all jars are read when the first file is
+ *   searched, several at the same time, since reading them one after another takes most of the time of
+ *   a check.
  */
 function jarSourceOf(home: string): DefinitionSource {
     const jarSources = jarsOf(home).map(jar => new JarSource(jar));
+    const jars = firstOf(...jarSources);
 
-    return firstOf(...jarSources);
+    return {
+        find(path: string, importer: URI): Promise<DefinitionFile | undefined> {
+            // an error is not lost: the search reads this jar again if no jar before it has the file
+            jarSources.forEach(source => source.read().catch(() => undefined));
+
+            return jars.find(path, importer);
+        }
+    };
 }
 
 /**

@@ -369,7 +369,7 @@ function importPathsOf(document: LangiumDocument): Set<string> {
 /**
  * @returns The imports of the document's module.
  */
-function importsOf(document: LangiumDocument): Import[] {
+export function importsOf(document: LangiumDocument): Import[] {
     const root = document.parseResult.value;
 
     return isModule(root) ? root.imports : [];

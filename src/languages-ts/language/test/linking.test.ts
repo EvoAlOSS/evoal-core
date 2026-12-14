@@ -6,7 +6,7 @@ import { linksOf, Workspace } from './workspace.js';
 
 /**
  * The imported modules: `de.x.m` imports `de.x.n`, `de.x.p` defines an `A` as well, `de.x.o` is
- *   imported by no test, and `de.x.g` has values for the generator language.
+ *   imported by no test, `de.x.g` has values for the generator language, and `de.x.h` only a function.
  */
 const MODULES = {
     'de/x/m.dl': `
@@ -35,6 +35,10 @@ const MODULES = {
             const real 'i' := 1.0;
             const real 'p' := 2.0;
             def void 'f'(real 'x');
+        }`,
+    'de/x/h.dl': `
+        module 'de.x.h' {
+            def void 'probe'(real 'x');
         }`,
     'test/data.ddl': `
         import "definitions" from 'de.x.m';
@@ -68,6 +72,18 @@ async function linksOfFile(path: string, text: string): Promise<string[]> {
     expect(document.parseResult.parserErrors).toEqual([]);
 
     return linksOf(document);
+}
+
+/**
+ * Builds the file in a workspace of its own and expects no syntax error.
+ *
+ * @returns The messages of its names that do not link, see {@link linkErrorsOf}.
+ */
+async function linkErrorsOfFile(path: string, text: string): Promise<string[]> {
+    const document = await new Workspace().write({ ...MODULES, [path]: text }).build(path);
+    expect(document.parseResult.parserErrors).toEqual([]);
+
+    return linkErrorsOf(document);
 }
 
 /**
@@ -373,6 +389,133 @@ describe('given attributes', () => {
     });
 });
 
+describe('given a name in an annotation that is no attribute of the type before it', () => {
+    /**
+     * @returns The messages of the names that do not link in the module with the condition on the type
+     *   `sampler`.
+     */
+    async function errorsOfCondition(condition: string): Promise<string[]> {
+        return linkErrorsOfFile('test/conditions.dl', `
+            import "definitions" from 'de.x.m';
+            module 'test.conditions' {
+                const real 'samples' := 1000.0;
+                type 'interval' { 'low' : real := 0.0; }
+                type 'range' extends 'interval' { 'upper' : real := 1.0; 'step' : optional real; }
+                type 'shifted-range' extends 'range' { 'shift' : real := 0.1; }
+                type 'component' { 'seed' : real := 42.0; }
+                type 'stranger' { 'seed' : real := 7.0; 'secret' : real := 3.0; }
+                @'Check' { 'expression' := ${condition}; }
+                type 'sampler' extends 'component' {
+                    'samples' : real := 10.0;
+                    'range' : instance 'range';
+                    'ranges' : optional array instance 'range';
+                }
+            }`);
+    }
+
+    test.each([
+        "self.'samples' = 10.0",
+        "self.'seed' = 42.0",
+        "self.'range'.'upper' = 5.0",
+        "self.'range'.'low' = 0.0",
+        "'samples' = 10.0",
+        "'seed' = 42.0"
+    ])('%s links', async condition => {
+        // when
+        const errors = await errorsOfCondition(condition);
+
+        // then
+        expect(errors).toEqual([]);
+    });
+
+    test.each([
+        ["self.'secret' > 0.0", ['secret']],
+        ["self.'stranger'.'secret' > 0.0", ['stranger', 'secret']],
+        ["self.'stranger.secret' > 0.0", ['stranger.secret']],
+        ["self.'range.upper' > 0.0", ['range.upper']],
+        ["self.'component'.'seed' > 0.0", ['component', 'seed']],
+        ["self.'range'.'secret' > 0.0", ['secret']],
+        ["self.'range'.'shift' > 0.0", ['shift']],
+        ["self.'range'.'samples' > 0.0", ['samples']],
+        ["self.'ranges'.'upper' > 0.0", ['upper']],
+        ["self.'samples'.'upper' > 0.0", ['upper']]
+    ])('%s does not link', async (condition, names) => {
+        // when
+        const errors = await errorsOfCondition(condition);
+
+        // then
+        const expected = names.map(name => `Could not resolve reference to AttributeDefinition named '${name}'.`);
+        expect(errors.toSorted()).toEqual(expected.toSorted());
+    });
+
+    test.each([
+        ["'secret' = 3.0", 'secret'],
+        ["'stranger'.'secret' = 3.0", 'stranger.secret'],
+        ["'stranger'.'seed' = 7.0", 'stranger.seed'],
+        ["'sampler'.'samples' = 10.0", 'sampler.samples'],
+        ["'range'.'upper' = 1.0", 'range.upper'],
+        ["'test'.'conditions'.'sampler'.'samples' = 10.0", 'test.conditions.sampler.samples'],
+        ['value > 0.0', 'value']
+    ])('%s does not link without self', async (condition, name) => {
+        // when
+        const errors = await errorsOfCondition(condition);
+
+        // then
+        expect(errors).toEqual([`Could not resolve reference to ValueDefinition named '${name}'.`]);
+    });
+});
+
+describe('given an attribute outside of an annotation on a type', () => {
+    /**
+     * @returns The messages of the names that do not link in the DL module with the definitions.
+     */
+    async function errorsOfDefinitions(definitions: string): Promise<string[]> {
+        return linkErrorsOfFile('test/places.dl', `
+            import "definitions" from 'de.x.m';
+            module 'test.places' { ${definitions} }`);
+    }
+
+    test.each([
+        "type 't' { 'x' : real; @'Check' { 'expression' := self.'x'; } 'y' : real; }",
+        "type 't' { 'x' : real; 'y' : real := self.'x'; }",
+        "type 't' { 'x' : real; } const real 'k' := self.'x';",
+        "type 't' { 'x' : real; } def void f(@'Check' { 'expression' := self.'x'; } real 'p');",
+        "@'Check' { 'expression' := self.'x' > 0; } nominal enum 'x' ( 'y' );"
+    ])('with self it does not link in %s', async definitions => {
+        // when
+        const errors = await errorsOfDefinitions(definitions);
+
+        // then
+        expect(errors).toEqual(["Could not resolve reference to AttributeDefinition named 'x'."]);
+    });
+
+    test('with self it does not link in a DDL', async () => {
+        // when
+        const errors = await linkErrorsOfFile('test/self-in-data.ddl', `
+            import "definitions" from 'de.x.m';
+            module 'test.self-in-data' {
+                data:
+                    @'Check' { 'expression' := self.'x'; }
+                    quotient real data 'x';
+            }`);
+
+        // then
+        expect(errors).toEqual(["Could not resolve reference to AttributeDefinition named 'x'."]);
+    });
+
+    test.each([
+        ["type 't' { 'x' : real; @'Check' { 'expression' := 'x'; } 'y' : real; }", 'x'],
+        ["type 't' { 'x' : real; 'y' : real := 'x'; }", 'x'],
+        ["type 't' { 'x' : real; } const real 'k' := 't'.'x';", 't.x']
+    ])('without self it does not link in %s', async (definitions, name) => {
+        // when
+        const errors = await errorsOfDefinitions(definitions);
+
+        // then
+        expect(errors).toEqual([`Could not resolve reference to ValueDefinition named '${name}'.`]);
+    });
+});
+
 describe('given types whose supertypes form a cycle', () => {
     test('the attributes of an instance are found and the search ends', async () => {
         // given
@@ -441,6 +584,46 @@ describe('given loops', () => {
         ]);
     });
 
+    test.each([
+        'for i in [1] begin end probe(i);',
+        'probe(i); for i in [1] begin end',
+        'for i in [1, i] begin end',
+        'for i in [0 to i increment by 1] begin end',
+        'for i in [1] begin end for j in [i] begin end',
+        'for i in [1] begin write "f" with 1 samples from executing [i]; end'
+    ])('outside of its loop, a loop variable does not link: %s', async statements => {
+        // when
+        const errors = await linkErrorsOfFile('test/no-loop.generator', `
+            import "definitions" from 'de.x.h';
+            module 'test.no-loop' { begin ${statements} end }`);
+
+        // then
+        expect(errors).toEqual([expect.stringMatching(/(ValueDefinition|PipelineDefinition) named 'i'\.$/)]);
+    });
+
+    test('an imported constant with the name of a loop variable is found in the range of the loop', async () => {
+        // given
+        const text = `
+            import "definitions" from 'de.x.g';
+            module 'test.range' {
+                begin
+                    for 'i' in ['i'] begin
+                        'f'('i');
+                    end
+                end
+            }`;
+
+        // when
+        const links = await linksOfFile('test/range.generator', text);
+
+        // then
+        expect(links).toEqual([
+            "'i' -> ConstantDefinition de.x.g.i",
+            "'f' -> FunctionDefinition de.x.g.f",
+            "'i' -> NamedVariable i in line 5"
+        ]);
+    });
+
     test('in a loop without a variable after a syntax error, names link or do not link as elsewhere', async () => {
         // given
         const path = 'test/broken-loop.generator';
@@ -489,6 +672,47 @@ describe('given enums and data types', () => {
             "'t' -> (none)",
             "'A' -> ClassDefinition de.x.m.A",
             "'E' -> EnumDefinition de.x.m.E"
+        ]);
+    });
+
+    test.each([
+        ['test/literal.ol', "configure 'A' for 'p' { 'a' := 'e.v'; }"],
+        ['test/literal.generator', "pipeline 'p' [ step { component 'A' { 'a' := 'e.v'; } } ] begin end"],
+        ['test/literal.mll', "specify learning-task { input features 'x' output features 'z' learning from [\"d\"] "
+                             + "serialise to \"m\" } specify model 'A' { 'a' := 'e.v'; }"]
+    ])('the literal of an imported enum is found in %s', async (path, content) => {
+        // given
+        const text = `
+            import "definitions" from 'de.x.m';
+            import "data" from 'test.data';
+            module 'test.literal' { ${content} }`;
+
+        // when
+        const links = await linksOfFile(path, text);
+
+        // then
+        expect(links).toContain("'e.v' -> EnumLiteralDefinition test.data.e.v");
+    });
+
+    test('data can have the name of its enum, and an enum can be imported', async () => {
+        // given
+        const text = `
+            import "data" from 'test.data';
+            module 'test.enum-data' {
+                types:
+                    nominal enum 'colour' ( red, green );
+                data:
+                    data 'colour' of enum 'colour';
+                    data 'wall' of enum 'e';
+            }`;
+
+        // when
+        const links = await linksOfFile('test/enum-data.ddl', text);
+
+        // then
+        expect(links).toEqual([
+            "'colour' -> EnumDefinition test.enum-data.colour",
+            "'e' -> EnumDefinition test.data.e"
         ]);
     });
 

@@ -436,6 +436,18 @@ describe('given the language server', () => {
         expect(licence).toMatch(/^Package: langium\nVersion: 4\.5\.0\nLicence: MIT\n\n/);
     });
 
+    test('the bundle does not contain the export of the models', () => {
+        // when
+        const server = readFileSync(folder.pathOf('server/main.cjs'), 'utf-8');
+        const sbom = readFileSync(folder.pathOf('server.cdx.json'), 'utf-8');
+
+        // then
+        expect(server).toContain('is not allowed in');
+        expect(server).not.toContain('http://www.omg.org/XMI');
+        expect(server).not.toContain('links into a file that is not exported');
+        expect(sbom).not.toContain('typemf');
+    });
+
     test('it reports its version and has no rename', async () => {
         // when
         const initializeResult = await startServer('version');

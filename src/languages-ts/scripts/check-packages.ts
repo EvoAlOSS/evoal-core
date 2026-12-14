@@ -1,17 +1,18 @@
 /**
- * Checks that the npm packages `@evoal/language`, `@evoal/language-node` and `@evoal/models` can be
- *   published and installed, as `scripts/publish.ts` publishes them: copies the three into a temporary
- *   folder with the version `<version of @evoal/language>-check.0`, as `stagePackages` of
+ * Checks that the npm packages `@evoal/models`, `@evoal/language` and `@evoal/language-node` can be
+ *   published and installed, as `scripts/publish.ts` publishes them: copies the three into a
+ *   temporary folder with the version `<version of @evoal/language>-check.0`, as `stagePackages` of
  *   `scripts/packages.ts` does for publishing, packs the copies, installs the archives into an empty
  *   project and imports the packages there. Fails if a package contains a path that it has to leave
  *   out (the browser bundles, the bundled language server and its SBOM), if it lacks its `README.md`,
- *   the licence, `main`, `types` or a path that `files` of its `package.json` names (`checkPacked`, as
- *   `scripts/publish.ts` checks before publishing), if its `package.json` does not name its folder in
- *   the GitHub mirror as its repository, if the installed packages do not refer to each other by this
- *   version, if a source map of an installed package lacks the content of a source, if an import
- *   fails, if `@evoal/models` lacks the namespace of a model, or if an object of definitions does not
- *   contain an object of expressions. The packages have to be built and bundled before. The workspace
- *   stays unchanged.
+ *   the licence, `main`, `types`, a target of `exports` or `bin`, or a path that `files` of its
+ *   `package.json` names (`checkPacked`, as `scripts/publish.ts` checks before publishing), if its
+ *   `package.json` does not name its folder in the GitHub mirror as its repository, if the installed
+ *   packages do not refer to each other by this version, if a source map of an installed package
+ *   lacks the content of a source, if an import fails, if `@evoal/models` lacks the namespace of a
+ *   model, if an object of definitions does not contain an object of expressions, or if the installed
+ *   `evoal-lang` does not export a module. The packages have to be built and bundled before. The
+ *   workspace stays unchanged.
  *
  * Usage: node scripts/check-packages.ts
  */
@@ -35,16 +36,18 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /**
- * Imports the packages and checks that they export their main functions, that `@evoal/models` exports
- *   the namespace of each model and that the factories of two models create objects that contain each
- *   other, as the test of `@evoal/models` does.
+ * Imports the packages and checks that they and `@evoal/language/export` export their main functions,
+ *   that `@evoal/models` exports the namespace of each model and that the factories of two models create
+ *   objects that contain each other, as the test of `@evoal/models` does.
  */
 const IMPORTS = `
 const language = await import('@evoal/language');
+const languageExport = await import('@evoal/language/export');
 const node = await import('@evoal/language-node');
 const models = await import('@evoal/models');
 const functions = {
     createEvoalServices: language.createEvoalServices,
+    exportModels: languageExport.exportModels,
     createDefinitionSource: node.createDefinitionSource,
     startEvoalLanguageServer: node.startEvoalLanguageServer
 };
@@ -82,14 +85,15 @@ try {
     checkRepositories(project);
     checkSourceMaps(project);
     run(process.execPath, ['--input-type=module', '--eval', IMPORTS], project);
+    checkTool(project);
     console.log(`The packages ${PACKAGES.map(published => published.name).join(', ')} ${version} install and load.`);
 } finally {
     rmSync(folder, { recursive: true, force: true });
 }
 
 /**
- * @throws Error If an installed package does not have the version, if `@evoal/language-node` does
- *   not depend on `@evoal/language` of this exact version, or if it has a copy of its own.
+ * @throws Error If an installed package does not have the version, if it does not depend on the other
+ *   packages in this exact version, or if it has its own copy of one.
  */
 function checkInstalled(project: string): void {
     const names = new Set(PACKAGES.map(published => published.name));
@@ -145,6 +149,21 @@ function checkSourceMaps(project: string): void {
         if(incomplete.length > 0) {
             throw new Error(`The source maps ${incomplete.join(', ')} of ${name} lack the content of their sources.`);
         }
+    }
+}
+
+/**
+ * Starts the installed command-line tool `evoal-lang`, as a user of the packages does: it exports a module.
+ *
+ * @throws Error If the tool is not installed or fails, or if the folder lacks the index or the model.
+ */
+function checkTool(project: string): void {
+    writeFileSync(join(project, 'test.dl'), "module 'test' { const real 'x' := 1.0; }");
+    run(join(project, 'node_modules', '.bin', 'evoal-lang'), ['export', 'test.dl', '--output', 'models'], project);
+
+    const missing = ['index.json', '0.xmi', '0.json'].filter(file => !existsSync(join(project, 'models', file)));
+    if(missing.length > 0) {
+        throw new Error(`The installed evoal-lang did not write ${missing.join(', ')}.`);
     }
 }
 

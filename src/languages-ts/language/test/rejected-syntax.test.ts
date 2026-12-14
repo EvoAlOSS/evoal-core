@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { syntaxErrorsOf } from './syntax-errors.js';
+import { Workspace } from './workspace.js';
 
 /**
  * Texts that Xtext rejects. Each case puts its texts into a module at the place of `%s`. The
@@ -12,14 +13,16 @@ interface SyntaxCase {
     module: string;
     accepted: string[];
     rejected: string[];
-    /** Texts that Xtext rejects and the grammar accepts: the validator of #392 MR 3 rejects them. */
-    rejectedByValidator?: string[];
+    /** Numbers with a name that is no SI prefix: the grammar accepts them, and a check rejects them. */
+    unknownPrefixes?: string[];
 }
 
 const PROBLEM = 'specify problem p { search for data x map with f {} and minimise data y ';
 const ALGORITHM = 'configure a for p { ';
 const LEARNING_TASK = 'specify learning-task { input features x output features y '
                       + 'learning from ["d"] serialise to "m" }';
+const DEFINITIONS_IMPORT = "import \"definitions\" from 'a.b.c';";
+const UNQUOTED_IMPORT = 'import "definitions" from a.b.c;';
 
 const CASES: SyntaxCase[] = [
     {
@@ -27,10 +30,18 @@ const CASES: SyntaxCase[] = [
         situation: 'a number',
         fileName: 'test.ddl',
         module: "module test { data: @A { 'a' := %s; } quotient real data 'x'; }",
-        accepted: ['2 E', '1E-7', '1.5e3', '2.', '2.5k', '100µ', '100μ', '2Q', '-4'],
+        accepted: ['2 E', '1E-7', '1E+7', '1.5e3', '2.', '2.5k', '100µ', '100μ', '2Q', '-4'],
         rejected: ['2E', '1.5E', '2E+', '1.5Em'],
-        // Xtext's SiPrefixConverter rejects unknown SI prefixes: the check comes with the validator of #392 MR 3
-        rejectedByValidator: ['100 kg', '2 None', '2 K']
+        // as Xtext's SiPrefixConverter, which gives a syntax error
+        unknownPrefixes: ['100 kg', '2 None', '2 NONE', '2 Kilo', '2 K']
+    },
+    {
+        // #395: the SI symbols are no keywords
+        situation: 'a single letter as a name in an expression',
+        fileName: 'test.ddl',
+        module: "module test { data: @A { 'a' := %s; } quotient real data 'x'; }",
+        accepted: ['2 * k', 'k * 2', 'E + 1', 'c', '1k * k'],
+        rejected: ['k k']
     },
     {
         // whitespace is a space, a tab or a line break, as in Xtext
@@ -53,8 +64,66 @@ const CASES: SyntaxCase[] = [
         situation: 'a name in the DDL',
         fileName: 'test.ddl',
         module: 'module test { data: quotient real data %s; }',
-        accepted: ['x', "'data'", "'cardinal'", 'value', 'tree', 'with'],
+        accepted: ['x', "'data'", "'cardinal'", 'value', 'tree', 'with', 'k', 'c'],
         rejected: ['data', '^data', '^x', 'cardinal']
+    },
+    {
+        // #397: the keywords of one language are names in the others
+        situation: 'a name in the OL',
+        fileName: 'test.ol',
+        module: "module test { configure 'a' for 'p' { %s := %s; } }",
+        accepted: ['real', 'ordinal', 'enum', 'type', 'abstract', 'def'],
+        rejected: ['specify']
+    },
+    {
+        // #397: the keywords of one language are names in the others
+        situation: 'a name in the generator language',
+        fileName: 'test.generator',
+        module: 'module test { pipeline %s [ ] begin end }',
+        accepted: ['real', 'ordinal', 'enum', 'type', 'abstract', 'def'],
+        rejected: ['pipeline']
+    },
+    {
+        // #398 and #399: former keywords and the scales of the DDL are names
+        situation: 'a name in the DL',
+        fileName: 'test.dl',
+        module: 'module test { type %s { %s : real; } }',
+        accepted: ['value', 'tree', 'with', 'constraints', 'cardinal', 'quotient'],
+        rejected: ['type']
+    },
+    {
+        // #398: former keywords are names
+        situation: 'the name of a generator module and its pipeline',
+        fileName: 'test.generator',
+        module: 'module %s { pipeline %s [ ] begin end }',
+        accepted: ['value', 'tree'],
+        rejected: ['pipeline']
+    },
+    {
+        // #398: former keywords are names
+        situation: 'the names of a problem',
+        fileName: 'test.ol',
+        module: 'module %s { specify problem %s { search for data %s map with %s { %s := 1.0; } '
+                + 'and minimise data %s } }',
+        accepted: ['value', 'tree'],
+        rejected: ['specify']
+    },
+    {
+        // #398: former keywords are names
+        situation: 'the names of an MLL module',
+        fileName: 'test.mll',
+        module: 'module %s { specify learning-task { input features %s output features %s '
+                + 'learning from ["a"] serialise to "b" } specify model %s { %s := 1.0; } }',
+        accepted: ['value', 'tree'],
+        rejected: ['model']
+    },
+    {
+        // #395: the SI symbols are no keywords
+        situation: 'single letters as the names of a type, an enum and their parts',
+        fileName: 'test.dl',
+        module: 'module test { %s }',
+        accepted: ['nominal enum c ( a, c, E ); type k { y : real := 1E-7; p : enum c := c.a; }'],
+        rejected: ['nominal enum c ( ^a );']
     },
     {
         // #399: an enum is nominal or ordinal
@@ -77,7 +146,12 @@ const CASES: SyntaxCase[] = [
         situation: 'a definition of the DDL',
         fileName: 'test.ddl',
         module: 'module test { %s }',
-        accepted: ["types: quotient type 't';", "data: quotient real data 'x';"],
+        accepted: [
+            "types: quotient type 't';",
+            "types: cardinal type 't';",
+            "data: quotient real data 'x';",
+            "data: cardinal real data 'x';"
+        ],
         rejected: [
             "types: quotient type 't' with constraints: 1.0 > 0.0; ;",
             "types: nominal enum 'e' ('a') with constraints: 1.0 > 0.0; ;",
@@ -181,6 +255,38 @@ const CASES: SyntaxCase[] = [
         ]
     },
     {
+        // #401: an import is the same in every language
+        situation: 'an import in a DL file',
+        fileName: 'test.dl',
+        module: '%s module test { }',
+        accepted: [DEFINITIONS_IMPORT],
+        rejected: [UNQUOTED_IMPORT]
+    },
+    {
+        // #401: an import is the same in every language
+        situation: 'an import in a generator file',
+        fileName: 'test.generator',
+        module: '%s module test { pipeline p [ ] begin end }',
+        accepted: [DEFINITIONS_IMPORT],
+        rejected: [UNQUOTED_IMPORT]
+    },
+    {
+        // #401: an import is the same in every language
+        situation: 'an import in an OL file',
+        fileName: 'test.ol',
+        module: '%s module test { }',
+        accepted: [DEFINITIONS_IMPORT],
+        rejected: [UNQUOTED_IMPORT]
+    },
+    {
+        // #401: an import is the same in every language
+        situation: 'an import in an MLL file',
+        fileName: 'test.mll',
+        module: `%s module test { ${LEARNING_TASK} specify model m { } }`,
+        accepted: [DEFINITIONS_IMPORT],
+        rejected: [UNQUOTED_IMPORT]
+    },
+    {
         // #402: enum data has neither a representation nor a scale
         situation: 'data of an enum',
         fileName: 'test.ddl',
@@ -251,16 +357,29 @@ const CASES: SyntaxCase[] = [
     }
 ];
 
-describe.each(CASES)('given $situation', ({ fileName, module, accepted, rejected, rejectedByValidator }) => {
+describe.each(CASES)('given $situation', ({ fileName, module, accepted, rejected, unknownPrefixes = [] }) => {
     test.each(accepted)('%s has no syntax error', text => {
-        expect(syntaxErrorsOf(fileName, module.replace('%s', () => text))).toEqual([]);
+        expect(syntaxErrorsOf(fileName, module.replaceAll('%s', () => text))).toEqual([]);
     });
 
     test.each(rejected)('%s is a syntax error', text => {
-        expect(syntaxErrorsOf(fileName, module.replace('%s', () => text))).not.toEqual([]);
+        expect(syntaxErrorsOf(fileName, module.replaceAll('%s', () => text))).not.toEqual([]);
     });
 
-    for(const text of rejectedByValidator ?? []) {
-        test.todo(`${text} is an error of the validator (#392 MR 3)`);
-    }
+    test.each(unknownPrefixes)('%s has an unknown SI prefix', async number => {
+        // given
+        const text = module.replaceAll('%s', () => number);
+        const workspace = new Workspace().write({ [fileName]: text });
+
+        // when
+        const syntaxErrors = syntaxErrorsOf(fileName, text);
+        const diagnostics = await workspace.validate(fileName);
+        const prefixErrors = diagnostics.map(diagnostic => String(diagnostic.message))
+                                        .filter(message => message.startsWith('Unknown SI prefix '));
+
+        // then
+        const [, prefix] = number.split(' ');
+        expect(syntaxErrors).toEqual([]);
+        expect(prefixErrors).toEqual([expect.stringContaining(`Unknown SI prefix '${prefix}'.`)]);
+    });
 });

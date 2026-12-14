@@ -7,6 +7,21 @@ import yauzl from 'yauzl';
 
 export { JAR_SCHEME };
 
+/**
+ * How many tables of contents are read at the same time. Each read keeps its jar open, and a process can only
+ *   open a limited number of files.
+ */
+const MAX_READS = 16;
+
+/** The codes of the errors of a process or a system that has too many open files. */
+const TOO_MANY_FILES: ReadonlySet<string | undefined> = new Set(['EMFILE', 'ENFILE']);
+
+/** How many tables of contents are read now. */
+let reads = 0;
+
+/** The reads that wait until another one ends, in their order. */
+const waitingReads: (() => void)[] = [];
+
 /** The extensions of the files that an import can name, with their dot, e.g. `.dl`. */
 const IMPORTABLE_EXTENSIONS = [...IMPORT_EXTENSIONS.values()].map(extension => `.${extension}`);
 
@@ -59,7 +74,7 @@ export function jarEntryOf(uri: URI): JarEntry | undefined {
  *   unreadable or corrupt holds no files.
  */
 export class JarSource implements DefinitionSource {
-    /** The paths of the DL, DDL and OL files in the jar, read when the first file is searched. */
+    /** The paths of the DL, DDL and OL files in the jar, read when the first file is searched or by {@link read}. */
     private entries: Promise<ReadonlySet<string>> | undefined;
     private readonly jar: string;
 
@@ -77,8 +92,7 @@ export class JarSource implements DefinitionSource {
      * @returns The file, or `undefined` if the jar does not hold it.
      */
     async find(path: string): Promise<DefinitionFile | undefined> {
-        this.entries ??= importableEntriesOf(this.jar);
-        const entries = await this.entries;
+        const entries = await this.read();
         if(!entries.has(path)) {
             return undefined;
         }
@@ -88,6 +102,49 @@ export class JarSource implements DefinitionSource {
 
         return { uri, text: () => readText(jar, path) };
     }
+
+    /**
+     * Reads the jar's table of contents, unless it is read already. A caller that searches several jars
+     *   calls it for all of them, so that up to {@link MAX_READS} are read at the same time.
+     *
+     * @returns The paths of the DL, DDL and OL files in the jar, none if the jar is missing, unreadable or
+     *   corrupt.
+     * @throws Error If too many files are open. The next call reads the jar again.
+     */
+    read(): Promise<ReadonlySet<string>> {
+        this.entries ??= inTurn(() => importableEntriesOf(this.jar)).catch((error: unknown) => {
+            this.entries = undefined;
+
+            throw error;
+        });
+
+        return this.entries;
+    }
+}
+
+/**
+ * Reads when fewer than {@link MAX_READS} other reads run, the reads that came before first.
+ *
+ * @returns What the read returns.
+ */
+async function inTurn<T>(read: () => Promise<T>): Promise<T> {
+    if(reads < MAX_READS) {
+        reads++;
+    } else {
+        // the read that ends leaves its place to this one
+        await new Promise<void>(resolve => waitingReads.push(resolve));
+    }
+
+    try {
+        return await read();
+    } finally {
+        const next = waitingReads.shift();
+        if(next === undefined) {
+            reads--;
+        } else {
+            next();
+        }
+    }
 }
 
 /**
@@ -95,6 +152,7 @@ export class JarSource implements DefinitionSource {
  *
  * @returns The paths of the DL, DDL and OL files in the jar, none if the jar is missing,
  *   unreadable or corrupt.
+ * @throws Error If too many files are open, which says nothing about the jar.
  */
 async function importableEntriesOf(jar: string): Promise<ReadonlySet<string>> {
     const entries = new Set<string>();
@@ -105,7 +163,11 @@ async function importableEntriesOf(jar: string): Promise<ReadonlySet<string>> {
                 entries.add(entry.fileName);
             }
         }
-    } catch {
+    } catch(error) {
+        if(TOO_MANY_FILES.has((error as NodeJS.ErrnoException).code)) {
+            throw error;
+        }
+
         return new Set();
     }
 

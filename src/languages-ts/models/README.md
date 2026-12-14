@@ -6,7 +6,8 @@ expressions, types, DL, DDL, OL, execution, generator and MLL. TypeMF generates 
 `.ecore` files of `de.evoal.languages.models`. Each model is a namespace of its own, e.g.
 `definitions.DefinitionsPackageImpl.eINSTANCE` or `expressions.ExpressionsPackageImpl`. The package
 imports neither Node nor VS Code, so it also runs in a browser, and depends on neither
-`@evoal/language` nor `@evoal/language-node`.
+`@evoal/language` nor `@evoal/language-node`. `@evoal/language` uses it to export the models of a
+configuration as XMI.
 
 ## Installing
 

@@ -5,11 +5,11 @@ import {
     isLeafCstNode,
     type AstNode,
     type LangiumCoreServices,
-    type LeafCstNode,
     type ValidationAcceptor,
     type ValidationChecks
 } from 'langium';
 
+import { rangeOf } from './checks/ranges.js';
 import type {
     AttributeDefinition,
     ClassDefinition,
@@ -354,18 +354,4 @@ function hasCyclicSupertypes(type: ClassDefinition): boolean {
 function quoted(names: readonly string[]): string {
     return names.map(name => `'${name}'`)
                 .join(', ');
-}
-
-/**
- * @returns The range of the characters of the leaf from the offset in its text on, e.g. of an
- *   escape. A string can span lines.
- */
-function rangeOf(leaf: LeafCstNode, offset: number, length: number): LeafCstNode['range'] {
-    const textDocument = AstUtils.getDocument(leaf.astNode).textDocument;
-    const start = leaf.offset + offset;
-
-    return {
-        start: textDocument.positionAt(start),
-        end: textDocument.positionAt(start + length)
-    };
 }

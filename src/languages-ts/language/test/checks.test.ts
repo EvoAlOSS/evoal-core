@@ -436,3 +436,63 @@ describe('given literals', () => {
         expect(diagnostics).toEqual([]);
     });
 });
+
+describe('given characters that XML does not allow', () => {
+    /**
+     * @returns The message for the character with the code.
+     */
+    function notAllowed(code: string, kind = 'a string'): string {
+        return `error: The character U+${code} is not allowed in ${kind}, since the models of EvoAl are stored as XML.`;
+    }
+
+    test.each([
+        ['the escape \\b', 'a\\bc', ['0008']],
+        ['the escape \\f', '\\f', ['000C']],
+        ['the escape \\u0001', 'a\\u0001', ['0001']],
+        ['the escape \\uffff', '\\uffff', ['FFFF']],
+        ['one half of a surrogate pair', '\\uD83D!', ['D83D']],
+        ['a directly written control character', 'a\u0002b', ['0002']],
+        ['two of them', '\\b\\\\b\\u001B', ['0008', '001B']]
+    ])('%s in a string is an error', async (_, content, codes) => {
+        // when
+        const diagnostics = await diagnosticsOf('characters/test.dl', definitions(`const string 'v' := "${content}";`));
+
+        // then
+        expect(diagnostics).toEqual(codes.map(code => notAllowed(code)));
+    });
+
+    test('the error is at the escape', async () => {
+        // given
+        const text = 'module \'test\' {\n    const string \'v\' := "ab\\u0001c";\n}';
+
+        // when
+        const [diagnostic] = await workspace.write({ 'position/test.dl': text }).validate('position/test.dl');
+
+        // then
+        expect(diagnostic.range).toEqual({ start: { line: 1, character: 27 }, end: { line: 1, character: 33 } });
+    });
+
+    test('a directly written control character in a quoted name is an error at each use', async () => {
+        // given
+        const text = definitions("const real 'a\u0007' := 1.0; const real 'b' := 'a\u0007';");
+
+        // when
+        const diagnostics = await diagnosticsOf('characters/test.dl', text);
+
+        // then
+        expect(diagnostics).toEqual([notAllowed('0007', 'a name'), notAllowed('0007', 'a name')]);
+    });
+
+    test.each([
+        ['tabs and line breaks', '\\t\\n\\r\t\n'],
+        ['umlauts', 'ä\\u00e4'],
+        ['characters outside the basic plane', '\u{1f600}\\uD83D\\uDE00'],
+        ['a backslash before a letter', '\\\\b\\\\u0001']
+    ])('%s have no error', async (_, content) => {
+        // when
+        const diagnostics = await diagnosticsOf('characters/test.dl', definitions(`const string 'v' := "${content}";`));
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+});

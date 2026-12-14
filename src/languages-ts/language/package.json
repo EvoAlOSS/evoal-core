@@ -15,6 +15,18 @@
     "type": "module",
     "main": "./out/index.js",
     "types": "./out/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./out/index.d.ts",
+            "default": "./out/index.js"
+        },
+        "./export": {
+            "types": "./out/export/index.d.ts",
+            "default": "./out/export/index.js"
+        },
+        "./package.json": "./package.json",
+        "./syntaxes/*": "./syntaxes/*"
+    },
     "files": [
         "out",
         "!out/browser",
@@ -25,9 +37,12 @@
         "build": "npm run generate && tsc -p tsconfig.build.json",
         "lint": "tsc --noEmit && eslint .",
         "test": "vitest run",
-        "bundle": "esbuild src/index.ts --bundle --platform=browser --format=esm --log-level=warning --outfile=out/browser/index.js"
+        "bundle": "esbuild src/index.ts src/export/index.ts --bundle --platform=browser --format=esm --log-level=warning --outdir=out/browser"
     },
     "dependencies": {
+        "@evoal/models": "2027.4.0",
+        "@typemf/core": "0.13.0",
+        "@typemf/xmi": "0.13.0",
         "langium": "4.5.0"
     },
     "devDependencies": {

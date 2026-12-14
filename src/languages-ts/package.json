@@ -3,9 +3,9 @@
     "private": true,
     "type": "module",
     "workspaces": [
+        "models",
         "language",
-        "language-node",
-        "models"
+        "language-node"
     ],
     "scripts": {
         "build": "npm run build --workspaces",

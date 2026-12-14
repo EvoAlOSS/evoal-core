@@ -174,6 +174,21 @@ describe('given the jars of an installation', () => {
         expect(found).toBe(expected);
     });
 
+    test('a file in several jars is found in the first one, also if this jar is read more slowly', async () => {
+        // given
+        const manyFiles = Object.fromEntries(Array.from({ length: 2000 }, (_, index) => [`de/y/m${index}.dl`, '']));
+        await folder.writeJar('several/modules/first.jar', { ...manyFiles, [PATH]: "module 'de.x.m' {}" });
+        await folder.writeJar('several/modules/second.jar', { [PATH]: "module 'de.x.m' {}" });
+        await folder.writeJar('several/plugins/a/a.jar', { [PATH]: "module 'de.x.m' {}" });
+        const firstJar = folder.pathOf('several/modules/first.jar');
+
+        // when
+        const found = await find({ home: folder.pathOf('several') }, PATH, 'one/test.dl');
+
+        // then
+        expect(found).toBe(jarEntryUri(firstJar, PATH).toString());
+    });
+
     test('a file that is nowhere is not found', async () => {
         // given
         const searchPath = folder.pathOf('search-path');

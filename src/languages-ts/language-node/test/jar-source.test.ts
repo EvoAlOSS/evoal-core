@@ -1,6 +1,7 @@
 import type { DefinitionFile } from '@evoal/language';
 import { URI } from 'langium';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
+import yauzl from 'yauzl';
 
 import { JAR_SCHEME, jarEntryOf, jarEntryUri, JarSource } from '../src/index.js';
 import { TestFolder } from './files.js';
@@ -103,6 +104,56 @@ describe('given a jar that holds no file of an import', () => {
         // then
         expect(file).toBeUndefined();
         expect(manifest).toBeUndefined();
+    });
+});
+
+describe('given many jars that are read at the same time', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    test('at most 16 jars are open, and the others follow in their order', async () => {
+        // given
+        const jars = Array.from({ length: 40 }, (_, index) => folder.pathOf(`missing-${index}.jar`));
+        const opened: string[] = [];
+        const ends: (() => void)[] = [];
+        vi.spyOn(yauzl, 'openPromise').mockImplementation(jar => new Promise((_, reject) => {
+            opened.push(jar);
+            ends.push(() => reject(new Error('The jar is missing.')));
+        }));
+
+        // when
+        const reads = jars.map(jar => new JarSource(jar).read());
+        const openedAtOnce = [...opened];
+        ends[3]();
+        await reads[3];
+        const openedAfterOne = [...opened];
+        for(let index = 0; index < jars.length; index++) {
+            await vi.waitFor(() => expect(ends.length).toBeGreaterThan(index));
+            ends[index]();
+        }
+
+        const entries = await Promise.all(reads);
+
+        // then
+        expect(openedAtOnce).toEqual(jars.slice(0, 16));
+        expect(openedAfterOne).toEqual(jars.slice(0, 17));
+        expect(opened).toEqual(jars);
+        expect(entries.every(({ size }) => size === 0)).toBe(true);
+    });
+
+    test.each(['EMFILE', 'ENFILE'])('a jar is not empty after the error %s, and is read again', async code => {
+        // given
+        const error = Object.assign(new Error(`${code}: too many open files`), { code });
+        vi.spyOn(yauzl, 'openPromise').mockRejectedValueOnce(error);
+        const source = new JarSource(folder.pathOf('core.jar'));
+
+        // when
+        const failed = source.find(PATH);
+
+        // then
+        await expect(failed).rejects.toThrow(`${code}: too many open files`);
+        expect(await source.find(PATH)).toBeDefined();
     });
 });
 

@@ -40,7 +40,7 @@
 #   (language-server/main.cjs), for the dependency scanning of its npm
 #   packages and for languages-ts:publish. The server reports the Maven version
 #   of the pipeline (MAVEN_VERSION). languages-ts:publish publishes the npm
-#   packages @evoal/language, @evoal/language-node and @evoal/models to the npm
+#   packages @evoal/models, @evoal/language and @evoal/language-node to the npm
 #   registry of this project: from develop as <version>-dev.<pipeline number>
 #   with the dist-tag ci and then moves the dist-tag develop to it unless
 #   develop names a newer pipeline, from tags with the version of the tag as
@@ -320,8 +320,8 @@ dsl:deploy:
 ##   licences and the SBOM of its npm packages. The server
 ##   reports the Maven version of the pipeline
 ##   (EVOAL_SERVER_VERSION). With the tests, it also packs the
-##   npm packages, installs them into an empty project and
-##   imports them (check-packages).
+##   npm packages, installs them into an empty project,
+##   imports them and starts evoal-lang (check-packages).
 ##
 ## Situations
 ##   - feature branch, draft and merge request pipelines that
@@ -726,8 +726,8 @@ publish:github:
     - ci/publish-github-release.sh "$CI_COMMIT_TAG" release_notes.md
 
 #############################################################
-## Publish the npm packages @evoal/language,
-##   @evoal/language-node and @evoal/models, which
+## Publish the npm packages @evoal/models, @evoal/language
+##   and @evoal/language-node in this order, which
 ##   languages-ts:build built, to the npm registry of this
 ##   project (scripts/publish.ts in src/languages-ts): from
 ##   develop as <release version of
@@ -736,8 +736,8 @@ publish:github:
 ##   tags with the version of the tag and the dist-tag
 ##   latest. A tag that is not a plain release version
 ##   N.N.N, or that differs from MAVEN_VERSION, fails the job
-##   on purpose: it publishes nothing. @evoal/language-node
-##   depends on @evoal/language of the same exact version.
+##   on purpose: it publishes nothing. The packages depend on
+##   each other in the same exact version.
 ##   The script publishes copies of the packages from a
 ##   temporary folder, and nothing if a packed copy lacks a
 ##   file that its package.json names or contains one that it

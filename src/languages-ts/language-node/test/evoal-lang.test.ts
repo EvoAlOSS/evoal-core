@@ -1,0 +1,318 @@
+import { execFile, execFileSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+
+import type { ExportedIndex } from '../src/cli/exported-folder.js';
+import { TestFolder } from './files.js';
+
+/** The tool as `npm run build` writes it. */
+const TOOL = join(dirname(fileURLToPath(import.meta.url)), '../out/cli/main.js');
+
+/** How long a start of the tool may take, in milliseconds. */
+const TIMEOUT = 20_000;
+
+/** What the tool printed, and its exit code. */
+interface Result {
+    readonly code: number;
+    readonly stderr: string;
+    readonly stdout: string[];
+}
+
+let folder: TestFolder;
+
+beforeAll(async () => {
+    folder = new TestFolder();
+    folder.write({
+        'work/valid.dl': `
+            import "definitions" from 'de.x.m';
+            module 'valid' { type 'T' extends 'A' {} }`,
+        'work/search.dl': [
+            "import \"definitions\" from 'lib.wrong';",
+            "module 'search' {",
+            "    const real 'b' := \"text\"; const int 'a' := true;",
+            '}'
+        ].join('\n'),
+        'work/lib/wrong.dl': "module 'wrong' { const string 'c' := 1; }",
+        'work/shared.dl': "import \"definitions\" from 'both'; module 'shared' { type 'T' extends 'First' {} }",
+        'work/warning.dl': `
+            import "definitions" from 'de.x.w';
+            module 'warning' {
+                type 'T' { 'a' : optional real := 1.0; }
+                const int 'i' := 3 / 2;
+            }`,
+        'work/text.txt': '',
+        'first/both.dl': "module 'both' { type 'First' {} }",
+        'second/both.dl': "module 'both' { type 'Second' {} }",
+        'outside/main.dl': "import \"definitions\" from 'local'; module 'main' { type 'T' extends 'Local' {} }",
+        'work/local.dl': "module 'local' { type 'Local' {} }",
+        'work/unreadable/secret.dl': "module 'secret' {}",
+        'work/full/note.txt': 'stays'
+    });
+    mkdirSync(folder.pathOf('empty'));
+    await folder.writeJar('home/modules/core.jar', {
+        'de/x/m.dl': "module 'de.x.m' { type 'A' {} }",
+        'de/x/w.dl': "module 'de.x.w' { type 'W' { 'a' : optional real := 1.0; } }"
+    });
+    await folder.writeJar('home/plugins/p/p.jar', { 'de/x/p.dl': "module 'de.x.p' { const real 'v' := \"text\"; }" });
+});
+
+afterAll(() => {
+    folder.remove();
+});
+
+/**
+ * Starts the tool in a process of its own, with the folder `work` of the test folder as its current folder.
+ */
+function run(...args: string[]): Promise<Result> {
+    return new Promise(resolve => {
+        execFile(process.execPath, [TOOL, ...args], { cwd: folder.pathOf('work') }, (error, stdout, stderr) => {
+            const code = error === null ? 0 : Number(error.code);
+            resolve({ code, stderr, stdout: stdout.split('\n').filter(line => line !== '') });
+        });
+    });
+}
+
+describe('given a configuration to check', () => {
+    test('one without errors prints nothing, its imports come from the installation', async () => {
+        // when
+        const result = await run('check', 'valid.dl', '--home', folder.pathOf('home'));
+
+        // then
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+    }, TIMEOUT);
+
+    test('without an installation, only the folders are searched', async () => {
+        // when
+        const { code, stdout } = await run('check', 'valid.dl');
+
+        // then
+        expect(code).toBe(1);
+        expect(stdout[0]).toMatch(/^valid\.dl:2:\d+: error: The module 'de\.x\.m' /);
+    }, TIMEOUT);
+
+    test('errors in the file and in an imported file are sorted by file, line and column', async () => {
+        // when
+        const { code, stderr, stdout } = await run('check', 'search.dl');
+
+        // then
+        expect(stdout).toEqual([
+            "lib/wrong.dl:1:38: error: 'c' expects a string, but the value is a number.",
+            "search.dl:3:23: error: 'b' expects a real, but the value is the string \"text\".",
+            "search.dl:3:48: error: 'a' expects an int, but the value is a boolean."
+        ]);
+        expect({ code, stderr }).toEqual({ code: 1, stderr: '' });
+    }, TIMEOUT);
+
+    test('an error in a file of a jar is printed with the jar and the path in it', async () => {
+        // given
+        folder.write({ 'work/plugin.dl': "import \"definitions\" from 'de.x.p'; module 'plugin' {}" });
+
+        // when
+        const { code, stdout } = await run('check', 'plugin.dl', '--home', '../home');
+
+        // then
+        const jar = folder.pathOf('home/plugins/p/p.jar');
+        expect(stdout).toEqual([
+            `${jar}!/de/x/p.dl:1:37: error: 'v' expects a real, but the value is the string "text".`
+        ]);
+        expect(code).toBe(1);
+    }, TIMEOUT);
+
+    test.skipIf(process.platform === 'win32')('an installation can have more jars than files can be open', async () => {
+        // given
+        const module = { 'de/x/m.dl': "module 'de.x.m' { type 'A' {} }" };
+        for(let index = 0; index < 100; index++) {
+            await folder.writeJar(`many/modules/${String(index).padStart(3, '0')}.jar`, index === 99 ? module : {});
+        }
+
+        // when
+        const command = 'ulimit -n 64 && exec "$0" "$@"';
+        const args = [TOOL, 'check', 'valid.dl', '--home', '../many'];
+        const output = execFileSync('sh', ['-c', command, process.execPath, ...args], {
+            cwd: folder.pathOf('work'),
+            encoding: 'utf-8'
+        });
+
+        // then
+        expect(output).toBe('');
+    }, TIMEOUT);
+
+    test('a warning is no error, and warnings of jars and information are not printed', async () => {
+        // when
+        const { code, stdout } = await run('check', 'warning.dl', '--home', '../home');
+
+        // then
+        expect(stdout).toEqual([
+            "warning.dl:4:34: warning: The optional attribute 'a' has a default value, which is used when no value "
+            + 'is given.'
+        ]);
+        expect(code).toBe(0);
+    }, TIMEOUT);
+
+    test('the folders of --search-path are searched in their order', async () => {
+        // when
+        const first = await run('check', 'shared.dl', '--search-path', '../first', '--search-path', '../second');
+        const second = await run('check', 'shared.dl', '--search-path', '../second', '--search-path', '../first');
+
+        // then
+        expect(first).toEqual({ code: 0, stderr: '', stdout: [] });
+        expect(second.code).toBe(1);
+        expect(second.stdout).toHaveLength(1);
+        expect(second.stdout[0]).toContain('First');
+    }, 2 * TIMEOUT);
+
+    test('a file outside the current folder finds its imports in the current folder', async () => {
+        // when
+        const result = await run('check', '../outside/main.dl');
+
+        // then
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+    }, TIMEOUT);
+});
+
+describe('given a configuration to export', () => {
+    test('the output folder has its files, and the missing folders above it are created', async () => {
+        // when
+        const result = await run('export', 'valid.dl', '--home', '../home', '--output', '../output/valid');
+
+        // then
+        const index = JSON.parse(readFileSync(folder.pathOf('output/valid/index.json'), 'utf-8')) as ExportedIndex;
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+        const names = readdirSync(folder.pathOf('output/valid'));
+        expect(names).toEqual(['0.json', '0.xmi', '1.json', '1.xmi', 'index.json']);
+        expect(index.files.map(({ source }) => source)).toEqual([
+            `jar:file:${folder.pathOf('home/modules/core.jar')}!/de/x/m.dl`,
+            `file:${folder.pathOf('work/valid.dl')}`
+        ]);
+    }, TIMEOUT);
+
+    test('an empty output folder can be used', async () => {
+        // when
+        const { code } = await run('export', 'local.dl', '--output', folder.pathOf('empty'));
+
+        // then
+        expect(code).toBe(0);
+        expect(existsSync(folder.pathOf('empty/index.json'))).toBe(true);
+    }, TIMEOUT);
+
+    test('one with errors prints them and writes nothing', async () => {
+        // when
+        const { code, stdout } = await run('export', 'search.dl', '--output', '../output/errors');
+
+        // then
+        expect(code).toBe(1);
+        expect(stdout).toHaveLength(3);
+        expect(existsSync(folder.pathOf('output/errors'))).toBe(false);
+    }, TIMEOUT);
+
+    test('an output folder with files in it stays as it is', async () => {
+        // when
+        const { code, stderr } = await run('export', 'valid.dl', '--home', '../home', '--output', 'full');
+
+        // then
+        expect(code).toBe(2);
+        expect(stderr).toBe('evoal-lang: The output folder full is not empty.\n');
+        expect(readdirSync(folder.pathOf('work/full'))).toEqual(['note.txt']);
+    }, TIMEOUT);
+});
+
+describe('given the option --help', () => {
+    test.each([
+        ['alone', ['--help']],
+        ['with a command and no file', ['check', '--help']],
+        ['with a complete call', ['export', 'local.dl', '--output', '../output/help', '--help']],
+        ['with wrong arguments', ['build', '--hom', '--output', '--help']]
+    ])('%s, it only prints how the tool is called', async (_, args) => {
+        // when
+        const result = await run(...args);
+
+        // then
+        expect(result).toEqual({
+            code: 0,
+            stderr: '',
+            stdout: [
+                'Usage:',
+                '  evoal-lang check <file> [--home <folder>] [--search-path <folder>]...',
+                '  evoal-lang export <file> --output <folder> [--home <folder>] [--search-path <folder>]...',
+                '  evoal-lang --help'
+            ]
+        });
+        expect(existsSync(folder.pathOf('output/help'))).toBe(false);
+    }, TIMEOUT);
+});
+
+describe('given wrong arguments', () => {
+    test('an empty output folder name does not write into the current folder', async () => {
+        // given
+        folder.write({ 'work/index.json': 'stays' });
+        const before = readdirSync(folder.pathOf('work'));
+
+        // when
+        const { code, stderr, stdout } = await run('export', 'local.dl', '--output', '');
+
+        // then
+        expect(stderr).toContain('evoal-lang: The folder of --output is empty.\n');
+        expect({ code, stdout }).toEqual({ code: 2, stdout: [] });
+        expect(readdirSync(folder.pathOf('work'))).toEqual(before);
+        expect(readFileSync(folder.pathOf('work/index.json'), 'utf-8')).toBe('stays');
+    }, TIMEOUT);
+
+    test.each([
+        ['a missing file', ['check', 'missing.dl'], 'The file missing.dl cannot be read.'],
+        ['a folder as the file', ['check', 'lib'], 'The file lib cannot be read.'],
+        ['a file of another language', ['check', 'text.txt'],
+         "text.txt has no extension of EvoAl's languages."],
+        ['an installation without modules', ['check', 'valid.dl', '--home', '../first'],
+         'The folder ../first of --home is no installation of EvoAl: it has no folder modules.'],
+        ['a missing folder of the search path', ['check', 'valid.dl', '--search-path', 'nowhere'],
+         'The folder nowhere of --search-path is missing or no folder.'],
+        ['a file as the output folder', ['export', 'valid.dl', '--output', 'text.txt'],
+         'The output text.txt is no folder or cannot be read.']
+    ])('%s is named', async (_, args, message) => {
+        // when
+        const { code, stderr, stdout } = await run(...args);
+
+        // then
+        expect(stderr).toContain(message);
+        expect(stderr).not.toContain('Usage:');
+        expect({ code, stdout }).toEqual({ code: 2, stdout: [] });
+    }, TIMEOUT);
+
+    // root reads every file, e.g. in the CI image
+    test.skipIf(process.getuid?.() === 0)('a file without the right to read it is named', async () => {
+        // given
+        chmodSync(folder.pathOf('work/unreadable/secret.dl'), 0o000);
+
+        // when
+        const { code, stderr } = await run('check', 'unreadable/secret.dl');
+
+        // then
+        expect(code).toBe(2);
+        expect(stderr).toBe('evoal-lang: The file unreadable/secret.dl cannot be read.\n');
+    }, TIMEOUT);
+
+    test.each([
+        ['no command', [], 'The command is missing.'],
+        ['an unknown command', ['build', 'valid.dl'], "Unknown command 'build'."],
+        ['no file', ['check'], 'The file is missing.'],
+        ['two files', ['check', 'valid.dl', 'search.dl'], "Only one file can be given, but there is also 'search.dl'."],
+        ['an empty file', ['check', ''], 'The file is empty.'],
+        ['an empty installation', ['check', 'valid.dl', '--home', ''], 'The folder of --home is empty.'],
+        ['an empty folder of the search path', ['check', 'valid.dl', '--search-path', '../first', '--search-path', ''],
+         'A folder of --search-path is empty.'],
+        ['an unknown option', ['check', 'valid.dl', '--hom', 'x'], "Unknown option '--hom'"],
+        ['an export without an output folder', ['export', 'valid.dl'], 'The command export needs --output.'],
+        ['a check with an output folder', ['check', 'valid.dl', '--output', 'x'], 'Only export has --output.']
+    ])('%s prints how the tool is called', async (_, args, message) => {
+        // when
+        const { code, stderr, stdout } = await run(...args);
+
+        // then
+        expect(stderr).toContain(`evoal-lang: ${message}`);
+        expect(stderr).toContain('Usage:\n  evoal-lang check <file>');
+        expect({ code, stdout }).toEqual({ code: 2, stdout: [] });
+    }, TIMEOUT);
+});

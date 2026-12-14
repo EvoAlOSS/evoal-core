@@ -4,13 +4,15 @@ This npm workspace holds the Langium language packages of EvoAl. Xtext stays the
 runtime, the packages serve the editor and the checks.
 
 - `@evoal/language` (folder `language/`): the grammars of DL, DDL, OL, generator and MLL, the
-  linking of their names, the evaluation of expressions, the types, the checks and the completion.
-  It imports neither Node nor VS Code.
-- `@evoal/language-node` (folder `language-node/`): the language server, and the files of imported
-  modules from folders and from the jars of an installation. It runs in Node.
+  linking of their names, the evaluation of expressions, the types, the checks, the completion and
+  the export of the models as XMI (`@evoal/language/export`). It imports neither Node nor VS Code.
+- `@evoal/language-node` (folder `language-node/`): the language server, the command-line tool
+  `evoal-lang`, and the files of imported modules from folders and from the jars of an installation.
+  It runs in Node.
 - `@evoal/models` (folder `models/`): the classes of the language models for TypeMF, generated from
   the `.ecore` files of `de.evoal.languages.models`. It imports neither Node nor VS Code, and
-  depends on neither of the other two packages.
+  depends on neither of the other two packages. `@evoal/language` uses it for the export, so it is
+  built and published first.
 
 ## Grammars
 
@@ -116,9 +118,12 @@ when a DSL file or a folder is created or deleted, not when another file changes
 the output of a run. An open document is checked again when a file changes that it imports, directly
 or through other files: `ea.ol` can use the problem of `problem.ol`, whose data is in `search.ddl`.
 
-The table of contents of a jar is read once, to know the paths of its DL, DDL and OL files. A file in
-it is read only when its text is needed: each read opens the jar again and finds the entry, so that
-no jar stays open. A missing, unreadable or corrupt jar holds no files.
+The table of contents of a jar is read once, to know the paths of its DL, DDL and OL files. Those of
+all jars of an installation are read when the first file is searched in them, at most 16 at the same
+time, and a file that several jars hold comes from the first one in the order of their paths. A file
+in it is read only when its text is needed: each read opens the jar again and finds the entry, so
+that no jar stays open. A missing, unreadable or corrupt jar holds no files. If the process has too
+many open files to read a jar, the search fails instead.
 
 The language server reads these settings for each workspace folder (see "Language server"). The
 VS Code extension has only the array `evoal.search-path` until its update, which moves its values to
@@ -159,6 +164,9 @@ name can be the misspelled one of the attribute.
   - A string has only the escapes `\b`, `\t`, `\n`, `\f`, `\r`, `\"`, `\'`, `\\` and `\u` with four
     hexadecimal digits.
   - A real number, with its SI prefix, is in the range of a `double` of Java.
+- A string and a quoted name have no character that XML 1.0 does not allow, since the models are
+  exported as XML (`src/checks/character-checks.ts`): most control characters, e.g. `\b`, `\f` or
+  `\u0001` in a string, and one half of a surrogate pair. Tabs and line breaks are allowed.
 - The name of a module matches the end of the path of its file: the module `de.x.m` is in
   `de/x/m.dl`.
 - An instance gives a value to an attribute once.
@@ -258,6 +266,122 @@ A rule for one DL type belongs into the DL if an annotation can express it, e.g.
 `@MultiVariateConstraint` with a `message`. Otherwise it is a `TypeChecker` in `src/checks/types/`,
 listed in `TYPE_CHECKERS`.
 
+## Export of the models
+
+`@evoal/language/export` translates the syntax trees of a configuration and of the files that it
+imports into objects of `@evoal/models` and writes each file as XMI, which plain EMF loads. It is an
+entry point of its own and not part of the main one, so that the language server does not contain
+TypeMF. A test checks this.
+
+`exportModels` takes a document that is built without errors. The translation
+(`src/export/translation.ts`) walks over the features of the metamodel class that has the name of
+the syntax tree node, so a new class in an `.ecore` file needs no change. First it creates all
+objects of all files with their attributes and contents, then it sets the references, since files
+can import each other. A value that the file does not give stays unset and has the default of the
+metamodel. As with Xtext, a list of attribute values that the metamodel declares unique has each
+value once, e.g. the files of `learning from`, while the operators of an expression can repeat. A
+list of references can repeat a target. A class, a feature, a literal or a target that does not
+exist is an error of the program and stops the export.
+
+`evoal-lang export` writes the models into a folder:
+
+| File | Content |
+|---|---|
+| `index.json` | the version of the format (`version`) and the files of the configuration (`files`) |
+| `0.xmi`, `1.xmi`, … | the model of each file. A reference to another file is an `href`, e.g. `0.xmi#//@types.2` |
+| `0.json`, `1.json`, … | the line of each element and the text of each expression in this file |
+
+```json
+{
+    "version": 1,
+    "files": [
+        {
+            "model": "0.xmi",
+            "texts": "0.json",
+            "source": "jar:file:/opt/evoal/modules/core.main.jar!/de/evoal/core/math.dl",
+            "imports": []
+        },
+        {
+            "model": "1.xmi",
+            "texts": "1.json",
+            "source": "file:/home/ada/run/search.ol",
+            "imports": ["0.xmi"]
+        }
+    ]
+}
+```
+
+- Each file comes after the files that it imports, as far as cycles allow, and the configuration is
+  the last one, as `ModuleLoaderBase` orders them.
+- `source` is an encoded URI that EMF and `java.net.URI` read.
+- `imports` has the `model` of each file that the imports name, in their order. A file that two
+  imports name is there twice, and a file that imports itself names itself.
+- The keys of `0.json` are the URI fragments of EMF, e.g. `"//@types.0/@attributes.1": [12]` for an
+  element in line 12 and `"//@constants.0/@value": [3, "(1 + 2) * 3"]` for an expression. The text
+  is the one of Java's `ExpressionText`: without comments, with the parentheses, and one space for
+  each gap. A section that an MLL file leaves out is an object of its model, but has no key.
+
+## Command-line tool
+
+`evoal-lang` (`language-node/src/cli/`) checks a configuration with every file that it imports, or
+exports their models:
+
+```
+evoal-lang check <file> [--home <folder>] [--search-path <folder>]...
+evoal-lang export <file> --output <folder> [--home <folder>] [--search-path <folder>]...
+evoal-lang --help
+```
+
+- An imported file is searched in the current folder, then in the folders of `--search-path` in
+  their order, then in the jars of the installation `--home` (`modules/*.jar` and
+  `plugins/*/*.jar`), also if the configuration is outside the current folder. The tool reads no
+  environment variable and guesses no installation: without `--home`, it searches only the folders.
+  The difference from a run for a file in a subfolder (see "Imports and the search path") applies to
+  the tool as well.
+- `check` prints the errors and warnings on the standard output, one per line, sorted by file, line
+  and column, which count from 1: `search.ol:12:5: error: 'rate' expects a real, but …`. A path in
+  the current folder is relative to it. A file in a jar has the path of the jar, `!/` and its path
+  in the jar, and only its errors are printed.
+- `export` checks first. With an error, it prints the messages and writes nothing. The output folder
+  has to be missing or empty, so that no file of an earlier export stays in it.
+- The exit code is 0 without errors, 1 with errors in the configuration or an imported file, and 2
+  for wrong arguments or a failure of the tool, with a message on the standard error. A file that
+  cannot be read, a `--home` without the folder `modules`, a missing folder of `--search-path` and
+  an output folder with files in it are wrong arguments, and so is an empty path.
+- `--help` prints how the tool is called on the standard output and ends with the exit code 0, whatever
+  else the call contains.
+- A known limit: a configuration that is given through a symbolic link and is part of an import cycle
+  is exported twice, once with the path of the link and once with the path of the file.
+- Another known limit: a carriage return (`\r`) in a file name of the lists `learning from` and
+  `testing with` of an MLL file becomes a line feed when the exported model is loaded, since TypeMF
+  does not escape it in lists. These are the only lists of strings in the metamodels. A carriage
+  return in a single value is correct.
+
+In this workspace, `node language-node/out/cli/main.js` starts the tool after `npm run build`. The
+release packages of EvoAl do not contain it yet.
+
+### Comparison with Xtext
+
+The exported models were compared with those of Xtext on 2026-12-14 (#418), with a local program
+that is not part of the repository. It loaded the XMI with plain EMF and the same files with Xtext,
+in the way of `ModuleLoaderBase`, and compared the files, their order, imports and sources, every
+object, attribute and reference, the line of each element and the text of each expression.
+
+| Files | Equal | Left out |
+|---|---|---|
+| Examples | 128 | 0 |
+| Regressions | 180 | 0 |
+| DL files of the modules and plugins | 31 | 0 |
+| DSL files of the Java tests | 115 | 11 |
+| evoal-2048 and the coffee tutorial | 28 | 0 |
+
+The 482 files with their imports are 2,759 models with 325,773 objects, 139,885 references and the
+texts of 119,031 expressions, without a difference. The 11 files that are left out have syntax
+errors or names that link to nothing on purpose, and Xtext reports errors in them as well. 35 files
+of the Java tests have errors of the checks, for which `evoal-lang` exports nothing, so they went
+directly through `exportModels`. The example `correlation-estimation` was run first, since it
+generates a file that its `search.ol` imports.
+
 ## Language server
 
 `@evoal/language-node` holds the language server. `npm run bundle` bundles it with the npm packages
@@ -351,8 +475,10 @@ first model that TypeMF does not generate, after TypeMF's message, with its exit
 all ten models on each build: `.ecore` files that refer to each other (definitions and expressions),
 supertypes from another package, and a data type as a narrower return type
 (`RealLiteral.getValue(): EDoubleObject` overrides `NumberLiteral.getValue(): Number`, both return a
-`number`). An update of TypeMF changes both versions together. The package is published with the
-other two (see "Publishing").
+`number`).
+`@evoal/language` uses `@typemf/core` and `@typemf/xmi` in the same version for the export. An
+update of TypeMF changes all of them together. The package is published with the other two (see
+"Publishing").
 
 `models/test/models.test.ts` checks that every model starts (`eINSTANCE`), that a reference has the
 class of another model as its type (`Instance.definition` of expressions is `ClassDefinition` of
@@ -415,13 +541,22 @@ npm run build     # generate and compile
 npm run lint      # type check and ESLint
 npm test          # Vitest
 npm run bundle    # browser bundles of @evoal/language and @evoal/models, the language server
-npm run check-packages  # pack the packages, install them into an empty project and import them
+npm run check-packages  # pack the packages, install them into an empty project and use them there
 ```
 
 The tests parse every DSL file of the repository (`git ls-files`) and expect no syntax error, except
 in the five files of `de.evoal.core.junit` with syntax errors on purpose (`dsl/syntax/syntax.*`).
-They also check texts that Xtext rejects, and each rule of the names with names that link and names
-that do not.
+They also check texts that Xtext rejects, the structure and the values of expressions as the Java
+tests do, and each rule of the names with names that link and names that do not.
+
+The tests of the export (`language/test/export.test.ts`) load the XMI again with TypeMF and compare
+the objects with the expected ones and with those before the export, for each kind of expression,
+the scales, the SI prefixes, references to other files, the order of the files, and the lines and
+texts. `language-node/test/core-files.test.ts` does the same comparison for every DSL file of the
+repository that parses and links, also for files with errors of the checks. Only `search.ol` of the
+example `correlation-estimation` is not exported, since it imports a file that the example
+generates. `language-node/test/evoal-lang.test.ts` starts the built tool (`out/cli/main.js`) in a
+process of its own, so it needs `npm run build` after a change.
 
 The tests of `@evoal/language-node` link every name of the DSL files of the repository (`.dl`,
 `.ddl`, `.ol`, `.generator` and `.mll`). An example or a regression is opened with its folder as the
@@ -463,22 +598,23 @@ an accepted id, an expression, a missing licence, a licence object, a name and a
 
 The tests in `test/` of this folder cover the publishing (`scripts/packages.ts`): the version and
 the dist-tag of a pipeline, the copies of the packages with their versions and the licence, the
-check of the packed copies (complete copies, a copy without `syntaxes/`, `out/index.d.ts` or `out/`,
-one with the bundled language server or with the browser bundle of `@evoal/models`), a retry that
-publishes only what the registry does not hold, a version found in another registry, the wait for
-the dist-tag `ci` of the published packages, and the dist-tag `develop`, which never moves back to
-an older pipeline, with the output of `npm dist-tag ls`, failures of npm and a `develop` that names
-a release. `npm run check-packages` copies the three packages into a temporary folder with the
-version `<version>-check.0`, as `scripts/publish.ts` does, packs the copies and fails if a package
-contains a browser bundle or the bundled language server, or if it lacks its `README.md`, the
-licence, `main`, `types` or a path that `files` of its `package.json` names, as `scripts/publish.ts`
-checks before publishing. It installs the archives into an empty project, checks that each
-`package.json` names the folder of its package in the GitHub mirror as its repository, that
-`@evoal/language-node` depends on `@evoal/language` of this exact version and that every source map
-contains its sources, and imports the packages there. It checks that `@evoal/models` exports the
-namespaces of the ten models and that an object of definitions contains an object of expressions, as
-the test of `@evoal/models` does. It needs `npm run bundle` before, so that the left-out files
-exist. Neither script changes the files of the workspace.
+order of the packages, the check of the packed copies (complete copies, a copy without `syntaxes/`,
+`out/index.d.ts` or `out/`, one with the bundled language server or with the browser bundle of
+`@evoal/models`), a retry that publishes only what the registry does not hold, a version found in
+another registry, the wait for the dist-tag `ci` of the published packages, and the dist-tag
+`develop`, which never moves back to an older pipeline, with the output of `npm dist-tag ls`,
+failures of npm and a `develop` that names a release. `npm run check-packages` copies the three
+packages into a temporary folder with the version `<version>-check.0`, as `scripts/publish.ts` does,
+packs the copies and fails if a package contains a browser bundle or the bundled language server, or
+if it lacks its `README.md`, the licence, `main`, `types`, a target of `exports` or `bin`, or a path
+that `files` of its `package.json` names, as `scripts/publish.ts` checks before publishing. It
+installs the archives into an empty project, checks that each `package.json` names the folder of its
+package in the GitHub mirror as its repository, that the packages depend on each other in this exact
+version and that every source map contains its sources, imports the packages there and exports a
+module with the installed `evoal-lang`. It checks that `@evoal/models` exports the namespaces of the
+ten models and that an object of definitions contains an object of expressions, as the test of
+`@evoal/models` does. It needs `npm run bundle` before, so that the left-out files exist. Neither
+script changes the files of the workspace.
 
 `@evoal/language` and `@evoal/models` work in a browser: ESLint forbids imports of Node and VS
 Code in `language/src` and `models/src`, and the bundle fails if a package imports them. ESLint
@@ -517,8 +653,8 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
 
 ## Publishing
 
-The CI job `languages-ts:publish` publishes `@evoal/language`, `@evoal/language-node` and
-`@evoal/models` to the npm registry of core
+The CI job `languages-ts:publish` publishes `@evoal/models`, `@evoal/language` and
+`@evoal/language-node` to the npm registry of core
 (`https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/npm/`):
 
 | Pipeline | Version | Dist-tag |
@@ -538,20 +674,21 @@ retry it, then `languages-ts:publish`.
 
 The job takes the packages that `languages-ts:build` built in the same pipeline.
 `scripts/publish.ts` copies the three packages into a temporary folder and sets there the version,
-and the dependency of `@evoal/language-node` on `@evoal/language` to the same exact version, so that
-the two always come from the same pipeline. `@evoal/models` depends on neither of them. Before it
-publishes anything, also in a dry run, it packs the copies with `npm pack --dry-run` and fails if a
-copy lacks its `README.md`, the licence, `main`, `types` or a path that `files` of its
-`package.json` names (a folder such as `syntaxes/` has to contribute a file), or if it contains a
-browser bundle or the bundled language server: a published version is permanent, so a build whose
-artifacts went missing must not publish it. The files of the workspace stay unchanged: the committed
-version stays that of the next release, and the package lock is not changed. It publishes
-`@evoal/language`, `@evoal/language-node` and `@evoal/models` in this order and skips a package
-whose version the registry holds already (`npm view`), so that a retry of the job publishes only
-what is missing. A version counts as held only if its archive lies in the registry of core: GitLab
-forwards requests for packages that it does not know to npmjs.org, where EvoAl holds the scope
-`@evoal` (the npm organisation `evoal`). A version found in another registry, e.g. one published
-there by hand, still fails the job.
+and the dependencies of the packages on each other to the same exact version, so that they always
+come from the same pipeline: `@evoal/language` depends on `@evoal/models`, and
+`@evoal/language-node` on `@evoal/language`. Before it publishes anything, also in a dry run, it
+packs the copies with `npm pack --dry-run` and fails if a copy lacks its `README.md`, the licence,
+`main`, `types`, a target of `exports` or `bin`, or a path that `files` of its `package.json` names
+(a folder such as `syntaxes/` has to contribute a file), or if it contains a browser bundle or the
+bundled language server: a published version is permanent, so a build whose artifacts went missing
+must not publish it. The files of the workspace stay unchanged: the committed version stays that of
+the next release, and the package lock is not changed. It publishes `@evoal/models`,
+`@evoal/language` and `@evoal/language-node` in this order and skips a package whose version the
+registry holds already (`npm view`), so that a retry of the job publishes only what is missing. A
+version counts as held only if its archive lies in the registry of core: GitLab forwards requests
+for packages that it does not know to npmjs.org, where EvoAl holds the scope `@evoal` (the npm
+organisation `evoal`). A version found in another registry, e.g. one published there by hand, still
+fails the job.
 
 `develop` publishes with the dist-tag `ci` and then moves the dist-tag `develop`
 (`npm dist-tag add`) only if it names an older pipeline, by the pipeline number. Before it reads
@@ -589,7 +726,7 @@ The registry is public, so installing needs no token. A project names the regist
 @evoal:registry=https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/npm/
 ```
 
-Then `npm install @evoal/language-node` installs the latest release with the `@evoal/language` of
+Then `npm install @evoal/language-node` installs the latest release with the other two packages of
 the same version, and `npm install @evoal/language-node@develop` the latest build of `develop`.
 `npm install @evoal/models` installs the models on their own, in the same way. Until the first
 release, 2027.4.0, install with `@develop`.

@@ -2,12 +2,15 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 import { createEvoalServices, isModule, pathOf, type EvoalServices, type Import } from '@evoal/language';
+import { exportModels } from '@evoal/language/export';
 import { URI, type LangiumDocument, type Reference } from 'langium';
 import { NodeFileSystem } from 'langium/node';
 import { describe, expect, test } from 'vitest';
 
+import { describeModel, loadModels } from '../../language/test/exported-models.js';
 import { createDefinitionSource } from '../src/index.js';
 import { ERRORS_ON_PURPOSE, LINEAR_DECREASE_TEST, SWARM_BOUNDS_TEST, WRAPPERS_TEST } from './errors-on-purpose.js';
 
@@ -288,6 +291,37 @@ function errorsOf(document: LangiumDocument, generatedImports: string[]): string
 }
 
 /**
+ * Exports the document with the files that it imports, loads the XMI again and compares the models.
+ *
+ * @returns Nothing if each model is the same after loading, otherwise the file and what is wrong, e.g.
+ *   `search.ol: The file of the import of 'search' is not found.`
+ */
+async function exportProblemOf(services: EvoalServices, document: LangiumDocument): Promise<string[]> {
+    const file = relative(REPOSITORY, document.uri.fsPath);
+    try {
+        const models = await exportModels(document, services.shared.imports.ImportedModules);
+        const loaded = await loadModels(models);
+        const isSame = models.every((model, index) => isDeepStrictEqual(describeModel(loaded[index]),
+                                                                        describeModel(model.root)));
+
+        return isSame ? [] : [`${file}: The loaded models differ.`];
+    } catch(error) {
+        return [`${file}: ${(error as Error).message}`];
+    }
+}
+
+/**
+ * @returns The problems of {@link exportProblemOf} for the generated files that the document imports.
+ */
+function missingFilesOf(document: LangiumDocument, generatedImports: string[]): string[] {
+    const file = relative(REPOSITORY, document.uri.fsPath);
+    const text = document.textDocument.getText();
+
+    return generatedImports.filter(name => text.includes(`from '${name}'`))
+                           .map(name => `${file}: The file of the import of '${name}' is not found.`);
+}
+
+/**
  * @returns The errors that the file has on purpose, as {@link errorsOf} describes them.
  */
 function errorsOnPurposeIn(file: string): string[] {
@@ -330,6 +364,26 @@ describe('given the DSL files, the examples and the regressions of core', () => 
         expect(missingImports).toEqual([]);
         expect(unlinkedNames).toEqual([]);
         expect(errors).toEqual(errorsOnPurpose);
+    });
+});
+
+describe('given the models of the DSL files of core', () => {
+    test.each([...filesByWorkspaceFolder])('in %s the XMI of each file has the same objects after loading',
+                                           async (folder, files) => {
+        // given
+        const services = servicesFor(folder);
+        const documents = await build(services, files);
+        const generatedImports = GENERATED_IMPORTS.get(folder) ?? [];
+        const missingFiles = documents.flatMap(document => missingFilesOf(document, generatedImports));
+
+        // when
+        const problems: string[] = [];
+        for(const document of documents) {
+            problems.push(...await exportProblemOf(services, document));
+        }
+
+        // then
+        expect(problems).toEqual(missingFiles);
     });
 });
 
