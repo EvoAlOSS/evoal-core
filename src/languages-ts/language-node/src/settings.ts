@@ -22,7 +22,9 @@ export const SETTINGS = [
  *   of the wrong type counts as not set, e.g. the old array `evoal.search-path`.
  * @param report Receives a message for each value that counts as not set although it is given, e.g.
  *   a relative `evoal.home`.
- * @returns The settings of the search path. A leading `~` of `evoal.home` is the user's home folder.
+ * @returns The settings of the search path. A leading `~` of `evoal.home` and of the entries of
+ *   `evoal.search-path.folders` is the user's home folder, and white space around them is left out.
+ *   Other relative folders stay relative.
  */
 export function searchPathSettingsOf(values: readonly unknown[],
                                      report?: (message: string) => void): SearchPathSettings {
@@ -30,10 +32,27 @@ export function searchPathSettingsOf(values: readonly unknown[],
 
     return {
         home: homeOf(home, report),
-        folders: Array.isArray(folders) ? folders.filter(isFolder) : undefined,
+        folders: Array.isArray(folders) ? folders.filter(isFolder).map(expandedPathOf) : undefined,
         ignoreRoot: ignoreRoot === true,
         mainFileDirectory: mainFileDirectory === true
     };
+}
+
+/**
+ * @param path A path as the user writes it in a setting.
+ * @returns The path without surrounding white space. `~` alone or followed by a separator is replaced
+ *   by the user's home folder, but not `~name`.
+ */
+function expandedPathOf(path: string): string {
+    const trimmed = path.trim();
+    const startsInHomeFolder = trimmed === '~' || HOME_FOLDER_PREFIX.test(trimmed);
+    if(!startsInHomeFolder) {
+        return trimmed;
+    }
+
+    const pathInHomeFolder = trimmed.substring(1);
+
+    return join(homedir(), pathInHomeFolder);
 }
 
 /**
@@ -45,16 +64,15 @@ function homeOf(value: unknown, report?: (message: string) => void): string | un
         return undefined;
     }
 
-    const home = value.trim();
-    const expanded = home === '~' || HOME_FOLDER_PREFIX.test(home) ? join(homedir(), home.substring(1)) : home;
-    if(!isAbsolute(expanded)) {
+    const home = expandedPathOf(value);
+    if(!isAbsolute(home)) {
         report?.(`The setting evoal.home '${home}' is a relative path and counts as not set. `
                  + 'Give an absolute path or one that starts with ~.');
 
         return undefined;
     }
 
-    return expanded;
+    return home;
 }
 
 /**

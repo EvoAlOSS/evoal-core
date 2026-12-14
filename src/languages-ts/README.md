@@ -414,7 +414,7 @@ its services for a connection.
   | Setting | Default | Meaning |
   |---|---|---|
   | `evoal.home` | none | The installation of EvoAl, whose jars hold the modules. A leading `~` is the user's home folder, e.g. `~/bin/evoal`. A relative path counts as not set, and the server reports it in the client's log. |
-  | `evoal.search-path.folders` | none | The folders of the search path, relative ones resolved against the workspace folder. |
+  | `evoal.search-path.folders` | none | The folders of the search path, relative ones resolved against the workspace folder. A leading `~` is the user's home folder as in `evoal.home`, e.g. `~/shared`. White space around a folder is left out. |
   | `evoal.search-path.ignore-root` | off | The workspace folder is not searched. |
   | `evoal.search-path.main-file-directory` | off | The folder of the importing file is searched first. |
 

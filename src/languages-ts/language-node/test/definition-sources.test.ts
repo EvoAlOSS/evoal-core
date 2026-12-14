@@ -1,3 +1,6 @@
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
 import {
     createEvoalServices,
     isModule,
@@ -17,6 +20,7 @@ import {
     isJarOf,
     jarEntryUri,
     searchPathOf,
+    searchPathSettingsOf,
     type DefinitionSourceSettings,
     type SearchPathSettings
 } from '../src/index.js';
@@ -333,6 +337,19 @@ describe('given the settings of the search path', () => {
 
         // then
         expect(entries).toEqual([folder.pathOf('outside'), absolute]);
+    });
+
+    test('a folder of the editor that starts with ~ is in the home folder of the user', () => {
+        // given
+        const { folders } = searchPathSettingsOf([undefined, ['~/shared']]);
+        const settings = settingsWith({ folders });
+        const importer = uriOf('one/test.dl');
+
+        // when
+        const entries = searchPathOf(settings, importer);
+
+        // then
+        expect(entries).toEqual([folder.pathOf('one'), join(homedir(), 'shared')]);
     });
 
     test('a file in a jar has only the absolute folders', () => {

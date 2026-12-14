@@ -64,6 +64,44 @@ describe('given the values of the settings', () => {
     });
 
     test.each([
+        ['~', homedir()],
+        ['~/shared', join(homedir(), 'shared')],
+        ['~\\shared', join(homedir(), '\\shared')],
+        ['  ~/shared  ', join(homedir(), 'shared')]
+    ])('the folder %s starts in the home folder of the user', (folder, expected) => {
+        // given
+        const values = [undefined, ['lib', folder]];
+
+        // when
+        const settings = searchPathSettingsOf(values);
+
+        // then
+        expect(settings.folders).toEqual(['lib', expected]);
+    });
+
+    test.each(['~name/x', 'lib', './lib', '../lib', 'lib/~', '/shared'])('the folder %s stays as it is', folder => {
+        // given
+        const values = [undefined, [folder]];
+
+        // when
+        const settings = searchPathSettingsOf(values);
+
+        // then
+        expect(settings.folders).toEqual([folder]);
+    });
+
+    test('white space around a folder is left out', () => {
+        // given
+        const values = [undefined, ['  lib ', ' /shared  ']];
+
+        // when
+        const settings = searchPathSettingsOf(values);
+
+        // then
+        expect(settings.folders).toEqual(['lib', '/shared']);
+    });
+
+    test.each([
         ['~/bin/evoal', join(homedir(), 'bin/evoal')],
         ['~', homedir()],
         ['  ~/evoal  ', join(homedir(), 'evoal')]
