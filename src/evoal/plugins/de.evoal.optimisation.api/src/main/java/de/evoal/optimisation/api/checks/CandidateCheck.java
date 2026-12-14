@@ -1,5 +1,6 @@
 package de.evoal.optimisation.api.checks;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -81,4 +82,19 @@ public interface CandidateCheck extends EvoalComponent<CandidateCheck> {
      * @return Why the candidate failed, empty if it passed.
      */
     Optional<String> test(Candidate candidate);
+
+    /**
+     * Tests a candidate that may depend on other candidates. The check steps call only this method.
+     *   A check that judges every candidate on its own implements {@link #test(Candidate)}.
+     *
+     * @param candidate The candidate to test, evaluated or not.
+     * @param others The candidates that the check has already handled, which the tested one is
+     *   compared with, as an unmodifiable view: the current population (for new candidates) and the
+     *   candidates of the list that the check has tested before. If a later check creates a candidate
+     *   again, these are all other candidates of the list.
+     * @return Why the candidate failed, empty if it passed.
+     */
+    default Optional<String> test(final Candidate candidate, final List<Candidate> others) {
+        return test(candidate);
+    }
 }

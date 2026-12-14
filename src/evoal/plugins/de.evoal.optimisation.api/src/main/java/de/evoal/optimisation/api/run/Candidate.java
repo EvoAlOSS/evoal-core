@@ -277,12 +277,8 @@ public final class Candidate {
      *   {@code true}), age, measured violations and properties, with the new evaluation.
      */
     public Candidate reEvaluated(final @NonNull Evaluation evaluation, final @NonNull String relationship) {
-        final Lineage stepLineageOfCopy = stepLineage == null ? null : stepLineage.withProperty(relationship, true);
-        final Lineage lineageOfCopy = lineage.withProperty(relationship, true);
-        final Candidate candidate = new Candidate(input, lineageOfCopy, stepLineageOfCopy, age);
+        final Candidate candidate = withRelationshipProperty(relationship, true);
         candidate.evaluation = evaluation;
-        candidate.measuredViolations = measuredViolations;
-        candidate.properties.putAll(properties);
 
         return candidate;
     }
@@ -328,5 +324,52 @@ public final class Candidate {
      */
     public OptimisationValue value() {
         return isEvaluated() ? evaluation.value() : null;
+    }
+
+    /**
+     * @return A copy of the candidate with other lineages: the same input, age, evaluation, measured
+     *   violations and properties.
+     */
+    private Candidate withLineages(final Lineage lineageOfCopy, final Lineage stepLineageOfCopy) {
+        final Candidate candidate = new Candidate(input, lineageOfCopy, stepLineageOfCopy, age);
+        candidate.evaluation = evaluation;
+        candidate.measuredViolations = measuredViolations;
+        candidate.properties.putAll(properties);
+
+        return candidate;
+    }
+
+    /**
+     * Records a detail of how the candidate was created, e.g., the number of attempts of a candidate
+     *   check.
+     *
+     * @param name The name of the property. It has to be defined with the scopes {@code RELATIONSHIP}
+     *   and {@code INDIVIDUAL}.
+     * @param value The value of the property.
+     * @return A copy of the candidate with the property on its relationships ({@link #lineage()} and
+     *   {@link #stepLineage()}), or on itself if it has no predecessor. It keeps the input, the
+     *   lineages, the age, the evaluation, the measured violations and the properties.
+     */
+    public Candidate withProperty(final @NonNull String name, final @NonNull Object value) {
+        if(lineage.kind() != Lineage.Kind.NONE) {
+            return withRelationshipProperty(name, value);
+        }
+
+        final Candidate candidate = withLineages(lineage, stepLineage);
+        candidate.setProperty(name, value);
+
+        return candidate;
+    }
+
+    /**
+     * @return A copy of the candidate with the property on its lineage and its step lineage, which
+     *   keeps everything else.
+     * @throws IllegalArgumentException if the candidate has no predecessor.
+     */
+    private Candidate withRelationshipProperty(final String name, final Object value) {
+        final Lineage lineageOfCopy = lineage.withProperty(name, value);
+        final Lineage stepLineageOfCopy = stepLineage == null ? null : stepLineage.withProperty(name, value);
+
+        return withLineages(lineageOfCopy, stepLineageOfCopy);
     }
 }

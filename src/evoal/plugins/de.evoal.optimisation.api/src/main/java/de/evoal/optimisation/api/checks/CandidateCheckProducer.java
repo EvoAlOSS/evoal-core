@@ -46,8 +46,10 @@ import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 @Slf4j
 public class CandidateCheckProducer {
     /**
-     * The name of the property with the number of attempts to create a resampled candidate,
-     *   including the first one, or of the repair of a repaired candidate.
+     * The name of the property with the number of attempts of the last check that created the
+     *   candidate again or repaired it. A candidate that was created again counts the failed
+     *   candidate as the first attempt, also if an earlier attempt was kept, and also if it has the
+     *   property {@link #REPAIR}.
      */
     public static final String ATTEMPTS = "attempts";
 
@@ -143,9 +145,9 @@ public class CandidateCheckProducer {
                                         .anyMatch(check -> check.reaction() == CheckReaction.REPAIR);
         if(resampling || repairing) {
             recorder.defineProperty(ATTEMPTS, PropertyScope.RELATIONSHIP, PropertyValueType.INTEGER, false,
-                                    "The number of attempts to create a candidate that a candidate check resampled, "
-                                    + "including the first one, or the number of attempts of the repair of a repaired "
-                                    + "candidate.");
+                                    "The number of attempts of the last candidate check that created the candidate "
+                                    + "again or repaired it. A candidate that was created again counts the failed "
+                                    + "candidate as the first attempt, also if an earlier attempt was kept.");
             recorder.defineProperty(ATTEMPTS, PropertyScope.INDIVIDUAL, PropertyValueType.INTEGER, false,
                                     "Like the property of the relationship, for a candidate without predecessor.");
         }

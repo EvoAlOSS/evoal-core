@@ -41,7 +41,7 @@ import de.evoal.optimisation.main.constraints.ConstraintCompiler;
  *   evaluation budget. Every measurement of a constraint counts in the metric
  *   {@value #METRIC}: a constraint that a {@code 'constraint-check'} measured before the
  *   evaluation is not measured again, but a repaired candidate is measured after every
- *   attempt.
+ *   attempt, as is a candidate that a check after the {@code 'constraint-check'} creates again.
  * <p>
  * Every run has its own constraint evaluation, which reads the constraints and the measure
  *   from the optimisation configuration when it is created. If the problem has constraints,

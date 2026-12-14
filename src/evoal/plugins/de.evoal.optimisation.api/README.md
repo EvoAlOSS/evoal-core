@@ -538,7 +538,7 @@ failure, `replace` puts a new candidate in place of the failed one, `resample` r
 variation of a failed new candidate or takes a new sample (algorithms with a `Resampler`),
 and `repair` changes the candidate with the repair strategy of the check
 (`CandidateCheck.repair()`). The checks are configured in `'candidate-checks'` of every
-algorithm and run in their configured order.
+algorithm and run in their configured order (see [Several checks](#several-checks)).
 
 Every check type defines its check point:
 
@@ -568,11 +568,17 @@ reactions `warn` and `resample` only (a new sample of its distribution): a repla
 candidate is not a sample of the distribution and would bias its update.
 
 `resample` and `repair` try at most `'maximum-attempts'` times. A resampled candidate has
-the property `attempts` (number of variations or samples). A repaired candidate keeps the
-lineage of the failed one with the properties `repair` (strategy) and `attempts` (number of
-repair attempts), or has them itself without a predecessor. If the repair fails, the fallback
-of the repair (`Repair.fallback()`: `warn`, `replace` or `resample`) reacts to the original
-candidate.
+the property `attempts` and keeps all its other data (`Candidate.withProperty`: lineages, age,
+evaluation, measured violations, properties). A repaired candidate keeps the
+lineage of the failed one with the properties `repair` (strategy) and `attempts`, or has them
+itself without a predecessor. If the repair fails, the fallback of the repair
+(`Repair.fallback()`: `warn`, `replace` or `resample`) reacts to the original candidate.
+
+`attempts` belongs to the last check that created the candidate again or repaired it, and
+overwrites the number of an earlier check. After `resample`, it is the number of variations or
+samples of that check, counting the failed candidate as the first one, also if an earlier attempt
+was kept. After `repair`, it is the number of repair attempts. A candidate with `repair` can also
+have been created again, or kept after such attempts. Then `attempts` counts the creations.
 
 Replacements come from the `'replacement-source'` of the check. Every check states its source,
 also one whose reaction never replaces (#311: no default and no fallback to the
@@ -583,7 +589,25 @@ it. Each check takes the replacements from one stream of its source per run, so
 warning. A search space with structured data needs a `method` in every `'random-population'`,
 also in a replacement source, see [Model candidates](#model-candidates).
 
-Checks in this module:
+### Several checks
+
+`CheckStep` runs the checks in their order, each one over the whole list. A check tests the
+candidates as the checks before it left them.
+
+- `resample` (also as the fallback of a repair) accepts a new attempt if it passes the check that
+  failed and all checks before it, so a later check does not undo an earlier one. A check before it
+  with the reaction `warn` is left out. One with the reaction `repair` repairs the attempt first.
+  If the repair fails, the attempt is rejected, whatever the `'repair-fallback'` of that check is.
+  If it succeeds, it can change an attempt that an earlier check has already passed, as in the
+  normal pass, and that check does not test the attempt again. After the last attempt, the step
+  keeps the last one that passed the checks before, or the failed candidate itself if there is
+  none, and logs a warning with the reason of the kept one.
+- A repaired candidate is tested again by its own check only, a replacement only by the checks after
+  it. Several repairs can therefore undo each other, and a replacement can be a duplicate.
+
+So a check that compares candidates, such as `'duplicate-check'`, belongs at the end of the list.
+
+### Checks of this module
 
 - `'maximum-age' { iterations; reaction; 'replacement-source'; }` (`POPULATION`: `warn`,
   `replace`): fails a member whose age (`Candidate.age()`, the number of iterations it was
@@ -593,11 +617,28 @@ Checks in this module:
 - `'constraint-check' { group; reaction; 'replacement-source'; repair; 'repair-fallback'; }`
   (`NEW_CANDIDATES`: all reactions): fails a candidate that violates a constraint of the group,
   see [Constraints](#constraints).
+- `'maximum-size' { size; reaction; 'replacement-source'; 'repair-fallback'; }` and
+  `'maximum-depth' { depth; ... }` (`NEW_CANDIDATES`: all reactions): fail a candidate with a model
+  of too many objects or of a too large depth, see [Model candidates](#model-candidates).
+- `'duplicate-check' { reaction; 'replacement-source'; }` (`NEW_CANDIDATES`: `warn`, `replace`,
+  `resample`): fails a candidate whose search data equal those of a member of the population or of
+  an earlier new candidate. It compares the decoded values with `EcoreUtil.equals`, models as
+  trees, and only the inputs with the same hash (`ModelTrees.hash`). An unchanged copy of a parent
+  is a duplicate too.
+
+### Writing a check
 
 A new check type extends `AbstractCandidateCheck` (reads `reaction` and
 `'replacement-source'`), is a `@Dependent` bean named after its DL type, and declares its
 check point, its supported reactions and `test(candidate)`, which returns why the
 candidate failed.
+
+A check that compares candidates implements `test(candidate, others)` instead, as `DuplicateCheck`
+does. The step calls only this method, whose default calls `test(candidate)`. `others` is an
+unmodifiable view of the candidates that the check has already handled: the current population (at
+the check point `NEW_CANDIDATES`, empty for the initial candidates) and the candidates of the list
+before the tested one. When a later check creates a candidate again, the checks before it get the
+population and all other candidates of the list.
 
 ## Model candidates
 
@@ -782,7 +823,8 @@ The optimisation function is never called for a constraint, so the evaluation bu
 not change. The metric `constraint-evaluations` counts every measurement. A
 `'constraint-check'` measures its group before the evaluation and keeps the degrees on the
 candidate (`Candidate.measuredViolations()`). The evaluation does not measure them again
-(`Evaluator.evaluateAll(inputs, known)`). The memory model records the degree of every
+(`Evaluator.evaluateAll(inputs, known)`). If a check after it creates a candidate again
+(`resample`), the group is measured for every attempt. The memory model records the degree of every
 constraint as the individual property `violation-<n>`. `'constraint-statistics'` writes per
 iteration and group the number of infeasible members and the sum of their violations.
 

@@ -1,0 +1,49 @@
+import "definitions" from 'de.evoal.core.constraints';
+
+/**
+ * Logical terms with two variables. There are 74 different terms up to depth 2, so the variation
+ *   often creates a term that already exists.
+ */
+module terms {
+    /**
+     * Abstract base type of the terms.
+     */
+    abstract type term {}
+
+    /**
+     * The conjunction of two terms.
+     */
+    type conjunction extends term {
+        /**
+         * The left operand.
+         */
+        left : instance term;
+
+        /**
+         * The right operand.
+         */
+        right : instance term;
+    }
+
+    /**
+     * The negation of a term.
+     */
+    type negation extends term {
+        /**
+         * The negated term.
+         */
+        operand : instance term;
+    }
+
+    /**
+     * One of the two variables.
+     */
+    type variable extends term {
+        /**
+         * The index of the variable.
+         */
+        @LowerBoundary { boundary := 0; }
+        @UpperBoundary { boundary := 1; }
+        index : int;
+    }
+}

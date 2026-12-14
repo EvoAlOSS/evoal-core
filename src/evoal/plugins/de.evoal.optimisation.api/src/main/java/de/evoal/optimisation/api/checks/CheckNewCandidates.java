@@ -16,6 +16,10 @@ import de.evoal.optimisation.api.steps.SearchState;
  * A failed candidate is not evaluated, so the memory model has no individual for it. Its
  *   replacement therefore has no predecessor, and it gets the property {@code reason} instead.
  *   For {@code resample}, the {@link Resampler} of the algorithm creates the candidate again.
+ * <p>
+ * A check that compares candidates ({@link CandidateCheck#test(Candidate, List)}) gets the current
+ *   population, which is empty for the initial candidates, and the other new candidates that it has
+ *   already tested.
  */
 public final class CheckNewCandidates extends CheckStep {
     /**
@@ -30,7 +34,8 @@ public final class CheckNewCandidates extends CheckStep {
     @Override
     public void execute(final SearchState state) {
         final List<Candidate> candidates = state.getCandidates();
-        final List<Candidate> checked = apply(state, candidates, CheckNewCandidates::replacementOf);
+        final List<Candidate> population = state.getPopulation();
+        final List<Candidate> checked = apply(state, population, candidates, CheckNewCandidates::replacementOf);
 
         state.setCandidates(checked);
     }

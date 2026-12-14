@@ -195,6 +195,12 @@ module de.evoal.optimisation.core {
          *   They also test the initial candidates of algorithms with an initial population.
          *   Checks on the population run at the end of every iteration. An algorithm that
          *   does not offer the check point of a configured check rejects the configuration.
+         *
+         * The checks run in their order, and each one tests the candidates as the checks before it
+         *   left them. A candidate that a check creates again ('resample') has to pass the checks
+         *   before it as well, so 'duplicate-check' belongs at the end. A repaired or replaced
+         *   candidate is not tested by the checks before it again: several repairs can undo each
+         *   other, and a replacement can be a duplicate.
          */
         'candidate-checks' : array instance 'candidate-check' := [];
 
@@ -431,15 +437,24 @@ module de.evoal.optimisation.core {
      *   'warn': the failure is reported, and the candidate stays unchanged.
      *   'replace': a new candidate takes the place of the failed one. It comes from the
      *     'replacement-source' of the check.
-     *   'resample': the failed candidate is created again until it passes the check, at most
-     *     'maximum-attempts' times. Then the last candidate is kept and a warning is
-     *     reported. Only for checks of new candidates in algorithms that can create a
-     *     candidate again: the evolutionary algorithm redoes the variation, CMA-ES samples
-     *     again from its distribution, and random search takes the next candidate of the
-     *     'initialisation', as the evolutionary algorithm does for an initial candidate.
+     *   'resample': the failed candidate is created again until it passes the check and the
+     *     checks before it in 'candidate-checks', at most 'maximum-attempts' times. A check
+     *     before it with the reaction 'warn' is left out, and one with the reaction 'repair'
+     *     repairs the new candidate first. If this repair fails, the attempt is rejected,
+     *     whatever the 'repair-fallback' of that check is. If no attempt passes, the last one
+     *     that passed the checks before is kept, or the failed candidate if there is none, and a
+     *     warning is reported. Only for checks of new candidates in algorithms that can create a
+     *     candidate again: the evolutionary algorithm redoes the variation of the same
+     *     parents, CMA-ES samples again from its distribution, and random search takes the
+     *     next candidate of the 'initialisation', as the evolutionary algorithm does for an
+     *     initial candidate.
      *   'repair': the candidate is repaired, at most 'maximum-attempts' times. Then the
      *     fallback reaction of the check applies. Only checks that offer a repair
-     *     strategy ('constraint-check').
+     *     strategy ('constraint-check', 'maximum-size', 'maximum-depth').
+     *
+     * A repaired candidate is tested again by its own check, and a replacement only by the
+     *   checks after it. So several repairs can undo each other, and a replacement can be a
+     *   duplicate itself.
      *
      * Every check type states the reactions it supports. A configuration with an
      *   unsupported reaction is rejected.
@@ -454,10 +469,13 @@ module de.evoal.optimisation.core {
      *   A replaced candidate that is not recorded (a new candidate, which is not evaluated,
      *   or a population member that is new in the iteration) has no individual, so its
      *   replacement has the property {@code reason} itself. A resampled candidate has
-     *   the property {@code attempts}, the number of attempts to create it, including the
-     *   first one, on its relationship. A repaired candidate keeps the relationship of the
-     *   failed candidate (e.g., to its parents) with the properties {@code repair}, the
-     *   repair strategy, and {@code attempts}, the number of repair attempts. A candidate
+     *   the property {@code attempts} on its relationship: the number of attempts of the last
+     *   check that created it again, counting the failed candidate as the first one, also if an
+     *   earlier attempt was kept. A repaired candidate keeps the relationship of the failed
+     *   candidate (e.g., to its parents) with the properties {@code repair}, the repair strategy,
+     *   and {@code attempts}, the number of repair attempts. If a later check creates a candidate
+     *   with {@code repair} again, or keeps it after such attempts, {@code attempts} counts the
+     *   creations. The same holds if an attempt was repaired before it was accepted. A candidate
      *   without relationship has these properties itself.
      */
     abstract type 'candidate-check' extends configuration {
@@ -563,6 +581,39 @@ module de.evoal.optimisation.core {
      */
     @Literature { keys := ["agmon1954relaxation"]; }
     type 'projection-repair' extends 'constraint-repair' {}
+
+    /**
+     * Fails a new candidate that equals a member of the population or an earlier new candidate, so
+     *   the first one of several equal new candidates passes. Known as phenotypic duplicate
+     *   elimination (Raidl and Gottlieb 1999): the decoded values are compared, not the genes. The
+     *   initial candidates are only compared with each other.
+     *
+     * Two candidates are equal if all their search data are equal. Numbers are compared without a
+     *   tolerance. Models are equal if their trees are equal, and the order of array elements counts.
+     *   The evaluations are not compared: with a noisy function, a duplicate would be another sample
+     *   of the same point.
+     *
+     * A child that the variation left unchanged is a duplicate of its parent. With 'resample' or
+     *   'replace', another candidate takes its place, which costs an evaluation, so an
+     *   'evaluation-budget' lasts for fewer generations. With 'comma-replacement', whose children
+     *   are compared with the parents too, a good parent can no longer survive as an unchanged
+     *   child. The reproduction of genetic programming, which copies a parent unchanged into the
+     *   next generation, has no effect any more.
+     *
+     * In random search and CMA-ES, the population consists of the samples of the previous
+     *   iteration, so older samples are not found.
+     *
+     * Place the check at the end of 'candidate-checks': 'resample' then creates a candidate that
+     *   passes the other checks too. In a small search space, duplicates can remain after
+     *   'maximum-attempts', as can given initial candidates ('specify-candidates',
+     *   'candidates-from-file') that repeat because there are fewer than the population needs. The
+     *   run goes on with a warning. A candidate of 'replace' is not tested again and can be a
+     *   duplicate itself.
+     *
+     * Check point: new candidates. Reactions: 'warn', 'replace', 'resample'.
+     */
+    @Literature { keys := ["mauldin1984maintaining", "ronald1998duplicate", "raidl1999importance"]; }
+    type 'duplicate-check' extends 'candidate-check' {}
 
     /**
      * Fails a new candidate (including the initial candidates) with a model of more objects

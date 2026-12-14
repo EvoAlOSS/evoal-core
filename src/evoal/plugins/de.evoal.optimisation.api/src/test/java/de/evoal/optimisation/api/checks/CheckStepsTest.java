@@ -1,11 +1,13 @@
 package de.evoal.optimisation.api.checks;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.DoubleUnaryOperator;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -14,7 +16,13 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EcorePackage;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -29,10 +37,17 @@ import org.mockito.invocation.InvocationOnMock;
 
 import org.slf4j.LoggerFactory;
 
+import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 
+import de.evoal.optimisation.api.constraints.Constraint;
+import de.evoal.optimisation.api.constraints.ConstraintEvaluation;
+import de.evoal.optimisation.api.constraints.ConstraintKind;
+import de.evoal.optimisation.api.constraints.ConstraintMeasure;
+import de.evoal.optimisation.api.constraints.Constraints;
+import de.evoal.optimisation.api.constraints.PartialViolationRecord;
 import de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException;
 import de.evoal.optimisation.api.evaluation.EvaluationSource;
 import de.evoal.optimisation.api.fitness.BatchEvaluation;
@@ -43,13 +58,25 @@ import de.evoal.optimisation.api.fitness.FitnessLayout;
 import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 import de.evoal.optimisation.api.run.Candidate;
 import de.evoal.optimisation.api.run.Lineage;
+import de.evoal.optimisation.api.steps.SampleCandidates;
 import de.evoal.optimisation.api.steps.SearchState;
+import de.evoal.optimisation.main.checks.ConstraintCheck;
+import de.evoal.optimisation.main.checks.DuplicateCheck;
+import de.evoal.optimisation.main.constraints.ExactMeasure;
 
 /**
  * The check steps of the search ({@link CheckPopulation}, {@link CheckNewCandidates}): the reactions warn,
- *   replace, resample and repair with their fallbacks, and the validation of the checks of an algorithm.
+ *   replace, resample and repair with their fallbacks, several checks in their order, the
+ *   {@code 'duplicate-check'}, and the validation of the checks of an algorithm.
  */
 public class CheckStepsTest {
+    private static final EAttribute NUMBER = EcoreFactory.eINSTANCE.createEAttribute();
+
+    /**
+     * A search space with the number {@link #NUMBER}.
+     */
+    private static final Space NUMBERS = numbers();
+
     private int budget = Integer.MAX_VALUE;
 
     /**
@@ -103,8 +130,41 @@ public class CheckStepsTest {
                               Mockito.mock(OptimisationValue.class));
     }
 
+    /**
+     * @return The numbers of the candidates after the step.
+     */
+    private List<Double> execute(final CheckNewCandidates step) {
+        step.execute(state);
+
+        return state.getCandidates()
+                    .stream()
+                    .map(CheckStepsTest::valueOf)
+                    .toList();
+    }
+
+    /**
+     * @return An input of {@link #NUMBERS}.
+     */
+    private static TypedEObject input(final double value) {
+        final TypedEObject input = NUMBERS.newEObject();
+        input.eSet(NUMBER, value);
+
+        return input;
+    }
+
     private static Candidate member() {
         final TypedEObject input = Mockito.mock(TypedEObject.class);
+        final Evaluation evaluation = evaluation();
+        final Candidate evaluated = Candidate.evaluated(input, evaluation, Lineage.NONE);
+
+        return evaluated.survivor();
+    }
+
+    /**
+     * @return An evaluated candidate with the number, carried over from the previous iteration.
+     */
+    private static Candidate member(final double value) {
+        final TypedEObject input = input(value);
         final Evaluation evaluation = evaluation();
         final Candidate evaluated = Candidate.evaluated(input, evaluation, Lineage.NONE);
 
@@ -115,6 +175,15 @@ public class CheckStepsTest {
     public void mockProviderAndEvaluator() {
         Mockito.when(provider.create()).thenAnswer(invocation -> replacements.stream());
         Mockito.when(evaluator.evaluateAll(Mockito.anyList())).thenAnswer(this::evaluateWithinBudget);
+    }
+
+    /**
+     * @return A new candidate with the number, without predecessor.
+     */
+    private static Candidate newCandidate(final double value) {
+        final TypedEObject input = input(value);
+
+        return new Candidate(input, Lineage.NONE);
     }
 
     /**
@@ -138,6 +207,17 @@ public class CheckStepsTest {
         return CheckNewCandidates.of(checks, resampler);
     }
 
+    private static Space numbers() {
+        NUMBER.setName("number");
+        NUMBER.setEType(EcorePackage.Literals.EDOUBLE);
+        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+        eClass.getEStructuralFeatures().add(NUMBER);
+        final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+        ePackage.getEClassifiers().add(eClass);
+
+        return new Space(eClass);
+    }
+
     /**
      * A step that checks the population with one check named {@code test}.
      */
@@ -146,6 +226,41 @@ public class CheckStepsTest {
         final List<ConfiguredCheck> checks = List.of(check);
 
         return CheckPopulation.of(checks, evaluator);
+    }
+
+    /**
+     * Sets the new candidates with the numbers.
+     */
+    private void setCandidates(final double... values) {
+        final List<Candidate> candidates = Arrays.stream(values)
+                                                 .mapToObj(CheckStepsTest::newCandidate)
+                                                 .toList();
+        state.setCandidates(candidates);
+    }
+
+    /**
+     * Sets a population of evaluated members with the numbers.
+     */
+    private void setPopulation(final double... values) {
+        final List<Candidate> population = Arrays.stream(values)
+                                                 .mapToObj(value -> member(value))
+                                                 .toList();
+        state.setPopulation(population);
+    }
+
+    /**
+     * A step with the checks, none of which replaces.
+     */
+    private static CheckNewCandidates stepOf(final Resampler resampler, final CandidateCheck... checks) {
+        final List<ConfiguredCheck> configured = Arrays.stream(checks)
+                                                       .map(ConfiguredCheck::withoutSource)
+                                                       .toList();
+
+        return CheckNewCandidates.of(configured, resampler);
+    }
+
+    private static double valueOf(final Candidate candidate) {
+        return (Double) candidate.input().eGet(NUMBER);
     }
 
     @Nested
@@ -497,6 +612,7 @@ public class CheckStepsTest {
             Mockito.when(check.name()).thenReturn("test");
             Mockito.when(check.reaction()).thenReturn(CheckReaction.RESAMPLE);
             Mockito.when(check.test(Mockito.any())).thenAnswer(this::reasonOf);
+            Mockito.when(check.test(Mockito.any(), Mockito.anyList())).thenCallRealMethod();
         }
 
         @AfterEach
@@ -522,10 +638,600 @@ public class CheckStepsTest {
             // then
             final List<String> expected = List.of("Iteration 0: the candidate second still fails the check test: "
                                                   + "violated by second after 2 attempts, keeping it.");
-            final List<String> warnings = appender.list.stream()
-                                                       .map(ILoggingEvent::getFormattedMessage)
-                                                       .toList();
+            final List<String> warnings = warnings();
             Assertions.assertEquals(expected, warnings);
+        }
+
+        @Test
+        public void theWarningStatesTheReasonOfTheFailedCandidateIfEveryAttemptFailsAnEarlierCheck() {
+            // given
+            final Candidate first = candidate("first");
+            final Candidate second = candidate("second");
+            final List<Candidate> candidates = List.of(first);
+            state.setCandidates(candidates);
+            final TestCheck earlier = new TestCheck("earlier", CheckPoint.NEW_CANDIDATES, CheckReaction.RESAMPLE,
+                                                    candidate -> candidate == second);
+            final CheckNewCandidates step = stepOf((searchState, index) -> second, earlier, check);
+
+            // when
+            step.execute(state);
+
+            // then
+            final List<String> expected = List.of("Iteration 0: the candidate first still fails the check test: "
+                                                  + "violated by first after 2 attempts, keeping it.");
+            final List<String> warnings = warnings();
+            Assertions.assertEquals(expected, warnings);
+        }
+
+        private List<String> warnings() {
+            return appender.list.stream()
+                                .map(ILoggingEvent::getFormattedMessage)
+                                .toList();
+        }
+    }
+
+    @Nested
+    @DisplayName("given a 'duplicate-check' of new candidates")
+    class Duplicates {
+        private final DuplicateCheck resampling = new DuplicateCheck(CheckReaction.RESAMPLE, 3);
+
+        @Test
+        public void aDuplicateIsReplaced() {
+            // given
+            final TypedEObject replacement = input(7.0);
+            Mockito.when(provider.create()).thenAnswer(invocation -> Stream.of(replacement));
+            setPopulation(1.0);
+            setCandidates(1.0);
+            final DuplicateCheck check = new DuplicateCheck(CheckReaction.REPLACE, 3);
+            final ConfiguredCheck configured = new ConfiguredCheck(check, () -> new ReplacementSource(provider));
+            final List<ConfiguredCheck> checks = List.of(configured);
+            final CheckNewCandidates step = CheckNewCandidates.of(checks);
+
+            // when
+            final List<Double> values = execute(step);
+
+            // then
+            final List<Double> expected = List.of(7.0);
+            final Object reason = state.getCandidates().getFirst().properties().get("reason");
+            Assertions.assertEquals(expected, values);
+            Assertions.assertEquals("duplicate-check: another candidate has the same values", reason);
+        }
+
+        @Test
+        public void aDuplicateOfAMemberIsCreatedAgain() {
+            // given
+            setPopulation(1.0, 2.0);
+            setCandidates(5.0, 2.0);
+            final NumberResampler resampler = new NumberResampler(1.0, 3.0);
+            final CheckNewCandidates step = stepOf(resampler, resampling);
+
+            // when
+            final List<Double> values = execute(step);
+
+            // then
+            final List<Double> expected = List.of(5.0, 3.0);
+            final Object attempts = state.getCandidates().get(1).lineage().properties().get("attempts");
+            final String description = step.description();
+            Assertions.assertEquals(expected, values);
+            Assertions.assertEquals(3L, attempts);
+            Assertions.assertEquals("duplicate-check (resample): 1 of 2 candidates failed", description);
+        }
+
+        @Test
+        public void anUnchangedCopyOfAParentFailsAndKeepsItsEvaluationIfNoAttemptPassesTheEarlierCheck() {
+            // given
+            final Candidate parent = member(1.0);
+            final List<Candidate> population = List.of(parent);
+            state.setPopulation(population);
+            final Candidate copy = parent.copy();
+            final List<Candidate> candidates = List.of(copy);
+            state.setCandidates(candidates);
+            final NumberResampler resampler = new NumberResampler(20.0, 20.0, 20.0);
+            final TestCheck earlier = new TestCheck("earlier", CheckPoint.NEW_CANDIDATES, CheckReaction.RESAMPLE,
+                                                    candidate -> valueOf(candidate) > 10.0);
+            final CheckNewCandidates step = stepOf(resampler, earlier, resampling);
+
+            // when
+            step.execute(state);
+
+            // then
+            final Candidate kept = state.getCandidates().getFirst();
+            final Lineage lineage = kept.lineage();
+            final Lineage expectedLineage = Lineage.identity(parent)
+                                                   .withProperty("attempts", 4L);
+            final Evaluation evaluation = kept.evaluation();
+            final Evaluation expectedEvaluation = parent.evaluation();
+            final int age = kept.age();
+            Assertions.assertEquals(expectedLineage, lineage);
+            Assertions.assertSame(expectedEvaluation, evaluation);
+            Assertions.assertEquals(1, age);
+        }
+
+        @Test
+        public void aResampledCandidateOfALaterCheckDiffersFromTheCandidatesBehindItInTheList() {
+            // given: the second check fails the first candidate, and the first attempt equals the second one
+            setCandidates(3.0, 4.0);
+            final NumberResampler resampler = new NumberResampler(4.0, 5.0);
+            final TestCheck later = new TestCheck("later", CheckPoint.NEW_CANDIDATES, CheckReaction.RESAMPLE,
+                                                  candidate -> valueOf(candidate) == 3.0);
+            final CheckNewCandidates step = stepOf(resampler, resampling, later);
+
+            // when
+            final List<Double> values = execute(step);
+
+            // then
+            final List<Double> expected = List.of(5.0, 4.0);
+            final Object attempts = state.getCandidates().getFirst().lineage().properties().get("attempts");
+            Assertions.assertEquals(expected, values);
+            Assertions.assertEquals(3L, attempts);
+        }
+
+        @Test
+        public void fewerGivenCandidatesThanThePopulationNeedsStayDuplicates() {
+            // given: two given candidates that repeat, for a population of three
+            final TypedEObject firstInput = input(1.0);
+            final TypedEObject secondInput = input(2.0);
+            final List<TypedEObject> given = List.of(firstInput, secondInput);
+            Mockito.when(provider.create())
+                   .thenAnswer(invocation -> Stream.iterate(0, i -> (i + 1) % 2)
+                                                   .map(given::get));
+            final SampleCandidates sample = new SampleCandidates(provider, 3);
+            sample.execute(state);
+            final CheckNewCandidates step = stepOf(sample, resampling);
+
+            // when: the attempts give 2, 1 and 2
+            final List<Double> values = execute(step);
+
+            // then
+            final List<Double> expected = List.of(1.0, 2.0, 2.0);
+            final Object attempts = state.getCandidates().get(2).properties().get("attempts");
+            Assertions.assertEquals(expected, values);
+            Assertions.assertEquals(4L, attempts);
+        }
+
+        @Test
+        public void ofEqualInitialCandidatesTheFirstOneStays() {
+            // given: no population yet
+            setCandidates(1.0, 1.0, 1.0);
+            final Candidate first = state.getCandidates().getFirst();
+            final NumberResampler resampler = new NumberResampler(2.0, 2.0, 3.0);
+            final CheckNewCandidates step = stepOf(resampler, resampling);
+
+            // when
+            final List<Double> values = execute(step);
+
+            // then
+            final List<Double> expected = List.of(1.0, 2.0, 3.0);
+            final Candidate firstAfterTheStep = state.getCandidates().getFirst();
+            Assertions.assertEquals(expected, values);
+            Assertions.assertSame(first, firstAfterTheStep);
+        }
+
+        @Test
+        public void theLastAttemptIsKeptIfEveryAttemptIsADuplicate() {
+            // given
+            setPopulation(1.0, 2.0);
+            setCandidates(1.0);
+            final NumberResampler resampler = new NumberResampler(1.0, 1.0, 2.0);
+            final CheckNewCandidates step = stepOf(resampler, resampling);
+
+            // when
+            final List<Double> values = execute(step);
+
+            // then
+            final List<Double> expected = List.of(2.0);
+            final Object attempts = state.getCandidates().getFirst().lineage().properties().get("attempts");
+            Assertions.assertEquals(expected, values);
+            Assertions.assertEquals(4L, attempts);
+        }
+
+        @Test
+        public void warnKeepsTheDuplicates() {
+            // given
+            setCandidates(1.0, 1.0, 1.0);
+            final List<Candidate> candidates = state.getCandidates();
+            final DuplicateCheck warning = new DuplicateCheck(CheckReaction.WARN, 3);
+            final CheckNewCandidates step = stepOf(null, warning);
+
+            // when
+            step.execute(state);
+
+            // then
+            final List<Candidate> kept = state.getCandidates();
+            final String description = step.description();
+            Assertions.assertEquals(candidates, kept);
+            Assertions.assertEquals("duplicate-check (warn): 2 of 3 candidates failed", description);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a check that compares candidates")
+    class ComparingChecks {
+        /**
+         * The numbers that the tested candidates were compared with, in the order of the tests.
+         */
+        private final List<List<Double>> compared = new ArrayList<>();
+
+        private final CandidateCheck comparing = Mockito.mock(CandidateCheck.class);
+
+        @Test
+        public void aCandidateThatALaterCheckCreatesAgainIsComparedWithAllOthers() {
+            // given
+            setPopulation(1.0);
+            setCandidates(5.0, 6.0, 7.0);
+            final NumberResampler resampler = new NumberResampler(8.0);
+            final TestCheck later = new TestCheck("later", CheckPoint.NEW_CANDIDATES, CheckReaction.RESAMPLE,
+                                                  candidate -> valueOf(candidate) == 6.0);
+            final CheckNewCandidates step = stepOf(resampler, comparing, later);
+
+            // when
+            step.execute(state);
+
+            // then: three tests of the first pass, then the one of the new candidate
+            final List<Double> comparedWithTheNewCandidate = compared.getLast();
+            final List<Double> expected = List.of(1.0, 5.0, 7.0);
+            final int numberOfTests = compared.size();
+            Assertions.assertEquals(4, numberOfTests);
+            Assertions.assertEquals(expected, comparedWithTheNewCandidate);
+        }
+
+        @Test
+        public void aMemberIsComparedWithTheMembersBeforeIt() {
+            // given
+            setPopulation(1.0, 2.0, 3.0);
+            final ConfiguredCheck configured = ConfiguredCheck.withoutSource(comparing);
+            final List<ConfiguredCheck> checks = List.of(configured);
+            final CheckPopulation step = CheckPopulation.of(checks, evaluator);
+
+            // when
+            step.execute(state);
+
+            // then
+            final List<Double> othersOfTheFirst = List.of();
+            final List<Double> othersOfTheSecond = List.of(1.0);
+            final List<Double> othersOfTheThird = List.of(1.0, 2.0);
+            final List<List<Double>> expected = List.of(othersOfTheFirst, othersOfTheSecond, othersOfTheThird);
+            Assertions.assertEquals(expected, compared);
+        }
+
+        @Test
+        public void aNewCandidateIsComparedWithThePopulationAndTheCandidatesBeforeIt() {
+            // given
+            setPopulation(1.0, 2.0);
+            setCandidates(5.0, 6.0, 7.0);
+            final CheckNewCandidates step = stepOf(null, comparing);
+
+            // when
+            step.execute(state);
+
+            // then
+            final List<Double> othersOfTheFirst = List.of(1.0, 2.0);
+            final List<Double> othersOfTheSecond = List.of(1.0, 2.0, 5.0);
+            final List<Double> othersOfTheThird = List.of(1.0, 2.0, 5.0, 6.0);
+            final List<List<Double>> expected = List.of(othersOfTheFirst, othersOfTheSecond, othersOfTheThird);
+            Assertions.assertEquals(expected, compared);
+        }
+
+        /**
+         * Records the numbers of the other candidates, which cannot be changed.
+         */
+        private Optional<String> record(final InvocationOnMock invocation) {
+            final Candidate candidate = invocation.getArgument(0);
+            final List<Candidate> others = invocation.getArgument(1);
+            final List<Double> values = others.stream()
+                                              .map(CheckStepsTest::valueOf)
+                                              .toList();
+            compared.add(values);
+
+            Assertions.assertThrows(UnsupportedOperationException.class, () -> others.add(candidate));
+            Assertions.assertThrows(UnsupportedOperationException.class, () -> others.remove(0));
+
+            return Optional.empty();
+        }
+
+        @BeforeEach
+        public void setUpCheck() {
+            Mockito.when(comparing.name()).thenReturn("comparing");
+            Mockito.when(comparing.reaction()).thenReturn(CheckReaction.RESAMPLE);
+            Mockito.when(comparing.maximumAttempts()).thenReturn(3);
+            Mockito.when(comparing.test(Mockito.any(), Mockito.anyList())).thenAnswer(this::record);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a resampling check after another check")
+    class SeveralChecks {
+        /**
+         * The last check: it fails the number 1.
+         */
+        private final TestCheck last = new TestCheck("last", CheckPoint.NEW_CANDIDATES, CheckReaction.RESAMPLE,
+                                                     candidate -> valueOf(candidate) == 1.0);
+
+        @Test
+        public void aFailedCandidateThatIsKeptKeepsAllItsData() {
+            // given: a mutated child of a recombined child, measured by an earlier check
+            final Candidate parent = member(0.0);
+            final Lineage lineage = Lineage.mutation(parent);
+            final TypedEObject recombinedInput = input(0.5);
+            final Candidate recombined = new Candidate(recombinedInput, lineage);
+            final Lineage stepLineage = Lineage.mutation(recombined);
+            final TypedEObject failingInput = input(1.0);
+            final Candidate failing = new Candidate(failingInput, lineage, stepLineage);
+            failing.setProperty("detail", "kept");
+            final Constraint constraint = constraint(0.0);
+            final Map<Integer, Double> degrees = Map.of(1, 0.0);
+            final PartialViolationRecord measured = PartialViolationRecord.of(degrees);
+            failing.addMeasuredViolations(measured);
+            final List<Candidate> candidates = List.of(failing);
+            state.setCandidates(candidates);
+            final NumberResampler resampler = new NumberResampler(20.0, 20.0, 20.0);
+            final TestCheck limit = limit(CheckReaction.RESAMPLE);
+            final CheckNewCandidates step = stepOf(resampler, limit, last);
+
+            // when
+            step.execute(state);
+
+            // then
+            final Candidate kept = state.getCandidates().getFirst();
+            final double value = valueOf(kept);
+            final Lineage expectedLineage = lineage.withProperty("attempts", 4L);
+            final Lineage lineageOfKept = kept.lineage();
+            final Lineage expectedStepLineage = stepLineage.withProperty("attempts", 4L);
+            final Lineage stepLineageOfKept = kept.stepLineage();
+            final Map<String, Object> expectedProperties = Map.of("detail", "kept");
+            final Map<String, Object> properties = kept.properties();
+            final Optional<Double> expectedDegree = Optional.of(0.0);
+            final Optional<Double> degree = kept.measuredViolations().degree(constraint);
+            Assertions.assertEquals(1.0, value);
+            Assertions.assertEquals(expectedLineage, lineageOfKept);
+            Assertions.assertEquals(expectedStepLineage, stepLineageOfKept);
+            Assertions.assertEquals(expectedProperties, properties);
+            Assertions.assertEquals(expectedDegree, degree);
+        }
+
+        @Test
+        public void anAttemptHasToPassTheEarlierCheck() {
+            // given
+            setCandidates(1.0);
+            final NumberResampler resampler = new NumberResampler(20.0, 5.0);
+            final TestCheck limit = limit(CheckReaction.RESAMPLE);
+            final CheckNewCandidates step = stepOf(resampler, limit, last);
+
+            // when
+            final List<Double> values = execute(step);
+
+            // then
+            final List<Double> expected = List.of(5.0);
+            final Object attempts = attemptsOfTheFirstCandidate();
+            final String description = step.description();
+            Assertions.assertEquals(expected, values);
+            Assertions.assertEquals(3L, attempts);
+            Assertions.assertEquals("limit (resample): 0 of 1 candidates failed, "
+                                    + "last (resample): 1 of 1 candidates failed",
+                                    description);
+        }
+
+        @Test
+        public void anAttemptIsRejectedIfTheRepairOfTheEarlierCheckFails() {
+            // given
+            setCandidates(1.0);
+            final NumberResampler resampler = new NumberResampler(20.0, 5.0);
+            final RepairingCheck repairing = repairingLimit(value -> value + 1.0, CheckReaction.WARN);
+            final CheckNewCandidates step = stepOf(resampler, repairing, last);
+
+            // when
+            final List<Double> values = execute(step);
+
+            // then
+            final List<Double> expected = List.of(5.0);
+            final Object attempts = attemptsOfTheFirstCandidate();
+            Assertions.assertEquals(expected, values);
+            Assertions.assertEquals(3L, attempts);
+        }
+
+        @Test
+        public void anAttemptMayFailAnEarlierCheckThatWarns() {
+            // given
+            setCandidates(1.0);
+            final NumberResampler resampler = new NumberResampler(20.0, 5.0);
+            final TestCheck limit = limit(CheckReaction.WARN);
+            final CheckNewCandidates step = stepOf(resampler, limit, last);
+
+            // when
+            final List<Double> values = execute(step);
+
+            // then
+            final List<Double> expected = List.of(20.0);
+            final Object attempts = attemptsOfTheFirstCandidate();
+            Assertions.assertEquals(expected, values);
+            Assertions.assertEquals(2L, attempts);
+        }
+
+        @Test
+        public void anEarlierCheckRepairsTheAttempt() {
+            // given
+            setCandidates(1.0);
+            final NumberResampler resampler = new NumberResampler(20.0);
+            final RepairingCheck repairing = repairingLimit(value -> 10.0, CheckReaction.WARN);
+            final CheckNewCandidates step = stepOf(resampler, repairing, last);
+
+            // when
+            final List<Double> values = execute(step);
+
+            // then: the attempts count the creations, not the repairs
+            final List<Double> expected = List.of(10.0);
+            final Object attempts = attemptsOfTheFirstCandidate();
+            final Object repair = state.getCandidates().getFirst().lineage().properties().get("repair");
+            Assertions.assertEquals(expected, values);
+            Assertions.assertEquals(2L, attempts);
+            Assertions.assertEquals("test-repair", repair);
+        }
+
+        @Test
+        public void aRepairedCandidateThatIsKeptHasTheNumberOfCreations() {
+            // given: the first check repairs 20 to 1, and every attempt is rejected, since its repair fails
+            final Candidate parent = member(0.0);
+            final Lineage lineage = Lineage.mutation(parent);
+            final TypedEObject input = input(20.0);
+            final Candidate failing = new Candidate(input, lineage);
+            final List<Candidate> candidates = List.of(failing);
+            state.setCandidates(candidates);
+            final NumberResampler resampler = new NumberResampler(30.0, 30.0, 30.0);
+            final RepairingCheck repairing = repairingLimit(value -> value == 20.0 ? 1.0 : value,
+                                                            CheckReaction.RESAMPLE);
+            final CheckNewCandidates step = stepOf(resampler, repairing, last);
+
+            // when
+            final List<Double> values = execute(step);
+
+            // then: one repair attempt, but four creations
+            final List<Double> expected = List.of(1.0);
+            final Lineage expectedLineage = lineage.withProperty("repair", "test-repair")
+                                                   .withProperty("attempts", 4L);
+            final Lineage lineageOfKept = state.getCandidates().getFirst().lineage();
+            Assertions.assertEquals(expected, values);
+            Assertions.assertEquals(expectedLineage, lineageOfKept);
+        }
+
+        private Object attemptsOfTheFirstCandidate() {
+            return state.getCandidates()
+                        .getFirst()
+                        .lineage()
+                        .properties()
+                        .get("attempts");
+        }
+
+        /**
+         * An inequality without features, whose g has the same value for every candidate.
+         */
+        private static Constraint constraint(final double value) {
+            final List<EStructuralFeature> noFeatures = List.of();
+            final Map<EStructuralFeature, Double> noDeviations = Map.of();
+
+            return new Constraint(1, "group", "c1", ConstraintKind.INEQUALITY, false, noFeatures, noFeatures,
+                                  noDeviations, values -> value, null);
+        }
+
+        @Test
+        public void constraintsOfAnEarlierCheckAreNotMeasuredAgain() throws InitializationException {
+            // given
+            final Constraint constraint = constraint(1.0);
+            final List<Constraint> listOfConstraints = List.of(constraint);
+            final Constraints constraints = new Constraints(listOfConstraints);
+            final ConstraintMeasure measure = new ExactMeasure(1.0e-4);
+            final ConstraintEvaluation evaluation = new ConstraintEvaluation();
+            evaluation.setUp(constraints, measure);
+            final ConstraintCheck constraintCheck = new ConstraintCheck("group", CheckReaction.RESAMPLE, 3, evaluation,
+                                                                        null, CheckReaction.WARN);
+            setCandidates(1.0);
+            final NumberResampler resampler = new NumberResampler(5.0);
+            final CheckNewCandidates step = stepOf(resampler, constraintCheck, last);
+
+            // when
+            step.execute(state);
+            final long afterTheChecks = evaluation.numberOfEvaluations();
+            final Candidate resampled = state.getCandidates().getFirst();
+            final TypedEObject input = resampled.input();
+            final PartialViolationRecord measured = resampled.measuredViolations();
+            evaluation.measure(input, input, measured);
+
+            // then: once for the failed candidate and once for the attempt, the evaluation measures nothing
+            final long afterTheEvaluation = evaluation.numberOfEvaluations();
+            Assertions.assertEquals(2, afterTheChecks);
+            Assertions.assertEquals(2, afterTheEvaluation);
+        }
+
+        /**
+         * A check named {@code limit} that fails numbers greater than 10.
+         */
+        private TestCheck limit(final CheckReaction reaction) {
+            return new TestCheck("limit", CheckPoint.NEW_CANDIDATES, reaction, candidate -> valueOf(candidate) > 10.0);
+        }
+
+        private static TypedEObject repaired(final TypedEObject input, final DoubleUnaryOperator operation) {
+            final double value = input.eGetAsDouble(NUMBER);
+            final double repairedValue = operation.applyAsDouble(value);
+
+            return input(repairedValue);
+        }
+
+        private RepairingCheck repairing(final Predicate<Candidate> fails,
+                                         final DoubleUnaryOperator operation,
+                                         final CheckReaction fallback) {
+            final Repair repair = new Repair("test-repair", input -> repaired(input, operation), fallback);
+
+            return new RepairingCheck(fails, repair);
+        }
+
+        /**
+         * A repairing check that fails numbers greater than 10.
+         */
+        private RepairingCheck repairingLimit(final DoubleUnaryOperator operation, final CheckReaction fallback) {
+            return repairing(candidate -> valueOf(candidate) > 10.0, operation, fallback);
+        }
+
+        @Test
+        public void theAttemptsAreThoseOfTheLastCheckThatCreatedTheCandidateAgain() {
+            // given: the first check needs two new attempts, and the second one fails their result
+            setCandidates(20.0);
+            final NumberResampler resampler = new NumberResampler(30.0, 1.0, 5.0);
+            final TestCheck limit = limit(CheckReaction.RESAMPLE);
+            final CheckNewCandidates step = stepOf(resampler, limit, last);
+
+            // when
+            final List<Double> values = execute(step);
+
+            // then: the failed candidate and one new attempt of the second check
+            final List<Double> expected = List.of(5.0);
+            final Object attempts = attemptsOfTheFirstCandidate();
+            final String description = step.description();
+            Assertions.assertEquals(expected, values);
+            Assertions.assertEquals(2L, attempts);
+            Assertions.assertEquals("limit (resample): 1 of 1 candidates failed, "
+                                    + "last (resample): 1 of 1 candidates failed",
+                                    description);
+        }
+
+        @Test
+        public void theFallbackResampleHasToPassTheEarlierCheckToo() {
+            // given: the repair of the last check never succeeds
+            setCandidates(1.0);
+            final NumberResampler resampler = new NumberResampler(20.0, 5.0);
+            final RepairingCheck repairing = repairing(candidate -> valueOf(candidate) == 1.0, value -> value,
+                                                       CheckReaction.RESAMPLE);
+            final TestCheck limit = limit(CheckReaction.RESAMPLE);
+            final CheckNewCandidates step = stepOf(resampler, limit, repairing);
+
+            // when
+            final List<Double> values = execute(step);
+
+            // then
+            final List<Double> expected = List.of(5.0);
+            final Object attempts = attemptsOfTheFirstCandidate();
+            Assertions.assertEquals(expected, values);
+            Assertions.assertEquals(3L, attempts);
+        }
+
+        @Test
+        public void theLastAttemptThatPassedTheEarlierCheckIsKept() {
+            // given: the second of three attempts passes the first check
+            final Candidate failing = newCandidate(1.0);
+            final List<Candidate> candidates = List.of(failing);
+            state.setCandidates(candidates);
+            final NumberResampler resampler = new NumberResampler(20.0, 1.0, 20.0);
+            final TestCheck limit = limit(CheckReaction.RESAMPLE);
+            final CheckNewCandidates step = stepOf(resampler, limit, last);
+
+            // when
+            step.execute(state);
+
+            // then
+            final Candidate kept = state.getCandidates().getFirst();
+            final TypedEObject input = kept.input();
+            final TypedEObject secondAttempt = resampler.created.get(1).input();
+            final Object attempts = attemptsOfTheFirstCandidate();
+            Assertions.assertSame(secondAttempt, input);
+            Assertions.assertEquals(4L, attempts);
         }
     }
 
@@ -886,6 +1592,31 @@ public class CheckStepsTest {
                                                          CheckReaction.RESAMPLE, CheckReaction.REPAIR);
             Assertions.assertEquals(expected, reactions);
             Assertions.assertThrows(IllegalArgumentException.class, unknownLiteral);
+        }
+    }
+
+    /**
+     * Gives mutations of a member with the numbers, in their order.
+     */
+    private static final class NumberResampler implements Resampler {
+        private final List<Candidate> created = new ArrayList<>();
+
+        private final double[] values;
+
+        private NumberResampler(final double... values) {
+            this.values = values;
+        }
+
+        @Override
+        public Candidate resample(final SearchState state, final int index) {
+            final int position = created.size();
+            final TypedEObject input = input(values[position]);
+            final Candidate predecessor = member(0.0);
+            final Lineage lineage = Lineage.mutation(predecessor);
+            final Candidate candidate = new Candidate(input, lineage);
+            created.add(candidate);
+
+            return candidate;
         }
     }
 

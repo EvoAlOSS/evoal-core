@@ -3,6 +3,7 @@ package de.evoal.optimisation.ea.api.genotype;
 import java.util.List;
 
 import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.optimisation.api.builder.ModelTrees;
 
 import de.evoal.optimisation.ea.Candidates;
 
@@ -167,6 +169,30 @@ public class GenotypeTest {
 
         private String bitsOfN(final Genome genome) {
             return genome.chromosomes().get(0).toString().substring(FIRST_BIT_OF_N, FIRST_BIT_OF_N + 4);
+        }
+
+        @Test
+        public void differentGenesCanBeTheSameCandidate() {
+            // given: the 'duplicate-check' compares the decoded values with the hash and EcoreUtil.equals
+            final BinaryChromosome chromosome = binary(4, false);
+            final Genotype genotype = new Genotype(List.of(chromosome), space);
+            final TypedEObject candidate = candidate(1.0, 1, true);
+            final Genome canonical = genotype.encode(candidate);
+            final Genome other = nonCanonical(genotype, chromosome, candidate);
+
+            // when
+            final TypedEObject decoded = genotype.decode(canonical);
+            final TypedEObject decodedOther = genotype.decode(other);
+
+            // then
+            final boolean haveSameGenes = genotype.isUnchanged(canonical, other);
+            final boolean areEqual = EcoreUtil.equals(decoded, decodedOther);
+            final int hash = ModelTrees.hash(decoded);
+            final int hashOfOther = ModelTrees.hash(decodedOther);
+
+            Assertions.assertFalse(haveSameGenes);
+            Assertions.assertTrue(areEqual);
+            Assertions.assertEquals(hash, hashOfOther);
         }
 
         @Test

@@ -231,7 +231,7 @@
     "scope" : "relationship",
     "valueType" : "integer",
     "list" : false,
-    "description" : "The number of attempts to create a candidate that a candidate check resampled, including the first one, or the number of attempts of the repair of a repaired candidate."
+    "description" : "The number of attempts of the last candidate check that created the candidate again or repaired it. A candidate that was created again counts the failed candidate as the first attempt, also if an earlier attempt was kept."
   }, {
     "name" : "attempts",
     "scope" : "individual",

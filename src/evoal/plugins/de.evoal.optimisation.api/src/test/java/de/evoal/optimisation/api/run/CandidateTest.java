@@ -15,6 +15,7 @@ import org.mockito.Mockito;
 
 import de.evoal.models.core.ecore.TypedEObject;
 
+import de.evoal.optimisation.api.constraints.PartialViolationRecord;
 import de.evoal.optimisation.api.fitness.Evaluation;
 
 /**
@@ -49,6 +50,78 @@ public class CandidateTest {
 
             Assertions.assertEquals(1, age);
             Assertions.assertEquals(noProperties, properties);
+        }
+
+        @Test
+        public void aDetailOfACandidateWithoutPredecessorIsItsOwnProperty() {
+            // given
+            candidate.setProperty("reason", "test");
+
+            // when
+            final Candidate detailed = candidate.withProperty("attempts", 2L);
+
+            // then
+            final Lineage lineage = detailed.lineage();
+            final Map<String, Object> properties = detailed.properties();
+            final Map<String, Object> expected = Map.of("reason", "test", "attempts", 2L);
+            final Map<String, Object> propertiesOfOriginal = candidate.properties();
+            final Map<String, Object> expectedOfOriginal = Map.of("reason", "test");
+
+            Assertions.assertEquals(Lineage.NONE, lineage);
+            Assertions.assertEquals(expected, properties);
+            Assertions.assertEquals(expectedOfOriginal, propertiesOfOriginal);
+        }
+
+        @Test
+        public void aDetailOfACandidateWithPredecessorsIsAPropertyOfItsRelationships() {
+            // given
+            final TypedEObject input = candidate.input();
+            final Lineage mutation = Lineage.mutation(candidate);
+            final Candidate recombined = new Candidate(input, mutation);
+            final Lineage step = Lineage.mutation(recombined);
+            final Candidate child = new Candidate(input, mutation, step);
+            child.setProperty("reason", "test");
+            final Map<Integer, Double> degrees = Map.of(1, 0.5);
+            final PartialViolationRecord measured = PartialViolationRecord.of(degrees);
+            child.addMeasuredViolations(measured);
+
+            // when
+            final Candidate detailed = child.withProperty("attempts", 2L);
+
+            // then
+            final Lineage lineage = detailed.lineage();
+            final Lineage stepLineage = detailed.stepLineage();
+            final Map<String, Object> properties = detailed.properties();
+            final TypedEObject inputOfCopy = detailed.input();
+            final Lineage expectedLineage = mutation.withProperty("attempts", 2L);
+            final Lineage expectedStepLineage = step.withProperty("attempts", 2L);
+            final Map<String, Object> expectedProperties = Map.of("reason", "test");
+            final PartialViolationRecord expectedViolations = child.measuredViolations();
+            final PartialViolationRecord violations = detailed.measuredViolations();
+
+            Assertions.assertEquals(expectedLineage, lineage);
+            Assertions.assertEquals(expectedStepLineage, stepLineage);
+            Assertions.assertEquals(expectedProperties, properties);
+            Assertions.assertSame(input, inputOfCopy);
+            Assertions.assertSame(expectedViolations, violations);
+        }
+
+        @Test
+        public void aDetailOfAnEvaluatedCandidateKeepsItsEvaluationAndAge() {
+            // given
+            final Evaluation evaluation = Mockito.mock(Evaluation.class);
+            candidate.evaluate(evaluation);
+            final Candidate survivor = candidate.survivor();
+
+            // when
+            final Candidate detailed = survivor.withProperty("attempts", 2L);
+
+            // then
+            final Evaluation evaluationOfCopy = detailed.evaluation();
+            final int age = detailed.age();
+
+            Assertions.assertSame(evaluation, evaluationOfCopy);
+            Assertions.assertEquals(1, age);
         }
 
         @Test

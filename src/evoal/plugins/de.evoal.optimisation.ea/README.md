@@ -16,7 +16,7 @@ N is `'size-of-population'`, lambda is `'number-of-offspring'`.
 | parent selection | `Selection` | `'parent-selection'` selects 2 * ceil(lambda / 2) parents; consecutive parents form a pair |
 | recombination | `Adaption` | every pair becomes two children; the first lambda children are kept |
 | mutation | `Adaption` | every child is mutated |
-| checks of new candidates | `Check` | only if `'candidate-checks'` has such checks; `resample` varies a failed child again (`GenerationSteps.resampler`): its parents are recombined again, the child in the place of the same parent is mutated |
+| checks of new candidates | `Check` | only if `'candidate-checks'` has such checks. `resample` varies a failed child again (`GenerationSteps.resampler`): its parents are recombined again, the child in the place of the same parent is mutated. The new child has to pass the checks before the failed one as well, so `'duplicate-check'` belongs at the end |
 | evaluation | `FitnessCalculation` | in parallel if the optimisation function allows it; unchanged children keep the evaluation of their parent |
 | replacement | `Acceptance` | `replacement` forms the next population of N candidates |
 | population checks | `Check` | only if `'candidate-checks'` has such checks, e.g. `'maximum-age'` |
@@ -229,7 +229,8 @@ recombinations only show in the first value). The iteration metrics are
 `linkage-children-<g>`, `linkage-preserved-<g>` and `linkage-preserved-before-<g>` for
 `g = building-block-<n>` or `correlation-<n>`. The statistics writer `'linkage-statistics'`
 writes them with the rates into `linkage-statistics.csv`. The statistics draw no random
-numbers; a resampled child is counted, its unused sibling is not.
+numbers. If a check creates a child again (`resample`), every attempt is counted, also one that is
+not kept, but not its unused sibling.
 
 ## Selections and replacements
 
@@ -377,8 +378,9 @@ The surrogate plugins have examples that search on a trained model with the EA
   `'maximum-age'`, the real-valued operators, NSGA-II, the correlation-aware operators
   (`ea-correlation`), building blocks with linkage statistics (`ea-building-blocks`) and
   stochastic ranking in a (10, 40) comma replacement (`ea-stochastic-ranking`), 2048 policies
-  with all model operators and the size and depth checks with repair (`ea-model`), each with
-  the memory model.
+  with all model operators and the size and depth checks with repair (`ea-model`), and small
+  logical terms with and without `'duplicate-check'` (`ea-duplicate-check`,
+  `ea-without-duplicate-check`), each with the memory model.
 
 ## References
 

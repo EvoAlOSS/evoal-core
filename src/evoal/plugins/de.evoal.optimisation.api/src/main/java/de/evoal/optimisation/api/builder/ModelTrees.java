@@ -2,16 +2,19 @@ package de.evoal.optimisation.api.builder;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import lombok.NonNull;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.ecore.util.FeatureMapUtil;
 
 /**
- * Measures and navigates the tree of a model candidate with the reflective EMF API. The root has
+ * Measures, hashes and navigates the tree of a model candidate with the reflective EMF API. The root has
  *   depth 0, a contained object one more than its container. The depth of a model is the depth
  *   of its deepest object and its size the number of its objects (Poli, Langdon and McPhee 2008,
  *   sec. 2.2, for programs).
@@ -34,6 +37,67 @@ public final class ModelTrees {
         }
 
         return depth;
+    }
+
+    /**
+     * Computes a hash that agrees with {@link EcoreUtil#equals(EObject, EObject)}: equal trees have
+     *   equal hashes. It covers what the comparison covers: the class and the set features of every
+     *   object of the tree, without derived features and with the elements of a list in their order. A
+     *   feature with its default value counts as unset. References without containment and feature
+     *   maps are left out, so trees that only differ in them have the same hash.
+     *
+     * @return The hash of the tree.
+     */
+    public static int hash(final @NonNull EObject root) {
+        final EClass type = root.eClass();
+
+        int hash = type.hashCode();
+        for(final EStructuralFeature feature : type.getEAllStructuralFeatures()) {
+            final int hashOfFeature = hashOfFeature(root, feature);
+            hash = 31 * hash + hashOfFeature;
+        }
+
+        return hash;
+    }
+
+    /**
+     * @return The hash of the contained objects, in their order.
+     */
+    private static int hashOfContainment(final EObject object, final EReference containment) {
+        if(!containment.isMany()) {
+            final EObject child = (EObject) object.eGet(containment);
+
+            return hash(child);
+        }
+
+        int hash = 1;
+        for(final Object child : (List<?>) object.eGet(containment)) {
+            final int hashOfChild = hash((EObject) child);
+            hash = 31 * hash + hashOfChild;
+        }
+
+        return hash;
+    }
+
+    /**
+     * @return The hash of the value of the feature, 0 if the feature is not set or left out.
+     */
+    private static int hashOfFeature(final EObject object, final EStructuralFeature feature) {
+        if(feature.isDerived() || !object.eIsSet(feature)) {
+            return 0;
+        }
+
+        if(feature instanceof final EReference reference) {
+            return reference.isContainment() ? hashOfContainment(object, reference) : 0;
+        }
+
+        if(FeatureMapUtil.isFeatureMap(feature)) {
+            return 0;
+        }
+
+        final Object value = object.eGet(feature);
+
+        return Objects.hashCode(value);
     }
 
     /**

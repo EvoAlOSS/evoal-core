@@ -24,6 +24,9 @@ import de.evoal.optimisation.api.steps.SearchState;
  *   property {@code reason} itself. The replacements are evaluated together, since the
  *   population consists of evaluated candidates. If the evaluation budget does not cover
  *   all of them, the members whose replacements are not evaluated stay in the population.
+ * <p>
+ * A check that compares candidates ({@link CandidateCheck#test(Candidate, List)}) gets the members
+ *   that it has already tested.
  */
 public final class CheckPopulation extends CheckStep {
     /**
@@ -47,7 +50,8 @@ public final class CheckPopulation extends CheckStep {
     @Override
     public void execute(final SearchState state) {
         final List<Candidate> members = state.getPopulation();
-        final List<Candidate> checked = apply(state, members, CheckPopulation::replacementOf);
+        final List<Candidate> noFurtherCandidates = List.of();
+        final List<Candidate> checked = apply(state, noFurtherCandidates, members, CheckPopulation::replacementOf);
 
         final List<Candidate> replacements = checked.stream()
                                                     .filter(candidate -> !candidate.isEvaluated())
