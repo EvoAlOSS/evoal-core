@@ -605,7 +605,11 @@ candidates as the checks before it left them.
 - A repaired candidate is tested again by its own check only, a replacement only by the checks after
   it. Several repairs can therefore undo each other, and a replacement can be a duplicate.
 
-So a check that compares candidates, such as `'duplicate-check'`, belongs at the end of the list.
+So a check that compares candidates, such as `'duplicate-check'`, belongs at the end of the list. The
+repairs of `'maximum-depth'` and `'maximum-size'` do not know the nesting limits and can insert a
+counted object, so `'maximum-nesting'` comes after them: `'maximum-depth'`, `'maximum-size'`,
+`'maximum-nesting'`, `'duplicate-check'`. Its own repair can insert a subtree that is deeper or larger
+than the other two checks allow, if the smallest subtrees without counted objects are large.
 
 ### Checks of this module
 
@@ -620,6 +624,10 @@ So a check that compares candidates, such as `'duplicate-check'`, belongs at the
 - `'maximum-size' { size; reaction; 'replacement-source'; 'repair-fallback'; }` and
   `'maximum-depth' { depth; ... }` (`NEW_CANDIDATES`: all reactions): fail a candidate with a model
   of too many objects or of a too large depth, see [Model candidates](#model-candidates).
+- `'maximum-nesting' { 'nesting-limits'; reaction; 'replacement-source'; 'repair-fallback'; }`
+  (`NEW_CANDIDATES`: all reactions): fails a candidate with a model that nests the objects of a type
+  more often than its `'nesting-limit' { subtype; limit; }` allows (#420), see
+  [Nesting limits](#nesting-limits).
 - `'duplicate-check' { reaction; 'replacement-source'; }` (`NEW_CANDIDATES`: `warn`, `replace`,
   `resample`): fails a candidate whose search data equal those of a member of the population or of
   an earlier new candidate. It compares the decoded values with `EcoreUtil.equals`, models as
@@ -676,9 +684,12 @@ sources of classes than the DL can use it:
   0 is excluded: `ModelTypes.withWeights` gives the tables without it (cached per weights), so the
   minimal depths and sizes, full's preference and the fallback only see allowed classes.
   `ModelCandidates.problemsOfSettings` reports unknown and repeated names, different weights of
-  supertypes at the same distance and the problems of the reduced tables. `excludedLeavesOf`
-  names the excluded classes that end a branch, which the repairs (no weights) can still insert
-  (a warning when the configuration is loaded).
+  supertypes at the same distance and the problems of the reduced tables. `excludedClassesOfRepairs`
+  names the excluded classes that the repairs (no weights) can still insert (a warning when the
+  configuration is loaded): those that end a branch and, with `'nesting-limits'`, those that are the
+  smallest within the limits at some place.
+- `NestingLimits` are the `'nesting-limits'` of a `'tree-method'` and of `'maximum-nesting'`, see
+  [Nesting limits](#nesting-limits).
 - `ValueDrawer` draws the values of attributes, and the names of the run for a string attribute
   marked with `@AttributeName` from an `AttributeNameSource`
   ([Attribute names from the problem data](#attribute-names-from-the-problem-data)).
@@ -689,7 +700,7 @@ sources of classes than the DL can use it:
   pre-order, attributes in their order, one slot per array element, no slot for an unset optional
   attribute), the genes of the value mutations of the EA.
 - `ModelBuilder.minimal` and `buildMinimal(type, depth, depthLimit)` build the smallest tree of a
-  place. `LimitRepairs` repairs a model that exceeds a depth or size limit with them
+  place. `LimitRepairs` repairs a model that exceeds a depth, size or nesting limit with them
   (minimal-subtree repair, EvoAl's own). The literature returns a parent or retries the
   operation (Poli, Langdon and McPhee 2008, sec. 11.3.2).
 
@@ -706,6 +717,63 @@ transformation also writes it as a readable text ("Readable texts of models" bel
 memory model fill and change: every feature except the reference to the container (the opposite
 of a containment), derived, volatile and transient features and features that cannot be changed.
 DL classes have none of these, so their models see every feature.
+
+### Nesting limits
+
+`'nesting-limits' := [ 'nesting-limit' { subtype := "stl.temporal"; limit := 2; } ]` allows at most two
+objects of `stl.temporal` inside each other (#420). The nesting of an object is the number of objects
+of the named type on the path from the root of its model to the object, both included. Other objects
+may stand between them. Logic has the same measure for its operators, e.g. the temporal height of a
+formula (Demri and Schnoebelen 2002), and BUSTLE (Pigozzi, Nenzi and Medvet 2025) limits the nesting
+of temporal operators to 2. The name `'nesting-limit'` is EvoAl's own.
+
+- `'maximum-depth'` counts the steps below the root, so a counted object at the root has the depth 0,
+  but the nesting 1.
+- A limit counts the named class and all its subtypes. Several limits are independent, and an object
+  can count for more than one. In `'subtype-weights'`, only the nearest named type counts.
+- A limit of 0 excludes a type. Each model of the search space is counted on its own.
+
+**Methods.** Every `'tree-method'` states its own limits: `'random-population'`, `'subtree-mutation'`
+and `'array-size-mutation'`. The builder never exceeds them. They come before the depth limit and the
+size limit, and after the weights, so a class of weight 0 stays excluded.
+
+- `ModelTypes.withNestingLimits` gives the tables for the place of the root, `inside(eClass)` those for
+  the contents of an object of the class, and `below(container, root)` those for a place of an existing
+  model. They leave out a class that exceeds a limit at the place or that cannot be completed with what
+  is left. `BuildSettings.tablesOf` applies the weights and the limits of a method.
+- `NestingTables` holds one table per combination of what is left of the limits. What is left is capped
+  at the number of concrete classes that count for the limit plus the largest depth limit of the method.
+  The cap changes no result.
+- The number of combinations is the product over the limits of the capped limit + 1. A table is only
+  built when a place needs it. If the types inside the counted objects have a smallest tree and a
+  recursive class without counted objects, as terminals and functions without limit in genetic
+  programming, only the combinations that occur in models are built. Otherwise, e.g. if all recursive
+  classes count for limits, the table of the root needs the tables of all combinations. With depth 17
+  and six limits of 9, 1,000 models needed 2,702 tables in the first case. In the second one, 10^6
+  tables took 17 seconds and 1.6 GB before the first model. Six limits of 5 with depth 6 were 46,656
+  tables, 1 second and 73 MB in the second case. Nothing limits or reports the number. Fewer or smaller
+  limits, or one limit for a common supertype, reduce it.
+- Without limits, all places have the same table and the builder draws the same random numbers as
+  before.
+
+**Check.** `'maximum-nesting'` tests every model of a new candidate, also of an initial one. The message
+names the first exceeded limit, e.g. "the model 'formula' nests 3 objects of 'stl.temporal', the limit
+is 2". `'subtree-crossover'` has no method and can exceed a limit, so the check belongs to a
+configuration with limits. Usually the methods and the check have the same limits, but nothing compares
+them: a check that allows more than a method can be intended. A candidate of `replace` is not tested
+again, so the `method` of its `'replacement-source'` needs the limits too.
+
+**Repair.** `LimitRepairs.repairNesting` goes through the model in pre-order. An object stays if a tree
+of its class can keep the limits at its place, and its contents are repaired. Otherwise a minimal
+subtree that keeps all limits of the check takes its place. An optional object or an array element
+whose place allows no tree is removed. A subtree that keeps the limits stays unchanged. The repair fails
+only if the class of the root cannot keep the limits. It is EvoAl's own, no source repairs a nesting
+limit.
+
+**Start of a run.** The methods (`ModelCandidates.problemsOfSettings`) and the check
+(`problemsOfNestingLimits`) report a name that is no class of the models and no supertype of one, a name
+that is given twice, and a model that cannot keep the limits. The methods also report a model that
+cannot keep them together with the weights, the depth limit or the size limit.
 
 ### Models of Ecore metamodels
 
@@ -762,9 +830,10 @@ module policy {
   The regression `optimisation.ea ea-ecore-model` runs the EA on the 2048 policy types as
   `policy.ecore` and `conditions.ecore`.
 
-The candidate checks `'maximum-size' { size; reaction; 'replacement-source' }` and
-`'maximum-depth' { depth; reaction; 'replacement-source' }` test every model of a new candidate
-(also the initial ones) and support all four reactions. A `repair` applies
+The candidate checks `'maximum-size' { size; reaction; 'replacement-source' }`,
+`'maximum-depth' { depth; reaction; 'replacement-source' }` and
+`'maximum-nesting' { 'nesting-limits'; reaction; 'replacement-source' }` test every model of a new
+candidate (also the initial ones) and support all four reactions. A `repair` applies
 `LimitRepairs` (repair strategy `minimal-subtree-repair` in the memory model) with
 `'repair-fallback'` after `'maximum-attempts'`. The deterministic fitness
 `'model-measures' { model; size; depth }` writes the size and the depth of a model into numeric

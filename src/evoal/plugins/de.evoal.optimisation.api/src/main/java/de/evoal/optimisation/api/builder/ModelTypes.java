@@ -13,11 +13,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import lombok.NonNull;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.ETypedElement;
@@ -48,6 +51,14 @@ import de.evoal.core.api.dynamic.DynamicArrays;
  * {@link #withWeights} gives the tables without the classes that the {@link SubtypeWeights}
  *   exclude, so the minimal depths and sizes only count the classes a builder may create.
  *   {@link #defaultWeightOf} gives the weight of a class that the weights do not name.
+ * <p>
+ * {@link #withNestingLimits} gives the tables of the root of a model under {@link NestingLimits},
+ *   {@link #inside} and {@link #below} the tables of a place inside an object. The tables of a place
+ *   leave out a class that exceeds a limit there or that cannot be completed with what is left of
+ *   the limits, and the minimal depths and sizes and the maximal depths count only trees that keep
+ *   the limits at the place. A place without an allowed class is no problem of the models, so these
+ *   tables have the same problems as the tables without limits. Without limits, all places have the
+ *   same tables.
  */
 public final class ModelTypes {
     /**
@@ -67,19 +78,30 @@ public final class ModelTypes {
     private static final long UNBOUNDED_SIZE = Long.MAX_VALUE / 4;
 
     /**
+     * The concrete subtypes per type that the nesting limits allow at the place, computed when first
+     *   needed. Unused without limits.
+     */
+    private final Map<EClass, List<EClass>> allowedSubtypes = new ConcurrentHashMap<>();
+
+    /**
      * The concrete classes of a model, in the order they were found.
      */
-    private final Set<EClass> classes = new LinkedHashSet<>();
+    private final Set<EClass> classes;
+
+    /**
+     * The default weight per concrete class, computed when first needed.
+     */
+    private final Map<EClass, Double> defaultWeights;
+
+    /**
+     * What the nesting limits leave at the place of these tables, empty without limits.
+     */
+    private final List<Integer> left;
 
     /**
      * The maximal depth of a tree per concrete class.
      */
     private final Map<EClass, Integer> maximumDepths = new HashMap<>();
-
-    /**
-     * The default weight per concrete class, computed when first needed.
-     */
-    private final Map<EClass, Double> defaultWeights = new ConcurrentHashMap<>();
 
     /**
      * The minimal depth of a tree per concrete class.
@@ -92,9 +114,19 @@ public final class ModelTypes {
     private final Map<EClass, Long> minimumSizes = new HashMap<>();
 
     /**
+     * The tables of the root per nesting limits and depth limit, computed when first needed.
+     */
+    private final Map<NestingKey, ModelTypes> nested = new ConcurrentHashMap<>();
+
+    /**
+     * The tables of the other places, {@code null} without nesting limits.
+     */
+    private final NestingTables nesting;
+
+    /**
      * The problems found, in the order they were found.
      */
-    private final Set<String> problems = new LinkedHashSet<>();
+    private final Set<String> problems;
 
     /**
      * The types of the roots of the models.
@@ -109,7 +141,7 @@ public final class ModelTypes {
     /**
      * The concrete subtypes per type.
      */
-    private final Map<EClass, List<EClass>> subtypes = new LinkedHashMap<>();
+    private final Map<EClass, List<EClass>> subtypes;
 
     /**
      * Checks the values of the attributes.
@@ -134,12 +166,97 @@ public final class ModelTypes {
         this.source = source;
         this.values = values;
         this.roots = List.copyOf(roots);
+        this.classes = new LinkedHashSet<>();
+        this.defaultWeights = new ConcurrentHashMap<>();
+        this.left = List.of();
+        this.nesting = null;
+        this.problems = new LinkedHashSet<>();
+        this.subtypes = new LinkedHashMap<>();
 
         collectClasses(roots);
         computeMinimumDepths();
         computeMinimumSizes();
         classes.forEach(this::maximumDepthOf);
         reportClassesThatCannotTerminate();
+    }
+
+    /**
+     * Computes the tables of a place under nesting limits. The tables with less left that they need
+     *   exist already.
+     *
+     * @param base The tables without limits, whose classes and problems are the same.
+     * @param nesting The tables of the other places.
+     * @param left What the limits leave at the place.
+     */
+    ModelTypes(final @NonNull ModelTypes base, final @NonNull NestingTables nesting,
+               final @NonNull List<Integer> left) {
+        this.source = base.source;
+        this.values = base.values;
+        this.roots = base.roots;
+        this.classes = base.classes;
+        this.defaultWeights = base.defaultWeights;
+        this.left = left;
+        this.nesting = nesting;
+        this.problems = base.problems;
+        this.subtypes = base.subtypes;
+
+        computeMinimumDepths();
+        computeMinimumSizes();
+        classes.stream()
+               .filter(this::canBuild)
+               .forEach(this::maximumDepthOf);
+    }
+
+    private List<EClass> allowedSubtypesOf(final EClass type) {
+        return subtypesOf(type).stream()
+                               .filter(this::canBuild)
+                               .toList();
+    }
+
+    /**
+     * The tables of a place in an existing model under nesting limits: the objects above the place are
+     *   counted first. Call it on the tables of {@link #withNestingLimits}.
+     *
+     * @param container The object of the model that contains the place, {@code null} for the place of
+     *   the root.
+     * @param root The root of the model.
+     * @return The tables of the place, these tables without limits. If the objects above already
+     *   exceed a limit, the place can only hold trees that do not count for it.
+     */
+    public ModelTypes below(final EObject container, final @NonNull EObject root) {
+        if(nesting == null) {
+            return this;
+        }
+
+        return nesting.below(container, root);
+    }
+
+    /**
+     * @return The tables with the minimal depth, the minimal size and the maximal depth of a containment
+     *   type inside an object of the class.
+     */
+    private ModelTypes boundsInside(final EClass eClass, final EClass type) {
+        if(nesting == null) {
+            return this;
+        }
+
+        return nesting.boundsInside(this, left, eClass, type);
+    }
+
+    /**
+     * @return {@code true} if a tree with an object of the class as root ends, within the nesting
+     *   limits of the place if there are any.
+     */
+    public boolean canBuild(final @NonNull EClass concrete) {
+        return minimumDepth(concrete) != UNBOUNDED;
+    }
+
+    /**
+     * @return {@code true} if a tree with an object of a concrete subtype of the type as root ends,
+     *   within the nesting limits of the place if there are any.
+     */
+    public boolean canBuildType(final @NonNull EClass type) {
+        return minimumDepthOfType(type) != UNBOUNDED;
     }
 
     private void checkFeatures(final EClass eClass) {
@@ -214,16 +331,31 @@ public final class ModelTypes {
     }
 
     /**
-     * @return The concrete classes that a feature of the type can hold, in a fixed order.
+     * @return The concrete classes that a feature of the type can hold, in a fixed order, without
+     *   those that the nesting limits do not allow at the place.
      */
     public List<EClass> concreteSubtypesOf(final @NonNull EClass type) {
-        return subtypes.computeIfAbsent(type, source::concreteSubtypesOf);
+        if(nesting == null) {
+            return subtypesOf(type);
+        }
+
+        return allowedSubtypes.computeIfAbsent(type, this::allowedSubtypesOf);
+    }
+
+    /**
+     * @return The types of all containments whose targets are model classes.
+     */
+    Set<EClass> containedTypes() {
+        return classes.stream()
+                      .map(ModelTypes::containedTypesOf)
+                      .flatMap(List::stream)
+                      .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     /**
      * @return The types of the containments of the class whose targets are model classes.
      */
-    private List<EClass> containedTypesOf(final EClass eClass) {
+    static List<EClass> containedTypesOf(final EClass eClass) {
         return ModelFeatures.of(eClass)
                             .stream()
                             .filter(ModelTypes::isContainment)
@@ -271,6 +403,44 @@ public final class ModelTypes {
     }
 
     /**
+     * @return {@code true} if an object of the class exceeds a nesting limit at the place.
+     */
+    private boolean exceedsNestingLimit(final EClass eClass) {
+        return nesting != null && nesting.exceeds(left, eClass);
+    }
+
+    /**
+     * @param concrete A concrete class.
+     * @param depth The depth of a place.
+     * @param depthLimit The largest depth of an object.
+     * @return {@code true} if a tree with an object of the class as root fits the depth limit at the
+     *   place.
+     */
+    public boolean fitsDepth(final @NonNull EClass concrete, final int depth, final int depthLimit) {
+        final int minimumDepth = minimumDepth(concrete);
+
+        return fitsDepth(minimumDepth, depth, depthLimit);
+    }
+
+    private static boolean fitsDepth(final int minimumDepth, final int depth, final int depthLimit) {
+        // UNBOUNDED means that there is no tree, and adding to it would overflow
+        return minimumDepth != UNBOUNDED && depth + minimumDepth <= depthLimit;
+    }
+
+    /**
+     * @param type The type of a place.
+     * @param depth The depth of the place.
+     * @param depthLimit The largest depth of an object.
+     * @return {@code true} if a tree with an object of a concrete subtype of the type as root fits the
+     *   depth limit at the place.
+     */
+    public boolean fitsDepthOfType(final @NonNull EClass type, final int depth, final int depthLimit) {
+        final int minimumDepth = minimumDepthOfType(type);
+
+        return fitsDepth(minimumDepth, depth, depthLimit);
+    }
+
+    /**
      * @param candidates Concrete classes of the models.
      * @return {@code true} if every candidate has the default weight 1, so a builder without
      *   {@link SubtypeWeights} draws them uniformly.
@@ -288,6 +458,31 @@ public final class ModelTypes {
                       .map(ModelFeatures::of)
                       .flatMap(List::stream)
                       .anyMatch(this::isOptional);
+    }
+
+    /**
+     * @return {@code true} if the type has the same minimal depth, minimal size and maximal depth in the
+     *   other tables.
+     */
+    boolean hasSameBounds(final EClass type, final ModelTypes other) {
+        return minimumDepthOfType(type) == other.minimumDepthOfType(type)
+               && minimumSizeOfType(type) == other.minimumSizeOfType(type)
+               && maximumDepthOfType(type) == other.maximumDepthOfType(type);
+    }
+
+    /**
+     * The tables for the contents of an object at the place of these tables. The object leaves one
+     *   object less of every nesting limit it counts for.
+     *
+     * @param concrete The class of the object, which the place allows.
+     * @return The tables for its contents, these tables if it counts for no limit.
+     */
+    public ModelTypes inside(final @NonNull EClass concrete) {
+        if(nesting == null) {
+            return this;
+        }
+
+        return nesting.inside(this, left, concrete);
     }
 
     private static boolean isContainment(final EStructuralFeature feature) {
@@ -353,8 +548,11 @@ public final class ModelTypes {
                 continue;
             }
 
-            for(final EClass child : concreteSubtypesOf(target)) {
-                final int childDepth = maximumDepthOf(child, inProgress);
+            final ModelTypes contents = boundsInside(eClass, target);
+            for(final EClass child : contents.concreteSubtypesOf(target)) {
+                // other tables have less left and are complete, so a cycle stays within these tables
+                final int childDepth = contents == this ? maximumDepthOf(child, inProgress)
+                                                        : contents.maximumDepthOf(child);
                 depth = childDepth == UNBOUNDED ? UNBOUNDED : Math.max(depth, childDepth + 1);
                 if(depth == UNBOUNDED) {
                     break;
@@ -370,6 +568,17 @@ public final class ModelTypes {
         maximumDepths.put(eClass, depth);
 
         return depth;
+    }
+
+    /**
+     * @return The largest maximal depth among the concrete subtypes of the type that the place allows, -1
+     *   if it allows none.
+     */
+    private int maximumDepthOfType(final EClass type) {
+        return concreteSubtypesOf(type).stream()
+                                       .mapToInt(this::maximumDepthOf)
+                                       .max()
+                                       .orElse(-1);
     }
 
     /**
@@ -394,13 +603,14 @@ public final class ModelTypes {
     }
 
     /**
-     * @return The smallest minimal depth among the concrete subtypes of the type.
+     * @return The smallest minimal depth among the concrete subtypes of the type, {@link #UNBOUNDED}
+     *   if none can be built.
      */
     public int minimumDepthOfType(final @NonNull EClass type) {
-        return concreteSubtypesOf(type).stream()
-                                       .mapToInt(this::minimumDepth)
-                                       .min()
-                                       .orElse(UNBOUNDED);
+        return subtypesOf(type).stream()
+                               .mapToInt(this::minimumDepth)
+                               .min()
+                               .orElse(UNBOUNDED);
     }
 
     /**
@@ -412,13 +622,14 @@ public final class ModelTypes {
     }
 
     /**
-     * @return The smallest minimal size among the concrete subtypes of the type.
+     * @return The smallest minimal size among the concrete subtypes of the type, a size larger than
+     *   every budget if none can be built.
      */
     public long minimumSizeOfType(final @NonNull EClass type) {
-        return concreteSubtypesOf(type).stream()
-                                       .mapToLong(this::minimumSize)
-                                       .min()
-                                       .orElse(UNBOUNDED_SIZE);
+        return subtypesOf(type).stream()
+                               .mapToLong(this::minimumSize)
+                               .min()
+                               .orElse(UNBOUNDED_SIZE);
     }
 
     private static String nameOf(final EClass eClass, final EStructuralFeature feature) {
@@ -472,6 +683,10 @@ public final class ModelTypes {
      *   depths of the classes.
      */
     private int requiredDepthOf(final EClass eClass) {
+        if(exceedsNestingLimit(eClass)) {
+            return UNBOUNDED;
+        }
+
         int depth = 0;
         for(final EStructuralFeature feature : ModelFeatures.of(eClass)) {
             final boolean isRequiredContainment = isContainment(feature) && minimumCount(feature) > 0;
@@ -480,7 +695,8 @@ public final class ModelTypes {
             }
 
             final EClass target = ((EReference) feature).getEReferenceType();
-            final int childDepth = minimumDepthOfType(target);
+            final ModelTypes contents = boundsInside(eClass, target);
+            final int childDepth = contents.minimumDepthOfType(target);
             if(childDepth == UNBOUNDED) {
                 return UNBOUNDED;
             }
@@ -496,6 +712,10 @@ public final class ModelTypes {
      *   sizes of the classes.
      */
     private long requiredSizeOf(final EClass eClass) {
+        if(exceedsNestingLimit(eClass)) {
+            return UNBOUNDED_SIZE;
+        }
+
         long size = 1;
         for(final EStructuralFeature feature : ModelFeatures.of(eClass)) {
             final boolean isRequiredContainment = isContainment(feature) && minimumCount(feature) > 0;
@@ -504,7 +724,8 @@ public final class ModelTypes {
             }
 
             final EClass target = ((EReference) feature).getEReferenceType();
-            final long childSize = minimumSizeOfType(target);
+            final ModelTypes contents = boundsInside(eClass, target);
+            final long childSize = contents.minimumSizeOfType(target);
             if(childSize >= UNBOUNDED_SIZE) {
                 return UNBOUNDED_SIZE;
             }
@@ -514,6 +735,119 @@ public final class ModelTypes {
         }
 
         return size;
+    }
+
+    /**
+     * @throws IllegalStateException if these tables have nesting limits.
+     */
+    private void requireNoNestingLimits() {
+        if(nesting != null) {
+            throw new IllegalStateException("The tables already have nesting limits.");
+        }
+    }
+
+    /**
+     * @return The tables of the root under the limits.
+     */
+    private ModelTypes rootUnder(final NestingKey key) {
+        final NestingLimits limits = key.limits();
+        final int largestDepthLimit = key.largestDepthLimit();
+        final NestingTables tables = new NestingTables(this, limits, largestDepthLimit);
+
+        return tables.countAnyClass() ? tables.root() : this;
+    }
+
+    /**
+     * @return The classes that have the smallest size among the allowed classes of a place, i.e. the
+     *   classes of the minimal trees at the places of these tables.
+     */
+    private Stream<EClass> smallestClasses() {
+        return classes.stream()
+                      .filter(this::canBuild)
+                      .flatMap(this::smallestClassesInside);
+    }
+
+    private Stream<EClass> smallestClassesInside(final EClass eClass) {
+        final ModelTypes contents = inside(eClass);
+
+        return containedTypesOf(eClass).stream()
+                                       .flatMap(contents::smallestSubtypesOf);
+    }
+
+    /**
+     * The classes that the minimal trees of a repair under nesting limits can contain
+     *   ({@link ModelBuilder#buildMinimal}): at a place of a model where the limits leave out the
+     *   smaller classes, a larger one can be the smallest.
+     *
+     * @param limits The limits.
+     * @return The classes of the minimal trees at all places, whatever is left of the limits.
+     */
+    public Set<EClass> smallestClassesUnder(final @NonNull NestingLimits limits) {
+        final ModelTypes limited = withNestingLimits(limits);
+        final List<ModelTypes> places = limited.nesting == null ? List.of(limited) : limited.nesting.places();
+
+        return places.stream()
+                     .flatMap(ModelTypes::smallestClasses)
+                     .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    private Stream<EClass> smallestSubtypesOf(final EClass type) {
+        final long smallest = minimumSizeOfType(type);
+
+        return concreteSubtypesOf(type).stream()
+                                       .filter(this::canBuild)
+                                       .filter(subtype -> minimumSize(subtype) == smallest);
+    }
+
+    /**
+     * @return The concrete subtypes of the type, whatever the nesting limits are.
+     */
+    private List<EClass> subtypesOf(final EClass type) {
+        return subtypes.computeIfAbsent(type, source::concreteSubtypesOf);
+    }
+
+    /**
+     * @return The names of the concrete classes of the models and of their supertypes, as the memory
+     *   model writes them.
+     */
+    Set<String> typeNames() {
+        return classes.stream()
+                      .map(NestingLimits::typeNamesOf)
+                      .flatMap(Set::stream)
+                      .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    /**
+     * The tables under nesting limits for the minimal depths and sizes. The maximal depths are only
+     *   exact up to the number of classes that count for a limit, so a builder uses
+     *   {@link #withNestingLimits(NestingLimits, int)}.
+     *
+     * @param limits The limits.
+     * @return The tables of the root of a model, or these tables if no class of the models counts for a
+     *   limit.
+     */
+    public ModelTypes withNestingLimits(final @NonNull NestingLimits limits) {
+        return withNestingLimits(limits, 0);
+    }
+
+    /**
+     * The tables under the nesting limits of a builder.
+     *
+     * @param limits The limits.
+     * @param largestDepthLimit The largest depth limit of the builder, up to which the maximal depths
+     *   are exact.
+     * @return The tables of the root of a model, or these tables if no class of the models counts for a
+     *   limit.
+     */
+    public ModelTypes withNestingLimits(final @NonNull NestingLimits limits, final int largestDepthLimit) {
+        if(limits.isEmpty()) {
+            return this;
+        }
+        requireNoNestingLimits();
+
+        final NestingKey key = new NestingKey(limits, largestDepthLimit);
+
+        return nested.computeIfAbsent(key, this::rootUnder);
     }
 
     /**
@@ -537,6 +871,7 @@ public final class ModelTypes {
         if(excludesNothing) {
             return this;
         }
+        requireNoNestingLimits();
 
         return weighted.computeIfAbsent(weights, this::withoutExcludedClasses);
     }
@@ -560,5 +895,14 @@ public final class ModelTypes {
         public boolean isOptional(final EStructuralFeature feature) {
             return source.isOptional(feature);
         }
+    }
+
+    /**
+     * What the tables under nesting limits depend on.
+     *
+     * @param limits The limits.
+     * @param largestDepthLimit The largest depth limit of the builder.
+     */
+    private record NestingKey(NestingLimits limits, int largestDepthLimit) {
     }
 }

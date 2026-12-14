@@ -32,6 +32,7 @@ import de.evoal.optimisation.api.builder.AttributeSlots;
 import de.evoal.optimisation.api.builder.AttributeSlots.Slot;
 import de.evoal.optimisation.api.builder.BuildSettings;
 import de.evoal.optimisation.api.builder.ModelTrees;
+import de.evoal.optimisation.api.builder.NestingLimits;
 import de.evoal.optimisation.api.builder.SubtypeWeights;
 import de.evoal.optimisation.api.builder.TreeMethod;
 import de.evoal.optimisation.api.models.AttributeNameMarks;
@@ -53,10 +54,12 @@ import de.evoal.optimisation.ea.test.PolicyRotation;
 
 /**
  * The value mutations on models and the structural operators of a model chromosome, on the
- *   policy types of the 2048 example, on recursive terms and on terms whose variables name the
- *   inputs of the problem ({@code @AttributeName}).
+ *   policy types of the 2048 example, on recursive terms, on formulas with nesting limits and on
+ *   terms whose variables name the inputs of the problem ({@code @AttributeName}).
  */
 public class ModelOperatorsTest {
+    private static final String FORMULAS = "de/evoal/optimisation/ea/test/models/formulas.dl";
+
     private static final int MODELS = 300;
 
     private static final String POLICY = "de/evoal/optimisation/ea/test/models/policy.dl";
@@ -488,6 +491,269 @@ public class ModelOperatorsTest {
             Assertions.assertTrue(EcoreUtil.equals(genes.root(0), decoded.getFirst()));
         }
     }
+
+    @Nested
+    @DisplayName("given formulas with temporal operators and nesting limits")
+    class NestedOperators {
+        private static final int REPETITIONS = 60;
+
+        private static final String TEMPORAL = "de.evoal.optimisation.ea.test.models.formulas.temporal";
+
+        private final ModelSpace space = new ModelSpace(FORMULAS, "atom", true);
+
+        private final ModelChromosome chromosome = space.chromosome(BoundaryHandling.STICK);
+
+        private final List<EObject> models = space.models(new TreeMethod.RampedHalfAndHalf(2, 5), null, MODELS, 31);
+
+        @Test
+        public void aLimitThatNothingReachesChangesNoMutation() {
+            // given
+            final BuildSettings unlimited = new BuildSettings(new TreeMethod.RampedHalfAndHalf(2, 5), 60, null);
+            final BuildSettings limited = settings(1000);
+            final List<MutationOperator> withoutLimits = mutations(unlimited);
+            final List<MutationOperator> withLimits = mutations(limited);
+
+            for(int i = 0; i < withoutLimits.size(); i++) {
+                final MutationOperator first = withoutLimits.get(i);
+                final MutationOperator second = withLimits.get(i);
+                final String name = first.name();
+                final RandomGenerator firstRandom = ModelSpace.random(32);
+                final RandomGenerator secondRandom = ModelSpace.random(32);
+                for(final EObject model : models) {
+                    // when
+                    final EObject expected = mutate(first, model, firstRandom);
+                    final EObject actual = mutate(second, model, secondRandom);
+
+                    // then
+                    final boolean equal = EcoreUtil.equals(expected, actual);
+                    Assertions.assertTrue(equal, name);
+                }
+            }
+        }
+
+        @Test
+        public void anArrayWithoutTreeForANewElementIsNotChosenAtItsMinimum() {
+            // given: no operator is left inside 'globally', so its arrays at their minimum cannot change
+            final EObject collection = object("collection");
+            final EObject empty = object("globally", collection);
+            final EObject group = groupWithOneOperator();
+            final EObject minimal = object("globally", group);
+            final BuildSettings settings = settings(1);
+            final ArraySizeMutation mutation = new ArraySizeMutation(1.0, settings);
+            final RandomGenerator random = ModelSpace.random(33);
+
+            for(int i = 0; i < REPETITIONS; i++) {
+                // when
+                final EObject emptyAfter = mutate(mutation, empty, random);
+                final EObject minimalAfter = mutate(mutation, minimal, random);
+
+                // then
+                final boolean emptyStays = EcoreUtil.equals(empty, emptyAfter);
+                final boolean minimalStays = EcoreUtil.equals(minimal, minimalAfter);
+                Assertions.assertTrue(emptyStays);
+                Assertions.assertTrue(minimalStays);
+            }
+        }
+
+        @Test
+        public void anArrayWithoutTreeForANewElementOnlyLosesOne() {
+            // given: the operators inside 'globally' are there already, as after a crossover
+            final EObject first = operator();
+            final EObject second = operator();
+            final EObject collection = object("collection", first, second);
+            final EObject model = object("globally", collection);
+            final BuildSettings settings = settings(1);
+            final ArraySizeMutation mutation = new ArraySizeMutation(1.0, settings);
+            final RandomGenerator random = ModelSpace.random(34);
+
+            for(int i = 0; i < REPETITIONS; i++) {
+                // when
+                final EObject mutated = mutate(mutation, model, random);
+
+                // then
+                final int elements = arrayElements(mutated);
+                Assertions.assertEquals(1, elements);
+            }
+        }
+
+        @Test
+        public void onlyTheArraysThatCanChangeAreChosen() {
+            // given: the left collection can take an operator, the right one cannot
+            final EObject left = object("collection");
+            final EObject collection = object("collection");
+            final EObject right = object("globally", collection);
+            final EObject model = object("conjunction", left, right);
+            final BuildSettings settings = settings(1);
+            final ArraySizeMutation mutation = new ArraySizeMutation(1.0, settings);
+            final RandomGenerator random = ModelSpace.random(35);
+
+            for(int i = 0; i < REPETITIONS; i++) {
+                // when
+                final EObject mutated = mutate(mutation, model, random);
+
+                // then
+                final EObject leftAfter = mutated.eContents().getFirst();
+                final EObject rightAfter = mutated.eContents().getLast();
+                final int elementsOfLeft = leftAfter.eContents().size();
+                final boolean rightStays = EcoreUtil.equals(right, rightAfter);
+                Assertions.assertEquals(1, elementsOfLeft);
+                Assertions.assertTrue(rightStays);
+            }
+        }
+
+        @Test
+        public void subtreeMutationChoosesOnlyNodesWhosePlaceCanTakeATree() {
+            // given: the operator in the array is there already, and no tree is left for its place
+            final EObject group = groupWithOneOperator();
+            final EObject model = object("globally", group);
+            final BuildSettings settings = settings(1);
+            final SubtreeMutation mutation = new SubtreeMutation(1.0, NodeSelection.UNIFORM, settings);
+            final RandomGenerator random = ModelSpace.random(36);
+
+            // when
+            int keptElements = 0;
+            for(int i = 0; i < REPETITIONS; i++) {
+                final EObject mutated = mutate(mutation, model, random);
+
+                // then: the element stays, unless an object above it is replaced within the limit
+                final int operators = nestingOf(mutated);
+                final EObject child = mutated.eContents().stream().findFirst().orElse(null);
+                final boolean hasGroup = child != null && operators == 2;
+                Assertions.assertTrue(operators <= 1 || hasGroup, "temporal operators " + operators);
+                if(hasGroup) {
+                    final EObject operator = child.eContents().getFirst();
+                    final EObject operand = operator.eContents().getFirst();
+                    final int operatorsInside = nestingOf(operand);
+                    Assertions.assertEquals(0, operatorsInside, "the new tree has no operator");
+                    keptElements++;
+                }
+            }
+            Assertions.assertTrue(keptElements > 0);
+        }
+
+        @Test
+        public void theMutationsKeepTheLimitBelowTheObjectsThatCount() {
+            // given: models within the limit
+            final List<EObject> kept = models.stream()
+                                             .filter(model -> nestingOf(model) <= 2)
+                                             .toList();
+            final BuildSettings settings = settings(2);
+
+            for(final MutationOperator mutation : mutations(settings)) {
+                final String name = mutation.name();
+                final RandomGenerator random = ModelSpace.random(37);
+                int grown = 0;
+                for(final EObject model : kept) {
+                    final int before = nestingOf(model);
+
+                    // when
+                    final EObject mutated = mutate(mutation, model, random);
+
+                    // then
+                    final int after = nestingOf(mutated);
+                    final boolean fits = fitsItsPlaces(mutated);
+                    Assertions.assertTrue(after <= 2, name + ": temporal operators " + after);
+                    Assertions.assertTrue(fits);
+                    grown += after == 2 && before < 2 ? 1 : 0;
+                }
+                Assertions.assertTrue(grown > 0, name + " reaches the limit");
+                Assertions.assertDoesNotThrow(() -> mutation.check(chromosome));
+            }
+        }
+
+        /**
+         * @return A group with the smallest number of operators.
+         */
+        private EObject groupWithOneOperator() {
+            final EObject operator = operator();
+
+            return object("group", operator);
+        }
+
+        /**
+         * @return A mutated copy of the model.
+         */
+        private EObject mutate(final MutationOperator mutation, final EObject model, final RandomGenerator random) {
+            final List<EObject> one = List.of(model);
+            final ModelGenes genes = genes(chromosome, one).getFirst();
+            mutation.mutate(genes, 1.0, random);
+
+            return genes.root(0);
+        }
+
+        private static List<MutationOperator> mutations(final BuildSettings settings) {
+            final SubtreeMutation subtreeMutation = new SubtreeMutation(1.0, NodeSelection.UNIFORM, settings);
+            final ArraySizeMutation arraySizeMutation = new ArraySizeMutation(1.0, settings);
+
+            return List.of(subtreeMutation, arraySizeMutation);
+        }
+
+        /**
+         * @return The largest number of temporal operators on a path of the model, counted by the names of
+         *   the classes.
+         */
+        private static int nestingOf(final EObject object) {
+            final String name = object.eClass().getName();
+            final int own = "globally".equals(name) ? 1 : 0;
+
+            return own + object.eContents()
+                               .stream()
+                               .mapToInt(NestedOperators::nestingOf)
+                               .max()
+                               .orElse(0);
+        }
+
+        /**
+         * @return An object whose containments hold the children in the order of the class. An array takes
+         *   all remaining children.
+         */
+        private EObject object(final String type, final EObject... children) {
+            final EClass eClass = chromosome.context()
+                                            .types()
+                                            .classes()
+                                            .stream()
+                                            .filter(candidate -> type.equals(candidate.getName()))
+                                            .findFirst()
+                                            .orElseThrow();
+            final EObject object = EcoreUtil.create(eClass);
+            final List<EReference> containments = eClass.getEAllContainments();
+            for(int i = 0; i < children.length; i++) {
+                final int last = containments.size() - 1;
+                final int index = Math.min(i, last);
+                final EReference containment = containments.get(index);
+                if(containment.isMany()) {
+                    @SuppressWarnings("unchecked")
+                    final List<EObject> elements = (List<EObject>) object.eGet(containment);
+                    elements.add(children[i]);
+                } else {
+                    object.eSet(containment, children[i]);
+                }
+            }
+
+            return object;
+        }
+
+        /**
+         * @return The smallest temporal operator.
+         */
+        private EObject operator() {
+            final EObject atom = object("atom");
+
+            return object("globally", atom);
+        }
+
+        /**
+         * @return Ramped half-and-half with the limit of the temporal operators.
+         */
+        private static BuildSettings settings(final int limit) {
+            final List<String> names = List.of(TEMPORAL);
+            final List<Integer> values = List.of(limit);
+            final NestingLimits limits = NestingLimits.of(names, values);
+
+            return new BuildSettings(new TreeMethod.RampedHalfAndHalf(2, 5), 60, null, SubtypeWeights.NONE, limits);
+        }
+    }
+
     @Nested
     @DisplayName("given terms whose variables name the inputs x0, x1 and x2 of the problem")
     class NamedInputs {

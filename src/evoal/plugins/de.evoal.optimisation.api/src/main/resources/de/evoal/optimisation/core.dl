@@ -200,7 +200,9 @@ module de.evoal.optimisation.core {
          *   left them. A candidate that a check creates again ('resample') has to pass the checks
          *   before it as well, so 'duplicate-check' belongs at the end. A repaired or replaced
          *   candidate is not tested by the checks before it again: several repairs can undo each
-         *   other, and a replacement can be a duplicate.
+         *   other, and a replacement can be a duplicate. The repairs of 'maximum-depth' and
+         *   'maximum-size' do not know the limits of 'maximum-nesting', so the order for models is
+         *   'maximum-depth', 'maximum-size', 'maximum-nesting', 'duplicate-check'.
          */
         'candidate-checks' : array instance 'candidate-check' := [];
 
@@ -450,7 +452,7 @@ module de.evoal.optimisation.core {
      *     initial candidate.
      *   'repair': the candidate is repaired, at most 'maximum-attempts' times. Then the
      *     fallback reaction of the check applies. Only checks that offer a repair
-     *     strategy ('constraint-check', 'maximum-size', 'maximum-depth').
+     *     strategy ('constraint-check', 'maximum-size', 'maximum-depth', 'maximum-nesting').
      *
      * A repaired candidate is tested again by its own check, and a replacement only by the
      *   checks after it. So several repairs can undo each other, and a replacement can be a
@@ -630,6 +632,9 @@ module de.evoal.optimisation.core {
      *   close to the limit, or retries the operation, as 'resample' does (Poli, Langdon and
      *   McPhee 2008, sec. 11.3.2). 'replace' needs a 'replacement-source' with a 'method'.
      *
+     * The repair does not know the 'nesting-limits' of 'maximum-nesting', so a minimal subtree can
+     *   exceed them. Place 'maximum-nesting' after this check.
+     *
      * Check point: new candidates. Reactions: 'warn', 'replace', 'resample', 'repair'.
      */
     @Literature { keys := ["poli2008field"]; }
@@ -659,6 +664,11 @@ module de.evoal.optimisation.core {
      *   Otherwise it is replaced by a minimal subtree that fits. Koza (1992) returns a parent
      *   instead (see 'maximum-size'). 'replace' needs a 'replacement-source' with a 'method'.
      *
+     * The repair does not know the 'nesting-limits' of 'maximum-nesting', so a minimal subtree can
+     *   exceed them. Place 'maximum-nesting' after this check. To limit only the objects of some
+     *   types on a path, use 'maximum-nesting': this check counts the steps below the root, and
+     *   'maximum-nesting' counts objects.
+     *
      * Check point: new candidates. Reactions: 'warn', 'replace', 'resample', 'repair'.
      */
     @Literature { keys := ["koza1992genetic", "poli2008field"]; }
@@ -671,6 +681,55 @@ module de.evoal.optimisation.core {
 
         /**
          * The reaction if the model still exceeds the limit after 'maximum-attempts' repairs.
+         *   'repair' is not allowed.
+         */
+        'repair-fallback' : enum 'check-reaction' := 'check-reaction.warn';
+    }
+
+    /**
+     * Fails a new candidate (including the initial candidates) with a model that nests the objects of
+     *   a type more often than its 'nesting-limit' allows, e.g. more than two temporal operators inside
+     *   each other in a formula of temporal logic, whatever stands between them. Every structured data
+     *   of the search space is tested on its own.
+     *
+     * 'random-population', 'subtree-mutation' and 'array-size-mutation' keep the 'nesting-limits' of
+     *   their own 'method'. 'subtree-crossover' has no 'method' and can move a subtree below another
+     *   counted object, so it needs this check. Usually the methods and the check have the same
+     *   limits. They are not compared, since a check that allows more than a method can be intended.
+     *
+     * The reaction 'repair' replaces the parts that exceed a limit by minimal subtrees
+     *   ("minimal-subtree repair"): in pre-order, an object stays if a tree of its type can keep the
+     *   limits at its place, and its contents are repaired. Otherwise it is replaced by a minimal
+     *   subtree that keeps all limits of the check. An optional object or an array element whose place
+     *   allows no tree is removed. A subtree that keeps the limits is not changed. So a repair fails
+     *   only if the type of the root cannot keep the limits. The repair is EvoAl's own, no source
+     *   repairs a nesting limit. Trying the variation again, as 'resample' does, returning a parent or
+     *   giving a bad fitness are the reactions of the literature to programs that exceed a limit (Poli,
+     *   Langdon and McPhee 2008, sec. 11.3.2). BUSTLE (Pigozzi, Nenzi and Medvet 2025) needs none of
+     *   them, since its grammar has a copy of the rules per level.
+     *
+     * The repair does not know the 'subtype-weights', so it can insert a class of weight 0. This need
+     *   not be a class that ends a branch, because the smallest subtree within the limits can be
+     *   larger. It does not know other limits either: it can insert a subtree that is deeper than
+     *   'maximum-depth' or larger than 'maximum-size' allows, if the smallest subtrees without counted
+     *   objects are large.
+     *
+     * Place the check after 'maximum-depth' and 'maximum-size', whose repairs do not know the nesting
+     *   limits, and before 'duplicate-check'. A candidate of 'replace' is not tested again, so the
+     *   'method' of the 'replacement-source' needs the limits too.
+     *
+     * Check point: new candidates. Reactions: 'warn', 'replace', 'resample', 'repair'.
+     */
+    @Literature { keys := ["pigozzi2025bustle", "poli2008field"]; }
+    type 'maximum-nesting' extends 'candidate-check' {
+        /**
+         * The limits. They are independent of each other, and an object can count for several.
+         */
+        @MinimumNumberOfElements { bound := 1; }
+        'nesting-limits' : array instance 'nesting-limit';
+
+        /**
+         * The reaction if the model still exceeds a limit after 'maximum-attempts' repairs.
          *   'repair' is not allowed.
          */
         'repair-fallback' : enum 'check-reaction' := 'check-reaction.warn';
@@ -1023,8 +1082,8 @@ module de.evoal.optimisation.core {
      *   Structured data ('data 'x' of instance T') is a model: the population builds a random
      *   tree of objects of T, its subtypes and the types of its attributes with the 'method'.
      *   The concrete subtype of an abstract-typed attribute is drawn among the subtypes of the
-     *   loaded DL modules that fit the depth and size limits, by the 'subtype-weights' of the
-     *   'method' or by the default weights without them: a type whose only attribute is marked
+     *   loaded DL modules that fit the nesting, depth and size limits, by the 'subtype-weights' of
+     *   the 'method' or by the default weights without them: a type whose only attribute is marked
      *   with @AttributeName counts once per name, every other type once, so with n names and k
      *   other types the marked type is drawn with probability n/(n+k), as if every name were a
      *   terminal of its own (Koza 1990, sec. 3.3, and Poli, Langdon and McPhee 2008,
@@ -1077,11 +1136,68 @@ module de.evoal.optimisation.core {
          *   marked with @AttributeName, else 1. So without weights and without such a class the
          *   classes are drawn uniformly. A weight given here overrides the default weight. A
          *   class of weight 0 is never created by this method, e.g. an operation that genetic
-         *   programming must not use. The repairs of the checks 'maximum-depth' and
-         *   'maximum-size' do not know the weights: they may insert an excluded class that ends
-         *   a branch, and EvoAl warns about it when the configuration is loaded.
+         *   programming must not use. The repairs of the checks 'maximum-depth',
+         *   'maximum-size' and 'maximum-nesting' do not know the weights. The first two may insert
+         *   an excluded class that ends a branch, and the third one also a larger one, if it is the
+         *   smallest within the 'nesting-limits'. EvoAl warns about such classes when the
+         *   configuration is loaded, for 'maximum-nesting' with the 'nesting-limits' given here.
          */
         'subtype-weights' : array instance 'subtype-weight' := [];
+
+        /**
+         * The limits for the nesting of the types in the models, e.g. at most two temporal operators
+         *   inside each other. This method never creates a tree that exceeds them: a class is only
+         *   chosen if a tree of it can keep the limits at its place. The limits come before the
+         *   depth limit and the size limit, and the classes that the 'subtype-weights' exclude stay
+         *   excluded. An array or an optional attribute that could only take objects that exceed a
+         *   limit gets no further one.
+         *
+         * In 'subtree-mutation' and 'array-size-mutation', the objects above the new tree count as
+         *   well. Every method states its own limits. 'subtree-crossover' has no method and can
+         *   exceed them, which the check 'maximum-nesting' finds.
+         *
+         * The method looks up what can still be built per combination of what is left of the limits,
+         *   i.e. up to the product of (limit + 1) over all limits. Usually, only the combinations that
+         *   occur in models are computed, e.g. if a terminal and a function of genetic programming
+         *   count for no limit. If all recursive types count for limits, every combination is computed
+         *   before the first model. Three limits of 5 are 216 combinations, which take no noticeable
+         *   time. Six limits of 9 can be a million, which take several seconds and more than one
+         *   gigabyte of memory. Then use fewer or smaller limits, or one limit for a common supertype.
+         */
+        'nesting-limits' : array instance 'nesting-limit' := [];
+    }
+
+    /**
+     * The largest number of objects of a type on a path from the root of a model to an object, i.e.
+     *   how often the objects of the type may be nested inside each other, in 'nesting-limits' of a
+     *   'tree-method' and of 'maximum-nesting'. The objects need not follow each other directly. If
+     *   the search space has several models, each one is counted on its own.
+     *
+     * Logic has the same measure for its operators: the temporal height of a formula (Demri and
+     *   Schnoebelen 2002), the modal depth and the quantifier rank. The name 'nesting-limit' is
+     *   EvoAl's own. The depth of 'maximum-depth' counts the steps below the root, and the nesting
+     *   counts objects: a counted object at the root has the depth 0, but the nesting 1. BUSTLE
+     *   (Pigozzi, Nenzi and Medvet 2025) allows at most two nested temporal operators, which is a
+     *   limit of 2, and writes it as i_max = 3. There is no default, since the limits of the
+     *   literature belong to their domains.
+     */
+    @Literature { keys := ["demri2002complexity", "pigozzi2025bustle"]; }
+    type 'nesting-limit' {
+        /**
+         * The name of the class or supertype as the memory model writes it: the qualified DL
+         *   name, or "<nsURI>#//<class>" for a class of an .ecore file. All objects of the class and
+         *   of its subtypes count. This differs from 'subtype-weight', where only the nearest named
+         *   type gives the weight.
+         */
+        subtype : string;
+
+        /**
+         * The largest number of nested objects. A limit of 0 excludes the type. A 'subtype-weight'
+         *   of 0 does so only for the trees of its method, the check 'maximum-nesting' also after a
+         *   crossover.
+         */
+        @LowerBoundary { boundary := 0; }
+        limit : int;
     }
 
     /**

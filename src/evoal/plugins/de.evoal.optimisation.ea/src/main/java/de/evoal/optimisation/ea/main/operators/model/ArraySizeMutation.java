@@ -33,6 +33,9 @@ import de.evoal.optimisation.ea.api.operators.AbstractModelMutation;
  *   element is inserted at a uniformly drawn position; it is a value drawn as by the random
  *   population, or a new tree built with the {@code method}. A uniformly drawn element is
  *   removed. A model without such an array stays unchanged.
+ * <p>
+ * The {@code 'nesting-limits'} of the method may leave no tree for a new element. Such an array only
+ *   loses an element, as an array at its maximum, and it is not chosen at its minimum.
  */
 @Dependent
 @Named("de.evoal.optimisation.ea.optimisation.array-size-mutation")
@@ -56,10 +59,29 @@ public class ArraySizeMutation extends AbstractModelMutation {
     }
 
     /**
-     * @return Whether the number of elements of the feature can change.
+     * @return Whether the array is above its minimum, so it can lose an element, or can take another
+     *   one.
      */
-    private static boolean isResizable(final EStructuralFeature feature, final ModelTypes types) {
-        return feature.isMany() && types.minimumCount(feature) < types.maximumCount(feature);
+    private boolean canChange(final ModelArray array, final EObject root, final ModelGenes.Context context) {
+        final EStructuralFeature feature = array.feature();
+        final int minimum = context.types().minimumCount(feature);
+
+        return array.elements().size() > minimum || canTakeElement(array, root, context);
+    }
+
+    /**
+     * @return Whether there is a new element for the array: always a value, and a tree if the nesting
+     *   limits of the method leave one for the place.
+     */
+    private boolean canTakeElement(final ModelArray array, final EObject root, final ModelGenes.Context context) {
+        if(!(array.feature() instanceof EReference containment)) {
+            return true;
+        }
+
+        final EClass type = containment.getEReferenceType();
+        final EObject container = array.object();
+
+        return subtrees.canBuild(context, type, root, container);
     }
 
     /**
@@ -92,6 +114,13 @@ public class ArraySizeMutation extends AbstractModelMutation {
                                   .orElse(null);
     }
 
+    /**
+     * @return Whether the number of elements of the feature can change.
+     */
+    private static boolean isResizable(final EStructuralFeature feature, final ModelTypes types) {
+        return feature.isMany() && types.minimumCount(feature) < types.maximumCount(feature);
+    }
+
     @Override
     protected void mutateModel(final ModelGenes models, final int model, final RandomGenerator random) {
         final ModelGenes.Context context = models.context();
@@ -99,6 +128,7 @@ public class ArraySizeMutation extends AbstractModelMutation {
         final List<ModelArray> arrays = ModelArray.of(root)
                                                   .stream()
                                                   .filter(array -> isResizable(array.feature(), context.types()))
+                                                  .filter(array -> canChange(array, root, context))
                                                   .toList();
         if(arrays.isEmpty()) {
             return;
@@ -113,7 +143,7 @@ public class ArraySizeMutation extends AbstractModelMutation {
         final boolean adds;
         if(count <= minimum) {
             adds = true;
-        } else if(count >= maximum) {
+        } else if(count >= maximum || !canTakeElement(array, root, context)) {
             adds = false;
         } else {
             adds = random.nextBoolean();
@@ -129,8 +159,9 @@ public class ArraySizeMutation extends AbstractModelMutation {
             elements.add(position, context.values().draw(attribute, random));
         } else {
             final EClass type = ((EReference) array.feature()).getEReferenceType();
-            final int depth = ModelTrees.depthOf(array.object(), root) + 1;
-            final EObject element = subtrees.build(context, type, depth, ModelTrees.size(root), random);
+            final EObject container = array.object();
+            final long size = ModelTrees.size(root);
+            final EObject element = subtrees.build(context, type, root, container, size, random);
             elements.add(position, element);
         }
     }

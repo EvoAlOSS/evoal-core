@@ -43,6 +43,7 @@
                   "weight" : 2.0
                 }
               } ],
+              "nesting-limits" : [ ],
               "minimum-depth" : 2,
               "maximum-depth" : 4
             }
@@ -93,6 +94,7 @@
                       "weight" : 2.0
                     }
                   } ],
+                  "nesting-limits" : [ ],
                   "minimum-depth" : 2,
                   "maximum-depth" : 4
                 }
@@ -147,6 +149,7 @@
                           "weight" : 0.0
                         }
                       } ],
+                      "nesting-limits" : [ ],
                       "maximum-depth" : 4
                     }
                   },

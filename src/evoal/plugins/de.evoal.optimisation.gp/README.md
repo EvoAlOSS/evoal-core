@@ -11,7 +11,8 @@ search machinery is the one of all model search spaces:
   (`de.evoal.optimisation.api`, "Model candidates"),
 - the operators of a `'model-chromosome'` change them (`de.evoal.optimisation.ea`, "Models"):
   `'subtree-crossover'`, `'subtree-mutation'` and the value mutations of the constants,
-- `'maximum-size'` and `'maximum-depth'` limit them.
+- `'maximum-size'`, `'maximum-depth'` and `'maximum-nesting'` limit them. The last one limits how often
+  a function may be nested, e.g. no `'protected-power'` below another one (limit 1).
 
 The library does not depend on the EA. Random search can search the same models, with the same
 checks.

@@ -1,0 +1,65 @@
+/**
+ * Steps that follow each other in a fixed order for the tests of the nesting limits: after 'third', a
+ *   chain ends or starts again, so an object of 'first' needs three further counted objects.
+ */
+module 'de.evoal.optimisation.test.models.chains' {
+    /**
+     * Abstract base type of the steps.
+     */
+    abstract type step {}
+
+    /**
+     * A step without order.
+     */
+    type plain extends step {
+        /**
+         * The next step.
+         */
+        next : instance step;
+    }
+
+    /**
+     * Abstract base type of the ordered steps.
+     */
+    abstract type ordered extends step {}
+
+    /**
+     * The second step.
+     */
+    type second extends ordered {
+        /**
+         * The third step.
+         */
+        next : instance third;
+    }
+
+    /**
+     * The third step.
+     */
+    type third extends ordered {
+        /**
+         * The end or the first step again.
+         */
+        next : instance tail;
+    }
+
+    /**
+     * Abstract base type of the steps after the third one.
+     */
+    abstract type tail extends ordered {}
+
+    /**
+     * The first step.
+     */
+    type first extends tail {
+        /**
+         * The second step.
+         */
+        next : instance second;
+    }
+
+    /**
+     * The end of a chain.
+     */
+    type stop extends tail {}
+}

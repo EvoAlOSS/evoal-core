@@ -6,8 +6,8 @@ import "definitions" from 'de.evoal.optimisation.core';
  * Genetic programming as a model: an expression is a tree of DL objects, the structured search
  *   data of a problem ('data f of instance expression'). 'random-population' builds the trees
  *   (grow, full, ramped half-and-half), the operators of a 'model-chromosome' change them and
- *   'maximum-size' and 'maximum-depth' limit them. This module adds the primitives of
- *   symbolic regression, its problem data, its fitness and a check.
+ *   'maximum-size', 'maximum-depth' and 'maximum-nesting' limit them. This module adds the
+ *   primitives of symbolic regression, its problem data, its fitness and a check.
  *
  * The primitives form the function set and the terminal set (Poli, Langdon and McPhee 2008,
  *   sec. 3.1). The module declares the functions, the terminal 'variable' and the abstract

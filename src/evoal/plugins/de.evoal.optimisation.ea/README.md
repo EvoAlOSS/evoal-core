@@ -78,16 +78,23 @@ Koza's 90/10 rule, Poli, Langdon and McPhee 2008, sec. 2.4):
 
 | Operator | What it does |
 |---|---|
-| `'subtree-crossover'` | exchanges a subtree of every model between the two children; each node fits the place of the other (Montana's strong typing, extended to subtypes), roots are not exchanged, element counts stay |
-| `'subtree-mutation' { method }` | replaces a node (the root included) by a new tree of its place's type; the depth limit of `method` counts from the root, its `'maximum-size'` limits the whole model |
-| `'array-size-mutation' { method }` | one resizable array per model gets one element more or less within its multiplicity; `method` builds new objects |
+| `'subtree-crossover'` | exchanges a subtree of every model between the two children. Each node fits the place of the other (Montana's strong typing, extended to subtypes), roots are not exchanged and element counts stay. The operator has no `method` and keeps no limit |
+| `'subtree-mutation' { method }` | replaces a node (the root included) by a new tree of its place's type. The depth limit of `method` counts from the root, its `'maximum-size'` limits the whole model, and its `'nesting-limits'` also count the objects above the node. The node is chosen among those whose place can take a tree within the nesting limits |
+| `'array-size-mutation' { method }` | one resizable array per model gets one element more or less within its multiplicity. `method` builds new objects. An array that can take no further object within the `'nesting-limits'` of the `method` only loses one, as an array at its maximum, and is not chosen at its minimum |
 | `'array-reorder-mutation'` | swaps two elements of one array per model |
 
 The structural mutations change every model once and have no `'gene-probability'`
 (`AbstractModelMutation`, also the base class for domain operators of plugins, e.g. the
 `PolicyRotation` test component). The operators keep no size or depth limit: the candidate
 checks `'maximum-size'` and `'maximum-depth'` of `de.evoal.optimisation.api` test the new
-candidates and can repair them. The gene-exchange recombinations exchange whole models of a
+candidates and can repair them. The trees that `'subtree-mutation'` and `'array-size-mutation'` build
+keep the `'nesting-limits'` of their `method` (`SubtreeFactory`, #420): the objects above the place
+are counted first, and the tree gets what they leave. If a crossover has already exceeded a limit
+above the place, the tree gets no object that counts for it. `'subtree-crossover'` can exceed a
+nesting limit, because it can move a subtree below another counted object, so a configuration with
+limits also needs the check `'maximum-nesting'`, usually with the same limits. A mutation without a
+place that can take a tree leaves the model unchanged. Without nesting limits, the mutations draw the
+same random numbers as before. The gene-exchange recombinations exchange whole models of a
 chromosome with several features. The blending recombinations and the correlation-aware
 operators do not apply to models (their `@Requires` rejects a `'model-chromosome'`). Genetic
 programming for symbolic regression is a model search space with the expression types, the
@@ -371,16 +378,18 @@ The surrogate plugins have examples that search on a trained model with the EA
   and the defaults of the DL.
 - `ModelOperatorsTest`: the value mutations on models (only their attributes, the binomial
   number of changed values, boundaries, the ordinal enum), subtree crossover (fitting places,
-  no object lost), subtree mutation (depth limit, root included), array size and reorder, the
+  no object lost), subtree mutation (depth limit, root included, nesting limits below counted
+  objects), array size (also with a used-up nesting limit) and reorder, the
   90/10 node choice and the `PolicyRotation` plugin operator; `ModelVariationTest`: a model
   and a double chromosome in the `Variation`.
 - Regressions in `src/test/regressions`: the three replacements, a mixed genotype,
   `'maximum-age'`, the real-valued operators, NSGA-II, the correlation-aware operators
   (`ea-correlation`), building blocks with linkage statistics (`ea-building-blocks`) and
   stochastic ranking in a (10, 40) comma replacement (`ea-stochastic-ranking`), 2048 policies
-  with all model operators and the size and depth checks with repair (`ea-model`), and small
+  with all model operators and the size and depth checks with repair (`ea-model`), small
   logical terms with and without `'duplicate-check'` (`ea-duplicate-check`,
-  `ea-without-duplicate-check`), each with the memory model.
+  `ea-without-duplicate-check`), and formulas of temporal logic with at most two nested temporal
+  operators (`ea-nesting-limit`), each with the memory model.
 
 ## References
 

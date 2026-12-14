@@ -1,5 +1,6 @@
 package de.evoal.optimisation.ea.main.operators.model;
 
+import java.util.List;
 import java.util.random.RandomGenerator;
 
 import jakarta.enterprise.context.Dependent;
@@ -25,7 +26,8 @@ import de.evoal.optimisation.ea.api.operators.NodeSelection;
  * Subtree mutation (DL type {@code 'subtree-mutation'}): a node of every model, the root
  *   included, is replaced by a new random tree of the type of its place, built with the
  *   {@code method} (Poli, Langdon and McPhee 2008, sec. 2.4; typed as in Montana 1995, sec. 2.1).
- *   The node is chosen by the {@link NodeSelection}.
+ *   The node is chosen by the {@link NodeSelection}, with {@code 'nesting-limits'} of the method
+ *   only among the nodes whose place can take a tree within them.
  */
 @Dependent
 @Named("de.evoal.optimisation.ea.optimisation.subtree-mutation")
@@ -57,6 +59,17 @@ public class SubtreeMutation extends AbstractModelMutation {
         this.subtrees = new SubtreeFactory(settings);
     }
 
+    /**
+     * @return Whether the method can build a tree for the place of the node.
+     */
+    private boolean canReplace(final ModelGenes.Context context, final EClass rootType, final EObject root,
+                               final EObject node) {
+        final EClass place = typeOfPlace(rootType, root, node);
+        final EObject container = containerOf(root, node);
+
+        return subtrees.canBuild(context, place, root, container);
+    }
+
     @Override
     public void check(final Chromosome chromosome) throws InitializationException {
         super.check(chromosome);
@@ -69,18 +82,33 @@ public class SubtreeMutation extends AbstractModelMutation {
         subtrees = new SubtreeFactory(helper.<EObject>lookup(configuration, "method"));
     }
 
+    /**
+     * @return The object of the model that contains the node, {@code null} for the root.
+     */
+    private static EObject containerOf(final EObject root, final EObject node) {
+        return node == root ? null : node.eContainer();
+    }
+
     @Override
     protected void mutateModel(final ModelGenes models, final int model, final RandomGenerator random) {
+        final ModelGenes.Context context = models.context();
         final EObject root = models.root(model);
-        final EObject node = selection.choose(ModelTrees.objects(root), random);
-        final boolean isRoot = node == root;
+        final EClass rootType = context.rootTypes().get(model);
+        final List<EObject> candidates = ModelTrees.objects(root)
+                                                   .stream()
+                                                   .filter(node -> canReplace(context, rootType, root, node))
+                                                   .toList();
+        if(candidates.isEmpty()) {
+            return;
+        }
 
-        final EClass place = isRoot ? models.context().rootTypes().get(model) : ModelTrees.typeOfPlace(node);
-        final int depth = ModelTrees.depthOf(node, root);
+        final EObject node = selection.choose(candidates, random);
+        final EClass place = typeOfPlace(rootType, root, node);
+        final EObject container = containerOf(root, node);
         final long rest = ModelTrees.size(root) - ModelTrees.size(node);
-        final EObject subtree = subtrees.build(models.context(), place, depth, rest, random);
+        final EObject subtree = subtrees.build(context, place, root, container, rest, random);
 
-        if(isRoot) {
+        if(node == root) {
             models.setRoot(model, subtree);
         } else {
             ModelTrees.replace(node, subtree);
@@ -95,5 +123,9 @@ public class SubtreeMutation extends AbstractModelMutation {
     @Override
     public String toString() {
         return name() + "(probability " + probability() + ", " + selection + ")";
+    }
+
+    private static EClass typeOfPlace(final EClass rootType, final EObject root, final EObject node) {
+        return node == root ? rootType : ModelTrees.typeOfPlace(node);
     }
 }

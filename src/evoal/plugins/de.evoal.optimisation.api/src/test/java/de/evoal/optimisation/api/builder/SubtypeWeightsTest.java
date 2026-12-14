@@ -284,17 +284,17 @@ public class SubtypeWeightsTest {
         }
 
         @Test
-        public void excludedLeavesAreNamedForTheWarning() {
+        public void excludedClassesOfTheRepairsAreNamedForTheWarning() {
             // given
             final SubtypeWeights weights = weights(CONSTANT, 0, PLUS, 0);
             final BuildSettings settings = settings(new TreeMethod.Grow(4), weights);
 
             // when
-            final List<String> excludedLeaves = ModelCandidates.excludedLeavesOf(settings, types);
+            final List<String> excludedClasses = ModelCandidates.excludedClassesOfRepairs(settings, types);
 
             // then: plus is no leaf, the repairs never insert it
             final List<String> expected = List.of(CONSTANT);
-            Assertions.assertEquals(expected, excludedLeaves);
+            Assertions.assertEquals(expected, excludedClasses);
         }
 
         @Test

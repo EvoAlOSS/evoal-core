@@ -1,0 +1,55 @@
+/**
+ * Terms of genetic programming for the tests of the nesting limits: the variable and the sum can stay
+ *   without limit.
+ */
+module 'de.evoal.optimisation.test.models.functions' {
+    /**
+     * Abstract base type of the terms.
+     */
+    abstract type term {}
+
+    /**
+     * The only variable.
+     */
+    type variable extends term {}
+
+    /**
+     * The sum of two terms.
+     */
+    type sum extends term {
+        /**
+         * The left summand.
+         */
+        left : instance term;
+
+        /**
+         * The right summand.
+         */
+        right : instance term;
+    }
+
+    /**
+     * The sine of a term.
+     */
+    type sine extends term {
+        /**
+         * The argument.
+         */
+        argument : instance term;
+    }
+
+    /**
+     * The power of two terms.
+     */
+    type power extends term {
+        /**
+         * The base.
+         */
+        base : instance term;
+
+        /**
+         * The exponent.
+         */
+        exponent : instance term;
+    }
+}

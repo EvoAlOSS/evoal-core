@@ -1,0 +1,165 @@
+import "definitions" from 'de.evoal.core.constraints';
+
+/**
+ * Formulas with temporal operators for the tests of the nesting limits.
+ */
+module 'de.evoal.optimisation.test.models.formulas' {
+    /**
+     * Abstract base type of the formulas.
+     */
+    abstract type formula {}
+
+    /**
+     * An atomic proposition.
+     */
+    type atom extends formula {
+        /**
+         * The index of the proposition.
+         */
+        @LowerBoundary { boundary := 0; }
+        @UpperBoundary { boundary := 2; }
+        index : int;
+    }
+
+    /**
+     * The negation of a formula.
+     */
+    type negation extends formula {
+        /**
+         * The negated formula.
+         */
+        operand : instance formula;
+    }
+
+    /**
+     * The conjunction of two formulas.
+     */
+    type conjunction extends formula {
+        /**
+         * The left operand.
+         */
+        left : instance formula;
+
+        /**
+         * The right operand.
+         */
+        right : instance formula;
+    }
+
+    /**
+     * Abstract base type of the temporal operators.
+     */
+    abstract type temporal extends formula {}
+
+    /**
+     * The formula always holds.
+     */
+    type globally extends temporal {
+        /**
+         * The formula.
+         */
+        operand : instance formula;
+    }
+
+    /**
+     * The left formula holds until the right one does.
+     */
+    type until extends temporal {
+        /**
+         * The left operand.
+         */
+        left : instance formula;
+
+        /**
+         * The right operand.
+         */
+        right : instance formula;
+    }
+
+    /**
+     * A formula finally holds always, so it always nests two temporal operators.
+     */
+    type stabilisation extends temporal {
+        /**
+         * The formula that finally always holds.
+         */
+        operand : instance globally;
+    }
+
+    /**
+     * No temporal operator itself, but it needs one.
+     */
+    type invariant extends formula {
+        /**
+         * The invariant.
+         */
+        operand : instance globally;
+    }
+
+    /**
+     * No temporal operator itself, but it needs two nested ones.
+     */
+    type convergence extends formula {
+        /**
+         * The formula that finally always holds.
+         */
+        operand : instance stabilisation;
+    }
+
+    /**
+     * A formula with an optional temporal operator.
+     */
+    type assumption extends formula {
+        /**
+         * The optional operator.
+         */
+        condition : optional instance temporal;
+    }
+
+    /**
+     * Any number of temporal operators up to three.
+     */
+    type collection extends formula {
+        /**
+         * The operators.
+         */
+        @MinimumNumberOfElements { bound := 0; }
+        @MaximumNumberOfElements { bound := 3; }
+        elements : array instance temporal;
+    }
+
+    /**
+     * A goal, which needs a measure.
+     */
+    type goal {
+        /**
+         * The measure.
+         */
+        measure : instance measure;
+    }
+
+    /**
+     * Abstract base type of the measures.
+     */
+    abstract type measure {}
+
+    /**
+     * The smallest measure.
+     */
+    type direct extends measure {}
+
+    /**
+     * A measure with a part, which is deeper and larger than the direct one.
+     */
+    type composed extends measure {
+        /**
+         * The part.
+         */
+        part : instance part;
+    }
+
+    /**
+     * The part of a measure.
+     */
+    type part {}
+}

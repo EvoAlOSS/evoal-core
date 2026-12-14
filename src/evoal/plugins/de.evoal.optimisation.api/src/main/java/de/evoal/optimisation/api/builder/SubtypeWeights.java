@@ -138,22 +138,16 @@ public record SubtypeWeights(@NonNull Map<String, Double> weights, @NonNull List
             return problems;
         }
 
-        final Set<String> known = new LinkedHashSet<>();
         for(final EClass eClass : types.classes()) {
-            final String name = EcoreModels.typeNameOf(eClass);
-            known.add(name);
-            eClass.getEAllSuperTypes()
-                  .stream()
-                  .map(EcoreModels::typeNameOf)
-                  .forEach(known::add);
-
             final Set<Double> nearest = nearestWeights(eClass);
             if(nearest.size() > 1) {
+                final String name = EcoreModels.typeNameOf(eClass);
                 problems.add("the nearest supertypes of " + name
                              + " named in 'subtype-weights' have different weights");
             }
         }
 
+        final Set<String> known = types.typeNames();
         weights.keySet()
                .stream()
                .filter(name -> !known.contains(name))

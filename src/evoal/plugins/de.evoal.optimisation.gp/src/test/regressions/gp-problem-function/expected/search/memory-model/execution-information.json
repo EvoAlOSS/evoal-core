@@ -35,6 +35,7 @@
               "maximum-size" : 24,
               "optional-probability" : null,
               "subtype-weights" : [ ],
+              "nesting-limits" : [ ],
               "minimum-depth" : 2,
               "maximum-depth" : 4
             }
@@ -94,6 +95,7 @@
                       "maximum-size" : 12,
                       "optional-probability" : null,
                       "subtype-weights" : [ ],
+                      "nesting-limits" : [ ],
                       "maximum-depth" : 3
                     }
                   },

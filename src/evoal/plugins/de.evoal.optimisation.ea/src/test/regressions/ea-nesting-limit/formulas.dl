@@ -1,0 +1,78 @@
+import "definitions" from 'de.evoal.core.constraints';
+
+/**
+ * Small formulas of linear temporal logic with three propositions.
+ */
+module formulas {
+    /**
+     * Abstract base type of the formulas.
+     */
+    abstract type formula {}
+
+    /**
+     * One of the three propositions.
+     */
+    type proposition extends formula {
+        /**
+         * The index of the proposition.
+         */
+        @LowerBoundary { boundary := 0; }
+        @UpperBoundary { boundary := 2; }
+        index : int;
+    }
+
+    /**
+     * The negation of a formula.
+     */
+    type negation extends formula {
+        /**
+         * The negated formula.
+         */
+        operand : instance formula;
+    }
+
+    /**
+     * The conjunction of two formulas.
+     */
+    type conjunction extends formula {
+        /**
+         * The left operand.
+         */
+        left : instance formula;
+
+        /**
+         * The right operand.
+         */
+        right : instance formula;
+    }
+
+    /**
+     * Abstract base type of the temporal operators.
+     */
+    abstract type temporal extends formula {}
+
+    /**
+     * The formula holds from now on.
+     */
+    type globally extends temporal {
+        /**
+         * The formula.
+         */
+        operand : instance formula;
+    }
+
+    /**
+     * The left formula holds until the right one does.
+     */
+    type until extends temporal {
+        /**
+         * The formula that holds first.
+         */
+        left : instance formula;
+
+        /**
+         * The formula that holds at the end.
+         */
+        right : instance formula;
+    }
+}

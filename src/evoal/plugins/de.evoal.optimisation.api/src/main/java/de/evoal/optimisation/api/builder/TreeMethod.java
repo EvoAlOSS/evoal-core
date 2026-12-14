@@ -10,6 +10,11 @@ import de.evoal.core.api.utils.Requirements;
  */
 public sealed interface TreeMethod {
     /**
+     * @return The largest depth limit the method uses.
+     */
+    int largestDepthLimit();
+
+    /**
      * @param index The number of the candidate in the stream of the population, starting at 0.
      * @return The shape and the depth limit of the candidate's tree.
      */
@@ -58,6 +63,11 @@ public sealed interface TreeMethod {
      */
     record Full(int maximumDepth) implements TreeMethod {
         @Override
+        public int largestDepthLimit() {
+            return maximumDepth;
+        }
+
+        @Override
         public Plan planFor(final int index) {
             return new Plan(Shape.FULL, maximumDepth);
         }
@@ -74,6 +84,11 @@ public sealed interface TreeMethod {
      * @param maximumDepth The depth limit of the trees.
      */
     record Grow(int maximumDepth) implements TreeMethod {
+        @Override
+        public int largestDepthLimit() {
+            return maximumDepth;
+        }
+
         @Override
         public Plan planFor(final int index) {
             return new Plan(Shape.GROW, maximumDepth);
@@ -101,6 +116,11 @@ public sealed interface TreeMethod {
         public RampedHalfAndHalf {
             Requirements.requireTrue(minimumDepth <= maximumDepth,
                                      "The minimum depth must not exceed the maximum depth.");
+        }
+
+        @Override
+        public int largestDepthLimit() {
+            return maximumDepth;
         }
 
         @Override

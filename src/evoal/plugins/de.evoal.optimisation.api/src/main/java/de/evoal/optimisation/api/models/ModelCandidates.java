@@ -3,6 +3,7 @@ package de.evoal.optimisation.api.models;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -21,6 +22,7 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.optimisation.api.builder.BuildSettings;
 import de.evoal.optimisation.api.builder.ModelTypeSource;
 import de.evoal.optimisation.api.builder.ModelTypes;
+import de.evoal.optimisation.api.builder.NestingLimits;
 import de.evoal.optimisation.api.builder.SubtypeWeights;
 import de.evoal.optimisation.api.builder.TreeMethod;
 import de.evoal.optimisation.api.builder.ValueDrawer;
@@ -32,7 +34,8 @@ import de.evoal.optimisation.api.builder.ValueDrawer;
  *   the class of a DL type or, for data with {@code @EcoreType}, a class of an Ecore metamodel
  *   ({@link EcoreModelTypes}), and the tables ask the front-end of each class. The
  *   components that create or change models ({@code 'random-population'}, the operators of a
- *   {@code 'model-chromosome'}, {@code 'maximum-size'} and {@code 'maximum-depth'}) share it.
+ *   {@code 'model-chromosome'}, {@code 'maximum-size'}, {@code 'maximum-depth'} and
+ *   {@code 'maximum-nesting'}) share it.
  *   Its {@link ValueDrawer} draws the string attributes marked with {@code @AttributeName} from
  *   the names of the run ({@link AttributeNames}).
  */
@@ -113,22 +116,32 @@ public class ModelCandidates {
         this.names = names;
     }
 
+    private static String cannotKeepNestingLimits(final EClass root) {
+        return "a model of " + root.getName() + " cannot keep the 'nesting-limits'";
+    }
+
     /**
      * @param settings The settings of a builder.
      * @param types The tables of the models without weights.
-     * @return The names of the classes that the weights exclude although they end a branch (a
-     *   tree of one object): the repairs of {@code 'maximum-depth'} and {@code 'maximum-size'},
-     *   which insert the smallest subtrees without weights, can still create them.
+     * @return The names of the classes that the weights exclude although a repair can still create them.
+     *   The repairs do not know the weights. Those of {@code 'maximum-depth'} and
+     *   {@code 'maximum-size'} insert the smallest subtrees, so a class that ends a branch (a tree of
+     *   one object). The one of {@code 'maximum-nesting'} inserts the smallest subtrees within its
+     *   limits, which can be larger: the nesting limits of the settings stand for the limits of the
+     *   check, since both should be the same.
      */
-    public static List<String> excludedLeavesOf(final BuildSettings settings, final ModelTypes types) {
+    public static List<String> excludedClassesOfRepairs(final BuildSettings settings, final ModelTypes types) {
         final SubtypeWeights weights = settings.weights();
         if(weights.isEmpty()) {
             return List.of();
         }
 
+        final NestingLimits limits = settings.nestingLimits();
+        final Set<EClass> smallest = limits.isEmpty() ? Set.of() : types.smallestClassesUnder(limits);
+
         return types.classes()
                     .stream()
-                    .filter(eClass -> types.minimumSize(eClass) == 1)
+                    .filter(eClass -> types.minimumSize(eClass) == 1 || smallest.contains(eClass))
                     .filter(weights::excludes)
                     .map(EcoreModels::typeNameOf)
                     .toList();
@@ -149,6 +162,32 @@ public class ModelCandidates {
     }
 
     /**
+     * @param configuration The configuration of a {@code 'tree-method'} or of
+     *   {@code 'maximum-nesting'}.
+     * @return Its {@code 'nesting-limits'}, none if the attribute is not set.
+     */
+    public static NestingLimits nestingLimitsOf(final EObject configuration) {
+        final Object configured = valueIfSet(configuration, "nesting-limits");
+        if(!(configured instanceof List<?> entries) || entries.isEmpty()) {
+            return NestingLimits.NONE;
+        }
+
+        final List<String> names = new ArrayList<>();
+        final List<Integer> limits = new ArrayList<>();
+        for(final Object entry : entries) {
+            // both attributes are required: eIsSet is false for a limit of 0, the EMF default
+            final EObject limit = (EObject) entry;
+            final String subtype = (String) requiredValue(limit, "subtype");
+            final int value = requiredInteger(limit, "limit");
+
+            names.add(subtype);
+            limits.add(value);
+        }
+
+        return NestingLimits.of(names, limits);
+    }
+
+    /**
      * @return The value of the attribute of the configuration, empty if the attribute is optional
      *   and not set.
      */
@@ -160,15 +199,19 @@ public class ModelCandidates {
 
     /**
      * @return The problems of the settings for the models whose roots have the given types: a
-     *   missing optional probability, a depth or size limit below what a root needs, and the
-     *   problems of the weights (names that are no class of the models, classes the weights leave
-     *   without a concrete subtype or that cannot end any more).
+     *   missing optional probability, a depth or size limit below what a root needs, the problems of
+     *   the weights (names that are no class of the models, classes the weights leave without a
+     *   concrete subtype or that cannot end any more) and the problems of the nesting limits
+     *   ({@link #problemsOfNestingLimits}), also together with the weights, the depth and the size.
      */
     public static List<String> problemsOfSettings(final BuildSettings settings, final ModelTypes unweighted,
                                                   final List<EClass> roots) {
         final SubtypeWeights weights = settings.weights();
         final List<String> problemsOfWeights = weights.problems(unweighted);
+        final NestingLimits limits = settings.nestingLimits();
+        final List<String> problemsOfLimits = problemsOfNestingLimits(limits, unweighted, roots);
         final List<String> problems = new ArrayList<>(problemsOfWeights);
+        problems.addAll(problemsOfLimits);
         if(!problems.isEmpty()) {
             return problems;
         }
@@ -185,35 +228,90 @@ public class ModelCandidates {
             problems.add("the models have optional attributes, so the 'method' needs an 'optional-probability'");
         }
 
-        final TreeMethod method = settings.method();
-        final int smallestDepthLimit = method.smallestDepthLimit();
-        final long maximumSize = settings.maximumSize();
+        final ModelTypes limited = settings.tablesOf(unweighted);
         for(final EClass root : roots) {
-            final int depth = types.minimumDepthOfType(root);
-            final long size = types.minimumSizeOfType(root);
-            final String rootName = root.getName();
+            final List<String> problemsOfRoot = problemsOfRoot(settings, types, limited, root);
+            problems.addAll(problemsOfRoot);
+        }
 
-            final boolean isTooShallow = depth != ModelTypes.UNBOUNDED && depth > smallestDepthLimit;
-            if(isTooShallow) {
-                problems.add("a model of " + rootName + " needs a depth of at least " + depth
-                             + ", but the 'method' allows " + smallestDepthLimit);
-            }
+        return problems;
+    }
 
-            final boolean isTooSmall = depth != ModelTypes.UNBOUNDED && size > maximumSize;
-            if(isTooSmall) {
-                problems.add("a model of " + rootName + " needs at least " + size
-                             + " objects, but 'maximum-size' is " + maximumSize);
-            }
+    /**
+     * @param limits The nesting limits of a method or a check.
+     * @param types The tables of the models without weights and nesting limits.
+     * @param roots The types of the roots of the models.
+     * @return The problems of the limits for the models: the problems of the names
+     *   ({@link NestingLimits#problems}) and the roots whose models cannot keep the limits.
+     */
+    public static List<String> problemsOfNestingLimits(final NestingLimits limits, final ModelTypes types,
+                                                       final List<EClass> roots) {
+        final List<String> problemsOfNames = limits.problems(types);
+        if(!problemsOfNames.isEmpty()) {
+            return problemsOfNames;
+        }
+
+        final ModelTypes limited = types.withNestingLimits(limits);
+
+        return roots.stream()
+                    .filter(types::canBuildType)
+                    .filter(root -> !limited.canBuildType(root))
+                    .map(ModelCandidates::cannotKeepNestingLimits)
+                    .toList();
+    }
+
+    /**
+     * @param types The tables with the weights.
+     * @param limited The tables with the weights and the nesting limits.
+     * @return The problems of the settings for the models whose root has the given type.
+     */
+    private static List<String> problemsOfRoot(final BuildSettings settings, final ModelTypes types,
+                                               final ModelTypes limited, final EClass root) {
+        if(!types.canBuildType(root)) {
+            // the problems of the tables report it
+            return List.of();
+        }
+        if(!limited.canBuildType(root)) {
+            final String problem = "with its 'subtype-weights', " + cannotKeepNestingLimits(root);
+
+            return List.of(problem);
+        }
+
+        final List<String> problems = new ArrayList<>();
+        final String rootName = root.getName();
+
+        final int smallestDepthLimit = settings.method()
+                                               .smallestDepthLimit();
+        final int depth = limited.minimumDepthOfType(root);
+        if(depth > smallestDepthLimit) {
+            final String reason = depth > types.minimumDepthOfType(root) ? "with its 'nesting-limits', " : "";
+            problems.add(reason + "a model of " + rootName + " needs a depth of at least " + depth
+                         + ", but the 'method' allows " + smallestDepthLimit);
+        }
+
+        final long maximumSize = settings.maximumSize();
+        final long size = limited.minimumSizeOfType(root);
+        if(size > maximumSize) {
+            final String reason = size > types.minimumSizeOfType(root) ? "with its 'nesting-limits', " : "";
+            problems.add(reason + "a model of " + rootName + " needs at least " + size
+                         + " objects, but 'maximum-size' is " + maximumSize);
         }
 
         return problems;
     }
 
     private static int requiredInteger(final EObject configuration, final String name) {
+        return (Integer) requiredValue(configuration, name);
+    }
+
+    /**
+     * @return The value of the attribute, also if it is the EMF default, which looks unset to EMF.
+     */
+    private static Object requiredValue(final EObject configuration, final String name) {
         final EClass configurationClass = configuration.eClass();
         final EStructuralFeature feature = configurationClass.getEStructuralFeature(name);
 
-        return (Integer) configuration.eGet(feature);
+        return configuration.eGet(feature);
     }
 
     /**
@@ -226,7 +324,7 @@ public class ModelCandidates {
     /**
      * @param method The configuration of a {@code 'tree-method'}.
      * @return The settings of the builder: the method, {@code 'maximum-size'},
-     *   {@code 'optional-probability'} and {@code 'subtype-weights'}.
+     *   {@code 'optional-probability'}, {@code 'subtype-weights'} and {@code 'nesting-limits'}.
      */
     public static BuildSettings settingsOf(final EObject method) {
         final Integer maximumSize = (Integer) valueIfSet(method, "maximum-size");
@@ -236,7 +334,9 @@ public class ModelCandidates {
         final TreeMethod treeMethod = treeMethodOf(method);
         final SubtypeWeights weights = weightsOf(method);
 
-        return new BuildSettings(treeMethod, sizeLimit, optionalProbability, weights);
+        final NestingLimits limits = nestingLimitsOf(method);
+
+        return new BuildSettings(treeMethod, sizeLimit, optionalProbability, weights, limits);
     }
 
     private static TreeMethod treeMethodOf(final EObject method) {
@@ -309,11 +409,8 @@ public class ModelCandidates {
         for(final Object entry : entries) {
             // both attributes are required: eIsSet is false for a weight of 0.0, the EMF default
             final EObject weight = (EObject) entry;
-            final EClass weightClass = weight.eClass();
-            final EStructuralFeature subtypeFeature = weightClass.getEStructuralFeature("subtype");
-            final EStructuralFeature weightFeature = weightClass.getEStructuralFeature("weight");
-            final String subtype = (String) weight.eGet(subtypeFeature);
-            final Number value = (Number) weight.eGet(weightFeature);
+            final String subtype = (String) requiredValue(weight, "subtype");
+            final Number value = (Number) requiredValue(weight, "weight");
             final double weightValue = value.doubleValue();
 
             names.add(subtype);

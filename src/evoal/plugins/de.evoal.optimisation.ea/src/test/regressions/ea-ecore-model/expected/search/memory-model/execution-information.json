@@ -23,6 +23,7 @@
               "maximum-size" : 20,
               "optional-probability" : 0.5,
               "subtype-weights" : [ ],
+              "nesting-limits" : [ ],
               "minimum-depth" : 5,
               "maximum-depth" : 6
             }
@@ -61,6 +62,7 @@
                   "maximum-size" : 20,
                   "optional-probability" : 0.5,
                   "subtype-weights" : [ ],
+                  "nesting-limits" : [ ],
                   "minimum-depth" : 5,
                   "maximum-depth" : 6
                 }
@@ -84,6 +86,7 @@
                   "maximum-size" : 20,
                   "optional-probability" : 0.5,
                   "subtype-weights" : [ ],
+                  "nesting-limits" : [ ],
                   "minimum-depth" : 5,
                   "maximum-depth" : 6
                 }
@@ -132,6 +135,7 @@
                       "maximum-size" : 30,
                       "optional-probability" : 0.5,
                       "subtype-weights" : [ ],
+                      "nesting-limits" : [ ],
                       "maximum-depth" : 5
                     }
                   },
@@ -148,6 +152,7 @@
                       "maximum-size" : 30,
                       "optional-probability" : 0.5,
                       "subtype-weights" : [ ],
+                      "nesting-limits" : [ ],
                       "maximum-depth" : 5
                     }
                   }

@@ -2,6 +2,7 @@ package de.evoal.optimisation.api.builder;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 
 import org.eclipse.emf.ecore.EAttribute;
@@ -24,10 +25,13 @@ import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 
+import de.evoal.optimisation.FormulaTypes;
+
 /**
  * The tree measures ({@link ModelTrees}), the attribute slots ({@link AttributeSlots}), the
  *   minimal trees ({@link ModelBuilder#buildMinimal}) and the minimal-subtree repair
- *   ({@link LimitRepairs}) on the policy types of the 2048 example and on recursive expressions.
+ *   ({@link LimitRepairs}) on the policy types of the 2048 example, on recursive expressions and, for
+ *   the nesting limits, on formulas with temporal operators.
  */
 public class LimitRepairsTest {
     private static final int MODELS = 200;
@@ -365,6 +369,215 @@ public class LimitRepairsTest {
                     Assertions.assertNotNull(value);
                 }
             }
+        }
+    }
+
+    @Nested
+    @DisplayName("given formulas with nested temporal operators")
+    class NestedOperators {
+        private static final Set<String> SMALLEST = Set.of("assumption", "atom", "collection");
+
+        private final FormulaTypes formulas = new FormulaTypes();
+
+        private final ModelTypes types = formulas.types("formula");
+
+        @Test
+        public void aRootThatCannotKeepTheLimitStaysUnchanged() {
+            // given: the class of the root needs two nested operators
+            final EObject always = globallyAtom();
+            final EObject stabilisation = formulas.object("stabilisation", always);
+            final EObject model = formulas.object("convergence", stabilisation);
+            final NestingLimits limits = formulas.limits("temporal", 1);
+
+            // when
+            final boolean repaired = repair(model, limits);
+
+            // then
+            final String structure = FormulaTypes.structureOf(model);
+            Assertions.assertFalse(repaired);
+            Assertions.assertEquals("convergence(stabilisation(globally(atom)))", structure);
+        }
+
+        @Test
+        public void anArrayLosesTheElementsThatNoTreeCanReplace() {
+            // given
+            final EObject always = globallyAtom();
+            final EObject until = until();
+            final EObject collection = formulas.object("collection", always, until);
+            final EObject model = globally(collection);
+            final NestingLimits limits = formulas.limits("temporal", 1);
+
+            // when
+            final boolean repaired = repair(model, limits);
+
+            // then
+            final String structure = FormulaTypes.structureOf(model);
+            Assertions.assertTrue(repaired);
+            Assertions.assertEquals("globally(collection)", structure);
+        }
+
+        @Test
+        public void anElementThatNeedsTooManyObjectsIsReplacedAndTheOthersStay() {
+            // given: one more operator is allowed, but the stabilisation needs two
+            final EObject until = until();
+            final EObject always = globallyAtom();
+            final EObject stabilisation = formulas.object("stabilisation", always);
+            final EObject collection = formulas.object("collection", until, stabilisation);
+            final EObject model = globally(collection);
+            final NestingLimits limits = formulas.limits("temporal", 2);
+
+            // when
+            final boolean repaired = repair(model, limits);
+
+            // then
+            final List<EObject> elements = collection.eContents();
+            final int numberOfElements = elements.size();
+            final EObject first = elements.getFirst();
+            final EObject second = elements.getLast();
+            final String nameOfSecond = second.eClass().getName();
+            final int size = ModelTrees.size(second);
+            Assertions.assertTrue(repaired);
+            Assertions.assertEquals(2, numberOfElements);
+            Assertions.assertSame(until, first);
+            Assertions.assertEquals("globally", nameOfSecond);
+            Assertions.assertEquals(2, size);
+        }
+
+        @Test
+        public void anObjectThatNeedsACountedOneIsReplaced() {
+            // given: the invariant does not count itself, but needs an operator, and none is left
+            final EObject always = globallyAtom();
+            final EObject invariant = formulas.object("invariant", always);
+            final EObject atom = formulas.object("atom");
+            final EObject kept = formulas.object("negation", atom);
+            final EObject conjunction = formulas.object("conjunction", invariant, kept);
+            final EObject model = globally(conjunction);
+            final NestingLimits limits = formulas.limits("temporal", 1);
+
+            // when
+            final boolean repaired = repair(model, limits);
+
+            // then
+            final List<EObject> operands = conjunction.eContents();
+            final EObject left = operands.getFirst();
+            final EObject right = operands.getLast();
+            final EObject child = model.eContents().getFirst();
+            final String nameOfLeft = left.eClass().getName();
+            final boolean isSmallest = SMALLEST.contains(nameOfLeft);
+            final int size = ModelTrees.size(left);
+            Assertions.assertTrue(repaired);
+            Assertions.assertSame(conjunction, child);
+            Assertions.assertTrue(isSmallest, nameOfLeft);
+            Assertions.assertEquals(1, size);
+            Assertions.assertSame(kept, right);
+        }
+
+        @Test
+        public void anOptionalObjectThatNoTreeCanReplaceIsRemoved() {
+            // given
+            final EObject always = globallyAtom();
+            final EObject assumption = formulas.object("assumption", always);
+            final EObject model = globally(assumption);
+            final NestingLimits limits = formulas.limits("temporal", 1);
+
+            // when
+            final boolean repaired = repair(model, limits);
+
+            // then
+            final String structure = FormulaTypes.structureOf(model);
+            Assertions.assertTrue(repaired);
+            Assertions.assertEquals("globally(assumption)", structure);
+        }
+
+        private EObject globally(final EObject operand) {
+            return formulas.object("globally", operand);
+        }
+
+        private EObject globallyAtom() {
+            final EObject atom = formulas.object("atom");
+
+            return globally(atom);
+        }
+
+        private boolean repair(final EObject model, final NestingLimits limits) {
+            final ValueDrawer formulaValues = formulas.values();
+            final RandomGenerator random = randomness(17);
+            final ModelBuilder minimal = ModelBuilder.minimal(types, formulaValues, random);
+
+            return LimitRepairs.repairNesting(model, limits, types, minimal);
+        }
+
+        @Test
+        public void theNestingRepairKeepsTheLimitsAndTheObjectsAbove() {
+            // given
+            final TreeMethod method = new TreeMethod.Full(6);
+            final BuildSettings settings = new BuildSettings(method, BuildSettings.NO_SIZE_LIMIT, 0.5);
+            final List<EObject> models = formulas.build("formula", settings, MODELS, 18);
+            final NestingLimits limits = formulas.limits("temporal", 2, "globally", 1);
+            final String temporal = formulas.name("temporal");
+            final String globally = formulas.name("globally");
+
+            int exceeded = 0;
+            for(final EObject model : models) {
+                final EObject before = EcoreUtil.copy(model);
+                final String rootClass = model.eClass().getName();
+                final boolean exceeds = FormulaTypes.nestingOf(model, temporal) > 2
+                        || FormulaTypes.nestingOf(model, globally) > 1;
+
+                // when
+                final boolean repaired = repair(model, limits);
+
+                // then
+                final String rootClassAfter = model.eClass().getName();
+                Assertions.assertEquals(rootClass, rootClassAfter);
+                if(!exceeds) {
+                    final boolean unchanged = EcoreUtil.equals(before, model);
+                    Assertions.assertTrue(repaired);
+                    Assertions.assertTrue(unchanged, "a model within the limits stays unchanged");
+                    continue;
+                }
+
+                exceeded++;
+                final int operators = FormulaTypes.nestingOf(model, temporal);
+                final int always = FormulaTypes.nestingOf(model, globally);
+                Assertions.assertTrue(repaired);
+                Assertions.assertTrue(operators <= 2, "temporal operators " + operators);
+                Assertions.assertTrue(always <= 1, "nested 'globally' " + always);
+            }
+            Assertions.assertTrue(exceeded > MODELS / 10, "models that exceed a limit " + exceeded);
+        }
+
+        @Test
+        public void theTopmostObjectThatDoesNotFitIsReplaced() {
+            // given
+            final EObject innermost = globallyAtom();
+            final EObject atom = formulas.object("atom");
+            final EObject second = formulas.object("until", innermost, atom);
+            final EObject model = globally(second);
+            final NestingLimits limits = formulas.limits("temporal", 2);
+
+            // when
+            final boolean repaired = repair(model, limits);
+
+            // then
+            final EObject child = model.eContents().getFirst();
+            final List<EObject> operands = second.eContents();
+            final EObject left = operands.getFirst();
+            final String nameOfLeft = left.eClass().getName();
+            final boolean isSmallest = SMALLEST.contains(nameOfLeft);
+            Assertions.assertTrue(repaired);
+            Assertions.assertSame(second, child);
+            Assertions.assertTrue(isSmallest, nameOfLeft);
+        }
+
+        /**
+         * @return A temporal operator with two atoms.
+         */
+        private EObject until() {
+            final EObject left = formulas.object("atom");
+            final EObject right = formulas.object("atom");
+
+            return formulas.object("until", left, right);
         }
     }
 }

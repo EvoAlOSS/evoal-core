@@ -181,7 +181,9 @@ module de.evoal.optimisation.ea.optimisation {
      * The models must be buildable as for 'random-population', and every int and real attribute
      *   of their types needs a lower and an upper boundary; the 'boundary-handling' keeps the
      *   values within them. The operators keep no size or depth limit: 'maximum-size' and
-     *   'maximum-depth' check the candidates.
+     *   'maximum-depth' check the candidates. 'subtree-mutation' and 'array-size-mutation' keep the
+     *   'nesting-limits' of their 'method' for the objects they add, but 'subtree-crossover' can
+     *   exceed them, which 'maximum-nesting' checks.
      */
     type 'model-chromosome' extends chromosome {}
 
@@ -422,7 +424,9 @@ module de.evoal.optimisation.ea.optimisation {
      *   have such a partner in the second child (Montana draws it among all nodes and returns
      *   the parents if it has none), then its partner. The roots are not exchanged. The subtrees
      *   take each other's positions, so the number of elements of every array stays; a model
-     *   without a fitting pair stays unchanged.
+     *   without a fitting pair stays unchanged. The crossover keeps no limit: it can make a model
+     *   deeper or larger, or move a subtree below another object that counts for a 'nesting-limit'.
+     *   The checks 'maximum-depth', 'maximum-size' and 'maximum-nesting' find such models.
      */
     @Requires { selection := path "(..)+[model-chromosome]"; }
     @Literature { keys := ["koza1992genetic", "poli2008field", "montana1995strongly"]; }
@@ -440,9 +444,11 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Subtree mutation: a node of every model, the root included, is replaced by a new random
      *   tree of the type of its place, built with 'method' (Poli, Langdon and McPhee 2008,
-     *   sec. 2.4; typed as in Montana 1995, sec. 2.1). The depth limit of the method counts from the root of the model, its
-     *   'maximum-size' limits the whole model. The mutation changes every model once, so it has
-     *   no 'gene-probability'.
+     *   sec. 2.4, typed as in Montana 1995, sec. 2.1). The depth limit of the method counts from
+     *   the root of the model, its 'maximum-size' limits the whole model. Its 'nesting-limits' also
+     *   count the objects above the new tree, and the node is drawn among the nodes whose place can
+     *   take a tree within them. The mutation changes every model once, so it has no
+     *   'gene-probability'.
      */
     @Requires { selection := path "(..)+[model-chromosome]"; }
     @Literature { keys := ["koza1992genetic", "poli2008field", "montana1995strongly"]; }
@@ -467,7 +473,9 @@ module de.evoal.optimisation.ea.optimisation {
      *   more, at its @MaximumNumberOfElements one less, otherwise each with probability 1/2. A
      *   new element is inserted at a uniformly drawn position, as a value drawn as by
      *   'random-population' or as a new tree built with 'method'; a uniformly drawn element is
-     *   removed. The mutation changes every model once, so it has no 'gene-probability'.
+     *   removed. The 'nesting-limits' of the method also count the objects above the new tree. If
+     *   they leave no tree for an array, the array only loses an element, and it is not chosen at its
+     *   minimum. The mutation changes every model once, so it has no 'gene-probability'.
      */
     @Requires { selection := path "(..)+[model-chromosome]"; }
     type 'array-size-mutation' extends mutation {
