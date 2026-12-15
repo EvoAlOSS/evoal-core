@@ -1,11 +1,14 @@
-import { readdirSync, type Dirent } from 'node:fs';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, resolve } from 'node:path';
 
 import { firstOf, type DefinitionFile, type DefinitionSource } from '@evoal/language';
 import type { URI } from 'langium';
 
+import { isBelow } from './file-entries.js';
 import { FolderSource } from './folder-source.js';
+import { scanInstallation, type InstallationScan } from './installation.js';
 import { JarSource } from './jar-source.js';
+
+export { isJarOf } from './installation.js';
 
 /**
  * Where the files of imported modules are searched, as the settings of the editor say.
@@ -55,7 +58,18 @@ export interface WorkspaceFolderSettings {
  *   the first file is searched in them.
  */
 export function createDefinitionSource(settings: DefinitionSourceSettings): DefinitionSource {
-    return definitionSourceOf(settings, jarSourceOf);
+    return createDefinitionSourceWith(settings, scanInstallation);
+}
+
+/**
+ * Internal, not exported by the package.
+ *
+ * @param scanOf Reads the jars of an installation, e.g. a scan that the caller has already made.
+ * @returns A source as {@link createDefinitionSource} gives it.
+ */
+export function createDefinitionSourceWith(settings: DefinitionSourceSettings,
+                                           scanOf: (home: string) => InstallationScan): DefinitionSource {
+    return definitionSourceOf(settings, home => jarSourceOfScan(home, scanOf));
 }
 
 /**
@@ -69,9 +83,21 @@ export function createDefinitionSource(settings: DefinitionSourceSettings): Defi
  */
 export function createWorkspaceDefinitionSource(folders: readonly WorkspaceFolderSettings[],
                                                 outside: SearchPathSettings): DefinitionSource {
+    return createWorkspaceDefinitionSourceWith(folders, outside, scanInstallation);
+}
+
+/**
+ * Internal, not exported by the package.
+ *
+ * @param scanOf Reads the jars of an installation, e.g. a scan that the caller has already made.
+ * @returns A source as {@link createWorkspaceDefinitionSource} gives it.
+ */
+export function createWorkspaceDefinitionSourceWith(folders: readonly WorkspaceFolderSettings[],
+                                                    outside: SearchPathSettings,
+                                                    scanOf: (home: string) => InstallationScan): DefinitionSource {
     const jarsByHome = new Map<string, DefinitionSource>();
     const sharedJarSourceOf = (home: string) => {
-        const jars = jarsByHome.get(home) ?? jarSourceOf(home);
+        const jars = jarsByHome.get(home) ?? jarSourceOfScan(home, scanOf);
         jarsByHome.set(home, jars);
 
         return jars;
@@ -136,16 +162,6 @@ export function searchPathOf(settings: DefinitionSourceSettings, importer: URI):
 }
 
 /**
- * @returns Whether the file is below the folder.
- */
-function contains(folder: string, file: string): boolean {
-    const path = relative(folder, file);
-    const [first] = path.split(sep);
-
-    return path !== '' && first !== '..' && !isAbsolute(path);
-}
-
-/**
  * @param jarSourceOf The source of the jars of an installation.
  * @returns A source that finds a file as {@link createDefinitionSource} does.
  */
@@ -165,62 +181,13 @@ function definitionSourceOf(settings: DefinitionSourceSettings,
 }
 
 /**
- * @returns The entries of the folder, none if it does not exist.
- */
-function entriesOf(folder: string): Dirent[] {
-    try {
-        return readdirSync(folder, { withFileTypes: true });
-    } catch {
-        return [];
-    }
-}
-
-/**
- * @returns The folders in the folder, in the order of their paths.
- */
-function foldersIn(folder: string): string[] {
-    return entriesOf(folder).filter(entry => entry.isDirectory())
-                            .map(entry => join(folder, entry.name))
-                            .toSorted();
-}
-
-/**
- * @param home The installation of EvoAl, `evoal.home`.
- * @param file The path of a file.
- * @returns Whether the file is a jar of the installation whose files a definition source finds:
- *   `modules/*.jar` or `plugins/<plugin>/*.jar`.
- */
-export function isJarOf(home: string, file: string): boolean {
-    if(!file.endsWith('.jar')) {
-        return false;
-    }
-
-    const parts = relative(home, file).split(sep);
-
-    return (parts.length === 2 && parts[0] === 'modules') || (parts.length === 3 && parts[0] === 'plugins');
-}
-
-/**
- * @returns The jars of the installation, `modules/*.jar` and `plugins/<plugin>/*.jar`, in the order
- *   of their paths.
- */
-function jarsOf(home: string): string[] {
-    const modulesFolder = join(home, 'modules');
-    const pluginsFolder = join(home, 'plugins');
-    const modules = jarsIn(modulesFolder);
-    const plugins = foldersIn(pluginsFolder).flatMap(jarsIn);
-
-    return [...modules, ...plugins];
-}
-
-/**
+ * @param scan The jars of the installation, see {@link scanInstallation}.
  * @returns A source of the jars of the installation, each asked in the order of their paths. The
- *   list of the jars is read now. The tables of contents of all jars are read when the first file is
- *   searched, several at the same time, since reading them one after another takes most of the time of
- *   a check.
+ *   tables of contents of all jars are read when the first file is searched, several at the same
+ *   time, since reading them one after another takes most of the time of a check.
  */
-function jarSourceOf(home: string): DefinitionSource {
-    const jarSources = jarsOf(home).map(jar => new JarSource(jar));
+function jarSourceOf(scan: InstallationScan): DefinitionSource {
+    const jarSources = scan.jars.map(jar => new JarSource(jar));
     const jars = firstOf(...jarSources);
 
     return {
@@ -234,12 +201,12 @@ function jarSourceOf(home: string): DefinitionSource {
 }
 
 /**
- * @returns The jars in the folder, in the order of their paths.
+ * @returns The source of the jars of the installation, from its scan.
  */
-function jarsIn(folder: string): string[] {
-    return entriesOf(folder).filter(entry => entry.isFile() && entry.name.endsWith('.jar'))
-                            .map(entry => join(folder, entry.name))
-                            .toSorted();
+function jarSourceOfScan(home: string, scanOf: (home: string) => InstallationScan): DefinitionSource {
+    const scan = scanOf(home);
+
+    return jarSourceOf(scan);
 }
 
 /**
@@ -248,7 +215,7 @@ function jarsIn(folder: string): string[] {
  */
 function workspaceFolderOf(file: string, workspaceFolders: string[]): string | undefined {
     return workspaceFolders.map(folder => resolve(folder))
-                           .filter(folder => contains(folder, file))
+                           .filter(folder => isBelow(folder, file))
                            .toSorted((first, second) => second.length - first.length)
                            .at(0);
 }

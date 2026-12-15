@@ -171,6 +171,40 @@ describe('given a configuration to check', () => {
         // then
         expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
     }, TIMEOUT);
+
+    test('a jar link at which a run stops is named once on the standard error, the check goes on', async () => {
+        // given
+        await folder.writeJar('warn-home/modules/core.jar', { 'de/x/m.dl': "module 'de.x.m' { type 'A' {} }" });
+        folder.linkFolder('warn-home/modules/cyclic.jar', 'warn-home/modules/cyclic.jar');
+        folder.linkFolder('warn-home/modules/broken.jar', 'warn-home/modules/missing.jar');
+        const cyclicJar = folder.pathOf('warn-home/modules/cyclic.jar');
+        const warning = `The jar ${cyclicJar} is a symbolic link that cannot be followed (ELOOP) and is left out. `
+                        + 'A run stops at it.';
+
+        // when
+        const result = await run('check', 'valid.dl', '--home', '../warn-home');
+
+        // then
+        expect(result).toEqual({ code: 0, stderr: `evoal-lang: ${warning}\n`, stdout: [] });
+    }, TIMEOUT);
+
+    test('a module of a plugin folder that is a symbolic link is found, as in a run', async () => {
+        // given
+        await folder.writeJar('linked-home/modules/core.jar', { 'de/x/m.dl': "module 'de.x.m' { type 'A' {} }" });
+        await folder.writeJar('coffee-build/coffee/coffee.jar', {
+            'de/x/coffee.dl': "import \"definitions\" from 'de.x.m'; module 'de.x.coffee' { type 'C' extends 'A' {} }"
+        });
+        folder.linkFolder('linked-home/plugins/coffee', 'coffee-build/coffee');
+        folder.write({
+            'work/coffee.dl': "import \"definitions\" from 'de.x.coffee'; module 'coffee' { type 'T' extends 'C' {} }"
+        });
+
+        // when
+        const result = await run('check', 'coffee.dl', '--home', '../linked-home');
+
+        // then
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+    }, TIMEOUT);
 });
 
 describe('given a configuration to export', () => {

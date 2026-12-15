@@ -1,6 +1,6 @@
-import { createWriteStream, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createWriteStream, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
 import yazl from 'yazl';
@@ -23,6 +23,54 @@ export class TestFolder {
     delete(path: string): void {
         const file = this.pathOf(path);
         rmSync(file);
+    }
+
+    /**
+     * Creates a symbolic link below the folder, and the folders above it.
+     */
+    private link(path: string, target: string, type: 'file' | 'junction'): void {
+        const link = this.pathOf(path);
+        const folder = dirname(link);
+        mkdirSync(folder, { recursive: true });
+        const relativeTarget = relative(folder, this.pathOf(target)) || '.';
+        symlinkSync(relativeTarget, link, type);
+    }
+
+    /**
+     * Creates a symbolic link below the folder to a file.
+     *
+     * @param path The path of the link below the folder.
+     * @param target The path below the folder that the link points to. The link holds it relative to
+     *   its own folder, so that it also points to it in a container that mounts the test folder
+     *   elsewhere.
+     * @returns Whether the link was created, false if the system does not allow links to files
+     *   (`EPERM`), as Windows without the rights or the developer mode.
+     */
+    linkFile(path: string, target: string): boolean {
+        try {
+            this.link(path, target, 'file');
+
+            return true;
+        } catch(error) {
+            if((error as NodeJS.ErrnoException).code === 'EPERM') {
+                return false;
+            }
+
+            throw error;
+        }
+    }
+
+    /**
+     * Creates a symbolic link below the folder to a folder, or to something that does not exist. It is
+     *   a junction on Windows, which needs no rights there and which Node reports as a symbolic link.
+     *
+     * @param path The path of the link below the folder.
+     * @param target The path below the folder that the link points to. The link holds it relative to
+     *   its own folder, so that it also points to it in a container that mounts the test folder
+     *   elsewhere. A junction on Windows holds it as an absolute path, since Node makes it absolute.
+     */
+    linkFolder(path: string, target: string): void {
+        this.link(path, target, 'junction');
     }
 
     /**

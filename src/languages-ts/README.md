@@ -98,6 +98,35 @@ then the jars of the installation `home` (`evoal.home`): `modules/*.jar` and `pl
 Other workspace folders are never searched, so two workspace folders with a `search.ddl` each link to
 their own. `searchPathOf` returns the folders of an importing document.
 
+Plugin folders and jars can be symbolic links, as in a run, e.g. `plugins/coffee` as a link to the
+folder of a built plugin. Their paths stay those of the links, so a file of a linked plugin has the
+URI `evoal-jar:/…/plugins/coffee/coffee.jar!…` as in a copied plugin. An entry of `plugins/` whose
+name starts with `.` is left out, as the launcher's `"${EVOAL_HOME}/plugins"/*` leaves it out, while
+jars whose names start with `.` count, as Java reads them. A link that points to nothing, a cyclic
+link and a link that cannot be read are left out, and so is a plugin folder that cannot be read. A
+link in `plugins/` that is no folder is left out by the launcher (`[ -d … ]`) as well, and Java
+skips a jar link that points to nothing. But a cyclic or unreadable jar link, a plugin folder that
+`[ -d … ]` accepts but that cannot be read, and a `modules/` that exists but cannot be read, e.g. a
+file, a cyclic link or a folder without rights, stop a run (`FindException`). For these, the
+language server writes a warning to the client's log when it builds the definition source, unless
+it wrote the same warnings last and the settings did not change since, and `evoal-lang` prints one
+on the standard error, once per file, without changing its exit code, e.g.:
+
+```
+evoal-lang: The jar /opt/evoal/modules/x.jar is a symbolic link that cannot be followed (ELOOP) and is left out. A run stops at it.
+evoal-lang: The plugin folder /opt/evoal/plugins/x cannot be read (EACCES) and is left out. A run stops at it.
+evoal-lang: The folder /opt/evoal/modules cannot be read (ENOTDIR) and is left out. A run stops at it.
+```
+
+Only `modules/`, the jars and the plugin folders are checked: another entry of a module folder that
+cannot be read, e.g. a cyclic link `modules/lib`, can stop a run as well, without a warning.
+
+The launcher puts each plugin folder on the module path as an entry of its own, and Java takes the
+first module of a name without an error. So if two plugin folders hold a module of the same name,
+e.g. an old copy next to a new link, a run takes the one of the first plugin folder in the order of
+the shell's glob, and the editor takes the file of the first jar in the order of their paths. The two
+orders can differ, e.g. for names that differ only in case, since the shell sorts by the locale.
+
 As at run time, where a run has one search path for every import, a file that an import loaded, e.g.
 from a jar or from a relative folder outside the workspace folder, finds its imports with the search
 path of the document that started the import chain. So a module in a jar that imports another module
@@ -334,8 +363,9 @@ evoal-lang --help
 
 - An imported file is searched in the current folder, then in the folders of `--search-path` in
   their order, then in the jars of the installation `--home` (`modules/*.jar` and
-  `plugins/*/*.jar`), also if the configuration is outside the current folder. The tool reads no
-  environment variable and guesses no installation: without `--home`, it searches only the folders.
+  `plugins/*/*.jar`, symbolic links included as in the editor), also if the configuration is outside
+  the current folder. The tool reads no environment variable and guesses no installation: without
+  `--home`, it searches only the folders.
   The difference from a run for a file in a subfolder (see "Imports and the search path") applies to
   the tool as well.
 - `check` prints the errors and warnings on the standard output, one per line, sorted by file, line
@@ -425,22 +455,89 @@ its services for a connection.
   client's log.
 - It registers the section `evoal` for `workspace/didChangeConfiguration`. When the client reports a
   change of it, or a change without settings, the server asks for the settings again. It builds the
-  definition source again only if they differ from the current ones. The server compares them
-  before it takes the write lock, so a notification with unchanged settings leaves a running build
-  alone. The change that a client sends when the server registers the section, or a change of
-  another setting such as `evoal.logging`, builds nothing again. The settings are asked for and
-  compared again when the new definition source is built, after the changes before it, so the last
-  settings win: a change that is reverted before its turn builds nothing. If the client rejects one
-  of these requests or does not answer it within the timeout, the server keeps the current settings
-  and writes a warning to the client's log. When a jar is added, replaced or deleted in `modules/` or
-  `plugins/<plugin>/` of an installation, it builds the definition source again as well. The client
-  reports such a change if the installation is in a workspace folder, or if it can watch files
-  outside the workspace (`relativePatternSupport`): then the server registers a watcher for the jars
-  of each installation of the settings. If the client rejects the registration, the next definition
-  source registers it again.
+  definition source again only if they differ from the current ones. The server compares them before
+  it takes the write lock, so a notification with unchanged settings leaves a running build alone.
+  The change that a client sends when the server registers the section, or a change of another
+  setting such as `evoal.logging`, builds nothing again. The settings are asked for and compared
+  again when the new definition source is built, after the changes before it, so the last settings
+  win: a change that is reverted before its turn builds nothing. If the client rejects one of these
+  requests or does not answer it within the timeout, the server keeps the current settings and
+  writes a warning to the client's log.
+- It builds the definition source again when an installation of the settings changes:
+  - A jar is added, replaced or deleted in `modules/` or `plugins/<plugin>/`.
+  - A plugin folder is added or deleted as a whole, e.g. a link to a built plugin or to one that is
+    not built yet, also in the real folder of `plugins/` if `plugins/` is a link. An entry of
+    `plugins/` counts if it is a folder or a link, or if it was a plugin folder of the current
+    definition source. Other entries, e.g. `plugins/README`, and names that start with `.` build
+    nothing again.
+  - `modules/`, `plugins/` or `evoal.home` itself is created or deleted, or as a link pointed
+    elsewhere, e.g. by `ln -sfn` to a new version.
+  - A jar behind a link is rebuilt, e.g. by `mvn package` in the project of a linked plugin: a jar
+    at the real path of a jar, `modules/` or a plugin folder, such a folder that is created or
+    deleted, or a deleted folder that holds one, e.g. `target/` by `mvn clean`, since the client
+    reports only the topmost folder of a deleted tree.
+  - A missing target is created: of a link in `plugins/`, in `modules/` or in a plugin folder that
+    points to nothing, and of `modules/` and `plugins/` if they do not exist, also if `evoal.home`
+    is a link to nothing. A created folder that holds such a target counts, and so does a file below
+    one. So a plugin that is built again with `mvn clean package` in a workspace folder is read
+    again without a reload of the window, once or a few times during the build, and so is
+    `core/evoal/modules` of a link `modules`, with `core` in a workspace folder, while a script
+    deletes and builds `core/evoal/` again.
+- For these reloads:
+  - A change that comes while a reload waits for its turn joins it, and the log names each reason
+    once, so that a build that writes many jars does not build the definition source again for each
+    of them. The log names a change of the settings if the settings that the reload fetches differ
+    from those of the current definition source, also for a reload for a jar that runs first. The
+    joining ends when the server asks the client for the settings for the waiting reload. For a
+    reload for the settings alone, this is the request that compares them, so a change during that
+    request gets a reload of its own and does not wait for the client's answer. Any other reload
+    asks for the settings when its turn comes, so a change during that request waits for the
+    answer, or its timeout, before its own reload.
+  - A change, instead of a creation or a deletion, counts only for a link, since some clients report
+    a change of a folder when a file inside it changes.
+  - A path counts as the client reports it and as a real path, so a workspace that is reached
+    through a link, e.g. `/tmp` on macOS, counts as well, also for a file that the client reports at
+    its real path. For a deleted entry, the real path of its folder counts.
+  - Link targets are resolved as the system does: name by name, each link on the way is followed, a
+    relative one from the real folder of the link, and from the first name that does not exist the
+    rest of the path is kept.
+  - The client reports these changes if they are in a workspace folder (Langium's watcher `**/*`),
+    or if it can watch files outside the workspace (`relativePatternSupport`): then the server
+    registers a watcher for `{modules,modules/*.jar,plugins,plugins/*,plugins/*/*.jar}` of each
+    installation and one for its name, with glob characters in brackets, in the folder that holds
+    it, e.g. `evoal` in `/opt` for `/opt/evoal/.`. A rejected registration is tried again with the
+    next definition source. The watchers are registered again, and the old ones removed, at the
+    next build of the definition source when the real path of an installation changes, it appears
+    or it disappears, for clients that resolve the folder of a watcher once. Clients such as VS Code
+    do not watch behind links.
+  - Limits: a jar that is rebuilt behind a link outside the workspace, and a link target outside the
+    workspace that is deleted and built again, e.g. `core/evoal/modules` with `core` in no workspace
+    folder, are read with the next definition source, e.g. after a change of the settings, of
+    another jar or a restart of the server. Until then the editor shows the modules of the old jars,
+    while a run reads the new ones.
 - A new definition source replaces the old one in the same services: the list of the jars and their
   tables of contents are read again, the documents that imports created are read again unless they
   are open, and every document whose imports name other files is linked and checked again.
+- At the start, it reads the DSL files of each workspace folder and its subfolders, as Langium does,
+  without files and folders whose names start with `.` and without the folders `node_modules` and
+  `out`. For symbolic links:
+  - A link to a DSL file or a folder is followed only if its target, by its real path, lies outside
+    every workspace folder, and its files keep the paths of the link. A link into a workspace folder
+    is not followed, since the files there are read under their own paths, so a target in
+    `node_modules` is not read at all.
+  - A link whose target is a folder on the path to the link or above one, e.g. `sub/up -> ..`, or
+    holds a workspace folder, is not followed, so the walk ends.
+  - Each link reads its target again: two links to the same folder outside the workspace, or a chain
+    of links, read its files once for each path.
+  - A link out of the workspace is read like a folder, so a link to an installation or to a large
+    tree does not belong in a workspace folder: e.g. the DL files of an installation would be read
+    as documents next to the modules of its jars. The installation is set with `evoal.home`.
+  - The same rules apply to a folder or a link that is created while the server runs. A file or a
+    folder that the client reports below a link that the walk does not follow, or outside every
+    workspace folder, e.g. in `plugins/` of an installation, is not read.
+  - A link that points to nothing, a cyclic link and a link that cannot be read are left out.
+  - A change behind a link is seen only if the client reports it, which VS Code's watcher does not.
+    Otherwise the server reads the file again when it is opened or when the window is reloaded.
 - Langium reads a document that is not open through the file system provider, also a file in a jar
   (`evoal-jar`), e.g. when it has to be read again. A file in a jar can only be read asynchronously.
 - Completion proposes only names that link where they are written: no short name that two imports
@@ -450,8 +547,8 @@ its services for a connection.
 - Rename is off, since it does not handle qualified names yet.
 
 The server does not handle changes of the workspace folders (`workspace/didChangeWorkspaceFolders`),
-as Langium 4.5.0 does not. The jar watcher reports each changed jar, so that copying an installation
-builds the definition source again several times.
+as Langium 4.5.0 does not. The watcher of the installations reports each changed jar, so that copying
+an installation builds the definition source again several times.
 
 ## Models
 
@@ -586,15 +683,21 @@ with a wrong file, the completion, and the replacement of the definition source.
 language server bundles it into a temporary folder and starts it for each test, with a workspace
 folder and an installation of its own, so that the tests do not depend on each other's order. As a
 client, it checks the version, the settings, the registrations, the diagnostics, a change of the
-settings, a change that leaves them as they are, a change that is reverted before its turn, a
-relative `evoal.home`, a replaced jar and a rejected registration of the jar watcher. They also check
-that a notification of unchanged settings during the first build leaves the workspace built, that
-a reverted change finishes the build that its reload cancelled, and that a rejected request for the
-settings after the start keeps the current ones. The test of a client that does not answer the
-request for the settings at the start runs the server in the process of the test with a short
-timeout. The tests of the document builder check that a build that is cancelled after a document
-found other files links the document again in the next build. The tests of the licence check cover
-an accepted id, an expression, a missing licence, a licence object, a name and an id without a text.
+settings, a change that leaves them as they are, a change that is reverted before its turn, changes
+that join a waiting reload, a change that does not wait for the comparison of the settings for
+another one, a change of the settings that a reload for a jar fetches first and names in its log, a
+relative `evoal.home`, a replaced jar, a rejected registration of the jar watcher, watchers that are
+registered again for an installation that is pointed elsewhere or appears and not for another
+reload, the problems of an installation that are logged once, and a plugin link that is deleted from
+the real folder of a linked `plugins/`. They also check that a notification of unchanged settings
+during the first build leaves the workspace built, that a reverted change finishes the build that
+its reload cancelled, and that a rejected request for the settings after the start keeps the current
+ones. Only the test of a client that does not answer the request for the settings at the start runs
+the server in the process of the test, with a short timeout. The tests of reloads that wait for an
+answer of the client hold that answer and release it, so that they do not depend on a timeout. The
+tests of the document builder check that a build that is cancelled after a document found other
+files links the document again in the next build. The tests of the licence check cover an accepted
+id, an expression, a missing licence, a licence object, a name and an id without a text.
 
 The tests in `test/` of this folder cover the publishing (`scripts/packages.ts`): the version and
 the dist-tag of a pipeline, the copies of the packages with their versions and the licence, the

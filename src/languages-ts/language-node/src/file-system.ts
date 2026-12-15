@@ -1,13 +1,19 @@
-import type { FileSystemNode, URI } from 'langium';
+import { lstatSync, readdirSync, type Dirent } from 'node:fs';
+import { lstat, readdir } from 'node:fs/promises';
+
+import { UriUtils, type FileSystemNode, type URI } from 'langium';
 import { NodeFileSystemProvider } from 'langium/node';
 
+import { readKindOfEntry, statusOfEntry, type EntryKind, type EvoalFileSystemNode } from './file-entries.js';
 import { JAR_SCHEME, jarEntryOf, readJarEntry, type JarEntry } from './jar-source.js';
 
 /**
  * Gives Langium the files of the file system and the files in jars, whose URIs have the scheme
  *   `evoal-jar` (see {@link jarEntryOf}). Langium reads a document through it when the document has
  *   to be read again and is not open in an editor, e.g. a file of a jar that an import loaded. A
- *   file in a jar can only be read asynchronously, and a jar has no folders for Langium.
+ *   file in a jar can only be read asynchronously, and a jar has no folders for Langium. A symbolic
+ *   link in the file system has the kind of what it points to and says that it is a link (see
+ *   {@link EvoalFileSystemNode}), so that the walk of the workspace can follow it.
  */
 export class EvoalFileSystemProvider extends NodeFileSystemProvider {
     /**
@@ -56,17 +62,33 @@ export class EvoalFileSystemProvider extends NodeFileSystemProvider {
     }
 
     /**
-     * @returns The entries of the folder, none for a file in a jar.
+     * @returns The entries of the folder, none for a file in a jar. In a folder of the file system, a
+     *   symbolic link is a folder if it points to a folder and a file if it points to a file, with
+     *   the URI of the link. A link that points to nothing, a cyclic link or one that cannot be read
+     *   is neither, so that Langium's walk of the workspace skips it.
      */
     override async readDirectory(uri: URI): Promise<FileSystemNode[]> {
-        return uri.scheme === JAR_SCHEME ? [] : super.readDirectory(uri);
+        if(uri.scheme !== 'file') {
+            return uri.scheme === JAR_SCHEME ? [] : super.readDirectory(uri);
+        }
+
+        const entries = await readdir(uri.fsPath, { withFileTypes: true });
+        const nodes = entries.map(entry => readNodeOf(uri, entry));
+
+        return Promise.all(nodes);
     }
 
     /**
-     * @returns The entries of the folder, none for a file in a jar.
+     * @returns The entries of the folder as {@link readDirectory} gives them, read synchronously.
      */
     override readDirectorySync(uri: URI): FileSystemNode[] {
-        return uri.scheme === JAR_SCHEME ? [] : super.readDirectorySync(uri);
+        if(uri.scheme !== 'file') {
+            return uri.scheme === JAR_SCHEME ? [] : super.readDirectorySync(uri);
+        }
+
+        const entries = readdirSync(uri.fsPath, { withFileTypes: true });
+
+        return entries.map(entry => nodeOf(uri, entry));
     }
 
     /**
@@ -94,10 +116,20 @@ export class EvoalFileSystemProvider extends NodeFileSystemProvider {
     }
 
     /**
-     * @returns The kind of the node, a file for an entry of a jar.
+     * @returns The kind of the node, a file for an entry of a jar. A node of the file system says
+     *   whether it is a symbolic link.
      * @throws Error If the file or the entry of the jar does not exist.
      */
     override async stat(uri: URI): Promise<FileSystemNode> {
+        if(uri.scheme === 'file') {
+            const targetStatus = super.stat(uri);
+            const linkStatus = lstat(uri.fsPath);
+            const [target, link] = await Promise.all([targetStatus, linkStatus]);
+            const node: EvoalFileSystemNode = { ...target, isSymbolicLink: link.isSymbolicLink() };
+
+            return node;
+        }
+
         const entry = jarEntryOf(uri);
         if(entry === undefined) {
             return super.stat(uri);
@@ -113,8 +145,15 @@ export class EvoalFileSystemProvider extends NodeFileSystemProvider {
      */
     override statSync(uri: URI): FileSystemNode {
         rejectJar(uri);
+        const target = super.statSync(uri);
+        if(uri.scheme !== 'file') {
+            return target;
+        }
 
-        return super.statSync(uri);
+        const link = lstatSync(uri.fsPath);
+        const node: EvoalFileSystemNode = { ...target, isSymbolicLink: link.isSymbolicLink() };
+
+        return node;
     }
 }
 
@@ -137,6 +176,37 @@ async function existingContentOf(entry: JarEntry): Promise<Buffer> {
     }
 
     return content;
+}
+
+/**
+ * @param folder The URI of the folder of the entry, a folder of the file system.
+ * @param entry An entry that `readdir` with `withFileTypes` gave for the folder.
+ * @returns The node of the entry, see {@link statusOfEntry}.
+ */
+function nodeOf(folder: URI, entry: Dirent): EvoalFileSystemNode {
+    const kind = statusOfEntry(folder.fsPath, entry);
+
+    return nodeWith(kind, folder, entry);
+}
+
+/**
+ * @returns The node of the entry of the folder with the kind.
+ */
+function nodeWith(kind: EntryKind, folder: URI, entry: Dirent): EvoalFileSystemNode {
+    const uri = UriUtils.joinPath(folder, entry.name);
+
+    return { isDirectory: kind.isDirectory, isFile: kind.isFile, isSymbolicLink: kind.isSymbolicLink, uri };
+}
+
+/**
+ * @param folder The URI of the folder of the entry, a folder of the file system.
+ * @param entry An entry that `readdir` with `withFileTypes` gave for the folder.
+ * @returns The node of the entry as {@link nodeOf} gives it, read asynchronously.
+ */
+async function readNodeOf(folder: URI, entry: Dirent): Promise<EvoalFileSystemNode> {
+    const kind = await readKindOfEntry(folder.fsPath, entry);
+
+    return nodeWith(kind, folder, entry);
 }
 
 /**

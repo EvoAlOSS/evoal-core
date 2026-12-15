@@ -2,8 +2,9 @@ import { createEvoalServices } from '@evoal/language';
 import { exportModels } from '@evoal/language/export';
 import { URI } from 'langium';
 
-import { createDefinitionSource } from '../definition-sources.js';
+import { createDefinitionSourceWith } from '../definition-sources.js';
 import { EvoalFileSystemProvider } from '../file-system.js';
+import { scanInstallation } from '../installation.js';
 import { ArgumentError, argumentsOf, HELP, USAGE } from './arguments.js';
 import { writeExportedFolder } from './exported-folder.js';
 import { describeMessage, messagesOf } from './messages.js';
@@ -22,7 +23,8 @@ export const EXIT_CODES = {
 
 /**
  * Checks a configuration and the files that it imports, or exports their models, as the arguments say.
- *   Prints the errors and warnings on the standard output and wrong arguments on the standard error. With
+ *   Prints the errors and warnings on the standard output, and wrong arguments and the files of the
+ *   installation at which a run stops (see {@link scanInstallation}) on the standard error. With
  *   {@link HELP} among the arguments, it only prints the {@link USAGE} on the standard output.
  *
  * @param args The arguments after the name of the tool.
@@ -57,8 +59,11 @@ export async function runEvoalLang(args: readonly string[]): Promise<number> {
  */
 async function run(args: readonly string[]): Promise<number> {
     const { file, home, output, searchPath } = await argumentsOf(args);
+    const scan = home === undefined ? undefined : scanInstallation(home);
+    scan?.problems.forEach(problem => console.error(`evoal-lang: ${problem}`));
+    const scanOf = (installation: string) => scan ?? scanInstallation(installation);
     // every folder is absolute, so a file outside the current folder has the same search path
-    const definitionSource = createDefinitionSource({ folders: [...searchPath], home });
+    const definitionSource = createDefinitionSourceWith({ folders: [...searchPath], home }, scanOf);
     const { shared } = createEvoalServices({
         fileSystemProvider: () => new EvoalFileSystemProvider(),
         definitionSource

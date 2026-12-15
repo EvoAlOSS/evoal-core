@@ -1,3 +1,4 @@
+import { readdirSync, realpathSync, symlinkSync, type Dirent } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -24,6 +25,7 @@ import {
     type DefinitionSourceSettings,
     type SearchPathSettings
 } from '../src/index.js';
+import { pluginEntryOf, scanInstallation } from '../src/installation.js';
 import { TestFolder } from './files.js';
 
 const PATH = 'de/x/m.dl';
@@ -205,6 +207,236 @@ describe('given the jars of an installation', () => {
         // then
         expect(unknownFile).toBeUndefined();
         expect(unknownFolder).toBeUndefined();
+    });
+});
+
+describe('given an installation with symbolic links', () => {
+    /** A module in a plugin that extends the type `A` of `de.x.m` in `modules/`. */
+    const COFFEE_DL = "import \"definitions\" from 'de.x.m'; module 'de.x.coffee' { type 'C' extends 'A' {} }";
+
+    /** A module that imports `de.x.coffee` and extends its type `C`. */
+    const IMPORTS_COFFEE = "import \"definitions\" from 'de.x.coffee'; module 'test' { type 'T' extends 'C' {} }";
+
+    test('a module in a jar of a plugin folder that is a link is found and its names link', async () => {
+        // given
+        await folder.writeJar('linked-plugin-home/modules/core.jar', { [PATH]: "module 'de.x.m' { type 'A' {} }" });
+        await folder.writeJar('linked-plugin-build/coffee/coffee.jar', { 'de/x/coffee.dl': COFFEE_DL });
+        folder.linkFolder('linked-plugin-home/plugins/coffee', 'linked-plugin-build/coffee');
+        folder.write({ 'linked-plugin/test.dl': IMPORTS_COFFEE });
+        const services = servicesFor({ workspaceFolders: ['linked-plugin'], home: 'linked-plugin-home' });
+        const document = await documentAt(services, 'linked-plugin/test.dl');
+        const pluginJar = folder.pathOf('linked-plugin-home/plugins/coffee/coffee.jar');
+        const coreJar = folder.pathOf('linked-plugin-home/modules/core.jar');
+
+        // when
+        await services.shared.workspace.DocumentBuilder.build([document], VALIDATED);
+        const plugin = (document.parseResult.value as DefinitionModule).types[0].superType?.ref;
+        const core = plugin?.superType?.ref;
+
+        // then
+        expect(plugin?.name).toBe('C');
+        expect(documentUriOf(plugin)).toBe(jarEntryUri(pluginJar, 'de/x/coffee.dl').toString());
+        expect(core?.name).toBe('A');
+        expect(documentUriOf(core)).toBe(jarEntryUri(coreJar, PATH).toString());
+        expect(document.diagnostics).toEqual([]);
+    });
+
+    test('a module in a jar in modules/ that is a link is found with the path of the link', async context => {
+        // given
+        await folder.writeJar('linked-module-build/core.jar', { [PATH]: "module 'de.x.m' {}" });
+        // Windows allows links to files only with rights or in the developer mode
+        context.skip(!folder.linkFile('linked-module-home/modules/core.jar', 'linked-module-build/core.jar'),
+                     'links to files are not allowed');
+        const jar = folder.pathOf('linked-module-home/modules/core.jar');
+
+        // when
+        const found = await find({ home: folder.pathOf('linked-module-home') }, PATH, 'one/test.dl');
+
+        // then
+        expect(found).toBe(jarEntryUri(jar, PATH).toString());
+    });
+
+    test('a module in a linked jar inside a plain plugin folder is found with the path of the link', async context => {
+        // given
+        await folder.writeJar('linked-jar-build/p.jar', { 'de/x/p.dl': "module 'de.x.p' {}" });
+        // Windows allows links to files only with rights or in the developer mode
+        context.skip(!folder.linkFile('linked-jar-home/plugins/p/p.jar', 'linked-jar-build/p.jar'),
+                     'links to files are not allowed');
+        const jar = folder.pathOf('linked-jar-home/plugins/p/p.jar');
+
+        // when
+        const found = await find({ home: folder.pathOf('linked-jar-home') }, 'de/x/p.dl', 'one/test.dl');
+
+        // then
+        expect(found).toBe(jarEntryUri(jar, 'de/x/p.dl').toString());
+    });
+
+    test('broken and cyclic links in plugins/ and modules/ are left out and the other jars are found', async () => {
+        // given
+        await folder.writeJar('broken-links-home/modules/core.jar', { [PATH]: "module 'de.x.m' {}" });
+        await folder.writeJar('broken-links-home/plugins/p/p.jar', { 'de/x/p.dl': "module 'de.x.p' {}" });
+        folder.linkFolder('broken-links-home/modules/a-broken.jar', 'broken-links-home/modules/missing.jar');
+        folder.linkFolder('broken-links-home/modules/b-cyclic.jar', 'broken-links-home/modules/b-cyclic.jar');
+        folder.linkFolder('broken-links-home/plugins/a-broken', 'broken-links-home/plugins/missing');
+        folder.linkFolder('broken-links-home/plugins/b-cyclic', 'broken-links-home/plugins/b-cyclic');
+        folder.linkFolder('broken-links-home/plugins/p/a-broken.jar', 'broken-links-home/plugins/p/missing.jar');
+        folder.linkFolder('broken-links-home/plugins/p/b-cyclic.jar', 'broken-links-home/plugins/p/b-cyclic.jar');
+        const home = folder.pathOf('broken-links-home');
+        const coreJar = folder.pathOf('broken-links-home/modules/core.jar');
+        const pluginJar = folder.pathOf('broken-links-home/plugins/p/p.jar');
+
+        // when
+        const core = await find({ home }, PATH, 'one/test.dl');
+        const plugin = await find({ home }, 'de/x/p.dl', 'one/test.dl');
+        const scan = scanInstallation(home);
+
+        // then
+        expect(core).toBe(jarEntryUri(coreJar, PATH).toString());
+        expect(plugin).toBe(jarEntryUri(pluginJar, 'de/x/p.dl').toString());
+        expect([...scan.pluginFolderNames]).toEqual(['p']);
+        expect(scan.jars).toEqual([coreJar, pluginJar]);
+        const cyclicJars = ['modules', 'plugins/p'].map(jarFolder => join(home, jarFolder, 'b-cyclic.jar'));
+        // a run skips a jar link that points to nothing, but stops at a cyclic one
+        expect(scan.problems).toEqual(cyclicJars.map(link => cyclicJarProblem(link)));
+    });
+
+    test('the targets of links that point to nothing are kept, resolved as far as they exist', async () => {
+        // given
+        await folder.writeJar('targets-home/plugins/p/p.jar', {});
+        folder.write({ 'targets-build/README': '' });
+        folder.linkFolder('targets-alias', 'targets-build');
+        // relative link texts
+        folder.linkFolder('targets-home/plugins/relative', 'targets-build/relative/target');
+        folder.linkFolder('targets-home/modules/m.jar', 'targets-build/m/target/m.jar');
+        folder.linkFolder('targets-home/plugins/p/j.jar', 'targets-alias/j.jar');
+        // an absolute link text through a link
+        const absoluteTarget = folder.pathOf('targets-alias/absolute/target');
+        symlinkSync(absoluteTarget, folder.pathOf('targets-home/plugins/absolute'), 'junction');
+        // left out: a hidden plugin folder and a cyclic link
+        folder.linkFolder('targets-home/plugins/.old', 'targets-build/old');
+        folder.linkFolder('targets-home/plugins/cyclic', 'targets-home/plugins/cyclic');
+        const home = folder.pathOf('targets-home');
+        const realBuild = realpathSync(folder.pathOf('targets-build'));
+        const targets = ['absolute/target', 'j.jar', 'm/target/m.jar', 'relative/target'];
+        const expectedTargets = targets.map(target => join(realBuild, target));
+
+        // when
+        const scan = scanInstallation(home);
+
+        // then
+        expect(scan.realPaths.pendingTargets.toSorted()).toEqual(expectedTargets);
+        expect(scan.problems).toEqual([]);
+    });
+
+    test('links in a linked plugins/ lead from its real folder, missing modules/ and plugins/ are kept', () => {
+        // given
+        folder.write({ 'shared/plugins/README': '' });
+        folder.linkFolder('shared-home/plugins', 'shared/plugins');
+        // the link text is ../build/coffee, relative to the real folder shared/plugins
+        folder.linkFolder('shared/plugins/coffee', 'shared/build/coffee');
+        folder.linkFolder('shared-home/modules', 'shared/evoal/modules');
+        // an installation that is a link to nothing
+        folder.linkFolder('linked-home', 'shared/home');
+        const realShared = realpathSync(folder.pathOf('shared'));
+        const sharedTargets = ['build/coffee', 'evoal/modules'].map(target => join(realShared, target));
+        const linkedHomeTargets = ['home/modules', 'home/plugins'].map(target => join(realShared, target));
+
+        // when
+        const sharedScan = scanInstallation(folder.pathOf('shared-home'));
+        const linkedHomeScan = scanInstallation(folder.pathOf('linked-home'));
+
+        // then
+        expect(sharedScan.realPaths.pendingTargets.toSorted()).toEqual(sharedTargets);
+        expect(linkedHomeScan.realPaths.pendingTargets.toSorted()).toEqual(linkedHomeTargets);
+        expect([...sharedScan.problems, ...linkedHomeScan.problems]).toEqual([]);
+    });
+
+    test('a plugin folder that cannot be read is left out and named in the problems', async () => {
+        // given
+        await folder.writeJar('unreadable-home/modules/core.jar', { [PATH]: "module 'de.x.m' {}" });
+        await folder.writeJar('unreadable-home/plugins/p/p.jar', { 'de/x/p.dl': "module 'de.x.p' {}" });
+        const home = folder.pathOf('unreadable-home');
+        const pluginFolder = join(home, 'plugins', 'p');
+        // as root, e.g. in CI, a folder without rights can still be read, so the reader fails instead
+        function readFolder(path: string): Dirent[] {
+            if(path === pluginFolder) {
+                const error = new Error('permission denied');
+                throw Object.assign(error, { code: 'EACCES' });
+            }
+
+            return readdirSync(path, { withFileTypes: true });
+        }
+
+        // when
+        const scan = scanInstallation(home, readFolder);
+
+        // then
+        expect(scan.jars).toEqual([join(home, 'modules', 'core.jar')]);
+        expect(scan.problems).toEqual([
+            `The plugin folder ${pluginFolder} cannot be read (EACCES) and is left out. A run stops at it.`
+        ]);
+    });
+
+    test('a modules/ that exists but cannot be read is named in the problems, a missing one is not', async () => {
+        // given
+        await folder.writeJar('modules-unreadable-home/plugins/p/p.jar', {});
+        folder.write({ 'modules-file-home/modules': 'no folder' });
+        folder.linkFolder('modules-cyclic-home/modules', 'modules-cyclic-home/modules');
+        folder.write({ 'modules-missing-home/README': '' });
+        const unreadableModules = folder.pathOf('modules-unreadable-home/modules');
+        // as root, e.g. in CI, a folder without rights can still be read, so the reader fails instead
+        function readFolder(path: string): Dirent[] {
+            if(path === unreadableModules) {
+                const error = new Error('permission denied');
+                throw Object.assign(error, { code: 'EACCES' });
+            }
+
+            return readdirSync(path, { withFileTypes: true });
+        }
+        function problemOf(home: string, code: string): string {
+            const modules = join(folder.pathOf(home), 'modules');
+
+            return `The folder ${modules} cannot be read (${code}) and is left out. A run stops at it.`;
+        }
+        const missingModules = join(realpathSync(folder.pathOf('modules-missing-home')), 'modules');
+
+        // when
+        const unreadable = scanInstallation(folder.pathOf('modules-unreadable-home'), readFolder);
+        const file = scanInstallation(folder.pathOf('modules-file-home'));
+        const cyclic = scanInstallation(folder.pathOf('modules-cyclic-home'));
+        const missing = scanInstallation(folder.pathOf('modules-missing-home'));
+
+        // then
+        expect(unreadable.problems).toEqual([problemOf('modules-unreadable-home', 'EACCES')]);
+        expect(unreadable.jars).toEqual([folder.pathOf('modules-unreadable-home/plugins/p/p.jar')]);
+        expect(file.problems).toEqual([problemOf('modules-file-home', 'ENOTDIR')]);
+        expect(cyclic.problems).toEqual([problemOf('modules-cyclic-home', 'ELOOP')]);
+        expect(missing.problems).toEqual([]);
+        expect(missing.realPaths.pendingTargets).toContain(missingModules);
+    });
+});
+
+describe('given names that start with a dot', () => {
+    test('a plugin folder whose name starts with . is left out, a jar whose name starts with . is found', async () => {
+        // given
+        await folder.writeJar('dot-home/plugins/.old-p/p.jar', { 'de/x/old.dl': "module 'de.x.old' {}" });
+        await folder.writeJar('dot-home/plugins/p/.p.jar', { 'de/x/p.dl': "module 'de.x.p' {}" });
+        await folder.writeJar('dot-home/modules/.core.jar', { [PATH]: "module 'de.x.m' {}" });
+        folder.linkFolder('dot-home/plugins/.linked-p', 'dot-home/plugins/.old-p');
+        const home = folder.pathOf('dot-home');
+        const pluginJar = folder.pathOf('dot-home/plugins/p/.p.jar');
+        const coreJar = folder.pathOf('dot-home/modules/.core.jar');
+
+        // when
+        const old = await find({ home }, 'de/x/old.dl', 'one/test.dl');
+        const plugin = await find({ home }, 'de/x/p.dl', 'one/test.dl');
+        const core = await find({ home }, PATH, 'one/test.dl');
+
+        // then
+        expect(old).toBeUndefined();
+        expect(plugin).toBe(jarEntryUri(pluginJar, 'de/x/p.dl').toString());
+        expect(core).toBe(jarEntryUri(coreJar, PATH).toString());
+        expect([...scanInstallation(home).pluginFolderNames]).toEqual(['p']);
     });
 });
 
@@ -617,6 +849,8 @@ describe('given the files of an installation', () => {
         ['modules/core.jar', true],
         ['plugins/arff/arff.jar', true],
         ['plugins/arff/lib/x.jar', false],
+        ['plugins/.old-arff/arff.jar', false],
+        ['modules/.hidden.jar', true],
         ['plugins/x.jar', false],
         ['modules/core.txt', false],
         ['bin/launcher.jar', false],
@@ -632,7 +866,34 @@ describe('given the files of an installation', () => {
         // then
         expect(isJar).toBe(expected);
     });
+
+    test.each([
+        ['plugins/coffee', 'coffee'],
+        ['plugins/x.jar', 'x.jar'],
+        ['plugins/coffee/coffee.jar', undefined],
+        ['plugins/.old-coffee', undefined],
+        ['plugins', undefined],
+        ['modules/core.jar', undefined],
+        ['../other/plugins/coffee', undefined]
+    ])('%s is the entry %s of plugins/', (file, expected) => {
+        // given
+        const home = folder.pathOf('home');
+        const path = `${home}/${file}`;
+
+        // when
+        const entry = pluginEntryOf(home, path);
+
+        // then
+        expect(entry).toBe(expected);
+    });
 });
+
+/**
+ * @returns The problem of a jar that is a cyclic symbolic link, as the scan of an installation names it.
+ */
+function cyclicJarProblem(link: string): string {
+    return `The jar ${link} is a symbolic link that cannot be followed (ELOOP) and is left out. A run stops at it.`;
+}
 
 /**
  * @returns The URI of the document of the node.
