@@ -1,11 +1,12 @@
 /**
- * Bundles the language server, `src/main.ts` with the packages it uses, into one file for Node,
- *   `main.cjs`, in the given folder (default `out/language-server`). Next to it, the folder
- *   `licenses` gets one file for each bundled npm package, with its name, version and licence and
- *   the texts of its licence and notice files. The CycloneDX SBOM of the bundled packages is
- *   written next to the folder, e.g. `out/language-server.cdx.json`, for the dependency scanning.
- *   The packages of EvoAl (`@evoal/*`) are bundled as well, but are not listed. The banner of the
- *   bundle and the SBOM name the version that the server reports (see `scripts/write-version.ts`).
+ * Bundles the language server, `src/main.ts`, and the command-line tool `evoal-lang`, `src/cli/main.ts`, each
+ *   with the packages it uses into one file for Node, `main.cjs` and `evoal-lang.cjs`, in the given folder
+ *   (default `out/language-server`). Next to them, the folder `licenses` gets one file for each npm package that
+ *   one of the two files bundles, with its name, version and licence and the texts of its licence and notice
+ *   files. The CycloneDX SBOM of these packages is written next to the folder, e.g.
+ *   `out/language-server.cdx.json`, for the dependency scanning and the release. The packages of EvoAl
+ *   (`@evoal/*`) are bundled as well, but are not listed. The banner of the files and the SBOM name the version
+ *   that the server reports (see `scripts/write-version.ts`).
  *
  * Fails if a bundled package has no licence file, so that a package without one is not shipped
  *   unnoticed, and if its licence is not one SPDX id for which core.main has a licence text (see
@@ -20,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
 
+import { ENTRY_POINTS } from './entry-points.ts';
 import { checkedLicenceOf, knownLicenceIdsOf } from './licences.ts';
 
 /** A bundled npm package. */
@@ -44,20 +46,22 @@ const version = process.env.EVOAL_SERVER_VERSION?.trim() || packageVersion;
 rmSync(outputFolder, { recursive: true, force: true });
 const result = await build({
     absWorkingDir: PACKAGE_FOLDER,
-    banner: { js: `// EvoAl language server ${version}. The licences of the bundled packages are in licenses/.` },
+    banner: { js: `// EvoAl ${version}. The licences of the bundled packages are in licenses/.` },
     bundle: true,
-    entryPoints: ['src/main.ts'],
+    entryPoints: ENTRY_POINTS,
     format: 'cjs',
     logLevel: 'warning',
     metafile: true,
-    outfile: join(outputFolder, 'main.cjs'),
+    outdir: outputFolder,
+    outExtension: { '.js': '.cjs' },
     platform: 'node',
-    target: 'node22'
+    target: 'node26'
 });
 const packages = bundledPackagesOf(Object.keys(result.metafile.inputs));
 writeLicences(packages);
 writeSbom(packages);
-console.log(`${join(outputFolder, 'main.cjs')}: ${packages.length} bundled npm packages`);
+const files = Object.keys(ENTRY_POINTS).map(name => `${name}.cjs`).join(' and ');
+console.log(`${outputFolder}: ${files} with ${packages.length} bundled npm packages`);
 
 /**
  * @param inputs The paths of the bundled files, relative to the package folder.

@@ -11,11 +11,14 @@ on [evoal.de](https://evoal.de/docs/user/running-evoal/).
 - `--credits`, `--praise` or `--licenses` list the libraries of the installation without
   starting CDI (`bin/evoal-credits.sh`, with `bibtex` or `release-files <folder>`).
   `release-files` writes `NOTICE`, `sbom.json` and `licenses/` of a release. If the release has the
-  language server (`language-server/`), they also cover the npm packages that its SBOM lists, and
-  the list names these packages as well. Without it, e.g. in the Maven build, the list has no npm
-  packages. An incomplete `language-server/` (no SBOM, a package without its licence file or with
-  a licence that is no SPDX id) fails both with exit code 1. A failure prints its message and the
-  messages of its causes, for `release-files` naming the folder of the release files.
+  language server and `evoal-lang` (`language-server/`), they also cover the npm packages that its
+  SBOM lists, and the list names these packages as well. If it has Node.js (`node/`), they cover
+  Node.js with the SBOM `node/sbom.json` and the licence file `node/LICENSE` in the same way.
+  Without these folders, e.g. in the Maven build, the list has no npm packages and no Node.js. An
+  incomplete `language-server/` (no SBOM, a package without its licence file or with a licence
+  that is no SPDX id) or `node/` (no SBOM, no licence file, not one component or a licence that is
+  no SPDX id) fails both with exit code 1. A failure prints its message and the messages of its
+  causes, for `release-files` naming the folder of the release files.
 - Without arguments or with `--help`, it prints the applications and their parameters sorted
   by name (`bin/evoal-print-help.sh`).
 - Otherwise every argument has the form `-B<key>=<value>`. The key must be declared by a
@@ -40,6 +43,12 @@ module path and the JVM options of `modules/` and every plugin. They accept EvoA
 after their file arguments and read `EVOAL_SEED`, `EVOAL_LOGGING`, `EVOAL_THREADS`,
 `EVOAL_VM` (more JVM options, split into words) and `EVOAL_DEBUG`. The installation folder and
 the files may contain spaces.
+
+`bin/evoal-lang.sh` of core.main starts no JVM: it checks a configuration or exports its models
+with `evoal-lang` (`language-server/evoal-lang.cjs`) and the Node.js of the installation
+(`node/`), with the installation as `--home`, e.g. `evoal-lang.sh check search.ol`. Without them,
+e.g. in a release that `ci/create-release.sh` assembled without `--with-language-server`, it ends
+with exit code 2 and a message.
 
 ## The API
 

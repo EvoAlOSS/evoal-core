@@ -7,15 +7,16 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * The npm packages that the language server of a release bundles ({@value #FOLDER}{@code /}, copied
- *   by {@code ci/create-release.sh --with-language-server}). The server's CycloneDX SBOM
+ * The npm packages that the language server and evoal-lang of a release bundle ({@value #FOLDER}{@code /},
+ *   with the files {@code main.cjs} and {@code evoal-lang.cjs}, copied by
+ *   {@code ci/create-release.sh --with-language-server}). The CycloneDX SBOM of the folder
  *   ({@value #FOLDER}{@code /}{@value #SBOM_FILE}) lists them with their licences. For each package,
  *   {@value #FOLDER}{@code /}{@value #LICENSES_FOLDER}{@code /<name>.txt} starts with its name and
  *   version and holds the texts of its licence and notice files.
  */
 public final class LanguageServerPackages {
     /**
-     * The folder of the language server in a release.
+     * The folder of the language server and evoal-lang in a release.
      */
     public static final String FOLDER = "language-server";
 
@@ -67,10 +68,11 @@ public final class LanguageServerPackages {
     }
 
     /**
-     * Reads the npm packages of the language server of a release.
+     * Reads the npm packages of the language server and evoal-lang of a release.
      *
      * @param releaseFolder The folder of the release.
-     * @return The packages in the order of the SBOM, none if the release has no language server.
+     * @return The packages in the order of the SBOM, none if the release has no folder
+     *   {@value #FOLDER}.
      * @throws IOException if a file cannot be read.
      * @throws IllegalStateException if the release has a language server without an SBOM, a package
      *   has no licence file, or a package states its licence by name or as an expression instead of

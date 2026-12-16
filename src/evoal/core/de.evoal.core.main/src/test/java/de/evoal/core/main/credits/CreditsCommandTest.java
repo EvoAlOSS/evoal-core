@@ -110,7 +110,7 @@ public class CreditsCommandTest {
             final InstalledCredits credits = CreditsCollector.collect(jars, coreFolder);
             final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             final PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
-            CreditsPrinter.printCredits(out, credits, List.of());
+            CreditsPrinter.printCredits(out, credits, List.of(), List.of());
             final String list = bytes.toString(StandardCharsets.UTF_8);
 
             // when
@@ -204,14 +204,68 @@ public class CreditsCommandTest {
 
             // then
             final boolean namesPackages = result.contains("""
-                    The language server (language-server/) bundles the following 2 npm packages. Thank you to \
-                    their authors!
+                    The language server and evoal-lang (language-server/) bundle the following 2 npm packages. \
+                    Thank you to their authors!
 
                       langium 4.5.0
                           Licence:  MIT (https://spdx.org/licenses/MIT.html)
                           Notices:  language-server/licenses/langium.txt
                     """);
             Assertions.assertTrue(namesPackages, result);
+        }
+    }
+
+    @Nested
+    @DisplayName("given an installation with a language server and Node.js")
+    public class GivenAnInstallationWithALanguageServerAndNode {
+        @BeforeEach
+        public void writeLanguageServerAndNode() throws IOException {
+            TestLanguageServer.write(temporaryFolder, "langium 4.5.0 MIT");
+            TestNode.write(temporaryFolder, "26.15.0", "MIT");
+        }
+
+        @Test
+        public void theListNamesNode() {
+            // when
+            final String result = run("--credits");
+
+            // then
+            final boolean listNamesNode = result.contains("""
+                    The language server and evoal-lang run in Node.js (node/). Thank you to its authors!
+
+                      Node.js 26.15.0
+                          Licence:  MIT (https://spdx.org/licenses/MIT.html)
+                    """);
+            final boolean succeeds = result.startsWith("0: ");
+            Assertions.assertTrue(succeeds, result);
+            Assertions.assertTrue(listNamesNode, result);
+        }
+
+        @Test
+        public void theReleaseFilesNameNode() throws IOException {
+            // given
+            final String releaseFolder = temporaryFolder.toString();
+
+            // when
+            final String result = run("--credits", CreditsCommand.RELEASE_FILES, releaseFolder);
+
+            // then
+            final String notice = Files.readString(temporaryFolder.resolve(ReleaseFiles.NOTICE_FILE));
+            final boolean noticeNamesNode = notice.contains("\nNode.js 26.15.0 (node/)\n");
+            final boolean noticeNamesLicence = notice.contains("Node.js runs the language server and evoal-lang. "
+                                                               + "Licensed under MIT (licenses/MIT.txt).\n");
+            final String sbom = Files.readString(temporaryFolder.resolve(ReleaseFiles.SBOM_FILE));
+            final SbomComponent lastComponent = CreditsFiles.readSbom(sbom)
+                                                            .getLast();
+            final Path licenseText = temporaryFolder.resolve(ReleaseFiles.LICENSES_FOLDER)
+                                                    .resolve("MIT.txt");
+            final boolean hasLicenseText = Files.isRegularFile(licenseText);
+            Assertions.assertEquals("0: ", result);
+            Assertions.assertTrue(noticeNamesNode, notice);
+            Assertions.assertTrue(noticeNamesLicence, notice);
+            Assertions.assertEquals("Node.js 26.15.0 [MIT]", lastComponent.name() + " " + lastComponent.version()
+                                                             + " " + lastComponent.licenseIds());
+            Assertions.assertTrue(hasLicenseText, licenseText.toString());
         }
     }
 }

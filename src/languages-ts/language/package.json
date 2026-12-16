@@ -46,7 +46,7 @@
         "langium": "4.5.0"
     },
     "devDependencies": {
-        "@types/node": "~24.19.4",
+        "@types/node": "~26.6.12",
         "esbuild": "~0.28.2",
         "fast-xml-parser": "~5.12.1",
         "langium-cli": "4.5.0",

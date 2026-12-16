@@ -8,8 +8,11 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { ExportedIndex } from '../src/cli/exported-folder.js';
 import { TestFolder } from './files.js';
 
+/** The folder of the package, where the bundle script is. */
+const PACKAGE_FOLDER = join(dirname(fileURLToPath(import.meta.url)), '..');
+
 /** The tool as `npm run build` writes it. */
-const TOOL = join(dirname(fileURLToPath(import.meta.url)), '../out/cli/main.js');
+const TOOL = join(PACKAGE_FOLDER, 'out/cli/main.js');
 
 /** How long a start of the tool may take, in milliseconds. */
 const TIMEOUT = 20_000;
@@ -64,11 +67,19 @@ afterAll(() => {
 });
 
 /**
- * Starts the tool in a process of its own, with the folder `work` of the test folder as its current folder.
+ * Starts the built tool in a process of its own, with the folder `work` of the test folder as its current folder.
  */
 function run(...args: string[]): Promise<Result> {
+    return runFile(TOOL, args);
+}
+
+/**
+ * Starts the tool of the file in a process of its own, with the folder `work` of the test folder as its current
+ *   folder.
+ */
+function runFile(tool: string, args: readonly string[]): Promise<Result> {
     return new Promise(resolve => {
-        execFile(process.execPath, [TOOL, ...args], { cwd: folder.pathOf('work') }, (error, stdout, stderr) => {
+        execFile(process.execPath, [tool, ...args], { cwd: folder.pathOf('work') }, (error, stdout, stderr) => {
             const code = error === null ? 0 : Number(error.code);
             resolve({ code, stderr, stdout: stdout.split('\n').filter(line => line !== '') });
         });
@@ -79,6 +90,14 @@ describe('given a configuration to check', () => {
     test('one without errors prints nothing, its imports come from the installation', async () => {
         // when
         const result = await run('check', 'valid.dl', '--home', folder.pathOf('home'));
+
+        // then
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+    }, TIMEOUT);
+
+    test('of two --home, the last is used, so that a --home of the user wins over evoal-lang.sh', async () => {
+        // when
+        const result = await run('check', 'valid.dl', '--home', '../first', '--home', '../home');
 
         // then
         expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
@@ -204,6 +223,34 @@ describe('given a configuration to check', () => {
 
         // then
         expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+    }, TIMEOUT);
+});
+
+describe('given the tool bundled into one file, as the release has it', () => {
+    /** The bundled tool. */
+    let bundledTool: string;
+
+    beforeAll(() => {
+        execFileSync(process.execPath, ['scripts/bundle-server.ts', folder.pathOf('bundle')], { cwd: PACKAGE_FOLDER });
+        bundledTool = folder.pathOf('bundle/evoal-lang.cjs');
+    }, 3 * TIMEOUT);
+
+    test('a configuration without errors has the exit code 0', async () => {
+        // when
+        const result = await runFile(bundledTool, ['check', 'valid.dl', '--home', '../home']);
+
+        // then
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+    }, TIMEOUT);
+
+    test('a configuration with errors has the exit code 1, and the errors are printed', async () => {
+        // when
+        const result = await runFile(bundledTool, ['check', 'search.dl']);
+
+        // then
+        expect(result.stdout).toHaveLength(3);
+        expect(result.stdout[0]).toMatch(/^lib\/wrong\.dl:1:38: error: /);
+        expect(result.code).toBe(1);
     }, TIMEOUT);
 });
 

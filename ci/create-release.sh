@@ -3,15 +3,21 @@
 # Assembles the release in the folder evoal.
 #
 # Usage: ci/create-release.sh [--with-language-server]
-#   --with-language-server  adds the bundled language server of src/languages-ts
-#                           as language-server/: main.cjs, the licence files of its
-#                           npm packages (licenses/) and their SBOM (sbom.json),
-#                           which `npm run bundle` writes. Fails without them.
+#   --with-language-server  adds the bundled language server and evoal-lang of
+#                           src/languages-ts as language-server/: main.cjs,
+#                           evoal-lang.cjs, the licence files of their npm packages
+#                           (licenses/) and their SBOM (sbom.json), which
+#                           `npm run bundle` writes, and the licence and the SBOM of
+#                           Node.js as node/LICENSE and node/sbom.json, which
+#                           `ci/download-node.sh node-downloads` writes.
+#                           ci/create-and-upload-release.sh adds the executable of
+#                           Node.js for each platform. Fails without these files.
 #                           evoal:release passes it. The Maven build of the
 #                           regressions runs the script without it, since it builds
-#                           no npm packages. The release has no server then.
+#                           no npm packages. The release has no server, no
+#                           evoal-lang and no Node.js then.
 #   The licences and credits of the release (NOTICE, sbom.json, licenses/) cover
-#   the npm packages of the server if the release has it.
+#   the npm packages and Node.js if the release has them.
 
 WITH_LANGUAGE_SERVER=false
 case "${1:-}" in
@@ -21,6 +27,7 @@ case "${1:-}" in
 esac
 LANGUAGE_SERVER=src/languages-ts/language-node/out/language-server
 LANGUAGE_SERVER_SBOM=src/languages-ts/language-node/out/language-server.cdx.json
+NODE_DOWNLOADS=node-downloads
 
 # optimisation.ea
 RELEASE_PLUGINS="core.arff optimisation.api optimisation.cma_es optimisation.ea optimisation.gp optimisation.local_search optimisation.pso optimisation.random_search generator.main surrogate.api surrogate.adaption surrogate.simple surrogate.smile surrogate.knn"
@@ -153,17 +160,25 @@ rm -f "$EVOAL_HOME"/examples/*/regression.properties
 
 ###############################################################################
 ###############################################################################
-### copy the language server
+### copy the language server, evoal-lang and the licence and SBOM of Node.js
 if [ "$WITH_LANGUAGE_SERVER" = "true" ]; then
-  echo "Copying the language server ..."
-  if [ ! -f "$LANGUAGE_SERVER/main.cjs" ] || [ ! -f "$LANGUAGE_SERVER_SBOM" ]; then
-    echo "The language server $LANGUAGE_SERVER/main.cjs or its SBOM $LANGUAGE_SERVER_SBOM is missing: run npm run bundle in src/languages-ts first."
+  echo "Copying the language server, evoal-lang and Node.js ..."
+  if [ ! -f "$LANGUAGE_SERVER/main.cjs" ] || [ ! -f "$LANGUAGE_SERVER/evoal-lang.cjs" ] || [ ! -f "$LANGUAGE_SERVER_SBOM" ]; then
+    echo "The language server $LANGUAGE_SERVER/main.cjs, evoal-lang $LANGUAGE_SERVER/evoal-lang.cjs or their SBOM $LANGUAGE_SERVER_SBOM is missing: run npm run bundle in src/languages-ts first."
+    exit 1
+  fi
+  # the licence and the SBOM are the same for every platform (checked by download-node.sh)
+  if [ ! -f "$NODE_DOWNLOADS/linux-x86_64/LICENSE" ] || [ ! -f "$NODE_DOWNLOADS/sbom.json" ]; then
+    echo "The downloads of Node.js in $NODE_DOWNLOADS are missing: run ci/download-node.sh $NODE_DOWNLOADS first."
     exit 1
   fi
   cp -r "$LANGUAGE_SERVER" "$EVOAL_HOME/language-server"
   cp "$LANGUAGE_SERVER_SBOM" "$EVOAL_HOME/language-server/sbom.json"
+  mkdir -p "$EVOAL_HOME/node"
+  cp "$NODE_DOWNLOADS/linux-x86_64/LICENSE" "$EVOAL_HOME/node/LICENSE"
+  cp "$NODE_DOWNLOADS/sbom.json" "$EVOAL_HOME/node/sbom.json"
 else
-  echo "Leaving out the language server (no --with-language-server)."
+  echo "Leaving out the language server, evoal-lang and Node.js (no --with-language-server)."
 fi
 
 ###############################################################################
@@ -172,8 +187,8 @@ fi
 echo "Writing licences and credits ..."
 cp LICENSE.md CITATION.cff "$EVOAL_HOME"
 
-# licenses/, NOTICE and sbom.json from the credits of the jars in the release and
-#   the npm packages of the language server
+# licenses/, NOTICE and sbom.json from the credits of the jars in the release, the
+#   npm packages of the language server and evoal-lang and Node.js
 ABSOLUTE_EVOAL_HOME=$( cd -- "$EVOAL_HOME" >/dev/null 2>&1 ; pwd -P )
 if ! EVOAL_HOME="$ABSOLUTE_EVOAL_HOME" bash "$ABSOLUTE_EVOAL_HOME/bin/evoal-credits.sh" release-files "$ABSOLUTE_EVOAL_HOME"; then
   echo "Failed to write the licences and credits of the release."

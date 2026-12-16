@@ -1,7 +1,8 @@
 # EvoAl image
 
 Runtime image of EvoAl: Java 25 (JRE), OpenBLAS (for smile) and the Linux
-package of EvoAl in `/opt/evoal` (`EVOAL_HOME`, `bin/` is on the `PATH`). It runs
+package of EvoAl in `/opt/evoal` (`EVOAL_HOME`, `bin/` is on the `PATH`), with its
+Node.js 26 in `node/`, which runs the language server and `evoal-lang.sh`. It runs
 as user `evoal` (uid 5001, group 0) in `/home/evoal`. The images are built for
 amd64, `2026.4.0` (and so `latest`) also for arm64. Macs with Apple silicon run
 `nightly` and the other releases with emulation.
@@ -36,6 +37,7 @@ of an image.
 docker run --rm -it ghcr.io/evoaloss/evoal:nightly
 cp -r "$EVOAL_HOME/examples/random-search" . && cd random-search
 bash 01-run-search.sh
+evoal-lang.sh check search.ol
 ```
 
 This works with `nightly` and the releases from 2027.4.0 on. For older releases,

@@ -1,6 +1,7 @@
 # EvoAl runtime image, e.g., as base image of GitLab workspaces (see README.md):
 #   Java 25 (JRE), OpenBLAS (for smile) and the Linux package of EvoAl in
-#   /opt/evoal. The pipeline builds it for the branch release (tags nightly and
+#   /opt/evoal, with its Node.js 26 (node/), which runs the language server and
+#   evoal-lang (bin/evoal-lang.sh) and needs libatomic1. The pipeline builds it for the branch release (tags nightly and
 #   nightly-<commit>) and for every tag (tags <version> and latest) into the
 #   project's registry, and image:evoal:github copies nightly, <version> and
 #   latest to the public ghcr.io/evoaloss/evoal.
@@ -18,12 +19,12 @@ ARG EVOAL_REVISION=unknown
 
 # title and ref.name replace those of the Ubuntu base. The source label links the
 #   package on ghcr.io to the repository on GitHub. No licenses label: the image
-#   bundles Ubuntu, the JRE and EvoAl's libraries, whose licences are in
-#   /opt/evoal (licenses/, NOTICE)
+#   bundles Ubuntu, the JRE, EvoAl's libraries and Node.js, whose licences are in
+#   /opt/evoal (licenses/, NOTICE, node/LICENSE)
 LABEL org.opencontainers.image.title="EvoAl" \
       org.opencontainers.image.ref.name="$EVOAL_VERSION" \
       org.opencontainers.image.source="https://github.com/EvoAlOSS/evoal-core" \
-      org.opencontainers.image.description="EvoAl, a data-science tool-suite for (evolutionary) optimisation, with Java 25 and OpenBLAS" \
+      org.opencontainers.image.description="EvoAl, a data-science tool-suite for (evolutionary) optimisation, with Java 25, OpenBLAS and Node.js 26" \
       org.opencontainers.image.version="$EVOAL_VERSION" \
       org.opencontainers.image.revision="$EVOAL_REVISION"
 
@@ -31,7 +32,7 @@ LABEL org.opencontainers.image.title="EvoAl" \
 #   crashes when smile calls it from the JVM (segmentation fault in the example
 #   surrogate.adaption-training).
 RUN apt-get update \
- && apt-get install --yes --no-install-recommends bash ca-certificates curl git libopenblas0-serial unzip \
+ && apt-get install --yes --no-install-recommends bash ca-certificates curl git libatomic1 libopenblas0-serial unzip \
  && ln -sf /usr/lib/x86_64-linux-gnu/libopenblas.so.0 /usr/lib/x86_64-linux-gnu/libopenblas.so \
  && rm -rf /var/lib/apt/lists/*
 

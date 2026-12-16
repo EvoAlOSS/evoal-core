@@ -387,8 +387,13 @@ evoal-lang --help
   does not escape it in lists. These are the only lists of strings in the metamodels. A carriage
   return in a single value is correct.
 
-In this workspace, `node language-node/out/cli/main.js` starts the tool after `npm run build`. The
-release packages of EvoAl do not contain it yet.
+In this workspace, `node language-node/out/cli/main.js` starts the tool after `npm run build`.
+`npm run bundle` also bundles it with the npm packages it uses into one file,
+`language-node/out/language-server/evoal-lang.cjs`, next to the language server. The release
+packages of EvoAl contain this file and the Node.js of their platform (`node/`). There
+`bin/evoal-lang.sh` starts the tool with this Node.js and the installation as `--home`, e.g.
+`evoal-lang.sh check search.ol`. Of two `--home`, the tool uses the last one, so a `--home` of the
+arguments wins.
 
 ### Comparison with Xtext
 
@@ -415,13 +420,16 @@ generates a file that its `search.ol` imports.
 ## Language server
 
 `@evoal/language-node` holds the language server. `npm run bundle` bundles it with the npm packages
-it uses into one file, `language-node/out/language-server/main.cjs`, which runs in Node 22 or later:
-`node main.cjs --stdio`. Next to it, `licenses/` has a file for each bundled npm package with its
+it uses into one file, `language-node/out/language-server/main.cjs`, which runs in Node 26 or later:
+`node main.cjs --stdio`. Next to it, it bundles `evoal-lang` into `evoal-lang.cjs` (see
+"Command-line tool"), and `licenses/` has a file for each npm package of the two files with its
 name, version, licence and the texts of its licence and notice files. The CycloneDX SBOM of these
-packages is `language-node/out/language-server.cdx.json`. The release packages of EvoAl, and with
-them the runtime image, contain the server, its licences and this SBOM (`sbom.json`) as
-`language-server/`. The licence files of the release (`NOTICE`, `sbom.json` and `licenses/`) cover
-these npm packages as well, and `evoal-credits.sh` lists them.
+packages is `language-node/out/language-server.cdx.json`. Only `evoal-lang.cjs` contains the export
+of the models and with it `@evoal/models`, TypeMF and `@xmldom/xmldom`. The release packages of
+EvoAl, and with them the runtime image, contain the two files, their licences and this SBOM
+(`sbom.json`) as `language-server/`, and the Node.js of their platform as `node/`, which starts
+them. The licence files of the release (`NOTICE`, `sbom.json` and `licenses/`) cover these npm
+packages and Node.js as well, and `evoal-credits.sh` lists them.
 
 Each bundled npm package needs one plain SPDX licence id in its `package.json` for which core.main
 has a licence text (`src/main/resources/META-INF/evoal/licenses/` of `de.evoal.core.main`). The
@@ -630,14 +638,14 @@ npm run generate -w @evoal/models
 
 ## Build and test
 
-The build needs Node 24. From this folder:
+The build needs Node 26. From this folder:
 
 ```bash
 npm ci            # install the packages of package-lock.json
 npm run build     # generate and compile
 npm run lint      # type check and ESLint
 npm test          # Vitest
-npm run bundle    # browser bundles of @evoal/language and @evoal/models, the language server
+npm run bundle    # browser bundles of @evoal/language and @evoal/models, the language server and evoal-lang
 npm run check-packages  # pack the packages, install them into an empty project and use them there
 ```
 
@@ -653,7 +661,8 @@ texts. `language-node/test/core-files.test.ts` does the same comparison for ever
 repository that parses and links, also for files with errors of the checks. Only `search.ol` of the
 example `correlation-estimation` is not exported, since it imports a file that the example
 generates. `language-node/test/evoal-lang.test.ts` starts the built tool (`out/cli/main.js`) in a
-process of its own, so it needs `npm run build` after a change.
+process of its own, so it needs `npm run build` after a change. It also bundles the tool into a
+temporary folder, as the release has it, and checks a configuration with and one without errors.
 
 The tests of `@evoal/language-node` link every name of the DSL files of the repository (`.dl`,
 `.ddl`, `.ol`, `.generator` and `.mll`). An example or a regression is opened with its folder as the
@@ -681,8 +690,9 @@ read only in part (`INCOMPLETE_CONFIGURATIONS` in `core-files.test.ts`, with the
 the list does not keep a folder that no longer needs it. Other tests cover the search path, the jars and their URIs, each check
 with a wrong file, the completion, and the replacement of the definition source. The test of the
 language server bundles it into a temporary folder and starts it for each test, with a workspace
-folder and an installation of its own, so that the tests do not depend on each other's order. As a
-client, it checks the version, the settings, the registrations, the diagnostics, a change of the
+folder and an installation of its own, so that the tests do not depend on each other's order. It
+checks with the files that esbuild bundles that only `evoal-lang.cjs` contains the export of the
+models. As a client, it checks the version, the settings, the registrations, the diagnostics, a change of the
 settings, a change that leaves them as they are, a change that is reverted before its turn, changes
 that join a waiting reload, a change that does not wait for the comparison of the settings for
 another one, a change of the settings that a reload for a jar fetches first and names in its log, a
@@ -722,7 +732,7 @@ script changes the files of the workspace.
 `@evoal/language` and `@evoal/models` work in a browser: ESLint forbids imports of Node and VS
 Code in `language/src` and `models/src`, and the bundle fails if a package imports them. ESLint
 leaves out the generated code, so for it only the bundle checks this. Of `@evoal/language-node`,
-only the language server is bundled.
+only the language server and `evoal-lang` are bundled.
 
 CI runs these steps in the job `languages-ts:build` of the branch and merge request pipelines that
 change `src/languages-ts`, the `.ecore` files of `de.evoal.languages.models`, the DSL files of
@@ -736,12 +746,18 @@ server and its SBOM:
 
 - `languages-ts:publish` publishes the packages (see "Publishing").
 
-- `evoal:release` runs `ci/create-release.sh --with-language-server`, which copies the server and its
-  SBOM into the release as `language-server/` and fails without them. `ReleaseFiles` of core.main
-  (`evoal-credits.sh release-files`) then adds the npm packages to the licence files of the release.
-  The Maven build of the regressions runs the script without the option and leaves the server out.
-- `evoal:package-smoke-test` checks that the Linux package has `language-server/main.cjs`. It has no
-  Node to start it.
+- `evoal:release` downloads the Node.js of the packages (`ci/download-node.sh`, see
+  `ci/node/README.md`) and runs `ci/create-release.sh --with-language-server`, which copies the
+  server, `evoal-lang` and their SBOM into the release as `language-server/` and the licence and the
+  SBOM of Node.js as `node/`, and fails without them. `ReleaseFiles` of core.main
+  (`evoal-credits.sh release-files`) then adds the npm packages and Node.js to the licence files of
+  the release. `ci/create-and-upload-release.sh` adds the executable of Node.js of each platform
+  and checks an example with `evoal-lang.sh` of the Linux package. The Maven build of the
+  regressions runs the script without the option and leaves the server, `evoal-lang` and Node.js
+  out.
+- `evoal:package-smoke-test` checks that the language server of the Linux package answers an
+  `initialize` request, and checks a configuration and a copy with a mistake and exports the
+  models with `evoal-lang.sh`.
 - `evoal:dependency-scanning` turns the SBOM into `src/languages-ts/gl-sbom-evoal.cdx.json`
   (`ci/create-sbom-reports.sh`), with `package-lock.json` as input file. On `develop` it is required,
   in a merge request only there if `languages-ts:build` ran.
@@ -750,7 +766,7 @@ Without a local Node, the same steps run in Docker as the current user:
 
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD/../..":/repo -w /repo/src/languages-ts node:24-bookworm \
+  -v "$PWD/../..":/repo -w /repo/src/languages-ts node:26-bookworm \
   sh -c 'npm ci && npm run build && npm run lint && npm test && npm run bundle && npm run check-packages'
 ```
 
@@ -815,8 +831,8 @@ TypeScript sources), `@evoal/language` the TextMate grammars in `syntaxes/`, and
 from `LICENSE.md` of the repository into the copies. Their `package.json` names the GitHub mirror
 `EvoAlOSS/evoal-core` with the folder of the package as `repository`, its issues as `bugs` and this
 folder on `develop` as `homepage`. They leave out the browser bundles (`out/browser/`), the bundled
-language server (`out/language-server/`) and its SBOM, which bundle other npm packages: the release
-packages of EvoAl ship the server with the licences of these packages. The language server in
+language server and `evoal-lang` (`out/language-server/`) and their SBOM, which bundle other npm
+packages: the release packages of EvoAl ship them with the licences of these packages. The language server in
 `@evoal/language-node` reports the Maven version of the pipeline that built it, e.g.
 `2027.4.0-rc1-SNAPSHOT` for `2027.4.0-dev.<n>`.
 

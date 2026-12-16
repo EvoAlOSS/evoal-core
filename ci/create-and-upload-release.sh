@@ -3,12 +3,17 @@
 ###############################################################################
 # Creates the package of EvoAl for one platform from the assembled release
 #   (folder evoal, see create-release.sh): copies the release, removes the
-#   native libraries of the other platforms and zips the copy as
-#   evoal-<version>-<platform>.zip. zip stores the file modes, so the copy gets
-#   fixed ones first (folders and executables 755, other files 644, whatever the
-#   umask of the job), and the archive is checked: every script in bin/ is
-#   executable for everyone and no entry is writable for others. The package is
-#   uploaded to the generic package registry
+#   native libraries of the other platforms, adds the executable of Node.js of
+#   the platform as node/bin/ from node-downloads (ci/download-node.sh) if the
+#   release has node/, and zips the copy as evoal-<version>-<platform>.zip. On a
+#   Linux x86_64 machine, such as the release job, evoal-lang.sh of the Linux
+#   package checks the configuration of the example random-search with the
+#   Node.js of the package before it is zipped, so that a fault shows on develop.
+#   zip stores the file modes, so the copy gets fixed ones first (folders and
+#   executables 755, other files 644, whatever the umask of the job), and the
+#   archive is checked: every script in bin/ and Node.js are executable for
+#   everyone and no entry is writable for others. The package is uploaded to the
+#   generic package registry
 #   - for a tag as evoal-release/<tag>/evoal-<tag>-<platform>.zip, which the
 #     release links,
 #   - for the branch release (updated by the nightly auto merge) as
@@ -21,8 +26,15 @@
 
 set -euo pipefail
 
+# also listed in ci/download-node.sh, ci/node/SHASUMS256.txt and the loop of
+#   evoal:release in .gitlab-ci.yml
 PLATFORMS="linux-x86_64 macosx-arm64 macosx-x86_64 windows-x86_64"
 PLATFORM=${1:?Usage: $0 <platform>}
+NODE_DOWNLOADS=node-downloads
+NODE_EXECUTABLE=node/bin/node
+if [ "$PLATFORM" = "windows-x86_64" ]; then
+  NODE_EXECUTABLE=node/bin/node.exe
+fi
 
 if [[ " $PLATFORMS " != *" $PLATFORM "* ]]; then
   echo "Unknown platform '$PLATFORM', expected one of: $PLATFORMS" >&2
@@ -52,6 +64,26 @@ for OTHER in $PLATFORMS; do
   fi
 done
 
+# the release has node/ with the language server and evoal-lang (create-release.sh --with-language-server)
+HAS_NODE=false
+if [ -d "$FOLDER/node" ]; then
+  HAS_NODE=true
+  if [ ! -f "$NODE_DOWNLOADS/$PLATFORM/bin/${NODE_EXECUTABLE##*/}" ]; then
+    echo "Node.js for $PLATFORM is missing in $NODE_DOWNLOADS: run ci/download-node.sh $NODE_DOWNLOADS first." >&2
+    exit 1
+  fi
+  cp -r "$NODE_DOWNLOADS/$PLATFORM/bin" "$FOLDER/node/bin"
+fi
+
+if [ "$PLATFORM" = "linux-x86_64" ] && [ "$HAS_NODE" = "true" ] && [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ]; then
+  echo "Checking examples/random-search/search.ol with evoal-lang.sh of $FOLDER ..."
+  PACKAGE_HOME="$(pwd -P)/$FOLDER"
+  if ! (cd "$PACKAGE_HOME/examples/random-search" && EVOAL_HOME="$PACKAGE_HOME" "$PACKAGE_HOME/bin/evoal-lang.sh" check search.ol); then
+    echo "evoal-lang.sh of $FOLDER fails to check examples/random-search/search.ol." >&2
+    exit 1
+  fi
+fi
+
 chmod -R u=rwX,go=rX "$FOLDER"
 zip -q -r "$ARCHIVE" "$FOLDER"
 rm -rf "$FOLDER"
@@ -60,10 +92,15 @@ rm -rf "$FOLDER"
 MODES=$(zipinfo "$ARCHIVE" | grep -E '^[-d][-rwx]{9} ')
 NOT_EXECUTABLE=$(echo "$MODES" | awk -v bin="$FOLDER/bin/" 'index($NF, bin) == 1 && $NF ~ /\.sh$/ && $1 != "-rwxr-xr-x" { print $NF }')
 WRITABLE=$(echo "$MODES" | awk 'substr($1, 6, 1) == "w" || substr($1, 9, 1) == "w" { print $NF }')
-if [ -n "$NOT_EXECUTABLE" ] || [ -n "$WRITABLE" ]; then
+NODE_NOT_EXECUTABLE=""
+if [ "$HAS_NODE" = "true" ] && [ "$(echo "$MODES" | awk -v node="$FOLDER/$NODE_EXECUTABLE" '$NF == node { print $1 }')" != "-rwxr-xr-x" ]; then
+  NODE_NOT_EXECUTABLE="$FOLDER/$NODE_EXECUTABLE"
+fi
+if [ -n "$NOT_EXECUTABLE" ] || [ -n "$WRITABLE" ] || [ -n "$NODE_NOT_EXECUTABLE" ]; then
   echo "$ARCHIVE has wrong file modes:" >&2
   [ -n "$NOT_EXECUTABLE" ] && echo "  scripts that are not -rwxr-xr-x: $NOT_EXECUTABLE" >&2
   [ -n "$WRITABLE" ] && echo "  entries writable for group or others: $WRITABLE" >&2
+  [ -n "$NODE_NOT_EXECUTABLE" ] && echo "  Node.js is missing or not -rwxr-xr-x: $NODE_NOT_EXECUTABLE" >&2
   exit 1
 fi
 echo "Created $ARCHIVE"

@@ -153,7 +153,9 @@ public class ReleaseFilesTest {
             // then
             Assertions.assertTrue(notice.startsWith("EvoAl\n"), notice);
             final boolean namesNpm = notice.contains("npm");
+            final boolean namesNode = notice.contains("Node.js");
             Assertions.assertFalse(namesNpm, notice);
+            Assertions.assertFalse(namesNode, notice);
             final String gplStatement = "GNU General Public License (GPL-3.0-or-later):\n"
                                         + "  - solver (suite)\n"
                                         + "  - gpl-lib 1.0 (core)\n";
@@ -323,11 +325,12 @@ public class ReleaseFilesTest {
 
             // then
             final String separator = "-".repeat(80);
-            final String section = separator + "\nnpm packages of the language server (language-server/)\n"
+            final String section = separator + "\nnpm packages of the language server and evoal-lang "
+                                   + "(language-server/)\n"
                                    + separator + "\n"
-                                   + "The language server bundles these npm packages. The texts of the licence and "
-                                   + "notice files of each\n"
-                                   + "package are in language-server/licenses/<package>.txt.\n"
+                                   + "The language server and evoal-lang bundle these npm packages. The texts of the "
+                                   + "licence and notice files of\n"
+                                   + "each package are in language-server/licenses/<package>.txt.\n"
                                    + "\nlangium 4.5.0\n"
                                    + "Licensed under MIT (licenses/MIT.txt), licence and notice files in "
                                    + "language-server/licenses/langium.txt.\n"
@@ -339,7 +342,8 @@ public class ReleaseFilesTest {
                                    + "notice files in language-server/licenses/solver-js.txt.\n";
             final boolean endsWithSection = notice.endsWith(section);
             final boolean namesGplPackage = notice.contains("  - gpl-lib 1.0 (core)\n"
-                                                            + "  - solver-js 2.0.0 (language server)\n");
+                                                            + "  - solver-js 2.0.0 (language server and "
+                                                            + "evoal-lang)\n");
             Assertions.assertTrue(endsWithSection, notice);
             Assertions.assertTrue(namesGplPackage, notice);
         }
@@ -358,6 +362,83 @@ public class ReleaseFilesTest {
                                             "solver-js [GPL-3.0-or-later]"),
                                     lastComponents);
             Assertions.assertEquals(13, numberOfComponents);
+        }
+    }
+
+    @Nested
+    @DisplayName("given the release files written for a release with the language server and Node.js")
+    public class GivenTheReleaseFilesWithNode {
+        /**
+         * Writes the release files with the language server and Node.js into a release folder of their
+         *   own, so that the licence texts of the release without them do not count.
+         */
+        @BeforeEach
+        public void writeReleaseFilesWithNode() throws IOException {
+            final Path folder = temporaryFolder.resolve("release-with-node");
+            releaseFolder = Files.createDirectories(folder);
+            TestLanguageServer.write(releaseFolder, "langium 4.5.0 MIT");
+            TestNode.write(releaseFolder, "26.15.0", "MIT");
+            ReleaseFiles.write(credits, releaseFolder);
+        }
+
+        @Test
+        public void aNodeWithoutSbomFailsTheRelease() throws IOException {
+            // given
+            final Path sbom = releaseFolder.resolve("node/sbom.json");
+            Files.delete(sbom);
+
+            // when
+            final String message = writeFailure();
+
+            // then
+            final boolean namesMissingSbom = message.contains("no SBOM");
+            Assertions.assertTrue(namesMissingSbom, message);
+        }
+
+        @Test
+        public void theLicensesFolderHoldsTheTextOfTheLicenceOfNode() throws IOException {
+            // given
+            TestNode.write(releaseFolder, "26.15.0", "LGPL-3.0-or-later");
+
+            // when
+            ReleaseFiles.write(credits, releaseFolder);
+
+            // then
+            final List<String> files = licenseFiles();
+            Assertions.assertEquals(List.of("Apache-2.0.txt", "BSD-2-Clause.txt", "BSD-3-Clause.txt", "EPL-2.0.txt",
+                                            "GPL-3.0-or-later.txt", "LGPL-3.0-or-later.txt", "MIT.txt"),
+                                    files);
+        }
+
+        @Test
+        public void theNoticeEndsWithNode() throws IOException {
+            // when
+            final String notice = notice();
+
+            // then
+            final String separator = "-".repeat(80);
+            final String section = "language-server/licenses/langium.txt.\n"
+                                   + "\n" + separator + "\n"
+                                   + "Node.js 26.15.0 (node/)\n"
+                                   + separator + "\n"
+                                   + "Node.js runs the language server and evoal-lang. Licensed under MIT "
+                                   + "(licenses/MIT.txt).\n"
+                                   + "Its licence and the licences and notices of the libraries that it contains are "
+                                   + "in node/LICENSE.\n";
+            final boolean endsWithSection = notice.endsWith(section);
+            Assertions.assertTrue(endsWithSection, notice);
+        }
+
+        @Test
+        public void theSbomListsNodeLast() throws IOException {
+            // when
+            final List<String> components = componentsOfSbom();
+
+            // then
+            final int numberOfComponents = components.size();
+            final List<String> lastComponents = components.subList(numberOfComponents - 2, numberOfComponents);
+            Assertions.assertEquals(List.of("langium [MIT]", "Node.js [MIT]"), lastComponents);
+            Assertions.assertEquals(12, numberOfComponents);
         }
     }
 }

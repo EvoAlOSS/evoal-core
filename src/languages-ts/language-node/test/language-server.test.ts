@@ -5,6 +5,7 @@ import { basename, dirname, join, sep } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 
+import { build } from 'esbuild';
 import { URI } from 'langium';
 import { startLanguageServer } from 'langium/lsp';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
@@ -41,8 +42,12 @@ import {
     type WorkspaceSymbol
 } from 'vscode-languageserver/node';
 
+import { ENTRY_POINTS } from '../scripts/entry-points.ts';
 import { createEvoalLanguageServices, SERVER_NAME, VERSION } from '../src/index.js';
 import { TestFolder } from './files.js';
+
+/** A file of the export of the models, of the models or of a package that only the export uses. */
+const EXPORT_FILE = /(language\/out\/export|models\/out)\/|@typemf\/|@xmldom\//;
 
 /** The message of the server when it builds the definition source again for a changed installation itself. */
 const HOME_CHANGED = 'The installation itself changed. The imports are searched again.';
@@ -387,6 +392,29 @@ afterAll(() => {
 });
 
 /**
+ * @returns The files that each file of the bundle contains, by the name of the file, e.g. `main.cjs`. The two
+ *   files are bundled in memory with the entry points of `scripts/entry-points.ts`, as `scripts/bundle-server.ts`
+ *   bundles them.
+ */
+async function bundledInputs(): Promise<Record<string, string[]>> {
+    const { metafile } = await build({
+        absWorkingDir: PACKAGE_FOLDER,
+        bundle: true,
+        entryPoints: ENTRY_POINTS,
+        format: 'cjs',
+        logLevel: 'silent',
+        metafile: true,
+        outdir: folder.pathOf('in-memory'),
+        outExtension: { '.js': '.cjs' },
+        platform: 'node',
+        write: false
+    });
+
+    return Object.fromEntries(Object.entries(metafile.outputs).map(([file, output]) => [basename(file),
+                                                                                         Object.keys(output.inputs)]));
+}
+
+/**
  * @returns How often the message is among the messages.
  */
 function countOf(messages: readonly string[], message: string): number {
@@ -632,17 +660,30 @@ describe('given the language server', () => {
         expect(licence).toMatch(/^Package: langium\nVersion: 4\.5\.0\nLicence: MIT\n\n/);
     });
 
-    test('the bundle does not contain the export of the models', () => {
+    test('the bundle has evoal-lang next to the server, and the SBOM has the packages of the export', () => {
+        // when
+        const sbomText = readFileSync(folder.pathOf('server.cdx.json'), 'utf-8');
+        const sbom = JSON.parse(sbomText) as { components: { name: string }[] };
+        const names = sbom.components.map(component => component.name);
+
+        // then
+        expect(existsSync(folder.pathOf('server/evoal-lang.cjs'))).toBe(true);
+        expect(names).toContain('@typemf/xmi');
+        expect(names).toContain('@xmldom/xmldom');
+    });
+
+    test('the server does not contain the export of the models, only evoal-lang does', async () => {
         // when
         const server = readFileSync(folder.pathOf('server/main.cjs'), 'utf-8');
-        const sbom = readFileSync(folder.pathOf('server.cdx.json'), 'utf-8');
+        const inputs = await bundledInputs();
 
         // then
         expect(server).toContain('is not allowed in');
         expect(server).not.toContain('http://www.omg.org/XMI');
         expect(server).not.toContain('links into a file that is not exported');
-        expect(sbom).not.toContain('typemf');
-    });
+        expect(inputs['main.cjs'].filter(input => EXPORT_FILE.test(input))).toEqual([]);
+        expect(inputs['evoal-lang.cjs'].filter(input => EXPORT_FILE.test(input))).not.toEqual([]);
+    }, TIMEOUT);
 
     test('it reports its version and has no rename', async () => {
         // when

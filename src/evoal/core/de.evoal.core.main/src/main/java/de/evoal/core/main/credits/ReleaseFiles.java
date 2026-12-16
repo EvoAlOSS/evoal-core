@@ -36,10 +36,13 @@ import tools.jackson.databind.node.ObjectNode;
  *     EvoAl uses the libraries. A library inside another library's jar
  *     ({@link LibraryCredits#contains()}) is a component of its own, after its container.</li>
  * </ul>
- * If the release has the language server ({@value LanguageServerPackages#FOLDER}{@code /}), the
- *   three files also cover the npm packages that it bundles ({@link LanguageServerPackages}): the
+ * If the release has the language server and evoal-lang ({@value LanguageServerPackages#FOLDER}{@code /}),
+ *   the three files also cover the npm packages that they bundle ({@link LanguageServerPackages}): the
  *   texts of their licences, a section of the notice that names them with their licence and notice
- *   files, and their components after the libraries. Without it, the files are the same as before.
+ *   files, and their components after the libraries. If the release has Node.js
+ *   ({@value ReleaseNode#FOLDER}{@code /}), they cover it in the same way ({@link ReleaseNode}): the text of
+ *   its licence, a section of the notice that names its licence file, and its component last. Without
+ *   these folders, the files are the same as before.
  * EvoAl's licence ({@code LICENSE.md}) is copied by the release script.
  */
 public final class ReleaseFiles {
@@ -54,9 +57,9 @@ public final class ReleaseFiles {
     private static final List<String> GPL_PREFIXES = List.of("GPL-", "AGPL-");
 
     /**
-     * The language server, as the notice names it.
+     * The two files of {@value LanguageServerPackages#FOLDER}{@code /}, as the notice names them.
      */
-    private static final String LANGUAGE_SERVER = "language server";
+    private static final String LANGUAGE_SERVER = "language server and evoal-lang";
 
     /**
      * The folder with the licence texts.
@@ -100,6 +103,7 @@ public final class ReleaseFiles {
      */
     private static List<String> gplLibraries(final InstalledCredits credits,
                                              final List<SbomComponent> serverPackages,
+                                             final List<SbomComponent> node,
                                              final Set<String> gplLicenses) {
         final List<String> libraries = new ArrayList<>();
         for(final InstalledModule module : credits.modules()) {
@@ -148,6 +152,18 @@ public final class ReleaseFiles {
 
             gplLicenses.addAll(licenses);
             libraries.add(serverPackage.name() + " " + serverPackage.version() + " (" + LANGUAGE_SERVER + ")");
+        }
+
+        for(final SbomComponent nodeComponent : node) {
+            final Stream<String> nodeLicenses = nodeComponent.licenseIds()
+                                                             .stream();
+            final List<String> licenses = gplLicensesOf(nodeLicenses);
+            if(licenses.isEmpty()) {
+                continue;
+            }
+
+            gplLicenses.addAll(licenses);
+            libraries.add(nodeComponent.name() + " " + nodeComponent.version() + " (" + ReleaseNode.FOLDER + "/)");
         }
 
         return libraries;
@@ -215,11 +231,12 @@ public final class ReleaseFiles {
     }
 
     /**
-     * @return The ids of all licences of the release, EvoAl's own and those of the npm packages of
-     *   the language server included, sorted.
+     * @return The ids of all licences of the release, EvoAl's own, those of the npm packages of the
+     *   language server and evoal-lang and that of Node.js included, sorted.
      */
     private static Set<String> releaseLicenses(final InstalledCredits credits,
-                                               final List<SbomComponent> serverPackages) {
+                                               final List<SbomComponent> serverPackages,
+                                               final List<SbomComponent> node) {
         final Set<String> licenseIds = new TreeSet<>();
         licenseIds.add(EVOAL_LICENSE);
 
@@ -241,26 +258,55 @@ public final class ReleaseFiles {
             licenseIds.addAll(packageLicenses);
         }
 
+        for(final SbomComponent nodeComponent : node) {
+            licenseIds.addAll(nodeComponent.licenseIds());
+        }
+
         return licenseIds;
     }
 
     /**
-     * @return The notice of an npm package of the language server: its name and version, its
-     *   licences with their texts in the release and the file of its licence and notice files.
+     * @return The licences with their texts in the release, e.g.
+     *   {@code MIT (licenses/MIT.txt)}.
      */
-    private static List<String> serverNoticeOf(final SbomComponent serverPackage) {
-        final List<String> licenseIds = serverPackage.licenseIds();
+    private static String licensesWithTexts(final List<String> licenseIds) {
         final List<String> texts = licenseIds.stream()
                                              .map(licenseId -> LICENSES_FOLDER + "/" + licenseId + ".txt")
                                              .toList();
         final String licenses = String.join(", ", licenseIds);
         final String licenseTexts = String.join(", ", texts);
+
+        return licenses + " (" + licenseTexts + ")";
+    }
+
+    /**
+     * @return The section of the notice for Node.js: its name, version and folder, what it runs,
+     *   its licences with their texts in the release and its licence file.
+     */
+    private static List<String> nodeNoticeOf(final SbomComponent node) {
+        final String licenses = licensesWithTexts(node.licenseIds());
+
+        return List.of("",
+                       SEPARATOR,
+                       node.name() + " " + node.version() + " (" + ReleaseNode.FOLDER + "/)",
+                       SEPARATOR,
+                       node.name() + " runs the " + LANGUAGE_SERVER + ". Licensed under " + licenses + ".",
+                       "Its licence and the licences and notices of the libraries that it contains are in "
+                       + ReleaseNode.licenseFile() + ".");
+    }
+
+    /**
+     * @return The notice of an npm package of the language server and evoal-lang: its name and
+     *   version, its licences with their texts in the release and the file of its licence and
+     *   notice files.
+     */
+    private static List<String> serverNoticeOf(final SbomComponent serverPackage) {
+        final String licenses = licensesWithTexts(serverPackage.licenseIds());
         final String licenseFile = LanguageServerPackages.licenseFileOf(serverPackage);
 
         return List.of("",
                        serverPackage.name() + " " + serverPackage.version(),
-                       "Licensed under " + licenses + " (" + licenseTexts + "), licence and notice files in "
-                       + licenseFile + ".");
+                       "Licensed under " + licenses + ", licence and notice files in " + licenseFile + ".");
     }
 
     /**
@@ -281,24 +327,29 @@ public final class ReleaseFiles {
      * @throws IOException if a file cannot be written or a jar or a file of the language server
      *   cannot be read.
      * @throws IllegalStateException if core.main has no text for a licence (the build check
-     *   prevents this for the libraries), or if the files of the language server are incomplete
-     *   ({@link LanguageServerPackages#read(Path)}).
+     *   prevents this for the libraries), or if the files of the language server and evoal-lang
+     *   ({@link LanguageServerPackages#read(Path)}) or of Node.js ({@link ReleaseNode#read(Path)})
+     *   are incomplete.
      */
     public static void write(final InstalledCredits credits, final Path folder) throws IOException {
         final List<SbomComponent> serverPackages = LanguageServerPackages.read(folder);
+        final List<SbomComponent> node = ReleaseNode.read(folder)
+                                                    .stream()
+                                                    .toList();
 
-        writeLicenses(credits, serverPackages, folder);
-        writeNotice(credits, serverPackages, folder);
-        writeSbom(credits, serverPackages, folder);
+        writeLicenses(credits, serverPackages, node, folder);
+        writeNotice(credits, serverPackages, node, folder);
+        writeSbom(credits, serverPackages, node, folder);
     }
 
     private static void writeLicenses(final InstalledCredits credits,
                                       final List<SbomComponent> serverPackages,
+                                      final List<SbomComponent> node,
                                       final Path folder) throws IOException {
         final Path licensesFolder = folder.resolve(LICENSES_FOLDER);
         Files.createDirectories(licensesFolder);
 
-        for(final String licenseId : releaseLicenses(credits, serverPackages)) {
+        for(final String licenseId : releaseLicenses(credits, serverPackages, node)) {
             final Optional<String> text = CreditsFiles.readLicenseText(licenseId);
             if(text.isEmpty()) {
                 throw new IllegalStateException("core.main has no text for the licence '" + licenseId + "'.");
@@ -310,6 +361,7 @@ public final class ReleaseFiles {
 
     private static void writeNotice(final InstalledCredits credits,
                                     final List<SbomComponent> serverPackages,
+                                    final List<SbomComponent> node,
                                     final Path folder) throws IOException {
         final List<String> lines = new ArrayList<>();
         lines.add("EvoAl");
@@ -321,7 +373,7 @@ public final class ReleaseFiles {
         lines.add("the libraries, and 'bin/evoal-credits.sh' lists them with what EvoAl uses them for.");
 
         final Set<String> gplLicenses = new TreeSet<>();
-        final List<String> gplLibraries = gplLibraries(credits, serverPackages, gplLicenses);
+        final List<String> gplLibraries = gplLibraries(credits, serverPackages, node, gplLicenses);
         if(!gplLibraries.isEmpty()) {
             final String licenses = String.join(", ", gplLicenses);
 
@@ -368,14 +420,19 @@ public final class ReleaseFiles {
             lines.add(SEPARATOR);
             lines.add("npm packages of the " + LANGUAGE_SERVER + " (" + LanguageServerPackages.FOLDER + "/)");
             lines.add(SEPARATOR);
-            lines.add("The " + LANGUAGE_SERVER + " bundles these npm packages. The texts of the licence and notice "
-                      + "files of each");
-            lines.add("package are in " + LanguageServerPackages.FOLDER + "/" + LanguageServerPackages.LICENSES_FOLDER
-                      + "/<package>.txt.");
+            lines.add("The " + LANGUAGE_SERVER + " bundle these npm packages. The texts of the licence and "
+                      + "notice files of");
+            lines.add("each package are in " + LanguageServerPackages.FOLDER + "/"
+                      + LanguageServerPackages.LICENSES_FOLDER + "/<package>.txt.");
             for(final SbomComponent serverPackage : serverPackages) {
                 final List<String> serverNotice = serverNoticeOf(serverPackage);
                 lines.addAll(serverNotice);
             }
+        }
+
+        for(final SbomComponent nodeComponent : node) {
+            final List<String> nodeNotice = nodeNoticeOf(nodeComponent);
+            lines.addAll(nodeNotice);
         }
 
         Files.write(folder.resolve(NOTICE_FILE), lines, StandardCharsets.UTF_8);
@@ -406,6 +463,7 @@ public final class ReleaseFiles {
 
     private static void writeSbom(final InstalledCredits credits,
                                   final List<SbomComponent> serverPackages,
+                                  final List<SbomComponent> node,
                                   final Path folder) throws IOException {
         final InstalledModule core = credits.modules()
                                             .stream()
@@ -447,6 +505,11 @@ public final class ReleaseFiles {
         for(final SbomComponent serverPackage : serverPackages) {
             final List<String> licenseIds = serverPackage.licenseIds();
             final ObjectNode component = withLicenses(serverPackage, licenseIds);
+            components.add(component);
+        }
+
+        for(final SbomComponent nodeComponent : node) {
+            final ObjectNode component = withLicenses(nodeComponent, nodeComponent.licenseIds());
             components.add(component);
         }
 

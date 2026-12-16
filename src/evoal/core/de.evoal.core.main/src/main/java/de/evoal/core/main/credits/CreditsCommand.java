@@ -13,18 +13,18 @@ import java.util.function.Supplier;
  * The switches {@code --credits}, {@code --praise} and {@code --licenses} of EvoAl, which run
  *   without the CDI container:
  * <ul>
- *   <li>{@code --credits}: lists the libraries of the installation, and the npm packages of its
- *     language server if it has one ({@link CreditsPrinter}).</li>
+ *   <li>{@code --credits}: lists the libraries of the installation, the npm packages of its
+ *     language server and evoal-lang and its Node.js if it has them ({@link CreditsPrinter}).</li>
  *   <li>{@code --credits bibtex}: prints the citations as BibTeX.</li>
  *   <li>{@code --credits release-files <folder>}: writes the licence files of a release
  *     ({@link ReleaseFiles}).</li>
  * </ul>
  * The installation consists of the jars of the module path ({@code modules/} and the folders
  *   in {@code plugins/}), so the libraries of installed external plugins are included. Its
- *   language server is {@value LanguageServerPackages#FOLDER}{@code /} next to {@code modules/},
- *   whose packages the list and the release files read in the same way
- *   ({@link LanguageServerPackages}). Without it, e.g. in the Maven build, the list has no npm
- *   packages.
+ *   language server and evoal-lang are in {@value LanguageServerPackages#FOLDER}{@code /} and its
+ *   Node.js in {@value ReleaseNode#FOLDER}{@code /} next to {@code modules/}, which the list and
+ *   the release files read in the same way ({@link LanguageServerPackages}, {@link ReleaseNode}).
+ *   Without them, e.g. in the Maven build, the list has no npm packages and no Node.js.
  */
 public final class CreditsCommand {
     /**
@@ -98,7 +98,8 @@ public final class CreditsCommand {
      *   once the arguments are valid. It throws an {@link IllegalStateException} if the folder
      *   cannot be found.
      * @return The exit code: 0 on success, 1 for wrong arguments or a failure, e.g. a language
-     *   server whose files are incomplete or a folder for the release files that is no path.
+     *   server or a Node.js whose files are incomplete or a folder for the release files that is no
+     *   path.
      */
     static int run(final List<String> arguments,
                    final PrintStream out,
@@ -129,7 +130,10 @@ public final class CreditsCommand {
             } else {
                 final Path installation = modulesFolder.getParent();
                 final List<SbomComponent> serverPackages = LanguageServerPackages.read(installation);
-                CreditsPrinter.printCredits(out, credits, serverPackages);
+                final List<SbomComponent> node = ReleaseNode.read(installation)
+                                                            .stream()
+                                                            .toList();
+                CreditsPrinter.printCredits(out, credits, serverPackages, node);
             }
 
             return 0;

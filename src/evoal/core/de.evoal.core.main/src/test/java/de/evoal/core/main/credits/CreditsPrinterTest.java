@@ -64,7 +64,7 @@ public class CreditsPrinterTest {
         @Test
         public void theCreditsListEvoalAndTheLibraries() {
             // when
-            final String text = print(out -> CreditsPrinter.printCredits(out, credits, List.of()));
+            final String text = print(out -> CreditsPrinter.printCredits(out, credits, List.of(), List.of()));
 
             // then
             final String evoal = """
@@ -100,10 +100,11 @@ public class CreditsPrinterTest {
         @Test
         public void theCreditsWithoutLanguageServerListNoNpmPackages() {
             // when
-            final String text = print(out -> CreditsPrinter.printCredits(out, credits, List.of()));
+            final String text = print(out -> CreditsPrinter.printCredits(out, credits, List.of(), List.of()));
 
             // then
             final boolean namesNpm = text.contains("npm");
+            final boolean namesNode = text.contains("Node.js");
             final boolean closesAfterLibraries = text.contains("""
                           Contains: inner-lib 1.0 (org.example:inner-lib)
 
@@ -111,6 +112,7 @@ public class CreditsPrinterTest {
                     in NOTICE. 'evoal-credits.sh bibtex' prints the citations as BibTeX.
                     """);
             Assertions.assertFalse(namesNpm, text);
+            Assertions.assertFalse(namesNode, text);
             Assertions.assertTrue(closesAfterLibraries, text);
         }
     }
@@ -123,24 +125,56 @@ public class CreditsPrinterTest {
          */
         private List<SbomComponent> serverPackages;
 
+        /**
+         * The folder of the release with the language server.
+         */
+        private Path releaseFolder;
+
         @BeforeEach
         public void readServerPackages() throws IOException {
-            final Path releaseFolder = temporaryFolder.resolve("release");
+            releaseFolder = temporaryFolder.resolve("release");
             TestLanguageServer.write(releaseFolder, "langium 4.5.0 MIT", "@scope/parser 1.2.0 LGPL-3.0-or-later");
             serverPackages = LanguageServerPackages.read(releaseFolder);
         }
 
         @Test
+        public void theCreditsListNodeAfterTheNpmPackages() throws IOException {
+            // given
+            TestNode.write(releaseFolder, "26.15.0", "MIT");
+            final List<SbomComponent> node = ReleaseNode.read(releaseFolder)
+                                                        .stream()
+                                                        .toList();
+
+            // when
+            final String text = print(out -> CreditsPrinter.printCredits(out, credits, serverPackages, node));
+
+            // then
+            final boolean listsNodeAfterPackages = text.contains("""
+                          Notices:  language-server/licenses/@scope/parser.txt
+
+                    The language server and evoal-lang run in Node.js (node/). Thank you to its authors!
+
+                      Node.js 26.15.0
+                          Licence:  MIT (https://spdx.org/licenses/MIT.html)
+                          Project:  https://nodejs.org/
+                          Notices:  node/LICENSE
+
+                    The licence texts are in the folder licenses/ of the release, the notices of the libraries
+                    """);
+            Assertions.assertTrue(listsNodeAfterPackages, text);
+        }
+
+        @Test
         public void theCreditsListTheNpmPackagesAfterTheLibraries() {
             // when
-            final String text = print(out -> CreditsPrinter.printCredits(out, credits, serverPackages));
+            final String text = print(out -> CreditsPrinter.printCredits(out, credits, serverPackages, List.of()));
 
             // then
             final boolean listsPackagesAfterLibraries = text.contains("""
                           Contains: inner-lib 1.0 (org.example:inner-lib)
 
-                    The language server (language-server/) bundles the following 2 npm packages. Thank you to \
-                    their authors!
+                    The language server and evoal-lang (language-server/) bundle the following 2 npm packages. \
+                    Thank you to their authors!
 
                       langium 4.5.0
                           Licence:  MIT (https://spdx.org/licenses/MIT.html)

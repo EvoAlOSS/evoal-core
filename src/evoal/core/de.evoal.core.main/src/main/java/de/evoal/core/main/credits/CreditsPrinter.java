@@ -10,8 +10,9 @@ import java.util.stream.Stream;
  * Prints the credits of an installation for {@code --credits}: how EvoAl and its plugins are
  *   cited and the third-party code inside their jars, then every third-party library with
  *   version, licence, project link, the modules that use it and what for, its citation, the
- *   libraries inside its jar and bundled native code, and then the npm packages that the
- *   language server bundles, if the installation has it ({@link LanguageServerPackages}).
+ *   libraries inside its jar and bundled native code, then the npm packages that the language
+ *   server and evoal-lang bundle, if the installation has them ({@link LanguageServerPackages}),
+ *   and Node.js, which runs them, if the installation has it ({@link ReleaseNode}).
  *   {@code --credits bibtex} prints all citations as BibTeX instead.
  */
 public final class CreditsPrinter {
@@ -98,12 +99,16 @@ public final class CreditsPrinter {
      *
      * @param out Receives the credits.
      * @param credits The credits of the jars of the installation.
-     * @param serverPackages The npm packages of the language server of the installation, none if it
-     *   has no language server. Without them, the credits have no section of the language server.
+     * @param serverPackages The npm packages of the language server and evoal-lang of the
+     *   installation, none if it has neither. Without them, the credits have no section of the npm
+     *   packages.
+     * @param node Node.js of the installation as its only component, none if it has no Node.js.
+     *   Without it, the credits have no section of Node.js.
      */
     public static void printCredits(final PrintStream out,
                                     final InstalledCredits credits,
-                                    final List<SbomComponent> serverPackages) {
+                                    final List<SbomComponent> serverPackages,
+                                    final List<SbomComponent> node) {
         printModules(out, credits.modules());
 
         out.println();
@@ -117,11 +122,21 @@ public final class CreditsPrinter {
         if(!serverPackages.isEmpty()) {
             final int numberOfPackages = serverPackages.size();
             out.println();
-            out.println("The language server (" + LanguageServerPackages.FOLDER + "/) bundles the following "
-                        + numberOfPackages + " npm packages. Thank you to their authors!");
+            out.println("The language server and evoal-lang (" + LanguageServerPackages.FOLDER + "/) bundle the "
+                        + "following " + numberOfPackages + " npm packages. Thank you to their authors!");
             for(final SbomComponent serverPackage : serverPackages) {
                 out.println();
                 printServerPackage(out, serverPackage);
+            }
+        }
+
+        if(!node.isEmpty()) {
+            out.println();
+            out.println("The language server and evoal-lang run in Node.js (" + ReleaseNode.FOLDER + "/). Thank you "
+                        + "to its authors!");
+            for(final SbomComponent nodeComponent : node) {
+                out.println();
+                printNode(out, nodeComponent);
             }
         }
 
@@ -192,8 +207,29 @@ public final class CreditsPrinter {
     }
 
     /**
-     * Prints an npm package of the language server with its version, licences, project link and
-     *   the file of its licence and notice files.
+     * Prints Node.js with its version, licences, project link and its licence file, which also holds
+     *   the licences and notices of the libraries that it contains.
+     */
+    private static void printNode(final PrintStream out, final SbomComponent node) {
+        out.println("  " + node.name() + " " + node.version());
+
+        final List<String> licenses = node.licenseIds()
+                                          .stream()
+                                          .map(CreditsPrinter::describeLicense)
+                                          .toList();
+        final String licenseList = String.join(", ", licenses);
+        out.println(INDENT + "Licence:  " + licenseList);
+
+        if(node.website() != null) {
+            out.println(INDENT + "Project:  " + node.website());
+        }
+
+        out.println(INDENT + "Notices:  " + ReleaseNode.licenseFile());
+    }
+
+    /**
+     * Prints an npm package of the language server and evoal-lang with its version, licences,
+     *   project link and the file of its licence and notice files.
      */
     private static void printServerPackage(final PrintStream out, final SbomComponent serverPackage) {
         out.println("  " + serverPackage.name() + " " + serverPackage.version());
