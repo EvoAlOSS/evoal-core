@@ -752,12 +752,17 @@ server and its SBOM:
   SBOM of Node.js as `node/`, and fails without them. `ReleaseFiles` of core.main
   (`evoal-credits.sh release-files`) then adds the npm packages and Node.js to the licence files of
   the release. `ci/create-and-upload-release.sh` adds the executable of Node.js of each platform
-  and checks an example with `evoal-lang.sh` of the Linux package. The Maven build of the
+  and checks an example with `evoal-lang.sh` of the package of the machine's own platform
+  (`linux-x86_64` in the job). The Maven build of the
   regressions runs the script without the option and leaves the server, `evoal-lang` and Node.js
   out.
-- `evoal:package-smoke-test` checks that the language server of the Linux package answers an
-  `initialize` request, and checks a configuration and a copy with a mistake and exports the
-  models with `evoal-lang.sh`.
+- `evoal:package-smoke-test` checks that the language server of the package `linux-x86_64`
+  answers an `initialize` request, and checks a configuration and a copy with a mistake and exports
+  the models with `evoal-lang.sh`.
+- `evoal:package-smoke-test:arm64` checks the package `linux-arm64` on the amd64 runner: its
+  Node.js runs with the user-mode emulation of QEMU (`qemu-aarch64` with the arm64 libraries of
+  Ubuntu), the language server answers an `initialize` request, and `evoal-lang.cjs` checks a
+  configuration and a copy with a mistake.
 - `evoal:dependency-scanning` turns the SBOM into `src/languages-ts/gl-sbom-evoal.cdx.json`
   (`ci/create-sbom-reports.sh`), with `package-lock.json` as input file. On `develop` it is required,
   in a merge request only there if `languages-ts:build` ran.

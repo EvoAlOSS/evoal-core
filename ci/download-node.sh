@@ -13,14 +13,15 @@
 #   into the release as node/, and ci/create-and-upload-release.sh adds the
 #   executable of its platform as node/bin/.
 #
-# Fails if the checksum file does not have the four lines of one version, if a
+# Fails if the checksum file does not have the five lines of one version, if a
 #   download fails or does not match its checksum, or if the licences of the
 #   platforms differ in more than their line ends, since the release writes its
 #   credits once for all platforms.
 #
 # The platforms of the packages are also listed in
-#   ci/create-and-upload-release.sh, in the loop of evoal:release in
-#   .gitlab-ci.yml and in ci/node/SHASUMS256.txt.
+#   ci/create-and-upload-release.sh, ci/publish-github-release.sh,
+#   ci/create-pages.py, ci/node/SHASUMS256.txt and .gitlab-ci.yml (the loops of
+#   evoal:release and publish:check-packages, the links of publish).
 #
 # Usage: ci/download-node.sh <folder>   (evoal:release: node-downloads)
 ###############################################################################
@@ -31,7 +32,7 @@ FOLDER=${1:?Usage: $0 <folder>}
 CHECKSUMS="$(cd -- "$(dirname "$0")" >/dev/null 2>&1 && pwd -P)/node/SHASUMS256.txt"
 
 # a line of the official SHASUMS256.txt for an archive of a platform of the packages
-LINE_PATTERN='^[0-9a-f]{64}  node-v([0-9]+\.[0-9]+\.[0-9]+)-(linux-x64\.tar\.gz|darwin-arm64\.tar\.gz|darwin-x64\.tar\.gz|win-x64\.zip)$'
+LINE_PATTERN='^[0-9a-f]{64}  node-v([0-9]+\.[0-9]+\.[0-9]+)-(linux-x64\.tar\.gz|linux-arm64\.tar\.gz|darwin-arm64\.tar\.gz|darwin-x64\.tar\.gz|win-x64\.zip)$'
 
 fail() {
   echo "$1" >&2
@@ -42,6 +43,7 @@ fail() {
 platformOf() {
   case $1 in
     linux-x64.tar.gz) echo linux-x86_64 ;;
+    linux-arm64.tar.gz) echo linux-arm64 ;;
     darwin-arm64.tar.gz) echo macosx-arm64 ;;
     darwin-x64.tar.gz) echo macosx-x86_64 ;;
     win-x64.zip) echo windows-x86_64 ;;
@@ -73,9 +75,9 @@ while IFS= read -r LINE || [ -n "$LINE" ]; do
   SUFFIXES="$SUFFIXES $SUFFIX"
 done < "$CHECKSUMS"
 
-# with four lines and no duplicate, the file names each of the four archives once
-if [ "$NUMBER_OF_LINES" -ne 4 ]; then
-  fail "$CHECKSUMS has $NUMBER_OF_LINES lines instead of the 4 of the platforms of the packages."
+# with five lines and no duplicate, the file names each of the five archives once
+if [ "$NUMBER_OF_LINES" -ne 5 ]; then
+  fail "$CHECKSUMS has $NUMBER_OF_LINES lines instead of the 5 of the platforms of the packages."
 fi
 
 ###############################################################################

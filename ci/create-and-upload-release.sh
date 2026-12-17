@@ -5,10 +5,12 @@
 #   (folder evoal, see create-release.sh): copies the release, removes the
 #   native libraries of the other platforms, adds the executable of Node.js of
 #   the platform as node/bin/ from node-downloads (ci/download-node.sh) if the
-#   release has node/, and zips the copy as evoal-<version>-<platform>.zip. On a
-#   Linux x86_64 machine, such as the release job, evoal-lang.sh of the Linux
-#   package checks the configuration of the example random-search with the
-#   Node.js of the package before it is zipped, so that a fault shows on develop.
+#   release has node/, and zips the copy as evoal-<version>-<platform>.zip. The
+#   package of the machine's own platform (linux-x86_64 on Linux x86_64, such as
+#   the release job, linux-arm64 on Linux aarch64) checks the configuration of
+#   the example random-search with its evoal-lang.sh and Node.js before it is
+#   zipped, so that a fault shows on develop. The packages of other platforms
+#   are not checked, as their Node.js does not run on the machine.
 #   zip stores the file modes, so the copy gets fixed ones first (folders and
 #   executables 755, other files 644, whatever the umask of the job), and the
 #   archive is checked: every script in bin/ and Node.js are executable for
@@ -26,9 +28,10 @@
 
 set -euo pipefail
 
-# also listed in ci/download-node.sh, ci/node/SHASUMS256.txt and the loop of
-#   evoal:release in .gitlab-ci.yml
-PLATFORMS="linux-x86_64 macosx-arm64 macosx-x86_64 windows-x86_64"
+# also listed in ci/download-node.sh, ci/node/SHASUMS256.txt,
+#   ci/publish-github-release.sh, ci/create-pages.py and .gitlab-ci.yml (the
+#   loops of evoal:release and publish:check-packages, the links of publish)
+PLATFORMS="linux-x86_64 linux-arm64 macosx-arm64 macosx-x86_64 windows-x86_64"
 PLATFORM=${1:?Usage: $0 <platform>}
 NODE_DOWNLOADS=node-downloads
 NODE_EXECUTABLE=node/bin/node
@@ -75,7 +78,14 @@ if [ -d "$FOLDER/node" ]; then
   cp -r "$NODE_DOWNLOADS/$PLATFORM/bin" "$FOLDER/node/bin"
 fi
 
-if [ "$PLATFORM" = "linux-x86_64" ] && [ "$HAS_NODE" = "true" ] && [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ]; then
+# the platform of the packages that runs on this machine, if there is one
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) OWN_PLATFORM=linux-x86_64 ;;
+  Linux-aarch64) OWN_PLATFORM=linux-arm64 ;;
+  *) OWN_PLATFORM="" ;;
+esac
+
+if [ "$PLATFORM" = "$OWN_PLATFORM" ] && [ "$HAS_NODE" = "true" ]; then
   echo "Checking examples/random-search/search.ol with evoal-lang.sh of $FOLDER ..."
   PACKAGE_HOME="$(pwd -P)/$FOLDER"
   if ! (cd "$PACKAGE_HOME/examples/random-search" && EVOAL_HOME="$PACKAGE_HOME" "$PACKAGE_HOME/bin/evoal-lang.sh" check search.ol); then

@@ -2,12 +2,12 @@
 
 Each release package contains the official Node.js of its platform from nodejs.org in `node/`,
 which runs the language server and `evoal-lang` (`language-server/`). `SHASUMS256.txt` pins it:
-the four lines of the official `SHASUMS256.txt` of one version for the archives of the platforms of
-the packages, `linux-x64.tar.gz`, `darwin-arm64.tar.gz`, `darwin-x64.tar.gz` and `win-x64.zip`. The
-version follows from the file names. The `.tar.gz` archives are used, as the Maven image of the
-release job has no `xz`.
+the five lines of the official `SHASUMS256.txt` of one version for the archives of the platforms of
+the packages, `linux-x64.tar.gz`, `linux-arm64.tar.gz`, `darwin-arm64.tar.gz`, `darwin-x64.tar.gz`
+and `win-x64.zip`. The version follows from the file names. The `.tar.gz` archives are used, as
+the Maven image of the release job has no `xz`.
 
-`ci/download-node.sh <folder>` downloads the four archives, fails if one does not match its line,
+`ci/download-node.sh <folder>` downloads the five archives, fails if one does not match its line,
 and keeps only the executable and the licence of each platform, without npm, and the CycloneDX SBOM
 of Node.js (licence MIT) for the credits of the release. The job `evoal:release` runs it first, into
 `node-downloads/`. `ci/create-release.sh --with-language-server` copies the licence and the SBOM
@@ -19,14 +19,14 @@ adds the executable of its platform as `node/bin/`. A local release with the opt
 
 Before a release tag, update to the newest release of Node.js 26. Check the signature of the
 official file with the keys of the releasers of Node.js, as its README describes
-(https://github.com/nodejs/node#verifying-binaries), and take the four lines from it:
+(https://github.com/nodejs/node#verifying-binaries), and take the five lines from it:
 
 ```bash
 VERSION=26.15.0
 curl -fsSLO "https://nodejs.org/dist/v$VERSION/SHASUMS256.txt"
 curl -fsSLO "https://nodejs.org/dist/v$VERSION/SHASUMS256.txt.sig"
 gpg --verify SHASUMS256.txt.sig SHASUMS256.txt
-grep -E " node-v$VERSION-(darwin-arm64\.tar\.gz|darwin-x64\.tar\.gz|linux-x64\.tar\.gz|win-x64\.zip)$" \
+grep -E " node-v$VERSION-(darwin-arm64|darwin-x64|linux-arm64|linux-x64)\.tar\.gz$| node-v$VERSION-win-x64\.zip$" \
   SHASUMS256.txt > ci/node/SHASUMS256.txt
 ```
 

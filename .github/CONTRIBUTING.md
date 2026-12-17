@@ -32,5 +32,5 @@ licence of this repository (see [`LICENSE.md`](../LICENSE.md)).
 
 ## Releases
 
-The releases on GitHub hold the release notes and the packages of EvoAl for Linux, macOS (ARM64 and
-x86_64) and Windows.
+The releases on GitHub hold the release notes and the packages of EvoAl for Linux (ARM64 and
+x86_64), macOS (ARM64 and x86_64) and Windows.

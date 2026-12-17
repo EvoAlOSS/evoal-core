@@ -127,7 +127,7 @@ f.write("""
 
 # the nightly packages of the branch release, see ci/create-and-upload-release.sh
 NIGHTLY_URL = "https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/generic/evoal-nightly/nightly/evoal-nightly-%s.zip"
-for platform in ["linux-x86_64", "macosx-arm64", "macosx-x86_64", "windows-x86_64"]:
+for platform in ["linux-x86_64", "linux-arm64", "macosx-arm64", "macosx-x86_64", "windows-x86_64"]:
     f.write(f"""
             <li>
                 <a href="{NIGHTLY_URL % (platform,)}">EvoAl Nightly Build for {platform}</a>

@@ -20,14 +20,15 @@
 #                            src/languages changed), languages-ts:build
 #                            (without tests: the language server and
 #                            evoal-lang for the packages), evoal:release
-#                            (one build without tests: deploy and the four
-#                            platform packages with Node.js, the Linux one
+#                            (one build without tests: deploy and the five
+#                            platform packages with Node.js, linux-x86_64
 #                            checked with evoal-lang), pages, github:lfs.
 #                            develop also
 #                            evoal:dependency-scanning, develop (only if the
 #                            npm packages or the .ecore files changed) and
 #                            tags also languages-ts:publish, release and tags
-#                            also evoal:package-smoke-test, image:evoal and
+#                            also evoal:package-smoke-test,
+#                            evoal:package-smoke-test:arm64, image:evoal and
 #                            image:evoal:github, tags also release-notes,
 #                            publish:check-packages, publish and publish:github
 #
@@ -62,11 +63,18 @@
 #   develop and release take them from their own registry, which dsl:deploy
 #   updates when src/languages changes.
 #
-# Platform packages (ci/create-and-upload-release.sh) go to the generic package
-#   registry: tags as evoal-release/<tag>, the branch release as
+# Platform packages (ci/create-and-upload-release.sh: linux-x86_64,
+#   linux-arm64, macosx-arm64, macosx-x86_64, windows-x86_64) go to the
+#   generic package registry: tags as evoal-release/<tag>, the branch release as
 #   evoal-nightly/nightly (replaced every night). develop only creates them.
 #   Each contains the Node.js of its platform from nodejs.org in node/, pinned
 #   with its checksums in ci/node/SHASUMS256.txt (ci/download-node.sh).
+#   evoal:package-smoke-test tests linux-x86_64, and
+#   evoal:package-smoke-test:arm64 runs the Node.js of linux-arm64 with the
+#   user-mode emulation of QEMU. The amd64 runners of the project build and
+#   test. The arm64 group runner 5816 "Hitchhiker" (tag arm64, the maintainer's
+#   Mac, protected refs only, started by hand) is not used, so that the emulated
+#   job runs in every release pipeline.
 #
 # Images (src/docker, built with Kaniko, which needs no privileges):
 #   - maven-with-bash (EVOAL_IMAGE) contains the third-party dependencies as
@@ -484,8 +492,8 @@ evoal:release-check:
 ##   (ci/download-node.sh), so that a failed download leaves no
 ##   deployed artifacts behind. create-and-upload-release.sh
 ##   checks the configuration of an example with evoal-lang.sh of
-##   the Linux package before it zips it, so that develop finds
-##   a fault of the packages
+##   the package linux-x86_64 before it zips it, so that develop
+##   finds a fault of the packages
 ##
 ## Situations
 ##   - develop: the packages are only created
@@ -509,10 +517,9 @@ evoal:release:
     - ci/download-node.sh node-downloads
     - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM -Dbranch=$CI_COMMIT_REF_NAME -DskipTests flatten:flatten deploy
     - sh ci/create-release.sh --with-language-server
-    # the platforms are also listed in ci/create-and-upload-release.sh, ci/download-node.sh
-    #   and ci/node/SHASUMS256.txt
+    # the platforms are also listed in ci/create-and-upload-release.sh (see there)
     - >-
-      for PLATFORM in linux-x86_64 macosx-arm64 macosx-x86_64 windows-x86_64; do
+      for PLATFORM in linux-x86_64 linux-arm64 macosx-arm64 macosx-x86_64 windows-x86_64; do
         ci/create-and-upload-release.sh "$PLATFORM"
       done
   # the packages (about 250 MB each) are too large for job artifacts, they go
@@ -647,7 +654,7 @@ release-notes:
     - release_notes.md
 
 #############################################################
-## Check that the four packages the release links exist in
+## Check that the five packages the release links exist in
 ##   the package registry
 ##
 ## Situations
@@ -665,7 +672,7 @@ publish:check-packages:
   timeout: 10m
   script:
     - >-
-      for PLATFORM in linux-x86_64 macosx-arm64 macosx-x86_64 windows-x86_64; do
+      for PLATFORM in linux-x86_64 linux-arm64 macosx-arm64 macosx-x86_64 windows-x86_64; do
         URL="$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/evoal-release/$CI_COMMIT_TAG/evoal-$CI_COMMIT_TAG-$PLATFORM.zip";
         curl --fail --silent --show-error --head --location --header "JOB-TOKEN: $CI_JOB_TOKEN" --output /dev/null "$URL";
         echo "found $URL";
@@ -702,6 +709,9 @@ publish:
         - name: 'EvoAl - $CI_COMMIT_TAG - Linux x86_64'
           url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-release/${CI_COMMIT_TAG}/evoal-${CI_COMMIT_TAG}-linux-x86_64.zip"
           link_type: package
+        - name: 'EvoAl - $CI_COMMIT_TAG - Linux ARM64'
+          url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-release/${CI_COMMIT_TAG}/evoal-${CI_COMMIT_TAG}-linux-arm64.zip"
+          link_type: package
         - name: 'EvoAl - $CI_COMMIT_TAG - MacOS X ARM64'
           url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-release/${CI_COMMIT_TAG}/evoal-${CI_COMMIT_TAG}-macosx-arm64.zip"
           link_type: package
@@ -714,7 +724,7 @@ publish:
 
 #############################################################
 ## Publish the release on GitHub, the public mirror: the
-##   release notes and the four packages as release assets
+##   release notes and the five packages as release assets
 ##   (ci/publish-github-release.sh). The job waits until the
 ##   push mirror has pushed the tag. It needs the protected,
 ##   masked variable GITHUB_TOKEN (environment github).
@@ -1005,8 +1015,10 @@ image:alpine-with-jq:
     IMAGE_CONTEXT: src/docker/alpine-with-jq
     IMAGE_DOCKERFILE: src/docker/alpine-with-jq/Dockerfile
 
-# The Linux package that evoal:release uploaded: the nightly package for the
-#   branch release, the release package for tags. IMAGE_TAGS are the tags on
+# The Linux packages that evoal:release uploaded: the nightly packages for the
+#   branch release, the release packages for tags. PACKAGE_URL is linux-x86_64
+#   (evoal:package-smoke-test and the image), PACKAGE_URL_ARM64 is
+#   linux-arm64 (evoal:package-smoke-test:arm64). IMAGE_TAGS are the tags on
 #   GitLab, GHCR_TAGS those on ghcr.io (without nightly-<commit>, as ghcr.io has
 #   no cleanup policy), IMAGE_SOURCE_TAG is the GitLab tag that only this
 #   pipeline writes, IMAGE_VERSION goes into the label of the image.
@@ -1016,6 +1028,7 @@ image:alpine-with-jq:
           $CI_COMMIT_BRANCH == "release"
       variables:
         PACKAGE_URL: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-nightly/nightly/evoal-nightly-linux-x86_64.zip
+        PACKAGE_URL_ARM64: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-nightly/nightly/evoal-nightly-linux-arm64.zip
         IMAGE_TAGS: nightly nightly-$CI_COMMIT_SHORT_SHA
         GHCR_TAGS: nightly
         IMAGE_SOURCE_TAG: nightly-$CI_COMMIT_SHORT_SHA
@@ -1023,10 +1036,59 @@ image:alpine-with-jq:
     - if: $CI_COMMIT_TAG
       variables:
         PACKAGE_URL: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-release/${CI_COMMIT_TAG}/evoal-${CI_COMMIT_TAG}-linux-x86_64.zip
+        PACKAGE_URL_ARM64: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-release/${CI_COMMIT_TAG}/evoal-${CI_COMMIT_TAG}-linux-arm64.zip
         IMAGE_TAGS: $CI_COMMIT_TAG latest
         GHCR_TAGS: $CI_COMMIT_TAG latest
         IMAGE_SOURCE_TAG: $CI_COMMIT_TAG
         IMAGE_VERSION: $CI_COMMIT_TAG
+
+#############################################################
+## A client of the language server for the smoke tests of the
+##   packages, written to lsp-client.cjs (the smoke tests have
+##   no checkout): it starts the server with the command and
+##   arguments that follow its own name, sends an initialize
+##   request and checks that the server answers with its name
+##   and version within LANGUAGE_SERVER_TIMEOUT seconds
+##   (default 60). A client of its own, since a shell pipe would
+##   close the input of the server too early
+##
+.language-server-client:
+  script:
+    - |
+      cat > lsp-client.cjs <<'EOF'
+      const { spawn } = require("node:child_process");
+      const [command, ...args] = process.argv.slice(2);
+      const seconds = Number(process.env.LANGUAGE_SERVER_TIMEOUT ?? 60);
+      const server = spawn(command, args, { stdio: ["pipe", "pipe", "inherit"] });
+      const fail = problem => { console.error("The language server " + problem + "."); server.kill(); process.exit(1); };
+      const timer = setTimeout(() => fail("does not answer the initialize request within " + seconds + " s"), seconds * 1000);
+      server.on("exit", code => fail("ended with the exit code " + code));
+      let received = Buffer.alloc(0);
+      server.stdout.on("data", chunk => {
+        received = Buffer.concat([received, chunk]);
+        for(let end = received.indexOf("\r\n\r\n"); end >= 0; end = received.indexOf("\r\n\r\n")) {
+          const length = Number(/Content-Length: *(\d+)/i.exec(received.subarray(0, end).toString())[1]);
+          if(received.length < end + 4 + length) {
+            return;
+          }
+          const message = JSON.parse(received.subarray(end + 4, end + 4 + length).toString());
+          received = received.subarray(end + 4 + length);
+          if(message.id === 1) {
+            if(message.result?.serverInfo === undefined) {
+              fail("answers the initialize request without its name and version: " + JSON.stringify(message));
+            }
+            console.log("The language server answers: " + JSON.stringify(message.result.serverInfo));
+            clearTimeout(timer);
+            server.removeAllListeners("exit");
+            server.kill();
+            process.exit(0);
+          }
+        }
+      });
+      const request = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize",
+                                       params: { processId: null, rootUri: null, capabilities: {} } });
+      server.stdin.write("Content-Length: " + Buffer.byteLength(request) + "\r\n\r\n" + request);
+      EOF
 
 #############################################################
 ## Smoke test of the Linux package: unpack it on the base of
@@ -1066,40 +1128,8 @@ evoal:package-smoke-test:
     - grep -q "^Node.js .* (node/)$" evoal-linux-x86_64/NOTICE
     - grep -q "pkg:generic/nodejs/node@" evoal-linux-x86_64/sbom.json
     # the language server answers the initialize request of a client with its name and version
-    #   (a client of its own: a shell pipe would close the input of the server too early)
-    - |
-      evoal-linux-x86_64/node/bin/node -e '
-        const { spawn } = require("node:child_process");
-        const server = spawn(process.execPath, [process.argv[1], "--stdio"], { stdio: ["pipe", "pipe", "inherit"] });
-        const fail = problem => { console.error("The language server " + problem + "."); server.kill(); process.exit(1); };
-        const timer = setTimeout(() => fail("does not answer the initialize request within 60 s"), 60000);
-        server.on("exit", code => fail("ended with the exit code " + code));
-        let received = Buffer.alloc(0);
-        server.stdout.on("data", chunk => {
-          received = Buffer.concat([received, chunk]);
-          for(let end = received.indexOf("\r\n\r\n"); end >= 0; end = received.indexOf("\r\n\r\n")) {
-            const length = Number(/Content-Length: *(\d+)/i.exec(received.subarray(0, end).toString())[1]);
-            if(received.length < end + 4 + length) {
-              return;
-            }
-            const message = JSON.parse(received.subarray(end + 4, end + 4 + length).toString());
-            received = received.subarray(end + 4 + length);
-            if(message.id === 1) {
-              if(message.result?.serverInfo === undefined) {
-                fail("answers the initialize request without its name and version: " + JSON.stringify(message));
-              }
-              console.log("The language server answers: " + JSON.stringify(message.result.serverInfo));
-              clearTimeout(timer);
-              server.removeAllListeners("exit");
-              server.kill();
-              process.exit(0);
-            }
-          }
-        });
-        const request = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize",
-                                         params: { processId: null, rootUri: null, capabilities: {} } });
-        server.stdin.write("Content-Length: " + Buffer.byteLength(request) + "\r\n\r\n" + request);
-      ' evoal-linux-x86_64/language-server/main.cjs
+    - !reference [.language-server-client, script]
+    - evoal-linux-x86_64/node/bin/node lsp-client.cjs "$PWD/evoal-linux-x86_64/node/bin/node" evoal-linux-x86_64/language-server/main.cjs --stdio
     - cd evoal-linux-x86_64/examples/random-search
     - EVOAL_LOGGING=WARN ./01-run-search.sh
     - test -n "$(find output -type f)"
@@ -1122,6 +1152,71 @@ evoal:package-smoke-test:
     expire_in: "1 day"
     paths:
       - evoal.zip
+
+#############################################################
+## Smoke test of the package linux-arm64 on an amd64 runner
+##   (not on Hitchhiker, see the header): the Node.js of the
+##   package runs with the user-mode emulation of QEMU
+##   (qemu-aarch64) and the arm64 libraries of Ubuntu as its
+##   root (-L). The pod has no privileges and no binfmt handler
+##   for arm64, so the kernel cannot start an arm64 executable
+##   itself: every start of Node.js goes through qemu-aarch64,
+##   the client starts the language server with qemu-aarch64,
+##   and evoal-lang.cjs is called directly instead of through
+##   evoal-lang.sh, whose check "$NODE" --version would fail.
+##   The job checks the scripts, Node.js and its credits as
+##   evoal:package-smoke-test does, that the language server
+##   answers an initialize request, and that evoal-lang checks
+##   the configuration of an example and finds the mistake of a
+##   copy. The jars are those of linux-x86_64, so the example
+##   is not run
+##
+## Situations
+##   - release, tags
+##
+evoal:package-smoke-test:arm64:
+  stage: Release
+  extends: .image:evoal-package
+  image: docker.io/library/eclipse-temurin:25-jre-noble
+  needs:
+    - job: evoal:release
+      artifacts: false
+  variables:
+    GIT_STRATEGY: none
+    # the root of the arm64 libraries of the cross packages, in which qemu-aarch64 finds
+    #   the loader /lib/ld-linux-aarch64.so.1 and the libraries of Node.js
+    ARM64_ROOT: /usr/aarch64-linux-gnu
+    # the language server starts more slowly with the emulation
+    LANGUAGE_SERVER_TIMEOUT: "300"
+  timeout: 20m
+  script:
+    # qemu-user without its recommended qemu-user-binfmt, which would register binfmt
+    #   handlers, and libc, libstdc++, libgcc and libatomic (which Node.js 26 needs) for arm64
+    - apt-get update && apt-get install --yes --no-install-recommends ca-certificates curl unzip qemu-user libc6-arm64-cross libstdc++6-arm64-cross libgcc-s1-arm64-cross libatomic1-arm64-cross
+    - 'curl --fail --silent --show-error --location --header "JOB-TOKEN: $CI_JOB_TOKEN" --output evoal.zip "$PACKAGE_URL_ARM64"'
+    - unzip -q evoal.zip
+    - PACKAGE="$PWD/evoal-linux-arm64"
+    # every script of the package is executable for everyone
+    - 'test -z "$(find "$PACKAGE/bin" "$PACKAGE/examples" -name "*.sh" ! -perm -a+x | tee /dev/stderr)"'
+    # Node.js for arm64 (e_machine 0xb7 in the ELF header) with its licence, its section of
+    #   the notice and its component of the SBOM
+    - test -x "$PACKAGE/node/bin/node"
+    - test "$(od -An -tx1 -j18 -N2 "$PACKAGE/node/bin/node" | tr -d " ")" = "b700"
+    - test -f "$PACKAGE/node/LICENSE"
+    - grep -q "^Node.js .* (node/)$" "$PACKAGE/NOTICE"
+    - grep -q "pkg:generic/nodejs/node@" "$PACKAGE/sbom.json"
+    - qemu-aarch64 -L "$ARM64_ROOT" "$PACKAGE/node/bin/node" --version
+    # the language server answers the initialize request of a client with its name and version
+    - !reference [.language-server-client, script]
+    - qemu-aarch64 -L "$ARM64_ROOT" "$PACKAGE/node/bin/node" lsp-client.cjs qemu-aarch64 -L "$ARM64_ROOT" "$PACKAGE/node/bin/node" "$PACKAGE/language-server/main.cjs" --stdio
+    # evoal-lang checks the configuration and finds the mistake of a copy (exit code 1). The
+    #   copy keeps its name, which the module name has to match
+    - cd "$PACKAGE/examples/random-search"
+    - qemu-aarch64 -L "$ARM64_ROOT" "$PACKAGE/node/bin/node" "$PACKAGE/language-server/evoal-lang.cjs" --home "$PACKAGE" check search.ol
+    - mkdir mistake && cp search.ol mistake/ && echo "this is no configuration" >> mistake/search.ol
+    - 'CODE=0; qemu-aarch64 -L "$ARM64_ROOT" "$PACKAGE/node/bin/node" "$PACKAGE/language-server/evoal-lang.cjs" --home "$PACKAGE" check mistake/search.ol > mistake.txt || CODE=$?; cat mistake.txt'
+    - test "$CODE" = 1
+    - 'grep -q "^mistake/search.ol:[0-9]*:[0-9]*: error: " mistake.txt'
 
 #############################################################
 ## EvoAl runtime image (src/docker/evoal), e.g., for GitLab

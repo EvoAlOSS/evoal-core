@@ -27,7 +27,7 @@ if [ ! -f "$NODE" ] || [ ! -f "$TOOL" ]; then
 fi
 
 if ! "$NODE" --version >/dev/null 2>&1; then
-  echo "evoal-lang.sh: The Node.js of the installation ($NODE) does not run on this system. The package must match the platform: the Linux package runs on x86_64 only. On Linux, Node.js needs the library libatomic1 (e.g. apt-get install libatomic1)." >&2
+  echo "evoal-lang.sh: The Node.js of the installation ($NODE) does not run on this system. Use the package of your platform (linux-x86_64, linux-arm64, macosx-arm64 or macosx-x86_64). On Linux, Node.js needs the library libatomic1 (e.g. apt-get install libatomic1)." >&2
   exit 2
 fi
 
