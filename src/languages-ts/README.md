@@ -778,7 +778,12 @@ server and its SBOM:
   and checks an example with `evoal-lang.sh` of the package of the machine's own platform
   (`linux-x86_64` in the job). The Maven build of the
   regressions runs the script without the option and leaves the server, `evoal-lang` and Node.js
-  out.
+  out. On `develop`, right after the Maven deploy, `ci/upload-evoal-lang.sh` zips
+  `language-server/` with its SBOM, the licence of EvoAl and `evoal-develop.txt` (commit, Maven
+  version and pipeline) and uploads the zip to the generic package registry of core as
+  `evoal-develop/develop/evoal-lang.zip`, where the integration tests of `evoal-benchmark-suites`
+  take `evoal-lang` for the snapshot of `develop`. A rename of `language-node/out/language-server`
+  or of `evoal-lang.cjs` breaks them.
 - `evoal:package-smoke-test` checks that the language server of the package `linux-x86_64`
   answers an `initialize` request, and checks a configuration and a copy with a mistake and exports
   the models with `evoal-lang.sh`.

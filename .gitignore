@@ -23,6 +23,8 @@ xtend-gen
 *~
 # the downloads of Node.js for the release packages (ci/download-node.sh)
 /node-downloads/
+# the zip of the language server and evoal-lang (ci/upload-evoal-lang.sh)
+/evoal-lang.zip
 # SBOM reports for the dependency scanning (ci/create-sbom-reports.sh)
 gl-sbom-*.cdx.json
 # local development container configuration

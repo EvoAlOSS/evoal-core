@@ -24,9 +24,11 @@
 #                            src/languages changed), languages-ts:build
 #                            (without tests: the language server and
 #                            evoal-lang for the packages), evoal:release
-#                            (one build without tests: deploy and the five
-#                            platform packages with Node.js, linux-x86_64
-#                            checked with evoal-lang), pages, github:lfs.
+#                            (one build without tests: deploy, on develop
+#                            the upload of evoal-lang for
+#                            evoal-benchmark-suites, and the five platform
+#                            packages with Node.js, linux-x86_64 checked
+#                            with evoal-lang), pages, github:lfs.
 #                            develop also
 #                            evoal:dependency-scanning, develop (only if the
 #                            npm packages or the .ecore files changed) and
@@ -48,9 +50,12 @@
 #   them, the .ecore files of the DSLs, the DSL files of src/evoal (which its
 #   tests parse, link and check) or this file. Its test starts the bundled
 #   language server and evoal-lang. On develop, release and tags it builds
-#   without tests, for the language server and evoal-lang that evoal:release
-#   puts into the packages (language-server/main.cjs and evoal-lang.cjs), for
-#   the dependency scanning of their npm packages and for languages-ts:publish.
+#   without tests, for the language server and evoal-lang of evoal:release,
+#   for the dependency scanning of their npm packages and for
+#   languages-ts:publish. evoal:release puts the language server and
+#   evoal-lang into the packages (language-server/main.cjs and
+#   evoal-lang.cjs) and, on develop, uploads them for evoal-benchmark-suites
+#   (ci/upload-evoal-lang.sh).
 #   The server reports the Maven version of the pipeline (MAVEN_VERSION).
 #   languages-ts:publish publishes the npm packages @evoal/models,
 #   @evoal/language and @evoal/language-node to the npm registry of this
@@ -75,7 +80,9 @@
 # Platform packages (ci/create-and-upload-release.sh: linux-x86_64,
 #   linux-arm64, macosx-arm64, macosx-x86_64, windows-x86_64) go to the
 #   generic package registry: tags as evoal-release/<tag>, the branch release as
-#   evoal-nightly/nightly (replaced every night). develop only creates them.
+#   evoal-nightly/nightly (replaced every night). develop only creates them
+#   and uploads evoal-lang as evoal-develop/develop for evoal-benchmark-suites
+#   (ci/upload-evoal-lang.sh).
 #   Each contains the Node.js of its platform from nodejs.org in node/, pinned
 #   with its checksums in ci/node/SHASUMS256.txt (ci/download-node.sh).
 #   evoal:package-smoke-test tests linux-x86_64, and
@@ -370,7 +377,11 @@ dsl:deploy:
 ##     merge request tested the same tree): the language server
 ##     and evoal-lang for evoal:release and the dependency
 ##     scanning, and the
-##     built packages for languages-ts:publish. Not
+##     built packages for languages-ts:publish. On develop,
+##     evoal:release also uploads language-server/ for
+##     evoal-benchmark-suites (ci/upload-evoal-lang.sh), so a
+##     rename of its path or of evoal-lang.cjs breaks the
+##     suites. Not
 ##     interruptible there, as evoal:release and dsl:deploy, so
 ##     that a new commit does not cancel the build that the
 ##     release of the pipeline needs
@@ -534,10 +545,29 @@ evoal:release-check:
 ##   deployed artifacts behind. create-and-upload-release.sh
 ##   checks the configuration of an example with evoal-lang.sh of
 ##   the package linux-x86_64 before it zips it, so that develop
-##   finds a fault of the packages
+##   finds a fault of the packages. Right after the deploy,
+##   ci/upload-evoal-lang.sh uploads the language server and
+##   evoal-lang of develop for evoal-benchmark-suites, so that
+##   the snapshot and evoal-lang change within seconds of each
+##   other and come from the same job (the script uploads only
+##   on develop and only creates the zip on other refs). A
+##   failed upload fails the job after the deploy, a retry
+##   deploys and uploads again. The resource group keeps two
+##   evoal:release jobs of a ref from running at once, so that
+##   after every successful job the snapshot and evoal-lang come
+##   from the same pipeline. It does not keep the order of the
+##   pipelines: its process mode oldest_first only orders the
+##   jobs that already wait for the group, and dsl:deploy is
+##   outside it. A job of an older pipeline that waits longer on
+##   its needs (dsl:deploy, for example) can still deploy and
+##   upload last. The snapshot and evoal-lang then still match,
+##   but stay at the older commit until the next push. The
+##   process mode is not part of this file: it is set through
+##   the API once the group exists
 ##
 ## Situations
-##   - develop: the packages are only created
+##   - develop: the packages are only created, evoal-lang is
+##     uploaded as evoal-develop/develop/evoal-lang.zip
 ##   - release: uploads the nightly packages
 ##   - tags: uploads the release packages
 ##
@@ -545,6 +575,7 @@ evoal:release:
   stage: EvoAl
   image: $EVOAL_IMAGE
   interruptible: false
+  resource_group: evoal-release-$CI_COMMIT_REF_SLUG
   rules:
     - !reference [.rules-deploy, rules]
   needs:
@@ -557,6 +588,7 @@ evoal:release:
   script:
     - ci/download-node.sh node-downloads
     - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM -Dbranch=$CI_COMMIT_REF_NAME -DskipTests flatten:flatten deploy
+    - ci/upload-evoal-lang.sh
     - sh ci/create-release.sh --with-language-server
     # the platforms are also listed in ci/create-and-upload-release.sh (see there)
     - >-
