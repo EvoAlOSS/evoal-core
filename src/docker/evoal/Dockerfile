@@ -1,16 +1,40 @@
 # EvoAl runtime image, e.g., as base image of GitLab workspaces (see README.md):
 #   Java 25 (JRE), OpenBLAS (for smile) and the Linux package of EvoAl in
 #   /opt/evoal, with its Node.js 26 (node/), which runs the language server and
-#   evoal-lang (bin/evoal-lang.sh) and needs libatomic1. The pipeline builds it for the branch release (tags nightly and
-#   nightly-<commit>) and for every tag (tags <version> and latest) into the
-#   project's registry, and image:evoal:github copies nightly, <version> and
-#   latest to the public ghcr.io/evoaloss/evoal.
+#   evoal-lang (bin/evoal-lang.sh) and needs libatomic1. The pipeline builds it
+#   for the branch release (tags nightly and nightly-<commit>) and for every tag
+#   (tags <version> and latest) into the project's registry, and
+#   image:evoal:github copies nightly, <version> and latest to the public
+#   ghcr.io/evoaloss/evoal. Each platform is built natively on its own machine
+#   (amd64 by image:evoal, arm64 by image:evoal:arm64 on the arm64 group runner
+#   or by hand with build-arm64-image.sh), and the two images are combined into
+#   one index by their digests.
 #
-# Build context: a folder with the Linux package as evoal.zip (in the pipeline the
-#   package that evoal:package-smoke-test downloaded and tested).
+# Build context: a folder with this Dockerfile and the Linux package of the
+#   platform as evoal-<PLATFORM>.zip (in the pipeline the package that the smoke
+#   test of its platform downloaded and tested).
 #
-# Build arguments: EVOAL_VERSION (<version> or nightly) and EVOAL_REVISION (the
-#   commit), shown in the labels of the image.
+# Build arguments:
+#   - PLATFORM: the package, linux-x86_64 or linux-arm64. It has to match the
+#     platform of the build, since the RUN steps run there. No default.
+#   - EVOAL_VERSION (<version> or nightly) and EVOAL_REVISION (the commit), shown
+#     in the labels of the image.
+
+# The first stage unpacks the package, so that the zip (about 250 MB) stays out
+#   of the image: the final stage takes only the unpacked /opt/evoal.
+FROM docker.io/library/eclipse-temurin:25-jre-noble AS package
+
+ARG PLATFORM
+
+RUN test -n "$PLATFORM" || { echo "The build argument PLATFORM (linux-x86_64 or linux-arm64) is missing." >&2; exit 1; } \
+ && apt-get update \
+ && apt-get install --yes --no-install-recommends unzip \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY evoal-${PLATFORM}.zip /tmp/evoal.zip
+RUN unzip -q /tmp/evoal.zip -d /tmp/unpacked \
+ && mv "/tmp/unpacked/evoal-$PLATFORM" /opt/evoal \
+ && chmod -R a+rX /opt/evoal
 
 FROM docker.io/library/eclipse-temurin:25-jre-noble
 
@@ -30,17 +54,15 @@ LABEL org.opencontainers.image.title="EvoAl" \
 
 # OpenBLAS is the serial variant: the multithreaded default (libopenblas0-pthread)
 #   crashes when smile calls it from the JVM (segmentation fault in the example
-#   surrogate.adaption-training).
+#   surrogate.adaption-training). The link libopenblas.so is made in the library
+#   folder of the platform (x86_64-linux-gnu or aarch64-linux-gnu). unzip stays
+#   in the image for its users.
 RUN apt-get update \
  && apt-get install --yes --no-install-recommends bash ca-certificates curl git libatomic1 libopenblas0-serial unzip \
- && ln -sf /usr/lib/x86_64-linux-gnu/libopenblas.so.0 /usr/lib/x86_64-linux-gnu/libopenblas.so \
+ && ln -sf "/usr/lib/$(uname -m)-linux-gnu/libopenblas.so.0" "/usr/lib/$(uname -m)-linux-gnu/libopenblas.so" \
  && rm -rf /var/lib/apt/lists/*
 
-COPY evoal.zip /tmp/evoal.zip
-RUN unzip -q /tmp/evoal.zip -d /opt \
- && mv /opt/evoal-linux-x86_64 /opt/evoal \
- && rm /tmp/evoal.zip \
- && chmod -R a+rX /opt/evoal
+COPY --from=package /opt/evoal /opt/evoal
 
 ENV EVOAL_HOME=/opt/evoal
 ENV PATH=/opt/evoal/bin:$PATH

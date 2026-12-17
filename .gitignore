@@ -27,3 +27,5 @@ xtend-gen
 gl-sbom-*.cdx.json
 # local development container configuration
 /.devcontainer/
+# the packages in the build context of the runtime image (src/docker/evoal/Dockerfile)
+/src/docker/evoal/evoal-*.zip

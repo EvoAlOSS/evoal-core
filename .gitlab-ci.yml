@@ -33,8 +33,13 @@
 #                            tags also languages-ts:publish, release and tags
 #                            also evoal:package-smoke-test,
 #                            evoal:package-smoke-test:arm64, image:evoal and
-#                            image:evoal:github, tags also release-notes,
-#                            publish:check-packages, publish and publish:github
+#                            image:evoal:github, on the arm64 group runner
+#                            evoal:package-smoke-test:arm64-native and
+#                            image:evoal:arm64, and after them
+#                            image:evoal:multi-platform (these three: release
+#                            started by hand, tags may fail), tags also
+#                            release-notes, publish:check-packages, publish
+#                            and publish:github
 #
 #   schedule                 auto merge (AUTOMATIC_MERGE == "true")
 #
@@ -76,9 +81,12 @@
 #   evoal:package-smoke-test tests linux-x86_64, and
 #   evoal:package-smoke-test:arm64 runs the Node.js of linux-arm64 with the
 #   user-mode emulation of QEMU. The amd64 runners of the project build and
-#   test. The arm64 group runner (tag arm64, protected refs only, runs only at
-#   times as it is started by hand) is not used, so that the emulated job runs
-#   in every release pipeline.
+#   test, so that the emulated job runs in every release pipeline. The arm64
+#   group runner (tag arm64, protected refs only, runs only at times as it is
+#   started by hand) runs linux-arm64 natively in
+#   evoal:package-smoke-test:arm64-native, with the Java examples, and builds the
+#   arm64 image (see Images). Its jobs are started by hand on release, and on
+#   tags they start by themselves and may fail, as the runner may be offline.
 #
 # Images (src/docker, built with Kaniko, which needs no privileges):
 #   - maven-with-bash (EVOAL_IMAGE) contains the third-party dependencies as
@@ -87,8 +95,13 @@
 #   - alpine-with-jq (API_IMAGE), rebuilt on develop when its folder changes,
 #   - evoal, the runtime image (e.g., for GitLab workspaces): nightly and
 #     nightly-<commit> from release, <version> and latest from tags.
-#     image:evoal:github copies nightly, <version> and latest to the public
-#     ghcr.io/evoaloss/evoal (GHCR_IMAGE).
+#     image:evoal builds amd64, image:evoal:github copies nightly, <version>
+#     and latest to the public ghcr.io/evoaloss/evoal (GHCR_IMAGE). On the arm64
+#     group runner image:evoal:arm64 builds arm64 natively. Then
+#     image:evoal:multi-platform, on the amd64 runners, combines both images by
+#     their digests into one index on both registries
+#     (src/docker/evoal/build-arm64-image.sh), so that the amd64 image keeps its
+#     digest. Without these jobs the tags hold amd64 only.
 #   Branches that change maven-with-bash or alpine-with-jq push the tag
 #   <version>-<branch> for testing.
 ###############################################################################
@@ -1046,7 +1059,8 @@ image:alpine-with-jq:
 # The Linux packages that evoal:release uploaded: the nightly packages for the
 #   branch release, the release packages for tags. PACKAGE_URL is linux-x86_64
 #   (evoal:package-smoke-test and the image), PACKAGE_URL_ARM64 is
-#   linux-arm64 (evoal:package-smoke-test:arm64). IMAGE_TAGS are the tags on
+#   linux-arm64 (evoal:package-smoke-test:arm64 and
+#   evoal:package-smoke-test:arm64-native). IMAGE_TAGS are the tags on
 #   GitLab, GHCR_TAGS those on ghcr.io (without nightly-<commit>, as ghcr.io has
 #   no cleanup policy), IMAGE_SOURCE_TAG is the GitLab tag that only this
 #   pipeline writes, IMAGE_VERSION goes into the label of the image.
@@ -1054,7 +1068,7 @@ image:alpine-with-jq:
   rules:
     - if: ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
           $CI_COMMIT_BRANCH == "release"
-      variables:
+      variables: &image-evoal-package-release
         PACKAGE_URL: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-nightly/nightly/evoal-nightly-linux-x86_64.zip
         PACKAGE_URL_ARM64: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-nightly/nightly/evoal-nightly-linux-arm64.zip
         IMAGE_TAGS: nightly nightly-$CI_COMMIT_SHORT_SHA
@@ -1062,13 +1076,43 @@ image:alpine-with-jq:
         IMAGE_SOURCE_TAG: nightly-$CI_COMMIT_SHORT_SHA
         IMAGE_VERSION: nightly
     - if: $CI_COMMIT_TAG
-      variables:
+      variables: &image-evoal-package-tag
         PACKAGE_URL: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-release/${CI_COMMIT_TAG}/evoal-${CI_COMMIT_TAG}-linux-x86_64.zip
         PACKAGE_URL_ARM64: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/evoal-release/${CI_COMMIT_TAG}/evoal-${CI_COMMIT_TAG}-linux-arm64.zip
         IMAGE_TAGS: $CI_COMMIT_TAG latest
         GHCR_TAGS: $CI_COMMIT_TAG latest
         IMAGE_SOURCE_TAG: $CI_COMMIT_TAG
         IMAGE_VERSION: $CI_COMMIT_TAG
+
+# The rules of the jobs for the arm64 image, with the variables of
+#   .image:evoal-package. On tags they start by themselves and may fail, on
+#   release they are started by hand. The arm64 group runner (tag arm64,
+#   protected refs only, runs only at times as it is started by hand) may be
+#   offline: GitLab then drops a job as stuck after about an hour and does not
+#   retry it (see .image:evoal-arm64), the pipeline passes with a warning, and
+#   the job can be retried by hand once the runner is online.
+.image:evoal-arm64-rules:
+  rules:
+    - if: ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
+          $CI_COMMIT_BRANCH == "release"
+      variables: *image-evoal-package-release
+      when: manual
+      allow_failure: true
+    - if: $CI_COMMIT_TAG
+      variables: *image-evoal-package-tag
+      allow_failure: true
+
+# The jobs on the arm64 group runner: evoal:package-smoke-test:arm64-native and
+#   image:evoal:arm64. image:evoal:multi-platform has their rules but runs on the
+#   amd64 runners of the project and keeps the retries of default. These two
+#   are not retried by GitLab: default retries a job that is dropped as stuck
+#   twice, so with the arm64 group runner offline a tag pipeline would run for
+#   about three hours instead of one. They are retried by hand.
+.image:evoal-arm64:
+  extends: .image:evoal-arm64-rules
+  tags:
+    - arm64
+  retry: 0
 
 #############################################################
 ## A client of the language server for the smoke tests of the
@@ -1119,22 +1163,34 @@ image:alpine-with-jq:
       EOF
 
 #############################################################
-## Smoke test of the Linux package: unpack it on the base of
-##   the EvoAl image, check that its scripts are executable,
-##   that it has Node.js with its credits and that the language
-##   server answers an initialize request, run the random search
-##   example and evoal-search.sh by name, and check its
-##   configuration and a copy with a mistake and export its
-##   models with evoal-lang.sh. The job has no checkout, so the
-##   client of the language server and the mistake are written
-##   here
+## Smoke test of a Linux package (PACKAGE_PLATFORM), on the
+##   platform of the package: unpack it on the base of the
+##   EvoAl image and check that it was built from the commit
+##   of this pipeline (git.commit.id of the core.main jar). The
+##   nightly package lies at a fixed URL that every release
+##   pipeline replaces, and the arm64 jobs are started by hand,
+##   perhaps after a newer nightly build, so an older pipeline
+##   would otherwise test and publish a newer package. A release
+##   package lies at the path of its version. Then check that
+##   its scripts are executable, that it has Node.js with its
+##   credits and that the language server answers an
+##   initialize request, and run three examples, each from its
+##   own folder. surrogate.adaption-training (generator and
+##   training) runs smile with OpenBLAS, which is installed as
+##   in the image, and surrogate.onnx.simple runs the ONNX
+##   Runtime of the package, so that both native libraries are
+##   tested on the platform of the package. random-search runs
+##   a search, also with evoal-search.sh by name. Finally
+##   check the configuration of random-search and a copy with a
+##   mistake and export its models with evoal-lang.sh. The job
+##   has no checkout, so the client of the language server and
+##   the mistake are written here. It keeps the tested package
+##   for the image of its platform (the Kaniko image cannot
+##   download it: its BusyBox wget fails the TLS handshake with
+##   our GitLab)
 ##
-## Situations
-##   - release, tags
-##
-evoal:package-smoke-test:
+.evoal:package-smoke-test:
   stage: Release
-  extends: .image:evoal-package
   image: docker.io/library/eclipse-temurin:25-jre-noble
   needs:
     - job: evoal:release
@@ -1143,22 +1199,59 @@ evoal:package-smoke-test:
     GIT_STRATEGY: none
   timeout: 15m
   script:
-    - apt-get update && apt-get install --yes --no-install-recommends ca-certificates curl libatomic1 libopenblas0 unzip
-    - 'curl --fail --silent --show-error --location --header "JOB-TOKEN: $CI_JOB_TOKEN" --output evoal.zip "$PACKAGE_URL"'
+    # OpenBLAS as in the image (src/docker/evoal/Dockerfile): the serial variant, as the
+    #   multithreaded one crashes in smile, and the link libopenblas.so, which smile opens
+    - apt-get update && apt-get install --yes --no-install-recommends ca-certificates curl libatomic1 libopenblas0-serial unzip
+    - ln -sf "/usr/lib/$(uname -m)-linux-gnu/libopenblas.so.0" "/usr/lib/$(uname -m)-linux-gnu/libopenblas.so"
+    - URL="$PACKAGE_URL"; if [ "$PACKAGE_PLATFORM" = linux-arm64 ]; then URL="$PACKAGE_URL_ARM64"; fi
+    - 'curl --fail --silent --show-error --location --header "JOB-TOKEN: $CI_JOB_TOKEN" --output evoal.zip "$URL"'
     - unzip -q evoal.zip
+    - PACKAGE="evoal-$PACKAGE_PLATFORM"
+    # the package is from the commit of this pipeline, not from a newer pipeline that has
+    #   replaced the nightly package since (git.commit.id of the one core.main jar)
+    - |
+      set -- "$PACKAGE"/modules/core.main-*.jar
+      if [ ! -f "$1" ]; then set --; fi
+      if [ "$#" != 1 ]; then
+        echo "The package has to hold exactly one core.main jar in $PACKAGE/modules, but holds $#."
+        exit 1
+      fi
+      PROPERTIES="$(unzip -p "$1" META-INF/evoal/build.properties)" || PROPERTIES=""
+      PACKAGE_COMMIT="$(printf "%s\n" "$PROPERTIES" | sed -n "s/^git\.commit\.id=//p" | tr -d "\r")"
+      if [ -z "$PACKAGE_COMMIT" ]; then
+        echo "The jar $1 has no git.commit.id in META-INF/evoal/build.properties."
+        exit 1
+      fi
+      if [ "$PACKAGE_COMMIT" != "$CI_COMMIT_SHA" ]; then
+        echo "The package is from commit $PACKAGE_COMMIT, but this pipeline is of commit $CI_COMMIT_SHA."
+        echo "A newer pipeline has replaced the package. Start the jobs of the newer pipeline instead."
+        exit 1
+      fi
+      echo "The package is from commit $PACKAGE_COMMIT of this pipeline."
     # every script of the package is executable for everyone (the job runs as root, for
     #   which test -x would pass with any execute bit), and a user with bin/ on the PATH
     #   runs them by name
-    - 'test -z "$(find evoal-linux-x86_64/bin evoal-linux-x86_64/examples -name "*.sh" ! -perm -a+x | tee /dev/stderr)"'
+    - 'test -z "$(find "$PACKAGE/bin" "$PACKAGE/examples" -name "*.sh" ! -perm -a+x | tee /dev/stderr)"'
     # Node.js with its licence, its section of the notice and its component of the SBOM
-    - test -x evoal-linux-x86_64/node/bin/node
-    - test -f evoal-linux-x86_64/node/LICENSE
-    - grep -q "^Node.js .* (node/)$" evoal-linux-x86_64/NOTICE
-    - grep -q "pkg:generic/nodejs/node@" evoal-linux-x86_64/sbom.json
+    - test -x "$PACKAGE/node/bin/node"
+    - test -f "$PACKAGE/node/LICENSE"
+    - grep -q "^Node.js .* (node/)$" "$PACKAGE/NOTICE"
+    - grep -q "pkg:generic/nodejs/node@" "$PACKAGE/sbom.json"
     # the language server answers the initialize request of a client with its name and version
     - !reference [.language-server-client, script]
-    - evoal-linux-x86_64/node/bin/node lsp-client.cjs "$PWD/evoal-linux-x86_64/node/bin/node" evoal-linux-x86_64/language-server/main.cjs --stdio
-    - cd evoal-linux-x86_64/examples/random-search
+    - '"$PACKAGE/node/bin/node" lsp-client.cjs "$PWD/$PACKAGE/node/bin/node" "$PACKAGE/language-server/main.cjs" --stdio'
+    # each example runs from its own folder in a subshell, with EVOAL_HOME from its script.
+    #   surrogate.adaption-training trains a model with smile, which uses OpenBLAS, and
+    #   tests it on the test data
+    - (cd "$PACKAGE/examples/surrogate.adaption-training" && EVOAL_LOGGING=WARN ./01-run-generator.sh && EVOAL_LOGGING=WARN ./02-run-training.sh)
+    - test -s "$PACKAGE/examples/surrogate.adaption-training/output/training.csv"
+    - test -s "$PACKAGE/examples/surrogate.adaption-training/output/test.csv"
+    - test -s "$PACKAGE/examples/surrogate.adaption-training/output/model.pson"
+    - test -s "$PACKAGE/examples/surrogate.adaption-training/output/gof.json"
+    # surrogate.onnx.simple searches on an ONNX model with the ONNX Runtime
+    - (cd "$PACKAGE/examples/surrogate.onnx.simple" && EVOAL_LOGGING=WARN ./01-run-search.sh)
+    - test -s "$PACKAGE/examples/surrogate.onnx.simple/output/search/best-candidate-per-iteration.csv"
+    - cd "$PACKAGE/examples/random-search"
     - EVOAL_LOGGING=WARN ./01-run-search.sh
     - test -n "$(find output -type f)"
     - export EVOAL_HOME="$(cd ../.. && pwd)"
@@ -1174,12 +1267,45 @@ evoal:package-smoke-test:
     - 'grep -q "^mistake/search.ol:[0-9]*:[0-9]*: error: " mistake.txt'
     - evoal-lang.sh export search.ol --output exported
     - test -f exported/index.json
-  # the tested package for image:evoal (the Kaniko image cannot download it: its
-  #   BusyBox wget fails the TLS handshake with our GitLab)
   artifacts:
     expire_in: "1 day"
     paths:
       - evoal.zip
+
+#############################################################
+## Smoke test of the package linux-x86_64 for image:evoal
+##
+## Situations
+##   - release, tags
+##
+evoal:package-smoke-test:
+  extends:
+    - .image:evoal-package
+    - .evoal:package-smoke-test
+  variables:
+    PACKAGE_PLATFORM: linux-x86_64
+
+#############################################################
+## Smoke test of the package linux-arm64 on the arm64 group
+##   runner (see .image:evoal-arm64), natively, so that it
+##   also runs Java with the examples, for image:evoal:arm64.
+##   evoal:package-smoke-test:arm64 tests the Node.js of the
+##   package in every pipeline under emulation
+##
+## Situations
+##   - release: started by hand
+##   - tags: may fail
+##
+evoal:package-smoke-test:arm64-native:
+  extends:
+    - .image:evoal-arm64
+    - .evoal:package-smoke-test
+  variables:
+    PACKAGE_PLATFORM: linux-arm64
+  timeout: 30m
+  # a week, so that image:evoal:arm64 can be retried later
+  artifacts:
+    expire_in: "1 week"
 
 #############################################################
 ## Smoke test of the package linux-arm64 on an amd64 runner
@@ -1198,7 +1324,7 @@ evoal:package-smoke-test:
 ##   answers an initialize request, and that evoal-lang
 ##   checks the configuration of an example and finds the
 ##   mistake of a copy. The jars are those of linux-x86_64,
-##   so the example is not run
+##   so the examples are not run
 ##
 ## Situations
 ##   - release, tags
@@ -1248,9 +1374,18 @@ evoal:package-smoke-test:arm64:
     - 'grep -q "^mistake/search.ol:[0-9]*:[0-9]*: error: " mistake.txt'
 
 #############################################################
-## EvoAl runtime image (src/docker/evoal), e.g., for GitLab
-##   workspaces, from the Linux package. image:evoal:github
-##   copies it to ghcr.io for the public.
+## EvoAl runtime image (src/docker/evoal) for amd64, e.g., for
+##   GitLab workspaces, from the package linux-x86_64.
+##   image:evoal:github copies it to ghcr.io for the public, and
+##   image:evoal:multi-platform adds the arm64 image. Kaniko does
+##   not build reproducibly, so a retry of this job after
+##   image:evoal:multi-platform pushes an amd64 image with a new
+##   digest over the index on GitLab, while ghcr.io keeps the old
+##   index. A rerun of image:evoal:multi-platform alone then
+##   pushes nothing, as ghcr.io holds the old amd64 image. Retry
+##   image:evoal, then image:evoal:github, then
+##   image:evoal:multi-platform, the last within a week, while
+##   the artifact image-arm64.digest of image:evoal:arm64 exists
 ##
 ## Situations
 ##   - release: tags nightly and nightly-<commit>
@@ -1267,14 +1402,50 @@ image:evoal:
   variables:
     IMAGE_NAME: $CI_REGISTRY_IMAGE/evoal/evoal
   script:
-    - mv evoal.zip src/docker/evoal/evoal.zip
+    - mv evoal.zip src/docker/evoal/evoal-linux-x86_64.zip
     - DESTINATIONS=""; for TAG in $IMAGE_TAGS; do DESTINATIONS="$DESTINATIONS --destination $IMAGE_NAME:$TAG"; done
     - /kaniko/executor
       --context "$CI_PROJECT_DIR/src/docker/evoal"
       --dockerfile "$CI_PROJECT_DIR/src/docker/evoal/Dockerfile"
+      --build-arg "PLATFORM=linux-x86_64"
       --build-arg "EVOAL_VERSION=$IMAGE_VERSION"
       --build-arg "EVOAL_REVISION=$CI_COMMIT_SHA"
       $DESTINATIONS
+
+#############################################################
+## EvoAl runtime image for arm64 from the package linux-arm64,
+##   built natively with Kaniko on the arm64 group runner (see
+##   .image:evoal-arm64) by src/docker/evoal/build-arm64-image.sh.
+##   It pushes only the tag <IMAGE_SOURCE_TAG>-arm64 and keeps
+##   the digest for image:evoal:multi-platform
+##
+## Situations
+##   - release: started by hand, tag nightly-<commit>-arm64
+##   - tags: may fail, tag <version>-arm64
+##
+image:evoal:arm64:
+  extends:
+    - .image:kaniko
+    - .image:evoal-arm64
+  needs:
+    - job: evoal:package-smoke-test:arm64-native
+      artifacts: true
+  timeout: 30m
+  variables:
+    IMAGE_NAME: $CI_REGISTRY_IMAGE/evoal/evoal
+  script:
+    - test -f evoal.zip || { echo "The package of evoal:package-smoke-test:arm64-native is missing."; exit 1; }
+    - mv evoal.zip src/docker/evoal/evoal-linux-arm64.zip
+    - sh src/docker/evoal/build-arm64-image.sh build
+      src/docker/evoal/evoal-linux-arm64.zip
+      "$IMAGE_NAME:$IMAGE_SOURCE_TAG-arm64"
+      image-arm64.digest
+      "$IMAGE_VERSION"
+      "$CI_COMMIT_SHA"
+  artifacts:
+    expire_in: "1 week"
+    paths:
+      - image-arm64.digest
 
 #############################################################
 ## Copy of the runtime image to the public GitHub container
@@ -1286,7 +1457,10 @@ image:evoal:
 ##   the image on GitLab, and the copy can be retried alone. It
 ##   needs GHCR_USER and GHCR_TOKEN (environment github). The
 ##   first copy creates the package on GitHub as private, it is
-##   set to public once by hand.
+##   set to public once by hand. Once image:evoal:multi-platform
+##   has run, the GitLab tag holds the index, and a retry copies
+##   the index. After a retry of image:evoal, retry this job
+##   before image:evoal:multi-platform (see image:evoal).
 ##
 ## Situations
 ##   - release: tag nightly
@@ -1324,3 +1498,69 @@ image:evoal:github:
       done
     - crane digest "$CI_REGISTRY_IMAGE/evoal/evoal:$IMAGE_SOURCE_TAG"
     - crane digest "$GHCR_IMAGE:${GHCR_TAGS%% *}"
+
+#############################################################
+## Index of the amd64 image of image:evoal and the arm64 image
+##   of image:evoal:arm64, combined by their digests with
+##   src/docker/evoal/build-arm64-image.sh on the amd64 runners
+##   of the project, with the rules of the arm64 jobs (see
+##   .image:evoal-arm64-rules): first the GitLab tags
+##   (IMAGE_TAGS, the tag of this pipeline IMAGE_SOURCE_TAG
+##   first), then ghcr.io (GHCR_TAGS), after image:evoal:github.
+##   The amd64 image keeps the digest that the pipeline built
+##   and copied: the script checks that every tag still holds
+##   it and pushes nothing otherwise (e.g. when a newer nightly
+##   replaced nightly). It needs GHCR_USER and GHCR_TOKEN
+##   (environment github)
+##
+## Situations
+##   - release: started by hand, tags nightly and
+##     nightly-<commit> on GitLab and nightly on ghcr.io
+##   - tags: may fail, tags <version> and latest on GitLab and
+##     ghcr.io
+##
+image:evoal:multi-platform:
+  stage: Images
+  extends: .image:evoal-arm64-rules
+  image:
+    # the debug variant has a shell, crane publishes no versioned one
+    name: gcr.io/go-containerregistry/crane:debug@sha256:e78770b31258a3846f878036d9c1f63fbe4c871f9f56990bf77fd95c013e3c1b
+    entrypoint: [""]
+  interruptible: false
+  needs:
+    - job: image:evoal
+      artifacts: false
+    - job: image:evoal:github
+      artifacts: false
+    - job: image:evoal:arm64
+      artifacts: true
+  # GHCR_USER and GHCR_TOKEN are scoped to this environment, so that no other job gets them
+  environment:
+    name: github
+    action: access
+  variables:
+    IMAGE_NAME: $CI_REGISTRY_IMAGE/evoal/evoal
+  timeout: 15m
+  script:
+    - test -s image-arm64.digest || { echo "The digest of image:evoal:arm64 is missing."; exit 1; }
+    - |
+      if [ -z "$GHCR_USER" ] || [ -z "$GHCR_TOKEN" ]; then
+        echo "GHCR_USER and GHCR_TOKEN (environment github) are needed to copy the image to $GHCR_IMAGE"
+        exit 1
+      fi
+    - printf "%s" "$CI_REGISTRY_PASSWORD" | crane auth login "$CI_REGISTRY" --username "$CI_REGISTRY_USER" --password-stdin
+    - printf "%s" "$GHCR_TOKEN" | crane auth login ghcr.io --username "$GHCR_USER" --password-stdin
+    - |
+      DESTINATIONS="$IMAGE_NAME:$IMAGE_SOURCE_TAG"
+      for TAG in $IMAGE_TAGS; do
+        if [ "$TAG" != "$IMAGE_SOURCE_TAG" ]; then
+          DESTINATIONS="$DESTINATIONS $IMAGE_NAME:$TAG"
+        fi
+      done
+      for TAG in $GHCR_TAGS; do
+        DESTINATIONS="$DESTINATIONS $GHCR_IMAGE:$TAG"
+      done
+    - sh src/docker/evoal/build-arm64-image.sh combine
+      "$IMAGE_NAME:$IMAGE_SOURCE_TAG"
+      "$IMAGE_NAME@$(cat image-arm64.digest)"
+      $DESTINATIONS

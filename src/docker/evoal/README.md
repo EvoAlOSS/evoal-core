@@ -3,14 +3,16 @@
 Runtime image of EvoAl: Java 25 (JRE), OpenBLAS (for smile) and the Linux
 package of EvoAl in `/opt/evoal` (`EVOAL_HOME`, `bin/` is on the `PATH`), with its
 Node.js 26 in `node/`, which runs the language server and `evoal-lang.sh`. It runs
-as user `evoal` (uid 5001, group 0) in `/home/evoal`. The images are built for
-amd64, `2026.4.0` (and so `latest`) also for arm64. Macs with Apple silicon run
-`nightly` and the other releases with emulation.
+as user `evoal` (uid 5001, group 0) in `/home/evoal`. From 2027.4.0 on, a tag
+holds one image for amd64 and one for arm64, and Docker picks the one of its
+machine, so Macs with Apple silicon run EvoAl without emulation. The results of
+the two platforms may differ in the last digits, as OpenBLAS computes with other
+kernels on each of them.
 
 | Tag | Content | Platforms |
 |---|---|---|
-| `nightly` | the branch `release`, updated every night | amd64 |
-| `<version>`, e.g. `2026.4.0` | a release, from 2025.4.0 on | amd64, `2026.4.0` also arm64 |
+| `nightly` | the branch `release`, updated every night | amd64, arm64 when the arm64 jobs ran for that night (see below) |
+| `<version>`, e.g. `2026.4.0` | a release, from 2025.4.0 on | amd64, from 2027.4.0 on and for `2026.4.0` also arm64 |
 | `latest` | the newest release | as that release |
 
 The public image is on GitHub's container registry:
@@ -30,6 +32,81 @@ when the project is not public.
 The labels `org.opencontainers.image.version` and
 `org.opencontainers.image.revision` name the version (or `nightly`) and the commit
 of an image.
+
+## Building the image
+
+The `Dockerfile` builds the image of one platform from the Linux package of that
+platform. The build argument `PLATFORM` names the package, `linux-x86_64` or
+`linux-arm64`, and the build context holds it as `evoal-<PLATFORM>.zip`. Its
+`RUN` steps run on the platform of the image, so each platform is built on a
+machine of its own (or with emulation). A first stage unpacks the zip, and the
+image takes only the unpacked `/opt/evoal`, so the zip is not in its layers. The
+build arguments `EVOAL_VERSION` and `EVOAL_REVISION` set the labels.
+
+```sh
+cp evoal-<version>-linux-arm64.zip src/docker/evoal/evoal-linux-arm64.zip
+docker build --platform linux/arm64 --build-arg PLATFORM=linux-arm64 \
+  --build-arg EVOAL_VERSION=<version> --build-arg EVOAL_REVISION=<commit> \
+  -t evoal:<version> src/docker/evoal
+```
+
+## The arm64 image
+
+The project's runners are amd64. The arm64 image is built natively by the first
+two of these jobs on the arm64 group runner (tag `arm64`, protected refs only),
+which runs only at times as it is started by hand. The third runs on the amd64
+runners:
+
+1. `evoal:package-smoke-test:arm64-native` runs the smoke test of
+   `evoal:package-smoke-test` with the package `linux-arm64`, the Java examples
+   included. Both smoke tests run the examples `surrogate.adaption-training`
+   (smile with OpenBLAS) and `surrogate.onnx.simple` (ONNX Runtime), so that
+   both native libraries are tested on each platform.
+2. `image:evoal:arm64` builds the arm64 image from that package with Kaniko and
+   pushes it to the GitLab tag `<version>-arm64` (`nightly-<commit>-arm64` for
+   `release`).
+3. `image:evoal:multi-platform` combines it by digest with the amd64 image of
+   `image:evoal` into one index, and pushes the index to the GitLab tags of the
+   pipeline and, after `image:evoal:github`, to those on ghcr.io. The amd64 image
+   keeps the digest that the pipeline built and tested.
+
+On tags the jobs start by themselves and may fail: if the runner is not online,
+GitLab drops the jobs on it as stuck after about an hour and does not retry them,
+the pipeline passes with a warning, and the tag holds amd64 only until the jobs
+are retried by hand. On `release` they are started by hand.
+
+Every `release` pipeline replaces the nightly package. The smoke tests therefore
+check that the package was built from the commit of their pipeline
+(`git.commit.id` of the `core.main` jar). If a newer pipeline has replaced the
+package before the jobs of an older one are started, the smoke test fails with
+both commits. Start the jobs of the newer pipeline instead.
+
+Kaniko does not build reproducibly. A retry of `image:evoal` after
+`image:evoal:multi-platform` pushes an amd64 image with a new digest over the
+index on GitLab, while ghcr.io keeps the old index, so a rerun of
+`image:evoal:multi-platform` alone pushes nothing. Retry `image:evoal`, then
+`image:evoal:github`, then `image:evoal:multi-platform`, the last within a week,
+while the artifact `image-arm64.digest` of `image:evoal:arm64` exists. A retry of
+`image:evoal:github` alone copies the index again.
+
+The jobs run `build-arm64-image.sh` (usage in its header), which is also the
+fallback by hand on a Mac with Apple silicon or another arm64 machine, with
+docker and crane logged in to both registries:
+
+```sh
+REGISTRY=gitlab.informatik.uni-bremen.de:5005/evoal/source/evoal-core/evoal/evoal
+src/docker/evoal/build-arm64-image.sh build evoal-<version>-linux-arm64.zip \
+  "$REGISTRY:<version>-arm64" arm64.digest <version> <commit of the tag>
+src/docker/evoal/build-arm64-image.sh combine "$REGISTRY:<version>" \
+  "$REGISTRY@$(cat arm64.digest)" \
+  "$REGISTRY:<version>" "$REGISTRY:latest" \
+  ghcr.io/evoaloss/evoal:<version> ghcr.io/evoaloss/evoal:latest
+```
+
+`<commit of the tag>` is the full commit hash of 40 characters, as the pipeline
+labels the amd64 image with `$CI_COMMIT_SHA`. `combine` pushes nothing if a
+destination holds another amd64 image than the tag `<version>` or if the two
+images name different commits.
 
 ## Running an example
 
