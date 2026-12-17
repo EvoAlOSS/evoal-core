@@ -110,7 +110,10 @@
 #     (src/docker/evoal/build-arm64-image.sh), so that the amd64 image keeps its
 #     digest. Without these jobs the tags hold amd64 only.
 #   Branches that change maven-with-bash or alpine-with-jq push the tag
-#   <version>-<branch> for testing.
+#   <version>-<branch> for testing, maven-with-bash also when they change a pom
+#   of src/evoal. A branch that changes src/languages gets image:maven-with-bash
+#   as a job to start by hand that may fail, as it compiles against the DSLs of
+#   develop.
 ###############################################################################
 
 # GitLab's template for the secret detection
@@ -1034,6 +1037,12 @@ image:maven-with-bash:
   needs:
     - job: dsl:deploy
       optional: true
+  # Merge requests and branches build the image when they change it or a pom of
+  #   src/evoal, so that a pom that breaks the image build fails before the merge.
+  #   The image compiles against the DSLs of develop, which a change of
+  #   src/languages reaches only after the merge. So when src/languages changes,
+  #   the job is started by hand and may fail, whatever else changes, and does
+  #   not block the merge.
   rules:
     - if: ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
           $CI_COMMIT_BRANCH == "develop"
@@ -1049,7 +1058,19 @@ image:maven-with-bash:
            $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "develop" && $CI_COMMIT_BRANCH != "release")
       changes:
         paths:
+          - src/languages/**/*
+        compare_to: refs/heads/develop
+      when: manual
+      allow_failure: true
+      variables:
+        IMAGE_TAG: "3.9.15-$CI_COMMIT_REF_SLUG"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" ||
+          (($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
+           $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "develop" && $CI_COMMIT_BRANCH != "release")
+      changes:
+        paths:
           - src/docker/maven-with-bash/**/*
+          - src/evoal/**/pom.xml
           - .dockerignore
         compare_to: refs/heads/develop
       variables:

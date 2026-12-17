@@ -4,12 +4,14 @@
 #   which evoal:release checks an example) and the third-party dependencies of the
 #   EvoAl build in /opt/m2-tail.
 #   The pipeline uses /opt/m2-tail as read-only tail repository
-#   (-Dmaven.repo.local.tail), so the jobs do not download these dependencies;
-#   missing ones still come from the remote repositories.
+#   (-Dmaven.repo.local.tail), so the jobs do not download these dependencies.
+#   Missing ones still come from the remote repositories.
 #
-# Build context: the root of the repository. The pipeline builds the image on
-#   develop when this folder or a pom of src/evoal changes (job
-#   image:maven-with-bash).
+# Build context: the root of the repository. The job image:maven-with-bash
+#   builds the image on develop when this folder, .dockerignore or a pom of
+#   src/evoal changes, and on merge requests and branches with such a change as
+#   the tag <version>-<branch> for testing. There it is started by hand when
+#   src/languages changes too, as the image compiles against the DSLs of develop.
 
 # Ubuntu (glibc) like the runtime image src/docker/evoal: native libraries such as the
 #   ONNX Runtime are built for glibc and do not load on Alpine (musl). OpenBLAS is the
@@ -24,13 +26,22 @@ RUN apt-get update \
 
 # Fills the tail repository by running the build of the merge request pipeline
 #   (unit tests, JaCoCo and the regressions profile without the regressions).
+#   -DskipITs also leaves out the release that the regressions run against
+#   (execution create-release of de.evoal.releng.regressions), which needs the
+#   bundle of evoal-lang and Node.js that the build context does not have.
 #   Test failures are ignored, only the dependencies matter. The EvoAl
 #   artifacts are removed, the pipeline builds or downloads them.
+# mvn runs under tini as subreaper (-s): Kaniko's PID 1 reaps no orphans, so a
+#   killed process whose parent has ended stays a zombie, and a test that waits
+#   for its end (EvoalLangTest) runs into its time-out. Only this stage has tini.
 FROM base AS dependencies
 ARG EVOAL_LANGUAGES_VERSION=2027.4.0-SNAPSHOT
+RUN apt-get update \
+ && apt-get install --yes --no-install-recommends tini \
+ && rm -rf /var/lib/apt/lists/*
 COPY . /src
 WORKDIR /src
-RUN mvn --batch-mode -f src/evoal/pom.xml \
+RUN tini -s -- mvn --batch-mode -f src/evoal/pom.xml \
         -Dmaven.repo.local=/opt/m2-tail \
         -Dbranch=develop \
         -Devoal.languages.version=${EVOAL_LANGUAGES_VERSION} \

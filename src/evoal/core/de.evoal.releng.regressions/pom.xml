@@ -44,6 +44,11 @@
         <!-- true rewrites the references instead of comparing against them -->
         <evoal.regressions.update>false</evoal.regressions.update>
 
+        <!-- true (-DskipITs) leaves out the regressions and the release that they run against (execution
+             create-release of the profile regressions), so that such a build needs neither the bundle of
+             evoal-lang nor the downloads of Node.js. The build of the image maven-with-bash has neither. -->
+        <skipITs>false</skipITs>
+
         <!-- the module has tests only and no jar, there is nothing to install or deploy -->
         <maven.install.skip>true</maven.install.skip>
         <maven.deploy.skip>true</maven.deploy.skip>
@@ -197,6 +202,8 @@
                                     <goal>exec</goal>
                                 </goals>
                                 <configuration>
+                                    <!-- without the regressions the release is not needed (property skipITs) -->
+                                    <skip>${skipITs}</skip>
                                     <executable>sh</executable>
                                     <workingDirectory>${evoal.regressions.root}</workingDirectory>
                                     <arguments>

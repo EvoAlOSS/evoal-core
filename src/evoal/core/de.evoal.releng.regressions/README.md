@@ -70,9 +70,15 @@ references. `ci/create-release.sh` does not copy `expected/` into the release.
 The regressions run with the profile `regressions`. Together with the profile
 `jacoco`, every run (also the examples) records its coverage in
 `target/jacoco-regressions.exec`. The profile assembles the release with
-`ci/create-release.sh` before the tests:
+`ci/create-release.sh --with-node` before the tests, which needs the bundle of `evoal-lang`
+and the Node.js of the local platform, so prepare both first:
 
 ```sh
+# in src/languages-ts, e.g. in Docker with node:26-bookworm
+npm ci && npm run build && npm run bundle
+# in the root of the repository, for the platform of this machine (e.g. macosx-arm64)
+ci/download-node.sh node-downloads <platform>
+
 mvn -f src/evoal/pom.xml -Pregressions verify
 ```
 
@@ -85,6 +91,7 @@ mvn -f src/evoal/pom.xml -Pregressions verify
 | `-Devoal.regressions.shell=zsh` | shell for the launcher of a regression and the scripts of an example (default `bash`). The examples start the launchers by their shebang (bash) |
 | `-Devoal.regressions.threads=4` | number of threads that evaluate the candidates (`EVOAL_THREADS`, default 1) |
 | `-Devoal.regressions.vm-options=-XX:ActiveProcessorCount=2` | further JVM options of every run (`EVOAL_VM`, after the coverage agent) |
+| `-DskipITs` | leaves out the regressions and the release they run against. `-DskipTests` and `-Dmaven.test.skip` do not leave out the release |
 
 The runner prints the duration of every run (`Regression <name> (run-<n>) took <s> s.`).
 
@@ -112,7 +119,8 @@ because the plugins use `de.evoal.core.api.math.EvoalMath` instead of the
 platform-dependent `java.lang.Math` functions (`exp`, `log`, `pow`, `cos`, ...);
 the build fails if such a function is called (`forbiddenapis` in
 `src/evoal/pom.xml`).
-Therefore the references can be created and checked locally:
+Therefore the references can be created and checked locally, with the preconditions under
+[Running](#running):
 
 ```sh
 mvn -f src/evoal/pom.xml -Pregressions -Devoal.regressions.update=true verify
@@ -127,7 +135,8 @@ that train or evaluate such models either compare with a tolerance (e.g.
 keeps a different number of support vectors on another platform).
 
 `ci/regressions-in-docker.sh [--update] [--examples]` does the same in the
-EvoAl CI image, e.g., to reproduce a pipeline failure.
+EvoAl CI image, e.g., to reproduce a pipeline failure. It needs the same bundle, and the
+Node.js of the image's platform: `ci/download-node.sh node-downloads linux-x86_64`.
 
 The references do not depend on the number of threads either (see "Parallel evaluation"
 in the README of `de.evoal.optimisation.api`). They are created with one thread; the pipeline checks them
