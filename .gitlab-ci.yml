@@ -72,9 +72,9 @@
 #   evoal:package-smoke-test tests linux-x86_64, and
 #   evoal:package-smoke-test:arm64 runs the Node.js of linux-arm64 with the
 #   user-mode emulation of QEMU. The amd64 runners of the project build and
-#   test. The arm64 group runner 5816 "Hitchhiker" (tag arm64, the maintainer's
-#   Mac, protected refs only, started by hand) is not used, so that the emulated
-#   job runs in every release pipeline.
+#   test. The arm64 group runner (tag arm64, protected refs only, runs only at
+#   times as it is started by hand) is not used, so that the emulated job runs
+#   in every release pipeline.
 #
 # Images (src/docker, built with Kaniko, which needs no privileges):
 #   - maven-with-bash (EVOAL_IMAGE) contains the third-party dependencies as
@@ -1155,21 +1155,22 @@ evoal:package-smoke-test:
 
 #############################################################
 ## Smoke test of the package linux-arm64 on an amd64 runner
-##   (not on Hitchhiker, see the header): the Node.js of the
-##   package runs with the user-mode emulation of QEMU
-##   (qemu-aarch64) and the arm64 libraries of Ubuntu as its
-##   root (-L). The pod has no privileges and no binfmt handler
-##   for arm64, so the kernel cannot start an arm64 executable
-##   itself: every start of Node.js goes through qemu-aarch64,
-##   the client starts the language server with qemu-aarch64,
-##   and evoal-lang.cjs is called directly instead of through
-##   evoal-lang.sh, whose check "$NODE" --version would fail.
-##   The job checks the scripts, Node.js and its credits as
+##   (not on the arm64 group runner, see the header): the
+##   Node.js of the package runs with the user-mode emulation
+##   of QEMU (qemu-aarch64) and the arm64 libraries of Ubuntu
+##   as its root (-L). The pod has no privileges and no
+##   binfmt handler for arm64, so the kernel cannot start an
+##   arm64 executable itself: every start of Node.js goes
+##   through qemu-aarch64, the client starts the language
+##   server with qemu-aarch64, and evoal-lang.cjs is called
+##   directly instead of through evoal-lang.sh, whose check
+##   "$NODE" --version would fail. The job checks the
+##   scripts, Node.js and its credits as
 ##   evoal:package-smoke-test does, that the language server
-##   answers an initialize request, and that evoal-lang checks
-##   the configuration of an example and finds the mistake of a
-##   copy. The jars are those of linux-x86_64, so the example
-##   is not run
+##   answers an initialize request, and that evoal-lang
+##   checks the configuration of an example and finds the
+##   mistake of a copy. The jars are those of linux-x86_64,
+##   so the example is not run
 ##
 ## Situations
 ##   - release, tags
