@@ -31,7 +31,8 @@ import de.evoal.core.main.credits.InstalledJars.InstalledJar;
  * Writes the provenance of an execution ({@link RunRecord}) into its folder:
  * <ul>
  *   <li>{@value #ENVIRONMENT}: EvoAl's version and build identity, the application and its
- *     arguments, the seed, start and end, Java, the operating system, the {@code EVOAL_*}
+ *     arguments, the seed, start and end, Java, the Node.js that read the configuration (its version,
+ *     {@code null} if none did), the operating system, the {@code EVOAL_*}
  *     environment variables and every jar of the installation with its module, version and
  *     SHA-256.</li>
  *   <li>{@value #FILES}: every configuration, input and output file with its role, size and
@@ -75,48 +76,20 @@ public final class RunRecordWriter {
     }
 
     /**
-     * Writes the record into its folder, or does nothing if the application named no folder.
-     *
-     * @param record The record.
-     * @param application The name of the application ({@code core:main}).
-     * @param arguments The command line arguments of EvoAl.
-     * @param seed The seed of the execution, {@code null} if none was chosen.
+     * @return The build identity ({@value #BUILD_PROPERTIES}), empty if the build wrote none.
      */
-    public static void write(final @NonNull RunRecord record, final String application, final @NonNull List<String> arguments,
-                             final String seed) {
-        if(record.folder().isEmpty()) {
-            return;
+    private static Properties buildProperties() {
+        final Properties properties = new Properties();
+
+        try(InputStream input = RunRecordWriter.class.getResourceAsStream(BUILD_PROPERTIES)) {
+            if(input != null) {
+                properties.load(input);
+            }
+        } catch(final IOException e) {
+            log.warn("Cannot read the build identity {}.", BUILD_PROPERTIES, e);
         }
 
-        final Path folder = record.folder().get();
-        final Path executionFolder = Path.of("").toAbsolutePath();
-
-        try {
-            final Path installation = InstalledJars.coreFolder().getParent();
-            final Path userHome = Path.of(System.getProperty("user.home"));
-            final RecordedPaths paths = new RecordedPaths(executionFolder, installation, userHome);
-            final Map<String, String> variables = System.getenv();
-            final List<InstalledJar> jars = InstalledJars.bootLayerJars();
-
-            Files.createDirectories(folder);
-            final JsonMapper mapper = JsonMapper.builder().build();
-
-            final ObjectNode environment = environment(record, application, arguments, seed, variables, paths, jars);
-            final File environmentFile = folder.resolve(ENVIRONMENT).toFile();
-            mapper.writerWithDefaultPrettyPrinter().writeValue(environmentFile, environment);
-
-            final ArrayNode files = files(record.files(), paths);
-            final File filesFile = folder.resolve(FILES).toFile();
-            mapper.writerWithDefaultPrettyPrinter().writeValue(filesFile, files);
-
-            final Path configuration = folder.resolve(CONFIGURATION);
-            copyConfiguration(record.configurationFiles(), paths, configuration);
-
-            log.info("Wrote the provenance of the execution to '{}'.", paths.relative(folder));
-        } catch(final Exception e) {
-            // the record must not fail a run that succeeded
-            log.error("Failed to write the provenance of the execution to '{}'.", folder, e);
-        }
+        return properties;
     }
 
     /**
@@ -141,8 +114,8 @@ public final class RunRecordWriter {
     /**
      * @return The environment of the execution.
      */
-    static ObjectNode environment(final RunRecord record, final String application, final List<String> arguments, final String seed,
-                                  final Map<String, String> variables, final RecordedPaths paths,
+    static ObjectNode environment(final RunRecord record, final String application, final List<String> arguments,
+                                  final String seed, final Map<String, String> variables, final RecordedPaths paths,
                                   final List<InstalledJar> jars) {
         final ObjectNode root = NODES.objectNode();
 
@@ -174,6 +147,9 @@ public final class RunRecordWriter {
         java.put("vendor", System.getProperty("java.vendor"));
         java.put("vm", System.getProperty("java.vm.name"));
         java.put("vmVersion", System.getProperty("java.vm.version"));
+
+        final ObjectNode node = root.putObject("node");
+        node.put("version", record.nodeVersion().orElse(null));
 
         final ObjectNode os = root.putObject("os");
         os.put("name", System.getProperty("os.name"));
@@ -232,13 +208,19 @@ public final class RunRecordWriter {
      * @return The SHA-256 of the file as lower-case hex.
      */
     static String sha256(final Path file) {
-        try(InputStream input = new DigestInputStream(Files.newInputStream(file), MessageDigest.getInstance("SHA-256"))) {
-            final byte [] buffer = new byte[1 << 16];
-            while(input.read(buffer) >= 0) {
-                // the digest stream hashes what is read
+        try {
+            final MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            try(InputStream fileInput = Files.newInputStream(file);
+                InputStream input = new DigestInputStream(fileInput, digest)) {
+                final byte [] buffer = new byte[1 << 16];
+                while(input.read(buffer) >= 0) {
+                    // the digest stream hashes what is read
+                }
             }
 
-            return HexFormat.of().formatHex(((DigestInputStream)input).getMessageDigest().digest());
+            final byte [] hash = digest.digest();
+
+            return HexFormat.of().formatHex(hash);
         } catch(final IOException e) {
             throw new UncheckedIOException("Cannot hash " + file, e);
         } catch(final NoSuchAlgorithmException e) {
@@ -247,19 +229,47 @@ public final class RunRecordWriter {
     }
 
     /**
-     * @return The build identity ({@value #BUILD_PROPERTIES}), empty if the build wrote none.
+     * Writes the record into its folder, or does nothing if the application named no folder.
+     *
+     * @param record The record.
+     * @param application The name of the application ({@code core:main}).
+     * @param arguments The command line arguments of EvoAl.
+     * @param seed The seed of the execution, {@code null} if none was chosen.
      */
-    private static Properties buildProperties() {
-        final Properties properties = new Properties();
-
-        try(InputStream input = RunRecordWriter.class.getResourceAsStream(BUILD_PROPERTIES)) {
-            if(input != null) {
-                properties.load(input);
-            }
-        } catch(final IOException e) {
-            log.warn("Cannot read the build identity {}.", BUILD_PROPERTIES, e);
+    public static void write(final @NonNull RunRecord record, final String application,
+                             final @NonNull List<String> arguments, final String seed) {
+        if(record.folder().isEmpty()) {
+            return;
         }
 
-        return properties;
+        final Path folder = record.folder().get();
+        final Path executionFolder = Path.of("").toAbsolutePath();
+
+        try {
+            final Path installation = InstalledJars.coreFolder().getParent();
+            final Path userHome = Path.of(System.getProperty("user.home"));
+            final RecordedPaths paths = new RecordedPaths(executionFolder, installation, userHome);
+            final Map<String, String> variables = System.getenv();
+            final List<InstalledJar> jars = InstalledJars.bootLayerJars();
+
+            Files.createDirectories(folder);
+            final JsonMapper mapper = JsonMapper.builder().build();
+
+            final ObjectNode environment = environment(record, application, arguments, seed, variables, paths, jars);
+            final File environmentFile = folder.resolve(ENVIRONMENT).toFile();
+            mapper.writerWithDefaultPrettyPrinter().writeValue(environmentFile, environment);
+
+            final ArrayNode files = files(record.files(), paths);
+            final File filesFile = folder.resolve(FILES).toFile();
+            mapper.writerWithDefaultPrettyPrinter().writeValue(filesFile, files);
+
+            final Path configuration = folder.resolve(CONFIGURATION);
+            copyConfiguration(record.configurationFiles(), paths, configuration);
+
+            log.info("Wrote the provenance of the execution to '{}'.", paths.relative(folder));
+        } catch(final Exception e) {
+            // the record must not fail a run that succeeded
+            log.error("Failed to write the provenance of the execution to '{}'.", folder, e);
+        }
     }
 }

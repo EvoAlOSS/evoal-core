@@ -14,8 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import de.evoal.languages.interpreter.ConstantEvaluator;
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
-import de.evoal.languages.v202704.base.definitions.Parameter;
 import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
@@ -38,8 +36,10 @@ import de.evoal.core.api.validation.model.InstanceValidator;
  * <ul>
  *   <li>an annotation on an attribute against the value of the attribute, computed by the
  *     languages' interpreter ({@link ConstantEvaluator}). Attributes the instance does not
- *     set are skipped (their DL defaults are checked by
- *     {@link DefaultValueConstraintValidator}).</li>
+ *     set are skipped. {@code evoal-lang} checks their DL defaults, but only against the
+ *     annotation types that have a checker in TypeScript. The DL defaults and the arguments of
+ *     calls are not checked against other annotation types, e.g. of a plugin from another
+ *     source, until Xtext goes (W10).</li>
  *   <li>an annotation on a type, or on one of its super types, against the instance.</li>
  * </ul>
  *
@@ -102,40 +102,6 @@ public class ConstraintValidator implements InstanceValidator {
     }
 
     /**
-     * Checks an argument of a call against the annotations of its parameter, e.g.
-     *   {@code 1.5} of {@code correlation(data 'x', data 'y', 1.5)} against the bounds of
-     *   {@code coefficient}.
-     *
-     * @param context The context of the diagnostics, the call.
-     * @param function The called function.
-     * @param parameter The parameter of the function.
-     * @param argument The expression that the call passes for the parameter.
-     */
-    public void checkArgument(final @NonNull DiagnosticsContext context,
-                              final @NonNull FunctionDefinition function,
-                              final @NonNull Parameter parameter,
-                              final @NonNull Expression argument) {
-        if(parameter.getConstraints().isEmpty()) {
-            return;
-        }
-
-        final String subject = "The parameter '" + parameter.getName() + "' of '" + function.getName() + "'";
-        final Object computed;
-        try {
-            computed = evaluator.doSwitch(argument);
-        } catch(final RuntimeException e) {
-            log.debug("Cannot compute the argument of {}.", subject, e);
-            events.fire(Diagnostics.of(Diagnostics.Level.Info, context, subject + " is not checked against its "
-                                       + "annotations: its argument cannot be computed before the run."));
-            return;
-        }
-
-        for(final Instance annotation : parameter.getConstraints()) {
-            apply(context, subject, annotation, computed);
-        }
-    }
-
-    /**
      * Checks a value of an attribute against the annotations of the attribute.
      *
      * @param context The context of the diagnostics.
@@ -153,7 +119,8 @@ public class ConstraintValidator implements InstanceValidator {
         final String subject = "'" + attribute.getName() + "'";
         final Object computed;
         try {
-            computed = evaluator.doSwitch(value);
+            // the value as a run uses it: an int cuts the fraction of a division of integers
+            computed = evaluator.evaluateAs(value, attribute.getType());
         } catch(final RuntimeException e) {
             log.debug("Cannot compute the value of {}.", subject, e);
             events.fire(Diagnostics.of(Diagnostics.Level.Info, context, subject + " is not checked against its "

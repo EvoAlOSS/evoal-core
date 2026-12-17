@@ -1,15 +1,19 @@
 package de.evoal.core.main.credits;
 
+import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.FileSystemNotFoundException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.CodeSource;
 import java.security.cert.Certificate;
+import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 public class InstalledJarsTest {
     /**
@@ -98,5 +102,22 @@ public class InstalledJarsTest {
         final String message = failure.getMessage();
         Assertions.assertEquals("Cannot find the jar of core.main: its classes have no location.",
                                 message);
+    }
+
+    @Test
+    public void theFoldersAmongTheLocationsOfModulesAreKeptSortedByPath(@TempDir final Path folder) throws IOException {
+        // given
+        final Path classes = Files.createDirectory(folder.resolve("classes"));
+        final Path otherClasses = Files.createDirectory(folder.resolve("a-classes"));
+        final Path jar = Files.createFile(folder.resolve("module.jar"));
+        final URI missing = folder.resolve("missing").toUri();
+        final URI image = URI.create("jrt:/java.base");
+        final List<URI> locations = List.of(classes.toUri(), jar.toUri(), missing, image, otherClasses.toUri());
+
+        // when
+        final List<Path> folders = InstalledJars.foldersOf(locations);
+
+        // then
+        Assertions.assertEquals(List.of(otherClasses, classes), folders);
     }
 }

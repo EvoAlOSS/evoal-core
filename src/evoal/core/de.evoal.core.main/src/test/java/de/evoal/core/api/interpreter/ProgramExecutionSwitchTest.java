@@ -1,5 +1,6 @@
 package de.evoal.core.api.interpreter;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.eclipse.emf.ecore.EObject;
@@ -12,9 +13,34 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Answers;
 import org.mockito.Mockito;
 
+import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.languages.v202704.base.expressions.Call;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.languages.v202704.execution.ForStatement;
 
 public class ProgramExecutionSwitchTest {
+    @Nested
+    @DisplayName("given a call of a function with int parameters")
+    public class GivenIntParameters {
+        @Test
+        public void theFractionOfADivisionOfIntegersIsCut() {
+            // given
+            final DefinitionModule module = LanguageHelper.parse("test.dl", """
+                    module test {
+                        def void 'f'(int 'n', real 'r', array int 'ns');
+                        const real 'probe' := 'f'(5 / 2, 5 / 2, [5 / 2, 1], 5 / 2);
+                    }
+                    """);
+            final Call call = (Call) module.getConstants().getFirst().getValue();
+
+            // when
+            final Object[] arguments = new ProgramExecutionSwitch(new InterpreterState()).argumentsOf(call);
+
+            // then
+            Assertions.assertEquals(List.of(2, 2.5, List.of(2, 1), 2.5), List.of(arguments));
+        }
+    }
+
     @Nested
     @DisplayName("given a for loop whose body fails")
     public class GivenAFailingLoopBody {

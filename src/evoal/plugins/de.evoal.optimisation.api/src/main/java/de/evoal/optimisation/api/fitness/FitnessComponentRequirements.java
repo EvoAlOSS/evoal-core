@@ -135,7 +135,7 @@ public final class FitnessComponentRequirements {
             }
 
             final ConstantEvaluator evaluator = new ConstantEvaluator();
-            final Number number = (Number) evaluator.doSwitch(value);
+            final Number number = (Number) evaluator.evaluateAs(value, attribute.getType());
             final long longValue = number.longValue();
 
             return Optional.of(longValue);

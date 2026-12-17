@@ -45,9 +45,6 @@ const EXPECTED_KINDS: ReadonlyMap<ExpectedType['kind'], string> = new Map<Expect
 /** The kinds of values that the type `literal` takes. A step is part of an `array literal` of a call. */
 const LITERAL_KINDS: ReadonlySet<EvoalType['kind']> = new Set(['boolean', 'enum', 'int', 'real', 'step', 'string']);
 
-/** What a run does with the fraction of a division that is cut here. */
-const NOT_CUT_YET = 'EvoAl does not cut it yet: a run';
-
 /**
  * Checks the types of expressions: each against what its context asks for, and the operators and calls inside it.
  */
@@ -89,9 +86,9 @@ export class TypeChecks {
     }
 
     /**
-     * Reports a number that is no integer where one is expected. The fraction of a division of integers is cut, which
-     *   an information says if there is one or if it is only known during the run. Another real that is only known
-     *   during the run can be whole, so it is an information as well.
+     * Reports a number that is no integer where one is expected. The fraction of a division of integers is cut, here
+     *   and in a run, so it is no error. Another real that is only known during the run can be whole, so it is an
+     *   information.
      */
     private checkWholeNumber(expression: Expression,
                              type: EvoalType,
@@ -102,11 +99,11 @@ export class TypeChecks {
         const evaluation = this.evaluator.evaluate(expression);
         if(evaluation.kind !== 'value' || !isNumber(evaluation.value)) {
             const isOpen = type.kind === 'real' && evaluation.kind === 'notComputable' && !evaluation.isIncomplete;
-            if(isOpen) {
-                const reason = isDivision
-                               ? `so a fraction of the division is cut. ${NOT_CUT_YET} ${whatRunDoes}.`
-                               : `but the value is a real that is only known during the run. A run ${whatRunDoes}.`;
-                accept('info', `${subject} expects an int, ${reason}`, { node: expression });
+            if(isOpen && !isDivision) {
+                accept('info',
+                       `${subject} expects an int, but the value is a real that is only known during the run. `
+                       + `A run ${whatRunDoes}.`,
+                       { node: expression });
             }
 
             return;
@@ -119,12 +116,7 @@ export class TypeChecks {
 
         const whole = Math.trunc(toDouble(value));
         const isCut = isDivision && fitsInt({ kind: 'real', value: whole });
-        if(isCut) {
-            accept('info',
-                   `${subject} expects an int, so the fraction of ${textOfValue(value)} is cut to ${whole}. `
-                   + `${NOT_CUT_YET} ${whatRunDoes}.`,
-                   { node: expression });
-        } else {
+        if(!isCut) {
             accept('error', `${subject} expects an int, but the value is ${describeNumber(value)}.`,
                    { node: expression });
         }

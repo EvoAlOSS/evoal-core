@@ -12,8 +12,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import org.mockito.Mockito;
-
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -22,8 +20,7 @@ import weka.core.Instances;
 
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.ecore.io.EObjectReader;
-import de.evoal.core.api.languages.DataDescriptionModuleLoader;
-import de.evoal.core.api.validation.components.MetaValidationComponent;
+import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -149,14 +146,9 @@ public class ExtractDataDefinitionTest {
             final String ddlText = ExtractDataDefinition.ddlOf(structure);
             final Path ddl = folder.resolve("flags.ddl");
             Files.writeString(ddl, ddlText);
-            final DataDescriptionModuleLoader loader = new DataDescriptionModuleLoader() {
-                {
-                    validator = Mockito.mock(MetaValidationComponent.class);
-                }
-            };
 
-            // when
-            final DataDescriptionModule model = loader.load(ddl.toString());
+            // when: a run loads the file through evoal-lang, the test parses it with Xtext until Xtext goes (W10)
+            final DataDescriptionModule model = LanguageHelper.loadFromFile(ddl);
             final EClass eClass = new EClassProvider().eClassFor(model);
             final Space space = new Space(eClass);
             final List<TypedEObject> rows = new ArrayList<>();

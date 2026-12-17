@@ -91,7 +91,6 @@ module de.evoal.core.main {
     opens de.evoal.core.main to weld.core.impl;
     opens de.evoal.core.main.cdi to weld.core.impl;
     opens de.evoal.core.main.ecore to weld.core.impl;
-    opens de.evoal.core.main.language to weld.core.impl;
     opens de.evoal.core.main.validation to weld.core.impl;
     opens de.evoal.core.main.validation.constraints to weld.core.impl;
 

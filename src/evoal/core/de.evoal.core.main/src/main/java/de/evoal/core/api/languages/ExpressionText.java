@@ -1,5 +1,7 @@
 package de.evoal.core.api.languages;
 
+import java.util.Optional;
+
 import lombok.NonNull;
 
 import org.eclipse.emf.ecore.EObject;
@@ -16,10 +18,16 @@ public final class ExpressionText {
     /**
      * @param element A parsed element, e.g., an expression.
      * @return The element as written in its file, without comments and with the parentheses
-     *   around it, or its {@code toString()} if the element was not parsed from a file (no node
-     *   model).
+     *   around it: the text of the export of {@code evoal-lang} ({@link ExportedSources#textOf}), or
+     *   the text of Xtext's node model for a model that Xtext parsed, e.g. in a test, or its
+     *   {@code toString()} if the element has neither.
      */
     public static String of(final @NonNull EObject element) {
+        final Optional<String> exported = ExportedSources.textOf(element);
+        if(exported.isPresent()) {
+            return exported.get();
+        }
+
         final ICompositeNode node = NodeModelUtils.findActualNodeFor(element);
         if(node == null) {
             return element.toString();

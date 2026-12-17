@@ -78,106 +78,13 @@ public class ResampleFunction implements EvoalBuiltinFunction {
     static final String STREAM = "de.evoal.surrogate.pipeline.resample/";
 
     @Inject
+    private EAnnotationHelper annotations;
+
+    @Inject
     private TrainingTaskHelper helper;
 
     @Inject
     private RandomService random;
-
-    @Inject
-    private EAnnotationHelper annotations;
-
-    @Override
-    public Optional<Object> call(final InterpreterState context, final Object[] arguments) {
-        if(arguments.length != 3 || !(arguments[0] instanceof Instance scheme)
-                || !(arguments[1] instanceof List<?> learning) || !(arguments[2] instanceof List<?> assessment)) {
-            throw new IllegalArgumentException("'resample' needs a resampling scheme and two arrays of steps, e.g. "
-                                               + "'resample'('k-fold-cross-validation' { 'k' := 10; }, [pipeline 'validation', "
-                                               + "pipeline 'preparation', step { component 'model-learner' {} }], [pipeline 'validation']), but got "
-                                               + Arrays.toString(arguments) + ".");
-        }
-
-        final ModelFunction goodnessOfFit = GofCalculatorFunction.of(context)
-                                                                 .orElseThrow(() -> new IllegalStateException("'resample' needs the measures of 'specify gof'."));
-
-        final ResamplingScheme resampling = schemeOf(context, scheme);
-        final List<EStructuralFeature> additional = resampling instanceof BlockCrossValidation block && block.blocks() instanceof GivenBlocks given
-                                                    ? List.of(given.feature())
-                                                    : List.of();
-        final List<TypedEObject> rows = helper.loadInputStreams(context, additional).toList();
-        final List<Part> parts = resampling.parts(rows);
-        log.info("Resampling with '{}': {} parts of {} rows.", resampling.name(), parts.size(), rows.size());
-
-        // output feature → measure → value per part (undefined values are missing)
-        final Map<EStructuralFeature, Map<String, List<Double>>> values = new LinkedHashMap<>();
-        final List<Assessed> assessed = new ArrayList<>();
-        for(int p = 0; p < parts.size(); ++p) {
-            final Part part = parts.get(p);
-            log.info("'{}' part {} of {}: learning on {} rows, assessing {} rows.", resampling.name(), p + 1, parts.size(),
-                     part.training().length, part.heldOut().length);
-
-            final Optional<Assessed> rowsOfPart = predict(context, goodnessOfFit, resampling.name(), part, rows, steps(learning), steps(assessment));
-            if(rowsOfPart.isEmpty()) {
-                continue;
-            }
-
-            assessed.add(rowsOfPart.get());
-            assess(context, goodnessOfFit, resampling.name(), rowsOfPart.get())
-                    .forEach((feature, measures) -> measures.forEach((measure, value) ->
-                            values.computeIfAbsent(feature, f -> new LinkedHashMap<>())
-                                  .computeIfAbsent(measure, m -> new ArrayList<>())
-                                  .add(value)));
-        }
-
-        final Map<EStructuralFeature, Map<String, Double>> pooled = assessed.isEmpty()
-                                                                    ? Map.of()
-                                                                    : assess(context, goodnessOfFit, resampling.name(), Assessed.pool(assessed));
-
-        record(GoodnessOfFit.of(context), resampling.name(), parts.size(), values, pooled);
-
-        return Optional.empty();
-    }
-
-    /**
-     * The held-out rows of one part, or of all parts, that leave the assessment steps, and the
-     *   predictions of the part's model for them.
-     *
-     * @param rows The rows.
-     * @param predictions The actual and predicted values of the rows per output feature.
-     */
-    record Assessed(List<TypedEObject> rows, Map<EStructuralFeature, PredictedValues> predictions) {
-        /**
-         * @return The rows and predictions of all parts, one part after the other.
-         */
-        static Assessed pool(final List<Assessed> parts) {
-            return new Assessed(parts.stream().flatMap(part -> part.rows().stream()).toList(),
-                                PredictedValues.pool(parts.stream().map(Assessed::predictions).toList()));
-        }
-    }
-
-    /**
-     * Learns one part in a state of its own and predicts its held-out rows.
-     *
-     * @return The held-out rows that leave the assessment steps and their predictions, or empty
-     *   if no row leaves them.
-     */
-    private Optional<Assessed> predict(final InterpreterState context, final ModelFunction goodnessOfFit, final String scheme,
-                                       final Part part, final List<TypedEObject> rows,
-                                       final List<Step> learning, final List<Step> assessment) {
-        final InterpreterState state = stateOf(context, goodnessOfFit);
-
-        run(state, learning, copies(rows, part.training()));
-        if(!(state.getByName("model-function") instanceof ModelFunctionData model)) {
-            throw new IllegalStateException("The learning steps of 'resample' learn no model; they need a 'model-learner' step.");
-        }
-
-        final List<TypedEObject> assessed = run(state, assessment, copies(rows, part.heldOut()));
-        if(assessed.isEmpty()) {
-            log.warn("Skipping a part of '{}': no held-out row passes the assessment steps.", scheme);
-            return Optional.empty();
-        }
-
-        return Optional.of(new Assessed(assessed, PredictedValues.collect(model, pairs(assessed))));
-    }
 
     /**
      * Assesses predicted rows with the measures of {@code specify gof}, in a state of its own
@@ -185,7 +92,8 @@ public class ResampleFunction implements EvoalBuiltinFunction {
      *
      * @return Output feature → measure → value on the rows (undefined values are missing).
      */
-    private static Map<EStructuralFeature, Map<String, Double>> assess(final InterpreterState context, final ModelFunction goodnessOfFit,
+    private static Map<EStructuralFeature, Map<String, Double>> assess(final InterpreterState context,
+                                                                      final ModelFunction goodnessOfFit,
                                                                       final String scheme, final Assessed assessed) {
         final InterpreterState state = stateOf(context, goodnessOfFit);
         final GoodnessOfFit values = GoodnessOfFit.of(state);
@@ -204,150 +112,6 @@ public class ResampleFunction implements EvoalBuiltinFunction {
         }));
 
         return result;
-    }
-
-    /**
-     * @return A state that holds only the program variables of the program of
-     *   {@code specify gof}.
-     */
-    private static InterpreterState stateOf(final InterpreterState context, final ModelFunction goodnessOfFit) {
-        final InterpreterState state = new InterpreterState();
-        state.setSpace(context.getSpace());
-        ((Program) goodnessOfFit.eContainer()).getVariables()
-                                              .forEach(variable -> state.put(variable, variable));
-
-        return state;
-    }
-
-    /**
-     * @return The rows as pairs of input and expected output.
-     */
-    private static EObjectPairStreamSupplier pairs(final List<TypedEObject> rows) {
-        return () -> rows.stream()
-                         .map(row -> new EObjectPair(row, row));
-    }
-
-    /**
-     * Runs steps on rows in the given state, as {@code 'execute'} does, but on the given rows
-     *   instead of a source.
-     *
-     * @return The rows that leave the steps.
-     */
-    private static List<TypedEObject> run(final InterpreterState state, final List<Step> steps, final List<TypedEObject> rows) {
-        if(steps.isEmpty()) {
-            return rows;
-        }
-
-        final PipelineComposite composite = new PipelineInstantiator(state.getSpace(), state)
-                .stepsToComposite(steps);
-        composite.setContext(state);
-        PipelineValues.of(state).beginExecution();
-
-        final List<TypedEObject> result = new StreamExecutor().execute(composite, rows);
-        composite.close();
-
-        return result;
-    }
-
-    /**
-     * Records the mean, the standard deviation, the values of the parts and the pooled value in
-     *   the data set of the scheme. A measure that is undefined on every part and pooled is not
-     *   recorded.
-     *
-     * @param parts The number of parts of the scheme.
-     * @param values Output feature → measure → values of the parts on which it is defined.
-     * @param pooled Output feature → measure → value on the held-out rows of all parts, if
-     *   defined.
-     */
-    static void record(final GoodnessOfFit goodnessOfFit, final String scheme, final int parts,
-                       final Map<EStructuralFeature, Map<String, List<Double>>> values,
-                       final Map<EStructuralFeature, Map<String, Double>> pooled) {
-        // output feature → measure, in the order of the parts, then the pooled values
-        final Map<EStructuralFeature, List<String>> recorded = new LinkedHashMap<>();
-        values.forEach((feature, measures) -> recorded.computeIfAbsent(feature, f -> new ArrayList<>()).addAll(measures.keySet()));
-        pooled.forEach((feature, measures) -> measures.keySet().forEach(measure -> {
-            final List<String> known = recorded.computeIfAbsent(feature, f -> new ArrayList<>());
-            if(!known.contains(measure)) {
-                known.add(measure);
-            }
-        }));
-
-        recorded.forEach((feature, measures) -> measures.forEach(measure -> {
-            final List<Double> list = values.getOrDefault(feature, Map.of()).getOrDefault(measure, List.of());
-            final Double pooledValue = pooled.getOrDefault(feature, Map.of()).get(measure);
-            final ResampledValues resampled = ResampledValues.of(list, pooledValue == null ? OptionalDouble.empty() : OptionalDouble.of(pooledValue));
-
-            if(list.isEmpty()) {
-                log.warn("{} of {} is undefined on every part of '{}'; there is only the pooled value, which uses the held-out rows of all parts.",
-                         measure, feature.getName(), scheme);
-            } else if(list.size() < parts) {
-                log.warn("{} of {} is undefined on {} of {} parts of '{}'; the mean and the standard deviation use the other parts, "
-                         + "the pooled value uses the held-out rows of all parts.", measure, feature.getName(), parts - list.size(), parts, scheme);
-            }
-            if(resampled.pooled().isEmpty()) {
-                log.warn("{} of {} is undefined on the held-out rows of all parts of '{}'; there is no pooled value.", measure, feature.getName(), scheme);
-            }
-
-            log.info("{} of {} by '{}': mean {}, standard deviation {} over {} parts, pooled {}.", measure, feature.getName(), scheme,
-                     text(resampled.mean()), text(resampled.standardDeviation()), list.size(), text(resampled.pooled()));
-            goodnessOfFit.record(feature, measure, scheme, resampled);
-        }));
-    }
-
-    private static String text(final OptionalDouble value) {
-        return value.isPresent() ? Double.toString(value.getAsDouble()) : "undefined";
-    }
-
-    /**
-     * @return Copies of the rows with the given indices, in their order, so that the steps of
-     *   one part do not change the rows of another.
-     */
-    private static List<TypedEObject> copies(final List<TypedEObject> rows, final int[] indices) {
-        return Arrays.stream(indices)
-                     .mapToObj(i -> rows.get(i).copy())
-                     .toList();
-    }
-
-    private static List<Step> steps(final List<?> values) {
-        return values.stream()
-                     .map(value -> {
-                         if(!(value instanceof Step step)) {
-                             throw new IllegalArgumentException("'resample' expects steps, e.g. pipeline 'validation', but got " + value + ".");
-                         }
-                         return step;
-                     })
-                     .toList();
-    }
-
-    /**
-     * Creates the scheme of an instance of {@code 'resampling-scheme'}.
-     */
-    private ResamplingScheme schemeOf(final InterpreterState context, final Instance scheme) {
-        final String name = scheme.getDefinition().getName();
-
-        return switch(name) {
-            case KFoldCrossValidation.NAME -> new KFoldCrossValidation(integer(context, scheme, "k"),
-                                                                       streamOf(STREAM + name, scheme));
-            case LeaveOneOutCrossValidation.NAME -> new LeaveOneOutCrossValidation();
-            case Bootstrap.NAME -> new Bootstrap(integer(context, scheme, "repetitions"),
-                                                 streamOf(STREAM + name, scheme));
-            case BlockCrossValidation.NAME -> new BlockCrossValidation(blocksOf(context, (Instance) value(context, scheme, "blocks")));
-            default -> throw new IllegalArgumentException("Unknown resampling scheme '" + name + "'.");
-        };
-    }
-
-    /**
-     * @param name The name of the stream of the scheme or block definition.
-     * @param instance Its instance in the parsed MLL file, the built-in function has no runtime
-     *   configuration.
-     * @return The random stream of this instance ({@link RandomService#streamName}), so two
-     *   schemes of one kind in one pipeline draw different numbers. A statement added before
-     *   the instance changes its path and so the numbers of a seed.
-     */
-    private RandomGenerator streamOf(final String name, final Instance instance) {
-        final String streamName = RandomService.streamName(name, instance);
-
-        return random.random(streamName);
     }
 
     /**
@@ -371,7 +135,8 @@ public class ResampleFunction implements EvoalBuiltinFunction {
                 final DataDescription description = (DataDescription) value(context, blocks, "feature");
                 final EStructuralFeature feature = features.get(description);
                 if(feature == null) {
-                    throw new IllegalStateException("The feature '" + description.getName() + "' of '" + name + "' is not part of the training data.");
+                    throw new IllegalStateException("The feature '" + description.getName() + "' of '" + name
+                                                    + "' is not part of the training data.");
                 }
                 yield new GivenBlocks(feature);
             }
@@ -379,23 +144,291 @@ public class ResampleFunction implements EvoalBuiltinFunction {
         };
     }
 
+    @Override
+    public Optional<Object> call(final InterpreterState context, final Object[] arguments) {
+        if(arguments.length != 3 || !(arguments[0] instanceof Instance scheme)
+                || !(arguments[1] instanceof List<?> learning) || !(arguments[2] instanceof List<?> assessment)) {
+            throw new IllegalArgumentException("'resample' needs a resampling scheme and two arrays of steps, e.g. "
+                                               + "'resample'('k-fold-cross-validation' { 'k' := 10; }, "
+                                               + "[pipeline 'validation', pipeline 'preparation', "
+                                               + "step { component 'model-learner' {} }], [pipeline 'validation']), "
+                                               + "but got " + Arrays.toString(arguments) + ".");
+        }
+
+        final ModelFunction goodnessOfFit
+                = GofCalculatorFunction.of(context)
+                                       .orElseThrow(() -> new IllegalStateException("'resample' needs the measures of "
+                                                                                    + "'specify gof'."));
+
+        final ResamplingScheme resampling = schemeOf(context, scheme);
+        final String schemeName = resampling.name();
+        final List<EStructuralFeature> additional = resampling instanceof BlockCrossValidation block
+                                                            && block.blocks() instanceof GivenBlocks given
+                                                    ? List.of(given.feature())
+                                                    : List.of();
+        final List<TypedEObject> rows = helper.loadInputStreams(context, additional).toList();
+        final List<Part> parts = resampling.parts(rows);
+        log.info("Resampling with '{}': {} parts of {} rows.", schemeName, parts.size(), rows.size());
+
+        // output feature → measure → value per part (undefined values are missing)
+        final Map<EStructuralFeature, Map<String, List<Double>>> values = new LinkedHashMap<>();
+        final List<Assessed> assessed = new ArrayList<>();
+        for(int p = 0; p < parts.size(); ++p) {
+            final Part part = parts.get(p);
+            log.info("'{}' part {} of {}: learning on {} rows, assessing {} rows.", schemeName, p + 1,
+                     parts.size(), part.training().length, part.heldOut().length);
+
+            final List<Step> learningSteps = steps(learning);
+            final List<Step> assessmentSteps = steps(assessment);
+            final Optional<Assessed> rowsOfPart = predict(context, goodnessOfFit, schemeName, part, rows,
+                                                          learningSteps, assessmentSteps);
+            if(rowsOfPart.isEmpty()) {
+                continue;
+            }
+
+            final Assessed assessedPart = rowsOfPart.get();
+            assessed.add(assessedPart);
+            assess(context, goodnessOfFit, schemeName, assessedPart)
+                    .forEach((feature, measures) -> measures.forEach((measure, value) ->
+                            values.computeIfAbsent(feature, f -> new LinkedHashMap<>())
+                                  .computeIfAbsent(measure, m -> new ArrayList<>())
+                                  .add(value)));
+        }
+
+        final Map<EStructuralFeature, Map<String, Double>> pooled;
+        if(assessed.isEmpty()) {
+            pooled = Map.of();
+        } else {
+            final Assessed allParts = Assessed.pool(assessed);
+            pooled = assess(context, goodnessOfFit, schemeName, allParts);
+        }
+
+        final GoodnessOfFit goodnessOfFitValues = GoodnessOfFit.of(context);
+        final int numberOfParts = parts.size();
+        record(goodnessOfFitValues, schemeName, numberOfParts, values, pooled);
+
+        return Optional.empty();
+    }
+
+    /**
+     * @return Copies of the rows with the given indices, in their order, so that the steps of
+     *   one part do not change the rows of another.
+     */
+    private static List<TypedEObject> copies(final List<TypedEObject> rows, final int[] indices) {
+        return Arrays.stream(indices)
+                     .mapToObj(i -> rows.get(i).copy())
+                     .toList();
+    }
+
     private static int integer(final InterpreterState context, final Instance instance, final String attribute) {
         try {
             return NumericConversions.toInteger(value(context, instance, attribute));
         } catch(final IllegalArgumentException e) {
-            throw new IllegalArgumentException("'" + attribute + "' of '" + instance.getDefinition().getName() + "' must be an integer: " + e.getMessage(), e);
+            throw new IllegalArgumentException("'" + attribute + "' of '" + instance.getDefinition().getName()
+                                               + "' must be an integer: " + e.getMessage(), e);
         }
     }
 
     /**
-     * @return The evaluated value of an attribute of an instance.
+     * @return The rows as pairs of input and expected output.
      */
-    private static Object value(final InterpreterState context, final Instance instance, final String attribute) {
-        final Attribute value = instance.findAttribute(attribute);
-        if(value == null) {
-            throw new IllegalArgumentException("'" + instance.getDefinition().getName() + "' needs '" + attribute + "'.");
+    private static EObjectPairStreamSupplier pairs(final List<TypedEObject> rows) {
+        return () -> rows.stream()
+                         .map(row -> new EObjectPair(row, row));
+    }
+
+    /**
+     * Learns one part in a state of its own and predicts its held-out rows.
+     *
+     * @return The held-out rows that leave the assessment steps and their predictions, or empty
+     *   if no row leaves them.
+     */
+    private Optional<Assessed> predict(final InterpreterState context, final ModelFunction goodnessOfFit,
+                                       final String scheme, final Part part, final List<TypedEObject> rows,
+                                       final List<Step> learning, final List<Step> assessment) {
+        final InterpreterState state = stateOf(context, goodnessOfFit);
+
+        run(state, learning, copies(rows, part.training()));
+        if(!(state.getByName("model-function") instanceof ModelFunctionData model)) {
+            throw new IllegalStateException("The learning steps of 'resample' learn no model. They need a "
+                                            + "'model-learner' step.");
         }
 
-        return new ExpressionInterpreter(context).execute(value.getValue());
+        final List<TypedEObject> assessed = run(state, assessment, copies(rows, part.heldOut()));
+        if(assessed.isEmpty()) {
+            log.warn("Skipping a part of '{}': no held-out row passes the assessment steps.", scheme);
+            return Optional.empty();
+        }
+
+        return Optional.of(new Assessed(assessed, PredictedValues.collect(model, pairs(assessed))));
+    }
+
+    /**
+     * Records the mean, the standard deviation, the values of the parts and the pooled value in
+     *   the data set of the scheme. A measure that is undefined on every part and pooled is not
+     *   recorded.
+     *
+     * @param parts The number of parts of the scheme.
+     * @param values Output feature → measure → values of the parts on which it is defined.
+     * @param pooled Output feature → measure → value on the held-out rows of all parts, if
+     *   defined.
+     */
+    static void record(final GoodnessOfFit goodnessOfFit, final String scheme, final int parts,
+                       final Map<EStructuralFeature, Map<String, List<Double>>> values,
+                       final Map<EStructuralFeature, Map<String, Double>> pooled) {
+        // output feature → measure, in the order of the parts, then the pooled values
+        final Map<EStructuralFeature, List<String>> recorded = new LinkedHashMap<>();
+        values.forEach((feature, measures) -> recorded.computeIfAbsent(feature, f -> new ArrayList<>())
+                                                      .addAll(measures.keySet()));
+        pooled.forEach((feature, measures) -> measures.keySet().forEach(measure -> {
+            final List<String> known = recorded.computeIfAbsent(feature, f -> new ArrayList<>());
+            if(!known.contains(measure)) {
+                known.add(measure);
+            }
+        }));
+
+        recorded.forEach((feature, measures) -> measures.forEach(measure -> {
+            final List<Double> list = values.getOrDefault(feature, Map.of()).getOrDefault(measure, List.of());
+            final Double pooledValue = pooled.getOrDefault(feature, Map.of()).get(measure);
+            final OptionalDouble pooledOrEmpty = pooledValue == null ? OptionalDouble.empty()
+                                                                     : OptionalDouble.of(pooledValue);
+            final ResampledValues resampled = ResampledValues.of(list, pooledOrEmpty);
+
+            if(list.isEmpty()) {
+                log.warn("{} of {} is undefined on every part of '{}'. There is only the pooled value, which uses the "
+                         + "held-out rows of all parts.", measure, feature.getName(), scheme);
+            } else if(list.size() < parts) {
+                log.warn("{} of {} is undefined on {} of {} parts of '{}'. The mean and the standard deviation use the "
+                         + "other parts, the pooled value uses the held-out rows of all parts.", measure,
+                         feature.getName(), parts - list.size(), parts, scheme);
+            }
+            if(resampled.pooled().isEmpty()) {
+                log.warn("{} of {} is undefined on the held-out rows of all parts of '{}', so there is no pooled "
+                         + "value.", measure, feature.getName(), scheme);
+            }
+
+            log.info("{} of {} by '{}': mean {}, standard deviation {} over {} parts, pooled {}.", measure,
+                     feature.getName(), scheme, text(resampled.mean()), text(resampled.standardDeviation()),
+                     list.size(), text(resampled.pooled()));
+            goodnessOfFit.record(feature, measure, scheme, resampled);
+        }));
+    }
+
+    /**
+     * Runs steps on rows in the given state, as {@code 'execute'} does, but on the given rows
+     *   instead of a source.
+     *
+     * @return The rows that leave the steps.
+     */
+    private static List<TypedEObject> run(final InterpreterState state, final List<Step> steps,
+                                          final List<TypedEObject> rows) {
+        if(steps.isEmpty()) {
+            return rows;
+        }
+
+        final PipelineComposite composite = new PipelineInstantiator(state.getSpace(), state)
+                .stepsToComposite(steps);
+        composite.setContext(state);
+        PipelineValues.of(state).beginExecution();
+
+        final List<TypedEObject> result = new StreamExecutor().execute(composite, rows);
+        composite.close();
+
+        return result;
+    }
+
+    /**
+     * Creates the scheme of an instance of {@code 'resampling-scheme'}.
+     */
+    private ResamplingScheme schemeOf(final InterpreterState context, final Instance scheme) {
+        final String name = scheme.getDefinition().getName();
+
+        return switch(name) {
+            case KFoldCrossValidation.NAME -> new KFoldCrossValidation(integer(context, scheme, "k"),
+                                                                       streamOf(STREAM + name, scheme));
+            case LeaveOneOutCrossValidation.NAME -> new LeaveOneOutCrossValidation();
+            case Bootstrap.NAME -> new Bootstrap(integer(context, scheme, "repetitions"),
+                                                 streamOf(STREAM + name, scheme));
+            case BlockCrossValidation.NAME -> {
+                final Instance blocks = (Instance) value(context, scheme, "blocks");
+
+                yield new BlockCrossValidation(blocksOf(context, blocks));
+            }
+            default -> throw new IllegalArgumentException("Unknown resampling scheme '" + name + "'.");
+        };
+    }
+
+    /**
+     * @return A state that holds only the program variables of the program of
+     *   {@code specify gof}.
+     */
+    private static InterpreterState stateOf(final InterpreterState context, final ModelFunction goodnessOfFit) {
+        final InterpreterState state = new InterpreterState();
+        state.setSpace(context.getSpace());
+        ((Program) goodnessOfFit.eContainer()).getVariables()
+                                              .forEach(variable -> state.put(variable, variable));
+
+        return state;
+    }
+
+    private static List<Step> steps(final List<?> values) {
+        return values.stream()
+                     .map(value -> {
+                         if(!(value instanceof Step step)) {
+                             throw new IllegalArgumentException("'resample' expects steps, e.g. pipeline "
+                                                                + "'validation', but got " + value + ".");
+                         }
+                         return step;
+                     })
+                     .toList();
+    }
+
+    /**
+     * @param name The name of the stream of the scheme or block definition.
+     * @param instance Its instance in the parsed MLL file, the built-in function has no runtime
+     *   configuration.
+     * @return The random stream of this instance ({@link RandomService#streamName}), so two
+     *   schemes of one kind in one pipeline draw different numbers. A statement added before
+     *   the instance changes its path and so the numbers of a seed.
+     */
+    private RandomGenerator streamOf(final String name, final Instance instance) {
+        final String streamName = RandomService.streamName(name, instance);
+
+        return random.random(streamName);
+    }
+
+    private static String text(final OptionalDouble value) {
+        return value.isPresent() ? Double.toString(value.getAsDouble()) : "undefined";
+    }
+
+    /**
+     * @return The evaluated value of an attribute of an instance. An attribute of type {@code int} cuts the
+     *   fraction of a division of integers.
+     */
+    static Object value(final InterpreterState context, final Instance instance, final String attribute) {
+        final Attribute value = instance.findAttribute(attribute);
+        if(value == null) {
+            throw new IllegalArgumentException("'" + instance.getDefinition().getName() + "' needs '" + attribute
+                                               + "'.");
+        }
+
+        return new ExpressionInterpreter(context).execute(value.getValue(), value.getDefinition().getType());
+    }
+
+    /**
+     * The held-out rows of one part, or of all parts, that leave the assessment steps, and the
+     *   predictions of the part's model for them.
+     *
+     * @param rows The rows.
+     * @param predictions The actual and predicted values of the rows per output feature.
+     */
+    record Assessed(List<TypedEObject> rows, Map<EStructuralFeature, PredictedValues> predictions) {
+        /**
+         * @return The rows and predictions of all parts, one part after the other.
+         */
+        static Assessed pool(final List<Assessed> parts) {
+            return new Assessed(parts.stream().flatMap(part -> part.rows().stream()).toList(),
+                                PredictedValues.pool(parts.stream().map(Assessed::predictions).toList()));
+        }
     }
 }

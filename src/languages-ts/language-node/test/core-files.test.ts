@@ -1,7 +1,5 @@
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
 import { createEvoalServices, isModule, pathOf, type EvoalServices, type Import } from '@evoal/language';
@@ -10,14 +8,10 @@ import { URI, type LangiumDocument, type Reference } from 'langium';
 import { NodeFileSystem } from 'langium/node';
 import { describe, expect, test } from 'vitest';
 
-import { describeModel, loadModels } from '../../language/test/exported-models.js';
+import { describeModel, featuresOutOfBounds, loadModels } from '../../language/test/exported-models.js';
 import { createDefinitionSource } from '../src/index.js';
 import { ERRORS_ON_PURPOSE, LINEAR_DECREASE_TEST, SWARM_BOUNDS_TEST, WRAPPERS_TEST } from './errors-on-purpose.js';
-
-/** The URL of the repository, four folders above this file. */
-const REPOSITORY_URL = new URL('../../../../', import.meta.url);
-
-const REPOSITORY = fileURLToPath(REPOSITORY_URL);
+import { DSL_FILES, RELEASE_SEARCH_PATH, REPOSITORY } from './repository.js';
 
 /** The DSL files of `de.evoal.core.junit` that its tests read. */
 const JUNIT_DSL = 'src/evoal/core/de.evoal.core.junit/src/test/resources/de/evoal/core/junit/dsl';
@@ -54,11 +48,7 @@ const UNLINKED_NAMES_ON_PURPOSE: ReadonlyMap<string, UnlinkedName> = new Map([
     [`${JUNIT_DSL}/linking/linking.ddl`, { name: 'unknown', reason: UNKNOWN_NAMES }],
     [`${JUNIT_DSL}/linking/linking.ol`, { name: 'unknown', reason: UNKNOWN_NAMES }],
     [`${JUNIT_DSL}/linking/linking.generator`, { name: 'unknown', reason: UNKNOWN_NAMES }],
-    [`${JUNIT_DSL}/linking/linking.mll`, { name: 'unknown', reason: UNKNOWN_NAMES }],
-    [`${OPTIMISATION_API_TEST}/imported/unresolved.ol`, {
-        name: 'nonexistent',
-        reason: 'a problem that links to nothing on purpose, for the error message that ProblemOfTest checks'
-    }]
+    [`${JUNIT_DSL}/linking/linking.mll`, { name: 'unknown', reason: UNKNOWN_NAMES }]
 ]);
 
 /** The severity of an error in LSP. */
@@ -109,21 +99,19 @@ const MISMATCHED_MODULE_NAME = 'The filename is expected to be ';
 /** The folder of an example or a regression, e.g. `…/src/main/examples/ea-basic`. */
 const RUN_FOLDER = /^(.*\/src\/(main\/examples|test\/regressions)\/[^/]+)\//;
 
+/**
+ * The folder of the files of an exported folder of the Java tests, e.g. `…/exported/ddl-imports/input`, which is the
+ *   working folder of its export (`ci/export-test-models.sh`).
+ */
+const EXPORTED_INPUT_FOLDER = /^(.*\/exported\/[^/]+\/input)\//;
+
 /** The folder of resources of a module or a plugin, e.g. `…/src/main/resources`. */
 const RESOURCES_FOLDER = /^(src\/evoal\/.*\/src\/(main|test)\/resources)\//;
-
-/** The folder of main resources, the root of the paths of the DL files in a jar of a release. */
-const MAIN_RESOURCES_FOLDER = /^(.*\/src\/main\/resources)\//;
 
 /** The imports of files that an example generates, by the folder of the example. */
 const GENERATED_IMPORTS: ReadonlyMap<string, string[]> = new Map([
     ['src/evoal/plugins/de.evoal.generator.main/src/main/examples/correlation-estimation', ['estimated-correlations']]
 ]);
-
-const dslFiles = execFileSync('git', ['ls-files', '--', '*.dl', '*.ddl', '*.ol', '*.generator', '*.mll'],
-                              { cwd: REPOSITORY, encoding: 'utf-8' })
-    .split('\n')
-    .filter(file => file !== '');
 
 /** The files with a name that links to nothing on purpose, with the name. */
 const unlinkedOnPurpose = [...UNLINKED_NAMES_ON_PURPOSE].map(([file, unlinked]) => [file, unlinked.name]);
@@ -136,20 +124,12 @@ function failsOnPurpose(file: string): boolean {
 }
 
 /**
- * The search path of the jars of a release: the folders of main resources of the modules and
- *   plugins, since the CI job has the source tree only.
- */
-const searchPath = dslFiles.map(file => file.match(MAIN_RESOURCES_FOLDER)?.[1])
-                           .filter(folder => folder !== undefined)
-                           .filter((folder, index, folders) => folders.indexOf(folder) === index)
-                           .map(folder => join(REPOSITORY, folder));
-
-/**
  * The files to check, by the workspace folder in which they are opened: each example and regression
- *   with its folder, every other DSL file with its folder of resources.
+ *   with its folder, the files of an exported folder of the Java tests with their working folder, every other
+ *   DSL file with its folder of resources.
  */
-const filesByWorkspaceFolder = dslFiles.filter(file => !failsOnPurpose(file))
-                                       .reduce(addToWorkspaceFolder, new Map<string, string[]>());
+const filesByWorkspaceFolder = DSL_FILES.filter(file => !failsOnPurpose(file))
+                                        .reduce(addToWorkspaceFolder, new Map<string, string[]>());
 
 /**
  * Adds the file to the files of its workspace folder.
@@ -166,12 +146,14 @@ function addToWorkspaceFolder(groups: Map<string, string[]>, file: string): Map<
 
 /**
  * @returns The workspace folder in which the file is opened: the folder of its example or regression,
- *   otherwise its folder of resources.
+ *   the working folder of its export, otherwise its folder of resources.
  * @throws Error If the file is in no example, regression or folder of resources, so that no DSL
  *   file is left out of the test unnoticed.
  */
 function workspaceFolderOf(file: string): string {
-    const folder = file.match(RUN_FOLDER)?.[1] ?? file.match(RESOURCES_FOLDER)?.[1];
+    const folder = file.match(RUN_FOLDER)?.[1]
+                   ?? file.match(EXPORTED_INPUT_FOLDER)?.[1]
+                   ?? file.match(RESOURCES_FOLDER)?.[1];
     if(folder === undefined) {
         throw new Error(`The DSL file ${file} is in no example, regression or folder of resources.`);
     }
@@ -186,7 +168,7 @@ function workspaceFolderOf(file: string): string {
  */
 function servicesFor(workspaceFolder: string): EvoalServices {
     const workspaceFolders = [join(REPOSITORY, workspaceFolder)];
-    const source = createDefinitionSource({ workspaceFolders, folders: searchPath });
+    const source = createDefinitionSource({ workspaceFolders, folders: RELEASE_SEARCH_PATH });
 
     return createEvoalServices({ ...NodeFileSystem, definitionSource: source });
 }
@@ -311,6 +293,24 @@ async function exportProblemOf(services: EvoalServices, document: LangiumDocumen
 }
 
 /**
+ * Exports the document with the files that it imports, loads the XMI again and checks the number of values of each
+ *   feature against the bounds of the metamodels.
+ *
+ * @returns The features whose values are outside their bounds, with the file, e.g.
+ *   `search.ol //@types.0 ClassDefinition name: 0 values, but the bounds are 1..1`.
+ */
+async function featuresOutOfBoundsIn(services: EvoalServices, document: LangiumDocument): Promise<string[]> {
+    const models = await exportModels(document, services.shared.imports.ImportedModules);
+    const loaded = await loadModels(models);
+
+    return loaded.flatMap((root, index) => {
+        const file = relative(REPOSITORY, models[index].uri.fsPath);
+
+        return featuresOutOfBounds(root).map(problem => `${file} ${problem}`);
+    });
+}
+
+/**
  * @returns The problems of {@link exportProblemOf} for the generated files that the document imports.
  */
 function missingFilesOf(document: LangiumDocument, generatedImports: string[]): string[] {
@@ -385,14 +385,36 @@ describe('given the models of the DSL files of core', () => {
         // then
         expect(problems).toEqual(missingFiles);
     });
+
+    // A run checked each loaded model with EMF's Diagnostician (XtextResourceValidator) until it read its
+    // configuration through evoal-lang. Its rule for the number of values of a feature, e.g. a required feature that
+    // is not set, has no Langium check: the grammars give each required feature a value. This test shows it for the
+    // examples, the regressions and the DSL files of the modules, plugins and tests.
+    test.each([...filesByWorkspaceFolder])('in %s each feature of each model has a number of values within its bounds',
+                                           async (folder, files) => {
+        // given
+        const services = servicesFor(folder);
+        const documents = await build(services, files);
+        const generatedImports = GENERATED_IMPORTS.get(folder) ?? [];
+        const exported = documents.filter(document => missingFilesOf(document, generatedImports).length === 0);
+
+        // when
+        const problems: string[] = [];
+        for(const document of exported) {
+            problems.push(...await featuresOutOfBoundsIn(services, document));
+        }
+
+        // then
+        expect(problems).toEqual([]);
+    });
 });
 
 describe('given the folders of incomplete test configurations', () => {
     test.each([...INCOMPLETE_CONFIGURATIONS])('%s leaves out values on purpose: %s',
                                               async (incompleteFolder, reason) => {
         // given
-        const files = dslFiles.filter(file => file.startsWith(`${incompleteFolder}/`))
-                              .filter(file => !failsOnPurpose(file));
+        const files = DSL_FILES.filter(file => file.startsWith(`${incompleteFolder}/`))
+                               .filter(file => !failsOnPurpose(file));
         const services = servicesFor(workspaceFolderOf(files[0]));
 
         // when

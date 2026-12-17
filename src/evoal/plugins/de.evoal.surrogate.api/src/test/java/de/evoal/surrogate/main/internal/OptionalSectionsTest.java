@@ -38,7 +38,6 @@ import de.evoal.core.api.dynamic.ModelTransformer;
 import de.evoal.core.api.interpreter.ExpressionInterpreter;
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.core.api.interpreter.ProgramExecutionSwitch;
-import de.evoal.core.api.validation.components.MetaValidationComponent;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
@@ -60,7 +59,6 @@ import de.evoal.pipeline.api.model.PipelineComposite;
 import de.evoal.pipeline.api.model.PipelineSource;
 import de.evoal.pipeline.impl.internal.PipelineInstantiator;
 
-import de.evoal.surrogate.main.cdi.MachineLearningModuleLoader;
 
 /**
  * The sections {@code validation}, {@code preparation} and {@code gof} of a machine-learning
@@ -275,11 +273,8 @@ public class OptionalSectionsTest {
 
             // when
             final MachineLearningModule testModule = LanguageHelper.parse("test.mll", text);
-            final MachineLearningModule evoalModule = new MachineLearningModuleLoader() {
-                {
-                    validator = Mockito.mock(MetaValidationComponent.class);
-                }
-            }.load(file.toString());
+            // a run loads the file through evoal-lang, the test parses it with Xtext until Xtext goes (W10)
+            final MachineLearningModule evoalModule = LanguageHelper.loadFromFile(file);
 
             // then
             Assertions.assertEquals(List.of(), evoalModule.eResource().getErrors());

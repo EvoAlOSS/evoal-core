@@ -34,12 +34,28 @@ export const IMPORT_EXTENSIONS: ReadonlyMap<string, string> = new Map([
  *   is unknown.
  */
 export function pathOf(importStatement: Import): string | undefined {
-    const extension = IMPORT_EXTENSIONS.get(importStatement.language);
-    if(extension === undefined || !importStatement.importedNamespace) {
+    if(!importStatement.importedNamespace) {
         return undefined;
     }
 
-    const folders = importStatement.importedNamespace.replaceAll('.', '/');
+    return pathOfModule(importStatement.importedNamespace, importStatement.language);
+}
+
+/**
+ * @param name The name of a module, e.g. `de.evoal.core.math`.
+ * @param language The language of an import of the module, one of the keys of {@link IMPORT_EXTENSIONS}.
+ * @returns The path of the module's file, e.g. `de/evoal/core/math.dl`, or `undefined` if the language is
+ *   unknown.
+ */
+export function pathOfModule(name: string): string;
+export function pathOfModule(name: string, language: string): string | undefined;
+export function pathOfModule(name: string, language = 'definitions'): string | undefined {
+    const extension = IMPORT_EXTENSIONS.get(language);
+    if(extension === undefined) {
+        return undefined;
+    }
+
+    const folders = name.replaceAll('.', '/');
 
     return `${folders}.${extension}`;
 }

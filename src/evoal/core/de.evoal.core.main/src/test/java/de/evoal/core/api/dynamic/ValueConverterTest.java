@@ -21,8 +21,10 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
 import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.Instance;
@@ -32,7 +34,11 @@ import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
 import de.evoal.languages.v202704.base.expressions.SiPrefix;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
+import de.evoal.languages.v202704.base.types.ArrayType;
 import de.evoal.languages.v202704.base.types.EnumDefinitionReference;
+import de.evoal.languages.v202704.base.types.TypesFactory;
+import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.languages.v202704.dl.DlFactory;
 
 public class ValueConverterTest {
     private static EAttribute attribute(final EClassifier type) {
@@ -79,6 +85,89 @@ public class ValueConverterTest {
         quotient.getOperands().add(integer(divisor));
 
         return quotient;
+    }
+
+    @Nested
+    @DisplayName("given an attribute of type array array int")
+    public class GivenAnArrayOfArraysOfInt {
+        /**
+         * The DL module with {@code type 'counter' { 'counts' : array array int; }}.
+         */
+        private final ClassDefinition counter = counterType();
+
+        @Test
+        public void aDefaultIsCutAsAValue() throws ReflectiveOperationException {
+            // given
+            counter.findAttribute("counts").setInitialisation(arrayOf(arrayOf(quotient(9, 4))));
+            final ValueConverter converter = converterWith(new DynamicEClassProvider());
+
+            // when
+            final EObject object = (EObject) converter.convert(instanceOf(counter));
+
+            // then
+            Assertions.assertEquals(List.of(List.of(2)), countsOf(object));
+        }
+
+        /**
+         * @return {@code [values...]}.
+         */
+        private static ArrayExpression arrayOf(final Expression... values) {
+            final ArrayExpression array = ExpressionsFactory.eINSTANCE.createArrayExpression();
+            array.getValues().addAll(List.of(values));
+
+            return array;
+        }
+
+        /**
+         * @return {@code type 'counter' { 'counts' : array array int; }} in a module of its own.
+         */
+        private static ClassDefinition counterType() {
+            final DefinitionModule module = DlFactory.eINSTANCE.createDefinitionModule();
+            module.setName("com.example.counting");
+            final ClassDefinition type = DefinitionsFactory.eINSTANCE.createClassDefinition();
+            type.setName("counter");
+            module.getTypes().add(type);
+
+            final ArrayType inner = TypesFactory.eINSTANCE.createArrayType();
+            inner.setElements(TypesFactory.eINSTANCE.createIntType());
+            final ArrayType outer = TypesFactory.eINSTANCE.createArrayType();
+            outer.setElements(inner);
+            final AttributeDefinition counts = DefinitionsFactory.eINSTANCE.createAttributeDefinition();
+            counts.setName("counts");
+            counts.setType(outer);
+            type.getAttributes().add(counts);
+
+            return type;
+        }
+
+        /**
+         * @return The values of each inner array of the attribute {@code counts} of the object.
+         */
+        private static List<List<Object>> countsOf(final EObject object) {
+            final EStructuralFeature counts = object.eClass().getEStructuralFeature("counts");
+
+            return ((List<?>) object.eGet(counts)).stream()
+                                                  .map(EObject.class::cast)
+                                                  .map(DynamicArrays::valuesOf)
+                                                  .toList();
+        }
+
+        @Test
+        public void theFractionOfEachQuotientOfIntegersIsCut() throws ReflectiveOperationException {
+            // given
+            final Attribute counts = ExpressionsFactory.eINSTANCE.createAttribute();
+            counts.setDefinition(counter.findAttribute("counts"));
+            counts.setValue(arrayOf(arrayOf(quotient(5, 2), integer(1)), arrayOf(quotient(-7, 2))));
+            final Instance instance = instanceOf(counter);
+            instance.getAttributes().add(counts);
+            final ValueConverter converter = converterWith(new DynamicEClassProvider());
+
+            // when
+            final EObject object = (EObject) converter.convert(instance);
+
+            // then
+            Assertions.assertEquals(List.of(List.of(2, 1), List.of(-3)), countsOf(object));
+        }
     }
 
     @Nested
@@ -146,16 +235,15 @@ public class ValueConverterTest {
                 .setTargetType(attribute(EcorePackage.Literals.EINT));
 
         @Test
-        public void aFractionalQuotientIsRejected() {
+        public void theFractionOfAQuotientOfIntegersIsCut() {
             // given
             final MultiplyDivideModuloExpression quotient = quotient(7, 2);
 
             // when
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                                                                       () -> converter.convert(quotient));
+            final Object value = converter.convert(quotient);
 
             // then
-            Assertions.assertTrue(e.getMessage().contains("'value'"), e.getMessage());
+            Assertions.assertEquals(3, value);
         }
 
         @Test

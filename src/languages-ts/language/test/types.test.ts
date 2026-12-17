@@ -1,5 +1,7 @@
+import { URI } from 'langium';
 import { beforeAll, describe, expect, test } from 'vitest';
 
+import { JAR_SCHEME, type DefinitionFile } from '../src/definition-source.js';
 import { typeOf, type EvoalType } from '../src/types/index.js';
 import { describeEvaluation, evaluate, expressionOf } from './expressions.js';
 import { describeDiagnostic, Workspace } from './workspace.js';
@@ -259,13 +261,17 @@ describe('given values of attributes', () => {
         ['ints', "'names'", 'an array, but each element is a string'],
         // the messages of Java's AttributeTypeValidator
         ['m', "'stopper' {}", "an instance of 'mover', but 'stopper' is not a subtype of it"],
+        ['movers', "['fast-mover' {}, 'stopper' {}]", "an instance of 'mover', but 'stopper' is not a subtype of it"],
         ['m', '"a"', 'an instance of \'mover\', but the value is the string "a"'],
         ['m', '1', "an instance of 'mover', but the value is a number"],
         ['m', 'true', "an instance of 'mover', but the value is a boolean"],
         ['m', '[]', "an instance of 'mover', but the value is an array"],
         ['c', "'size.small'", "a literal of the enum 'colour', but 'small' is a literal of 'size'"],
         ['c', "'stopper' {}", "a literal of the enum 'colour', but the value is an instance of 'stopper'"],
-        ['c', '"red"', 'a literal of the enum \'colour\', but the value is the string "red"']
+        ['c', '"red"', 'a literal of the enum \'colour\', but the value is the string "red"'],
+        ['c', '1', "a literal of the enum 'colour', but the value is a number"],
+        ['c', 'true', "a literal of the enum 'colour', but the value is a boolean"],
+        ['c', '[]', "a literal of the enum 'colour', but the value is an array"]
     ])("'%s' rejects %s", async (attribute, value, message) => {
         // when
         const diagnostics = await attributeDiagnostics(attribute, value);
@@ -285,49 +291,100 @@ describe('given values of attributes', () => {
             "error: 'grid' expects a real, but the value is a boolean."
         ]);
     });
+
+    test('an instance of another type in an array of instances is an error at the element', async () => {
+        // given
+        const text = `
+            import "definitions" from 'de.x.types';
+            module 'test' {
+                const instance 'holder' 'h' := 'holder' { 'movers' := ['fast-mover' {}, 'stopper' {}]; };
+            }`;
+        const path = 'array-element/test.dl';
+
+        // when
+        const diagnostics = await workspace.write({ [path]: text }).validate(path);
+
+        // then
+        const line = text.split('\n')[3];
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0].range.start).toEqual({ line: 3, character: line.indexOf("'stopper'") });
+    });
+
+    test('a type whose module is loaded from a folder and from a jar counts as the same type', async () => {
+        // given
+        const base = "module 'de.x.base' { abstract type 'mover' {} type 'holder' { 'm' : instance 'mover'; } }";
+        const fast = "import \"definitions\" from 'de.x.base';"
+                     + " module 'de.x.fast' { type 'fast-mover' extends 'mover' {} }";
+        const inFolders = new Workspace().write({
+            'de/x/base.dl': base,
+            'use.dl': `
+                import "definitions" from 'de.x.base';
+                import "definitions" from 'de.x.fast';
+                module 'use' { const instance 'holder' 'h' := 'holder' { 'm' := 'fast-mover' {}; }; }`
+        });
+        const folderSource = inFolders.sourceIn('');
+        const jarFiles = new Map([['de/x/base.dl', base], ['de/x/fast.dl', fast]]);
+        const jarUriOf = (path: string) => URI.from({ scheme: JAR_SCHEME, path: `/core.jar!${path}` });
+        const { DocumentBuilder, LangiumDocumentFactory, LangiumDocuments } = inFolders.services.shared.workspace;
+        // the jar has both modules: its files find their imports in it, every other file finds 'de.x.base' in the
+        // folder
+        await DocumentBuilder.replaceDefinitionSource({
+            async find(path: string, importer: URI): Promise<DefinitionFile | undefined> {
+                const text = jarFiles.get(path);
+                const isInJar = text !== undefined && (path === 'de/x/fast.dl' || importer.scheme === JAR_SCHEME);
+
+                return isInJar ? { uri: jarUriOf(path), text: async () => text } : folderSource.find(path, importer);
+            }
+        });
+        const fastInJar = LangiumDocumentFactory.fromString(fast, jarUriOf('de/x/fast.dl'));
+        LangiumDocuments.addDocument(fastInJar);
+        await DocumentBuilder.build([fastInJar]);
+
+        // when
+        const diagnostics = await inFolders.validate('use.dl');
+
+        // then
+        const bases = LangiumDocuments.all
+                                      .filter(document => document.uri.path.endsWith('de/x/base.dl'))
+                                      .map(document => document.uri.scheme)
+                                      .toArray();
+        expect(bases.toSorted()).toEqual([JAR_SCHEME, 'file']);
+        expect(diagnostics.map(describeDiagnostic)).toEqual([]);
+    });
 });
 
 describe('given a division where an int is expected', () => {
-    const runStops = 'EvoAl does not cut it yet: a run stops at a fraction.';
-
     test.each([
-        ['5 / 2', '2.5 is cut to 2'],
-        ['-5 / 2', '-2.5 is cut to -2'],
-        ["'three' / 2", '1.5 is cut to 1'],
-        ['1 / 2 + 1', '1.5 is cut to 1']
-    ])('the lost fraction of %s is an information', async (value, expected) => {
+        ['5 / 2'],
+        ['-5 / 2'],
+        ["'three' / 2"],
+        ['1 / 2 + 1']
+    ])('the fraction of %s is cut, as in a run, without a message', async value => {
         // when
         const diagnostics = await attributeDiagnostics('i', value);
 
         // then
-        expect(diagnostics).toEqual([
-            `information: 'i' expects an int, so the fraction of ${expected}. ${runStops}`
-        ]);
+        expect(diagnostics).toEqual([]);
     });
 
-    test('a fraction that is only known during the run is an information', async () => {
+    test('a fraction that is only known during the run is cut without a message', async () => {
         // when
         const diagnostics = await statementDiagnostics(
             "for 'n' in [1 to 8 increment by 1] begin write \"a.csv\" with 'n' / 4 samples from executing ['p']; end");
 
         // then
-        expect(diagnostics).toEqual([
-            `information: The number of samples expects an int, so a fraction of the division is cut. ${runStops}`
-        ]);
+        expect(diagnostics).toEqual([]);
     });
 
     test.each([
-        ["const int 'c' := 5 / 2;", '2.5 is cut to 2'],
-        ["const array int 'c' := [4 / 2, 3 / 2];", '1.5 is cut to 1']
-    ])('a run goes on with the fraction of %s', async (text, expected) => {
+        ["const int 'c' := 5 / 2;"],
+        ["const array int 'c' := [4 / 2, 3 / 2];"]
+    ])('the constant of %s is cut without a message', async text => {
         // when
         const diagnostics = await definitionDiagnostics(text);
 
         // then
-        expect(diagnostics).toEqual([
-            `information: 'c' expects an int, so the fraction of ${expected}. `
-            + 'EvoAl does not cut it yet: a run uses the constant with its fraction.'
-        ]);
+        expect(diagnostics).toEqual([]);
     });
 
     test('a division of a name that links to nothing is no information', async () => {

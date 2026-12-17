@@ -36,8 +36,8 @@ public abstract class ValidationComponent<T extends Validator> {
 
     /**
      * @return The simple class name of a validator without the suffix of a CDI client proxy,
-     *   e.g. {@code AttributeExistsValidator} for
-     *   {@code AttributeExistsValidator$Proxy$_$$_WeldClientProxy}.
+     *   e.g. {@code ConstraintValidator} for
+     *   {@code ConstraintValidator$Proxy$_$$_WeldClientProxy}.
      */
     private static String nameOf(final Validator validator) {
         final String name = validator.getClass().getSimpleName();

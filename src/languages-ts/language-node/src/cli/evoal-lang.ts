@@ -1,8 +1,8 @@
-import { createEvoalServices } from '@evoal/language';
+import { createEvoalServices, firstOf, pathOfModule, type DefinitionSource } from '@evoal/language';
 import { exportModels } from '@evoal/language/export';
-import { URI } from 'langium';
+import { URI, type LangiumDocument, type LangiumSharedCoreServices } from 'langium';
 
-import { createDefinitionSourceWith } from '../definition-sources.js';
+import { createDefinitionSourceWith, createJarSource } from '../definition-sources.js';
 import { EvoalFileSystemProvider } from '../file-system.js';
 import { scanInstallation } from '../installation.js';
 import { ArgumentError, argumentsOf, HELP, USAGE } from './arguments.js';
@@ -22,7 +22,8 @@ export const EXIT_CODES = {
 } as const;
 
 /**
- * Checks a configuration and the files that it imports, or exports their models, as the arguments say.
+ * Checks a configuration and the files that it imports, or exports their models, as the arguments say. The
+ *   DL modules of `--module` are checked or exported with it, before it.
  *   Prints the errors and warnings on the standard output, and wrong arguments and the files of the
  *   installation at which a run stops (see {@link scanInstallation}) on the standard error. With
  *   {@link HELP} among the arguments, it only prints the {@link USAGE} on the standard output.
@@ -58,23 +59,22 @@ export async function runEvoalLang(args: readonly string[]): Promise<number> {
  * @throws ArgumentError If the arguments are wrong.
  */
 async function run(args: readonly string[]): Promise<number> {
-    const { file, home, output, searchPath } = await argumentsOf(args);
+    const { file, home, output, searchPath, jars, modules } = await argumentsOf(args);
     const scan = home === undefined ? undefined : scanInstallation(home);
     scan?.problems.forEach(problem => console.error(`evoal-lang: ${problem}`));
     const scanOf = (installation: string) => scan ?? scanInstallation(installation);
     // every folder is absolute, so a file outside the current folder has the same search path
-    const definitionSource = createDefinitionSourceWith({ folders: [...searchPath], home }, scanOf);
+    const searchPathSource = createDefinitionSourceWith({ folders: [...searchPath], home }, scanOf);
+    // the jars of --jar are read at the same time, as those of --home, and asked in their order
+    const definitionSource = firstOf(searchPathSource, createJarSource(jars));
     const { shared } = createEvoalServices({
         fileSystemProvider: () => new EvoalFileSystemProvider(),
         definitionSource
     });
-    const uri = URI.file(file);
-    if(!shared.ServiceRegistry.hasServices(uri)) {
-        throw new ArgumentError(`The file ${file} has no extension of EvoAl's languages.`);
-    }
-
-    const configuration = await shared.workspace.LangiumDocuments.getOrCreateDocument(uri);
-    await shared.workspace.DocumentBuilder.build([configuration], { validation: true });
+    const moduleDocuments = await documentsOfModules(modules, definitionSource, shared);
+    const configuration = file === undefined ? [] : [await documentOfFile(file, shared)];
+    const roots = [...moduleDocuments, ...configuration];
+    await shared.workspace.DocumentBuilder.build(roots, { validation: true });
     const messages = messagesOf(shared.workspace.LangiumDocuments.all.toArray());
     messages.map(describeMessage).forEach(message => console.log(message));
     if(messages.some(({ severity }) => severity === 'error')) {
@@ -82,9 +82,57 @@ async function run(args: readonly string[]): Promise<number> {
     }
 
     if(output !== undefined) {
-        const models = await exportModels(configuration, shared.imports.ImportedModules);
+        const models = await exportModels(roots, shared.imports.ImportedModules);
         await writeExportedFolder(models, output);
     }
 
     return EXIT_CODES.success;
+}
+
+/**
+ * @returns The document of the configuration.
+ * @throws ArgumentError If the file has no extension of EvoAl's languages.
+ */
+async function documentOfFile(file: string, shared: LangiumSharedCoreServices): Promise<LangiumDocument> {
+    const uri = URI.file(file);
+    if(!shared.ServiceRegistry.hasServices(uri)) {
+        throw new ArgumentError(`The file ${file} has no extension of EvoAl's languages.`);
+    }
+
+    return shared.workspace.LangiumDocuments.getOrCreateDocument(uri);
+}
+
+/**
+ * Finds the DL files of the modules as an import of a file in the current folder finds them, e.g.
+ *   `de/evoal/core/math.dl` for `de.evoal.core.math`, and adds their documents.
+ *
+ * @param modules The names of the modules, each once in the result.
+ * @returns The documents of the modules, in the order of the names.
+ * @throws ArgumentError If the file of a module is not found.
+ */
+async function documentsOfModules(modules: readonly string[],
+                                  definitionSource: DefinitionSource,
+                                  shared: LangiumSharedCoreServices): Promise<LangiumDocument[]> {
+    const importer = URI.file(process.cwd());
+    const documents = new Map<string, LangiumDocument>();
+    for(const name of modules) {
+        const path = pathOfModule(name);
+        const found = await definitionSource.find(path, importer);
+        if(found === undefined) {
+            // A run recognises this wording in standard error with the pattern NOT_FOUND of DefinitionModules.java
+            //   (core.main, de.evoal.core.api.languages) and names the module as not found. A change of the
+            //   wording needs a change there, the test 'a module that is not found is named' pins it.
+            throw new ArgumentError(`The module ${name} of --module is not found: no folder and no jar has ${path}.`);
+        }
+
+        const key = found.uri.toString();
+        if(!documents.has(key)) {
+            const text = await found.text();
+            const document = shared.workspace.LangiumDocumentFactory.fromString(text, found.uri);
+            shared.workspace.LangiumDocuments.addDocument(document);
+            documents.set(key, document);
+        }
+    }
+
+    return [...documents.values()];
 }

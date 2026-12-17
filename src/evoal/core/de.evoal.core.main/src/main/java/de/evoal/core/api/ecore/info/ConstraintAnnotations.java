@@ -69,28 +69,23 @@ public final class ConstraintAnnotations {
                           .toList();
     }
 
-    /**
-     * @return The value of the attribute of the annotation or, if it is not specified, its
-     *   default value, or {@code null} if it has neither.
-     *
-     * @param annotation The annotation.
-     * @param name The name of the attribute.
-     */
-    public static Object valueOf(final @NonNull Instance annotation, final @NonNull String name) {
-        final ConstantEvaluator evaluator = new ConstantEvaluator();
-
-        for(final Attribute attribute : annotation.getAttributes()) {
-            if(name.equals(attribute.getDefinition().getName())) {
-                return evaluator.doSwitch(attribute.getValue());
-            }
+    private static int boundOf(final Instance annotation) {
+        final Object bound = valueOf(annotation, "bound");
+        if(bound == null) {
+            throw new IllegalStateException("@" + annotation.getDefinition().getName() + " has no 'bound'.");
         }
 
-        final AttributeDefinition attribute = annotation.getDefinition().findAttribute(name);
-        if(attribute != null && attribute.getInitialisation() != null) {
-            return evaluator.doSwitch(attribute.getInitialisation());
+        return NumericConversions.toInteger(bound);
+    }
+
+    private static boolean isConstraintType(final Instance instance, final String moduleName, final String typeName) {
+        final ClassDefinition definition = instance.getDefinition();
+        if(definition == null || !typeName.equals(definition.getName())) {
+            return false;
         }
 
-        return null;
+        return definition.eContainer() instanceof Module module
+            && moduleName.equals(module.getName());
     }
 
     /**
@@ -129,30 +124,12 @@ public final class ConstraintAnnotations {
                                                   .distinct()
                                                   .toList();
         if(scales.size() > 1) {
-            throw new IllegalStateException("The attribute '" + attribute.getName() + "' has several scales: " + scales + ".");
+            throw new IllegalStateException("The attribute '" + attribute.getName() + "' has several scales: "
+                                            + scales + ".");
         }
 
         return scales.stream()
                      .findFirst();
-    }
-
-    private static int boundOf(final Instance annotation) {
-        final Object bound = valueOf(annotation, "bound");
-        if(bound == null) {
-            throw new IllegalStateException("@" + annotation.getDefinition().getName() + " has no 'bound'.");
-        }
-
-        return NumericConversions.toInteger(bound);
-    }
-
-    private static boolean isConstraintType(final Instance instance, final String moduleName, final String typeName) {
-        final ClassDefinition definition = instance.getDefinition();
-        if(definition == null || !typeName.equals(definition.getName())) {
-            return false;
-        }
-
-        return definition.eContainer() instanceof Module module
-            && moduleName.equals(module.getName());
     }
 
     private static ScaleType toScale(final Instance annotation) {
@@ -167,5 +144,29 @@ public final class ConstraintAnnotations {
         }
 
         return scale;
+    }
+
+    /**
+     * @return The value of the attribute of the annotation or, if it is not specified, its
+     *   default value, or {@code null} if it has neither.
+     *
+     * @param annotation The annotation.
+     * @param name The name of the attribute.
+     */
+    public static Object valueOf(final @NonNull Instance annotation, final @NonNull String name) {
+        final ConstantEvaluator evaluator = new ConstantEvaluator();
+
+        for(final Attribute attribute : annotation.getAttributes()) {
+            if(name.equals(attribute.getDefinition().getName())) {
+                return evaluator.evaluateAs(attribute.getValue(), attribute.getDefinition().getType());
+            }
+        }
+
+        final AttributeDefinition attribute = annotation.getDefinition().findAttribute(name);
+        if(attribute != null && attribute.getInitialisation() != null) {
+            return evaluator.evaluateAs(attribute.getInitialisation(), attribute.getType());
+        }
+
+        return null;
     }
 }

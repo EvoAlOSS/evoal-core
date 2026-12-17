@@ -178,7 +178,9 @@
     </build>
 
     <profiles>
-        <!-- Assembles the release and runs the regressions against it. -->
+        <!-- Assembles the release and runs the regressions against it. A run reads its configuration
+             through evoal-lang, so the release gets the bundle of evoal-lang (npm run bundle in
+             src/languages-ts) and the Node.js of this platform (ci/download-node.sh node-downloads). -->
         <profile>
             <id>regressions</id>
             <build>
@@ -199,6 +201,7 @@
                                     <workingDirectory>${evoal.regressions.root}</workingDirectory>
                                     <arguments>
                                         <argument>ci/create-release.sh</argument>
+                                        <argument>--with-node</argument>
                                     </arguments>
                                 </configuration>
                             </execution>

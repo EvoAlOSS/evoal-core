@@ -25,6 +25,8 @@ import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
+import de.evoal.languages.v202704.base.types.ArrayType;
+import de.evoal.languages.v202704.base.types.Type;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.languages.v202704.execution.CallStatement;
 
@@ -135,11 +137,12 @@ public final class PathEvaluator {
         }
 
         if(object instanceof Instance instance) {
-            final Optional<AttributeDefinition> attribute = instance.getDefinition()
-                                                                    .getAllAttributes()
-                                                                    .stream()
-                                                                    .filter(definition -> name.equals(definition.getName()))
-                                                                    .findFirst();
+            final Optional<AttributeDefinition> attribute
+                    = instance.getDefinition()
+                              .getAllAttributes()
+                              .stream()
+                              .filter(definition -> name.equals(definition.getName()))
+                              .findFirst();
             if(attribute.isPresent()) {
                 final AttributeDefinition definition = attribute.get();
 
@@ -156,9 +159,13 @@ public final class PathEvaluator {
         return valuesOf(holder, feature);
     }
 
-    private List<Object> constantOf(final Expression expression) {
+    /**
+     * @param type The declared type of the attribute with the expression, {@code null} for none: where an
+     *   {@code int} is expected, the fraction of a division of integers is cut.
+     */
+    private List<Object> constantOf(final Expression expression, final Type type) {
         try {
-            final Object value = constants.doSwitch(expression);
+            final Object value = constants.evaluateAs(expression, type);
 
             return value == null ? List.of() : List.of(value);
         } catch(final RuntimeException e) {
@@ -197,6 +204,13 @@ public final class PathEvaluator {
         return selection.stream()
                         .filter(node -> !(node instanceof EObject) || seen.add(node))
                         .toList();
+    }
+
+    /**
+     * @return The type of the elements of an array type, {@code null} for another type.
+     */
+    private static Type elementsOf(final Type type) {
+        return type instanceof ArrayType array ? array.getElements() : null;
     }
 
     /**
@@ -314,9 +328,10 @@ public final class PathEvaluator {
             return;
         }
 
-        final Optional<Path.TypeFilter> unknown = typeFiltersOf(path).stream()
-                                                                     .filter(filter -> !isTypeIn(resources, filter.typeName()))
-                                                                     .findFirst();
+        final Optional<Path.TypeFilter> unknown
+                = typeFiltersOf(path).stream()
+                                     .filter(filter -> !isTypeIn(resources, filter.typeName()))
+                                     .findFirst();
         if(unknown.isPresent()) {
             final Path.TypeFilter filter = unknown.get();
             throw new PathException(text, filter.offset(), "unknown type '" + filter.typeName() + "'");
@@ -331,14 +346,21 @@ public final class PathEvaluator {
     }
 
     private List<Object> toNodes(final Object value) {
+        return toNodes(value, null);
+    }
+
+    /**
+     * @param type The declared type of the attribute with the value, {@code null} for none.
+     */
+    private List<Object> toNodes(final Object value, final Type type) {
         return switch(value) {
             case Instance instance -> List.of(instance);
             case TypeDefinitionReference reference -> List.of(reference.getDefinition());
             case ArrayExpression array -> array.getValues()
                                      .stream()
-                                     .flatMap(element -> valuesOf(element).stream())
+                                     .flatMap(element -> valuesOf(element, elementsOf(type)).stream())
                                      .toList();
-            case Expression expression -> constantOf(expression);
+            case Expression expression -> constantOf(expression, type);
             default -> List.of(value);
         };
     }
@@ -362,10 +384,10 @@ public final class PathEvaluator {
     private List<Object> valueOf(final Instance instance, final AttributeDefinition attribute) {
         final Attribute value = instance.findAttribute(attribute);
         if(value != null) {
-            return valuesOf(value.getValue());
+            return valuesOf(value.getValue(), attribute.getType());
         }
 
-        return valuesOf(attribute.getInitialisation());
+        return valuesOf(attribute.getInitialisation(), attribute.getType());
     }
 
     private List<Object> valuesOf(final EObject object, final EStructuralFeature feature) {
@@ -378,11 +400,11 @@ public final class PathEvaluator {
                      .toList();
     }
 
-    private List<Object> valuesOf(final Expression expression) {
+    private List<Object> valuesOf(final Expression expression, final Type type) {
         if(expression == null) {
             return List.of();
         }
 
-        return toNodes(expression);
+        return toNodes(expression, type);
     }
 }

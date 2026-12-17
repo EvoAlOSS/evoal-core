@@ -17,6 +17,7 @@ import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.ComparisonExpression;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.Literal;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
@@ -29,6 +30,7 @@ import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.ValueReference;
 import de.evoal.languages.v202704.base.expressions.XorExpression;
+import de.evoal.languages.v202704.base.types.Type;
 import de.evoal.languages.v202704.base.expressions.util.ExpressionsSwitch;
 import de.evoal.languages.v202704.execution.NamedVariable;
 
@@ -36,7 +38,8 @@ import de.evoal.languages.v202704.execution.NamedVariable;
  * Evaluates expressions of the base language. Subclasses resolve references, such as the
  *   attributes of an instance or the values of a symbol table. The logical operators follow
  *   {@link LogicalOperations} and the comparisons {@link ComparisonOperations}, as in core's
- *   {@code ValueConverter}.
+ *   {@code ValueConverter}. A constant of type {@code int} cuts the fraction of a division of
+ *   integers ({@link IntDivisions}).
  */
 public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Object> {
     /**
@@ -91,6 +94,11 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
     @Override
     public Object caseAttribute(Attribute object) {
         throw new IllegalStateException("Not yet implemented");
+    }
+
+    @Override
+    public Object caseAttributeReference(final AttributeReference reference) {
+        throw new IllegalArgumentException("'self' can only be part of a constraint expression.");
     }
 
     @Override
@@ -182,7 +190,7 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
     public Object caseValueReference(final ValueReference object) {
         if(object instanceof ValueDefinitionReference reference) {
             if(reference.getDefinition() instanceof ConstantDefinition constant) {
-                return doSwitch(constant.getValue());
+                return evaluateAs(constant.getValue(), constant.getType());
             }
 
             if(reference.getDefinition() instanceof NamedVariable variable) {
@@ -205,12 +213,26 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
     }
 
     @Override
-    public Object caseAttributeReference(final AttributeReference reference) {
-        throw new IllegalArgumentException("'self' can only be part of a constraint expression.");
-    }
-
-    @Override
     public Object defaultCase(EObject object) {
         throw new IllegalStateException("Not yet implemented: " + object.eClass().getName());
+    }
+
+    /**
+     * @param expression The expression.
+     * @param type The type that the context declares, e.g. that of an attribute or a parameter,
+     *   {@code null} if it declares none.
+     * @return The value of the expression where the type is expected: where an {@code int} is
+     *   expected, the fraction of a division of integers is cut ({@link IntDivisions}).
+     */
+    public Object evaluateAs(final Expression expression, final Type type) {
+        return IntDivisions.evaluateAs(expression, type, this::doSwitch);
+    }
+
+    /**
+     * @return The value of the expression where an {@code int} is expected, see
+     *   {@link #evaluateAs(Expression, Type)}.
+     */
+    public Object evaluateAsInt(final Expression expression) {
+        return IntDivisions.evaluateAsInt(expression, this::doSwitch);
     }
 }

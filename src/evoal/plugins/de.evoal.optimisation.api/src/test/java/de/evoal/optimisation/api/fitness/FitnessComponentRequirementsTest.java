@@ -43,6 +43,9 @@ public class FitnessComponentRequirementsTest {
 
                 type free {}
 
+                @RequiresFitnessComponents { minimum := 5 / 2; }
+                type halved {}
+
                 def void function();
             }
             """;
@@ -174,6 +177,17 @@ public class FitnessComponentRequirementsTest {
             Assertions.assertDoesNotThrow(multipleWithThree);
             Assertions.assertDoesNotThrow(rangedWithTwo);
             Assertions.assertDoesNotThrow(rangedWithThree);
+        }
+
+        @Test
+        public void theFractionOfADivisionOfIntegersIsCut() {
+            // when
+            final Executable halvedWithTwo = () -> check(2, "halved");
+            final String message = rejectionOf("halved", 1);
+
+            // then
+            Assertions.assertDoesNotThrow(halvedWithTwo);
+            Assertions.assertTrue(message.startsWith("'halved' needs at least 2 fitness components"), message);
         }
 
         @Test

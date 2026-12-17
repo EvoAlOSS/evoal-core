@@ -44,15 +44,17 @@ export interface ExportedModel {
  * Translates the configuration and the files that it imports into models of the metamodels in XMI, which
  *   plain EMF loads.
  *
- * @param configuration The document of the configuration, which is built without errors.
+ * @param roots The document of the configuration, which is built without errors, or several such documents,
+ *   e.g. modules that a run loads by name.
  * @param importedModules The modules that the documents import.
- * @returns The models, each after those of the files that it imports, as far as cycles allow. The model of
- *   the configuration is the last one.
+ * @returns The models, each once and after those of the files that it imports, as far as cycles allow. The
+ *   model of the configuration is the last one. Of several documents, each comes after the models of the
+ *   documents before it, unless one of them imports it.
  * @throws Error If a name links to nothing or the file of an import is not found.
  */
-export async function exportModels(configuration: LangiumDocument,
+export async function exportModels(roots: LangiumDocument | readonly LangiumDocument[],
                                    importedModules: ImportedModules): Promise<ExportedModel[]> {
-    const files = filesOf(configuration, importedModules);
+    const files = filesOf(roots, importedModules);
     const names = new Map(files.map(({ document }, index) => [document, `${index}.xmi`]));
     const objects = translate(files.map(({ document }) => document.parseResult.value));
     const resourceSet = new ResourceSetImpl();

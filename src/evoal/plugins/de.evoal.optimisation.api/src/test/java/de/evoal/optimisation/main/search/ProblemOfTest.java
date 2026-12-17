@@ -111,22 +111,5 @@ public class ProblemOfTest {
                     message.contains("'de.evoal.optimisation.test.imported.problem' configures no algorithm");
             Assertions.assertTrue(namesTheModule, message);
         }
-
-        @Test
-        public void anUnresolvedProblemIsReportedWithItsNameAndTheModule() {
-            // given
-            final OptimisationModule module = LanguageHelper.loadFromClasspathAllowingErrors(FOLDER + "unresolved.ol");
-
-            // when
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> OptimisationConfigurationSetup.problemOf(module));
-
-            // then
-            final String message = e.getMessage();
-            final boolean namesTheProblem = message.contains("'nonexistent'");
-            final boolean namesTheModule = message.contains("'de.evoal.optimisation.test.imported.unresolved'");
-            Assertions.assertTrue(namesTheProblem, message);
-            Assertions.assertTrue(namesTheModule, message);
-        }
     }
 }

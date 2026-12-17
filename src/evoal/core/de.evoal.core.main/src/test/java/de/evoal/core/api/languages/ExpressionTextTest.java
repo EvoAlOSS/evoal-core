@@ -21,6 +21,23 @@ import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
 public class ExpressionTextTest {
     /**
+     * @return The first (outermost) expression of the parsed DDL text, e.g., an annotation.
+     */
+    private static Expression firstExpressionOf(final String text) {
+        final DataDescriptionModule module = LanguageHelper.parseAllowingErrors("test.ddl", text);
+        final Resource resource = module.eResource();
+
+        final TreeIterator<EObject> contents = resource.getAllContents();
+        while(contents.hasNext()) {
+            if(contents.next() instanceof Expression expression) {
+                return expression;
+            }
+        }
+
+        throw new IllegalStateException("The text has no expression.");
+    }
+
+    /**
      * @return The value of an attribute in a DDL text. Unresolved references do not matter here.
      */
     private static <T extends Expression> T valueOf(final String value, final Class<T> type) {
@@ -37,23 +54,6 @@ public class ExpressionTextTest {
                                                 .getValue();
 
         return Assertions.assertInstanceOf(type, expression);
-    }
-
-    /**
-     * @return The first (outermost) expression of the parsed DDL text, e.g., an annotation.
-     */
-    private static Expression firstExpressionOf(final String text) {
-        final DataDescriptionModule module = LanguageHelper.parseAllowingErrors("test.ddl", text);
-        final Resource resource = module.eResource();
-
-        final TreeIterator<EObject> contents = resource.getAllContents();
-        while(contents.hasNext()) {
-            if(contents.next() instanceof Expression expression) {
-                return expression;
-            }
-        }
-
-        throw new IllegalStateException("The text has no expression.");
     }
 
     @Nested
@@ -144,6 +144,29 @@ public class ExpressionTextTest {
             Assertions.assertEquals("2 * 3 + 4 ^ 5", textOfSum);
             Assertions.assertEquals("2 * 3", textOfLeft);
             Assertions.assertEquals("4 ^ 5", textOfRight);
+        }
+    }
+
+    @Nested
+    @DisplayName("given an expression of an export of evoal-lang")
+    public class GivenAnExportedExpression {
+        @Test
+        public void theTextIsTheTextOfTheExportAlsoIfThereIsANodeModel() {
+            // given
+            final Expression expression = firstExpressionOf("""
+                    module test {
+                        data:
+                            @Boundary { 'boundary' := 1; }
+                            quotient real data 'x';
+                    }
+                    """);
+            ExportedSources.attach(expression, 3, "the exported text");
+
+            // when
+            final String text = ExpressionText.of(expression);
+
+            // then
+            Assertions.assertEquals("the exported text", text);
         }
     }
 

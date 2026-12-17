@@ -250,7 +250,9 @@ describe('given a module', () => {
     test.each([
         ['de/x/y.dl', 'de.z.y', 'de/z/y.dl'],
         ['example/search.ddl', 'example', 'example.ddl'],
-        ['example/search.ol', 'example', 'example.ol']
+        ['example/search.ol', 'example', 'example.ol'],
+        ['example/search.mll', 'example', 'example.mll'],
+        ['example/search.generator', 'example', 'example.generator']
     ])('in %s the name %s is an error', async (path, name, expected) => {
         // when
         const diagnostics = await diagnosticsOf(path, `module '${name}' {}`);

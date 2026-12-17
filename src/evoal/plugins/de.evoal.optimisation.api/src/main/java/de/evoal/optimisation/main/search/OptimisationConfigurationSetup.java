@@ -15,8 +15,6 @@ import org.apache.commons.math3.util.Pair;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.xtext.nodemodel.INode;
-import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
@@ -25,7 +23,6 @@ import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.v202704.ol.AlgorithmInstance;
-import de.evoal.languages.v202704.ol.OLPackage;
 import de.evoal.languages.v202704.ol.ProblemInstance;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.optimisation.model.OptimisationModule;
@@ -100,9 +97,8 @@ public class OptimisationConfigurationSetup {
     /**
      * @param module The OL module of the configuration.
      * @return The problem of the run: the problem of the algorithm configuration.
-     * @throws IllegalArgumentException if the module configures no algorithm, its problem
-     *   cannot be found, or the module specifies another problem than the one of its
-     *   algorithm.
+     * @throws IllegalArgumentException if the module configures no algorithm, or the module
+     *   specifies another problem than the one of its algorithm.
      */
     public static ProblemInstance problemOf(final de.evoal.languages.v202704.ol.OptimisationModule module) {
         final AlgorithmInstance algorithm = module.getAlgorithm();
@@ -111,14 +107,8 @@ public class OptimisationConfigurationSetup {
                                                + "(configure … for <problem>).");
         }
 
+        // the export of evoal-lang has no unresolved problem
         final ProblemInstance problem = algorithm.getProblem();
-        if(problem == null || problem.eIsProxy()) {
-            final String referenced = referencedProblem(algorithm);
-            throw new IllegalArgumentException("The algorithm of the module '" + module.getName() + "' is configured "
-                                               + "for the problem '" + referenced + "', which cannot be "
-                                               + "found. Specify it in the module or import its module with "
-                                               + "import \"optimisation\" from '…';.");
-        }
 
         final ProblemInstance own = module.getProblem();
         if(own != null && own != problem) {
@@ -129,21 +119,6 @@ public class OptimisationConfigurationSetup {
         }
 
         return problem;
-    }
-
-    /**
-     * @return The problem reference of the algorithm as written in the OL file.
-     */
-    private static String referencedProblem(final AlgorithmInstance algorithm) {
-        final List<INode> nodes = NodeModelUtils.findNodesForFeature(algorithm,
-                                                                     OLPackage.Literals.ALGORITHM_INSTANCE__PROBLEM);
-        if(nodes.isEmpty()) {
-            return "?";
-        }
-
-        final INode first = nodes.getFirst();
-
-        return NodeModelUtils.getTokenText(first);
     }
 
     /**

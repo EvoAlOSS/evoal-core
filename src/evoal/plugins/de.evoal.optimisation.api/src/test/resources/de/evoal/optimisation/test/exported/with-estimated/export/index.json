@@ -1,0 +1,59 @@
+{
+    "version": 1,
+    "files": [
+        {
+            "model": "0.xmi",
+            "texts": "0.json",
+            "source": "jar:file:/evoal/modules/core.main-2027.4.0-rc1-SNAPSHOT.jar!/de/evoal/core/constraints.dl",
+            "imports": []
+        },
+        {
+            "model": "1.xmi",
+            "texts": "1.json",
+            "source": "jar:file:/evoal/modules/core.main-2027.4.0-rc1-SNAPSHOT.jar!/de/evoal/core/base.dl",
+            "imports": []
+        },
+        {
+            "model": "2.xmi",
+            "texts": "2.json",
+            "source": "jar:file:/evoal/plugins/optimisation.api/optimisation.api-2027.4.0-rc1-SNAPSHOT.jar!/de/evoal/optimisation/core.dl",
+            "imports": [
+                "0.xmi",
+                "1.xmi"
+            ]
+        },
+        {
+            "model": "3.xmi",
+            "texts": "3.json",
+            "source": "file:/work/data.ddl",
+            "imports": []
+        },
+        {
+            "model": "4.xmi",
+            "texts": "4.json",
+            "source": "jar:file:/evoal/plugins/optimisation.api/optimisation.api-2027.4.0-rc1-SNAPSHOT.jar!/de/evoal/optimisation/constraint.dl",
+            "imports": [
+                "0.xmi"
+            ]
+        },
+        {
+            "model": "5.xmi",
+            "texts": "5.json",
+            "source": "file:/work/estimated.ddl",
+            "imports": [
+                "4.xmi",
+                "3.xmi"
+            ]
+        },
+        {
+            "model": "6.xmi",
+            "texts": "6.json",
+            "source": "file:/work/search.ol",
+            "imports": [
+                "2.xmi",
+                "3.xmi",
+                "5.xmi"
+            ]
+        }
+    ]
+}

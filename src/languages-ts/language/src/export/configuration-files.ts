@@ -14,15 +14,20 @@ export interface ConfigurationFile {
 }
 
 /**
- * @param configuration The document of the configuration, which is built.
+ * @param roots The document of the configuration, which is built, or several documents, e.g. modules that a
+ *   run loads by name and then the configuration.
  * @param importedModules The modules that the documents import.
  * @returns The files of the configuration, each once. Each file comes after the files that it imports, as
- *   far as cycles of imports allow, and the configuration is the last one, as a run orders them.
+ *   far as cycles of imports allow, and the configuration is the last one, as a run orders them. Of several
+ *   documents, each comes after the files of the documents before it, unless one of them imports it.
  * @throws Error If the file of an import is not found.
  */
-export function filesOf(configuration: LangiumDocument, importedModules: ImportedModules): ConfigurationFile[] {
+export function filesOf(roots: LangiumDocument | readonly LangiumDocument[],
+                        importedModules: ImportedModules): ConfigurationFile[] {
     const files: ConfigurationFile[] = [];
-    addAfterImports(configuration, importedModules, new Set(), files);
+    const visited = new Set<LangiumDocument>();
+    const documents = Array.isArray(roots) ? roots : [roots as LangiumDocument];
+    documents.forEach(document => addAfterImports(document, importedModules, visited, files));
 
     return files;
 }

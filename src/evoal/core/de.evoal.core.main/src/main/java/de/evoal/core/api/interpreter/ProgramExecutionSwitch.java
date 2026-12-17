@@ -1,9 +1,11 @@
 package de.evoal.core.api.interpreter;
 
 import java.util.Iterator;
+import java.util.List;
 import java.util.Optional;
 import java.util.Spliterator;
 import java.util.Spliterators;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -14,6 +16,8 @@ import org.eclipse.emf.ecore.EObject;
 import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
 import de.evoal.languages.v202704.base.expressions.Call;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.types.Type;
 import de.evoal.languages.v202704.execution.Block;
 import de.evoal.languages.v202704.execution.CallModelFunction;
 import de.evoal.languages.v202704.execution.CallStatement;
@@ -31,7 +35,6 @@ import de.evoal.core.api.utils.EvoAlEvaluationException;
 
 @Slf4j
 public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
-
     /**
      * The symbol table used
      */
@@ -42,6 +45,22 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
     }
 
     protected ProgramExecutionSwitch() {
+    }
+
+    /**
+     * @return The values of the arguments of the call. An argument of an {@code int} parameter, or an element of
+     *   an argument of an {@code array int} parameter, cuts the fraction of a division of integers, e.g. the
+     *   number of samples of {@code generate}.
+     */
+    protected Object[] argumentsOf(final Call call) {
+        final ExpressionInterpreter helper = new ExpressionInterpreter(context);
+        final FunctionDefinition function = call.getFunction();
+        final List<Expression> arguments = call.getParameters();
+        final int numberOfArguments = arguments.size();
+
+        return IntStream.range(0, numberOfArguments)
+                        .mapToObj(index -> valueOfArgument(helper, function, arguments, index))
+                        .toArray();
     }
 
     @Override
@@ -64,16 +83,10 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
         final FunctionDefinition fDefinition = call.getFunction();
         log.debug("Calling built-in function {}.", fDefinition.getName());
 
-        final EvoalBuiltinFunction<?> function = FunctionFactory.createBuiltinFunction(EvoalBuiltinFunction.class, fDefinition);
+        final EvoalBuiltinFunction<?> function = FunctionFactory.createBuiltinFunction(EvoalBuiltinFunction.class,
+                                                                                      fDefinition);
 
-        final ExpressionInterpreter helper = new ExpressionInterpreter(context);
-
-        final Object [] parameters =
-                call.getParameters()
-                    .stream()
-                    .map(helper::execute)
-                    .toList()
-                    .toArray();
+        final Object [] parameters = argumentsOf(call);
 
         try {
             return function.call(context, parameters);
@@ -86,10 +99,10 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
     public Object caseCounterRange(final CounterRange range) {
         final ExpressionInterpreter helper = new ExpressionInterpreter(context);
 
-        // the bounds are expressions and a quotient is a real, so convert instead of casting
-        final int start = NumericConversions.toInteger(helper.execute(range.getStart()));
-        final int end = NumericConversions.toInteger(helper.execute(range.getEnd()));
-        final int increment = NumericConversions.toInteger(helper.execute(range.getIncrement()));
+        // the bounds are expressions, a division of integers is cut and another real is converted
+        final int start = NumericConversions.toInteger(helper.executeAsInt(range.getStart()));
+        final int end = NumericConversions.toInteger(helper.executeAsInt(range.getEnd()));
+        final int increment = NumericConversions.toInteger(helper.executeAsInt(range.getIncrement()));
 
         // start and end are inclusive: [0 to 10 increment by 2] counts 0, 2, ..., 10
         requireIncrementTowardsEnd(start, end, increment);
@@ -121,31 +134,6 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
                 Spliterators.spliteratorUnknownSize(loopCounter, Spliterator.ORDERED),
                 false
         );
-    }
-
-    /**
-     * Rejects a counter range that would never reach its end: an increment of 0, or an
-     *   increment whose sign points away from the end.
-     *
-     * @throws IllegalArgumentException if the increment does not lead from start to end.
-     */
-    private static void requireIncrementTowardsEnd(final int start, final int end, final int increment) {
-        final String range = "[" + start + " to " + end + " increment by " + increment + "]";
-
-        if(increment == 0) {
-            throw new IllegalArgumentException("The increment of the counter range " + range + " must not be 0.");
-        }
-
-        final boolean countsUp = start < end;
-        final boolean countsDown = start > end;
-
-        if(countsUp && increment < 0) {
-            throw new IllegalArgumentException("The counter range " + range + " counts up, so its increment must be positive.");
-        }
-
-        if(countsDown && increment > 0) {
-            throw new IllegalArgumentException("The counter range " + range + " counts down, so its increment must be negative.");
-        }
     }
 
     @Override
@@ -223,5 +211,50 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
         log.error("Visitor for {} is not implemented",  object);
 
         throw new IllegalArgumentException();
+    }
+
+    /**
+     * Rejects a counter range that would never reach its end: an increment of 0, or an
+     *   increment whose sign points away from the end.
+     *
+     * @throws IllegalArgumentException if the increment does not lead from start to end.
+     */
+    private static void requireIncrementTowardsEnd(final int start, final int end, final int increment) {
+        final String range = "[" + start + " to " + end + " increment by " + increment + "]";
+
+        if(increment == 0) {
+            throw new IllegalArgumentException("The increment of the counter range " + range + " must not be 0.");
+        }
+
+        final boolean countsUp = start < end;
+        final boolean countsDown = start > end;
+
+        if(countsUp && increment < 0) {
+            throw new IllegalArgumentException("The counter range " + range + " counts up, so its increment must be "
+                                               + "positive.");
+        }
+
+        if(countsDown && increment > 0) {
+            throw new IllegalArgumentException("The counter range " + range + " counts down, so its increment must "
+                                               + "be negative.");
+        }
+    }
+
+    /**
+     * @return The declared type of the parameter at the index, {@code null} for an argument too many.
+     */
+    private static Type typeOfParameter(final FunctionDefinition function, final int index) {
+        return index < function.getParameters().size() ? function.getParameters().get(index).getType() : null;
+    }
+
+    /**
+     * @return The value of the argument at the index, for the type of its parameter.
+     */
+    private static Object valueOfArgument(final ExpressionInterpreter helper, final FunctionDefinition function,
+                                          final List<Expression> arguments, final int index) {
+        final Expression argument = arguments.get(index);
+        final Type type = typeOfParameter(function, index);
+
+        return helper.execute(argument, type);
     }
 }

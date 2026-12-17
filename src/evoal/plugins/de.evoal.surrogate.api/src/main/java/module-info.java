@@ -1,24 +1,13 @@
 module de.evoal.surrogate.api {
     requires jakarta.inject;
     requires jakarta.cdi;
-    requires com.google.guice;
-
     requires static lombok;
 
     requires org.slf4j;
 
     requires org.eclipse.emf.ecore;
     requires org.eclipse.emf.common;
-    requires org.eclipse.xtext;
-
     requires tools.jackson.databind;
-
-
-    requires de.evoal.languages.ddl.dsl;
-    requires de.evoal.languages.dl.dsl;
-    requires de.evoal.languages.base.dsl;
-    requires de.evoal.languages.mll.dsl;
-
     requires de.evoal.core.main;
     requires de.evoal.optimisation.api;
     requires de.evoal.generator.main;

@@ -17,12 +17,6 @@ module de.evoal.optimisation.api {
     requires org.eclipse.emf.common;
     requires org.eclipse.emf.ecore;
     requires org.eclipse.emf.ecore.xmi;
-    requires org.eclipse.xtext;
-
-    requires de.evoal.languages.ddl.dsl;
-    requires de.evoal.languages.dl.dsl;
-    requires de.evoal.languages.ol.dsl;
-    requires com.google.guice;
     requires commons.math3;
     requires de.evoal.core.main;
     requires de.evoal.languages.models;

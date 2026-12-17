@@ -15,8 +15,10 @@ import jakarta.inject.Inject;
 
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -24,6 +26,7 @@ import tools.jackson.databind.json.JsonMapper;
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.literature.LiteratureContributor;
+import de.evoal.core.api.utils.EvoAlShutDownException;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.Definition;
 import de.evoal.languages.v202704.dl.DefinitionModule;
@@ -41,7 +44,7 @@ import de.evoal.surrogate.protobuf.ModelProto;
  *   {@value #TRAINED_MODEL}) cites them, together with the model's own type ({@code name}) and the
  *   types of its prediction pipeline ({@code class-definition}). A model file without
  *   {@code definitions}, written before they were recorded, gives only these two. An ONNX model
- *   file stores the same information in its metadata; a foreign ONNX model has none.
+ *   file stores the same information in its metadata. A foreign ONNX model has none.
  */
 @ApplicationScoped
 @Slf4j
@@ -65,7 +68,7 @@ public class SurrogateLiterature implements LiteratureContributor {
     private AttributeEvaluator evaluator;
 
     @Inject
-    private DefinitionModuleLoader loader;
+    DefinitionModuleLoader loader;
 
     /**
      * The fully qualified names of the DL types of the training configuration.
@@ -73,28 +76,18 @@ public class SurrogateLiterature implements LiteratureContributor {
     private final List<String> trainingDefinitions = new ArrayList<>();
 
     /**
-     * Records the definitions of the training configuration.
-     *
-     * @param definitions The DL types and declarations whose literature the training uses.
+     * @param names The fully qualified names of DL types, e.g. those of a model file.
+     * @return The DL types of the names that a DL module defines.
+     * @throws EvoAlShutDownException If {@code evoal-lang} fails or a DL module has errors.
      */
-    public void trained(final @NonNull List<Definition> definitions) {
-        final FQNProvider names = new FQNProvider();
+    List<Definition> definitionsNamed(final Set<String> names) {
+        loadModulesOf(names);
 
-        trainingDefinitions.clear();
-        definitions.stream()
-                   .filter(ClassDefinition.class::isInstance)
-                   .map(ClassDefinition.class::cast)
-                   .map(names::get)
-                   .distinct()
-                   .forEach(trainingDefinitions::add);
-    }
-
-    /**
-     * @return The fully qualified names of the DL types of the training configuration, empty
-     *   outside of a training run.
-     */
-    public List<String> trainingDefinitions() {
-        return List.copyOf(trainingDefinitions);
+        return names.stream()
+                    .map(this::findClassDefinition)
+                    .flatMap(Optional::stream)
+                    .map(Definition.class::cast)
+                    .toList();
     }
 
     @Override
@@ -106,22 +99,20 @@ public class SurrogateLiterature implements LiteratureContributor {
 
         final File modelFile = new File(evaluator.attributeToString(configuration, MODEL_FILE));
         if(!modelFile.isFile()) {
-            log.warn("The model file '{}' does not exist; its literature is not cited.", modelFile);
+            log.warn("The model file '{}' does not exist, so its literature is not cited.", modelFile);
             return List.of();
         }
 
         try {
             final Optional<JsonNode> model = modelInformation(modelFile);
             if(model.isEmpty()) {
-                log.debug("The ONNX model file '{}' is a foreign model; it has no literature.", modelFile);
+                log.debug("The ONNX model file '{}' is a foreign model without literature.", modelFile);
                 return List.of();
             }
 
-            return namesIn(model.get()).stream()
-                                 .map(this::findClassDefinition)
-                                 .flatMap(Optional::stream)
-                                 .map(Definition.class::cast)
-                                 .toList();
+            final Set<String> names = namesIn(model.get());
+
+            return definitionsNamed(names);
         } catch(final JacksonException | IOException e) {
             log.warn("Cannot read the literature of the model file '{}'.", modelFile, e);
             return List.of();
@@ -129,8 +120,62 @@ public class SurrogateLiterature implements LiteratureContributor {
     }
 
     /**
+     * @return The DL type with the fully qualified name, from the DL module of the installed
+     *   plugins. It is empty, with a warning, if no module defines it.
+     * @throws EvoAlShutDownException If {@code evoal-lang} fails or the DL module has errors.
+     */
+    private Optional<ClassDefinition> findClassDefinition(final String name) {
+        final Optional<String> moduleName = moduleOf(name);
+        if(moduleName.isEmpty()) {
+            return Optional.empty();
+        }
+
+        final String typeName = name.substring(moduleName.get().length() + 1);
+        final String path = moduleName.get().replace('.', '/');
+        final URI moduleUri = URI.createURI("classpath:/" + path + ".dl");
+
+        try {
+            final DefinitionModule module = loader.load(moduleUri);
+
+            return module.getTypes()
+                         .stream()
+                         .filter(type -> typeName.equals(type.getName()))
+                         .findFirst();
+        } catch(final EvoAlShutDownException e) {
+            throw e;
+        } catch(final RuntimeException e) {
+            log.warn("Cannot find the DL type '{}' of a model file, so its literature is not cited.", name, e);
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Loads the DL modules of the types together, with one call of {@code evoal-lang}, so that the lookup of
+     *   each type finds its module. If that fails, e.g. since a module is not found, each type is looked up
+     *   by itself and a type that is not found is named with a warning.
+     *
+     * @param names The fully qualified names of DL types.
+     * @throws EvoAlShutDownException If {@code evoal-lang} fails, its export cannot be read or a DL module has
+     *   errors, so that the failure is not repeated for each type.
+     */
+    private void loadModulesOf(final Set<String> names) {
+        final List<String> modules = names.stream()
+                                          .map(SurrogateLiterature::moduleOf)
+                                          .flatMap(Optional::stream)
+                                          .distinct()
+                                          .toList();
+        try {
+            loader.loadModules(modules);
+        } catch(final EvoAlShutDownException e) {
+            throw e;
+        } catch(final RuntimeException e) {
+            log.debug("Cannot load the DL modules {} together, each type is looked up by itself.", modules, e);
+        }
+    }
+
+    /**
      * @return The model information of a model file: a PSON file is the model information, an
-     *   ONNX file stores it in its metadata; empty for an ONNX file without it (a foreign model).
+     *   ONNX file stores it in its metadata. It is empty for an ONNX file without it (a foreign model).
      */
     static Optional<JsonNode> modelInformation(final File modelFile) throws IOException {
         final JsonMapper mapper = JsonMapper.builder().build();
@@ -146,6 +191,16 @@ public class SurrogateLiterature implements LiteratureContributor {
                              .findFirst()
                              .map(entry -> mapper.readTree(entry.getValue()));
         }
+    }
+
+    /**
+     * @param name The fully qualified name of a DL type, e.g. {@code de.evoal.surrogate.smile.'knn'}.
+     * @return The name of its module, empty for a name without one.
+     */
+    static Optional<String> moduleOf(final String name) {
+        final int index = name.lastIndexOf('.');
+
+        return index <= 0 ? Optional.empty() : Optional.of(name.substring(0, index));
     }
 
     /**
@@ -175,28 +230,27 @@ public class SurrogateLiterature implements LiteratureContributor {
     }
 
     /**
-     * @return The DL type with the fully qualified name, from the DL module of the installed
-     *   plugins; empty (with a warning) if no module defines it.
+     * Records the definitions of the training configuration.
+     *
+     * @param definitions The DL types and declarations whose literature the training uses.
      */
-    private Optional<ClassDefinition> findClassDefinition(final String name) {
-        final int index = name.lastIndexOf('.');
-        if(index <= 0) {
-            return Optional.empty();
-        }
+    public void trained(final @NonNull List<Definition> definitions) {
+        final FQNProvider names = new FQNProvider();
 
-        final String moduleName = name.substring(0, index);
-        final String typeName = name.substring(index + 1);
+        trainingDefinitions.clear();
+        definitions.stream()
+                   .filter(ClassDefinition.class::isInstance)
+                   .map(ClassDefinition.class::cast)
+                   .map(names::get)
+                   .distinct()
+                   .forEach(trainingDefinitions::add);
+    }
 
-        try {
-            final DefinitionModule module = loader.load(URI.createURI("classpath:/" + moduleName.replace('.', '/') + ".dl"));
-
-            return module.getTypes()
-                         .stream()
-                         .filter(type -> typeName.equals(type.getName()))
-                         .findFirst();
-        } catch(final RuntimeException e) {
-            log.warn("Cannot find the DL type '{}' of a model file; its literature is not cited.", name, e);
-            return Optional.empty();
-        }
+    /**
+     * @return The fully qualified names of the DL types of the training configuration, empty
+     *   outside of a training run.
+     */
+    public List<String> trainingDefinitions() {
+        return List.copyOf(trainingDefinitions);
     }
 }

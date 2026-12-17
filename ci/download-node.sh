@@ -19,16 +19,28 @@
 #   credits once for all platforms.
 #
 # The platforms of the packages are also listed in
-#   ci/create-and-upload-release.sh, ci/publish-github-release.sh,
+#   ci/create-and-upload-release.sh, ci/create-release.sh (the order of the
+#   licences, the platform of --with-node), ci/publish-github-release.sh,
 #   ci/create-pages.py, ci/node/SHASUMS256.txt and .gitlab-ci.yml (the loops of
 #   evoal:release and publish:check-packages, the links of publish).
 #
-# Usage: ci/download-node.sh <folder>   (evoal:release: node-downloads)
+# With platforms after the folder, it downloads and unpacks only these, e.g.
+#   linux-x86_64 in evoal:regressions and evoal:release-check, whose release
+#   needs the executable of the platform of the job and the licence of any
+#   downloaded platform (ci/create-release.sh --with-node). The checksum file
+#   is checked as a whole all the same. evoal:release passes no platform and
+#   gets all five.
+#
+# Usage: ci/download-node.sh <folder> [<platform>...]
+#   (evoal:release: node-downloads, evoal:regressions: node-downloads linux-x86_64)
 ###############################################################################
 
 set -euo pipefail
 
-FOLDER=${1:?Usage: $0 <folder>}
+USAGE="Usage: $0 <folder> [linux-x86_64|linux-arm64|macosx-arm64|macosx-x86_64|windows-x86_64...]"
+FOLDER=${1:?$USAGE}
+shift
+PLATFORMS="$*"
 CHECKSUMS="$(cd -- "$(dirname "$0")" >/dev/null 2>&1 && pwd -P)/node/SHASUMS256.txt"
 
 # a line of the official SHASUMS256.txt for an archive of a platform of the packages
@@ -47,6 +59,17 @@ platformOf() {
     darwin-arm64.tar.gz) echo macosx-arm64 ;;
     darwin-x64.tar.gz) echo macosx-x86_64 ;;
     win-x64.zip) echo windows-x86_64 ;;
+  esac
+}
+
+# the end of the name of the archive of a platform of the packages, nothing for another platform
+suffixOf() {
+  case $1 in
+    linux-x86_64) echo linux-x64.tar.gz ;;
+    linux-arm64) echo linux-arm64.tar.gz ;;
+    macosx-arm64) echo darwin-arm64.tar.gz ;;
+    macosx-x86_64) echo darwin-x64.tar.gz ;;
+    windows-x86_64) echo win-x64.zip ;;
   esac
 }
 
@@ -80,6 +103,20 @@ if [ "$NUMBER_OF_LINES" -ne 5 ]; then
   fail "$CHECKSUMS has $NUMBER_OF_LINES lines instead of the 5 of the platforms of the packages."
 fi
 
+# only the archives of the given platforms, all without one
+if [ -n "$PLATFORMS" ]; then
+  SUFFIXES=""
+  for PLATFORM in $PLATFORMS; do
+    SUFFIX=$(suffixOf "$PLATFORM")
+    if [ -z "$SUFFIX" ]; then
+      fail "$PLATFORM is no platform of the packages. $USAGE"
+    fi
+    if [[ " $SUFFIXES " != *" $SUFFIX "* ]]; then
+      SUFFIXES="$SUFFIXES $SUFFIX"
+    fi
+  done
+fi
+
 ###############################################################################
 ### download and check the archives
 URL=https://nodejs.org/dist/v$VERSION
@@ -98,7 +135,12 @@ if command -v sha256sum >/dev/null 2>&1; then
 else
   SHA256SUM="shasum -a 256"
 fi
-if ! (cd "$ARCHIVES" && $SHA256SUM -c "$CHECKSUMS"); then
+# the checksums of the downloaded archives
+: > "$ARCHIVES/SHASUMS256.txt"
+for SUFFIX in $SUFFIXES; do
+  grep -F "  node-v$VERSION-$SUFFIX" "$CHECKSUMS" >> "$ARCHIVES/SHASUMS256.txt"
+done
+if ! (cd "$ARCHIVES" && $SHA256SUM -c SHASUMS256.txt); then
   fail "An archive of Node.js $VERSION does not match its checksum in $CHECKSUMS."
 fi
 
@@ -129,11 +171,15 @@ for SUFFIX in $SUFFIXES; do
 done
 rm -rf "$ARCHIVES"
 
-# the licence in the archive for Windows has CRLF line ends
+# the licence in the archive for Windows has CRLF line ends. The licences are
+#   compared with the one of the first downloaded platform
+read -r FIRST_SUFFIX _ <<< "$SUFFIXES"
+FIRST_PLATFORM=$(platformOf "$FIRST_SUFFIX")
 for SUFFIX in $SUFFIXES; do
   PLATFORM=$(platformOf "$SUFFIX")
-  if ! tr -d '\r' < "$FOLDER/$PLATFORM/LICENSE" | cmp -s - "$FOLDER/linux-x86_64/LICENSE"; then
-    fail "The licence of Node.js $VERSION for $PLATFORM differs from the one for linux-x86_64, but the release has one for all platforms."
+  if ! tr -d '\r' < "$FOLDER/$PLATFORM/LICENSE" | cmp -s - <(tr -d '\r' < "$FOLDER/$FIRST_PLATFORM/LICENSE"); then
+    fail "The licence of Node.js $VERSION for $PLATFORM differs from the one for $FIRST_PLATFORM,\
+ but the release has one for all platforms."
   fi
 done
 

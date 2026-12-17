@@ -15,7 +15,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import de.evoal.core.api.interpreter.ExpressionInterpreter;
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.core.api.interpreter.ProgramExecutionSwitch;
 import de.evoal.core.junit.dsl.LanguageHelper;
@@ -93,14 +92,7 @@ public class SampleCountTest {
         final ProgramExecutionSwitch interpreter = new ProgramExecutionSwitch(state) {
             @Override
             public Object caseCallStatement(final CallStatement statement) {
-                final ExpressionInterpreter expressions = new ExpressionInterpreter(context);
-                final Object[] arguments = statement.getCall()
-                                                    .getParameters()
-                                                    .stream()
-                                                    .map(expressions::execute)
-                                                    .toArray();
-
-                return function.call(context, arguments);
+                return function.call(context, argumentsOf(statement.getCall()));
             }
         };
 
@@ -122,6 +114,46 @@ public class SampleCountTest {
 
             // then
             Assertions.assertEquals(Map.of("data.csv", List.of(expected)), limitsOfFiles);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a division of integers")
+    public class GivenADivisionOfIntegers {
+        @ParameterizedTest(name = "{0}")
+        @CsvSource({"5 / 2, 2", "0 - 1 / 2, 0", "1 / 2 * 5, 2", "i / 4, 10", "10 / 2, 5"})
+        public void itsFractionIsCut(final String count, final int expected) {
+            // when
+            write(count);
+
+            // then
+            Assertions.assertEquals(Map.of("data.csv", List.of(expected)), limitsOfFiles);
+        }
+
+        @Test
+        public void aNegativeNumberAfterTheCutIsRejected() {
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> write("0 - 3 / 2"));
+
+            // then
+            Assertions.assertEquals("The number of samples of 'write \"data.csv\"' has to be a whole number from 0 to "
+                                    + "2147483647, but it is '-1'.", e.getMessage());
+        }
+
+        @Test
+        public void aLoopVariableDividedIsCutInEveryRun() {
+            // when
+            run("""
+                for n in [1 to 8 increment by 3] begin
+                    write "data-${n}.csv" with n / 4 samples from executing ['main'];
+                end
+                """);
+
+            // then
+            Assertions.assertEquals(Map.of("data-1.csv", List.of(0), "data-4.csv", List.of(1),
+                                           "data-7.csv", List.of(1)),
+                                    limitsOfFiles);
         }
     }
 

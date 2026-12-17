@@ -156,7 +156,9 @@ const CASES: SyntaxCase[] = [
             "types: quotient type 't' with constraints: 1.0 > 0.0; ;",
             "types: nominal enum 'e' ('a') with constraints: 1.0 > 0.0; ;",
             "data: quotient real data 'x' with constraints: 1.0 > 0.0; ;",
-            "data: real data 'x' of type 't' with constraints: 1.0 > 0.0; ;"
+            "data: real data 'x' of type 't' with constraints: 1.0 > 0.0; ;",
+            // the keyword data before the name is missing
+            "data: quotient real 'x';"
         ]
     },
     {

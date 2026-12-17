@@ -10,9 +10,15 @@ export const HELP = '--help';
 
 /** How the tool is called, for {@link HELP} and for a wrong call. */
 export const USAGE = `Usage:
-  evoal-lang check <file> [--home <folder>] [--search-path <folder>]...
-  evoal-lang export <file> --output <folder> [--home <folder>] [--search-path <folder>]...
-  evoal-lang ${HELP}`;
+  evoal-lang check [<file>] [<options>]
+  evoal-lang export [<file>] --output <folder> [<options>]
+  evoal-lang ${HELP}
+Options:
+  --home <folder>         an installation of EvoAl, whose jars are searched for imported files
+  --search-path <folder>  a folder that is searched for imported files, after the current folder
+  --jar <file>            a jar that is searched for imported files, after the installation
+  --module <name>         a DL module that is checked or exported as well, found as an import finds it
+Each option except --home can be repeated. With --module, the file can be left out.`;
 
 /**
  * Wrong arguments of the tool, e.g. a file that cannot be read. The message says what is wrong.
@@ -32,14 +38,18 @@ export class ArgumentError extends Error {
  * What the tool does, with absolute paths.
  */
 export interface Arguments {
-    /** The configuration. */
-    readonly file: string;
+    /** The configuration, none if only modules are given. */
+    readonly file: string | undefined;
     /** The installation of EvoAl whose jars are searched for imported files, none if it is not given. */
     readonly home: string | undefined;
     /** The folder for the models, only of `export`. */
     readonly output: string | undefined;
     /** The folders that are searched for imported files, the current folder first. */
     readonly searchPath: readonly string[];
+    /** The jars that are searched for imported files after the jars of the installation, in their order. */
+    readonly jars: readonly string[];
+    /** The names of the DL modules that are checked or exported with the file, e.g. `de.evoal.core.math`. */
+    readonly modules: readonly string[];
 }
 
 /**
@@ -52,11 +62,19 @@ export interface Arguments {
 export async function argumentsOf(args: readonly string[]): Promise<Arguments> {
     const given = parse(args);
     // the checks use the paths that the tool uses later, the messages name the paths as they are given
-    const file = resolve(given.file);
+    const file = given.file === undefined ? undefined : resolve(given.file);
     const home = given.home === undefined ? undefined : resolve(given.home);
     const output = given.output === undefined ? undefined : resolve(given.output);
     const searchPath = given.searchPath.map(folder => resolve(folder));
-    await checkFile(file, given.file);
+    const jars = given.jars.map(jar => resolve(jar));
+    if(file !== undefined) {
+        await checkFile(file, `The file ${given.file} cannot be read.`);
+    }
+
+    for(const [index, jar] of jars.entries()) {
+        await checkFile(jar, `The jar ${given.jars[index]} of --jar cannot be read.`);
+    }
+
     for(const [index, folder] of searchPath.entries()) {
         await checkFolder(folder, `The folder ${given.searchPath[index]} of --search-path is missing or no folder.`);
     }
@@ -70,24 +88,26 @@ export async function argumentsOf(args: readonly string[]): Promise<Arguments> {
         await checkOutput(output, given.output!);
     }
 
-    return { file, home, output, searchPath: [process.cwd(), ...searchPath] };
+    return { file, home, output, searchPath: [process.cwd(), ...searchPath], jars, modules: given.modules };
 }
 
 /**
  * The arguments as they are given.
  */
 interface GivenArguments {
-    readonly file: string;
+    readonly file: string | undefined;
     readonly home: string | undefined;
     readonly output: string | undefined;
     readonly searchPath: readonly string[];
+    readonly jars: readonly string[];
+    readonly modules: readonly string[];
 }
 
 /**
- * @returns The arguments as they are given. The output folder is given if the command is `export`. No path is
- *   empty, but the files and folders can be missing.
- * @throws ArgumentError If the command or the file is missing, an option is unknown, a path is empty, `export`
- *   has no `--output` or `check` has one.
+ * @returns The arguments as they are given. The output folder is given if the command is `export`, and the file
+ *   or at least one module is given. No path and no name is empty, but the files and folders can be missing.
+ * @throws ArgumentError If the command is missing, the file and the modules are missing, an option is unknown, a
+ *   path or a name is empty, `export` has no `--output` or `check` has one.
  */
 function parse(args: readonly string[]): GivenArguments {
     const { positionals, values } = parseOptions(args);
@@ -97,7 +117,8 @@ function parse(args: readonly string[]): GivenArguments {
         throw new ArgumentError(problem, true);
     }
 
-    if(file === undefined) {
+    const { home, output, 'search-path': searchPath = [], jar: jars = [], module: modules = [] } = values;
+    if(file === undefined && modules.length === 0) {
         throw new ArgumentError('The file is missing.', true);
     }
 
@@ -110,13 +131,14 @@ function parse(args: readonly string[]): GivenArguments {
         throw new ArgumentError(problem, true);
     }
 
-    const { home, output, 'search-path': searchPath = [] } = values;
     checkNotEmpty('The file', file);
     checkNotEmpty('The folder of --home', home);
     checkNotEmpty('The folder of --output', output);
     searchPath.forEach(folder => checkNotEmpty('A folder of --search-path', folder));
+    jars.forEach(jar => checkNotEmpty('A file of --jar', jar));
+    modules.forEach(name => checkNotEmpty('A name of --module', name));
 
-    return { file, home, output, searchPath };
+    return { file, home, output, searchPath, jars, modules };
 }
 
 /**
@@ -131,7 +153,9 @@ function parseOptions(args: readonly string[]) {
             options: {
                 'home': { type: 'string' },
                 'output': { type: 'string' },
-                'search-path': { type: 'string', multiple: true }
+                'search-path': { type: 'string', multiple: true },
+                'jar': { type: 'string', multiple: true },
+                'module': { type: 'string', multiple: true }
             }
         });
     } catch(error) {
@@ -152,14 +176,14 @@ function checkNotEmpty(what: string, path: string | undefined): void {
 }
 
 /**
- * @param givenFile The file as it is given, for the message.
+ * @param message The message if the file cannot be read.
  * @throws ArgumentError If the file is missing, no file or cannot be read.
  */
-async function checkFile(file: string, givenFile: string): Promise<void> {
+async function checkFile(file: string, message: string): Promise<void> {
     const isFile = await stat(file).then(stats => stats.isFile(), () => false);
     const isReadable = await access(file, constants.R_OK).then(() => true, () => false);
     if(!isFile || !isReadable) {
-        throw new ArgumentError(`The file ${givenFile} cannot be read.`);
+        throw new ArgumentError(message);
     }
 }
 

@@ -1,0 +1,1 @@
+{"/":[1],"//@imports.0":[1],"//@imports.1":[2],"//@constraints.0":[10,"'standard-deviation'(data 'x', 0.5)"],"//@constraints.0/@parameters.0":[10,"data 'x'"],"//@constraints.0/@parameters.1":[10,"0.5"]}

@@ -35,7 +35,10 @@ export interface ExportedIndex {
     /** The {@link FORMAT_VERSION}. */
     readonly version: number;
 
-    /** The files, each after the files that it imports, as far as cycles allow. The configuration is the last one. */
+    /**
+     * The files, each after the files that it imports, as far as cycles allow. The configuration is the last
+     *   one, unless a module of `--module` imports it.
+     */
     readonly files: readonly ExportedFile[];
 }
 

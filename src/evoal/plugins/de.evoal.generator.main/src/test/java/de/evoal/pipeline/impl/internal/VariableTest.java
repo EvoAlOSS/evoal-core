@@ -9,6 +9,7 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.resource.ResourceSet;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -65,7 +66,11 @@ public class VariableTest {
             }
         };
 
-        return new GeneratorDSLConverter(space, transformer).convert(module);
+        final ResourceSet resourceSet = module.eResource().getResourceSet();
+        final GeneratorDSLConverter converter = new GeneratorDSLConverter(space, transformer,
+                                                                          XtextDefinitions.in(resourceSet));
+
+        return converter.convert(module);
     }
 
     /**

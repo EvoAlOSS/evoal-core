@@ -1,18 +1,9 @@
 package de.evoal.core.api.languages;
 
 import java.io.File;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.HashSet;
+import java.nio.file.Path;
 import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.Spliterator;
-import java.util.Spliterators;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
+import java.util.Optional;
 
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.event.Reception;
@@ -20,41 +11,98 @@ import jakarta.inject.Inject;
 
 import lombok.extern.slf4j.Slf4j;
 
-import com.google.inject.Injector;
-
-import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.emf.ecore.resource.ResourceSet;
-import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.xtext.EcoreUtil2;
-import org.eclipse.xtext.resource.XtextResource;
-import org.eclipse.xtext.resource.XtextResourceSet;
-
-import de.evoal.languages.utils.scoping.ClasspathGlobalScopeProvider;
-import de.evoal.languages.utils.scoping.ImportLanguage;
-import de.evoal.languages.v202704.base.Import;
 
 import de.evoal.core.api.board.Blackboard;
+import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.core.api.utils.EvoAlShutDownException;
-import de.evoal.core.api.utils.EvoalIOException;
 import de.evoal.core.api.validation.components.MetaValidationComponent;
 import de.evoal.core.api.validation.model.Diagnostics;
+import de.evoal.core.main.language.EvoalLang;
+import de.evoal.core.main.language.EvoalLangException;
 
+/**
+ * Loads a configuration file with the files that it imports, as the command-line tool {@code evoal-lang}
+ *   exports them ({@link EvoalLang}, {@link ExportedModels}): the tool checks the syntax, the names and the
+ *   checks of the languages and prints the errors and warnings of all files on the standard error, as in
+ *   the editor. A configuration with an error ends EvoAl with the exit code 3, a missing Node.js or a failure
+ *   of the tool with the exit code 1. The loaded models are validated ({@link MetaValidationComponent}, e.g.
+ *   the checkers of the annotations), recorded in the provenance of the run, and kept for the DL modules
+ *   that the run loads by name ({@link DefinitionModules}).
+ *
+ * @param <T> The type of the module of the configuration file.
+ */
 @Slf4j
 public abstract class ModuleLoaderBase<T extends EObject> {
+    /**
+     * The exit code of EvoAl for a configuration with an error.
+     */
+    public static final int INVALID_CONFIGURATION = 3;
+
+    /**
+     * The exit code of EvoAl for a failure of {@code evoal-lang}.
+     */
+    public static final int TOOL_FAILURE = 1;
+
     @Inject
     protected Blackboard board;
 
     @Inject
+    DefinitionModules definitionModules;
+
+    /**
+     * The errors of the validation of the loaded models, see {@link #receive(Diagnostics)}.
+     */
+    private final ObservedErrors observedErrors = new ObservedErrors();
+
+    /**
+     * The tool, {@code null} for the tool of the run ({@link EvoalLang#current()}).
+     */
+    EvoalLang tool;
+
+    @Inject
     protected MetaValidationComponent validator;
 
-    protected boolean observedErrors = false;
+    /**
+     * @return The resources of the file and its imports, the imports first and the file last.
+     */
+    private List<Resource> export(final Path file) {
+        final EvoalLang evoalLang = tool == null ? EvoalLang.current() : tool;
+        try {
+            final String nodeVersion = evoalLang.nodeVersion();
+            RunRecord.current().setNodeVersion(nodeVersion);
+            final String searchPath = board == null ? null : board.getOrNull(CoreBlackboardEntries.SEARCH_PATH);
+            final List<String> entries = EvoalLang.entriesOf(searchPath);
+            try(EvoalLang.Export export = evoalLang.export(Optional.of(file), List.of(), entries)) {
+                print(export);
+                if(!export.isValid()) {
+                    log.error("An error was found while validating '{}'. Please fix the shown errors and rerun EvoAl.",
+                              file);
+                    throw new EvoAlShutDownException(INVALID_CONFIGURATION);
+                }
 
+                return readExport(file, export);
+            }
+        } catch(final EvoalLangException e) {
+            throw toolFailure(e);
+        }
+    }
+
+    /**
+     * Loads a configuration file with the files that it imports, see the class.
+     *
+     * @param filename The path of the configuration file, relative to the working folder or absolute.
+     * @return The module of the file.
+     * @throws IllegalArgumentException If the file does not exist, is no file or cannot be read.
+     * @throws EvoAlShutDownException With the exit code {@value #INVALID_CONFIGURATION} if a file has an error,
+     *   or {@value #TOOL_FAILURE} if Node.js is missing, the tool fails or its export cannot be read.
+     */
     public T load(final String filename) {
-        log.info("Loading DSL configuration from file '{}' in '{}'.", filename, new File(".").getAbsolutePath());
+        final String workingFolder = new File(".").getAbsolutePath();
+        log.info("Loading DSL configuration from file '{}' in '{}'.", filename, workingFolder);
 
         final File configurationFile = new File(filename);
         if(!configurationFile.exists()) {
@@ -69,230 +117,107 @@ public abstract class ModuleLoaderBase<T extends EObject> {
             throw new IllegalArgumentException("The configuration file '" + filename + "' cannot be read.");
         }
 
-        initializeEMF();
+        final Path file = configurationFile.toPath();
 
-        final URI modelURI = URI.createFileURI(configurationFile.getAbsolutePath());
-
-        return read(modelURI);
+        return read(file);
     }
 
+    /**
+     * @param modelURI The {@code file:} URI of the configuration file.
+     * @return The module of the file, see {@link #load(String)}.
+     * @throws IllegalArgumentException If the URI names no file.
+     */
     public T load(final URI modelURI) {
         log.info("Loading DSL configuration from URI '{}'.", modelURI);
 
-        initializeEMF();
+        if(!modelURI.isFile()) {
+            throw new IllegalArgumentException("Cannot read the configuration '" + modelURI + "': only files are "
+                                               + "read by URI, DL modules by name (DefinitionModules).");
+        }
 
-        return read(modelURI);
+        final String filename = modelURI.toFileString();
+
+        return load(filename);
     }
 
-
     /**
-     * Initialize the model packages and perform the parser setup.
+     * Prints the standard error and the messages of the tool on the standard error, as the tool prints them.
      */
-    protected abstract void initializeEMF();
+    static void print(final EvoalLang.Export export) {
+        if(!export.errorOutput().isBlank()) {
+            System.err.print(export.errorOutput());
+        }
+
+        export.messages().forEach(System.err::println);
+    }
 
     /**
-     * Parses the configuration file with its imports, validates them and returns the module.
-     *   The file and every file it imports, directly or indirectly, are parsed once: the
-     *   imports are followed with a work list, so imports that no reference points into are
-     *   loaded and validated as well, and cycles of imports need no special treatment. The imports
-     *   of a file with syntax errors are not followed: they may be incomplete, and the validation
-     *   reports the errors.
+     * Exports the configuration file with its imports, validates the models and returns the module.
      *
-     * @param modelURI The configuration file to read.
+     * @param file The configuration file.
      * @return The module of the configuration file.
-     * @throws IllegalArgumentException if a file cannot be read, with an {@link EvoalIOException}
-     *   that names the file as cause, or if the language of an import is unknown.
+     * @throws EvoAlShutDownException With the exit code {@value #INVALID_CONFIGURATION} if a file has an error,
+     *   or {@value #TOOL_FAILURE} if Node.js is missing, the tool fails or its export cannot be read.
      */
-    private T read(final URI modelURI) {
-        log.debug("Reading model file {}.", modelURI);
+    private T read(final Path file) {
+        log.debug("Reading model file {}.", file);
 
-        final Injector injector = setupInjector();
+        final List<Resource> resources = export(file);
+        final Resource root = resources.getLast();
 
-        final XtextResourceSet resourceSet = injector.getInstance(XtextResourceSet.class);
-        resourceSet.addLoadOption(XtextResource.OPTION_RESOLVE_ALL, Boolean.TRUE);
-        resourceSet.addLoadOption(XtextResource.OPTION_ENCODING, "UTF-8");
-
-        final Resource root = loadWithImports(resourceSet, modelURI);
-        EcoreUtil.resolveAll(resourceSet);
-        importsFirst(resourceSet, root);
-
-        observedErrors = false;
-        validate(resourceSet);
+        final boolean hasErrors = observedErrors.reportedBy(() -> validator.validate(resources));
 
         // the files of the configuration (with their imports) belong to the provenance of the run
-        resourceSet.getResources()
-                   .forEach(loaded -> RunRecord.current().configuration(loaded.getURI()));
+        final RunRecord record = RunRecord.current();
+        resources.stream()
+                 .map(Resource::getURI)
+                 .forEach(record::configuration);
 
-        if(observedErrors) {
+        if(hasErrors) {
             log.error("An error was found while validating '{}'. Please fix the shown errors and rerun EvoAl.",
-                      modelURI);
-            throw new EvoAlShutDownException(3);
+                      file);
+            throw new EvoAlShutDownException(INVALID_CONFIGURATION);
+        }
+
+        if(definitionModules != null) {
+            definitionModules.addConfiguration(resources);
         }
 
         return toModule(root);
     }
 
     /**
-     * Loads the file and every file it imports, directly or indirectly, each once. The imports of
-     *   a file with syntax errors are not followed.
+     * Reads the models of the export of a configuration file.
      *
-     * @param resourceSet The resource set to load into.
-     * @param modelURI The configuration file.
-     * @return The resource of the configuration file.
+     * @param file The configuration file.
+     * @return The resources of the file and its imports, the imports first and the file last.
+     * @throws EvoAlShutDownException With the exit code {@value #TOOL_FAILURE} if the export cannot be read,
+     *   see {@link #unreadableExport(String, IllegalArgumentException)}.
      */
-    private static Resource loadWithImports(final ResourceSet resourceSet, final URI modelURI) {
-        final Resource root = load(resourceSet, modelURI, modelURI);
-        final Set<URI> visited = new HashSet<>();
-        final Deque<Resource> pending = new ArrayDeque<>();
-        visited.add(modelURI);
-        pending.add(root);
-
-        while(!pending.isEmpty()) {
-            final Resource resource = pending.poll();
-            if(hasSyntaxErrors(resource)) {
-                continue;
-            }
-
-            final List<URI> imported = importsOf(resource).map(imp -> importedUri(resource, imp))
-                                                          .toList();
-            for(final URI uri : imported) {
-                if(visited.add(uri)) {
-                    final Resource importedResource = load(resourceSet, uri, resource.getURI());
-                    pending.add(importedResource);
-                }
-            }
-        }
-
-        return root;
-    }
-
-    /**
-     * Orders the resources as the validation needs them: every file after the files it imports,
-     *   as far as cycles allow, and the configuration file last, also behind files that no
-     *   import names. The validation of the configuration creates the dynamic classes of the DL
-     *   types it uses and attaches their mapping to the parsed definitions, so the files of the
-     *   definitions must be validated before.
-     *
-     * @param resourceSet The loaded resources.
-     * @param root The resource of the configuration file.
-     */
-    static void importsFirst(final ResourceSet resourceSet, final Resource root) {
-        final List<Resource> order = new ArrayList<>();
-        final Set<Resource> visited = new HashSet<>();
-        addAfterImports(resourceSet, root, visited, order);
-
-        final EList<Resource> resources = resourceSet.getResources();
-        for(int index = 0; index < order.size(); ++index) {
-            final Resource resource = order.get(index);
-            resources.move(index, resource);
-        }
-
-        // a resource that no import names, e.g. one loaded through a reference, stays behind the
-        // ordered ones, so the configuration file is moved to the end
-        final int last = resources.size() - 1;
-        resources.move(last, root);
-    }
-
-    /**
-     * Adds the loaded files the resource imports, depth first, and then the resource. An import
-     *   without a loaded file, e.g. an incomplete one in a file with syntax errors, is left out.
-     */
-    private static void addAfterImports(final ResourceSet resourceSet, final Resource resource,
-                                        final Set<Resource> visited,
-                                        final List<Resource> order) {
-        if(!visited.add(resource)) {
-            return;
-        }
-
-        // asking the resource set for a file that is missing on the class path would throw
-        importsOf(resource).map(imp -> resolve(resource, imp))
-                           .filter(uri -> EcoreUtil2.isValidUri(resource, uri))
-                           .map(uri -> resourceSet.getResource(uri, false))
-                           .filter(Objects::nonNull)
-                           .forEach(imported -> addAfterImports(resourceSet, imported, visited, order));
-
-        order.add(resource);
-    }
-
-    /**
-     * @return Whether the resource has syntax errors.
-     */
-    private static boolean hasSyntaxErrors(final Resource resource) {
-        return resource instanceof final XtextResource xtextResource
-               && xtextResource.getParseResult().hasSyntaxErrors();
-    }
-
-    /**
-     * @return The imports of the resource.
-     */
-    private static Stream<Import> importsOf(final Resource resource) {
-        final Spliterator<EObject> contents = Spliterators.spliteratorUnknownSize(resource.getAllContents(),
-                                                                                  Spliterator.ORDERED);
-
-        return StreamSupport.stream(contents, false)
-                            .filter(Import.class::isInstance)
-                            .map(Import.class::cast);
-    }
-
-    /**
-     * Loads one file of the configuration.
-     *
-     * @param resourceSet The resource set to load into.
-     * @param uri The file.
-     * @param importer The file that imports it, the file itself for the configuration file.
-     * @return The resource.
-     * @throws IllegalArgumentException if the file cannot be read.
-     */
-    private static Resource load(final ResourceSet resourceSet, final URI uri, final URI importer) {
-        log.debug("Loading {}.", uri);
-
+    private static List<Resource> readExport(final Path file, final EvoalLang.Export export) {
+        final Path folder = export.folder();
         try {
-            return resourceSet.getResource(uri, true);
-        } catch(final RuntimeException e) {
-            final String message = uri.equals(importer)
-                                   ? "Cannot read the configuration file '" + uri + "'."
-                                   : "Cannot read the file '" + uri + "' that '" + importer + "' imports.";
-            final Throwable cause = e.getCause() == null ? e : e.getCause();
-            final EvoalIOException failure = new EvoalIOException(message, cause);
+            return ExportedModels.read(folder);
+        } catch(final IllegalArgumentException e) {
+            final String exported = "the configuration file '" + file + "'";
 
-            throw new IllegalArgumentException(message + " " + cause.getMessage(), failure);
+            throw unreadableExport(exported, e);
         }
     }
 
     /**
-     * Runs the validators on all loaded resources. A validator may end the validation with an
-     *   exception after it reported an error, e.g. the {@code XtextResourceValidator} for a file
-     *   that cannot be parsed, so that no other validator sees the broken model. Such an
-     *   exception is not an error of its own: the reported errors stop EvoAl like every other
-     *   validation error.
+     * Notes an error of the validation of the loaded models, which ends the load with the exit code
+     *   {@value #INVALID_CONFIGURATION}. Only the diagnostics of the thread that runs the validation count, while
+     *   it runs.
      *
-     * @param resourceSet The loaded resources.
+     * @param diagnostics A diagnostic of a check, e.g. of a checker of an annotation.
      */
-    private void validate(final XtextResourceSet resourceSet) {
-        try {
-            validator.validate(resourceSet);
-        } catch (final Exception e) {
-            if (!observedErrors) {
-                throw e;
-            }
-
-            log.debug("The validation ended after an error.", e);
+    public void receive(@Observes(notifyObserver = Reception.IF_EXISTS) final Diagnostics diagnostics) {
+        final boolean isNoted = observedErrors.note(diagnostics);
+        if(isNoted) {
+            log.error("Observed {} error.", diagnostics);
         }
     }
-
-    public void receive(@Observes(notifyObserver = Reception.IF_EXISTS) final Diagnostics diag) {
-        if(Diagnostics.Level.Error.equals(diag.level())) {
-            log.error("Observed {} error.", diag);
-            observedErrors = true;
-        }
-    }
-
-    /**
-     * Creates and setups the injector for creating the parser.
-     *
-     * @return A valid injector.
-     */
-    protected abstract Injector setupInjector();
 
     /**
      * Extracts the module from the resource.
@@ -303,48 +228,31 @@ public abstract class ModuleLoaderBase<T extends EObject> {
     protected abstract T toModule(final Resource resource);
 
     /**
-     * Resolves an import the same way as the scoping of the languages
-     *   ({@link ClasspathGlobalScopeProvider.CustomUriResolver}): a file on the search path,
-     *   relative to the importing resource, otherwise a resource on the classpath.
+     * Prints the message of a failure of {@code evoal-lang} on the standard error, as {@code evoal-lang.sh}
+     *   prints it, without a stack trace.
      *
-     * @param resource The importing resource.
-     * @param imp The import.
-     * @return The URI of the imported file.
-     * @throws IllegalArgumentException if the import has no target or its language is unknown.
+     * @param failure The failure, e.g. a missing Node.js.
+     * @return The exception that ends EvoAl with the exit code {@value #TOOL_FAILURE}.
      */
-    public static URI importedUri(final Resource resource, final Import imp) {
-        if(imp.getImportedNamespace() == null) {
-            throw new IllegalArgumentException("An import in '" + resource.getURI() + "' has no target.");
-        }
+    static EvoAlShutDownException toolFailure(final EvoalLangException failure) {
+        System.err.println(failure.getMessage());
 
-        final URI uri = resolve(resource, imp);
-        if(uri == null) {
-            final String knownLanguages = ImportLanguage.extensions()
-                                                        .keySet()
-                                                        .stream()
-                                                        .sorted()
-                                                        .collect(Collectors.joining("', '", "'", "'"));
-
-            throw new IllegalArgumentException("Unknown language '" + imp.getLanguage() + "' in the import of '"
-                                               + imp.getImportedNamespace() + "' in '" + resource.getURI()
-                                               + "'. Known languages: " + knownLanguages + ".");
-        }
-
-        return uri;
+        return new EvoAlShutDownException(TOOL_FAILURE);
     }
 
     /**
-     * @return The URI of the imported file, or {@code null} if the import has no target or its
-     *   language is unknown.
+     * Prints the message of an export of {@code evoal-lang} that cannot be read on the standard error, without
+     *   a stack trace. It is a failure of the tool, e.g. since the export has another version of the format, a
+     *   model cannot be read or it refers to an object that is in no model.
+     *
+     * @param exported What the tool exported, e.g. {@code the configuration file 'search.ol'}.
+     * @param cause The failure of {@link ExportedModels}.
+     * @return The exception that ends EvoAl with the exit code {@value #TOOL_FAILURE}.
      */
-    private static URI resolve(final Resource resource, final Import imp) {
-        final String resolved = new ClasspathGlobalScopeProvider.CustomUriResolver().apply(imp);
-        if(resolved == null) {
-            return null;
-        }
+    static EvoAlShutDownException unreadableExport(final String exported, final IllegalArgumentException cause) {
+        final String message = "The export of " + exported + " cannot be read: " + cause.getMessage();
+        final EvoalLangException failure = new EvoalLangException(message, cause);
 
-        final URI uri = URI.createURI(resolved);
-
-        return uri.isRelative() ? uri.resolve(resource.getURI()) : uri;
+        return toolFailure(failure);
     }
 }

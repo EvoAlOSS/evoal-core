@@ -44,7 +44,8 @@ beforeAll(async () => {
             import "definitions" from 'de.x.w';
             module 'warning' {
                 type 'T' { 'a' : optional real := 1.0; }
-                const int 'i' := 3 / 2;
+                def real 'ratio'();
+                const int 'i' := 'ratio'();
             }`,
         'work/text.txt': '',
         'first/both.dl': "module 'both' { type 'First' {} }",
@@ -60,6 +61,12 @@ beforeAll(async () => {
         'de/x/w.dl': "module 'de.x.w' { type 'W' { 'a' : optional real := 1.0; } }"
     });
     await folder.writeJar('home/plugins/p/p.jar', { 'de/x/p.dl': "module 'de.x.p' { const real 'v' := \"text\"; }" });
+    await folder.writeJar('jars/a.jar', {
+        'de/x/j.dl': "module 'de.x.j' { type 'A' {} }",
+        'de/x/i.dl': "import \"definitions\" from 'de.x.j'; module 'de.x.i' { type 'I' extends 'A' {} }"
+    });
+    await folder.writeJar('jars/b.jar', { 'de/x/j.dl': "module 'de.x.j' { type 'B' {} }" });
+    folder.write({ 'work/jar-user.dl': "import \"definitions\" from 'de.x.j'; module 'jar-user' { type 'T' extends 'A' {} }" });
 });
 
 afterAll(() => {
@@ -300,6 +307,153 @@ describe('given a configuration to export', () => {
     }, TIMEOUT);
 });
 
+describe('given jars of --jar', () => {
+    test('the imports come from the jars, without an installation', async () => {
+        // when
+        const result = await run('check', 'valid.dl', '--jar', '../home/modules/core.jar');
+
+        // then
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+    }, TIMEOUT);
+
+    test.each([
+        ['the first jar has the file', ['../jars/a.jar', '../jars/b.jar'], 0],
+        ['the second jar has the file', ['../jars/b.jar', '../jars/a.jar'], 1]
+    ])('the jars are searched in their order: %s', async (_, jars, expected) => {
+        // when
+        const { code } = await run('check', 'jar-user.dl', ...jars.flatMap(jar => ['--jar', jar]));
+
+        // then
+        expect(code).toBe(expected);
+    }, TIMEOUT);
+
+    test('the jars come after the jars of the installation', async () => {
+        // given
+        folder.write({ 'work/both-jars.dl': "import \"definitions\" from 'de.x.m'; module 'both-jars' { type 'T' extends 'A' {} }" });
+        await folder.writeJar('jars/m.jar', { 'de/x/m.dl': "module 'de.x.m' { type 'Other' {} }" });
+
+        // when
+        const result = await run('check', 'both-jars.dl', '--home', '../home', '--jar', '../jars/m.jar');
+
+        // then
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+    }, TIMEOUT);
+
+    test('the folders of the search path come before the jars', async () => {
+        // given
+        folder.write({ 'jar-folder/de/x/j.dl': "module 'de.x.j' { type 'Other' {} }" });
+
+        // when
+        const { code } = await run('check', 'jar-user.dl', '--search-path', '../jar-folder', '--jar', '../jars/a.jar');
+
+        // then
+        expect(code).toBe(1);
+    }, TIMEOUT);
+});
+
+describe('given modules of --module', () => {
+    test('a module is exported without a file, each module once and after its imports', async () => {
+        // when
+        const result = await run('export', '--module', 'de.x.i', '--module', 'de.x.j', '--jar', '../jars/a.jar',
+                                 '--output', '../output/modules');
+
+        // then
+        const index = JSON.parse(readFileSync(folder.pathOf('output/modules/index.json'), 'utf-8')) as ExportedIndex;
+        const jar = folder.pathOf('jars/a.jar');
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+        expect(index.files.map(({ source }) => source)).toEqual([`jar:file:${jar}!/de/x/j.dl`,
+                                                                 `jar:file:${jar}!/de/x/i.dl`]);
+        expect(index.files[1].imports).toEqual(['0.xmi']);
+    }, TIMEOUT);
+
+    test('the modules come before the file, and a module that the file imports is exported once', async () => {
+        // when
+        const result = await run('export', 'valid.dl', '--module', 'de.x.w', '--module', 'de.x.m', '--home', '../home',
+                                 '--output', '../output/with-file');
+
+        // then
+        const index = JSON.parse(readFileSync(folder.pathOf('output/with-file/index.json'), 'utf-8')) as ExportedIndex;
+        const jar = folder.pathOf('home/modules/core.jar');
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+        expect(index.files.map(({ source }) => source)).toEqual([
+            `jar:file:${jar}!/de/x/w.dl`,
+            `jar:file:${jar}!/de/x/m.dl`,
+            `file:${folder.pathOf('work/valid.dl')}`
+        ]);
+    }, TIMEOUT);
+
+    test('a module is found in the current folder first, as an import', async () => {
+        // when
+        const { code } = await run('export', '--module', 'local', '--output', '../output/local-module');
+
+        // then
+        const index = JSON.parse(readFileSync(folder.pathOf('output/local-module/index.json'), 'utf-8')) as ExportedIndex;
+        expect(code).toBe(0);
+        expect(index.files.map(({ source }) => source)).toEqual([`file:${folder.pathOf('work/local.dl')}`]);
+    }, TIMEOUT);
+
+    test('a module that is the file itself is exported once', async () => {
+        // when
+        const result = await run('export', 'local.dl', '--module', 'local', '--output', '../output/own-module');
+
+        // then
+        const index = JSON.parse(readFileSync(folder.pathOf('output/own-module/index.json'), 'utf-8')) as ExportedIndex;
+        const models = readdirSync(folder.pathOf('output/own-module')).filter(file => file.endsWith('.xmi'));
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+        expect(index.files.map(({ source }) => source)).toEqual([`file:${folder.pathOf('work/local.dl')}`]);
+        expect(models).toEqual(['0.xmi']);
+    }, TIMEOUT);
+
+    test.each([
+        ['the current folder comes before the search path and the jars', 'de.x.first', 'work/de/x/first.dl'],
+        ['the search path comes before the jars', 'de.x.second', 'module-path/de/x/second.dl']
+    ])('a module is found where an import finds it: %s', async (_, name, expected) => {
+        // given
+        folder.write({
+            'work/de/x/first.dl': "module 'de.x.first' {}",
+            'module-path/de/x/first.dl': "module 'de.x.first' {}",
+            'module-path/de/x/second.dl': "module 'de.x.second' {}"
+        });
+        await folder.writeJar('jars/modules.jar', {
+            'de/x/first.dl': "module 'de.x.first' {}",
+            'de/x/second.dl': "module 'de.x.second' {}"
+        });
+
+        // when
+        const result = await run('export', '--module', name, '--search-path', '../module-path',
+                                 '--jar', '../jars/modules.jar', '--output', `../output/${name}`);
+
+        // then
+        const index = JSON.parse(readFileSync(folder.pathOf(`output/${name}/index.json`), 'utf-8')) as ExportedIndex;
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+        expect(index.files.map(({ source }) => source)).toEqual([`file:${folder.pathOf(expected)}`]);
+    }, TIMEOUT);
+
+    test('an error in a module is printed and has the exit code 1', async () => {
+        // when
+        const { code, stdout } = await run('check', '--module', 'de.x.p', '--home', '../home');
+
+        // then
+        const jar = folder.pathOf('home/plugins/p/p.jar');
+        expect(stdout).toEqual([
+            `${jar}!/de/x/p.dl:1:37: error: 'v' expects a real, but the value is the string "text".`
+        ]);
+        expect(code).toBe(1);
+    }, TIMEOUT);
+
+    // DefinitionModules.java of core.main recognises the message with its exit code 2, and its test
+    //   DefinitionModulesTest uses the same wording (MODULE_NOT_FOUND of StubTool.java)
+    test('a module that is not found is named', async () => {
+        // when
+        const { code, stderr, stdout } = await run('check', '--module', 'de.x.none', '--home', '../home');
+
+        // then
+        expect(stderr).toBe('evoal-lang: The module de.x.none of --module is not found: no folder and no jar has '
+                            + 'de/x/none.dl.\n');
+        expect({ code, stdout }).toEqual({ code: 2, stdout: [] });
+    }, TIMEOUT);
+});
+
 describe('given the option --help', () => {
     test.each([
         ['alone', ['--help']],
@@ -316,9 +470,15 @@ describe('given the option --help', () => {
             stderr: '',
             stdout: [
                 'Usage:',
-                '  evoal-lang check <file> [--home <folder>] [--search-path <folder>]...',
-                '  evoal-lang export <file> --output <folder> [--home <folder>] [--search-path <folder>]...',
-                '  evoal-lang --help'
+                '  evoal-lang check [<file>] [<options>]',
+                '  evoal-lang export [<file>] --output <folder> [<options>]',
+                '  evoal-lang --help',
+                'Options:',
+                '  --home <folder>         an installation of EvoAl, whose jars are searched for imported files',
+                '  --search-path <folder>  a folder that is searched for imported files, after the current folder',
+                '  --jar <file>            a jar that is searched for imported files, after the installation',
+                '  --module <name>         a DL module that is checked or exported as well, found as an import finds it',
+                'Each option except --home can be repeated. With --module, the file can be left out.'
             ]
         });
         expect(existsSync(folder.pathOf('output/help'))).toBe(false);
@@ -350,6 +510,7 @@ describe('given wrong arguments', () => {
          'The folder ../first of --home is no installation of EvoAl: it has no folder modules.'],
         ['a missing folder of the search path', ['check', 'valid.dl', '--search-path', 'nowhere'],
          'The folder nowhere of --search-path is missing or no folder.'],
+        ['a missing jar', ['check', 'valid.dl', '--jar', 'nowhere.jar'], 'The jar nowhere.jar of --jar cannot be read.'],
         ['a file as the output folder', ['export', 'valid.dl', '--output', 'text.txt'],
          'The output text.txt is no folder or cannot be read.']
     ])('%s is named', async (_, args, message) => {
@@ -384,6 +545,9 @@ describe('given wrong arguments', () => {
         ['an empty installation', ['check', 'valid.dl', '--home', ''], 'The folder of --home is empty.'],
         ['an empty folder of the search path', ['check', 'valid.dl', '--search-path', '../first', '--search-path', ''],
          'A folder of --search-path is empty.'],
+        ['an empty jar', ['check', 'valid.dl', '--jar', ''], 'A file of --jar is empty.'],
+        ['an empty module', ['check', '--module', ''], 'A name of --module is empty.'],
+        ['no file and no module', ['export', '--output', 'x', '--jar', '../jars/a.jar'], 'The file is missing.'],
         ['an unknown option', ['check', 'valid.dl', '--hom', 'x'], "Unknown option '--hom'"],
         ['an export without an output folder', ['export', 'valid.dl'], 'The command export needs --output.'],
         ['a check with an output folder', ['check', 'valid.dl', '--output', 'x'], 'Only export has --output.']
@@ -393,7 +557,7 @@ describe('given wrong arguments', () => {
 
         // then
         expect(stderr).toContain(`evoal-lang: ${message}`);
-        expect(stderr).toContain('Usage:\n  evoal-lang check <file>');
+        expect(stderr).toContain('Usage:\n  evoal-lang check [<file>]');
         expect({ code, stdout }).toEqual({ code: 2, stdout: [] });
     }, TIMEOUT);
 });

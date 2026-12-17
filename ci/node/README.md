@@ -7,13 +7,24 @@ the packages, `linux-x64.tar.gz`, `linux-arm64.tar.gz`, `darwin-arm64.tar.gz`, `
 and `win-x64.zip`. The version follows from the file names. The `.tar.gz` archives are used, as
 the Maven image of the release job has no `xz`.
 
-`ci/download-node.sh <folder>` downloads the five archives, fails if one does not match its line,
-and keeps only the executable and the licence of each platform, without npm, and the CycloneDX SBOM
-of Node.js (licence MIT) for the credits of the release. The job `evoal:release` runs it first, into
-`node-downloads/`. `ci/create-release.sh --with-language-server` copies the licence and the SBOM
-into the release as `node/LICENSE` and `node/sbom.json`, and `ci/create-and-upload-release.sh`
-adds the executable of its platform as `node/bin/`. A local release with the option needs
-`ci/download-node.sh node-downloads` first.
+`ci/download-node.sh <folder> [<platform>...]` downloads the archives, fails if one does not match
+its line, and keeps only the executable and the licence of each platform, without npm, and the
+CycloneDX SBOM of Node.js (licence MIT) for the credits of the release. Without platforms it
+downloads all five. The optional platforms (`linux-x86_64`, `linux-arm64`, `macosx-arm64`,
+`macosx-x86_64`, `windows-x86_64`) limit the download to these, and the checksum file is checked as
+a whole all the same. The job `evoal:release` runs it without platforms first, into
+`node-downloads/`. The regression jobs `evoal:regressions` and `evoal:release-check` pass
+`linux-x86_64`, the platform of their image. `ci/create-release.sh --with-language-server` copies
+the licence of any downloaded platform without carriage returns and the SBOM into the release as
+`node/LICENSE` and `node/sbom.json`. The release has one licence for all platforms:
+`ci/download-node.sh` compares the licences of the platforms that one call downloads, and
+`ci/create-release.sh` compares the licence that it copies with every other `<platform>/LICENSE` in
+the folder, also of a platform that an earlier call downloaded, and fails if one differs in more
+than the line ends. `ci/create-and-upload-release.sh` adds the executable of its platform as
+`node/bin/`. `ci/create-release.sh --with-node` adds the executable of the platform it runs on as
+well (`linux-arm64` on Linux on aarch64). A local release with the option needs
+`ci/download-node.sh node-downloads` first, or with the platform of the machine, e.g.
+`ci/download-node.sh node-downloads macosx-arm64`.
 
 ## Updating Node.js
 

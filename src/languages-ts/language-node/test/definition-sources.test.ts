@@ -13,7 +13,7 @@ import {
 } from '@evoal/language';
 import { AstUtils, URI, type AstNode, type LangiumDocument, type Reference } from 'langium';
 import { NodeFileSystem } from 'langium/node';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 
 import {
     createDefinitionSource,
@@ -25,7 +25,9 @@ import {
     type DefinitionSourceSettings,
     type SearchPathSettings
 } from '../src/index.js';
+import { createJarSource } from '../src/definition-sources.js';
 import { pluginEntryOf, scanInstallation } from '../src/installation.js';
+import { JarSource } from '../src/jar-source.js';
 import { TestFolder } from './files.js';
 
 const PATH = 'de/x/m.dl';
@@ -207,6 +209,43 @@ describe('given the jars of an installation', () => {
         // then
         expect(unknownFile).toBeUndefined();
         expect(unknownFolder).toBeUndefined();
+    });
+});
+
+describe('given a list of jars, as of --jar', () => {
+    test('a file in several jars is found in the first one, also if this jar is read more slowly', async () => {
+        // given
+        const manyFiles = Object.fromEntries(Array.from({ length: 2000 }, (_, index) => [`de/y/m${index}.dl`, '']));
+        await folder.writeJar('listed/first.jar', { ...manyFiles, [PATH]: "module 'de.x.m' {}" });
+        await folder.writeJar('listed/second.jar', { [PATH]: "module 'de.x.m' {}" });
+        const firstJar = folder.pathOf('listed/first.jar');
+        const secondJar = folder.pathOf('listed/second.jar');
+        const source = createJarSource([firstJar, secondJar]);
+        const importer = uriOf('one/test.dl');
+
+        // when
+        const found = await source.find(PATH, importer);
+
+        // then
+        expect(found?.uri.toString()).toBe(jarEntryUri(firstJar, PATH).toString());
+    });
+
+    test('the tables of contents of all jars are read when the first file is searched', async () => {
+        // given
+        await folder.writeJar('read/first.jar', { [PATH]: "module 'de.x.m' {}" });
+        await folder.writeJar('read/second.jar', { 'de/x/n.dl': "module 'de.x.n' {}" });
+        const jars = ['read/first.jar', 'read/second.jar'].map(jar => folder.pathOf(jar));
+        const source = createJarSource(jars);
+        const importer = uriOf('one/test.dl');
+        const read = vi.spyOn(JarSource.prototype, 'read');
+
+        // when
+        const readJars = await source.find(PATH, importer)
+                                     .then(() => new Set(read.mock.contexts))
+                                     .finally(() => read.mockRestore());
+
+        // then
+        expect(readJars.size).toBe(2);
     });
 });
 

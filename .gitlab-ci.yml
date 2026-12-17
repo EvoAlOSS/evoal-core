@@ -7,14 +7,18 @@
 #   draft merge request      evoal:unit (build and unit tests)
 #
 #   merge request into       dsl:build (only if src/languages changed),
-#   develop (the gate)       evoal:regressions (unit tests, regressions and
-#                            examples once, with coverage), evoal:coverage,
-#                            evoal:dependency-scanning, secret detection
+#   develop (the gate)       languages-ts:build (tests only if the packages
+#                            changed), evoal:regressions (unit tests,
+#                            regressions and examples once, with coverage,
+#                            on a release with evoal-lang and Node.js),
+#                            evoal:coverage, evoal:dependency-scanning,
+#                            secret detection
 #
 #   merge request develop    dsl:build (only if src/languages differ from
-#   into release (nightly    release), evoal:release-check (unit tests,
-#   auto merge)              regressions and examples, 2 repetitions). The
-#                            merge only happens if it succeeds
+#   into release (nightly    release), languages-ts:build,
+#   auto merge)              evoal:release-check (unit tests, regressions
+#                            and examples, 2 repetitions). The merge only
+#                            happens if it succeeds
 #
 #   develop, release, tags   dsl:deploy (develop and release only if
 #                            src/languages changed), languages-ts:build
@@ -340,10 +344,15 @@ dsl:deploy:
 ##   - feature branch, draft and merge request pipelines that
 ##     change src/languages-ts, the .ecore files of
 ##     de.evoal.languages.models, the DSL files of src/evoal
-##     (which the tests parse, link and check), the licence
+##     (which the tests parse, link and check), the checked-in
+##     exports of src/evoal and ci/export-test-models.sh (which
+##     the tests compare with a new export), the licence
 ##     texts of core.main (which the bundle checks the licences
 ##     of the npm packages against) or this file (compared with
 ##     develop), so that the tests run once before the merge
+##   - other merge request pipelines (not draft), without lint
+##     and tests: evoal-lang for the release of the regressions
+##     (evoal:regressions, evoal:release-check)
 ##   - develop, release and tags, without lint and tests (the
 ##     merge request tested the same tree): the language server
 ##     and evoal-lang for evoal:release and the dependency
@@ -365,9 +374,16 @@ languages-ts:build:
           - src/languages-ts/**/*
           - src/languages/de.evoal.languages.models/model/*.ecore
           - src/evoal/**/*.{dl,ddl,ol,generator,mll}
+          - src/evoal/**/exported/**/*
+          - ci/export-test-models.sh
           - src/evoal/core/de.evoal.core.main/src/main/resources/META-INF/evoal/licenses/*
           - .gitlab-ci.yml
         compare_to: refs/heads/develop
+    # evoal-lang for the regressions of a merge request that does not change the packages, without tests
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" &&
+          $CI_MERGE_REQUEST_TITLE !~ /^(\[draft\]|\(draft\)|draft:)/i
+      variables:
+        LANGUAGES_TS_TESTS: "false"
     # the language server for evoal:release and the dependency scanning, without tests
     - if: (($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
            ($CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "release")) ||
@@ -436,7 +452,11 @@ evoal:unit:
 #############################################################
 ## The gate: unit tests, regressions and all examples once,
 ##   with coverage; develop runs no tests, since the project
-##   merges fast-forward only
+##   merges fast-forward only. A run reads its configuration
+##   through evoal-lang, so the release of the regressions gets
+##   evoal-lang from languages-ts:build and the Node.js of the
+##   platform of the job from nodejs.org (ci/download-node.sh
+##   with only linux-x86_64, create-release.sh --with-node)
 ##
 ## Situations
 ##   - merge requests into develop (not draft)
@@ -450,7 +470,11 @@ evoal:regressions:
   needs:
     - job: dsl:build
       optional: true
+    # evoal-lang of the release of the regressions
+    - job: languages-ts:build
+      artifacts: true
   script:
+    - ci/download-node.sh node-downloads linux-x86_64
     - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM -Dbranch=develop -Pjacoco,regressions $REGRESSION_OPTS -Devoal.regressions.examples=true flatten:flatten verify
     - grep -o '<tfoot>.*</tfoot>' src/evoal/core/de.evoal.releng.jacoco/target/site/jacoco-aggregate/index.html
   coverage: /Total.*?([0-9]{1,3})%/
@@ -463,7 +487,8 @@ evoal:regressions:
 
 #############################################################
 ## Release check: unit tests, regressions and all examples,
-##   every regression twice (both runs must be identical)
+##   every regression twice (both runs must be identical), with
+##   evoal-lang and Node.js as in evoal:regressions
 ##
 ## Situations
 ##   - merge request into release (the nightly develop -> release
@@ -478,8 +503,11 @@ evoal:release-check:
   needs:
     - job: dsl:build
       optional: true
+    - job: languages-ts:build
+      artifacts: true
   timeout: 45m
   script:
+    - ci/download-node.sh node-downloads linux-x86_64
     - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM -Dbranch=develop -Pregressions $REGRESSION_OPTS -Devoal.regressions.examples=true -Devoal.regressions.repetitions=2 flatten:flatten verify
   artifacts:
     paths:

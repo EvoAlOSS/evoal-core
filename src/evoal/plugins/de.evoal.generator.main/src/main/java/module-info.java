@@ -3,8 +3,6 @@ module de.evoal.generator.main {
     requires jakarta.cdi;
 
     requires com.google.common;
-    requires com.google.guice;
-
     requires static lombok;
 
     requires org.slf4j;
@@ -15,17 +13,7 @@ module de.evoal.generator.main {
 
     requires org.eclipse.emf.common;
     requires org.eclipse.emf.ecore;
-    requires org.eclipse.xtext;
-
     requires de.evoal.languages.models;
-
-    requires de.evoal.languages.ddl.dsl;
-    requires de.evoal.languages.dl.dsl;
-    requires de.evoal.languages.base.dsl;
-    requires de.evoal.languages.generator.dsl;
-
-    requires de.evoal.languages.utils;
-
     requires de.evoal.core.main;
     requires de.evoal.optimisation.api;
 

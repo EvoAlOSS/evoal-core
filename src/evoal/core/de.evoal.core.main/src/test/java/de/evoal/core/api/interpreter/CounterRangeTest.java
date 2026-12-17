@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
+import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
+import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
 import de.evoal.languages.v202704.execution.CounterRange;
 import de.evoal.languages.v202704.execution.ExecutionFactory;
 
@@ -70,6 +72,30 @@ public class CounterRangeTest {
         public void aRangeWithEqualStartAndEndGivesOneValue() {
             Assertions.assertEquals(List.of(3), count(3, 3, 1));
             Assertions.assertEquals(List.of(3), count(3, 3, -1));
+        }
+    }
+
+    @Nested
+    @DisplayName("given a division of integers as a bound")
+    public class GivenADivisionOfIntegers {
+        @Test
+        public void itsFractionIsCut() {
+            // given
+            final CounterRange range = range(0, 0, 1);
+            final MultiplyDivideModuloExpression end = ExpressionsFactory.eINSTANCE
+                                                                         .createMultiplyDivideModuloExpression();
+            end.setLeftOperand(integer(5));
+            end.getOperators().add(MultiplyDivideModuloOperator.DIVIDE);
+            end.getOperands().add(integer(2));
+            range.setEnd(end);
+
+            // when
+            @SuppressWarnings("unchecked")
+            final Stream<Integer> values = (Stream<Integer>) new ProgramExecutionSwitch(new InterpreterState())
+                    .doSwitch(range);
+
+            // then
+            Assertions.assertEquals(List.of(0, 1, 2), values.toList());
         }
     }
 

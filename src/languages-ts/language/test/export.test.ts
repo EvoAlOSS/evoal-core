@@ -4,7 +4,7 @@ import { exportModels, type ExportedModel } from '../src/export/export.js';
 import { filesOf } from '../src/export/configuration-files.js';
 import { translate } from '../src/export/translation.js';
 import { SI_PREFIXES } from '../src/interpreter/si-prefixes.js';
-import { describeModel, loadModels } from './exported-models.js';
+import { describeModel, featuresOutOfBounds, loadModels } from './exported-models.js';
 import { describeDiagnostic, Workspace } from './workspace.js';
 
 /** A module with definitions that the other files use. */
@@ -525,5 +525,45 @@ describe('given a syntax tree that the metamodels do not know', () => {
          "'x' is not a valid value of the datatype 'SiPrefix'."]
     ])('%s that does not exist stops the export', (_, node, message) => {
         expect(() => translate([node])).toThrow(message);
+    });
+});
+
+describe('given the bounds of the features of the metamodels', () => {
+    // 'abstract', 'optional', the literal of a boolean, the prefix of a number and the sections of an MLL file are
+    // required, but a file can leave them out
+    test.each([
+        ['an MLL file without its sections', 'test.mll', `${IMPORTS} module 'test' {
+            specify learning-task {
+                input features 'x'
+                output features 's'
+                learning from [ "a.csv" ]
+                serialise to "m.pson"
+            }
+            specify model 'P' {}
+        }`],
+        ['a DL file with false and a number without a prefix', 'test.dl',
+         "module 'test' { type 'T' { 'x' : real; } const boolean 'b' := false; const int 'i' := 1; }"]
+    ])('%s has a value for each required feature in its models', async (_, path, text) => {
+        // given
+        const models = await exportFiles({ [path]: text });
+
+        // when
+        const loaded = await loadModels(models);
+
+        // then
+        expect(loaded.flatMap(featuresOutOfBounds)).toEqual([]);
+    });
+
+    test('a required feature without a value is found', async () => {
+        // given
+        const models = await exportFiles({ 'test.dl': "module 'test' {}" });
+        const [root] = await loadModels(models);
+        root.eUnset(root.eClass().getEStructuralFeature('name')!);
+
+        // when
+        const problems = featuresOutOfBounds(root);
+
+        // then
+        expect(problems).toEqual(['/ DefinitionModule name: 0 values, but the bounds are 1..1']);
     });
 });

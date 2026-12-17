@@ -160,6 +160,36 @@ describe('given annotations', () => {
         expect(diagnostics).toEqual(["error: 'x' is 2, but must be <= 1."]);
     });
 
+    test.each([
+        ['@MinimumNumberOfElements { bound := 1; }', '[]', 'has 0 elements, but needs at least 1'],
+        ['@MaximumNumberOfElements { bound := 2; }', '[1, 2, 3]', 'has 3 elements, but may have at most 2']
+    ])('the default of an attribute is checked against %s in its type, not at each instance',
+       async (annotation, value, message) => {
+           // given
+           const text = `type 'T' { ${annotation} 'x' : array int := ${value}; } const instance 'T' 'i' := 'T' {};`;
+
+           // when
+           const diagnostics = await diagnosticsOf(text);
+
+           // then
+           expect(diagnostics).toEqual([`error: 'x' ${message}.`]);
+       });
+
+    test.each([
+        ['@UpperBoundary { boundary := 1; severity := Severity.warning; }', 'int', '2', "'x' is 2, but must be <= 1"],
+        ['@MinimumNumberOfElements { bound := 1; severity := Severity.warning; }', 'array int', '[]',
+         "'x' has 0 elements, but needs at least 1"]
+    ])('a default that violates %s gives a warning', async (annotation, type, value, message) => {
+        // given
+        const text = `type 'T' { ${annotation} 'x' : ${type} := ${value}; } const instance 'T' 'i' := 'T' {};`;
+
+        // when
+        const diagnostics = await diagnosticsOf(text);
+
+        // then
+        expect(diagnostics).toEqual([`warning: ${message}.`]);
+    });
+
     test('the annotations of an annotation are checked', async () => {
         // when
         const diagnostics = await diagnosticsOf("@Literature { keys := []; } type 'T' {}");
@@ -197,6 +227,91 @@ describe('given annotations', () => {
             "error: 'weigh' expects 2 arguments, but gets 1.",
             "error: 'weigh' expects 2 arguments, but gets 3.",
             "error: The parameter 'weight' of 'weigh' is 1.5, but must be <= 1.0."
+        ]);
+    });
+
+    test('an argument is checked against each annotation of its parameter', async () => {
+        // given
+        const text = `
+            def int 'weigh'(@LowerBoundary { boundary := 0.0; } @UpperBoundary { boundary := 1.0; } real 'weight');
+            const expression 'low' := 'weigh'(-0.5);
+            const expression 'valid' := 'weigh'(0.5);
+            const expression 'high' := 'weigh'(1.5);`;
+
+        // when
+        const diagnostics = await diagnosticsOf(text);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The parameter 'weight' of 'weigh' is -0.5, but must be >= 0.0.",
+            "error: The parameter 'weight' of 'weigh' is 1.5, but must be <= 1.0."
+        ]);
+    });
+
+    test('an invalid annotation of a parameter is reported once, where it is written, not at the calls', async () => {
+        // given
+        const text = `
+            def int 'f'(@UpperBoundary { boundary := "a"; } real 'x');
+            const expression 'first' := 'f'(2.0);
+            const expression 'second' := 'f'(3.0);`;
+        const module = `import "definitions" from 'de.evoal.core.constraints'; module 'test' { ${text} }`;
+
+        // when
+        const diagnostics = await workspace.write({ 'test.dl': module }).validate('test.dl');
+
+        // then
+        expect(diagnostics.map(describeDiagnostic)).toEqual([
+            "error: The annotation @UpperBoundary is invalid: The boundary of a boundary annotation has to be a "
+            + 'number, but is \'a\'.'
+        ]);
+        expect(diagnostics[0].range.start.character).toBe(module.split('\n')[1].indexOf('@UpperBoundary'));
+    });
+
+    test('a call of a function that links to nothing has only the error of the name', async () => {
+        // when
+        const diagnostics = await diagnosticsOf("const expression 'c' := 'missing'(1.5);");
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain('Could not resolve');
+    });
+
+    // Java reported an information that it does not check the argument. Langium reports nothing, as for any value that
+    // is only known during the run, so that no tool reports it.
+    test('a loop variable in the argument of a call in a generator file is not checked, a literal is', async () => {
+        // given
+        workspace.write({
+            'functions.dl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                module 'functions' {
+                    def void 'group'(@MinimumNumberOfElements { bound := 2; } array int 'values');
+                    def void 'weigh'(@UpperBoundary { boundary := 1.0; } real 'weight');
+                }`,
+            'test.generator': `
+                import "definitions" from 'functions';
+                module 'test' {
+                    begin
+                        'group'([1]);
+                        'weigh'(1.5);
+                        for i in [1] begin
+                            'group'([i]);
+                            'group'([2]);
+                        end
+                        for w in [1.5] begin
+                            'weigh'(w);
+                        end
+                    end
+                }`
+        });
+
+        // when
+        const diagnostics = await workspace.validate('test.generator');
+
+        // then
+        expect(diagnostics.map(describeDiagnostic)).toEqual([
+            "error: The parameter 'values' of 'group' has 1 element, but needs at least 2.",
+            "error: The parameter 'weight' of 'weigh' is 1.5, but must be <= 1.0.",
+            "error: The parameter 'values' of 'group' has 1 element, but needs at least 2."
         ]);
     });
 

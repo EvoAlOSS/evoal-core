@@ -117,13 +117,12 @@ describe('given the number of samples of a write', () => {
         ]);
     });
 
-    test.each(['0 - 1 / 2', '5 / 2'])('%s has only the information on the cut', async count => {
+    test.each(['0 - 1 / 2', '5 / 2'])('%s is cut without a message', async count => {
         // when
         const diagnostics = await samplesDiagnostics(count);
 
         // then
-        expect(diagnostics).toHaveLength(1);
-        expect(diagnostics[0]).toContain('information: The number of samples expects an int');
+        expect(diagnostics).toEqual([]);
     });
 
     test.each(['-2.5', '2 ^ 31.0'])('%s has only the error of its type', async count => {

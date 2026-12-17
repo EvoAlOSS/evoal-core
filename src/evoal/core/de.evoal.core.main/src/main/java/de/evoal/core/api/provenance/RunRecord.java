@@ -24,34 +24,14 @@ import org.eclipse.emf.common.util.URI;
  */
 public final class RunRecord {
     /**
-     * The usual name of the record's folder, e.g. {@code <output folder>/provenance}.
-     */
-    public static final String FOLDER = "provenance";
-
-    /**
-     * The use of a file in the execution.
-     */
-    public enum Role {
-        /**
-         * A configuration file (e.g. OL, DDL, MLL, generator) or one it imports.
-         */
-        CONFIGURATION,
-
-        /**
-         * A data file the execution read.
-         */
-        INPUT,
-
-        /**
-         * A file the execution wrote.
-         */
-        OUTPUT
-    }
-
-    /**
      * The record of this process.
      */
     private static final RunRecord CURRENT = new RunRecord(Clock.systemUTC());
+
+    /**
+     * The usual name of the record's folder, e.g. {@code <output folder>/provenance}.
+     */
+    public static final String FOLDER = "provenance";
 
     /**
      * Gives the start time.
@@ -69,6 +49,11 @@ public final class RunRecord {
     private Path folder;
 
     /**
+     * The version of the Node.js that read the configuration, {@code null} if none did.
+     */
+    private String nodeVersion;
+
+    /**
      * The start of the execution.
      */
     private final Instant start;
@@ -84,13 +69,6 @@ public final class RunRecord {
     }
 
     /**
-     * @return The record of this process.
-     */
-    public static RunRecord current() {
-        return CURRENT;
-    }
-
-    /**
      * Reports a configuration file that the execution loaded. URIs other than {@code file:},
      *   e.g. DL files from the plugin jars ({@code classpath:}), are ignored: the hashes of the
      *   modules cover them.
@@ -101,6 +79,24 @@ public final class RunRecord {
         if(uri != null && uri.isFile()) {
             files.putIfAbsent(normalise(Path.of(uri.toFileString())), Role.CONFIGURATION);
         }
+    }
+
+    /**
+     * @return The configuration files, in the order they were reported.
+     */
+    public synchronized List<Path> configurationFiles() {
+        return files.entrySet()
+                    .stream()
+                    .filter(entry -> entry.getValue() == Role.CONFIGURATION)
+                    .map(Map.Entry::getKey)
+                    .toList();
+    }
+
+    /**
+     * @return The record of this process.
+     */
+    public static RunRecord current() {
+        return CURRENT;
     }
 
     /**
@@ -122,6 +118,18 @@ public final class RunRecord {
      */
     public synchronized void input(final @NonNull Path file) {
         files.putIfAbsent(normalise(file), Role.INPUT);
+    }
+
+    /**
+     * @return The version of the Node.js that read the configuration, e.g. {@code v26.0.0}, if one did.
+     */
+    public synchronized Optional<String> nodeVersion() {
+        return Optional.ofNullable(nodeVersion);
+    }
+
+    private static Path normalise(final Path file) {
+        return file.toAbsolutePath()
+                   .normalize();
     }
 
     /**
@@ -147,6 +155,13 @@ public final class RunRecord {
     }
 
     /**
+     * Reports the version of the Node.js that reads the configuration with {@code evoal-lang}.
+     */
+    public synchronized void setNodeVersion(final @NonNull String version) {
+        this.nodeVersion = version;
+    }
+
+    /**
      * @return The start of the execution.
      */
     public Instant start() {
@@ -154,18 +169,22 @@ public final class RunRecord {
     }
 
     /**
-     * @return The configuration files, in the order they were reported.
+     * The use of a file in the execution.
      */
-    public synchronized List<Path> configurationFiles() {
-        return files.entrySet()
-                    .stream()
-                    .filter(entry -> entry.getValue() == Role.CONFIGURATION)
-                    .map(Map.Entry::getKey)
-                    .toList();
-    }
+    public enum Role {
+        /**
+         * A configuration file (e.g. OL, DDL, MLL, generator) or one it imports.
+         */
+        CONFIGURATION,
 
-    private static Path normalise(final Path file) {
-        return file.toAbsolutePath()
-                   .normalize();
+        /**
+         * A data file the execution read.
+         */
+        INPUT,
+
+        /**
+         * A file the execution wrote.
+         */
+        OUTPUT
     }
 }

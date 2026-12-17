@@ -362,7 +362,8 @@ public class MultiVariateChecker implements ConfigurationChecker, RuntimeChecker
                 throw new IllegalStateException("'" + name + "' is not set");
             }
 
-            return doSwitch(value);
+            // the value as a run uses it: an int cuts the fraction of a division of integers
+            return evaluateAs(value, definition.getType());
         }
     }
 

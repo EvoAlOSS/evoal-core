@@ -12,15 +12,13 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import org.mockito.Mockito;
-
+import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
 import de.evoal.core.api.ecore.info.BoundaryExtractor;
 import de.evoal.core.api.ecore.info.BoundaryExtractor.Bound;
 import de.evoal.core.api.ecore.info.BoundaryExtractor.Extracted;
-import de.evoal.core.api.validation.components.MetaValidationComponent;
 
 /**
  * The SI unit types of {@code de.evoal.core.si} and the boundaries they give their data (#404).
@@ -30,6 +28,16 @@ public class SiUnitsTest {
     private Path folder;
 
     private DataDescriptionModule module;
+
+    private Extracted boundariesOf(final String name) {
+        final DataDescription description = module.getDescriptions()
+                                                  .stream()
+                                                  .filter(data -> name.equals(data.getName()))
+                                                  .findFirst()
+                                                  .orElseThrow();
+
+        return BoundaryExtractor.extract(description);
+    }
 
     @BeforeEach
     void loadData() throws IOException {
@@ -47,19 +55,8 @@ public class SiUnitsTest {
                 }
                 """);
 
-        final DataDescriptionModuleLoader loader = new DataDescriptionModuleLoader();
-        loader.validator = Mockito.mock(MetaValidationComponent.class);
-        module = loader.load(file.toString());
-    }
-
-    private Extracted boundariesOf(final String name) {
-        final DataDescription description = module.getDescriptions()
-                                                  .stream()
-                                                  .filter(data -> name.equals(data.getName()))
-                                                  .findFirst()
-                                                  .orElseThrow();
-
-        return BoundaryExtractor.extract(description);
+        // a run loads it through evoal-lang, the test parses it with Xtext until Xtext goes (W10)
+        module = LanguageHelper.loadFromFile(file);
     }
 
     @Nested

@@ -1,0 +1,28 @@
+{
+    "version": 1,
+    "files": [
+        {
+            "model": "0.xmi",
+            "texts": "0.json",
+            "source": "jar:file:/evoal/modules/core.main-2027.4.0-rc1-SNAPSHOT.jar!/de/evoal/core/constraints.dl",
+            "imports": []
+        },
+        {
+            "model": "1.xmi",
+            "texts": "1.json",
+            "source": "file:/work/data.ddl",
+            "imports": [
+                "0.xmi"
+            ]
+        },
+        {
+            "model": "2.xmi",
+            "texts": "2.json",
+            "source": "file:/work/main.ddl",
+            "imports": [
+                "0.xmi",
+                "1.xmi"
+            ]
+        }
+    ]
+}

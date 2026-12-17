@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.CodeSource;
 import java.security.ProtectionDomain;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -70,6 +71,34 @@ public final class InstalledJars {
         }
 
         return folder;
+    }
+
+    /**
+     * @param locations The locations of modules.
+     * @return The folders among the locations, sorted by path. Other locations, e.g. jars, are left out.
+     */
+    static List<Path> foldersOf(final Collection<URI> locations) {
+        return locations.stream()
+                        .filter(location -> "file".equals(location.getScheme()))
+                        .map(Path::of)
+                        .filter(Files::isDirectory)
+                        .sorted()
+                        .toList();
+    }
+
+    /**
+     * @return The folders of the boot layer's modules, e.g. {@code target/classes} of a launch from an IDE,
+     *   sorted by path.
+     */
+    public static List<Path> moduleFolders() {
+        final List<URI> locations = ModuleLayer.boot()
+                                               .configuration()
+                                               .modules()
+                                               .stream()
+                                               .flatMap(module -> module.reference().location().stream())
+                                               .toList();
+
+        return foldersOf(locations);
     }
 
     /**

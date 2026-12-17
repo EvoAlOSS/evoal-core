@@ -2,7 +2,6 @@ module de.evoal.optimisation.local_search {
     // declare dependencies to EvoAl
     requires de.evoal.core.main;
     requires de.evoal.languages.models;
-    requires de.evoal.languages.utils;
     requires de.evoal.optimisation.api;
 
     // declare dependencies to EMF

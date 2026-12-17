@@ -4,8 +4,11 @@ import java.lang.reflect.Field;
 import java.util.List;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.resource.ResourceSet;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
@@ -63,7 +66,52 @@ public class WriteConversionTest {
                                          final DynamicEClassProvider provider) {
         final GeneratorModelTransformer transformer = transformer(space, provider);
 
-        return new GeneratorDSLConverter(space, transformer).convert(module);
+        final ResourceSet resourceSet = module.eResource().getResourceSet();
+        final GeneratorDSLConverter converter = new GeneratorDSLConverter(space, transformer,
+                                                                          XtextDefinitions.in(resourceSet));
+
+        return converter.convert(module);
+    }
+
+    private static void inject(final Object target, final String name, final Object value) {
+        for(Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
+            try {
+                final Field field = type.getDeclaredField(name);
+                field.setAccessible(true);
+                field.set(target, value);
+                return;
+            } catch(final NoSuchFieldException e) {
+                // look in the super class
+            } catch(final IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+
+        throw new IllegalStateException(target.getClass() + " has no field '" + name + "'.");
+    }
+
+    private static List<String> namesOf(final Call call) {
+        return pipelinesOf(call).stream()
+                                .map(NamedVariable::getName)
+                                .toList();
+    }
+
+    private static List<PipelineDefinition> pipelinesOf(final Call call) {
+        final ArrayExpression pipelines = (ArrayExpression) call.getParameters().getLast();
+
+        return pipelines.getValues()
+                        .stream()
+                        .map(ValueDefinitionReference.class::cast)
+                        .map(ValueDefinitionReference::getDefinition)
+                        .map(PipelineDefinition.class::cast)
+                        .toList();
+    }
+
+    /**
+     * @return The pipelines that a write statement of the file passes to its function.
+     */
+    public static List<PipelineDefinition> pipelinesOfWrite(final String file) {
+        return pipelinesOf(convert(file));
     }
 
     /**
@@ -89,84 +137,74 @@ public class WriteConversionTest {
         return transformer;
     }
 
-    private static void inject(final Object target, final String name, final Object value) {
-        for(Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
-            try {
-                final Field field = type.getDeclaredField(name);
-                field.setAccessible(true);
-                field.set(target, value);
-                return;
-            } catch(final NoSuchFieldException e) {
-                // look in the super class
-            } catch(final IllegalAccessException e) {
-                throw new IllegalStateException(e);
-            }
+    @Nested
+    @DisplayName("given a write statement with a number of samples")
+    public class WriteWithANumberOfSamples {
+        @Test
+        public void aPipelineMayBeExecutedTwice() {
+            // when
+            final Call call = convert("write-twice.generator");
+
+            // then
+            Assertions.assertEquals(List.of(GeneratorDSLConverter.EMPTY_PIPELINE, "main", "main",
+                                            GeneratorDSLConverter.LIMIT_PIPELINE,
+                                            GeneratorDSLConverter.WRITER_PIPELINE),
+                                    namesOf(call));
         }
 
-        throw new IllegalStateException(target.getClass() + " has no field '" + name + "'.");
+        @Test
+        public void generateIsCalledWithTheLimit() {
+            // when
+            final Call call = convert("write-count.generator");
+
+            // then
+            Assertions.assertEquals("generate", call.getFunction().getName());
+            Assertions.assertEquals(3, call.getParameters().size());
+            Assertions.assertEquals(List.of(GeneratorDSLConverter.EMPTY_PIPELINE, "main",
+                                            GeneratorDSLConverter.LIMIT_PIPELINE,
+                                            GeneratorDSLConverter.WRITER_PIPELINE),
+                                    namesOf(call));
+        }
     }
 
-    private static List<PipelineDefinition> pipelinesOf(final Call call) {
-        final ArrayExpression pipelines = (ArrayExpression) call.getParameters().getLast();
+    @Nested
+    @DisplayName("given a write statement of all samples")
+    public class WriteOfAllSamples {
+        @Test
+        public void aPipelineWithoutAReaderHasNoFiniteStep() {
+            // given
+            final Call call = convert("write-all-without-finite.generator");
 
-        return pipelines.getValues()
-                        .stream()
-                        .map(ValueDefinitionReference.class::cast)
-                        .map(ValueDefinitionReference::getDefinition)
-                        .map(PipelineDefinition.class::cast)
-                        .toList();
-    }
+            // when
+            final List<String> finiteSteps = FiniteSteps.of(pipelinesOf(call));
 
-    private static List<String> namesOf(final Call call) {
-        return pipelinesOf(call).stream()
-                                .map(NamedVariable::getName)
-                                .toList();
-    }
+            // then
+            Assertions.assertEquals(List.of(), finiteSteps);
+        }
 
-    @Test
-    public void aCountCallsGenerateWithTheLimit() {
-        final Call call = convert("write-count.generator");
+        @Test
+        public void generateAllIsCalledWithoutTheLimit() {
+            // when
+            final Call call = convert("write-all.generator");
 
-        Assertions.assertEquals("generate", call.getFunction().getName());
-        Assertions.assertEquals(3, call.getParameters().size());
-        Assertions.assertEquals(List.of(GeneratorDSLConverter.EMPTY_PIPELINE, "main", GeneratorDSLConverter.LIMIT_PIPELINE,
-                                        GeneratorDSLConverter.WRITER_PIPELINE),
-                                namesOf(call));
-    }
+            // then
+            Assertions.assertEquals("generate-all", call.getFunction().getName());
+            Assertions.assertEquals(2, call.getParameters().size());
+            Assertions.assertEquals(List.of(GeneratorDSLConverter.EMPTY_PIPELINE, "main",
+                                            GeneratorDSLConverter.WRITER_PIPELINE),
+                                    namesOf(call));
+        }
 
-    @Test
-    public void aPipelineMayBeExecutedTwice() {
-        final Call call = convert("write-twice.generator");
+        @Test
+        public void theReaderIsAFiniteStep() {
+            // given
+            final Call call = convert("write-all.generator");
 
-        Assertions.assertEquals(List.of(GeneratorDSLConverter.EMPTY_PIPELINE, "main", "main",
-                                        GeneratorDSLConverter.LIMIT_PIPELINE, GeneratorDSLConverter.WRITER_PIPELINE),
-                                namesOf(call));
-    }
+            // when
+            final List<String> finiteSteps = FiniteSteps.of(pipelinesOf(call));
 
-    @Test
-    public void allSamplesCallsGenerateAllWithoutTheLimit() {
-        final Call call = convert("write-all.generator");
-
-        Assertions.assertEquals("generate-all", call.getFunction().getName());
-        Assertions.assertEquals(2, call.getParameters().size());
-        Assertions.assertEquals(List.of(GeneratorDSLConverter.EMPTY_PIPELINE, "main", GeneratorDSLConverter.WRITER_PIPELINE),
-                                namesOf(call));
-    }
-
-    @Test
-    public void theReaderIsAFiniteStep() {
-        Assertions.assertEquals(List.of("reader"), FiniteSteps.of(pipelinesOf(convert("write-all.generator"))));
-    }
-
-    @Test
-    public void aPipelineWithoutAReaderHasNoFiniteStep() {
-        Assertions.assertEquals(List.of(), FiniteSteps.of(pipelinesOf(convert("write-all-without-finite.generator"))));
-    }
-
-    /**
-     * @return The pipelines that a write statement of the file passes to its function.
-     */
-    public static List<PipelineDefinition> pipelinesOfWrite(final String file) {
-        return pipelinesOf(convert(file));
+            // then
+            Assertions.assertEquals(List.of("reader"), finiteSteps);
+        }
     }
 }

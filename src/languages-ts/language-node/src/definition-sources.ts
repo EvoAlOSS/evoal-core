@@ -181,21 +181,24 @@ function definitionSourceOf(settings: DefinitionSourceSettings,
 }
 
 /**
- * @param scan The jars of the installation, see {@link scanInstallation}.
- * @returns A source of the jars of the installation, each asked in the order of their paths. The
- *   tables of contents of all jars are read when the first file is searched, several at the same
- *   time, since reading them one after another takes most of the time of a check.
+ * Internal, not exported by the package.
+ *
+ * @param jars The jars, absolute or relative to the working folder, e.g. those of an installation in the
+ *   order of their paths (see {@link scanInstallation}) or those of `--jar`.
+ * @returns A source of the jars, each asked in their order. The tables of contents of all jars are read
+ *   when the first file is searched, several at the same time, since reading them one after another takes
+ *   most of the time of a check.
  */
-function jarSourceOf(scan: InstallationScan): DefinitionSource {
-    const jarSources = scan.jars.map(jar => new JarSource(jar));
-    const jars = firstOf(...jarSources);
+export function createJarSource(jars: readonly string[]): DefinitionSource {
+    const jarSources = jars.map(jar => new JarSource(jar));
+    const source = firstOf(...jarSources);
 
     return {
         find(path: string, importer: URI): Promise<DefinitionFile | undefined> {
             // an error is not lost: the search reads this jar again if no jar before it has the file
-            jarSources.forEach(source => source.read().catch(() => undefined));
+            jarSources.forEach(jarSource => jarSource.read().catch(() => undefined));
 
-            return jars.find(path, importer);
+            return source.find(path, importer);
         }
     };
 }
@@ -206,7 +209,7 @@ function jarSourceOf(scan: InstallationScan): DefinitionSource {
 function jarSourceOfScan(home: string, scanOf: (home: string) => InstallationScan): DefinitionSource {
     const scan = scanOf(home);
 
-    return jarSourceOf(scan);
+    return createJarSource(scan.jars);
 }
 
 /**

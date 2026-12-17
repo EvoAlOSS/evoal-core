@@ -1,7 +1,8 @@
 # EvoAl's languages for Langium
 
-This npm workspace holds the Langium language packages of EvoAl. Xtext stays the parser of the
-runtime, the packages serve the editor and the checks.
+This npm workspace holds the Langium language packages of EvoAl. They serve the editor and the
+checks, and a run reads its configuration through their command-line tool `evoal-lang` (see
+"Command-line tool"). The Xtext languages stay in the Java code until they are removed.
 
 - `@evoal/language` (folder `language/`): the grammars of DL, DDL, OL, generator and MLL, the
   linking of their names, the evaluation of expressions, the types, the checks, the completion and
@@ -136,10 +137,11 @@ search path of the first of them. A document opened on its own outside every wor
 e.g. a file in a jar, has only the absolute folders and the jars, and its own folder with
 `mainFileDirectory` if it is a file.
 
-One difference from the run is accepted until the command-line tool replaces Xtext in the run: a run
-resolves an import of a file in a subfolder relative to that file when the run folder also holds the
-file (core issue #314). So for `problems/p.ol` with `import "data" from 'search';`, a run loads
-`problems/search.ddl`, while the editor links `<root>/search.ddl`.
+A run finds imported files as the editor does, since it reads its configuration through
+`evoal-lang`. Before (core issue #314), a run with Xtext resolved an import of a file in a subfolder
+relative to that file when the run folder also held the file: for `problems/p.ol` with
+`import "data" from 'search';`, it loaded `problems/search.ddl`, while the editor links
+`<root>/search.ddl`. Such a run can now find another file than before.
 
 A document is linked again when its imports name other files, e.g. when a file is created that
 shadows an imported one, or when an imported file is deleted. The imports are searched again only
@@ -244,10 +246,10 @@ name can be the misspelled one of the attribute.
 - A number keeps its Java kind, `int`, `long` or `real`, so `10 / 2` is the real `5.0`, an `int`
   overflows as in Java and a message names `1.0E-4`.
 
-One difference from Java: where an `int` is expected, the fraction of a division of integers is cut,
-so `5 / 2` is 2 there. The intermediate results are computed as reals, only the result is cut. A run
-does not cut yet, which the information of the check says: it stops at the fraction, but goes on
-with the fraction of a constant, whose declared type it does not read.
+Where an `int` is expected, the fraction of a division of integers is cut, so `5 / 2` is 2 there.
+The intermediate results are computed as reals and only the value of the whole expression is cut:
+`1 / 2 * 4` is 2.0, which is whole, so it is kept, and an `int` target makes it 2. A run cuts in the
+same places (`IntDivisions` of `de.evoal.languages.models`).
 
 ### Types
 
@@ -340,8 +342,8 @@ exist is an error of the program and stops the export.
 }
 ```
 
-- Each file comes after the files that it imports, as far as cycles allow, and the configuration is
-  the last one, as `ModuleLoaderBase` orders them.
+- Each file comes after the files that it imports, as far as cycles allow, as `ModuleLoaderBase`
+  orders them. The configuration is the last one, unless a module of `--module` imports it.
 - `source` is an encoded URI that EMF and `java.net.URI` read.
 - `imports` has the `model` of each file that the imports name, in their order. A file that two
   imports name is there twice, and a file that imports itself names itself.
@@ -356,18 +358,29 @@ exist is an error of the program and stops the export.
 exports their models:
 
 ```
-evoal-lang check <file> [--home <folder>] [--search-path <folder>]...
-evoal-lang export <file> --output <folder> [--home <folder>] [--search-path <folder>]...
+evoal-lang check [<file>] [<options>]
+evoal-lang export [<file>] --output <folder> [<options>]
 evoal-lang --help
+Options:
+  --home <folder>         an installation of EvoAl, whose jars are searched for imported files
+  --search-path <folder>  a folder that is searched for imported files, after the current folder
+  --jar <file>            a jar that is searched for imported files, after the installation
+  --module <name>         a DL module that is checked or exported as well, found as an import finds it
+Each option except --home can be repeated. With --module, the file can be left out.
 ```
 
 - An imported file is searched in the current folder, then in the folders of `--search-path` in
   their order, then in the jars of the installation `--home` (`modules/*.jar` and
   `plugins/*/*.jar`, symbolic links included as in the editor), also if the configuration is outside
   the current folder. The tool reads no environment variable and guesses no installation: without
-  `--home`, it searches only the folders.
-  The difference from a run for a file in a subfolder (see "Imports and the search path") applies to
-  the tool as well.
+  `--home`, it searches only the folders. The jars of `--jar` are searched last, in their order,
+  e.g. those of a run's module path that are not part of an installation.
+- `--module de.evoal.pipeline.base` checks or exports the DL file `de/evoal/pipeline/base.dl` as
+  well, found as an import of a file in the current folder finds it: in the current folder, then in
+  the folders of `--search-path`, then in the jars of `--home` and `--jar`. A file at its path in the
+  current folder or the search path therefore wins over the jar that contains the module, as it does
+  for an import of the configuration. The modules come before the configuration in the export. A
+  module that is not found is a wrong argument.
 - `check` prints the errors and warnings on the standard output, one per line, sorted by file, line
   and column, which count from 1: `search.ol:12:5: error: 'rate' expects a real, but …`. A path in
   the current folder is relative to it. A file in a jar has the path of the jar, `!/` and its path
@@ -394,6 +407,12 @@ packages of EvoAl contain this file and the Node.js of their platform (`node/`).
 `bin/evoal-lang.sh` starts the tool with this Node.js and the installation as `--home`, e.g.
 `evoal-lang.sh check search.ol`. Of two `--home`, the tool uses the last one, so a `--home` of the
 arguments wins.
+
+A run of EvoAl calls `evoal-lang export` itself, with the Node.js of the installation, the folders of
+`core:search-path` as `--search-path`, the jars of its module path that contain DSL files as `--jar`,
+and `--module` for the DL modules that it loads by name. It reads the folder with `ExportedModels` of
+core.main, prints the messages of the tool, and stops with exit code 3 if the configuration has
+errors (see the README of core.main).
 
 ### Comparison with Xtext
 
@@ -658,8 +677,12 @@ The tests of the export (`language/test/export.test.ts`) load the XMI again with
 the objects with the expected ones and with those before the export, for each kind of expression,
 the scales, the SI prefixes, references to other files, the order of the files, and the lines and
 texts. `language-node/test/core-files.test.ts` does the same comparison for every DSL file of the
-repository that parses and links, also for files with errors of the checks. Only `search.ol` of the
-example `correlation-estimation` is not exported, since it imports a file that the example
+repository that parses and links, also for files with errors of the checks. It also checks that each
+feature of each loaded model has as many values as the bounds of the metamodels allow, as EMF's
+`Diagnostician` did when a run still read its configuration with Xtext, e.g. that a required feature
+is set. No Langium check does this, since the grammars give each required feature a value, and a
+`boolean`, a number or an enum that a file leaves out has its default, as in Java. Only `search.ol`
+of the example `correlation-estimation` is not exported, since it imports a file that the example
 generates. `language-node/test/evoal-lang.test.ts` starts the built tool (`out/cli/main.js`) in a
 process of its own, so it needs `npm run build` after a change. It also bundles the tool into a
 temporary folder, as the release has it, and checks a configuration with and one without errors.
