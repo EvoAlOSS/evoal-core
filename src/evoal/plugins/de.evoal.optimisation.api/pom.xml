@@ -25,6 +25,14 @@
 			<artifactId>freemarker</artifactId>
 		</dependency>
 
+		<!-- the reader of the exports of evoal-lang, shipped with core -->
+		<dependency>
+			<groupId>de.evoal</groupId>
+			<artifactId>core.language</artifactId>
+			<version>${project.version}</version>
+			<scope>provided</scope>
+		</dependency>
+
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter</artifactId>

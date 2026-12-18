@@ -21,14 +21,16 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 
+import de.evoal.core.language.api.ExportedModels;
+import de.evoal.core.language.main.EvoalLang;
+import de.evoal.core.language.main.EvoalLangException;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.core.api.utils.EvoAlShutDownException;
-import de.evoal.core.main.language.EvoalLang;
-import de.evoal.core.main.language.EvoalLangException;
+import de.evoal.core.main.language.EvoalLangOfRun;
 
 /**
  * The DL modules that a run loads by name, e.g. the module of a pipeline class of a model file, the
@@ -69,7 +71,7 @@ public class DefinitionModules {
     private final ResourceSet exports = new ResourceSetImpl();
 
     /**
-     * The tool, {@code null} for the tool of the run ({@link EvoalLang#current()}).
+     * The tool, {@code null} for the tool of the run ({@link EvoalLangOfRun#get()}).
      */
     EvoalLang tool;
 
@@ -250,7 +252,7 @@ public class DefinitionModules {
      *   the message of {@code evoal-lang.sh} or of the tool.
      */
     private EvoalLang.Export startExport(final List<String> names) {
-        final EvoalLang evoalLang = tool == null ? EvoalLang.current() : tool;
+        final EvoalLang evoalLang = tool == null ? EvoalLangOfRun.get() : tool;
         final String searchPath = board == null ? null : board.getOrNull(CoreBlackboardEntries.SEARCH_PATH);
         final List<String> entries = EvoalLang.entriesOf(searchPath);
         try {

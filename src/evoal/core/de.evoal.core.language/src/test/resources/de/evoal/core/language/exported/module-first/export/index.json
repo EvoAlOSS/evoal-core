@@ -1,0 +1,19 @@
+{
+    "version": 1,
+    "files": [
+        {
+            "model": "0.xmi",
+            "texts": "0.json",
+            "source": "file:/work/de/evoal/test/shared.dl",
+            "imports": []
+        },
+        {
+            "model": "1.xmi",
+            "texts": "1.json",
+            "source": "file:/work/de/evoal/test/first.dl",
+            "imports": [
+                "0.xmi"
+            ]
+        }
+    ]
+}

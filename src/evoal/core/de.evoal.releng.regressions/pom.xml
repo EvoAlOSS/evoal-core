@@ -65,6 +65,13 @@
 
         <dependency>
             <groupId>${project.parent.groupId}</groupId>
+            <artifactId>core.language</artifactId>
+            <version>${project.parent.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>${project.parent.groupId}</groupId>
             <artifactId>core.main</artifactId>
             <version>${project.parent.version}</version>
             <scope>provided</scope>

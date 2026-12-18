@@ -19,8 +19,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.core.api.languages.ExportedModels;
 import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.core.language.api.ExportedModels;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;

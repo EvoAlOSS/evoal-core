@@ -17,12 +17,11 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
-
+import de.evoal.core.language.api.ExportedModels;
+import de.evoal.core.language.main.EvoalLang;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 
 import de.evoal.core.api.utils.EvoAlShutDownException;
-import de.evoal.core.main.language.EvoalLang;
-import de.evoal.core.main.language.StubTool;
 
 /**
  * The DL modules that a run loads by name ({@link DefinitionModules}), with a stub of Node.js that copies the
@@ -60,7 +59,7 @@ public class DefinitionModulesTest {
         @Test
         void itIsFoundWithoutAnExport() {
             // given
-            final List<Resource> configuration = ExportedModels.read(ExportedModelsTest.exportOf("ddl-imports"));
+            final List<Resource> configuration = ExportedModels.read(CheckedInExports.folderOf("ddl-imports"));
             modules.addConfiguration(configuration);
 
             // when

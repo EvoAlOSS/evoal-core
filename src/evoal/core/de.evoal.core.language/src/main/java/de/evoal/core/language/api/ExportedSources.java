@@ -1,4 +1,4 @@
-package de.evoal.core.api.languages;
+package de.evoal.core.language.api;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,12 +22,17 @@ public final class ExportedSources {
     }
 
     /**
-     * Attaches the line and the text of an element.
+     * Attaches the line and the text of an element. {@link ExportedModels} attaches them while it reads an
+     *   export. A test may attach them to an element of another origin, e.g. a file that Xtext parsed.
+     *
+     * <p>The method is public only for {@code ExpressionTextTest} of core.main, which attaches an exported
+     *   text to an expression that Xtext parsed. It becomes package-private again when the fallback of
+     *   {@code ExpressionText} to the node model of Xtext goes (a later step of #428).
      *
      * @param line The line, from 1 on.
      * @param text The text of an expression, {@code null} for another element.
      */
-    static void attach(final @NonNull EObject element, final int line, final String text) {
+    public static void attach(final @NonNull EObject element, final int line, final String text) {
         element.eAdapters().add(new ElementSource(line, text));
     }
 

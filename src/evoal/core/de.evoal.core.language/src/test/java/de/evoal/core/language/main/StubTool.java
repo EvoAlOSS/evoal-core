@@ -1,4 +1,4 @@
-package de.evoal.core.main.language;
+package de.evoal.core.language.main;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -139,8 +139,9 @@ public final class StubTool {
     }
 
     /**
-     * Lets every call copy an exported folder of the test resources, e.g. {@code de/evoal/core/exported/ddl-imports}
-     *   (its folder {@code export}), instead of the folder of an earlier call of this method.
+     * Lets every call copy an exported folder of the test resources, e.g.
+     *   {@code de/evoal/core/language/exported/ddl-imports} (its folder {@code export}), instead of the folder of
+     *   an earlier call of this method.
      */
     public StubTool export(final String resource) {
         try {

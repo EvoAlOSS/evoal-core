@@ -137,6 +137,14 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- reading the configuration through evoal-lang, shipped in modules/ -->
+		<dependency>
+			<groupId>${project.groupId}</groupId>
+			<artifactId>core.language</artifactId>
+			<version>${project.version}</version>
+			<scope>compile</scope>
+		</dependency>
+
 		<!-- dependencies to language models -->
 		<dependency>
 			<groupId>de.evoal.languages</groupId>

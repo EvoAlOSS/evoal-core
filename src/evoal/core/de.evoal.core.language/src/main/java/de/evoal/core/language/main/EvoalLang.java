@@ -1,4 +1,4 @@
-package de.evoal.core.main.language;
+package de.evoal.core.language.main;
 
 import java.io.File;
 import java.io.IOException;
@@ -19,26 +19,22 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
-import de.evoal.core.main.credits.InstalledJars;
-
 /**
  * Starts the command-line tool {@code evoal-lang} ({@code language-server/evoal-lang.cjs}) with the Node.js of
- *   the installation ({@code node/bin/node}, {@code node.exe} on Windows), as {@code bin/evoal-lang.sh} does,
- *   but without a shell. Before the first call, it makes the checks of {@code evoal-lang.sh} with the same
- *   messages, once per Node.js and process. The installation is the folder above core.main's jar, unless the
- *   environment variable {@value #HOME_VARIABLE} names another folder with {@code node/} and
- *   {@code language-server/}, e.g. for a run outside an installation.
+ *   a folder with {@code node/} and {@code language-server/} ({@code node/bin/node}, {@code node.exe} on
+ *   Windows), as {@code bin/evoal-lang.sh} does, but without a shell. Before the first call, it makes the
+ *   checks of {@code evoal-lang.sh} with the same messages, once per Node.js and process. The folder is that of
+ *   an installation, or the folder that the environment variable {@value #HOME_VARIABLE} names, e.g. for a run
+ *   outside an installation. The caller chooses it.
  * <p>
  * The tool finds imported files as a run does: in the working folder of the run, in the folders of the
- *   search path, in the folders of the run's module path, e.g. {@code target/classes} of a launch from an IDE,
- *   which follow the search path with the same layout as a jar, and in the jars of the run's module path that
- *   hold DSL files ({@code --jar}).
+ *   search path, in the module folders that it is given, e.g. {@code target/classes} of a launch from an IDE,
+ *   which follow the search path with the same layout as a jar, and in the jars that it is given
+ *   ({@code --jar}), e.g. the jars of the run's module path that hold DSL files.
  */
 @Slf4j
 public final class EvoalLang {
@@ -82,11 +78,6 @@ public final class EvoalLang {
                                       + "package of your platform (linux-x86_64, linux-arm64, macosx-arm64, "
                                       + "macosx-x86_64 or windows-x86_64). On Linux, Node.js needs the library "
                                       + "libatomic1 (e.g. apt-get install libatomic1).";
-
-    /**
-     * The tool of the run with the jars of the module path, see {@link #current()}.
-     */
-    private static EvoalLang current;
 
     /**
      * The folder with {@code node/} and {@code language-server/}.
@@ -207,26 +198,6 @@ public final class EvoalLang {
     }
 
     /**
-     * @return The tool of this run: the folder of {@value #HOME_VARIABLE} or the installation, the jars of the
-     *   module path that hold DSL files and the folders of the module path. The jars are opened once per
-     *   process, when the tool is created.
-     */
-    public static synchronized EvoalLang current() {
-        if(current == null) {
-            final String variable = System.getenv(HOME_VARIABLE);
-            final Path home = homeOf(variable);
-            final List<Path> jars = InstalledJars.moduleJars()
-                                                 .stream()
-                                                 .filter(EvoalLang::hasDslFiles)
-                                                 .toList();
-            final List<Path> moduleFolders = InstalledJars.moduleFolders();
-            current = new EvoalLang(home, jars, moduleFolders);
-        }
-
-        return current;
-    }
-
-    /**
      * Deletes a folder with its files, and logs a failure.
      */
     static void deleteFolder(final Path folder) {
@@ -343,44 +314,10 @@ public final class EvoalLang {
     }
 
     /**
-     * @return Whether the jar holds a DL, DDL or OL file, which an import can name. A jar that cannot be read
-     *   is kept, so that the tool names it.
-     */
-    static boolean hasDslFiles(final Path jar) {
-        try(ZipFile zip = new ZipFile(jar.toFile())) {
-            return zip.stream()
-                      .map(ZipEntry::getName)
-                      .anyMatch(EvoalLang::isDslFile);
-        } catch(final IOException e) {
-            return true;
-        }
-    }
-
-    /**
      * @return The folder with {@code node/} and {@code language-server/}.
      */
     public Path home() {
         return home;
-    }
-
-    /**
-     * @param variable The value of {@value #HOME_VARIABLE}, {@code null} if it is not set.
-     * @return The folder of the variable, or the installation if the variable is not set or blank.
-     */
-    static Path homeOf(final String variable) {
-        if(variable == null || variable.isBlank()) {
-            return InstalledJars.coreFolder().getParent();
-        }
-
-        return Path.of(variable);
-    }
-
-    /**
-     * @param name The name of an entry of a jar.
-     * @return Whether the entry is a DL, DDL or OL file.
-     */
-    private static boolean isDslFile(final String name) {
-        return name.endsWith(".dl") || name.endsWith(".ddl") || name.endsWith(".ol");
     }
 
     /**

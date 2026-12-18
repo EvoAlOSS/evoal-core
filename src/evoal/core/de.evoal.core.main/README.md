@@ -34,16 +34,18 @@ A run reads its configuration files through `evoal-lang`, the command-line tool 
 packages (`src/languages-ts`), as the editor does, so that a run and the editor accept the same
 files and report the same messages:
 
-- `EvoalLang` (`de.evoal.core.main.language`) starts the Node.js of the installation
-  (`node/bin/node`, `node.exe` on Windows) with `language-server/evoal-lang.cjs` as
+- `EvoalLang` of core.language (`de.evoal.core.language.main`, see its README) starts the Node.js of
+  the installation (`node/bin/node`, `node.exe` on Windows) with `language-server/evoal-lang.cjs` as
   `evoal-lang export <file> --output <temporary folder>`, with the folders of `core:search-path`
   (`--search-path`), then the folders of the module path (`--search-path`, e.g. `target/classes`
-  of a launch from an IDE), and the jars of the module path that contain DSL files (`--jar`). The
-  environment variable `EVOAL_LANG_HOME` names another installation that has `node/` and
-  `language-server/`, e.g. for the tests of a plugin outside of a release. An empty entry of
-  `core:search-path` (e.g. of a separator at the end) is left out, a missing folder with a warning
-  on the standard error, as the messages of the tool, once per process. The checks of Node.js run
-  once per process, and DL modules that a run needs together are exported in one call.
+  of a launch from an IDE), and the jars of the module path that contain DSL files (`--jar`).
+  `EvoalLangOfRun` (`de.evoal.core.main.language`) builds this tool once per process from the
+  installation, the folder above core.main's jar. The environment variable `EVOAL_LANG_HOME` names
+  another installation that has `node/` and `language-server/`, e.g. for the tests of a plugin
+  outside of a release. An empty entry of `core:search-path` (e.g. of a separator at the end) is
+  left out, a missing folder with a warning on the standard error, as the messages of the tool,
+  once per process. The checks of Node.js run once per process, and DL modules that a run needs
+  together are exported in one call.
 - Every run needs Node.js. Without `node/` or `evoal-lang`, or if the Node.js of the package does
   not run on the system (e.g. a package of another platform or without `libatomic1`), the run ends
   with exit code 1 and the message of `bin/evoal-lang.sh`, also when the run looks up a DL
@@ -57,10 +59,10 @@ files and report the same messages:
 - The tool prints its messages (errors, warnings, information) as for `evoal-lang check`. An error
   ends the run with exit code 3 before the run starts. These are all checks of the configuration,
   the DL constraint annotations included. Java checks only the values of a run (`RuntimeChecker`).
-- `ExportedModels` (`api.languages`) reads the exported XMI files into one resource set, in the
-  order of the tool (the imports before the files that import them), with the line and the text
-  of each object and the imports of each file as adapters (`ExportedSources`). `ExpressionText` and the
-  contexts of the messages read them.
+- `ExportedModels` of core.language (`de.evoal.core.language.api`) reads the exported XMI files
+  into one resource set, in the order of the tool (the imports before the files that import them),
+  with the line and the text of each object and the imports of each file as adapters
+  (`ExportedSources`). `ExpressionText` and the contexts of the messages read them.
 - `DefinitionModules` (`api.languages`) finds DL modules by name, e.g. the modules of the generator
   that a pipeline loads: first among the files of the configuration, otherwise through one more
   export with `--module`.
@@ -102,7 +104,7 @@ configuration").
 | `api.cdi` | `BeanFactory` (components by the name of their DL type), the run and evaluation scopes (`ScopeControl`), `@Commandline`, `@Application`, `MainClass`. |
 | `api.dynamic` | The runtime model: dynamic classes of DL types and spaces, `ValueConverter`, `ConfigurationPath` (the path of a configuration object). |
 | `api.ecore` | Spaces, feature boundaries and ranges, readers and writers of data files (`EObjectIOFactory`, `DataFiles`), Ecore models. |
-| `api.languages` | Loading configuration files with their imports through `evoal-lang` (`ModuleLoaderBase`, `DataDescriptionModuleLoader`, `ExportedModels`, `DefinitionModules`), `AttributeEvaluator`, path expressions. |
+| `api.languages` | Loading configuration files with their imports through `evoal-lang` (`ModuleLoaderBase`, `DataDescriptionModuleLoader`, `DefinitionModules`, with `EvoalLang` and `ExportedModels` of core.language), `AttributeEvaluator`, path expressions. |
 | `api.interpreter` | The interpreter of `begin ... end` programs. |
 | `api.literature`, `api.provenance` | The literature of a run (`citations.bib`) and its record (`RunRecord`). |
 | `api.random` | `RandomService`: one stream per component instance, named by its CDI name and its configuration path, derived from the seed and the run. |
@@ -126,7 +128,8 @@ checkers of the constraint annotations, the credits, the writer of the record of
 
 The unit tests cover the API. They need no Node.js: the loaders read exported folders that are
 checked in (`src/test/resources/**/exported/`, made with `ci/export-test-models.sh`, see
-`ci/export-test-models.md`), and `EvoalLangTest` starts a stub of `node`. `de.evoal.releng.regressions`
-runs the regressions and examples against a release with `evoal-lang` and the Node.js of the
-platform (`ci/create-release.sh --with-node`), `HelpIT` checks the help, `LauncherIT` the launchers
-and `MissingNodeIT` an installation without Node.js.
+`ci/export-test-models.md`), and `ModuleLoaderBaseTest` and `DefinitionModulesTest` start a stub of
+`node` (`StubTool`). The tests of `EvoalLang` and `ExportedModels` are in core.language.
+`de.evoal.releng.regressions` runs the regressions and examples against a release with `evoal-lang`
+and the Node.js of the platform (`ci/create-release.sh --with-node`), `HelpIT` checks the help,
+`LauncherIT` the launchers and `MissingNodeIT` an installation without Node.js.

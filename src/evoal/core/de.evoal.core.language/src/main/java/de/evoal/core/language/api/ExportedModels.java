@@ -1,4 +1,4 @@
-package de.evoal.core.api.languages;
+package de.evoal.core.language.api;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -37,10 +37,6 @@ import de.evoal.languages.v202704.execution.ExecutionPackage;
 import de.evoal.languages.v202704.generator.GeneratorPackage;
 import de.evoal.languages.v202704.mll.MllPackage;
 import de.evoal.languages.v202704.ol.OLPackage;
-import de.evoal.models.v202704.core.CorePackage;
-import de.evoal.models.v202704.dynamic.DynamicPackage;
-import de.evoal.models.v202704.optimisation.OptimisationPackage;
-import de.evoal.models.v202704.pipeline.PipelinePackage;
 
 /**
  * Reads the models that {@code evoal-lang export} writes into a folder: {@value #INDEX} lists the files of a
@@ -228,9 +224,9 @@ public final class ExportedModels {
     }
 
     /**
-     * Registers the packages of the languages and of the runtime models, so that EMF finds them by their
-     *   namespace URIs. An export contains every language that the imports reach, not only the language of
-     *   the configuration.
+     * Registers the packages of the languages, so that EMF finds them by their namespace URIs. An export
+     *   contains every language that the imports reach, not only the language of the configuration, and no
+     *   object of the runtime models.
      */
     private static void registerPackages() {
         BasePackage.eINSTANCE.eClass();
@@ -243,10 +239,6 @@ public final class ExportedModels {
         MllPackage.eINSTANCE.eClass();
         GeneratorPackage.eINSTANCE.eClass();
         ExecutionPackage.eINSTANCE.eClass();
-        CorePackage.eINSTANCE.eClass();
-        DynamicPackage.eINSTANCE.eClass();
-        OptimisationPackage.eINSTANCE.eClass();
-        PipelinePackage.eINSTANCE.eClass();
     }
 
     /**

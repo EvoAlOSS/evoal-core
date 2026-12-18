@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dl:DefinitionModule xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:dl="https://evoal.de/v202704/languages/dl" name="de.evoal.test.shared"><types name="shared"/></dl:DefinitionModule>

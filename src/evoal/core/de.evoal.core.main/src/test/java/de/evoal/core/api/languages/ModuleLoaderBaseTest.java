@@ -24,11 +24,11 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
+import de.evoal.core.language.main.EvoalLang;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
+
 import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.core.api.utils.EvoAlShutDownException;
-import de.evoal.core.main.language.EvoalLang;
-import de.evoal.core.main.language.StubTool;
-import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
 /**
  * Loading a configuration through {@code evoal-lang} ({@link ModuleLoaderBase}, with the

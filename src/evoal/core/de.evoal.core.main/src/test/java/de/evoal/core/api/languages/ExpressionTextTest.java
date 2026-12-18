@@ -1,5 +1,7 @@
 package de.evoal.core.api.languages;
 
+import java.util.List;
+
 import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
@@ -10,11 +12,15 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
+import de.evoal.core.language.api.ExportedModels;
+import de.evoal.core.language.api.ExportedSources;
+import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AndExpression;
 import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.v202704.dl.DefinitionModule;
@@ -172,6 +178,29 @@ public class ExpressionTextTest {
 
             // then
             Assertions.assertEquals("the exported text", text);
+        }
+    }
+
+    @Nested
+    @DisplayName("given the export of a DDL file with imports")
+    public class GivenAnExportedFile {
+        private final List<Resource> resources = ExportedModels.read(CheckedInExports.folderOf("ddl-imports"));
+
+        private DataDescriptionModule main() {
+            return (DataDescriptionModule) resources.getLast().getContents().getFirst();
+        }
+
+        @Test
+        public void theTextOfAnExpressionIsTheTextOfTheExport() {
+            // given
+            final Instance boundary = ((BaseDataDescription) main().getDescriptions().getFirst()).getConstraints()
+                                                                                                .getFirst();
+
+            // when
+            final String text = ExpressionText.of(boundary.getAttributes().getFirst().getValue());
+
+            // then
+            Assertions.assertEquals("2 * 0.5", text);
         }
     }
 

@@ -1,4 +1,4 @@
-package de.evoal.core.api.languages;
+package de.evoal.core.language.api;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -33,7 +33,7 @@ import de.evoal.languages.v202704.dl.DefinitionModule;
 
 /**
  * Reading the models of an export of {@code evoal-lang} ({@link ExportedModels}) from the checked-in folder
- *   {@code de/evoal/core/exported/ddl-imports}: {@code main.ddl} imports the DL module
+ *   {@code de/evoal/core/language/exported/ddl-imports}: {@code main.ddl} imports the DL module
  *   {@code de.evoal.core.constraints} of core.main's jar and {@code data.ddl}, which imports the DL module
  *   as well.
  */
@@ -54,9 +54,9 @@ public class ExportedModelsTest {
     /**
      * @return The folder of a checked-in export.
      */
-    static Path exportOf(final String name) {
+    private static Path exportOf(final String name) {
         try {
-            final String resource = "de/evoal/core/exported/" + name + "/export/index.json";
+            final String resource = "de/evoal/core/language/exported/" + name + "/export/index.json";
             final URL index = ExportedModelsTest.class.getClassLoader()
                                                       .getResource(resource);
 
@@ -159,19 +159,6 @@ public class ExportedModelsTest {
             Assertions.assertEquals(6, line);
             Assertions.assertEquals("2 * 0.5", text);
             Assertions.assertTrue(ExportedSources.textOf(attribute).isEmpty());
-        }
-
-        @Test
-        void theTextOfAnExpressionIsTheTextOfExpressionText() {
-            // given
-            final Instance boundary = ((BaseDataDescription) main().getDescriptions().getFirst()).getConstraints()
-                                                                                                .getFirst();
-
-            // when
-            final String text = ExpressionText.of(boundary.getAttributes().getFirst().getValue());
-
-            // then
-            Assertions.assertEquals("2 * 0.5", text);
         }
     }
 

@@ -1,4 +1,4 @@
-package de.evoal.core.main.language;
+package de.evoal.core.language.main;
 
 import java.util.Optional;
 

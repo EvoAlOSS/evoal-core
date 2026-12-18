@@ -30,6 +30,9 @@ module de.evoal.core.main {
     requires org.eclipse.emf.ecore.xmi;
     requires org.eclipse.xtext;
 
+    // reading the configuration through evoal-lang
+    requires de.evoal.core.language;
+
     // the EvoAl languages
     requires de.evoal.languages.base.dsl;
     requires de.evoal.languages.ddl.dsl;

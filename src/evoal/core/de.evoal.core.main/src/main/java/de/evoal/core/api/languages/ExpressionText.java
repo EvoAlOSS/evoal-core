@@ -8,6 +8,8 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.xtext.nodemodel.ICompositeNode;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
+import de.evoal.core.language.api.ExportedSources;
+
 /**
  * The source text of parsed language elements, e.g., of an expression in a configuration.
  */

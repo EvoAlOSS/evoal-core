@@ -1,0 +1,5 @@
+import "definitions" from 'de.evoal.test.shared';
+
+module de.evoal.test.first {
+    type 'first' extends 'shared' {}
+}

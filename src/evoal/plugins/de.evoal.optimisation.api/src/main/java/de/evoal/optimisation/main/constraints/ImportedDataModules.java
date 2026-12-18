@@ -6,7 +6,7 @@ import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 
-import de.evoal.core.api.languages.ExportedSources;
+import de.evoal.core.language.api.ExportedSources;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.v202704.ol.OptimisationModule;
 import de.evoal.languages.v202704.ol.ProblemInstance;

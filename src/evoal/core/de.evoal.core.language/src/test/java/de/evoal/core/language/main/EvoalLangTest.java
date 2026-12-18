@@ -1,4 +1,4 @@
-package de.evoal.core.main.language;
+package de.evoal.core.language.main;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -109,7 +109,7 @@ public class EvoalLangTest {
         @BeforeEach
         void setUp() throws IOException {
             stub = StubTool.in(Files.createDirectory(folder.resolve("home")))
-                           .export("de/evoal/core/exported/ddl-imports");
+                           .export("de/evoal/core/language/exported/ddl-imports");
         }
 
         @Test
@@ -352,8 +352,8 @@ public class EvoalLangTest {
     class Script {
         @Test
         void theMessagesOfTheChecksAreTheSame() throws IOException {
-            // given
-            final String script = Files.readString(Path.of("src/main/scripts/evoal-lang.sh"));
+            // given: the script is part of core.main, whose folder is next to the folder of this module
+            final String script = Files.readString(Path.of("../de.evoal.core.main/src/main/scripts/evoal-lang.sh"));
 
             // when
             final String missing = "evoal-lang.sh: " + EvoalLang.MISSING.formatted("$EVOAL_HOME");
@@ -378,19 +378,6 @@ public class EvoalLangTest {
 
             // then
             Assertions.assertEquals(List.of("a", "b"), entries);
-        }
-    }
-
-    @Nested
-    @DisplayName("given the variable " + EvoalLang.HOME_VARIABLE)
-    class Variable {
-        @Test
-        void itNamesTheFolderOfTheTool() {
-            // when
-            final Path home = EvoalLang.homeOf("/opt/tools");
-
-            // then
-            Assertions.assertEquals(Path.of("/opt/tools"), home);
         }
     }
 }

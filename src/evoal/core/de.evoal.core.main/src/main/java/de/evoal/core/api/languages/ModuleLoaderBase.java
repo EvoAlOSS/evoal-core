@@ -13,12 +13,15 @@ import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 
+import de.evoal.core.language.api.ExportedModels;
+import de.evoal.core.language.main.EvoalLang;
+import de.evoal.core.language.main.EvoalLangException;
+
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.core.api.utils.EvoAlShutDownException;
-import de.evoal.core.main.language.EvoalLang;
-import de.evoal.core.main.language.EvoalLangException;
+import de.evoal.core.main.language.EvoalLangOfRun;
 
 /**
  * Loads a configuration file with the files that it imports, as the command-line tool {@code evoal-lang}
@@ -49,7 +52,7 @@ public abstract class ModuleLoaderBase<T extends EObject> {
     DefinitionModules definitionModules;
 
     /**
-     * The tool, {@code null} for the tool of the run ({@link EvoalLang#current()}).
+     * The tool, {@code null} for the tool of the run ({@link EvoalLangOfRun#get()}).
      */
     EvoalLang tool;
 
@@ -57,7 +60,7 @@ public abstract class ModuleLoaderBase<T extends EObject> {
      * @return The resources of the file and its imports, the imports first and the file last.
      */
     private List<Resource> export(final Path file) {
-        final EvoalLang evoalLang = tool == null ? EvoalLang.current() : tool;
+        final EvoalLang evoalLang = tool == null ? EvoalLangOfRun.get() : tool;
         try {
             final String nodeVersion = evoalLang.nodeVersion();
             RunRecord.current().setNodeVersion(nodeVersion);

@@ -1,7 +1,7 @@
 # Exported models of the Java tests
 
 A run reads its configuration through the command-line tool `evoal-lang`: the tool checks the files and
-exports their models as XMI into a folder, and Java reads that folder (`ExportedModels` of core.main).
+exports their models as XMI into a folder, and Java reads that folder (`ExportedModels` of core.language).
 The Java tests do not run Node.js, so the exported folders that they read are checked in, next to their
 inputs:
 
@@ -16,13 +16,16 @@ src/test/resources/<package>/exported/<case>/
 
 1. the working folder of the tool, relative to `src/test/resources` of the module, e.g.
    `de/evoal/core/exported/ddl-imports/input` or `.`. Cases with the same files share a folder:
-   `module-second` exports from the `input/` of `module-first`.
+   `module-second` exports from the `input/` of `module-first`. core.main and core.language have the
+   same cases, `ddl-imports`, `module-first` and `module-second`, each in its own folder
+   (`de/evoal/core/exported/` and `de/evoal/core/language/exported/`), as the tests of one module do not
+   read the resources of another.
 2. the arguments of `evoal-lang export` without `--output` and `--home`, e.g. `main.ddl` or
    `--module de.evoal.test.first`
 
 The exported sources of the files in the working folder start with `file:/work/`, those of the
-installation with `jar:file:/evoal/`. The stub of the tool in the tests (`StubTool` of core.main)
-replaces `file:/work/` by a real folder where a test needs one.
+installation with `jar:file:/evoal/`. The stub of the tool in the tests (`StubTool` of core.language and
+core.main) replaces `file:/work/` by a real folder where a test needs one.
 
 ## Making them again
 
@@ -39,7 +42,7 @@ docker run --rm -v "$PWD":/w -w /w/src/languages-ts node:26-bookworm sh -c 'npm 
 
 # all cases, or the given case folders
 ci/export-test-models.sh
-ci/export-test-models.sh src/evoal/core/de.evoal.core.main/src/test/resources/de/evoal/core/exported/ddl-imports
+ci/export-test-models.sh src/evoal/core/de.evoal.core.language/src/test/resources/de/evoal/core/language/exported/ddl-imports
 ```
 
 Then run the Java tests of the module and commit the changed `export/` folders with the change that

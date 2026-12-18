@@ -19,6 +19,8 @@ module de.evoal.optimisation.api {
     requires org.eclipse.emf.ecore.xmi;
     requires commons.math3;
     requires de.evoal.core.main;
+    // the imports of a file in the export of evoal-lang
+    requires de.evoal.core.language;
     requires de.evoal.languages.models;
 
     opens de.evoal.optimisation; // export dl files.

@@ -464,8 +464,8 @@ arguments wins.
 A run of EvoAl calls `evoal-lang export` itself, with the Node.js of the installation, the folders of
 `core:search-path` as `--search-path`, the jars of its module path that contain DSL files as `--jar`,
 and `--module` for the DL modules that it loads by name. It reads the folder with `ExportedModels` of
-core.main, prints the messages of the tool, and stops with exit code 3 if the configuration has
-errors (see the README of core.main).
+core.language, prints the messages of the tool, and stops with exit code 3 if the configuration has
+errors (see the READMEs of core.main and core.language).
 
 ### Comparison with Xtext
 
