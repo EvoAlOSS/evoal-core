@@ -1,16 +1,12 @@
 package de.evoal.core.api.languages;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 import org.eclipse.emf.ecore.EEnum;
-import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.xtext.EcoreUtil2;
-import org.eclipse.xtext.resource.XtextSyntaxDiagnostic;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -18,19 +14,15 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.interpreter.InvalidComparisonException;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.EnumDataDescription;
 import de.evoal.languages.v202704.base.definitions.EnumDefinition;
-import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.definitions.RepresentationType;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
-import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Expression;
-import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.models.core.ecore.Space;
 
@@ -41,15 +33,20 @@ import de.evoal.core.api.dynamic.ValueConverter;
 import de.evoal.core.api.languages.base.DynamicSwitch;
 
 /**
- * Data of an enum (#402): its syntax in the DDL, and its values in expressions.
+ * Data of an enum (#402): its model, and its values in expressions. {@code evoal-lang} tests its
+ *   syntax, which names link and which comparisons are allowed.
  */
 public class EnumDataTest {
-    /** A module with data of a nominal and of an ordinal enum. The annotation holds an expression. */
+    /**
+     * A module with data of a nominal and of an ordinal enum. The call of {@code 'flag'} holds a
+     *   boolean expression.
+     */
     private static final String DDL = """
+            import "definitions" from 'de.evoal.core.test.parameters.evaluated';
+
             module test {
                 types:
                     nominal enum 'colour' ( red, green, blue );
-                    nominal enum 'paint' ( red, green, blue );
                     ordinal enum 'size' ( small, medium, large );
 
                 data:
@@ -57,24 +54,13 @@ public class EnumDataTest {
                     data 'd' of enum 'colour';
                     data 's' of enum 'size';
 
-                    @A { 'a' := %s; }
-                    quotient real data 'x';
+                constraints:
+                    'flag'(%s);
             }
             """;
 
     private static DataDescriptionModule parse(final String text) {
         return LanguageHelper.parse("test.ddl", text);
-    }
-
-    private static List<String> syntaxErrorsOf(final String content) {
-        final EObject module = LanguageHelper.parseAllowingErrors("test.ddl", "module test { " + content + " }");
-
-        return module.eResource()
-                     .getErrors()
-                     .stream()
-                     .filter(XtextSyntaxDiagnostic.class::isInstance)
-                     .map(Resource.Diagnostic::getMessage)
-                     .toList();
     }
 
     @Nested
@@ -134,55 +120,6 @@ public class EnumDataTest {
             final EnumDefinition colour = EcoreUtil2.eAllOfType(module, EnumDefinition.class).getFirst();
             Assertions.assertSame(colour, data.getType());
         }
-
-        @ParameterizedTest
-        @ValueSource(strings = {"string data 'c' of enum 'colour';", "nominal data 'c' of enum 'colour';",
-                                "data 'c' of type 'colour';", "data 'c' of enum;"})
-        public void otherFormsAreSyntaxErrors(final String data) {
-            // when
-            final List<String> errors = syntaxErrorsOf("types: nominal enum 'colour' ( red ); data: " + data);
-
-            // then
-            Assertions.assertFalse(errors.isEmpty());
-        }
-
-        @ParameterizedTest
-        @ValueSource(strings = {"types: quotient type 't'; data: data 'c' of enum 't';",
-                                "types: nominal enum 't' ( red ); data: real data 'c' of type 't';"})
-        public void theOtherKindOfTypeIsNotFound(final String content) {
-            // when
-            final IllegalStateException error = Assertions.assertThrows(
-                    IllegalStateException.class,
-                    () -> parse("module test { " + content + " }"));
-
-            // then
-            Assertions.assertTrue(error.getMessage().contains("'t'"), error.getMessage());
-        }
-    }
-
-    @Nested
-    @DisplayName("given the literal of a DDL enum in a file of another language")
-    class LiteralInAnotherFile {
-        private static final String IMPORT = "import \"data\" from 'de.evoal.core.test.enums.colours';\n";
-
-        @ParameterizedTest
-        @CsvSource(quoteCharacter = '"', value = {
-                "ol, \"configure 'a' for 'p' { 'b' := 'colour.red'; }\"",
-                "generator, \"pipeline 'p' [ step { component 'a' { 'b' := 'colour.red'; } } ]\"",
-                "mll, \"specify learning-task { input features 'c' output features 'c' } "
-                      + "specify model 'a' { 'b' := 'colour.red'; }\""})
-        public void theLiteralIsFound(final String extension, final String content) {
-            // when
-            final EObject module = LanguageHelper.parseAllowingErrors("test." + extension,
-                                                                      IMPORT + "module test { " + content + " }");
-
-            // then
-            final ValueDefinitionReference reference = EcoreUtil2.eAllOfType(module, ValueDefinitionReference.class)
-                                                                 .getFirst();
-            final EnumLiteralDefinition literal = Assertions.assertInstanceOf(EnumLiteralDefinition.class,
-                                                                              reference.getDefinition());
-            Assertions.assertEquals("red", literal.getName());
-        }
     }
 
     @Nested
@@ -193,11 +130,12 @@ public class EnumDataTest {
         }
 
         private static Expression parseExpression(final String expression) {
-            final EObject module = LanguageHelper.parseAllowingErrors("test.ddl", DDL.formatted(expression));
+            final DataDescriptionModule module = parse(DDL.formatted(expression));
 
-            return EcoreUtil2.eAllOfType(module, Attribute.class)
-                             .getFirst()
-                             .getValue();
+            return module.getConstraints()
+                         .getFirst()
+                         .getParameters()
+                         .getFirst();
         }
 
         /** Evaluates the expression on a row. A value that is {@code null} is missing. */
@@ -283,35 +221,6 @@ public class EnumDataTest {
             // then
             Assertions.assertEquals("Cannot compare data 's' with 'size.large': the data 's' has no value.",
                                     error.getMessage());
-        }
-
-        @ParameterizedTest(name = "{0}")
-        @CsvSource(quoteCharacter = '`', value = {
-                "'colour.red' < 'colour.blue', `'colour.red' with 'colour.blue': the literals of the nominal enum "
-                + "'colour' have no order`",
-                "'colour.red' = \"red\", `'colour.red' with \"red\": both have to be literals of the same enum`",
-                "1 = 'colour.red', `1 with 'colour.red': both have to be literals of the same enum`",
-                "'colour.red' != 'paint.red', `'colour.red' with 'paint.red': both have to be literals of the same "
-                + "enum`"})
-        public void otherComparisonsAreErrorsWithBothValues(final String expression, final String message) {
-            // when
-            final InvalidComparisonException error = Assertions.assertThrows(InvalidComparisonException.class,
-                                                                             () -> evaluate(expression));
-
-            // then
-            Assertions.assertEquals("Cannot compare " + message + ".", error.getMessage());
-        }
-
-        @Test
-        public void aWrongLiteralForARowIsAnError() {
-            // when
-            final InvalidComparisonException error = Assertions.assertThrows(
-                    InvalidComparisonException.class,
-                    () -> evaluate("data 'c' = 'size.small'", "red", "red", "small"));
-
-            // then
-            Assertions.assertEquals("Cannot compare 'colour.red' with 'size.small': both have to be literals of the "
-                                    + "same enum.", error.getMessage());
         }
     }
 }

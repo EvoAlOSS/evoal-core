@@ -35,13 +35,14 @@ relative path, e.g. the models of `@EcoreType`, are read relative to its folder.
 fails with an `IllegalStateException` on a syntax or linking error, and with an
 `IllegalArgumentException` for an unknown extension or a file that cannot be read.
 
-`loadFromClasspathAllowingErrors(name)` and `parseAllowingErrors(fileName, text)` return the
-module even if it has errors, which stay in `module.eResource().getErrors()`. They are only for
-fixtures that are broken on purpose or whose unresolved references do not matter for the test.
-
-The helper does not validate the model: annotation checks, constraints and scale rules of a run
-are not applied. Tests that need them call the validators themselves. The injectors of the
-languages are shared by all tests of a JVM, so a test that changes one of their singletons, e.g.
+The helper does not check the model: the annotation checks, constraints and scale rules are those
+of `evoal-lang check`, and every DSL input of a Java test passes them. A rule that rejects an input
+is tested in `src/languages-ts`. The DSL files of the tests are checked automatically there
+(`language-node/test/core-files.test.ts`). The texts that the tests pass to `parse` are checked
+automatically only from the third merge request of #428 on, which makes the helper read through
+`evoal-lang`. Until then they are checked by a one-time capture: the texts of all tests of a build
+were collected and checked with `evoal-lang check`. The injectors of the languages are shared by
+all tests of a JVM, so a test that changes one of their singletons, e.g.
 `ClasspathGlobalScopeProvider.addSearchPath`, affects the tests after it.
 
 ## Test resources: `ResourceUtils`

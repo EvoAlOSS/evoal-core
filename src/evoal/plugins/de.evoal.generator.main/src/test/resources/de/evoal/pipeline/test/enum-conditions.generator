@@ -47,11 +47,12 @@ module 'de.evoal.pipeline.test.enum-conditions' {
         }
     ]
 
-    pipeline 'nominal-order' [
+    // reads every data, so that the space of the module has each of them
+    pipeline 'all-data' [
         step {
             component 'condition-filter' {
                 'maximum-consecutive-rejections' := 3;
-                'condition' := data 'c' < 'colour.blue';
+                'condition' := data 'n' >= 0;
             }
 
             reads [data 'c', data 'd', data 's', data 'n', data 'x'];

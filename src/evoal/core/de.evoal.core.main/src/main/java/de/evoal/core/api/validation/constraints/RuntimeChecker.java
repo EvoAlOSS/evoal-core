@@ -16,8 +16,7 @@ public interface RuntimeChecker extends ConstraintCheckerComponent {
      * @param value For an annotation on an attribute or on data, the value of the run: a number,
      *   boolean, string or enum literal, a list for an array, or an {@code EObject} for an
      *   instance. For an annotation on a type, the {@code EObject} of that type.
-     * @return The result of the check: satisfied or violated, never
-     *   {@link ConstraintCheck.NotCheckable}.
+     * @return The result of the check: satisfied or violated.
      * @throws IllegalArgumentException if the value cannot be checked against the constraint,
      *   e.g. a string against a boundary.
      */

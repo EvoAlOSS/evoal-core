@@ -13,7 +13,6 @@ module de.evoal.core.main {
     // logging
     requires ch.qos.logback.classic;
     requires jul.to.slf4j;
-    requires org.fusesource.jansi;
     requires org.slf4j;
 
     requires static lombok;
@@ -62,13 +61,9 @@ module de.evoal.core.main {
     exports de.evoal.core.api.random;
     exports de.evoal.core.api.reproducibility;
     exports de.evoal.core.api.utils;
-    exports de.evoal.core.api.validation.components;
     exports de.evoal.core.api.validation.constraints;
-    exports de.evoal.core.api.validation.context;
-    exports de.evoal.core.api.validation.model;
 
-    // the validators, which the tests of the plugins run on their configurations
-    exports de.evoal.core.main.validation;
+    // the checkers of the annotations, which the tests of the plugins use
     exports de.evoal.core.main.validation.constraints;
 
     // the packages with beans
@@ -84,14 +79,10 @@ module de.evoal.core.main {
     opens de.evoal.core.api.random to weld.core.impl;
     opens de.evoal.core.api.reproducibility to weld.core.impl;
     opens de.evoal.core.api.utils to weld.core.impl;
-    opens de.evoal.core.api.validation.components to weld.core.impl;
     opens de.evoal.core.api.validation.constraints to weld.core.impl;
-    opens de.evoal.core.api.validation.context to weld.core.impl;
-    opens de.evoal.core.api.validation.model to weld.core.impl;
     opens de.evoal.core.main to weld.core.impl;
     opens de.evoal.core.main.cdi to weld.core.impl;
     opens de.evoal.core.main.ecore to weld.core.impl;
-    opens de.evoal.core.main.validation to weld.core.impl;
     opens de.evoal.core.main.validation.constraints to weld.core.impl;
 
     // Jackson creates the records of credits.json

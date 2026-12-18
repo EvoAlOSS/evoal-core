@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
@@ -68,6 +67,10 @@ public class OptimisationModelTransformerTest {
                 }
 
                 configure 'test-algorithm' for 'sphere' {
+                    'initialisation' := 'random-population' {};
+                    'optimisation-function' := 'problem-function' {};
+                    'comparator' := 'numeric-comparator' {};
+                    'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
                     %s
                 }
             }
@@ -299,18 +302,6 @@ public class OptimisationModelTransformerTest {
             Assertions.assertEquals(expected, goal.getValue());
         }
 
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"\"x\"", "true", "distance {}", "data 'y'", "'test-function'()", "1 / 0", "5 % 0"})
-        public void aTargetThatIsNoFiniteNumberIsRejectedWithItsData(final String target) {
-            // when
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> transform("optimise data 'y' towards " + target + " with distance {}", "", ""));
-
-            // then
-            Assertions.assertEquals("The target of 'y' cannot be used: '" + target + "' is no finite number.",
-                                    e.getMessage());
-        }
-
         private static Stream<Arguments> targets() {
             return Stream.of(Arguments.of("3", 3),
                              Arguments.of("-1.0", -1.0),
@@ -388,63 +379,6 @@ public class OptimisationModelTransformerTest {
             Assertions.assertEquals("z", name);
             Assertions.assertFalse(inTheSearchSpace);
             Assertions.assertFalse(inTheOptimisationSpace);
-        }
-
-        @Test
-        public void aConfigurationOfAnotherTypeIsRejected() {
-            // when
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> transformWithData("given 'unknown-function' {}"));
-
-            // then
-            final String message = e.getMessage();
-            Assertions.assertEquals("'Problem.problemData' requires a configuration of type "
-                                    + "'de.evoal.optimisation.core.problem-data', but got "
-                                    + "'de.evoal.optimisation.core.unknown-function'.", message);
-        }
-
-        @Test
-        public void aTypeThatDoesNotExtendConfigurationIsRejectedWithTheProblem() {
-            // when
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> transformWithData("given 'plain-data' {}"));
-
-            // then
-            final String message = e.getMessage();
-            Assertions.assertEquals("The data of problem 'sphere' has the type "
-                                    + "'de.evoal.optimisation.test.imported.types.plain-data', which does not "
-                                    + "extend 'problem-data'.", message);
-        }
-    }
-
-    @Nested
-    @DisplayName("given documentation that is not a list of statistics writers")
-    class InvalidDocumentation {
-        @Test
-        public void aConfigurationOfAnotherTypeIsRejected() {
-            // when
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> transform("minimise data 'y'", "document := ['unknown-function' {}];", ""));
-
-            // then
-            final String message = e.getMessage();
-            final boolean namesTheExpectedType = message.contains("'de.evoal.optimisation.core.statistics-writer'");
-            final boolean namesTheGivenType = message.contains("'de.evoal.optimisation.core.unknown-function'");
-            Assertions.assertTrue(namesTheExpectedType, message);
-            Assertions.assertTrue(namesTheGivenType, message);
-        }
-
-        @Test
-        public void aValueThatIsNotAnInstanceIsRejectedWithItsOwner() {
-            // when
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> transform("minimise data 'y'", "document := [1.0];", ""));
-
-            // then
-            final String message = e.getMessage();
-            final boolean namesTheOwner = message.startsWith("The documentation of problem 'sphere' may only "
-                                                             + "contain instances");
-            Assertions.assertTrue(namesTheOwner, message);
         }
     }
 }

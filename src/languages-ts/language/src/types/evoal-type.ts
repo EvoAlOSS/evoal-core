@@ -75,6 +75,26 @@ export function isNumberType(type: EvoalType): boolean {
 }
 
 /**
+ * @returns The type of a value for a message, e.g. `a string` or `the data 'x'`.
+ */
+export function describeType(type: EvoalType): string {
+    switch(type.kind) {
+        case 'array': return 'an array';
+        case 'boolean': return 'a boolean';
+        case 'data': return type.description === undefined ? 'data' : `the data '${type.description.name}'`;
+        case 'enum': return `a literal of the enum '${type.definition.name}'`;
+        case 'instance': return `an instance of '${type.definition.name}'`;
+        case 'int':
+        case 'real': return 'a number';
+        case 'path': return 'a path';
+        case 'step': return 'a step of a pipeline';
+        case 'string': return 'a string';
+        case 'void': return `the result of '${type.definition?.name}', which returns nothing`;
+        default: return type.kind;
+    }
+}
+
+/**
  * @returns Whether the definitions are the same one. The names decide, since a file can be loaded twice, e.g.
  *   from a folder and from a jar.
  */

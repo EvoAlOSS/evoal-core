@@ -12,9 +12,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.function.Executable;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
@@ -37,9 +34,8 @@ import de.evoal.optimisation.api.correlations.Correlations;
 
 /**
  * The parameters of the declarations in the {@code constraints} section of a DDL module: the
- *   {@link ConstraintCompiler} and the {@link CorrelationCompiler} compute them and reject values
- *   of the wrong kind. The problem searches for {@code x0}, {@code x1} and the ordinal enum
- *   {@code s}, and minimises {@code y}.
+ *   {@link ConstraintCompiler} and the {@link CorrelationCompiler} compute them. The problem
+ *   searches for {@code x0}, {@code x1} and the ordinal enum {@code s}, and minimises {@code y}.
  */
 public class DeclarationParametersTest {
     /**
@@ -111,14 +107,6 @@ public class DeclarationParametersTest {
         return compiler.compile(features.searched(), features.objectives());
     }
 
-    private static void assertRejected(final Executable compilation, final String... parts) {
-        final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class, compilation);
-
-        for(final String part : parts) {
-            Assertions.assertTrue(e.getMessage().contains(part), e.getMessage());
-        }
-    }
-
     @Nested
     @DisplayName("given parameters with operators")
     public class GivenOperators {
@@ -174,17 +162,6 @@ public class DeclarationParametersTest {
     @DisplayName("given an ordinal enum")
     public class GivenAnOrdinalEnum {
         @Test
-        public void aConstraintRejectsIt() {
-            // given
-            final String declaration = "constraint(data 's' < data 'x1', \"strict\")";
-
-            // when, then
-            assertRejected(() -> constraints(declaration),
-                           "The constraint 'data 's' < data 'x1''",
-                           "the data 's' is an enum, and a constraint can only use numbers.");
-        }
-
-        @Test
         public void aCorrelationIsOneOfRanks() {
             // when
             final Correlation correlation = correlations("correlation(data 's', data 'x1', 0.5)").all()
@@ -192,70 +169,6 @@ public class DeclarationParametersTest {
 
             // then
             Assertions.assertEquals(CorrelationKind.RANK, correlation.kind());
-        }
-    }
-
-    @Nested
-    @DisplayName("given parameters of the wrong kind")
-    public class GivenTheWrongKind {
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"1", "data 'x0'", "range(1, 2)", "path \"a\""})
-        public void aGroupThatIsNoStringIsRejected(final String group) {
-            // given
-            final String declaration = "constraint(data 'x0' < data 'x1', " + group + ")";
-
-            // when, then
-            assertRejected(() -> constraints(declaration),
-                           "The group of the constraint 'data 'x0' < data 'x1''",
-                           "'" + group + "' is no string.");
-        }
-
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"\"a\"", "data 'x0'", "range(1, 2)", "path \"a\""})
-        public void aDeviationThatIsNoNumberIsRejected(final String deviation) {
-            // given
-            final String declaration = "'standard-deviation'(data 'x0', " + deviation + ")";
-
-            // when, then
-            assertRejected(() -> constraints(declaration),
-                           "The standard deviation ''standard-deviation'(",
-                           "'" + deviation + "' is no number.");
-        }
-
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"1", "data 'x1' + 1", "range(1, 2)", "path \"a\""})
-        public void aFeatureThatIsNoDataIsRejected(final String feature) {
-            // given
-            final String correlation = "correlation(data 'x0', " + feature + ", 0.5)";
-            final String deviation = "'standard-deviation'(" + feature + ", 0.5)";
-
-            // when, then
-            assertRejected(() -> correlations(correlation), "The correlation '", "'" + feature + "' is no data.");
-            assertRejected(() -> constraints(deviation), "The standard deviation '", "'" + feature + "' is no data.");
-        }
-
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"\"a\"", "data 'x0'", "range(1, 2)", "path \"a\""})
-        public void aCoefficientThatIsNoNumberIsRejected(final String coefficient) {
-            // given
-            final String declaration = "correlation(data 'x0', data 'x1', " + coefficient + ")";
-
-            // when, then
-            assertRejected(() -> correlations(declaration),
-                           "The correlation '",
-                           "'" + coefficient + "' is no number.");
-        }
-
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"1", "data 'x0'", "[1, 2]", "range(1, 2)", "path \"a\""})
-        public void aBuildingBlockThatIsNoArrayOfDataIsRejected(final String features) {
-            // given
-            final String declaration = "'building-block'(" + features + ")";
-
-            // when, then
-            assertRejected(() -> correlations(declaration),
-                           "The building block '",
-                           "'" + features + "' is no array of data");
         }
     }
 }

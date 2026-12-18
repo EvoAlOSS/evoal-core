@@ -24,7 +24,8 @@ import de.evoal.optimisation.api.constraints.TestConstraints;
 
 /**
  * The {@link ConstraintGroupCheck}: the groups an algorithm configuration names and their
- *   check against the groups of the DDL.
+ *   check against the groups of the DDL. A group that the DDL does not declare is rejected by
+ *   evoal-lang before the run.
  */
 public class ConstraintGroupCheckTest {
     private static final EcoreFactory ECORE = EcoreFactory.eINSTANCE;
@@ -102,18 +103,6 @@ public class ConstraintGroupCheckTest {
     @DisplayName("given the DDL groups 'strict' and 'vague'")
     class Groups {
         private final Constraints constraints = TestConstraints.constraints("strict", "vague");
-
-        @Test
-        public void anUndeclaredGroupIsRejected() {
-            // given
-            final Set<String> handled = Set.of("strict", "typo");
-
-            // when
-            final Executable check = () -> ConstraintGroupCheck.check(constraints, handled);
-
-            // then
-            Assertions.assertThrows(IllegalArgumentException.class, check);
-        }
 
         @Test
         public void anUnhandledGroupIsOnlyAWarning() {

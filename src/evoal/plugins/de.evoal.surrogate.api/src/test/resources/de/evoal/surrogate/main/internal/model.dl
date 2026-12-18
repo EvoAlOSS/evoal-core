@@ -13,7 +13,7 @@ module 'de.evoal.surrogate.main.internal.model' {
 	type 'test-preparation' extends 'preparation-step' {}
 
 	/**
-	 * The name of a pipeline, which 'execute' does not accept in an MLL file.
+	 * Records its value, for the tests of the variables of the use cases.
 	 */
-	const string 'pipeline-name' := "validation";
+	def void trace(expression 'value');
 }

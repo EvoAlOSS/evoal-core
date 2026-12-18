@@ -9,7 +9,6 @@ import org.eclipse.emf.ecore.EObject;
 import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.core.api.validation.constraints.ConfigurationChecker;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 import de.evoal.core.api.validation.constraints.RuntimeChecker;
@@ -17,9 +16,10 @@ import de.evoal.core.api.validation.constraints.RuntimeChecker;
 /**
  * Base class of the checkers of {@code @MinimumNumberOfElements} and
  *   {@code @MaximumNumberOfElements}: the number of elements of an array is compared with
- *   the {@code bound}. The checker checks the configuration and the arrays of a run.
+ *   the {@code bound}. The checker checks the arrays of a run, {@code evoal-lang} those of the
+ *   configuration.
  */
-abstract class ElementCountChecker implements ConfigurationChecker, RuntimeChecker {
+abstract class ElementCountChecker implements RuntimeChecker {
     /**
      * The number of elements the array needs at least or may have at most.
      */
@@ -36,15 +36,6 @@ abstract class ElementCountChecker implements ConfigurationChecker, RuntimeCheck
      */
     ElementCountChecker(final int bound) {
         this.bound = bound;
-    }
-
-    @Override
-    public ConstraintCheck check(final Object value) {
-        if(!(value instanceof Collection<?> elements)) {
-            return ConstraintCheck.notCheckable("its elements are only known during the run");
-        }
-
-        return check(elements);
     }
 
     private ConstraintCheck check(final Collection<?> elements) {

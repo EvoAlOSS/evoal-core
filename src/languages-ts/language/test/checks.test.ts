@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 
+import { coreDefinitions } from './core-definitions.js';
 import { describeDiagnostic, Workspace } from './workspace.js';
 
-/** The imported modules: types with attributes of each kind, and data. */
+/** The imported modules: types with attributes of each kind, the data of problems, and data. */
 const MODULES = {
     'de/x/types.dl': `
         module 'de.x.types' {
@@ -22,7 +23,22 @@ const MODULES = {
         }`,
     'de/x/problem.ol': `
         module 'de.x.problem' {
-        }`
+        }`,
+    'de/x/given.dl': `
+        import "definitions" from 'de.evoal.optimisation.core';
+        module 'de.x.given' {
+            abstract type 'AbstractData' extends 'problem-data' {
+                'a' : real;
+            }
+            type 'ConcreteData' extends 'AbstractData' {
+                'c' : real := 1.0;
+            }
+            type 'Function' extends 'optimisation-function' {}
+        }`,
+    'de/evoal/core/base.dl': coreDefinitions('core/de.evoal.core.main', 'de/evoal/core/base.dl'),
+    'de/evoal/core/constraints.dl': coreDefinitions('core/de.evoal.core.main', 'de/evoal/core/constraints.dl'),
+    'de/evoal/optimisation/core.dl': coreDefinitions('plugins/de.evoal.optimisation.api',
+                                                     'de/evoal/optimisation/core.dl')
 };
 
 let workspace: Workspace;
@@ -322,16 +338,17 @@ describe('given instances', () => {
 });
 
 /**
- * @returns An OL module `test` whose problem gives the data, which imports `de.x.types` and `de.x.data`.
+ * @returns An OL module `test` whose problem gives the data, which imports `de.x.types`, `de.x.given` and `de.x.data`.
  */
 function problemWithData(given: string): string {
     return `
         import "definitions" from 'de.x.types';
+        import "definitions" from 'de.x.given';
         import "data" from 'de.x.data';
         module 'test' {
             specify 'Problem' 'p' {
                 search for data 'x'
-                map with 'Concrete' { 'a' := 1.0; }
+                map with 'Function' {}
                 and minimise data 'x'
                 given ${given}
             }
@@ -341,7 +358,7 @@ function problemWithData(given: string): string {
 describe('given the data of a problem', () => {
     test('data with a value for each attribute that needs one has no error', async () => {
         // given
-        const text = problemWithData("'Concrete' { 'a' := 2.0; }");
+        const text = problemWithData("'ConcreteData' { 'a' := 2.0; }");
 
         // when
         const diagnostics = await diagnosticsOf('given-complete/test.ol', text);
@@ -352,24 +369,24 @@ describe('given the data of a problem', () => {
 
     test('data of an abstract type is an error', async () => {
         // given
-        const text = problemWithData("'Abstract' { 'a' := 2.0; }");
+        const text = problemWithData("'AbstractData' { 'a' := 2.0; }");
 
         // when
         const diagnostics = await diagnosticsOf('given-abstract/test.ol', text);
 
         // then
-        expect(diagnostics).toEqual(["error: The type 'Abstract' is abstract and has no instances."]);
+        expect(diagnostics).toEqual(["error: The type 'AbstractData' is abstract and has no instances."]);
     });
 
     test('data without a value for an attribute that needs one is an error', async () => {
         // given
-        const text = problemWithData("'Concrete' { 'c' := 2.0; }");
+        const text = problemWithData("'ConcreteData' { 'c' := 2.0; }");
 
         // when
         const diagnostics = await diagnosticsOf('given-required/test.ol', text);
 
         // then
-        expect(diagnostics).toEqual(["error: The attribute 'a' of 'Concrete' needs a value."]);
+        expect(diagnostics).toEqual(["error: The attribute 'a' of 'ConcreteData' needs a value."]);
     });
 });
 

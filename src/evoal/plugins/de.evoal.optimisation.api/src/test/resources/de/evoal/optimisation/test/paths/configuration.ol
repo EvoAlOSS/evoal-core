@@ -1,10 +1,10 @@
-import "definitions" from 'de.evoal.core.test.paths.types';
+import "definitions" from 'de.evoal.optimisation.test.paths.types';
 
-import "data" from 'de.evoal.core.test.paths.data';
+import "data" from 'de.evoal.optimisation.test.paths.data';
 
-import "optimisation" from 'de.evoal.core.test.paths.problem';
+import "optimisation" from 'de.evoal.optimisation.test.paths.problem';
 
-module de.evoal.core.test.paths.configuration {
+module de.evoal.optimisation.test.paths.configuration {
     configure 'test-algorithm' for 'p' {
         'swarm' := 'swarm' {};
         'mover' := 'special-mover' {};
@@ -17,6 +17,6 @@ module de.evoal.core.test.paths.configuration {
         'features' := [ data 'x', data 'y' ];
         'others' := [ data 'bounded', data 'positive', data 'colour' ];
         'enums' := [ data 's' ];
-        'decreases' := [ 'decrease' { 'iterations' := 10; }, 'decrease' { 'iterations' := 11; } ];
+        'decreases' := [ 'decrease' { 'iterations' := 10; }, 'decrease' { 'iterations' := 9; } ];
     }
 }

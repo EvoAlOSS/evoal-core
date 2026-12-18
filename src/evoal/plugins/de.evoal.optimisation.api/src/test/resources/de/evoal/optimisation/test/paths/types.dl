@@ -1,0 +1,126 @@
+import "definitions" from 'de.evoal.core.base';
+import "definitions" from 'de.evoal.core.constraints';
+
+/**
+ * Types for the tests of path expressions.
+ */
+module 'de.evoal.optimisation.test.paths.types' {
+    /**
+     * The type of the test problem.
+     */
+    type 'test-problem' {}
+
+    /**
+     * Base type of the criteria.
+     */
+    abstract type criterion {}
+
+    /**
+     * A criterion with a maximum.
+     */
+    type 'count-criterion' extends criterion {
+        /**
+         * The largest count.
+         */
+        'maximum' : int := 10;
+    }
+
+    /**
+     * Satisfied if one of its criteria is satisfied.
+     */
+    type 'any-of' extends criterion {
+        /**
+         * The criteria, one of which has to be satisfied.
+         */
+        'criteria' : array instance criterion;
+    }
+
+    /**
+     * Satisfied if all of its criteria are satisfied.
+     */
+    type 'all-of' extends criterion {
+        /**
+         * The criteria, all of which have to be satisfied.
+         */
+        'criteria' : array instance criterion;
+    }
+
+    /**
+     * Base type of the movers.
+     */
+    abstract type mover {}
+
+    /**
+     * A mover.
+     */
+    type 'basic-mover' extends mover {}
+
+    /**
+     * A subtype of the basic mover.
+     */
+    type 'special-mover' extends 'basic-mover' {}
+
+    /**
+     * A part with a default.
+     */
+    type 'swarm' {
+        /**
+         * The number of particles.
+         */
+        'size' : int := 5;
+    }
+
+    /**
+     * Decreases a value within the bound of the count criteria of the algorithm.
+     */
+    @MultiVariateConstraint {
+        'expression' := count(path "/algorithm/criteria([any-of]/criteria)*[count-criterion]") = 0
+                        OR self.'iterations' <= min(path "/algorithm/criteria([any-of]/criteria)*[count-criterion]/maximum");
+    }
+    type 'decrease' {
+        /**
+         * The value that the constraint bounds by the maxima of the count criteria.
+         */
+        'iterations' : int;
+    }
+
+    /**
+     * The algorithm of the tests.
+     */
+    type 'test-algorithm' extends configuration {
+        /**
+         * A part with a default.
+         */
+        'swarm' : instance 'swarm';
+
+        /**
+         * A mover of a subtype.
+         */
+        'mover' : instance mover;
+
+        /**
+         * Nested criteria for the paths that repeat a step.
+         */
+        'criteria' : array instance criterion;
+
+        /**
+         * The search variables.
+         */
+        'features' : array data;
+
+        /**
+         * Data with boundaries and a category.
+         */
+        'others' : array data;
+
+        /**
+         * Data of an enum.
+         */
+        'enums' : array data;
+
+        /**
+         * Values that the count criteria bound.
+         */
+        'decreases' : array instance 'decrease';
+    }
+}

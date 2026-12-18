@@ -2,12 +2,6 @@ package de.evoal.core.api.languages;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.util.List;
-
-import org.eclipse.emf.common.util.TreeIterator;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.xtext.resource.XtextSyntaxDiagnostic;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -15,15 +9,13 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.interpreter.ConstantEvaluator;
 import de.evoal.languages.interpreter.LogicalOperations;
 import de.evoal.languages.interpreter.NonBooleanOperandException;
-import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Expression;
-import de.evoal.languages.v202704.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 import de.evoal.core.api.dynamic.ValueConverter;
 
@@ -31,18 +23,10 @@ import de.evoal.core.api.dynamic.ValueConverter;
  * Tests the logical operators and the equality of expressions (#404) in both evaluators, the
  *   languages' {@link ConstantEvaluator} and core's {@link ValueConverter}, which share
  *   {@link LogicalOperations}: {@code XOR} is true for an odd number of true operands, numbers
- *   are equal by value, and the logical operators reject operands that are not boolean.
+ *   are equal by value, and the logical operators reject a missing value. {@code evoal-lang}
+ *   rejects operands that are not boolean before the run.
  */
 public class LogicalOperationsTest {
-    /** A DDL module whose annotation holds the expression under test. */
-    private static final String DDL = """
-            module test {
-                data:
-                    @A { 'a' := %s; }
-                    quotient real data 'x';
-            }
-            """;
-
     /**
      * @return The value of the expression, which both evaluators have to agree on.
      */
@@ -57,51 +41,19 @@ public class LogicalOperationsTest {
     }
 
     /**
-     * @return The message of the exception that both evaluators throw for the expression.
-     */
-    private static String failureOf(final String expression) {
-        final Expression parsed = parse(expression);
-        final ConstantEvaluator interpreter = new ConstantEvaluator();
-        final ValueConverter converter = new ValueConverter();
-
-        final NonBooleanOperandException interpreted = Assertions.assertThrows(
-                NonBooleanOperandException.class,
-                () -> interpreter.doSwitch(parsed),
-                expression);
-        final NonBooleanOperandException converted = Assertions.assertThrows(
-                NonBooleanOperandException.class,
-                () -> converter.doSwitch(parsed),
-                expression);
-        Assertions.assertEquals(interpreted.getMessage(), converted.getMessage(), expression);
-
-        return interpreted.getMessage();
-    }
-
-    /**
-     * @return The value of the first attribute of a DDL module whose annotation holds the
-     *   expression. Fails on syntax errors. Unresolved references (the annotation type) do not
-     *   matter here.
+     * @return The value of the boolean constant of a DL module.
      */
     private static Expression parse(final String expression) {
-        final String text = DDL.formatted(expression);
-        final DataDescriptionModule module = LanguageHelper.parseAllowingErrors("test.ddl", text);
-        final Resource resource = module.eResource();
+        final String text = """
+                module test {
+                    const boolean 'c' := %s;
+                }
+                """.formatted(expression);
+        final DefinitionModule module = LanguageHelper.parse("test.dl", text);
 
-        final List<String> syntaxErrors = resource.getErrors()
-                                                  .stream()
-                                                  .filter(XtextSyntaxDiagnostic.class::isInstance)
-                                                  .map(Resource.Diagnostic::getMessage)
-                                                  .toList();
-        Assertions.assertTrue(syntaxErrors.isEmpty(), () -> expression + ": " + syntaxErrors);
-
-        final TreeIterator<EObject> contents = resource.getAllContents();
-        while(contents.hasNext()) {
-            if(contents.next() instanceof Attribute attribute) {
-                return attribute.getValue();
-            }
-        }
-
-        throw new IllegalStateException("The text has no attribute.");
+        return module.getConstants()
+                     .getFirst()
+                     .getValue();
     }
 
     @Nested
@@ -184,16 +136,6 @@ public class LogicalOperationsTest {
             Assertions.assertEquals(true, comparison);
         }
 
-        @Test
-        public void andAndOrStopAtTheDecidingOperand() {
-            // when
-            final Object and = evaluate("false AND 1");
-            final Object or = evaluate("true OR 1");
-
-            // then
-            Assertions.assertEquals(false, and);
-            Assertions.assertEquals(true, or);
-        }
     }
 
     @Nested
@@ -305,25 +247,6 @@ public class LogicalOperationsTest {
     @Nested
     @DisplayName("given an operand that is not boolean")
     class OperandsThatAreNotBoolean {
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"1 AND 0", "true AND 1", "false OR 1", "1 XOR true", "! 1"})
-        public void areRejected(final String expression) {
-            // when
-            final String message = failureOf(expression);
-
-            // then
-            Assertions.assertTrue(message.contains("must be boolean"), message);
-        }
-
-        @Test
-        public void theMessageNamesTheOperatorAndTheValue() {
-            // when
-            final String message = failureOf("true AND 1");
-
-            // then
-            Assertions.assertEquals("The operands of AND must be boolean, but one is 1 (Integer).", message);
-        }
-
         @Test
         public void aMissingValueIsRejected() {
             // when

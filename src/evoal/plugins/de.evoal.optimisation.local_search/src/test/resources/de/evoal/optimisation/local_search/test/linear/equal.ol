@@ -4,11 +4,11 @@ import "definitions" from 'de.evoal.optimisation.local_search.optimisation';
 
 import "data" from 'de.evoal.optimisation.local_search.test.linear.data';
 
-module de.evoal.optimisation.local_search.test.linear.equal {
+module 'de.evoal.optimisation.local_search.test.linear.equal' {
     specify problem 'p' {
         search for data 'x'
 
-        map with 'benchmark-function' {}
+        map with 'unknown-function' {}
 
         and minimise data 'y'
     }
@@ -16,7 +16,18 @@ module de.evoal.optimisation.local_search.test.linear.equal {
     configure 'local-search' for 'p' {
         'accepting-strategy' := 'simulated-annealing' {
             'decreasing-function' := 'linear-decrease' { 'iterations' := 10; };
+            'initial-temperature' := 40.0;
+            'acceptance-probability' := 'metropolis-criterion' {};
         };
+        'neighbour-choosing-strategy' := 'moore-neighbourhood' {
+            'step-size' := [ 'variable' { var := data 'x'; val := 0.5; } ];
+        };
+        'initialisation' := 'specify-candidates' {
+            'candidate-list' := [ 'candidate' { 'values' := [ 'variable' { var := data 'x'; val := 0.0; } ]; } ];
+            'random' := false;
+        };
+        'comparator' := 'numeric-comparator' {};
+        'optimisation-function' := 'problem-function' {};
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
     }
 }

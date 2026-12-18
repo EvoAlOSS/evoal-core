@@ -11,8 +11,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.event.Observes;
-import jakarta.enterprise.event.Reception;
 import jakarta.inject.Inject;
 
 import lombok.NonNull;
@@ -29,8 +27,6 @@ import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.core.api.utils.EvoAlShutDownException;
-import de.evoal.core.api.validation.components.MetaValidationComponent;
-import de.evoal.core.api.validation.model.Diagnostics;
 import de.evoal.core.main.language.EvoalLang;
 import de.evoal.core.main.language.EvoalLangException;
 
@@ -42,7 +38,8 @@ import de.evoal.core.main.language.EvoalLangException;
  *   then in the folders of the search path, then in the jars of the module path. A file at the module's path
  *   in the working folder or the search path therefore wins over the jar that contains the module, as it does
  *   for an import of the configuration. Every resource of an export is kept by the URI of its file, so a
- *   module that two lookups reach exists once. An exported module is validated as a configuration is.
+ *   module that two lookups reach exists once. {@code evoal-lang} checks an exported module as it checks a
+ *   configuration.
  * <p>
  * The modules are kept for the whole run, and several threads may look them up at the same time.
  */
@@ -72,17 +69,9 @@ public class DefinitionModules {
     private final ResourceSet exports = new ResourceSetImpl();
 
     /**
-     * The errors of the validation of the exported modules, see {@link #receive(Diagnostics)}.
-     */
-    private final ObservedErrors observedErrors = new ObservedErrors();
-
-    /**
      * The tool, {@code null} for the tool of the run ({@link EvoalLang#current()}).
      */
     EvoalLang tool;
-
-    @Inject
-    MetaValidationComponent validator;
 
     /**
      * Adds the resources of a configuration that the run loaded, so that their modules are found without
@@ -123,7 +112,6 @@ public class DefinitionModules {
                 }
             }
 
-            validate(added);
             final RunRecord record = RunRecord.current();
             added.stream()
                  .map(Resource::getURI)
@@ -252,17 +240,6 @@ public class DefinitionModules {
     }
 
     /**
-     * Notes an error of the validation of an export, which ends the lookup with the exit code
-     *   {@value ModuleLoaderBase#INVALID_CONFIGURATION}. Only the diagnostics of the thread that runs the
-     *   validation count, while it runs.
-     *
-     * @param diagnostics A diagnostic of a check, e.g. of a checker of an annotation.
-     */
-    public void receive(@Observes(notifyObserver = Reception.IF_EXISTS) final Diagnostics diagnostics) {
-        observedErrors.note(diagnostics);
-    }
-
-    /**
      * Starts the export of the modules, after the checks of Node.js.
      *
      * @return The export.
@@ -292,28 +269,6 @@ public class DefinitionModules {
             notFound.initCause(e);
 
             throw notFound;
-        }
-    }
-
-    /**
-     * Validates the resources as the loaders validate a configuration.
-     *
-     * @throws EvoAlShutDownException With the exit code {@value ModuleLoaderBase#INVALID_CONFIGURATION} if the
-     *   validation reports an error.
-     */
-    private void validate(final List<Resource> resources) {
-        if(validator == null) {
-            return;
-        }
-
-        final boolean hasErrors = observedErrors.reportedBy(() -> validator.validate(resources));
-        if(hasErrors) {
-            final List<URI> files = resources.stream()
-                                             .map(Resource::getURI)
-                                             .toList();
-            log.error("An error was found while validating the DL modules {}. Please fix the shown errors and "
-                      + "rerun EvoAl.", files);
-            throw new EvoAlShutDownException(ModuleLoaderBase.INVALID_CONFIGURATION);
         }
     }
 }

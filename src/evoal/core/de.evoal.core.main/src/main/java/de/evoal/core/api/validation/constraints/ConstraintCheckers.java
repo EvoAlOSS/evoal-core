@@ -23,20 +23,12 @@ import de.evoal.core.api.dynamic.ValueConverter;
 
 /**
  * Creates the configured checker of a constraint annotation, e.g.
- *   {@code @LowerBoundary { boundary := 0.0; }}, in one of its roles. The checker is the
- *   {@link ConstraintCheckerComponent} named by the fully-qualified name of the annotation's
- *   type. It is configured with the annotation, converted like any other DL instance, and comes
- *   with the {@code severity} of the annotation, which every constraint has.
- *
- * <ul>
- *   <li>{@link #forConfiguration(Instance)} serves the configuration checks when a
- *     configuration is loaded.</li>
- *   <li>{@link #forRuntime(Instance)} serves the checks of values of a run, e.g. the rows of
- *     the pipeline step {@code 'constraint-validation'}. It fails for an annotation that cannot
- *     be checked at run time, so the component that asks stops at its start.</li>
- * </ul>
- * An annotation type without a checker (e.g. {@code @Literature}) has no checker in either
- *   role.
+ *   {@code @LowerBoundary { boundary := 0.0; }}, for the checks of values of a run, e.g. the rows
+ *   of the pipeline step {@code 'constraint-validation'} ({@link #forRuntime(Instance)}). The
+ *   checker is the {@link ConstraintCheckerComponent} named by the fully-qualified name of the
+ *   annotation's type. It is configured with the annotation, converted like any other DL
+ *   instance, and comes with the {@code severity} of the annotation, which every constraint has.
+ *   {@code evoal-lang} checks the annotations on the configuration before the run.
  */
 @ApplicationScoped
 @Slf4j
@@ -102,36 +94,11 @@ public class ConstraintCheckers {
 
     /**
      * @param annotation The annotation, e.g. {@code @UpperBoundary { boundary := 1.0; }}.
-     * @return The configured checker of the configuration with the severity of the annotation,
-     *   or empty if its type has none (e.g. {@code @Literature}) or its checker checks only
-     *   values of a run.
-     * @throws InitializationException if the annotation cannot configure its checker.
-     */
-    public Optional<ConfiguredChecker<ConfigurationChecker>> forConfiguration(final @NonNull Instance annotation)
-            throws InitializationException {
-        final String name = nameOf(annotation.getDefinition());
-        final Optional<ConstraintCheckerComponent> component = componentNamed(name);
-        if(component.isEmpty()) {
-            log.debug("The annotation {} has no checker.", name);
-
-            return Optional.empty();
-        }
-
-        if(!(component.get() instanceof ConfigurationChecker checker)) {
-            log.debug("The annotation {} has no checker of the configuration.", name);
-
-            return Optional.empty();
-        }
-
-        return Optional.of(configure(checker, annotation));
-    }
-
-    /**
-     * @param annotation The annotation, e.g. {@code @UpperBoundary { boundary := 1.0; }}.
      * @return The configured checker of the values of a run with the severity of the annotation,
      *   or empty if its type has none (e.g. {@code @Literature}).
      * @throws InitializationException if the annotation cannot configure its checker, if its
-     *   checker checks only the configuration (e.g. {@code @Requires}), or if the configured
+     *   checker is no {@link RuntimeChecker} since only {@code evoal-lang} checks the annotation
+     *   on the configuration (e.g. {@code @Requires}), or if the configured
      *   annotation cannot be checked at run time (e.g. a {@code @MultiVariateConstraint} with a
      *   path expression). The message names the annotation and the reason.
      */

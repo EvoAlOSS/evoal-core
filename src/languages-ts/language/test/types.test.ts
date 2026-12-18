@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 
 import { JAR_SCHEME, type DefinitionFile } from '../src/definition-source.js';
 import { typeOf, type EvoalType } from '../src/types/index.js';
+import { CONSTRAINTS, coreDefinitions } from './core-definitions.js';
 import { describeEvaluation, evaluate, expressionOf } from './expressions.js';
 import { describeDiagnostic, Workspace } from './workspace.js';
 
@@ -62,7 +63,17 @@ const MODULES = {
                 data 'colour' of enum 'colour';
                 data 'size' of enum 'size';
                 data 'structure' of instance 'fast-mover';
-        }`
+        }`,
+    'de/x/optimisation.dl': `
+        import "definitions" from 'de.evoal.optimisation.core';
+        module 'de.x.optimisation' {
+            type 'function' extends 'optimisation-function' {}
+            type 'measure' extends 'target-distance' {}
+        }`,
+    'de/evoal/core/base.dl': coreDefinitions('core/de.evoal.core.main', 'de/evoal/core/base.dl'),
+    ...CONSTRAINTS,
+    'de/evoal/optimisation/core.dl': coreDefinitions('plugins/de.evoal.optimisation.api',
+                                                     'de/evoal/optimisation/core.dl')
 };
 
 let workspace: Workspace;
@@ -608,12 +619,13 @@ describe('given other contexts with a type', () => {
         // when
         const diagnostics = await diagnosticsOf('test.ol', `
             import "definitions" from 'de.x.types';
+            import "definitions" from 'de.x.optimisation';
             import "data" from 'de.x.data';
             module 'test' {
                 specify 'problem' 'p' {
                     search for data 'int'
-                    map with 'stopper' {}
-                    and optimise data 'real' towards "a" with 'stopper' {}
+                    map with 'function' {}
+                    and optimise data 'real' towards "a" with 'measure' {}
                 }
             }`);
 
@@ -634,5 +646,116 @@ describe('given other contexts with a type', () => {
         // then
         expect(diagnostics).toContain("error: The operator '-' expects a number, but the value is a string.");
         expect(diagnostics.filter(diagnostic => diagnostic.startsWith('error'))).toHaveLength(1);
+    });
+});
+
+describe('given the declarations of the constraints section of a DDL module', () => {
+    /** The constraint section functions of EvoAl, not copies of them. */
+    const DECLARATIONS = {
+        ...CONSTRAINTS,
+        'de/evoal/optimisation/constraint.dl': coreDefinitions('plugins/de.evoal.optimisation.api',
+                                                               'de/evoal/optimisation/constraint.dl')
+    };
+
+    /**
+     * @returns The errors of a DDL module whose constraints section has the declaration.
+     */
+    async function declarationErrors(declaration: string): Promise<string[]> {
+        const path = 'test.ddl';
+        const text = `
+            import "definitions" from 'de.evoal.optimisation.constraint';
+            module test {
+                types:
+                    ordinal enum 'size' ( small, large );
+                data:
+                    quotient real data 'x0';
+                    quotient real data 'x1';
+                    data 's' of enum 'size';
+                constraints:
+                    ${declaration};
+            }`;
+        const diagnostics = await new Workspace().write(DECLARATIONS).write({ [path]: text }).validate(path);
+
+        return diagnostics.map(describeDiagnostic)
+                          .filter(diagnostic => diagnostic.startsWith('error'));
+    }
+
+    test.each([
+        "constraint(data 'x0' < data 'x1', \"a\" + \"b\")",
+        "constraint(-data 'x0' * 2 ^ data 'x1' >= (1 / 2) % 3, \"a\")",
+        "correlation(data 'x0', data 'x1', -(1 / 2))",
+        "correlation(data 's', data 'x1', 0.5)",
+        "'ranged-correlation'(data 'x0', range(1 / 2, 2), data 'x1', range(-1 - 1, 2 * 3), 0.9)",
+        "'standard-deviation'(data 'x0', 1 / 4)",
+        "'building-block'([data 'x0', data 'x1'])"
+    ])('%s has no error', async declaration => {
+        // when
+        const errors = await declarationErrors(declaration);
+
+        // then
+        expect(errors).toEqual([]);
+    });
+
+    test.each([
+        ...['1', "data 'x0'", 'range(1, 2)', 'path "a"'].map(group => [
+            `constraint(data 'x0' < data 'x1', ${group})`, "The parameter 'category' of 'constraint' expects a string"
+        ]),
+        ...['"a"', "data 'x0'", 'range(1, 2)', 'path "a"'].map(deviation => [
+            `'standard-deviation'(data 'x0', ${deviation})`,
+            "The parameter 'deviation' of 'standard-deviation' expects a real"
+        ]),
+        ...['1', "data 'x1' + 1", 'range(1, 2)', 'path "a"'].flatMap(feature => [
+            [`correlation(data 'x0', ${feature}, 0.5)`, "The parameter 'feature2' of 'correlation' expects data"],
+            [`'standard-deviation'(${feature}, 0.5)`,
+             "The parameter 'reference' of 'standard-deviation' expects data"]
+        ]),
+        ...['"a"', "data 'x0'", 'range(1, 2)', 'path "a"'].map(coefficient => [
+            `correlation(data 'x0', data 'x1', ${coefficient})`,
+            "The parameter 'coefficient' of 'correlation' expects a real"
+        ]),
+        ...['1', "data 'x0'", '[1, 2]', 'range(1, 2)', 'path "a"'].map(features => [
+            `'building-block'(${features})`, "The parameter 'features' of 'building-block' expects"
+        ])
+    ])('%s is an error of the type of its parameter', async (declaration, message) => {
+        // when
+        const errors = await declarationErrors(declaration);
+
+        // then
+        expect(errors.length).toBeGreaterThan(0);
+        expect(errors.every(error => error.startsWith(`error: ${message}`)), errors.join('\n')).toBe(true);
+    });
+
+    test.each([
+        "data 's' < 'size.large'",
+        "data 's' = 'size.small'",
+        "'size.large' > data 's'"
+    ])('a constraint with the data of an enum is an error: %s', async comparison => {
+        // when
+        const errors = await declarationErrors(`constraint(${comparison}, "strict")`);
+
+        // then
+        expect(errors.filter(error => error.includes("the data 's'"))).toEqual([
+            `error: The constraint '${comparison}' cannot be used: the data 's' is of the enum 'size', and a `
+            + 'constraint compares only numbers.'
+        ]);
+    });
+
+    test('a constraint has an error for each use of the data of an enum', async () => {
+        // when
+        const errors = await declarationErrors("constraint(data 's' >= data 's', \"strict\")");
+
+        // then
+        expect(errors).toHaveLength(2);
+    });
+
+    test.each([
+        "correlation(data 's', data 'x1', 0.5)",
+        "'standard-deviation'(data 's', 0.5)"
+    ])('another declaration with the data of an enum has no error of a constraint: %s', async declaration => {
+        // when
+        const errors = await declarationErrors(declaration);
+
+        // then
+        expect(errors.filter(error => error.includes('a constraint compares only numbers'))).toEqual([]);
     });
 });

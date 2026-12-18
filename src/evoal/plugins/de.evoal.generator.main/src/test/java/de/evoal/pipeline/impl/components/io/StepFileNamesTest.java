@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -38,6 +37,8 @@ public class StepFileNamesTest {
                     step { component 'writer' { filename := "FOLDER/copy-${n}.csv"; } reads [data 'x']; }
                 ]
 
+                PIPELINES
+
                 begin
                     STATEMENTS
                 end
@@ -47,16 +48,17 @@ public class StepFileNamesTest {
     @TempDir
     private Path folder;
 
-    private RuntimeException failureOf(final String statements) {
-        return Assertions.assertThrows(RuntimeException.class, () -> run(statements));
-    }
-
     private List<String> lines(final String file) throws IOException {
         return Files.readAllLines(folder.resolve(file));
     }
 
     private void run(final String statements) {
-        final String text = MODULE.replace("STATEMENTS", statements)
+        run("", statements);
+    }
+
+    private void run(final String pipelines, final String statements) {
+        final String text = MODULE.replace("PIPELINES", pipelines)
+                                  .replace("STATEMENTS", statements)
                                   .replace("FOLDER", folder.toString());
         GeneratorProgram.run(text);
     }
@@ -169,29 +171,16 @@ public class StepFileNamesTest {
                 "component 'csv-writer' { name := \"v\"; filename := \"${m}.csv\"; }",
                 "component 'template' { template := \"t\"; filename := \"${m}.csv\"; values := []; }"})
         public void theStepStopsTheRun(final String step) {
+            // given: the variable is only known to be missing when the pipeline runs
+            final String pipeline = "pipeline 'unknown' [ step { " + step + " } ]";
+
             // when
-            final RuntimeException e = failureOf("execute([step { " + step + " }]);");
+            final RuntimeException e = Assertions.assertThrows(RuntimeException.class,
+                                                               () -> run(pipeline, "execute('unknown');"));
 
             // then
             Assertions.assertTrue(e.getMessage().contains("'${m}.csv' uses the variable 'm', which has no value here"),
                                   e.getMessage());
-        }
-
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"1", "all"})
-        public void writeStopsTheRunBeforeItCreatesTheFile(final String count) throws IOException {
-            // given
-            final String write = "write \"FOLDER/${m}.csv\" with " + count + " samples from executing ['read'];";
-
-            // when
-            final RuntimeException e = failureOf(write);
-
-            // then
-            Assertions.assertTrue(e.getMessage().contains("uses the variable 'm', which has no value here"),
-                                  e.getMessage());
-            try(final Stream<Path> files = Files.list(folder)) {
-                Assertions.assertEquals(0, files.count());
-            }
         }
     }
 }

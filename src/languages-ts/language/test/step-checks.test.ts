@@ -22,6 +22,7 @@ const DEFINITIONS = [
     [GENERATOR, 'de/evoal/pipeline/base.dl'],
     [GENERATOR, 'de/evoal/pipeline/benchmarks.dl'],
     [GENERATOR, 'de/evoal/pipeline/io.dl'],
+    [GENERATOR, 'de/evoal/pipeline/misc.dl'],
     [GENERATOR, 'de/evoal/pipeline/optimisation.dl'],
     [SURROGATE, 'de/evoal/surrogate/ml.dl'],
     [SURROGATE, 'de/evoal/surrogate/pipeline.dl']
@@ -185,6 +186,16 @@ describe.each(PLACES)("given a step with a 'memory-model-reader' in %s", (_, dia
                 `error: The data 'i' of '${attribute}' is not written by the step 'memory-model-reader'. Add it to its `
                 + 'writes.'
             ]);
+        });
+
+    test.each(['iteration', 'individual', 'repetition', 'target'])(
+        "the data of '%s' has to be integer data",
+        async attribute => {
+            // when
+            const diagnostics = await diagnosticsOf(reader(`${attribute} := data 'x';`, "data 'x'"));
+
+            // then
+            expect(diagnostics).toEqual(["error: 'memory-model-reader' needs integer data, but 'x' is real data."]);
         });
 
     test('two attributes cannot name the same data', async () => {
@@ -748,13 +759,166 @@ describe.each([
     });
 });
 
+describe("given a step with 'constraint-validation'", () => {
+    /**
+     * @param constraints The constraints of the DDL module 'shape' with the data `a`, `b`, `c` and `d`.
+     * @param reads The data that the step reads.
+     * @returns The diagnostics of a generator module with the step.
+     */
+    async function diagnosticsOf(constraints: string, reads = "data 'a', data 'b'"): Promise<string[]> {
+        workspace.write({
+            'de/evoal/optimisation/constraint.dl': coreDefinitions('plugins/de.evoal.optimisation.api',
+                                                                   'de/evoal/optimisation/constraint.dl'),
+            'shape.ddl': `
+                import "definitions" from 'de.evoal.optimisation.constraint';
+                module 'shape' {
+                    data:
+                        real data 'a';
+                        real data 'b';
+                        real data 'c';
+                        real data 'd';
+                    constraints:
+                        ${constraints}
+                }`,
+            'other.ddl': `
+                import "definitions" from 'de.evoal.optimisation.constraint';
+                module 'other' {
+                    data:
+                        real data 'e';
+                    constraints:
+                        constraint(data 'e' = 1, "other");
+                }`,
+            'validation.generator': `
+                import "definitions" from 'de.evoal.pipeline.base';
+                import "definitions" from 'de.evoal.pipeline.misc';
+                import "data" from 'shape';
+                import "data" from 'other';
+                module 'validation' {
+                    pipeline 'p' [
+                        step {
+                            component 'constraint-validation' { 'maximum-consecutive-rejections' := 10; }
+                            reads [${reads}];
+                        }
+                    ]
+                    begin
+                    end
+                }`
+        });
+        const diagnostics = await workspace.validate('validation.generator');
+
+        return diagnostics.map(describeDiagnostic);
+    }
+
+    test.each([
+        ['no constraint', ''],
+        ['inequalities of read data', `constraint(data 'a' + data 'b' <= 1, "g"); constraint(data 'a' > 0, "g");`],
+        ['a constraint without data', 'constraint(1 < 2, "g");'],
+        ['another declaration with unread data', "correlation(data 'a', data 'c', 0.5);"]
+    ])('%s has no error', async (_, constraints) => {
+        // when
+        const diagnostics = await diagnosticsOf(constraints);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('a constraint that compares data that the step does not read is an error', async () => {
+        // when
+        const diagnostics = await diagnosticsOf(`constraint(data 'a' < 1, "g");
+                                                 constraint(data 'd' + data 'a' < data 'c' * data 'd', "g");`);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The constraint 'constraint(data 'd' + data 'a' < data 'c' * data 'd', \"g\")' of the module "
+            + "'shape' compares the data ['c', 'd'], which the step does not read."
+        ]);
+    });
+
+    test('an equality is an error', async () => {
+        // when
+        const diagnostics = await diagnosticsOf(`constraint(data 'a' < 1, "g");
+                                                 constraint(data 'a' = 2 * data 'b', "g");`);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The constraint 'data 'a' = 2 * data 'b'' of the module 'shape' is an equality, which generated "
+            + 'data almost never satisfies exactly. Compute the dependent data in a step instead.'
+        ]);
+    });
+
+    test('an equality with data that the step does not read has only the error of the data', async () => {
+        // when
+        const diagnostics = await diagnosticsOf(`constraint(data 'a' = data 'c', "g");`);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The constraint 'constraint(data 'a' = data 'c', \"g\")' of the module 'shape' compares the data "
+            + "['c'], which the step does not read."
+        ]);
+    });
+
+    test('each constraint has its error', async () => {
+        // when
+        const diagnostics = await diagnosticsOf(`constraint(data 'a' = 1, "g"); constraint(data 'c' < 1, "g");
+                                                 constraint(data 'b' = 1, "g");`);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The constraint 'data 'a' = 1' of the module 'shape' is an equality, which generated data almost "
+            + 'never satisfies exactly. Compute the dependent data in a step instead.',
+            "error: The constraint 'constraint(data 'c' < 1, \"g\")' of the module 'shape' compares the data ['c'], "
+            + 'which the step does not read.',
+            "error: The constraint 'data 'b' = 1' of the module 'shape' is an equality, which generated data almost "
+            + 'never satisfies exactly. Compute the dependent data in a step instead.'
+        ]);
+    });
+
+    test('a constraint that Java cannot compile has only the error of its form in its module', async () => {
+        // when
+        const diagnostics = await diagnosticsOf(`constraint(data 'a' != 1, "g");
+                                                 constraint(data 'a' = 1 = data 'b', "g");`);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('the constraints of a module whose data the step does not read are not checked', async () => {
+        // when: 'other' has an equality of the data 'e'
+        const diagnostics = await diagnosticsOf('', "data 'a'");
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('the constraints of the module of each read data are checked', async () => {
+        // when
+        const diagnostics = await diagnosticsOf('', "data 'a', data 'e'");
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The constraint 'data 'e' = 1' of the module 'other' is an equality, which generated data almost "
+            + 'never satisfies exactly. Compute the dependent data in a step instead.'
+        ]);
+    });
+
+    test('a read that links to nothing leaves the constraints unchecked', async () => {
+        // when
+        const diagnostics = await diagnosticsOf(`constraint(data 'a' = data 'c', "g");`, "data 'a', data 'missing'");
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).not.toContain('constraint');
+    });
+});
+
 describe('given the DL types that the checks name', () => {
     /**
      * @returns The names of the attributes of the types of the pipeline modules, by the full names of the types.
      */
     async function attributesOfSteps(): Promise<Map<string, string[]>> {
         const attributes = new Map<string, string[]>();
-        for(const path of ['de/evoal/pipeline/io.dl', 'de/evoal/pipeline/optimisation.dl']) {
+        const paths = ['de/evoal/pipeline/io.dl', 'de/evoal/pipeline/misc.dl', 'de/evoal/pipeline/optimisation.dl'];
+        for(const path of paths) {
             const document = await workspace.build(path);
             const root = document.parseResult.value;
             for(const type of isDefinitionModule(root) ? root.types : []) {

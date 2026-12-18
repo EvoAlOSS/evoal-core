@@ -1,20 +1,13 @@
 package de.evoal.pipeline.impl.internal;
 
-import java.util.List;
-
 import org.eclipse.emf.ecore.EAttribute;
-import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.xtext.resource.XtextSyntaxDiagnostic;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.expressions.ArrayExpression;
@@ -232,26 +225,6 @@ public class ExecuteConversionTest {
             final ConcreteStep step = Assertions.assertInstanceOf(ConcreteStep.class, steps.getValues().get(1));
             Assertions.assertEquals("limit", step.getConfiguration().eClass().getName());
         }
-
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"execute([step { component 'limit' { count := [pipeline 'main']; } }]);",
-                                "execute([[pipeline 'main']]);",
-                                "execute(pipeline 'main');",
-                                "for i in [pipeline 'main'] begin end"})
-        public void theStepsOfAnythingButAnArgumentAreASyntaxError(final String statements) {
-            // given
-            final String text = MODULE.formatted(statements);
-
-            // when
-            final EObject module = LanguageHelper.parseAllowingErrors("test.generator", text);
-
-            // then
-            final List<Resource.Diagnostic> errors = module.eResource()
-                                                           .getErrors();
-            final boolean hasSyntaxError = errors.stream()
-                                                 .anyMatch(XtextSyntaxDiagnostic.class::isInstance);
-            Assertions.assertTrue(hasSyntaxError, errors::toString);
-        }
     }
 
     @Nested
@@ -274,15 +247,6 @@ public class ExecuteConversionTest {
 
             // then
             Assertions.assertTrue(e.getMessage().startsWith("'['main']' is no pipeline"), e.getMessage());
-        }
-
-        @Test
-        public void twoArgumentsAreRejected() {
-            // when
-            final IllegalArgumentException e = assertRejected("execute('main', 'main');");
-
-            // then
-            Assertions.assertTrue(e.getMessage().startsWith("execute needs one pipeline"), e.getMessage());
         }
     }
 }

@@ -132,9 +132,11 @@ public class SampleCountTest {
 
         @Test
         public void aNegativeNumberAfterTheCutIsRejected() {
-            // when
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                                                                       () -> write("0 - 3 / 2"));
+            // when: the number is known only during the run
+            final IllegalArgumentException e = Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> run("for n in [0] begin write \"data.csv\" with n - 3 / 2 samples from executing ['main']; "
+                              + "end"));
 
             // then
             Assertions.assertEquals("The number of samples of 'write \"data.csv\"' has to be a whole number from 0 to "
@@ -202,7 +204,7 @@ public class SampleCountTest {
         public void aCallIsRejectedByTheInterpreter() {
             // when
             final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
-                                                                    () -> write("probe(1, 2)"));
+                                                                    () -> write("'number'()"));
 
             // then
             Assertions.assertEquals("Not yet implemented", e.getMessage());
@@ -222,13 +224,18 @@ public class SampleCountTest {
             Assertions.assertEquals(Map.of(), limitsOfFiles);
         }
 
-        @ParameterizedTest(name = "{0}")
-        @CsvSource({"'\"x\"', x", "2.5, 2.5", "-1, -1", "1e10, 1.0E10", "0.29 * 100, 28.999999999999996", "true, true",
-                    "1 / 0, Infinity"})
-        public void itIsRejectedBeforeTheFileIsCreated(final String count, final String value) {
+        @ParameterizedTest(name = "{1} with n = {0}")
+        @CsvSource(delimiter = '|', value = {"2.5 | n | 2.5", "-1 | n | -1", "1e10 | n | 1.0E10",
+                                             "0.29 | n * 100 | 28.999999999999996", "1 | n / 0 | Infinity"})
+        public void itIsRejectedBeforeTheFileIsCreated(final String loopValue, final String count, final String value) {
+            // given: the number is known only during the run
+            final String statements = "for n in [%s] begin write \"data.csv\" with %s samples from executing "
+                                      + "['main']; end";
+
             // when
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                                                                       () -> write(count));
+            final IllegalArgumentException e = Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> run(statements.formatted(loopValue, count)));
 
             // then
             Assertions.assertEquals("The number of samples of 'write \"data.csv\"' has to be a whole number from 0 to "

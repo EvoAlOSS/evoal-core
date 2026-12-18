@@ -48,8 +48,8 @@ const CHECKERS: ReadonlyMap<string | undefined, AnnotationChecker> =
     new Map(ANNOTATION_CHECKERS.map(checker => [checker.annotation, checker]));
 
 /**
- * Checks the annotations that are on attributes, types and parameters, as the `ConstraintValidator`, the
- *   `DefaultValueConstraintValidator` and the `CallConstraintValidator` of Java:
+ * Checks the annotations that are on attributes, types and parameters, before a run (Java checks only the values of
+ *   a run):
  *
  * - an annotation on an attribute against the value in an instance and against the default of the attribute,
  * - an annotation on a type or on one of its supertypes against each instance,

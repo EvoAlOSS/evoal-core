@@ -14,14 +14,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.ValueConverter;
-import de.evoal.core.api.validation.constraints.ConfigurationChecker;
 import de.evoal.core.api.validation.constraints.ConfiguredChecker;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
@@ -31,15 +29,10 @@ import de.evoal.core.api.validation.constraints.Severity;
 import de.evoal.core.junit.dsl.LanguageHelper;
 
 /**
- * The checkers of the boundary and element-count annotations in both roles, on computed values
- *   of the configuration and on values of a run, and the roles that {@link ConstraintCheckers}
- *   creates the checkers for.
+ * The checkers of the boundary and element-count annotations on values of a run, and the checkers that
+ *   {@link ConstraintCheckers} creates for a run.
  */
 public class ConstraintCheckersTest {
-    private static void assertNotCheckable(final ConstraintCheck result) {
-        Assertions.assertInstanceOf(ConstraintCheck.NotCheckable.class, result, result.toString());
-    }
-
     private static void assertSatisfied(final ConstraintCheck result) {
         Assertions.assertInstanceOf(ConstraintCheck.Satisfied.class, result, result.toString());
     }
@@ -56,7 +49,7 @@ public class ConstraintCheckersTest {
         @Test
         public void anIntegerBoundIsComparedWithAReal() {
             // when
-            final ConstraintCheck check = checker.check(1.0E-9);
+            final ConstraintCheck check = checker.checkRuntimeValue(1.0E-9);
 
             // then
             assertSatisfied(check);
@@ -65,7 +58,7 @@ public class ConstraintCheckersTest {
         @Test
         public void notANumberIsRejected() {
             // when
-            final ConstraintCheck check = checker.check(Double.NaN);
+            final ConstraintCheck check = checker.checkRuntimeValue(Double.NaN);
 
             // then
             assertViolated(check);
@@ -74,7 +67,7 @@ public class ConstraintCheckersTest {
         @Test
         public void smallerValuesAreRejected() {
             // when
-            final ConstraintCheck check = checker.check(-1);
+            final ConstraintCheck check = checker.checkRuntimeValue(-1);
 
             // then
             Assertions.assertEquals("is -1, but must be >= 0", assertViolated(check));
@@ -83,8 +76,8 @@ public class ConstraintCheckersTest {
         @Test
         public void theBoundIsAccepted() {
             // when
-            final ConstraintCheck integer = checker.check(0);
-            final ConstraintCheck real = checker.check(0.0);
+            final ConstraintCheck integer = checker.checkRuntimeValue(0);
+            final ConstraintCheck real = checker.checkRuntimeValue(0.0);
 
             // then
             assertSatisfied(integer);
@@ -100,7 +93,7 @@ public class ConstraintCheckersTest {
         @Test
         public void largerValuesAreAccepted() {
             // when
-            final ConstraintCheck check = checker.check(1.0E-9);
+            final ConstraintCheck check = checker.checkRuntimeValue(1.0E-9);
 
             // then
             assertSatisfied(check);
@@ -109,7 +102,7 @@ public class ConstraintCheckersTest {
         @Test
         public void theBoundIsRejected() {
             // when
-            final ConstraintCheck check = checker.check(0.0);
+            final ConstraintCheck check = checker.checkRuntimeValue(0.0);
 
             // then
             Assertions.assertEquals("is 0.0, but must be > 0.0", assertViolated(check));
@@ -125,7 +118,7 @@ public class ConstraintCheckersTest {
             final LowerBoundaryChecker checker = new LowerBoundaryChecker(1.0, false);
 
             // when
-            final ConstraintCheck check = checker.check(1);
+            final ConstraintCheck check = checker.checkRuntimeValue(1);
 
             // then
             assertViolated(check);
@@ -141,7 +134,7 @@ public class ConstraintCheckersTest {
             final UpperBoundaryChecker checker = new UpperBoundaryChecker(1.0, false);
 
             // when
-            final ConstraintCheck check = checker.check(1.0);
+            final ConstraintCheck check = checker.checkRuntimeValue(1.0);
 
             // then
             Assertions.assertEquals("is 1.0, but must be < 1.0", assertViolated(check));
@@ -153,7 +146,7 @@ public class ConstraintCheckersTest {
             final UpperBoundaryChecker checker = new UpperBoundaryChecker(1.0, true);
 
             // when
-            final ConstraintCheck check = checker.check(1.0);
+            final ConstraintCheck check = checker.checkRuntimeValue(1.0);
 
             // then
             assertSatisfied(check);
@@ -165,7 +158,7 @@ public class ConstraintCheckersTest {
             final UpperBoundaryChecker checker = new UpperBoundaryChecker(1.0, true);
 
             // when
-            final ConstraintCheck check = checker.check(1.3);
+            final ConstraintCheck check = checker.checkRuntimeValue(1.3);
 
             // then
             Assertions.assertEquals("is 1.3, but must be <= 1.0", assertViolated(check));
@@ -181,7 +174,7 @@ public class ConstraintCheckersTest {
             final LowerBoundaryChecker checker = new LowerBoundaryChecker(0.0, true);
 
             // when
-            final ConstraintCheck check = checker.check(List.of());
+            final ConstraintCheck check = checker.checkRuntimeValue(List.of());
 
             // then
             assertSatisfied(check);
@@ -193,8 +186,8 @@ public class ConstraintCheckersTest {
             final LowerBoundaryChecker checker = new LowerBoundaryChecker(0.0, true);
 
             // when
-            final ConstraintCheck valid = checker.check(List.of(0.0, 1.0, 2.0));
-            final ConstraintCheck invalid = checker.check(List.of(0.0, -1.0));
+            final ConstraintCheck valid = checker.checkRuntimeValue(List.of(0.0, 1.0, 2.0));
+            final ConstraintCheck invalid = checker.checkRuntimeValue(List.of(0.0, -1.0));
 
             // then
             assertSatisfied(valid);
@@ -207,38 +200,10 @@ public class ConstraintCheckersTest {
             final UpperBoundaryChecker checker = new UpperBoundaryChecker(1.0, true);
 
             // when
-            final ConstraintCheck check = checker.check(List.of(List.of(0.5), List.of(2.0)));
+            final ConstraintCheck check = checker.checkRuntimeValue(List.of(List.of(0.5), List.of(2.0)));
 
             // then
             Assertions.assertEquals("has the element [1][0] = 2.0, but must be <= 1.0", assertViolated(check));
-        }
-    }
-
-    @Nested
-    @DisplayName("given a value of the configuration that is only known during the run")
-    public class GivenAValueOfTheRunInTheConfiguration {
-        @Test
-        public void aBoundaryCannotCheckADefinition() {
-            // given a data reference, which ConstantEvaluator returns as its definition
-            final LowerBoundaryChecker checker = new LowerBoundaryChecker(0.0, true);
-
-            // when
-            final ConstraintCheck check = checker.check(DefinitionsFactory.eINSTANCE.createAttributeDefinition());
-
-            // then
-            assertNotCheckable(check);
-        }
-
-        @Test
-        public void anElementCountCannotCheckANonArray() {
-            // given
-            final MinimumNumberOfElementsChecker checker = new MinimumNumberOfElementsChecker(1);
-
-            // when
-            final ConstraintCheck check = checker.check(DefinitionsFactory.eINSTANCE.createAttributeDefinition());
-
-            // then
-            assertNotCheckable(check);
         }
     }
 
@@ -251,8 +216,8 @@ public class ConstraintCheckersTest {
             final MaximumNumberOfElementsChecker checker = new MaximumNumberOfElementsChecker(2);
 
             // when
-            final ConstraintCheck valid = checker.check(List.of(1, 2));
-            final ConstraintCheck invalid = checker.check(List.of(1, 2, 3));
+            final ConstraintCheck valid = checker.checkRuntimeValue(List.of(1, 2));
+            final ConstraintCheck invalid = checker.checkRuntimeValue(List.of(1, 2, 3));
 
             // then
             assertSatisfied(valid);
@@ -265,8 +230,8 @@ public class ConstraintCheckersTest {
             final MinimumNumberOfElementsChecker checker = new MinimumNumberOfElementsChecker(1);
 
             // when
-            final ConstraintCheck valid = checker.check(List.of("a"));
-            final ConstraintCheck invalid = checker.check(List.of());
+            final ConstraintCheck valid = checker.checkRuntimeValue(List.of("a"));
+            final ConstraintCheck invalid = checker.checkRuntimeValue(List.of());
 
             // then
             assertSatisfied(valid);
@@ -338,7 +303,7 @@ public class ConstraintCheckersTest {
      *   {@code @Requires} and the annotations converted as in a run, but without CDI.
      */
     @Nested
-    @DisplayName("given the checkers of annotations created for a role")
+    @DisplayName("given the checkers of annotations created for a run")
     public class GivenTheRoles {
         /**
          * One annotated type per case. The placeholder is the condition of {@code 'selecting'}.
@@ -396,16 +361,14 @@ public class ConstraintCheckersTest {
         };
 
         @Test
-        public void aConditionOnAttributesHasBothRolesWithItsSeverity() throws InitializationException {
+        public void aConditionOnAttributesIsCheckedAtRunTimeWithItsSeverity() throws InitializationException {
             // given
             final Instance range = annotationOf("range");
 
             // when
-            final Optional<ConfiguredChecker<ConfigurationChecker>> configuration = checkers.forConfiguration(range);
             final Optional<ConfiguredChecker<RuntimeChecker>> runtime = checkers.forRuntime(range);
 
             // then
-            Assertions.assertEquals(Severity.WARNING, configuration.orElseThrow().severity());
             Assertions.assertEquals(Severity.WARNING, runtime.orElseThrow().severity());
         }
 
@@ -429,51 +392,43 @@ public class ConstraintCheckersTest {
         }
 
         @Test
-        public void aConditionWithAPathFailsForTheRun() throws InitializationException {
+        public void aConditionWithAPathFailsForTheRun() {
             // given
             final Instance withPath = annotationOf("with-path");
 
             // when
-            final Optional<ConfiguredChecker<ConfigurationChecker>> configuration =
-                    checkers.forConfiguration(withPath);
             final InitializationException e = Assertions.assertThrows(InitializationException.class,
                                                                       () -> checkers.forRuntime(withPath));
 
             // then
-            Assertions.assertTrue(configuration.isPresent());
             Assertions.assertTrue(e.getMessage().startsWith("The annotation @MultiVariateConstraint cannot be checked "
                                                             + "at run time: "), e.getMessage());
             Assertions.assertTrue(e.getMessage().contains("'exists'"), e.getMessage());
         }
 
         @Test
-        public void anAnnotationThatOnlyTheConfigurationChecksFailsForTheRun() throws InitializationException {
+        public void anAnnotationThatOnlyEvoalLangChecksFailsForTheRun() {
             // given
             final Instance requiring = annotationOf("requiring");
 
             // when
-            final Optional<ConfiguredChecker<ConfigurationChecker>> configuration =
-                    checkers.forConfiguration(requiring);
             final InitializationException e = Assertions.assertThrows(InitializationException.class,
                                                                       () -> checkers.forRuntime(requiring));
 
             // then
-            Assertions.assertTrue(configuration.isPresent());
             Assertions.assertEquals("The annotation @Requires cannot be checked at run time: it is only checked when "
                                     + "the configuration is loaded.", e.getMessage());
         }
 
         @Test
-        public void anAnnotationWithoutCheckerHasNoCheckerInEitherRole() throws InitializationException {
+        public void anAnnotationWithoutCheckerHasNoChecker() throws InitializationException {
             // given
             final Instance cited = annotationOf("cited");
 
             // when
-            final Optional<ConfiguredChecker<ConfigurationChecker>> configuration = checkers.forConfiguration(cited);
             final Optional<ConfiguredChecker<RuntimeChecker>> runtime = checkers.forRuntime(cited);
 
             // then
-            Assertions.assertTrue(configuration.isEmpty());
             Assertions.assertTrue(runtime.isEmpty());
         }
 
@@ -512,20 +467,6 @@ public class ConstraintCheckersTest {
             }
 
             return converter;
-        }
-
-        @Test
-        public void theConfigurationKeepsItsChecksOfTheConfigurationTree() throws InitializationException {
-            // given
-            final Instance selecting = annotationOf("selecting", "count(path \"../range\") >= 0");
-
-            // when
-            final Optional<ConfiguredChecker<ConfigurationChecker>> configuration =
-                    checkers.forConfiguration(selecting);
-
-            // then
-            Assertions.assertEquals(Severity.ERROR, configuration.orElseThrow().severity());
-            Assertions.assertInstanceOf(MultiVariateChecker.class, configuration.get().checker());
         }
     }
 }

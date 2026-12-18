@@ -1,16 +1,13 @@
 package de.evoal.optimisation.ea.main;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.random.RandomGenerator;
-import java.util.stream.Stream;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -19,11 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.ecore.info.BoundaryExtractor;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
-import de.evoal.core.api.languages.paths.PathEvaluator;
 import de.evoal.core.api.random.RandomService;
-import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.v202704.base.expressions.Instance;
-import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
@@ -436,117 +429,6 @@ public class CorrelationVariationTest {
 
             // then
             Assertions.assertTrue(exception.getMessage().startsWith("rejected"), exception.getMessage());
-        }
-    }
-
-    @Nested
-    @DisplayName("given the correlation-aware operators on every kind of chromosome")
-    class ChromosomeTypes {
-        private static final String MODEL_CHROMOSOME = "model-chromosome";
-
-        private static final List<String> WRAPPERS = List.of("correlation-aware-mutation", "linkage-crossover");
-
-        private final EObject module = LanguageHelper.loadFromClasspath(
-                "de/evoal/optimisation/ea/test/wrappers/wrappers.ol");
-
-        @Test
-        @DisplayName("they are rejected on a model chromosome, also inside a 'single-choice-mutation'")
-        public void aModelChromosomeIsRejected() {
-            // when
-            final List<Map.Entry<Instance, List<Object>>> onModels = selections(true);
-
-            // then: the path of the @Requires selects nothing
-            Assertions.assertEquals(3, onModels.size());
-            for(final Map.Entry<Instance, List<Object>> entry : onModels) {
-                final String wrapper = entry.getKey().getDefinition().getName();
-                Assertions.assertTrue(entry.getValue().isEmpty(), wrapper);
-            }
-        }
-
-        /**
-         * @return The type of the chromosome that contains the operator.
-         */
-        private static String chromosomeOf(final Instance operator) {
-            for(EObject current = operator.eContainer(); current != null; current = current.eContainer()) {
-                final boolean isChromosome = current instanceof Instance instance
-                                             && instance.getDefinition().getName().endsWith("-chromosome");
-                if(isChromosome) {
-                    return ((Instance) current).getDefinition().getName();
-                }
-            }
-
-            throw new AssertionError("no chromosome around '" + operator.getDefinition().getName() + "'");
-        }
-
-        @Test
-        @DisplayName("they apply to double, integer, bit and Gray chromosomes")
-        public void doubleIntegerBitAndGrayChromosomesAreAccepted() {
-            // when
-            final List<Map.Entry<Instance, List<Object>>> others = selections(false);
-
-            // then: the path of the @Requires selects the chromosome
-            Assertions.assertEquals(8, others.size());
-            for(final Map.Entry<Instance, List<Object>> entry : others) {
-                final String wrapper = entry.getKey().getDefinition().getName();
-                final String chromosome = chromosomeOf(entry.getKey());
-                Assertions.assertFalse(entry.getValue().isEmpty(), wrapper + " on " + chromosome);
-            }
-        }
-
-        private static boolean isNamed(final Instance instance, final String name) {
-            return name.equals(instance.getDefinition().getName());
-        }
-
-        /**
-         * @return The path of the {@code @Requires} of the operator's DL type.
-         */
-        private static String requiredPath(final Instance operator) {
-            final String typeName = operator.getDefinition().getName();
-            final Instance requires = operator.getDefinition()
-                                              .getConstraints()
-                                              .stream()
-                                              .filter(constraint -> isNamed(constraint, "Requires"))
-                                              .findFirst()
-                                              .orElseThrow(() -> new AssertionError("'" + typeName
-                                                                                    + "' has no @Requires"));
-            final EObject value = requires.findAttribute("selection").getValue();
-
-            return Stream.concat(Stream.of(value), streamOf(value))
-                         .filter(PathExpression.class::isInstance)
-                         .map(PathExpression.class::cast)
-                         .findFirst()
-                         .orElseThrow(() -> new AssertionError("the @Requires has no path"))
-                         .getPath();
-        }
-
-        /**
-         * @return What the path of the wrapper's {@code @Requires} selects.
-         */
-        private static List<Object> selectionOf(final Instance wrapper) {
-            final String path = requiredPath(wrapper);
-
-            return PathEvaluator.evaluate(path, wrapper);
-        }
-
-        /**
-         * @param onModels Whether to take the wrappers on model chromosomes or the others.
-         * @return The wrappers of the file on model chromosomes or on the others, each with what
-         *   the path of its {@code @Requires} selects, as the constraint validator evaluates it.
-         */
-        private List<Map.Entry<Instance, List<Object>>> selections(final boolean onModels) {
-            return streamOf(module).filter(Instance.class::isInstance)
-                                   .map(Instance.class::cast)
-                                   .filter(instance -> WRAPPERS.contains(instance.getDefinition().getName()))
-                                   .filter(wrapper -> MODEL_CHROMOSOME.equals(chromosomeOf(wrapper)) == onModels)
-                                   .map(wrapper -> Map.entry(wrapper, selectionOf(wrapper)))
-                                   .toList();
-        }
-
-        private static Stream<EObject> streamOf(final EObject root) {
-            final List<EObject> contents = new ArrayList<>();
-            EcoreUtil.<EObject>getAllContents(root, true).forEachRemaining(contents::add);
-
-            return contents.stream();
         }
     }
 }

@@ -17,15 +17,10 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
-import org.mockito.ArgumentMatchers;
-import org.mockito.Mockito;
 
 import de.evoal.languages.v202704.dl.DefinitionModule;
 
 import de.evoal.core.api.utils.EvoAlShutDownException;
-import de.evoal.core.api.validation.components.MetaValidationComponent;
-import de.evoal.core.api.validation.context.DiagnosticsContext;
-import de.evoal.core.api.validation.model.Diagnostics;
 import de.evoal.core.main.language.EvoalLang;
 import de.evoal.core.main.language.StubTool;
 
@@ -50,24 +45,6 @@ public class DefinitionModulesTest {
                        .export("de/evoal/core/exported/module-first");
         modules = new DefinitionModules();
         modules.tool = stub.tool();
-    }
-
-    /**
-     * Lets the validation of an export report the error, on the thread that validates or on another one.
-     */
-    private void validationReports(final Diagnostics error, final boolean onAnotherThread) {
-        final MetaValidationComponent validator = Mockito.mock(MetaValidationComponent.class);
-        Mockito.doAnswer(invocation -> {
-            if(onAnotherThread) {
-                final Thread otherThread = Thread.ofPlatform().start(() -> modules.receive(error));
-                otherThread.join();
-            } else {
-                modules.receive(error);
-            }
-
-            return null;
-        }).when(validator).validate(ArgumentMatchers.<List<Resource>>any());
-        modules.validator = validator;
     }
 
     /**
@@ -250,37 +227,6 @@ public class DefinitionModulesTest {
         void aModuleWithErrorsEndsTheRunWithExitCode3() {
             // given
             stub.exitCode(1).standardOutput("first.dl:1:1: error: broken\n");
-
-            // when
-            final EvoAlShutDownException e = Assertions.assertThrows(EvoAlShutDownException.class,
-                                                                     () -> modules.module("de.evoal.test.first"));
-
-            // then
-            Assertions.assertEquals(3, e.getErrorCode());
-        }
-    }
-
-    @Nested
-    @DisplayName("given an error of the validation of an export")
-    class ValidationError {
-        private final Diagnostics error = Diagnostics.of(Diagnostics.Level.Error, new DiagnosticsContext(), "broken");
-
-        @Test
-        void anErrorOfAnotherThreadDoesNotEndTheLookup() {
-            // given
-            validationReports(error, true);
-
-            // when
-            final DefinitionModule module = modules.module("de.evoal.test.first");
-
-            // then
-            Assertions.assertEquals("de.evoal.test.first", module.getName());
-        }
-
-        @Test
-        void anErrorOfTheValidationEndsTheRunWithExitCode3() {
-            // given
-            validationReports(error, false);
 
             // when
             final EvoAlShutDownException e = Assertions.assertThrows(EvoAlShutDownException.class,

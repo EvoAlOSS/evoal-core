@@ -6,17 +6,13 @@ import java.util.List;
 import java.util.Optional;
 
 import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
-import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ModelTransformer;
@@ -71,20 +67,6 @@ public class VariableTest {
                                                                           XtextDefinitions.in(resourceSet));
 
         return converter.convert(module);
-    }
-
-    /**
-     * @return The messages of the syntax and linking errors of the statements.
-     */
-    private static List<String> errorsOf(final String statements) {
-        final String text = MODULE.formatted(statements);
-        final EObject module = LanguageHelper.parseAllowingErrors("test.generator", text);
-
-        return module.eResource()
-                     .getErrors()
-                     .stream()
-                     .map(Resource.Diagnostic::getMessage)
-                     .toList();
     }
 
     /**
@@ -149,7 +131,7 @@ public class VariableTest {
         @Test
         public void theVariableHidesAnImportedConstant() {
             // when
-            final List<List<Object>> calls = run(CONSTANTS + MODULE.formatted("for i in [1] begin probe(i); end"));
+            final List<List<Object>> calls = run(CONSTANTS + MODULE.formatted("for i in [1] begin trace(i); end"));
 
             // then
             Assertions.assertEquals(List.of(List.of(1)), calls);
@@ -165,9 +147,9 @@ public class VariableTest {
             final List<List<Object>> calls = runStatements("""
                     for i in [1, 2] begin
                         for i in [10 * i] begin
-                            probe(i);
+                            trace(i);
                         end
-                        probe(i);
+                        trace(i);
                     end
                     """);
 
@@ -179,8 +161,8 @@ public class VariableTest {
         public void everyLoopHasItsOwnValues() {
             // when
             final List<List<Object>> calls = runStatements("""
-                    for i in [1] begin probe(i); end
-                    for i in [2] begin probe(i); end
+                    for i in [1] begin trace(i); end
+                    for i in [2] begin trace(i); end
                     """);
 
             // then
@@ -191,26 +173,11 @@ public class VariableTest {
     @Nested
     @DisplayName("given a loop variable outside its loop")
     public class GivenNoLoop {
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"for i in [1] begin end probe(i);",
-                                "probe(i); for i in [1] begin end",
-                                "for i in [1, i] begin end",
-                                "for i in [0 to i increment by 1] begin end",
-                                "for i in [1] begin end for j in [i] begin end"})
-        public void theReferenceIsALinkingError(final String statements) {
-            // when
-            final List<String> errors = errorsOf(statements);
-
-            // then
-            Assertions.assertEquals(1, errors.size(), errors::toString);
-            Assertions.assertTrue(errors.getFirst().contains("'i'"), errors::toString);
-        }
-
         @Test
         public void anImportedConstantWithItsNameIsFound() {
             // when
             final List<List<Object>> calls = run(CONSTANTS
-                                                 + MODULE.formatted("for i in [1] begin probe(i); end probe(i);"));
+                                                 + MODULE.formatted("for i in [1] begin trace(i); end trace(i);"));
 
             // then
             Assertions.assertEquals(List.of(List.of(1), List.of(42)), calls);
@@ -220,7 +187,7 @@ public class VariableTest {
         public void anImportedConstantWithItsNameIsFoundInTheRange() {
             // when
             final List<List<Object>> calls = run(CONSTANTS
-                                                 + MODULE.formatted("for i in [i] begin probe(i); end"));
+                                                 + MODULE.formatted("for i in [i] begin trace(i); end"));
 
             // then
             Assertions.assertEquals(List.of(List.of(42)), calls);
@@ -242,17 +209,6 @@ public class VariableTest {
             // then
             Assertions.assertTrue(error.getMessage().contains("'i'"), error.getMessage());
         }
-
-        @Test
-        public void executingRejectsIt() {
-            // when
-            final List<String> errors = errorsOf(
-                    "for i in [1] begin write \"f\" with 1 samples from executing [i]; end");
-
-            // then
-            Assertions.assertEquals(1, errors.size(), errors::toString);
-            Assertions.assertTrue(errors.getFirst().contains("PipelineDefinition 'i'"), errors::toString);
-        }
     }
 
     @Nested
@@ -261,27 +217,13 @@ public class VariableTest {
         @Test
         public void itsValueIsTheConvertedPipeline() {
             // when
-            final List<List<Object>> calls = runStatements("probe('main');");
+            final List<List<Object>> calls = runStatements("trace('main');");
 
             // then
             final Object value = calls.getFirst()
                                       .getFirst();
             final PipelineDefinition pipeline = Assertions.assertInstanceOf(PipelineDefinition.class, value);
             Assertions.assertEquals("main", pipeline.getName());
-        }
-    }
-
-    @Nested
-    @DisplayName("given a reference with self")
-    public class GivenSelf {
-        @Test
-        public void theReferenceIsALinkingError() {
-            // when
-            final List<String> errors = errorsOf("probe(self.'x');");
-
-            // then
-            Assertions.assertEquals(1, errors.size(), errors::toString);
-            Assertions.assertTrue(errors.getFirst().contains("AttributeDefinition 'x'"), errors::toString);
         }
     }
 }

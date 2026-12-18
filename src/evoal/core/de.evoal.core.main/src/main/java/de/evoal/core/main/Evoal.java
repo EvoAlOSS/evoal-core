@@ -32,7 +32,6 @@ import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.core.api.utils.EvoAlShutDownException;
 import de.evoal.core.main.credits.CreditsCommand;
 import de.evoal.core.main.provenance.RunRecordWriter;
-import de.evoal.core.main.validation.DiagnosticsPrinter;
 
 /**
  * Main class for EvoAl. The concrete runtime behaviour depends on the used blackboard
@@ -224,9 +223,6 @@ public final class Evoal {
         final Blackboard board = BeanProvider.getContextualReference(Blackboard.class);
         board.bind(CoreBlackboardEntries.LOGGING_LEVEL, "ERROR");
         board.bindArguments(arguments);
-
-        // observes the diagnostics of the validation and prints them
-        BeanFactory.create(DiagnosticsPrinter.class);
 
         try {
             final Application annotation = AnnotationInstanceProvider.of(Application.class,

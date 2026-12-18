@@ -1,5 +1,6 @@
 import { AstUtils, type LangiumCoreServices, type ValidationAcceptor } from 'langium';
 
+import { isComparisonOfAConstraint, isSideOfAConstraint } from '../constraints.js';
 import {
     isAddOrSubtractExpression,
     isArrayExpression,
@@ -20,7 +21,7 @@ import {
 import { isOrder } from '../interpreter/comparison-operations.js';
 import type { ConstantEvaluator } from '../interpreter/constant-evaluator.js';
 import { fitsInt, isNumber, textOfValue, toDouble, type NumberValue } from '../interpreter/values.js';
-import { isNumberType, isSameDefinition, isSubtype, type EvoalType } from './evoal-type.js';
+import { describeType, isNumberType, isSameDefinition, isSubtype, type EvoalType } from './evoal-type.js';
 import { expectationOf, type Expectation } from './expected-type.js';
 import { canBeEqual, hasOrder } from './operand-types.js';
 import { operandTypeOf, typeOf, typeOfChain, typeOfComparisons } from './type-inference.js';
@@ -57,10 +58,11 @@ export class TypeChecks {
 
     /**
      * Reports an expression that does not fit what its context asks for. The message of an attribute that expects an
-     *   instance or a literal is the one of Java's `AttributeTypeValidator`.
+     *   instance or a literal is the one of Java's `AttributeTypeValidator`. A side of the comparison of a constraint
+     *   has the error of the check of the constraints instead, which asks for a number.
      */
     checkType(expression: Expression, accept: ValidationAcceptor): void {
-        const expectation = expectationOf(expression);
+        const expectation = isSideOfAConstraint(expression) ? undefined : expectationOf(expression);
         if(expectation === undefined) {
             return;
         }
@@ -201,9 +203,15 @@ function checkComparisons(chain: ComparisonExpression, accept: ValidationAccepto
 
 /**
  * Reports `=` and `!=` between values that are never equal, e.g. a number and a string, since a run accepts
- *   them. A comparison of an enum literal with another value is an error of {@link TypeChecks.checkType}.
+ *   them. A comparison of an enum literal with another value is an error of {@link TypeChecks.checkType}. The
+ *   comparison of a constraint compares only numbers, and the check of the constraints reports each side that is
+ *   none.
  */
 function checkEquality(chain: ComparisonExpression, accept: ValidationAcceptor): void {
+    if(isComparisonOfAConstraint(chain)) {
+        return;
+    }
+
     for(const [index, { operator, subExpression }] of chain.comparison.entries()) {
         const left = typeOfComparisons(chain, index);
         const right = operandTypeOf(subExpression);
@@ -291,26 +299,6 @@ function describeNumber(value: NumberValue): string {
     return Number.isInteger(toDouble(value))
            ? `${textOfValue(value)}, which is beyond the range of an int`
            : textOfValue(value);
-}
-
-/**
- * @returns The type of a value for a message, e.g. `a string` or `the data 'x'`.
- */
-function describeType(type: EvoalType): string {
-    switch(type.kind) {
-        case 'array': return 'an array';
-        case 'boolean': return 'a boolean';
-        case 'data': return type.description === undefined ? 'data' : `the data '${type.description.name}'`;
-        case 'enum': return `a literal of the enum '${type.definition.name}'`;
-        case 'instance': return `an instance of '${type.definition.name}'`;
-        case 'int':
-        case 'real': return 'a number';
-        case 'path': return 'a path';
-        case 'step': return 'a step of a pipeline';
-        case 'string': return 'a string';
-        case 'void': return `the result of '${type.definition?.name}', which returns nothing`;
-        default: return type.kind;
-    }
 }
 
 /**

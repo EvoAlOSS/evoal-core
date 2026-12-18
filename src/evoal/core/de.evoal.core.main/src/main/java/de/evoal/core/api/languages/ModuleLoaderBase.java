@@ -5,8 +5,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
-import jakarta.enterprise.event.Observes;
-import jakarta.enterprise.event.Reception;
 import jakarta.inject.Inject;
 
 import lombok.extern.slf4j.Slf4j;
@@ -19,8 +17,6 @@ import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.core.api.utils.EvoAlShutDownException;
-import de.evoal.core.api.validation.components.MetaValidationComponent;
-import de.evoal.core.api.validation.model.Diagnostics;
 import de.evoal.core.main.language.EvoalLang;
 import de.evoal.core.main.language.EvoalLangException;
 
@@ -29,9 +25,8 @@ import de.evoal.core.main.language.EvoalLangException;
  *   exports them ({@link EvoalLang}, {@link ExportedModels}): the tool checks the syntax, the names and the
  *   checks of the languages and prints the errors and warnings of all files on the standard error, as in
  *   the editor. A configuration with an error ends EvoAl with the exit code 3, a missing Node.js or a failure
- *   of the tool with the exit code 1. The loaded models are validated ({@link MetaValidationComponent}, e.g.
- *   the checkers of the annotations), recorded in the provenance of the run, and kept for the DL modules
- *   that the run loads by name ({@link DefinitionModules}).
+ *   of the tool with the exit code 1. The loaded models are recorded in the provenance of the run and kept
+ *   for the DL modules that the run loads by name ({@link DefinitionModules}).
  *
  * @param <T> The type of the module of the configuration file.
  */
@@ -54,17 +49,9 @@ public abstract class ModuleLoaderBase<T extends EObject> {
     DefinitionModules definitionModules;
 
     /**
-     * The errors of the validation of the loaded models, see {@link #receive(Diagnostics)}.
-     */
-    private final ObservedErrors observedErrors = new ObservedErrors();
-
-    /**
      * The tool, {@code null} for the tool of the run ({@link EvoalLang#current()}).
      */
     EvoalLang tool;
-
-    @Inject
-    protected MetaValidationComponent validator;
 
     /**
      * @return The resources of the file and its imports, the imports first and the file last.
@@ -152,7 +139,7 @@ public abstract class ModuleLoaderBase<T extends EObject> {
     }
 
     /**
-     * Exports the configuration file with its imports, validates the models and returns the module.
+     * Exports the configuration file with its imports and returns the module.
      *
      * @param file The configuration file.
      * @return The module of the configuration file.
@@ -165,19 +152,11 @@ public abstract class ModuleLoaderBase<T extends EObject> {
         final List<Resource> resources = export(file);
         final Resource root = resources.getLast();
 
-        final boolean hasErrors = observedErrors.reportedBy(() -> validator.validate(resources));
-
         // the files of the configuration (with their imports) belong to the provenance of the run
         final RunRecord record = RunRecord.current();
         resources.stream()
                  .map(Resource::getURI)
                  .forEach(record::configuration);
-
-        if(hasErrors) {
-            log.error("An error was found while validating '{}'. Please fix the shown errors and rerun EvoAl.",
-                      file);
-            throw new EvoAlShutDownException(INVALID_CONFIGURATION);
-        }
 
         if(definitionModules != null) {
             definitionModules.addConfiguration(resources);
@@ -202,20 +181,6 @@ public abstract class ModuleLoaderBase<T extends EObject> {
             final String exported = "the configuration file '" + file + "'";
 
             throw unreadableExport(exported, e);
-        }
-    }
-
-    /**
-     * Notes an error of the validation of the loaded models, which ends the load with the exit code
-     *   {@value #INVALID_CONFIGURATION}. Only the diagnostics of the thread that runs the validation count, while
-     *   it runs.
-     *
-     * @param diagnostics A diagnostic of a check, e.g. of a checker of an annotation.
-     */
-    public void receive(@Observes(notifyObserver = Reception.IF_EXISTS) final Diagnostics diagnostics) {
-        final boolean isNoted = observedErrors.note(diagnostics);
-        if(isNoted) {
-            log.error("Observed {} error.", diagnostics);
         }
     }
 

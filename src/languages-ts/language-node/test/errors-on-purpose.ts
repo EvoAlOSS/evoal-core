@@ -1,9 +1,6 @@
 /** The test configurations of `de.evoal.core.main`. */
 const CORE_TEST = 'src/evoal/core/de.evoal.core.main/src/test/resources/de/evoal/core/test';
 
-/** The test configurations of `de.evoal.generator.main`. */
-const GENERATOR_TEST = 'src/evoal/plugins/de.evoal.generator.main/src/test/resources/de/evoal/pipeline/test';
-
 /** The test configurations of the kernels of `de.evoal.surrogate.smile`. */
 const KERNELS_TEST = 'src/evoal/plugins/de.evoal.surrogate.smile/src/test/resources/de/evoal/surrogate/smile/kernels';
 
@@ -11,15 +8,15 @@ const KERNELS_TEST = 'src/evoal/plugins/de.evoal.surrogate.smile/src/test/resour
 const SURROGATE_TEST = 'src/evoal/plugins/de.evoal.surrogate.api/src/test/resources/de/evoal/surrogate/main/internal';
 
 /** The test configurations of `de.evoal.optimisation.local_search`. */
-export const LINEAR_DECREASE_TEST = 'src/evoal/plugins/de.evoal.optimisation.local_search/src/test/resources'
+const LINEAR_DECREASE_TEST = 'src/evoal/plugins/de.evoal.optimisation.local_search/src/test/resources'
                                     + '/de/evoal/optimisation/local_search/test/linear';
 
 /** The test configurations of `de.evoal.optimisation.pso`. */
-export const SWARM_BOUNDS_TEST = 'src/evoal/plugins/de.evoal.optimisation.pso/src/test/resources'
+const SWARM_BOUNDS_TEST = 'src/evoal/plugins/de.evoal.optimisation.pso/src/test/resources'
                                  + '/de/evoal/optimisation/pso/test/bounds';
 
 /** The test configurations of the variation operators of `de.evoal.optimisation.ea` that wrap others. */
-export const WRAPPERS_TEST = 'src/evoal/plugins/de.evoal.optimisation.ea/src/test/resources'
+const WRAPPERS_TEST = 'src/evoal/plugins/de.evoal.optimisation.ea/src/test/resources'
                              + '/de/evoal/optimisation/ea/test/wrappers';
 
 /** The violation of `'linear-decrease'`, which stops decreasing after the run ends. */
@@ -38,36 +35,34 @@ const NO_GAUSSIAN_PROCESS = "21 'hellinger' requires path \"(..)+[gaussian-proce
                             + 'selects nothing.';
 
 /**
- * The errors of the files of Java tests that break a rule on purpose, by the file: the line and the message. The checks
- *   have to report exactly these errors.
+ * The errors of the test files that break a rule on purpose, by the file: the line and the message. The checks have to
+ *   report exactly these errors. A file is read by a Java test, or only here, to show a rule of a DL file of EvoAl on a
+ *   whole configuration. The comment of a file that is read only here names the files of the same folder that keep
+ *   the rule and have no error, which only the check of all files reads.
  */
 export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map([
-    // ParameterAnnotationsTest
+    // the annotations of the parameters of 'weigh' and 'group' at their calls, read only here
     [`${CORE_TEST}/parameters/calls.ddl`, [
         "23 The parameter 'feature' of 'weigh' needs data of at least ordinal scale, but 'colour' is nominal.",
         "24 The parameter 'weight' of 'weigh' is 1.5, but must be <= 1.0.",
         "25 The parameter 'features' of 'group' has 1 element, but needs at least 2."
     ]],
-    // PathEvaluatorTest
-    [`${CORE_TEST}/paths/configuration.ol`, [
-        '20 \'decrease\' violates \'count(path "/algorithm/criteria([any-of]/criteria)*[count-criterion]") = 0 '
-        + 'OR self.\'iterations\' <= min(path "/algorithm/criteria([any-of]/criteria)*[count-criterion]/maximum")\'.'
-    ]],
-    // FiltersTest checks that the run rejects the order of a nominal enum
-    [`${GENERATOR_TEST}/enum-conditions.generator`, [
-        "54 The operator '<' expects a number or a literal of an ordinal enum, but the value is a literal of the enum "
-        + "'colour'."
-    ]],
-    // CorrelationVariationTest
+    // the '@Requires' of the correlation-aware operators on every kind of chromosome, read only here
     [`${WRAPPERS_TEST}/wrappers.ol`, [
-        `63 'linkage-crossover' ${NO_CHROMOSOME_OF_DATA}`,
-        `66 'correlation-aware-mutation' ${NO_CHROMOSOME_OF_DATA}`,
-        `68 'correlation-aware-mutation' ${NO_CHROMOSOME_OF_DATA}`
+        `64 'linkage-crossover' ${NO_CHROMOSOME_OF_DATA}`,
+        `67 'correlation-aware-mutation' ${NO_CHROMOSOME_OF_DATA}`,
+        `69 'correlation-aware-mutation' ${NO_CHROMOSOME_OF_DATA}`
     ]],
-    // LinearDecreaseConstraintTest
+    // the constraint of 'linear-decrease' (de.evoal.optimisation.local_search), read only here: an iteration count
+    // inside 'any-of', which the path of the constraint follows. all-of.ol has it inside 'all-of', which the path does
+    // not follow, and no error
     [`${LINEAR_DECREASE_TEST}/nested-any-of.ol`, [LINEAR_DECREASE]],
+    // an iteration count below the iterations of 'linear-decrease'. equal.ol has the same count as the iterations,
+    // none.ol no iteration count, and neither has an error
     [`${LINEAR_DECREASE_TEST}/top-level.ol`, [LINEAR_DECREASE]],
-    // ConfigurationBoundsTest
+    // the bounds of the swarms and movers of 'particle-swarm-optimisation', read only here. valid.ol is the
+    // configuration of the 'basic-mover' within its bounds, arpso-valid.ol the one of the 'arpso-mover', and neither
+    // has an error. Each file below without a note of its own differs from one of them only where its error is
     [`${SWARM_BOUNDS_TEST}/arpso-diversity-order.ol`, [
         "18 'arpso-swarm' violates 'self.'diversity-low' < self.'diversity-high''."
     ]],
@@ -75,6 +70,7 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
     [`${SWARM_BOUNDS_TEST}/arpso-zero-coefficients.ol`, [
         "19 'arpso-mover' violates 'self.'c1' + self.'c2' > 0.0'."
     ]],
+    // constriction-4-1.ol has c1 + c2 = 4.1 and no error
     [`${SWARM_BOUNDS_TEST}/constriction-4.ol`, [
         "19 'constriction-factor-mover' violates 'self.'c1' + self.'c2' > 4.0'."
     ]],
@@ -82,7 +78,9 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
         "16 'size-of-population' is 0, but must be >= 1.",
         "17 'neighborhood-size' is 0, but must be >= 1."
     ]],
+    // fips-phi-4-1.ol has phi = 4.1 and no error
     [`${SWARM_BOUNDS_TEST}/fips-phi-4.ol`, ["19 'phi' is 4.0, but must be > 4.0."]],
+    // inertia-start-above-one.ol has an 'inertia-start' of 1.2 and no error, since only -1 bounds the weight
     [`${SWARM_BOUNDS_TEST}/inertia-end-minus-one.ol`, ["21 'inertia-end' is -1.0, but must be > -1.0."]],
     [`${SWARM_BOUNDS_TEST}/larger-neighbourhood.ol`, [
         "15 'particle-swarm-optimisation' violates 'self.'neighborhood-size' <= self.'size-of-population''."
@@ -95,12 +93,13 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
     [`${SWARM_BOUNDS_TEST}/zero-coefficients.ol`, [
         "19 'basic-mover' violates 'self.'c1' + self.'c2' > 0.0'."
     ]],
-    // InvertibleOnOutputsCheckerTest
+    // '@InvertibleOnOutputs' of 'preparation-step' (de.evoal.surrogate.pipeline), read only here
     [`${SURROGATE_TEST}/not-invertible.mll`, [
         "23 'test-preparation' transforms the output feature 'y:0' but cannot be undone after the prediction; use an "
         + 'invertible preparation step.'
     ]],
-    // HellingerKernelTest
+    // '@Requires' of 'hellinger' (de.evoal.surrogate.ml), read only here: gp-hellinger.mll and gp-product-hellinger.mll
+    // in the same folder have no error
     [`${KERNELS_TEST}/svr-hellinger.mll`, [NO_GAUSSIAN_PROCESS]],
     [`${KERNELS_TEST}/svr-sum-hellinger.mll`, [NO_GAUSSIAN_PROCESS]]
 ]);

@@ -185,51 +185,16 @@ public class MemoryModelSourceTest {
         }
 
         @Test
-        public void aStepThatWritesNothingIsAnError() {
-            // given
-            final String step = """
-                    step {
-                        component 'memory-model-reader' {
-                            folder := "x"; candidates := 'model-candidates.all';
-                        }
-                    }""";
+        public void dataOfTheRunCannotGetANumber() throws IOException {
+            // given: the objective of the run has the name of the integer data 'i'
+            final Path information = folder.resolve("memory-model/execution-information.json");
+            final String objective = Files.readString(information)
+                                          .replace("\"name\" : \"error\"", "\"name\" : \"i\"");
+            Files.writeString(information, objective);
+            final String step = reader("all", "iteration := data 'i';", "data 'i'");
 
             // when, then
-            Assertions.assertEquals("'memory-model-reader' writes the data that it reads from the memory model. Add "
-                                    + "writes [...] to the step.", failureOf(step, writer("data 'error'")));
-        }
-
-        @Test
-        public void dataThatTheStepDoesNotWriteIsAnError() {
-            Assertions.assertEquals("The data 'i' of 'iteration' is not written by the step 'memory-model-reader'. "
-                                    + "Add it to its writes.",
-                                    failureOf(reader("all", "iteration := data 'i';", "data 'error'"),
-                                              writer("data 'i'")));
-        }
-
-        @Test
-        public void dataThatNothingUsesIsAnError() {
-            Assertions.assertEquals("No feature of a space class holds the data 'i', since no part of the "
-                                    + "configuration reads or writes it.",
-                                    failureOf(reader("all", "iteration := data 'i';", "data 'error'")));
-        }
-
-        @Test
-        public void theSameDataTwiceIsAnError() {
-            final String failure = failureOf(reader("all", "iteration := data 'i'; individual := data 'i';",
-                                                    "data 'i'"));
-
-            Assertions.assertEquals("'iteration' and 'individual' of 'memory-model-reader' name the same data 'i'.",
-                                    failure);
-        }
-
-        @Test
-        public void dataOfTheRunCannotGetANumber() {
-            // given
-            final String step = reader("all", "iteration := data 'error';", "data 'error'");
-
-            // when, then
-            Assertions.assertEquals("The data 'error' of 'iteration' is also data of the run in the folder '" + folder
+            Assertions.assertEquals("The data 'i' of 'iteration' is also data of the run in the folder '" + folder
                                     + "/memory-model'. Use other data for the number.", failureOf(step));
         }
 
@@ -251,35 +216,6 @@ public class MemoryModelSourceTest {
                                     + "evaluation, so it has no 'repetition'.", failureOf(withRepetition));
             Assertions.assertEquals("The folder '" + folder + "/memory-model' holds no evaluation with target "
                                     + "points, so its runs have no 'target'.", failureOf(withTarget));
-        }
-
-        @Test
-        public void measuresThatDoNotFitTheStepAreErrors() {
-            // given
-            final String step = "step { component 'tree-measures' { %s } reads [%s]; writes [%s]; }";
-            final String notRead = step.formatted("model := data 'f'; size := data 'nodes';", "data 'i'",
-                                                  "data 'nodes'");
-            final String notWritten = step.formatted("model := data 'f'; depth := data 'depth';", "data 'f'",
-                                                     "data 'nodes'");
-            final String noModel = step.formatted("model := data 'i'; size := data 'nodes';", "data 'i'",
-                                                  "data 'nodes'");
-            final String nothing = step.formatted("model := data 'f';", "data 'f'", "data 'nodes'");
-            final String sameData = step.formatted("model := data 'f'; size := data 'nodes'; depth := data 'nodes';",
-                                                   "data 'f'", "data 'nodes'");
-            final String source = reader("all", "", "data 'f'");
-            final String sink = writer("data 'depth'");
-
-            // when, then
-            Assertions.assertEquals("The data 'f' of 'model' is not read by the step 'tree-measures'. Add it to its "
-                                    + "reads.",
-                                    failureOf(source, notRead, sink));
-            Assertions.assertEquals("The data 'depth' of 'depth' is not written by the step 'tree-measures'. Add it to "
-                                    + "its writes.", failureOf(source, notWritten, sink));
-            Assertions.assertEquals("The 'model' of 'tree-measures' has to be structured data, but 'i' is not.",
-                                    failureOf(source, noModel, sink));
-            Assertions.assertEquals("'tree-measures' needs a 'size' or a 'depth'.", failureOf(source, nothing, sink));
-            Assertions.assertEquals("'size' and 'depth' of 'tree-measures' name the same data 'nodes'.",
-                                    failureOf(source, sameData, sink));
         }
 
         @Test

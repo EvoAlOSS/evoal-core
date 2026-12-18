@@ -55,8 +55,8 @@ files and report the same messages:
   names the module. The record of the run names the version of Node.js (`environment.json`,
   `node.version`).
 - The tool prints its messages (errors, warnings, information) as for `evoal-lang check`. An error
-  ends the run with exit code 3 before the run starts. The checks of the configuration that stay
-  in Java (`InstanceValidationRunner` and the `ConfigurationChecker`s) report as before.
+  ends the run with exit code 3 before the run starts. These are all checks of the configuration,
+  the DL constraint annotations included. Java checks only the values of a run (`RuntimeChecker`).
 - `ExportedModels` (`api.languages`) reads the exported XMI files into one resource set, in the
   order of the tool (the imports before the files that import them), with the line and the text
   of each object and the imports of each file as adapters (`ExportedSources`). `ExpressionText` and the
@@ -106,11 +106,11 @@ configuration").
 | `api.interpreter` | The interpreter of `begin ... end` programs. |
 | `api.literature`, `api.provenance` | The literature of a run (`citations.bib`) and its record (`RunRecord`). |
 | `api.random` | `RandomService`: one stream per component instance, named by its CDI name and its configuration path, derived from the seed and the run. |
-| `api.validation` | The validators of configurations and the checkers of DL constraint annotations: `ConfigurationChecker` checks a configuration when it is loaded, `RuntimeChecker` checks values of a run, and `ConstraintCheckers` creates a checker for one of the two roles. |
+| `api.validation` | The checkers of DL constraint annotations for the values of a run: `RuntimeChecker` checks a value, e.g. a row of the pipeline step `'constraint-validation'`, and `ConstraintCheckers` creates the checker of an annotation. `evoal-lang` checks the configuration before the run. |
 | `api.math`, `api.utils` | Platform-independent mathematics (`EvoalMath`), `Requirements`, `AttributeHelper`. |
 
 The implementations are in `de.evoal.core.main.*`: CSV and JSON readers and writers, the
-validators, the credits, the writer of the record of a run.
+checkers of the constraint annotations, the credits, the writer of the record of a run.
 
 ## DL and DDL resources
 

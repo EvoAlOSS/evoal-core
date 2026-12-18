@@ -12,5 +12,10 @@ module 'de.evoal.optimisation.test.imported.same-module' {
         and minimise data 'y'
     }
 
-    configure 'test-algorithm' for 'local' {}
+    configure 'test-algorithm' for 'local' {
+        'initialisation' := 'random-population' {};
+        'optimisation-function' := 'problem-function' {};
+        'comparator' := 'numeric-comparator' {};
+        'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
+    }
 }

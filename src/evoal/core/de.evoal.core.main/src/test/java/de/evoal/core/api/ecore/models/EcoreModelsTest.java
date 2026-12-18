@@ -433,25 +433,6 @@ public class EcoreModelsTest {
     @DisplayName("given a data description of an 'ecore-model' instance")
     class EcoreModelData {
         @Test
-        public void dataWithoutTheAnnotationKeepsItsDlType() throws IOException {
-            // given
-            final StructuredDataDescription tree = parse("""
-                    import "definitions" from 'de.evoal.core.ecore';
-
-                    module search {
-                        data:
-                            data 'tree' of instance 'ecore-model';
-                    }
-                    """);
-
-            // when
-            final boolean hasEcoreType = EcoreModels.hasEcoreType(tree);
-
-            // then
-            Assertions.assertFalse(hasEcoreType);
-        }
-
-        @Test
         public void dataWithTheAnnotationIsAContainmentOfTheNamedClass() throws IOException {
             // given
             write("nodes.ecore", NODES);

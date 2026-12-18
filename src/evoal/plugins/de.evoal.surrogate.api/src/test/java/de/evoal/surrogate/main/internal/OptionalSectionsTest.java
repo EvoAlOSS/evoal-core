@@ -15,8 +15,6 @@ import lombok.NonNull;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.xtext.resource.XtextSyntaxDiagnostic;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -58,7 +56,6 @@ import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.api.model.PipelineComposite;
 import de.evoal.pipeline.api.model.PipelineSource;
 import de.evoal.pipeline.impl.internal.PipelineInstantiator;
-
 
 /**
  * The sections {@code validation}, {@code preparation} and {@code gof} of a machine-learning
@@ -226,22 +223,6 @@ public class OptionalSectionsTest {
             // then
             final String useCases = new UseCasePrinter().print(module);
             Assertions.assertEquals(expected, useCases);
-        }
-
-        @Test
-        public void theOrderOfTheSectionsIsFixed() {
-            // given
-            final String text = MODULE.formatted("specify preparation steps [] specify validation steps []", GOF);
-
-            // when
-            final EObject module = LanguageHelper.parseAllowingErrors("test.mll", text);
-
-            // then
-            final List<Resource.Diagnostic> errors = module.eResource()
-                                                           .getErrors();
-            final boolean hasSyntaxError = errors.stream()
-                                                 .anyMatch(XtextSyntaxDiagnostic.class::isInstance);
-            Assertions.assertTrue(hasSyntaxError, errors::toString);
         }
     }
 

@@ -4,6 +4,7 @@ import { exportModels, type ExportedModel } from '../src/export/export.js';
 import { filesOf } from '../src/export/configuration-files.js';
 import { translate } from '../src/export/translation.js';
 import { SI_PREFIXES } from '../src/interpreter/si-prefixes.js';
+import { coreDefinitions } from './core-definitions.js';
 import { describeModel, featuresOutOfBounds, loadModels } from './exported-models.js';
 import { describeDiagnostic, Workspace } from './workspace.js';
 
@@ -26,6 +27,20 @@ const DEFINITIONS = {
                 real data 'x';
                 real data 'y';
                 data 's' of enum 'size';
+        }`,
+    'de/evoal/core/base.dl': coreDefinitions('core/de.evoal.core.main', 'de/evoal/core/base.dl'),
+    'de/evoal/core/constraints.dl': coreDefinitions('core/de.evoal.core.main', 'de/evoal/core/constraints.dl'),
+    'de/evoal/optimisation/core.dl': coreDefinitions('plugins/de.evoal.optimisation.api',
+                                                     'de/evoal/optimisation/core.dl'),
+    'de/x/o.dl': `
+        import "definitions" from 'de.evoal.core.base';
+        import "definitions" from 'de.evoal.optimisation.core';
+        module 'de.x.o' {
+            type 'D' extends 'problem-data' {}
+            type 'W' extends 'statistics-writer' {}
+            type 'F' extends 'optimisation-function' {}
+            type 'T' extends 'target-distance' {}
+            type 'S' extends configuration { 'n' : real; }
         }`
 };
 
@@ -345,23 +360,23 @@ describe('given an OL module', () => {
         const model = await loadedModelOf('ol', `
             specify 'P' 'p' {
                 search for data 'x', data 'y'
-                map with 'P' {}
-                and minimise data 'x', maximise data 'y', optimise data 'x' towards 2.0 with 'P' {},
-                    optimise data 'x' towards target with 'P' {}
-                given 'P' {}
-                document := [ 'P' {} ];
+                map with 'F' {}
+                and minimise data 'x', maximise data 'y', optimise data 'x' towards 2.0 with 'T' {},
+                    optimise data 'x' towards target with 'T' {}
+                given 'D' {}
+                document := [ 'W' {} ];
             }
-            configure 'N' for 'p' { 'n' := 1.0; }`, IMPORTS);
+            configure 'S' for 'p' { 'n' := 1.0; }`, `${IMPORTS} import "definitions" from 'de.x.o';`);
 
         // then
-        expect(model.slice(3)).toEqual([
-            '//@algorithm AlgorithmInstance definition=0.xmi#//@types.0 problem=2.xmi#//@problem',
-            '//@algorithm/@attributes.0 Attribute definition=0.xmi#//@types.0/@attributes.0',
+        expect(model.slice(4)).toEqual([
+            '//@algorithm AlgorithmInstance definition=5.xmi#//@types.4 problem=6.xmi#//@problem',
+            '//@algorithm/@attributes.0 Attribute definition=5.xmi#//@types.4/@attributes.0',
             '//@algorithm/@attributes.0/@value RealLiteral literal=1',
             '//@problem ProblemInstance definition=0.xmi#//@types.2 name="p"',
             '//@problem/@documentation ArrayExpression',
-            '//@problem/@documentation/@values.0 Instance definition=0.xmi#//@types.2',
-            '//@problem/@optimisationFunction Instance definition=0.xmi#//@types.2',
+            '//@problem/@documentation/@values.0 Instance definition=5.xmi#//@types.1',
+            '//@problem/@optimisationFunction Instance definition=5.xmi#//@types.2',
             '//@problem/@optimisationSpace.0 MinimiseGoal',
             '//@problem/@optimisationSpace.0/@data TypeDefinitionReference definition=1.xmi#//@descriptions.0',
             '//@problem/@optimisationSpace.1 MaximiseGoal',
@@ -369,11 +384,11 @@ describe('given an OL module', () => {
             '//@problem/@optimisationSpace.2 TargetGoal',
             '//@problem/@optimisationSpace.2/@data TypeDefinitionReference definition=1.xmi#//@descriptions.0',
             '//@problem/@optimisationSpace.2/@value RealLiteral literal=2',
-            '//@problem/@optimisationSpace.2/@distance Instance definition=0.xmi#//@types.2',
+            '//@problem/@optimisationSpace.2/@distance Instance definition=5.xmi#//@types.3',
             '//@problem/@optimisationSpace.3 TargetGoal fromEvaluation=true',
             '//@problem/@optimisationSpace.3/@data TypeDefinitionReference definition=1.xmi#//@descriptions.0',
-            '//@problem/@optimisationSpace.3/@distance Instance definition=0.xmi#//@types.2',
-            '//@problem/@problemData Instance definition=0.xmi#//@types.2',
+            '//@problem/@optimisationSpace.3/@distance Instance definition=5.xmi#//@types.3',
+            '//@problem/@problemData Instance definition=5.xmi#//@types.0',
             '//@problem/@searchSpace.0 TypeDefinitionReference definition=1.xmi#//@descriptions.0',
             '//@problem/@searchSpace.1 TypeDefinitionReference definition=1.xmi#//@descriptions.1'
         ]);

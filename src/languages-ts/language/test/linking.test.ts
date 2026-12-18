@@ -601,6 +601,16 @@ describe('given loops', () => {
         expect(errors).toEqual([expect.stringMatching(/(ValueDefinition|PipelineDefinition) named 'i'\.$/)]);
     });
 
+    test('with self it does not link in a statement', async () => {
+        // when
+        const errors = await linkErrorsOfFile('test/no-self.generator', `
+            import "definitions" from 'de.x.h';
+            module 'test.no-self' { begin probe(self.'x'); end }`);
+
+        // then
+        expect(errors).toEqual(["Could not resolve reference to AttributeDefinition named 'x'."]);
+    });
+
     test('an imported constant with the name of a loop variable is found in the range of the loop', async () => {
         // given
         const text = `
@@ -867,6 +877,32 @@ describe('given an MLL module', () => {
             "'preparation' -> PipelineDefinition test.training.preparation",
             "'learning-task' -> (none)"
         ]);
+    });
+
+    test('outside of its loop, a loop variable of a use case does not link', async () => {
+        // when
+        const errors = await linkErrorsOfFile('test/loops.mll', `
+            import "definitions" from 'de.x.m';
+            import "definitions" from 'de.x.h';
+            import "data" from 'test.data';
+            module 'test.loops' {
+                specify learning-task {
+                    input features 'x'
+                    output features 'y'
+                    learning from [ "data.csv" ]
+                    serialise to "model.pson"
+                }
+                specify model 'A' {}
+                use cases
+                    specify learning begin
+                        for i in [1] begin end
+                        probe(i);
+                    end;
+                end
+            }`);
+
+        // then
+        expect(errors).toEqual(["Could not resolve reference to ValueDefinition named 'i'."]);
     });
 });
 

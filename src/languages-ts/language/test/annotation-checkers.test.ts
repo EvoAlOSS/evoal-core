@@ -189,6 +189,23 @@ describe('given a @MultiVariateConstraint', () => {
         ]);
     });
 
+    test.each([
+        ["self.'n' = 2", []],
+        ["self.'n' = 2.5", ["error: 'T' violates 'self.'n' = 2.5'."]],
+        ["self.'r' = 2.5", []]
+    ])('the condition %s reads the integer result of 5 / 2 in an int and the real one in a real',
+       async (text, expected) => {
+           // given
+           const types = "type 'T' { 'n' : int; 'r' : real; }";
+           const instance = "const instance 'T' 'i' := 'T' { 'n' := 5 / 2; 'r' := 5 / 2; };";
+
+           // when
+           const diagnostics = await diagnosticsOf(`${condition(text)} ${types} ${instance}`);
+
+           // then
+           expect(diagnostics).toEqual(expected);
+       });
+
     test('a path with a syntax error is an error where it is written, not at the instances', async () => {
         // given
         const text = `${condition('exists(path "a[")')} type 'T' {} const instance 'T' 'i' := 'T' {};`;
@@ -258,6 +275,171 @@ describe('given @Requires and @Excludes', () => {
 
         // then
         expect(diagnostics).toEqual(['error: \'selection\' expects a path, but the value is the string "a".']);
+    });
+});
+
+/** The DL files of EvoAl with the operators of the evolutionary algorithm and the kernels of smile, by their paths. */
+const OPERATORS_AND_KERNELS = Object.fromEntries([
+    ['core/de.evoal.core.main', 'de/evoal/core/base.dl'],
+    ['plugins/de.evoal.optimisation.api', 'de/evoal/optimisation/core.dl'],
+    ['plugins/de.evoal.optimisation.ea', 'de/evoal/optimisation/ea/optimisation.dl'],
+    ['plugins/de.evoal.surrogate.api', 'de/evoal/surrogate/ml.dl'],
+    ['plugins/de.evoal.surrogate.smile', 'de/evoal/surrogate/smile/ml.dl']
+].map(([folder, path]) => [path, coreDefinitions(folder, path)]));
+
+describe("given the @Requires of the correlation-aware operators (de.evoal.optimisation.ea.optimisation)", () => {
+    /**
+     * @returns The errors of an evolutionary algorithm whose only chromosome is of the type, with the features, a
+     *   'linkage-crossover' and a 'correlation-aware-mutation', also inside a 'single-choice-mutation'.
+     */
+    async function chromosomeErrors(chromosome: string, features: string, mutation: string): Promise<string[]> {
+        workspace.write({
+            ...OPERATORS_AND_KERNELS,
+            'models.dl': "module 'models' { type 'tree' {} }",
+            'search.ddl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                import "definitions" from 'models';
+                module 'search' {
+                    data:
+                        @LowerBoundary { boundary := 0.0; }
+                        @UpperBoundary { boundary := 1.0; }
+                        quotient real data 'x';
+                        @LowerBoundary { boundary := 0; }
+                        @UpperBoundary { boundary := 10; }
+                        quotient integer data 'n';
+                        data 'tree' of instance 'tree';
+                        quotient real data 'y';
+                }`,
+            'test.ol': `
+                import "definitions" from 'de.evoal.optimisation.core';
+                import "definitions" from 'de.evoal.optimisation.ea.optimisation';
+                import "data" from 'search';
+                module 'test' {
+                    specify problem 'p' {
+                        search for ${features}
+                        map with 'unknown-function' {}
+                        and minimise data 'y'
+                    }
+                    configure 'evolutionary-algorithm' for 'p' {
+                        'size-of-population' := 4;
+                        'number-of-offspring' := 4;
+                        'parent-selection' := 'tournament-selection' { size := 2; };
+                        genotype := genotype {
+                            chromosomes := [
+                                '${chromosome}' {
+                                    features := [${features}];
+                                    recombination := [
+                                        'linkage-crossover' {
+                                            crossover := 'single-point-crossover' { probability := 0.9; };
+                                        }
+                                    ];
+                                    mutation := [
+                                        'correlation-aware-mutation' { mutation := ${mutation}; },
+                                        'single-choice-mutation' {
+                                            children := [ 'correlation-aware-mutation' { mutation := ${mutation}; } ];
+                                            weights := [1.0];
+                                        }
+                                    ];
+                                }
+                            ];
+                        };
+                        replacement := 'plus-replacement' {
+                            selection := 'elite-selection' { count := 4; rest := 'random-selection' {}; };
+                        };
+                        'comparator' := 'numeric-comparator' {};
+                        'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 1; } ];
+                        'initialisation' := 'random-population' {};
+                        'optimisation-function' := 'problem-function' {};
+                    }
+                }`
+        });
+        const diagnostics = await workspace.validate('test.ol');
+
+        return diagnostics.map(describeDiagnostic)
+                          .filter(diagnostic => diagnostic.startsWith('error'));
+    }
+
+    test.each([
+        ['double-chromosome', "data 'x'", "'gaussian-mutation' { sigma := 0.1; }"],
+        ['integer-chromosome', "data 'n'", "'random-reset-mutation' {}"],
+        ['bit-chromosome', "data 'x'", "'bit-flip-mutation' {}"],
+        ['gray-chromosome', "data 'x'", "'bit-flip-mutation' {}"]
+    ])("they apply to a '%s' of %s", async (chromosome, features, mutation) => {
+        // when
+        const errors = await chromosomeErrors(chromosome, features, mutation);
+
+        // then
+        expect(errors).toEqual([]);
+    });
+
+    test('they are rejected on a model chromosome, also inside a \'single-choice-mutation\'', async () => {
+        // when
+        const errors = await chromosomeErrors('model-chromosome', "data 'tree'", "'random-reset-mutation' {}");
+
+        // then
+        expect(errors.map(error => error.substring(0, error.indexOf(' requires path')))).toEqual([
+            "error: 'linkage-crossover'",
+            "error: 'correlation-aware-mutation'",
+            "error: 'correlation-aware-mutation'"
+        ]);
+    });
+});
+
+describe("given the @Requires of the kernel 'hellinger' (de.evoal.surrogate.smile.ml)", () => {
+    /**
+     * @returns The errors of an MLL module with the model.
+     */
+    async function modelErrors(model: string): Promise<string[]> {
+        workspace.write({
+            ...OPERATORS_AND_KERNELS,
+            'kernels.ddl': "module 'kernels' { data: quotient real data 'x'; quotient real data 'y'; }",
+            'test.mll': `
+                import "definitions" from 'de.evoal.surrogate.ml';
+                import "definitions" from 'de.evoal.surrogate.smile.ml';
+                import "data" from 'kernels';
+                module 'test' {
+                    specify learning-task {
+                        input features 'x'
+                        output features 'y'
+                        learning from [ "training.csv" ]
+                        serialise to "model.pson"
+                    }
+                    specify model ${model}
+                }`
+        });
+        const diagnostics = await workspace.validate('test.mll');
+
+        return diagnostics.map(describeDiagnostic)
+                          .filter(diagnostic => diagnostic.startsWith('error'));
+    }
+
+    /** The attributes of a 'gaussian-process' apart from its kernel. */
+    const PROCESS = "'noise' := 0.01; 'normalize' := true; 'tolerance' := 1e-5; 'iterations' := 0;";
+
+    test.each([
+        'hellinger {}',
+        "product { 'kernel-1' := hellinger {}; 'kernel-2' := gaussian { 'σ' := 0.2; }; }",
+        "sum { 'kernel-1' := gaussian { 'σ' := 0.2; }; 'kernel-2' := hellinger {}; }"
+    ])("a 'gaussian-process' allows it: %s", async kernel => {
+        // when
+        const errors = await modelErrors(`'gaussian-process' { 'kernel' := ${kernel}; ${PROCESS} }`);
+
+        // then
+        expect(errors).toEqual([]);
+    });
+
+    test.each([
+        'hellinger {}',
+        "sum { 'kernel-1' := gaussian { 'σ' := 0.2; }; 'kernel-2' := hellinger {}; }"
+    ])("an 'epsilon-svr' rejects it: %s", async kernel => {
+        // when
+        const errors = await modelErrors(`'epsilon-svr' { 'soft-margin' := 1.0; 'tolerance' := 0.001; 'ε' := 0.1; `
+                                         + `kernel := ${kernel}; }`);
+
+        // then
+        expect(errors).toEqual([
+            "error: 'hellinger' requires path \"(..)+[gaussian-process]\" to select something, but it selects nothing."
+        ]);
     });
 });
 
@@ -452,27 +634,15 @@ function checkerClasses(): JavaClass[] {
     return files.map(file => ({ name: basename(file, '.java'), text: readFileSync(join(EVOAL, file), 'utf-8') }));
 }
 
-/**
- * @returns Whether the class or one of its superclasses checks the configuration.
- */
-function checksConfiguration(checker: JavaClass, classes: readonly JavaClass[]): boolean {
-    const superclass = checker.text.match(/ class \w+ extends (\w+)/)?.[1];
-    const parent = classes.find(candidate => candidate.name === superclass);
-
-    return /implements [^{]*\bConfigurationChecker\b/.test(checker.text)
-           || (parent !== undefined && checksConfiguration(parent, classes));
-}
-
 describe('given the registered annotation types', () => {
     const registered = ANNOTATION_CHECKERS.map(checker => checker.annotation);
 
-    test('every checker of the configuration in Java has one here', () => {
+    test('every annotation with a checker in Java has one here', () => {
         // given
         const classes = checkerClasses();
 
         // when
-        const names = classes.filter(checker => checksConfiguration(checker, classes))
-                             .map(checker => checker.text.match(/@Named\("([^"]+)"\)/)?.[1])
+        const names = classes.map(checker => checker.text.match(/@Named\("([^"]+)"\)/)?.[1])
                              .filter(name => name !== undefined);
 
         // then

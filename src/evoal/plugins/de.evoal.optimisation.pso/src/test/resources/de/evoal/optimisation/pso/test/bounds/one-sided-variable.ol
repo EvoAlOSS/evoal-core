@@ -3,7 +3,7 @@ import "definitions" from 'de.evoal.optimisation.pso.optimisation';
 
 import "data" from 'de.evoal.optimisation.pso.test.bounds.data';
 
-module de.evoal.optimisation.pso.test.bounds.one_sided_variable {
+module 'de.evoal.optimisation.pso.test.bounds.one-sided-variable' {
     specify problem 'p' {
         search for data 'x', data 'z'
 
@@ -24,5 +24,8 @@ module de.evoal.optimisation.pso.test.bounds.one_sided_variable {
             'c2' := 2.0;
         };
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
+        'initialisation' := 'random-population' {};
+        'comparator' := 'numeric-comparator' {};
+        'optimisation-function' := 'problem-function' {};
     }
 }

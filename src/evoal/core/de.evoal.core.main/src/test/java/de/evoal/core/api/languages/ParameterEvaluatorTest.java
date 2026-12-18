@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
@@ -16,22 +16,29 @@ import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
+/**
+ * Tests {@link ParameterEvaluator} on the parameters of calls in the section {@code constraints}
+ *   of a DDL module. The functions of {@code de/evoal/core/test/parameters/evaluated.dl} take one
+ *   parameter each, of the type that the test needs.
+ */
 public class ParameterEvaluatorTest {
     /**
-     * @return The parameter of a call in the {@code constraints} section of a DDL module. The
-     *   called function is not defined, which does not matter here.
+     * @return The parameter of a call of the function in the {@code constraints} section of a DDL
+     *   module.
      */
-    private static Expression parameter(final String text) {
+    private static Expression parameter(final String function, final String text) {
         final String ddl = """
+                import "definitions" from 'de.evoal.core.test.parameters.evaluated';
+
                 module test {
                     data:
                         quotient real data 'x';
 
                     constraints:
-                        'declare'(%s);
+                        '%s'(%s);
                 }
-                """.formatted(text);
-        final DataDescriptionModule module = LanguageHelper.parseAllowingErrors("test.ddl", ddl);
+                """.formatted(function, text);
+        final DataDescriptionModule module = LanguageHelper.parse("test.ddl", ddl);
         final Call call = module.getConstraints()
                                 .getFirst();
 
@@ -45,8 +52,8 @@ public class ParameterEvaluatorTest {
         @Test
         public void aNumberIsComputed() {
             // given
-            final Expression division = parameter("1 / 2");
-            final Expression negation = parameter("-(2 + 1)");
+            final Expression division = parameter("number", "1 / 2");
+            final Expression negation = parameter("number", "-(2 + 1)");
 
             // when
             final Number quotient = ParameterEvaluator.evaluate(division, Number.class, "number");
@@ -60,7 +67,7 @@ public class ParameterEvaluatorTest {
         @Test
         public void stringsAreConcatenated() {
             // given
-            final Expression concatenation = parameter("\"a\" + \"b\"");
+            final Expression concatenation = parameter("text", "\"a\" + \"b\"");
 
             // when
             final String value = ParameterEvaluator.evaluate(concatenation, String.class, "string");
@@ -76,7 +83,7 @@ public class ParameterEvaluatorTest {
         @Test
         public void theValueIsItsDescription() {
             // given
-            final Expression reference = parameter("data 'x'");
+            final Expression reference = parameter("one", "data 'x'");
 
             // when
             final DataDescription description = ParameterEvaluator.evaluate(reference, DataDescription.class, "data");
@@ -88,7 +95,7 @@ public class ParameterEvaluatorTest {
         @Test
         public void anArrayIsAListOfDescriptions() {
             // given
-            final Expression array = parameter("[data 'x', data 'x']");
+            final Expression array = parameter("all", "[data 'x', data 'x']");
 
             // when
             final List<?> descriptions = ParameterEvaluator.evaluate(array, List.class, "array of data");
@@ -102,11 +109,12 @@ public class ParameterEvaluatorTest {
     @Nested
     @DisplayName("given a parameter that has to be a finite number")
     public class GivenAFiniteNumber {
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"1 / 0", "-1 / 0", "0 / 0", "\"a\"", "5 % 0"})
-        public void anythingElseIsRejectedWithTheParameter(final String text) {
+        @ParameterizedTest(name = "{1}")
+        @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+                "number | 1 / 0", "number | -1 / 0", "number | 0 / 0", "text | \"a\"", "number | 5 % 0"})
+        public void anythingElseIsRejectedWithTheParameter(final String function, final String text) {
             // given
-            final Expression parameter = parameter(text);
+            final Expression parameter = parameter(function, text);
 
             // when
             final Executable evaluation = () -> ParameterEvaluator.evaluateFiniteNumber(parameter);
@@ -119,7 +127,7 @@ public class ParameterEvaluatorTest {
         @Test
         public void itIsComputed() {
             // given
-            final Expression negation = parameter("-(1 / 2)");
+            final Expression negation = parameter("number", "-(1 / 2)");
 
             // when
             final Number number = ParameterEvaluator.evaluateFiniteNumber(negation);
@@ -132,24 +140,18 @@ public class ParameterEvaluatorTest {
     @Nested
     @DisplayName("given a parameter that is no number")
     public class GivenNoNumber {
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {
-                "\"a\"",
-                "true",
-                "data 'x'",
-                "data 'x' + 1",
-                "-\"a\"",
-                "\"a\" * 2",
-                "1 AND 0",
-                "5 % 0",
-                "[1, 2]",
-                "other(1)",
-                "path \"a\"",
-                "self.'a'"
+        @ParameterizedTest(name = "{1}")
+        @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+                "text | \"a\"",
+                "flag | true",
+                "one | data 'x'",
+                "number | 5 % 0",
+                "numbers | [1, 2]",
+                "selection | path \"a\""
         })
-        public void theErrorNamesTheParameter(final String text) {
+        public void theErrorNamesTheParameter(final String function, final String text) {
             // given
-            final Expression parameter = parameter(text);
+            final Expression parameter = parameter(function, text);
 
             // when
             final Executable evaluation = () -> ParameterEvaluator.evaluate(parameter, Number.class, "number");

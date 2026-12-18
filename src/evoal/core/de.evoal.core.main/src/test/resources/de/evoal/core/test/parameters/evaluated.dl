@@ -1,0 +1,39 @@
+/**
+ * Functions for the tests of ParameterEvaluator: one for each type of parameter.
+ */
+module 'de.evoal.core.test.parameters.evaluated' {
+    /**
+     * Takes a number.
+     */
+    def void 'number'(real 'value');
+
+    /**
+     * Takes a string.
+     */
+    def void 'text'(string 'value');
+
+    /**
+     * Takes a boolean.
+     */
+    def void 'flag'(boolean 'value');
+
+    /**
+     * Takes data.
+     */
+    def void 'one'(data 'value');
+
+    /**
+     * Takes an array of data.
+     */
+    def void 'all'(array data 'values');
+
+    /**
+     * Takes an array of numbers.
+     */
+    def void 'numbers'(array real 'values');
+
+    /**
+     * Takes a path.
+     */
+    def void 'selection'(path 'value');
+}

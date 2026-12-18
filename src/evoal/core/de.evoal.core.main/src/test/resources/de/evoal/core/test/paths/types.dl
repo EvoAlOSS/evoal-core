@@ -1,19 +1,9 @@
 import "definitions" from 'de.evoal.core.constraints';
 
 /**
- * Types for the tests of path expressions.
+ * Types for the tests of path expressions on call statements.
  */
 module 'de.evoal.core.test.paths.types' {
-    /**
-     * The type of the test problem.
-     */
-    type 'test-problem' {}
-
-    /**
-     * The type of the test function.
-     */
-    type 'test-function' {}
-
     /**
      * Base type of the criteria.
      */
@@ -23,6 +13,9 @@ module 'de.evoal.core.test.paths.types' {
      * A criterion with a maximum.
      */
     type 'count-criterion' extends criterion {
+        /**
+         * The largest count.
+         */
         'maximum' : int := 10;
     }
 
@@ -30,6 +23,9 @@ module 'de.evoal.core.test.paths.types' {
      * Satisfied if one of its criteria is satisfied.
      */
     type 'any-of' extends criterion {
+        /**
+         * The criteria, one of which has to be satisfied.
+         */
         'criteria' : array instance criterion;
     }
 
@@ -37,6 +33,9 @@ module 'de.evoal.core.test.paths.types' {
      * Satisfied if all of its criteria are satisfied.
      */
     type 'all-of' extends criterion {
+        /**
+         * The criteria, all of which have to be satisfied.
+         */
         'criteria' : array instance criterion;
     }
 
@@ -59,6 +58,9 @@ module 'de.evoal.core.test.paths.types' {
      * A part with a default.
      */
     type 'swarm' {
+        /**
+         * The number of particles.
+         */
         'size' : int := 5;
     }
 
@@ -70,19 +72,24 @@ module 'de.evoal.core.test.paths.types' {
                         OR self.'iterations' <= min(path "/algorithm/criteria([any-of]/criteria)*[count-criterion]/maximum");
     }
     type 'decrease' {
+        /**
+         * The value that the constraint bounds by the maxima of the count criteria.
+         */
         'iterations' : int;
     }
 
     /**
-     * The algorithm of the tests.
+     * Takes a mover and returns it, for the call statements of the tests.
      */
-    type 'test-algorithm' {
-        'swarm' : instance 'swarm';
-        'mover' : instance mover;
-        'criteria' : array instance criterion;
-        'features' : array data;
-        'others' : array data;
-        'enums' : array data;
-        'decreases' : array instance 'decrease';
-    }
+    def instance mover 'move'(instance mover 'mover');
+
+    /**
+     * Takes a swarm, for the call statements of the tests.
+     */
+    def void 'gather'(instance 'swarm' 'swarm');
+
+    /**
+     * Takes decreases, for the call statements of the tests.
+     */
+    def void 'decrease-all'(array instance 'decrease' 'decreases');
 }

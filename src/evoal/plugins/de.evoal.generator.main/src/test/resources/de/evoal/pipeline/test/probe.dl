@@ -3,4 +3,14 @@ module 'de.evoal.pipeline.test.probe' {
      * A function whose arguments the tests record.
      */
     def void probe(expression 'first', expression 'second');
+
+    /**
+     * A function with one argument, which the tests record.
+     */
+    def void trace(expression 'value');
+
+    /**
+     * A function that returns a number, for a call that a run cannot evaluate in an expression.
+     */
+    def int 'number'();
 }

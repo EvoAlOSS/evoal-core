@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 
+import { coreDefinitions } from './core-definitions.js';
 import { describeDiagnostic, Workspace } from './workspace.js';
 
 const DEFINITIONS = `
+    import "definitions" from 'de.evoal.optimisation.core';
     module 'types' {
         type 'problem' {}
-        type 'function' {}
+        type 'function' extends 'optimisation-function' {}
+        type 'measure' extends 'target-distance' {}
         const int 'minus' := -1;
         const int 'endless' := 'endless' + 1;
         def real 'unknown'();
@@ -15,7 +18,14 @@ let workspace: Workspace;
 
 beforeEach(() => {
     const data = "module 'data' { data: real data 'x'; real data 'y'; }";
-    workspace = new Workspace().write({ 'types.dl': DEFINITIONS, 'data.ddl': data });
+    workspace = new Workspace().write({
+        'types.dl': DEFINITIONS,
+        'data.ddl': data,
+        'de/evoal/core/base.dl': coreDefinitions('core/de.evoal.core.main', 'de/evoal/core/base.dl'),
+        'de/evoal/core/constraints.dl': coreDefinitions('core/de.evoal.core.main', 'de/evoal/core/constraints.dl'),
+        'de/evoal/optimisation/core.dl': coreDefinitions('plugins/de.evoal.optimisation.api',
+                                                         'de/evoal/optimisation/core.dl')
+    });
 });
 
 /**
@@ -39,7 +49,7 @@ describe('given the target of a goal', () => {
                 specify 'problem' 'p' {
                     search for data 'x'
                     map with 'function' {}
-                    and optimise data 'y' towards ${target} with 'function' {}
+                    and optimise data 'y' towards ${target} with 'measure' {}
                 }
             }`);
     }
@@ -52,7 +62,7 @@ describe('given the target of a goal', () => {
         expect(diagnostics).toEqual([]);
     });
 
-    test.each(['1.0 / 0', '5 % 0', "'unknown'()", "data 'x' + 1"])('%s is no finite number', async target => {
+    test.each(['1.0 / 0', '1 / 0', '5 % 0', "'unknown'()", "data 'x' + 1"])('%s is no finite number', async target => {
         // when
         const diagnostics = await targetDiagnostics(target);
 
@@ -62,14 +72,15 @@ describe('given the target of a goal', () => {
         ]);
     });
 
-    test.each(['"a"', 'true + 1', "'missing'", '1.0e999'])('%s has only the error of another check', async target => {
-        // when
-        const diagnostics = await targetDiagnostics(target);
+    test.each(['"a"', 'true', 'true + 1', "data 'y'", "'function' {}", "'missing'", '1.0e999'])(
+        '%s has only the error of another check', async target => {
+            // when
+            const diagnostics = await targetDiagnostics(target);
 
-        // then
-        expect(diagnostics).toHaveLength(1);
-        expect(diagnostics[0]).not.toContain('cannot be used');
-    });
+            // then
+            expect(diagnostics).toHaveLength(1);
+            expect(diagnostics[0]).not.toContain('cannot be used');
+        });
 });
 
 describe('given the number of samples of a write', () => {
@@ -125,7 +136,7 @@ describe('given the number of samples of a write', () => {
         expect(diagnostics).toEqual([]);
     });
 
-    test.each(['-2.5', '2 ^ 31.0'])('%s has only the error of its type', async count => {
+    test.each(['-2.5', '2 ^ 31.0', 'true', '"x"'])('%s has only the error of its type', async count => {
         // when
         const diagnostics = await samplesDiagnostics(count);
 
@@ -196,7 +207,7 @@ describe('given constants that use others', () => {
                 specify 'problem' 'p' {
                     search for data 'x'
                     map with 'function' {}
-                    and optimise data 'y' towards 'endless' with 'function' {}
+                    and optimise data 'y' towards 'endless' with 'measure' {}
                 }
             }`);
 

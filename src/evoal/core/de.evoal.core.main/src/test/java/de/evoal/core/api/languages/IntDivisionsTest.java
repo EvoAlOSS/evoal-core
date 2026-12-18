@@ -21,9 +21,7 @@ import de.evoal.core.api.dynamic.ValueConverter;
 import de.evoal.core.api.ecore.info.ConstraintAnnotations;
 import de.evoal.core.api.languages.base.DynamicSwitch;
 import de.evoal.core.api.languages.paths.PathEvaluator;
-import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.core.main.validation.constraints.MultiVariateChecker;
 import de.evoal.languages.interpreter.ConstantEvaluator;
 import de.evoal.languages.interpreter.IntDivisions;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
@@ -39,7 +37,7 @@ import de.evoal.languages.v202704.dl.DefinitionModule;
  */
 public class IntDivisionsTest {
     /**
-     * The constants of the tests, {@code 'probe'} with the expression of a test.
+     * The constants of the tests, {@code 'probe'} with the type and the expression of a test.
      */
     private static final String MODULE = """
             module test {
@@ -59,7 +57,7 @@ public class IntDivisionsTest {
                     'r' : real;
                 }
 
-                const real 'probe' := %s;
+                const %s 'probe' := %s;
                 const instance 't' 'instance' := 't' { 'n' := 5 / 2; 'ns' := [5 / 2, 3]; 'r' := 5 / 2; };
             }
             """;
@@ -73,7 +71,19 @@ public class IntDivisionsTest {
     }
 
     private static DefinitionModule module(final String probe) {
-        return LanguageHelper.parse("test.dl", MODULE.formatted(probe));
+        return LanguageHelper.parse("test.dl", MODULE.formatted(typeOf(probe), probe));
+    }
+
+    /**
+     * @return The DL type of {@code 'probe'} for the expression: an array of ints for an array, a
+     *   string for an expression that starts with a string, otherwise a real.
+     */
+    private static String typeOf(final String probe) {
+        if(probe.startsWith("[") || "'cuts'".equals(probe)) {
+            return "array int";
+        }
+
+        return probe.startsWith("\"") ? "string" : "real";
     }
 
     private static Expression probe(final String expression) {
@@ -251,43 +261,6 @@ public class IntDivisionsTest {
             // then
             Assertions.assertEquals("3", eClass.getEStructuralFeature("n").getDefaultValueLiteral());
             Assertions.assertEquals("3.5", eClass.getEStructuralFeature("r").getDefaultValueLiteral());
-        }
-    }
-
-    @Nested
-    @DisplayName("given a constraint that refers to an attribute of type int (MultiVariateChecker)")
-    public class GivenAConstraint {
-        @ParameterizedTest(name = "{0}")
-        @CsvSource(delimiter = '|', value = {"self.'n' = 2 | true", "self.'n' = 2.5 | false",
-                                             "self.'r' = 2.5 | true"})
-        public void theValueOfTheAttributeIsCut(final String condition, final boolean isSatisfied) {
-            // given
-            final DefinitionModule module = LanguageHelper.parse("test.dl", """
-                    import "definitions" from 'de.evoal.core.constraints';
-
-                    module test {
-                        @MultiVariateConstraint { 'expression' := %s; }
-                        type 't' {
-                            'n' : int;
-                            'r' : real;
-                        }
-
-                        const instance 't' 'i' := 't' { 'n' := 5 / 2; 'r' := 5 / 2; };
-                    }
-                    """.formatted(condition));
-            final Expression expression = module.getTypes()
-                                                .getFirst()
-                                                .getConstraints()
-                                                .getFirst()
-                                                .findAttribute("expression")
-                                                .getValue();
-            final Object instance = module.getConstants().getFirst().getValue();
-
-            // when
-            final ConstraintCheck check = new MultiVariateChecker(expression).check(instance);
-
-            // then
-            Assertions.assertEquals(isSatisfied, check instanceof ConstraintCheck.Satisfied, check::toString);
         }
     }
 

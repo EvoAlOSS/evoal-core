@@ -14,5 +14,10 @@ module 'de.evoal.optimisation.test.imported.two-problems' {
         and minimise data 'y'
     }
 
-    configure 'test-algorithm' for 'sphere' {}
+    configure 'test-algorithm' for 'sphere' {
+        'initialisation' := 'random-population' {};
+        'optimisation-function' := 'problem-function' {};
+        'comparator' := 'numeric-comparator' {};
+        'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
+    }
 }

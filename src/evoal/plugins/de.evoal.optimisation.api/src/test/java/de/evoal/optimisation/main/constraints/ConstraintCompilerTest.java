@@ -32,7 +32,6 @@ import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
-import de.evoal.languages.v202704.base.expressions.NotExpression;
 import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
@@ -52,8 +51,8 @@ import de.evoal.optimisation.api.constraints.LinearForm;
 
 /**
  * The {@link ConstraintCompiler} on DDL constraints that are built as syntax trees: a problem
- *   searches for {@code x0} and {@code x1} and minimises {@code y}. {@code z} is declared, but
- *   not used by the problem.
+ *   searches for {@code x0} and {@code x1} and minimises {@code y}. The constraints that Java
+ *   cannot compile are rejected by evoal-lang before a run.
  */
 public class ConstraintCompilerTest {
     private static final ExpressionsFactory EXPRESSIONS = ExpressionsFactory.eINSTANCE;
@@ -71,8 +70,6 @@ public class ConstraintCompilerTest {
     private final DataDescription x1 = description("x1");
 
     private final DataDescription y = description("y");
-
-    private final DataDescription z = description("z");
 
     private static Call call(final String function, final Expression... parameters) {
         final FunctionDefinition definition = DefinitionsFactory.eINSTANCE.createFunctionDefinition();
@@ -433,88 +430,6 @@ public class ConstraintCompilerTest {
 
         // a negative deviation is rejected when the DDL file is loaded, by the annotation of
         // the parameter 'deviation' (constraint.dl)
-    }
-
-    @Nested
-    @DisplayName("given an unsupported constraint")
-    class Unsupported {
-        @Test
-        public void aCallInAConstraintIsRejected() {
-            // given
-            final TypeDefinitionReference x0Reference = data(x0);
-            final Call call = call("sin", x0Reference);
-            final RealLiteral one = number(1.0);
-            final ComparisonExpression lessThan = comparison(call, ComparisonOperator.LESS_THAN, one);
-            constraint(lessThan, "strict");
-
-            // when
-            final Executable compilation = ConstraintCompilerTest.this::compile;
-
-            // then
-            Assertions.assertThrows(IllegalArgumentException.class, compilation);
-        }
-
-        @Test
-        public void aConstraintWithoutComparisonIsRejected() {
-            // given
-            final TypeDefinitionReference x0Reference = data(x0);
-            constraint(x0Reference, "strict");
-
-            // when
-            final Executable compilation = ConstraintCompilerTest.this::compile;
-
-            // then
-            Assertions.assertThrows(IllegalArgumentException.class, compilation);
-        }
-
-        @Test
-        public void aNegationIsRejected() {
-            // given
-            final TypeDefinitionReference x0Reference = data(x0);
-            final RealLiteral one = number(1.0);
-            final ComparisonExpression lessThan = comparison(x0Reference, ComparisonOperator.LESS_THAN, one);
-            final NotExpression negation = EXPRESSIONS.createNotExpression();
-            negation.setOperand(lessThan);
-            constraint(negation, "strict");
-
-            // when
-            final Executable compilation = ConstraintCompilerTest.this::compile;
-
-            // then
-            final Exception exception = Assertions.assertThrows(IllegalArgumentException.class, compilation);
-            final String message = exception.getMessage();
-            Assertions.assertTrue(message.contains("'!' is not supported."), message);
-        }
-
-        @Test
-        public void anUnequalComparisonIsRejected() {
-            // given
-            final TypeDefinitionReference left = data(x0);
-            final TypeDefinitionReference right = data(x1);
-            final ComparisonExpression unequal = comparison(left, ComparisonOperator.UNEQUAL, right);
-            constraint(unequal, "strict");
-
-            // when
-            final Executable compilation = ConstraintCompilerTest.this::compile;
-
-            // then
-            Assertions.assertThrows(IllegalArgumentException.class, compilation);
-        }
-
-        @Test
-        public void dataOutsideTheProblemIsRejected() {
-            // given
-            final TypeDefinitionReference left = data(z);
-            final RealLiteral one = number(1.0);
-            final ComparisonExpression lessThan = comparison(left, ComparisonOperator.LESS_THAN, one);
-            constraint(lessThan, "strict");
-
-            // when
-            final Executable compilation = ConstraintCompilerTest.this::compile;
-
-            // then
-            Assertions.assertThrows(IllegalArgumentException.class, compilation);
-        }
     }
 
     @Nested

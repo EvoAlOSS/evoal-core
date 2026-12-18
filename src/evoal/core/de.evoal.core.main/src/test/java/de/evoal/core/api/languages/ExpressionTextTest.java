@@ -15,16 +15,16 @@ import de.evoal.languages.v202704.base.expressions.AndExpression;
 import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
-import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 public class ExpressionTextTest {
     /**
      * @return The first (outermost) expression of the parsed DDL text, e.g., an annotation.
      */
     private static Expression firstExpressionOf(final String text) {
-        final DataDescriptionModule module = LanguageHelper.parseAllowingErrors("test.ddl", text);
+        final DataDescriptionModule module = LanguageHelper.parse("test.ddl", text);
         final Resource resource = module.eResource();
 
         final TreeIterator<EObject> contents = resource.getAllContents();
@@ -38,20 +38,21 @@ public class ExpressionTextTest {
     }
 
     /**
-     * @return The value of an attribute in a DDL text. Unresolved references do not matter here.
+     * @return The value of the constant {@code 'c'} of the given DL type in a DL text, which
+     *   declares the reals {@code 'a'} and {@code 'b'} as well.
      */
-    private static <T extends Expression> T valueOf(final String value, final Class<T> type) {
+    private static <T extends Expression> T valueOf(final String dlType, final String value, final Class<T> type) {
         final String text = """
                 module test {
-                    data:
-                        @A { 'a' := %s; }
-                        quotient real data 'x';
+                    const real 'a' := 1.0;
+                    const real 'b' := 2.0;
+                    const %s 'c' := %s;
                 }
-                """.formatted(value);
-        final Instance annotation = (Instance) firstExpressionOf(text);
-        final Expression expression = annotation.getAttributes()
-                                                .getFirst()
-                                                .getValue();
+                """.formatted(dlType, value);
+        final DefinitionModule module = LanguageHelper.parse("test.dl", text);
+        final Expression expression = module.getConstants()
+                                            .getLast()
+                                            .getValue();
 
         return Assertions.assertInstanceOf(type, expression);
     }
@@ -63,9 +64,11 @@ public class ExpressionTextTest {
         public void theTextIsTheSourceTextWithoutComments() {
             // given
             final Expression expression = firstExpressionOf("""
+                    import "definitions" from 'de.evoal.core.constraints';
+
                     module test {
                         data:
-                            @Boundary { 'boundary' := 2.5   * /* factor */ 2.0; }
+                            @UpperBoundary { 'boundary' := 2.5   * /* factor */ 2.0; }
                             quotient real data 'x';
                     }
                     """);
@@ -74,7 +77,7 @@ public class ExpressionTextTest {
             final String text = ExpressionText.of(expression);
 
             // then
-            Assertions.assertEquals("@Boundary { 'boundary' := 2.5 * 2.0; }", text);
+            Assertions.assertEquals("@UpperBoundary { 'boundary' := 2.5 * 2.0; }", text);
         }
     }
 
@@ -84,7 +87,7 @@ public class ExpressionTextTest {
         @Test
         public void theTextOfAConditionContainsAllItsOperators() {
             // given
-            final Expression condition = valueOf("1 + 2 < 3 AND !(a = b)", AndExpression.class);
+            final Expression condition = valueOf("boolean", "1 + 2 < 3 AND !(a = b)", AndExpression.class);
 
             // when
             final String text = ExpressionText.of(condition);
@@ -96,7 +99,7 @@ public class ExpressionTextTest {
         @Test
         public void theTextOfAnArrayElementIsTheElement() {
             // given
-            final ArrayExpression array = valueOf("[1 + 2, 3]", ArrayExpression.class);
+            final ArrayExpression array = valueOf("array real", "[1 + 2, 3]", ArrayExpression.class);
             final Expression sum = array.getValues().get(0);
             final Expression literal = array.getValues().get(1);
 
@@ -112,7 +115,7 @@ public class ExpressionTextTest {
         @Test
         public void theTextOfAnOperandInParenthesesHasThem() {
             // given
-            final MultiplyDivideModuloExpression product = valueOf("(1 + 2) * (3 - 4)",
+            final MultiplyDivideModuloExpression product = valueOf("real", "(1 + 2) * (3 - 4)",
                                                                    MultiplyDivideModuloExpression.class);
             final Expression left = product.getLeftOperand();
             final Expression right = product.getOperands().getFirst();
@@ -131,7 +134,7 @@ public class ExpressionTextTest {
         @Test
         public void theTextsOfTheOperandsDoNotContainTheOperator() {
             // given
-            final AddOrSubtractExpression sum = valueOf("2 * 3 + 4 ^ 5", AddOrSubtractExpression.class);
+            final AddOrSubtractExpression sum = valueOf("real", "2 * 3 + 4 ^ 5", AddOrSubtractExpression.class);
             final Expression left = sum.getLeftOperand();
             final Expression right = sum.getOperands().getFirst();
 
@@ -154,9 +157,11 @@ public class ExpressionTextTest {
         public void theTextIsTheTextOfTheExportAlsoIfThereIsANodeModel() {
             // given
             final Expression expression = firstExpressionOf("""
+                    import "definitions" from 'de.evoal.core.constraints';
+
                     module test {
                         data:
-                            @Boundary { 'boundary' := 1; }
+                            @UpperBoundary { 'boundary' := 1; }
                             quotient real data 'x';
                     }
                     """);

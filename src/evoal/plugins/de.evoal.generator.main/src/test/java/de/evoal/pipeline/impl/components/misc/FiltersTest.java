@@ -229,29 +229,6 @@ public class FiltersTest {
         private final Space pipeline = dataOf("constrained.ddl");
 
         @Test
-        public void aConstraintOnUnreadDataStopsAtStartUp() {
-            // when
-            final InitializationException e = Assertions.assertThrows(InitializationException.class,
-                                                                      () -> validation(10, "a"));
-
-            // then
-            Assertions.assertTrue(e.getMessage().contains("'b'"), e.getMessage());
-        }
-
-        @Test
-        public void anEqualityStopsAtStartUp() {
-            // given
-            final Space data = dataOf("equality.ddl");
-
-            // when
-            final InitializationException e = Assertions.assertThrows(InitializationException.class,
-                                                                      () -> validation(data, 10, "p", "q"));
-
-            // then
-            Assertions.assertTrue(e.getMessage().contains("equality"), e.getMessage());
-        }
-
-        @Test
         public void aRowPassesIfItSatisfiesTheAnnotationsAndTheConstraints() throws InitializationException {
             // given
             final ConstraintValidation validation = validation(10, "a", "b");
@@ -982,21 +959,6 @@ public class FiltersTest {
             Assertions.assertTrue(blueIsNotRed);
             Assertions.assertFalse(redIsSame);
             Assertions.assertTrue(blueIsSame);
-        }
-
-        @Test
-        public void theLiteralsOfANominalEnumHaveNoOrder() throws InitializationException {
-            // given
-            final ConditionFilter filter = filter("nominal-order");
-            final TypedEObject row = data.row("red", "red", "small");
-
-            // when
-            final Exception e = Assertions.assertThrows(IllegalStateException.class, () -> filter.test(row));
-
-            // then
-            Assertions.assertEquals("The condition 'data 'c' < 'colour.blue'' cannot be evaluated: Cannot compare "
-                                    + "'colour.red' with 'colour.blue': the literals of the nominal enum 'colour' have "
-                                    + "no order.", e.getMessage());
         }
 
         @Test

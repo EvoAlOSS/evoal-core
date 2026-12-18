@@ -341,6 +341,9 @@ const CASES: SyntaxCase[] = [
             "f(g([step { component 'a' {} }]));",
             "f([1, step { component 'a' {} }]);",
             "f([step { component 'a' {} }] + 1);",
+            "f([[pipeline 'p']]);",
+            "f(pipeline 'p');",
+            "f([step { component 'a' { 'b' := [pipeline 'p']; } }]);",
             "for i in [pipeline 'p'] begin end"
         ]
     },
@@ -356,6 +359,18 @@ const CASES: SyntaxCase[] = [
             "f([step { component 'a' {} }] + 1);",
             "for i in [pipeline 'p'] begin end"
         ]
+    },
+    {
+        situation: 'the optional sections of the MLL',
+        fileName: 'test.mll',
+        module: `module test { ${LEARNING_TASK} %s specify model 'm' {} }`,
+        accepted: [
+            '',
+            'specify validation steps []',
+            'specify preparation steps []',
+            'specify validation steps [] specify preparation steps []'
+        ],
+        rejected: ['specify preparation steps [] specify validation steps []']
     }
 ];
 

@@ -1,4 +1,4 @@
-module missing {
+module missing.specification {
     data:
         quotient real data 'x:0';
         ordinal integer data 'n';

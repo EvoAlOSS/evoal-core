@@ -2,11 +2,6 @@ package de.evoal.core.api.languages;
 
 import java.util.List;
 
-import org.eclipse.emf.common.util.TreeIterator;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.xtext.resource.XtextSyntaxDiagnostic;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -14,9 +9,8 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.interpreter.ConstantEvaluator;
-import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.Expression;
-import de.evoal.languages.v202704.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.dl.DefinitionModule;
 
 /**
  * Tests how the languages parse and compute arithmetic (#332). Numbers have no sign of their
@@ -29,40 +23,28 @@ public class ExpressionArithmeticTest {
     }
 
     /**
-     * @return The value of the first attribute in the DDL text, whose annotation is
-     *   {@code @A { 'a' := <expression>; }}. Fails on syntax errors. Unresolved references (the
-     *   annotation type) do not matter here.
+     * @return The value of the constant {@code 'c'} of the DL text, whose value is the expression:
+     *   a real, or an array of reals for an expression in brackets. The text declares the function
+     *   {@code 'range'}.
      */
     private static Expression parse(final String expression) {
+        final String type = expression.startsWith("[") ? "array real" : "real";
         final String text = """
                 module test {
-                    data:
-                        @A { 'a' := %s; }
-                        quotient real data 'x';
+                    def real 'range'(real 'lower', real 'upper');
+
+                    const %s 'c' := %s;
                 }
-                """.formatted(expression);
-        final DataDescriptionModule module = LanguageHelper.parseAllowingErrors("test.ddl", text);
-        final Resource resource = module.eResource();
+                """.formatted(type, expression);
+        final DefinitionModule module = LanguageHelper.parse("test.dl", text);
 
-        final List<String> syntaxErrors = resource.getErrors()
-                                                  .stream()
-                                                  .filter(XtextSyntaxDiagnostic.class::isInstance)
-                                                  .map(Resource.Diagnostic::getMessage)
-                                                  .toList();
-        Assertions.assertTrue(syntaxErrors.isEmpty(), () -> expression + ": " + syntaxErrors);
-
-        final TreeIterator<EObject> contents = resource.getAllContents();
-        while(contents.hasNext()) {
-            if(contents.next() instanceof Attribute attribute) {
-                return attribute.getValue();
-            }
-        }
-
-        throw new IllegalStateException("The text has no attribute.");
+        return module.getConstants()
+                     .getFirst()
+                     .getValue();
     }
 
     @Nested
-    @DisplayName("given an arithmetic expression in an annotation")
+    @DisplayName("given an arithmetic expression")
     public class GivenAnArithmeticExpression {
         @Test
         public void aDivisionOfIntegersIsAReal() {
@@ -119,8 +101,8 @@ public class ExpressionArithmeticTest {
         @Test
         public void theCallParsesWithoutSyntaxErrors() {
             // when, then
-            // only parsed: the function is not defined here
-            parse("range(-5.12, -3.00)");
+            // only parsed: the function has no implementation here
+            parse("'range'(-5.12, -3.00)");
         }
     }
 }

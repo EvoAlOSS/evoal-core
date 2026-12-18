@@ -13,7 +13,7 @@ import { UPPER_BOUNDARY } from './annotations/upper-boundary.js';
 import { ECORE_TYPE } from './ecore-type-checks.js';
 
 /**
- * The checkers of the annotations, one line for each, as the `ConfigurationChecker`s of Java.
+ * The checkers of the annotations, one line for each. Each annotation has a named checker in Java as well.
  */
 export const ANNOTATION_CHECKERS: readonly AnnotationChecker[] = [
     EXCLUDES,

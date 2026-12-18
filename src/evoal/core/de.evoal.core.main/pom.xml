@@ -247,13 +247,6 @@
 			<scope>runtime</scope>
 		</dependency>
 
-		<!-- Nice output for users -->
-		<dependency>
-			<groupId>org.fusesource.jansi</groupId>
-			<artifactId>jansi</artifactId>
-			<scope>compile</scope>
-		</dependency>
-
 		<!-- Testing stuff -->
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>

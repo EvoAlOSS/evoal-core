@@ -10,7 +10,6 @@ import org.eclipse.emf.ecore.EObject;
 import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.core.api.validation.constraints.ConfigurationChecker;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 import de.evoal.core.api.validation.constraints.RuntimeChecker;
@@ -19,9 +18,9 @@ import de.evoal.core.api.validation.constraints.RuntimeChecker;
  * Base class of the checkers of {@code @LowerBoundary} and {@code @UpperBoundary}: a number
  *   is compared with the {@code boundary}, which is included if {@code inclusive} is set. For
  *   an array, every element is checked (also of nested arrays). The checker checks the
- *   configuration and the numbers of a run.
+ *   numbers of a run, {@code evoal-lang} those of the configuration.
  */
-abstract class BoundaryChecker implements ConfigurationChecker, RuntimeChecker {
+abstract class BoundaryChecker implements RuntimeChecker {
     /**
      * The boundary as written in the annotation, e.g. {@code 0} or {@code 1.0}.
      */
@@ -44,12 +43,6 @@ abstract class BoundaryChecker implements ConfigurationChecker, RuntimeChecker {
     BoundaryChecker(final Number boundary, final boolean inclusive) {
         this.boundary = boundary;
         this.inclusive = inclusive;
-    }
-
-    @Override
-    public ConstraintCheck check(final Object value) {
-        return check(value, "").orElseGet(() -> ConstraintCheck.notCheckable("its value is only known during the "
-                                                                              + "run"));
     }
 
     /**

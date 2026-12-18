@@ -1,7 +1,5 @@
 package de.evoal.core.api.cdi;
 
-import java.util.Comparator;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -26,7 +24,6 @@ import de.evoal.core.api.dynamic.ConfigurationPath;
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.utils.Requirements;
-import de.evoal.core.api.validation.model.Validator;
 
 
 /**
@@ -34,11 +31,6 @@ import de.evoal.core.api.validation.model.Validator;
  */
 @Slf4j
 public final class BeanFactory {
-    /**
-     * Orders beans by the fully-qualified name of their bean class.
-     */
-    static final Comparator<Bean<?>> BY_CLASS_NAME = Comparator.comparing(bean -> bean.getBeanClass().getName());
-
     /**
      * For generating fully qualified names.
      */
@@ -238,24 +230,5 @@ public final class BeanFactory {
 
     public static <T> T injectFields(final T instance) {
         return BeanProvider.injectFields(instance);
-    }
-
-    /**
-     * Creates a reference to every bean of a validator type.
-     *
-     * @param clazz The validator type.
-     * @return The validators, ordered by the name of their bean class. The order does not depend
-     *   on the order in which the CDI container finds the beans.
-     */
-    public static <T extends Validator> List<? extends T> createComponents(final Class<T> clazz) {
-        final List<Bean<T>> beans = BeanProvider.getBeanDefinitions(clazz, true, true)
-                                                .stream()
-                                                .sorted(BY_CLASS_NAME)
-                                                .toList();
-        beans.forEach(bean -> log.debug("Creating bean {}.", bean.getBeanClass().getSimpleName()));
-
-        return beans.stream()
-                    .map(bean -> BeanProvider.getContextualReference(clazz, bean))
-                    .toList();
     }
 }

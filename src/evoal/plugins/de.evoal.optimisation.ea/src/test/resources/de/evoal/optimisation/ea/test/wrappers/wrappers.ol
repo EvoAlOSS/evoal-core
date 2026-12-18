@@ -5,7 +5,8 @@ import "data" from 'de.evoal.optimisation.ea.test.wrappers.data';
 
 /**
  * The correlation-aware operators on every kind of chromosome, also inside a
- *   'single-choice-mutation'. Only the chromosome types matter, the operators are not run.
+ *   'single-choice-mutation'. Only the chromosome types matter: the '@Requires' of the operators
+ *   rejects them on the model chromosome and accepts them on the others.
  */
 module 'de.evoal.optimisation.ea.test.wrappers.wrappers' {
     specify problem 'p' {
@@ -77,5 +78,7 @@ module 'de.evoal.optimisation.ea.test.wrappers.wrappers' {
         };
         'comparator' := 'numeric-comparator' {};
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 1; } ];
+        'initialisation' := 'random-population' {};
+        'optimisation-function' := 'problem-function' {};
     }
 }

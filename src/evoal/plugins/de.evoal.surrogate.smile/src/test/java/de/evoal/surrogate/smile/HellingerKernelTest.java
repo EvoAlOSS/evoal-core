@@ -1,28 +1,17 @@
 package de.evoal.surrogate.smile;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
-import de.evoal.core.api.languages.paths.PathEvaluator;
-import de.evoal.core.junit.dsl.LanguageHelper;
-import de.evoal.languages.v202704.base.expressions.Instance;
-import de.evoal.languages.v202704.base.expressions.PathExpression;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import smile.math.kernel.MercerKernel;
 
 /**
  * EvoAl's {@link HellingerKernel}: its values on non-negative vectors, the error on a negative
- *   product, its hyperparameters, and the {@code @Requires} of {@code 'hellinger'} in
- *   {@code ml.dl} that allows it in a {@code 'gaussian-process'} only.
+ *   product and its hyperparameters. {@code evoal-lang} checks the {@code @Requires} of
+ *   {@code 'hellinger'}, which allows it in a {@code 'gaussian-process'} only.
  */
 public class HellingerKernelTest {
     private final HellingerKernel kernel = new HellingerKernel();
@@ -126,70 +115,6 @@ public class HellingerKernelTest {
             final double[] u = {1.0, 2.0};
             final double[] v = {0.5, 0.5};
             Assertions.assertEquals(Math.exp(-2.5 / 8.0) * (Math.sqrt(0.5) + Math.sqrt(1.0)), fitted.k(u, v), 1e-12);
-        }
-    }
-
-    @Nested
-    @DisplayName("given an MLL file with a 'hellinger' kernel")
-    class Placement {
-        /**
-         * @return What the path of the {@code @Requires} of {@code 'hellinger'} selects for each
-         *   Hellinger kernel of the file, as the constraint validator evaluates it.
-         */
-        private List<List<Object>> selections(final String file) {
-            final EObject module = LanguageHelper.loadFromClasspath("de/evoal/surrogate/smile/kernels/" + file);
-            final List<Instance> hellingers = streamOf(module).filter(Instance.class::isInstance)
-                                                               .map(Instance.class::cast)
-                                                               .filter(instance -> isNamed(instance, "hellinger"))
-                                                               .toList();
-            Assertions.assertFalse(hellingers.isEmpty(), "no hellinger kernel in " + file);
-
-            return hellingers.stream()
-                             .map(hellinger -> PathEvaluator.evaluate(requiredPath(hellinger), hellinger))
-                             .toList();
-        }
-
-        private static boolean isNamed(final Instance instance, final String name) {
-            return name.equals(instance.getDefinition().getName());
-        }
-
-        private static String requiredPath(final Instance hellinger) {
-            final Instance requires = hellinger.getDefinition()
-                                               .getConstraints()
-                                               .stream()
-                                               .filter(constraint -> isNamed(constraint, "Requires"))
-                                               .findFirst()
-                                               .orElseThrow(() -> new AssertionError("'hellinger' has no @Requires"));
-
-            final EObject value = requires.findAttribute("selection").getValue();
-
-            return Stream.concat(Stream.of(value), streamOf(value))
-                         .filter(PathExpression.class::isInstance)
-                         .map(PathExpression.class::cast)
-                         .findFirst()
-                         .orElseThrow(() -> new AssertionError("the @Requires of 'hellinger' has no path"))
-                         .getPath();
-        }
-
-        private static Stream<EObject> streamOf(final EObject root) {
-            final List<EObject> contents = new ArrayList<>();
-            EcoreUtil.<EObject>getAllContents(root, true).forEachRemaining(contents::add);
-
-            return contents.stream();
-        }
-
-        @ParameterizedTest
-        @ValueSource(strings = {"gp-hellinger.mll", "gp-product-hellinger.mll"})
-        public void aGaussianProcessAllowsIt(final String file) {
-            // when / then
-            selections(file).forEach(selected -> Assertions.assertFalse(selected.isEmpty(), file));
-        }
-
-        @ParameterizedTest
-        @ValueSource(strings = {"svr-hellinger.mll", "svr-sum-hellinger.mll"})
-        public void anEpsilonSvrRejectsIt(final String file) {
-            // when / then
-            selections(file).forEach(selected -> Assertions.assertTrue(selected.isEmpty(), file + ": " + selected));
         }
     }
 }

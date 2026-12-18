@@ -26,6 +26,14 @@ public class LanguageHelperTest {
     private static final String FIXTURES = "de/evoal/core/junit/dsl/";
 
     /**
+     * @param fileName A file name, e.g. {@code data.ddl}.
+     * @return The file name without its extension, e.g. {@code data}.
+     */
+    private static String baseNameOf(final String fileName) {
+        return fileName.substring(0, fileName.lastIndexOf('.'));
+    }
+
+    /**
      * @param name The name of the fixture below the fixture folder, e.g. {@code valid/data.ddl}.
      * @return The text of the fixture.
      */
@@ -37,6 +45,22 @@ public class LanguageHelperTest {
 
             return new String(bytes, StandardCharsets.UTF_8);
         }
+    }
+
+    /**
+     * @param name The name of the fixture below the fixture folder, e.g. {@code valid/data.ddl}.
+     * @param module The module that the text declares instead of the module of the fixture, e.g. {@code data} for a
+     *   text that a test parses as {@code data.ddl}, so that the module name matches the file name.
+     * @return The text of the fixture with the other module name.
+     */
+    private static String fixture(final String name, final String module) throws IOException {
+        final String fileName = name.substring(name.lastIndexOf('/') + 1);
+        final String path = name.substring(0, name.lastIndexOf('.'));
+        final String fixtureModule = "'" + (FIXTURES + path).replace('/', '.') + "'";
+        final String text = fixture(name);
+        Assertions.assertTrue(text.contains("module " + fixtureModule), fileName);
+
+        return text.replace("module " + fixtureModule, "module '" + module + "'");
     }
 
     @Nested
@@ -153,26 +177,13 @@ public class LanguageHelperTest {
     }
 
     @Nested
-    @DisplayName("given a broken file that a test loads on purpose")
-    class AllowingErrors {
-        @Test
-        public void thePartialModuleIsReturned() {
-            // when
-            final EObject module = LanguageHelper.loadFromClasspathAllowingErrors(FIXTURES + "linking/linking.dl");
-
-            // then
-            Assertions.assertInstanceOf(Module.class, module);
-        }
-    }
-
-    @Nested
     @DisplayName("given the text of a valid file")
     class ValidText {
         @ParameterizedTest
         @ValueSource(strings = {"data.ddl", "types.dl", "pipeline.generator", "training.mll", "search.ol"})
         public void itsModuleIsReturned(final String file) throws IOException {
             // given
-            final String text = fixture("valid/" + file);
+            final String text = fixture("valid/" + file, baseNameOf(file));
 
             // when
             final EObject module = LanguageHelper.parse(file, text);
@@ -184,7 +195,7 @@ public class LanguageHelperTest {
         @Test
         public void theFileNameIsTheUriOfTheResource() throws IOException {
             // given
-            final String text = fixture("valid/data.ddl");
+            final String text = fixture("valid/data.ddl", "renamed");
 
             // when
             final EObject module = LanguageHelper.parse("renamed.ddl", text);
@@ -204,7 +215,7 @@ public class LanguageHelperTest {
         @ValueSource(strings = {"ddl", "dl", "generator", "mll", "ol"})
         public void theErrorIsReportedWithFileAndLine(final String extension) throws IOException {
             // given
-            final String text = fixture("syntax/syntax." + extension);
+            final String text = fixture("syntax/syntax." + extension, "broken");
             final String fileName = "broken." + extension;
 
             // when
@@ -221,26 +232,11 @@ public class LanguageHelperTest {
     @Nested
     @DisplayName("given a text with an unresolved reference")
     class TextWithLinkingError {
-        @Test
-        public void parsingAllowingErrorsReturnsTheModuleWithTheErrorsInItsResource() throws IOException {
-            // given
-            final String text = fixture("linking/linking.ddl");
-
-            // when
-            final EObject module = LanguageHelper.parseAllowingErrors("linking.ddl", text);
-
-            // then
-            final Resource resource = module.eResource();
-            final boolean noErrors = resource.getErrors().isEmpty();
-            Assertions.assertInstanceOf(Module.class, module);
-            Assertions.assertFalse(noErrors);
-        }
-
         @ParameterizedTest
         @ValueSource(strings = {"ddl", "dl", "generator", "mll", "ol"})
         public void theUnresolvedNameIsReported(final String extension) throws IOException {
             // given
-            final String text = fixture("linking/linking." + extension);
+            final String text = fixture("linking/linking." + extension, "linking");
             final String fileName = "linking." + extension;
 
             // when
@@ -283,7 +279,7 @@ public class LanguageHelperTest {
             final Path file = folder.resolve("other/data.ddl");
             final Path parent = file.getParent();
             Files.createDirectories(parent);
-            final String text = fixture("valid/data.ddl");
+            final String text = fixture("valid/data.ddl", "other.data");
             Files.writeString(file, text);
             final URL root = folder.toUri().toURL();
 
@@ -301,7 +297,7 @@ public class LanguageHelperTest {
         public void aFileOfTheFileSystemIsLoaded() throws IOException {
             // given
             final Path file = folder.resolve("data.ddl");
-            final String text = fixture("valid/data.ddl");
+            final String text = fixture("valid/data.ddl", "data");
             Files.writeString(file, text);
 
             // when

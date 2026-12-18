@@ -1,6 +1,5 @@
 package de.evoal.core.main.validation.constraints;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -17,18 +16,14 @@ import de.evoal.languages.interpreter.ConstantEvaluator;
 import de.evoal.languages.interpreter.InvalidComparisonException;
 import de.evoal.languages.interpreter.MissingEnumValue;
 import de.evoal.languages.interpreter.NonBooleanOperandException;
-import de.evoal.languages.interpreter.numeric.BooleanNumberOperations;
 import de.evoal.languages.v202704.base.Module;
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
-import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
-import de.evoal.languages.v202704.base.expressions.Attribute;
 import de.evoal.languages.v202704.base.expressions.AttributeReference;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.Expression;
-import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.ValueReference;
@@ -37,33 +32,24 @@ import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.core.api.dynamic.DynamicArrays;
 import de.evoal.core.api.languages.ExpressionText;
-import de.evoal.core.api.languages.paths.PathEvaluator;
 import de.evoal.core.api.languages.paths.PathException;
 import de.evoal.core.api.languages.paths.PathParser;
-import de.evoal.core.api.validation.constraints.ConfigurationChecker;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 import de.evoal.core.api.validation.constraints.RuntimeChecker;
 
 /**
- * Checks {@code @MultiVariateConstraint} on a type: its {@code 'expression'} has to be true
- *   for every instance of the type, e.g. {@code self.'c1' + self.'c2' >= 4.0}. An expression
- *   also reads the attributes of an instance in an attribute, e.g. {@code self.'mover'.'c1'}.
- *
- * <ul>
- *   <li>In the configuration, {@code self} is the parsed instance. An attribute that the
- *     instance does not set has its DL default. Path expressions and the functions
- *     {@code count}, {@code exists}, {@code min} and {@code max} select objects of the
- *     configuration tree.</li>
- *   <li>At run time, {@code self} is an {@code EObject} of the type, e.g. structured data of a
- *     row, and an attribute reference reads the feature of the same name. A condition with a path
- *     expression or a function call cannot be checked at run time
- *     ({@link #runtimeProblem()}).</li>
- * </ul>
+ * Checks {@code @MultiVariateConstraint} on a type at run time: its {@code 'expression'} has to
+ *   be true for every object of the type, e.g. {@code self.'c1' + self.'c2' >= 4.0}. {@code self}
+ *   is an {@code EObject} of the type, e.g. structured data of a row, and an attribute reference
+ *   reads the feature of the same name, also of an instance in an attribute, e.g.
+ *   {@code self.'mover'.'c1'}. A condition with a path expression or a function call cannot be
+ *   checked at run time ({@link #runtimeProblem()}). {@code evoal-lang} checks the condition on
+ *   the instances of the configuration before the run.
  */
 @Dependent
 @Named("de.evoal.core.constraints.MultiVariateConstraint")
-public class MultiVariateChecker implements ConfigurationChecker, RuntimeChecker {
+public class MultiVariateChecker implements RuntimeChecker {
     /**
      * The functions on the selections of path expressions, declared in
      *   {@code de.evoal.core.constraints}.
@@ -88,27 +74,6 @@ public class MultiVariateChecker implements ConfigurationChecker, RuntimeChecker
      */
     public MultiVariateChecker(final Expression expression) {
         this.expression = expression;
-    }
-
-    @Override
-    public ConstraintCheck check(final Object value) {
-        if(!(value instanceof Instance instance)) {
-            return ConstraintCheck.notCheckable("it is only known during the run");
-        }
-
-        final Object result;
-        try {
-            result = new InstanceEvaluator(instance).doSwitch(expression);
-        } catch(final InvalidComparisonException | NonBooleanOperandException | PathException e) {
-            return invalidConstraint(e);
-        } catch(final RuntimeException e) {
-            final String text = ExpressionText.of(expression);
-
-            return ConstraintCheck.notCheckable("'" + text + "' cannot be computed before the run (" + e.getMessage()
-                                                + ")");
-        }
-
-        return resultOf(result);
     }
 
     /**
@@ -248,123 +213,6 @@ public class MultiVariateChecker implements ConfigurationChecker, RuntimeChecker
         }
 
         return Optional.empty();
-    }
-
-    /**
-     * Evaluates the condition on the parsed instance: {@code self} is the instance, and an
-     *   attribute reference yields the value of the attribute, or its DL default if the
-     *   instance does not set it.
-     */
-    private static final class InstanceEvaluator extends ConstantEvaluator {
-        private final Instance self;
-
-        private InstanceEvaluator(final Instance self) {
-            this.self = self;
-        }
-
-        @Override
-        public Object caseAttributeReference(final AttributeReference reference) {
-            final Object target = reference.getTarget() == null ? self : doSwitch(reference.getTarget());
-            if(!(target instanceof Instance instance)) {
-                throw new IllegalStateException("cannot follow '" + ExpressionText.of(reference) + "'");
-            }
-
-            return valueOf(instance, reference.getAttribute());
-        }
-
-        @Override
-        public Object caseCall(final Call call) {
-            final FunctionDefinition function = call.getFunction();
-            if(!isSelectionFunction(function)) {
-                return super.caseCall(call);
-            }
-
-            if(call.getParameters().size() != 1) {
-                throw new IllegalStateException("'" + function.getName() + "' takes one path expression");
-            }
-
-            final Object argument = doSwitch(call.getParameters().getFirst());
-            if(!(argument instanceof List<?> selection)) {
-                throw new IllegalStateException("'" + function.getName() + "' takes a path expression, but got "
-                                                + argument);
-            }
-
-            return switch(function.getName()) {
-                case "count" -> selection.size();
-                case "exists" -> !selection.isEmpty();
-                case "max" -> extremeOf(function, selection, true);
-                default -> extremeOf(function, selection, false);
-            };
-        }
-
-        @Override
-        public Object casePathExpression(final PathExpression path) {
-            return PathEvaluator.evaluate(path.getPath(), self);
-        }
-
-        @Override
-        public Object caseValueReference(final ValueReference reference) {
-            if(reference instanceof ValueDefinitionReference definition
-                    && definition.getDefinition() instanceof AttributeDefinition attribute) {
-                return valueOf(self, attribute);
-            }
-
-            return super.caseValueReference(reference);
-        }
-
-        /**
-         * @return The largest (or smallest) number of the selection.
-         * @throws IllegalStateException if the selection is empty or contains something other than numbers.
-         */
-        private static Object extremeOf(final FunctionDefinition function,
-                                        final List<?> selection,
-                                        final boolean largest) {
-            if(selection.isEmpty()) {
-                throw new IllegalStateException("'" + function.getName() + "' of an empty selection");
-            }
-
-            Object extreme = null;
-            for(final Object value : selection) {
-                if(!(value instanceof Number)) {
-                    throw new IllegalStateException("'" + function.getName() + "' of " + value
-                                                    + ", which is no number");
-                }
-
-                final boolean isMoreExtreme = extreme == null
-                                              || (largest ? BooleanNumberOperations.isGreaterThan(value, extreme)
-                                                          : BooleanNumberOperations.isLesserThan(value, extreme));
-                if(isMoreExtreme) {
-                    extreme = value;
-                }
-            }
-
-            return extreme;
-        }
-
-        /**
-         * @return The value of the attribute with the name of the given one. The type of the
-         *   instance may declare an inherited attribute again, so the definition can differ.
-         * @throws IllegalStateException if the attribute belongs to another type or has no value.
-         */
-        private Object valueOf(final Instance instance, final AttributeDefinition referenced) {
-            final String name = referenced.getName();
-            final ClassDefinition type = instance.getDefinition();
-            final List<AttributeDefinition> attributes = type.getAllAttributes();
-            if(!attributes.contains(referenced)) {
-                throw new IllegalStateException("'" + name + "' is an attribute of another type than '" + type.getName()
-                                                + "'");
-            }
-
-            final AttributeDefinition definition = type.findAttribute(name);
-            final Attribute attribute = instance.findAttribute(name);
-            final Expression value = attribute != null ? attribute.getValue() : definition.getInitialisation();
-            if(value == null) {
-                throw new IllegalStateException("'" + name + "' is not set");
-            }
-
-            // the value as a run uses it: an int cuts the fraction of a division of integers
-            return evaluateAs(value, definition.getType());
-        }
     }
 
     /**

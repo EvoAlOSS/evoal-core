@@ -3,7 +3,7 @@ import "definitions" from 'de.evoal.optimisation.pso.optimisation';
 
 import "data" from 'de.evoal.optimisation.pso.test.bounds.data';
 
-module de.evoal.optimisation.pso.test.bounds.fips_phi_4_1 {
+module 'de.evoal.optimisation.pso.test.bounds.fips-phi-4-1' {
     specify problem 'p' {
         search for data 'x'
 
@@ -18,5 +18,8 @@ module de.evoal.optimisation.pso.test.bounds.fips_phi_4_1 {
         'swarm' := 'default-swarm' {};
         'mover' := 'fips-mover' { 'phi' := 4.1; };
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
+        'initialisation' := 'random-population' {};
+        'comparator' := 'numeric-comparator' {};
+        'optimisation-function' := 'problem-function' {};
     }
 }

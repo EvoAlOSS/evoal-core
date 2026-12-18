@@ -307,7 +307,7 @@ public class ModelOperatorsTest {
         @Test
         public void aPluginOperatorRotatesAllDirectionsTogether() {
             // given: the DL type of the plugin operator
-            final DefinitionModule rotation = LanguageHelper.loadFromClasspath("de/evoal/optimisation/ea/test/rotation/rotation.dl");
+            final DefinitionModule rotation = LanguageHelper.loadFromClasspath("de/evoal/optimisation/ea/test/rotation.dl");
             Assertions.assertEquals("policy-rotation", rotation.getTypes().getFirst().getName());
 
             final MutationOperator mutation = new PolicyRotation(1.0, Set.of("direction", "action"));

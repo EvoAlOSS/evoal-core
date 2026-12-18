@@ -3,7 +3,7 @@ import "definitions" from 'de.evoal.core.constraints';
 /**
  * Data of the tests of path expressions.
  */
-module 'de.evoal.core.test.paths.data' {
+module 'de.evoal.optimisation.test.paths.data' {
     types:
         /**
          * A size.

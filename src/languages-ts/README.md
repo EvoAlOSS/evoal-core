@@ -173,8 +173,8 @@ has to read it with `jarEntryOf` after `URI.parse`, or decode it, before it spli
 
 The services of `createEvoalServices` and `createEvoalLspServices` check the documents when they are
 built with validation, as the language server does. The checks report what EvoAl reports when it
-loads a configuration, with the same messages where it has one, and some mistakes that stop a run
-only later. A value that is only known during the run is no error. One mistake gives one message: a
+loads a configuration, with the messages of Java where it has one (the differences are listed at the
+end of this section), and some mistakes that stop a run only later. A value that is only known during the run is no error. One mistake gives one message: a
 check stays silent about a name that links to nothing and about what another check reports. An
 attribute that seems to be missing has no default next to a name that links to nothing, since that
 name can be the misspelled one of the attribute.
@@ -213,7 +213,9 @@ name can be the misspelled one of the attribute.
   it. A step with `'tree-measures'` reads the data of `model`, which is structured, and writes the
   data of `size` and `depth`. The attributes of a step with written data name different data. The
   steps `reader`, `writer`, `'training-data-loader'` and `'test-data-loader'` use no structured data,
-  and `'csv-writer'` and `template` have no `reads` and `writes`.
+  and `'csv-writer'` and `template` have no `reads` and `writes`. Each `constraint` of the DDL
+  modules of the data that a step with `'constraint-validation'` reads compares only read data and is
+  no equality, since generated data almost never satisfies one exactly.
 - The data of a module with a `write` is not structured, since a data file cannot hold models, and
   neither are the features of a learning task whose use case for learning or testing is derived
   (`src/checks/data-file-checks.ts`).
@@ -229,6 +231,54 @@ name can be the misspelled one of the attribute.
   constant of the cycle has the error.
 - The target of a goal is a finite number, and the number of samples of a `write` is not negative.
 - A pipeline `'validation'` or `'preparation'` that an MLL file names has its section (warning).
+- The function of a problem (`map with`) has a type that extends `'optimisation-function'`, the
+  distance of a target goal (`with`) one that extends `'target-distance'`, the data of a problem
+  (`given`) one that extends `'problem-data'`, the algorithm (`configure`) one that extends
+  `configuration`, and each entry of `document := [...]` of a problem or an algorithm is an instance
+  of a type that extends `'statistics-writer'` (`src/checks/problem-checks.ts`).
+- The comparison of a `constraint` in the section `constraints:` of a DDL module is exactly one
+  comparison with `<`, `<=`, `>`, `>=` or `=` of two arithmetic expressions (`+ - * / %`, powers,
+  signs, parentheses) over number literals and data. No `AND`, `OR`, `XOR`, `!`, `!=`, chain of
+  comparisons, call or constant. Both sides are numbers by their types (see "Types"): a comparison
+  inside a side is a boolean, and data with the representation `boolean` or `string`, data of an
+  enum, strings, booleans and enum literals are no numbers. The error is at the side and names its
+  type, e.g. "The constraint '(data 'x' < 1) = data 'y'' cannot be used: '(data 'x' < 1)' is a
+  boolean, and a constraint compares only numbers." A part inside a side, e.g. the string of
+  `data 'x' * "a" < 1`, has the error of the types of its operator. The check applies to every DDL
+  module (`src/checks/constraint-checks.ts`).
+- The data of each constraint of a problem is searched for or an objective of the problem. The
+  constraints of a problem are those of the DDL modules of its data and of the DDL modules that its
+  OL file imports, and the error is at the name of the problem. The DDL declares each constraint
+  group that the algorithm names in an attribute `group`, of itself or of an instance in its
+  attributes, e.g. `'feasibility-comparator' { group := "strict"; }`. The error is at the group. A
+  group that is only known during the run is not checked, and neither is the default of `group` or
+  a value equal to it, which Java's runtime object calls unset.
+- `'execute'` in an MLL file gets a pipeline or an array of steps, e.g. `'execute'('validation')`
+  or `'execute'([pipeline 'validation'])`, and no string, loop variable or other value
+  (`src/checks/execute-checks.ts`). A generator file can name a pipeline by a string, which a run
+  checks.
+
+Where these checks differ from Java:
+
+- A side of a constraint that is no number, e.g. `(data 'x' < 1) = data 'y'` or boolean data, has
+  no check in Java: a run compiles it and stops when it evaluates the constraint, with a cast to
+  `Number` (`Constraint.valueOf`). Java compiles the constraints only in an optimisation run and in
+  `'constraint-validation'`, Langium checks the constraints of every DDL module, also of one that
+  only other steps or a learning task read.
+- Langium reports each mistake where Java stops at the first, so a message names one part, data or
+  group where Java can name a list, e.g. the constraint groups `[typo]`.
+- A message of the form of a constraint writes the operators `'AND'`, `'OR'` and `'XOR'` as the
+  language does (Java: `'and'`, `'or'`, `'xor'`) and leaves out the group, which Java names
+  (`(group 'g')`). Data of an enum has the message of a side that is no number ("the data 's' is
+  of the enum 'size'") instead of Java's "the data 's' is an enum, and a constraint can only use
+  numbers.", and inside a side the error of the types of its operator.
+- The messages of data outside the problem and of `'constraint-validation'` name the module of the
+  constraint, and the one of data outside the problem leaves out the group. Java's message of an
+  equality in `'constraint-validation'` is two sentences here.
+- The messages of the types of the function, the distance, the data and the algorithm of a problem
+  and of the statistics writers have a wording of their own, where Java has a generic one
+  (`'Problem.optimisationFunction' requires a configuration of type …`) or fails with a
+  `ClassCastException`.
 
 ### Expressions
 
@@ -263,7 +313,8 @@ parameters. Another real that is only known during the run where an `int` is exp
 variable over reals as the number of samples, is an information, since a run accepts it if it is
 whole. A variable of a loop has the type that all elements of the loop have: plain `data` for
 different data and the nearest common supertype for instances. A comparison with `=` or `!=` whose
-sides are never equal is a warning.
+sides are never equal is a warning. The sides of the comparison of a constraint have the error of
+the check of the constraints instead, which asks for numbers (see "Checks").
 
 ### Annotations
 
@@ -274,7 +325,9 @@ at the value, or at the type of the instance. An annotation that is wrong itself
 syntax error, is reported where it is written and not at its uses. Where the types have an error,
 in the annotation or in the value, the annotation is not checked.
 
-`ANNOTATION_CHECKERS` lists the checkers, one for each `ConfigurationChecker` of Java. An annotation
+`ANNOTATION_CHECKERS` lists the checkers. They are the only checks of the annotations before a run, as
+Java checks only the values of a run. Each has a named Java checker, which checks the values of a run
+or makes a run reject the annotation where it cannot be checked during the run. An annotation
 of a type without a checker gets one hint where it is written, except in a jar: "The language
 packages have no check for @X." `ANNOTATIONS_WITHOUT_CHECK` lists the types that have none by design
 and get no hint, e.g. `@Literature`.
@@ -290,8 +343,8 @@ To add a check for an annotation:
 2. Add it to `ANNOTATION_CHECKERS` in `src/checks/annotation-checkers.ts`.
 3. Add its cases to `test/annotation-checkers.test.ts`: values that satisfy it, values that violate
    it with the message, and values that are only known during the run. The tests read the DL files
-   of EvoAl. A test compares the list with the Java checkers, another one checks that each name is a
-   DL type.
+   of EvoAl. A test compares the list with the named Java checkers, another one checks that each name
+   is a DL type.
 
 A rule for one DL type belongs into the DL if an annotation can express it, e.g. `@Excludes` or a
 `@MultiVariateConstraint` with a `message`. Otherwise it is a `TypeChecker` in `src/checks/types/`,
@@ -703,14 +756,9 @@ out, and the files whose names link to nothing on purpose (`dsl/linking` of `de.
 and `unresolved.ol` of `de.evoal.optimisation.api`) have to leave exactly these names unlinked.
 The same files have no error of the checks, except the import of `estimated-correlations`, the
 errors that test configurations contain on purpose, e.g. a value beyond its boundary
-(`language-node/test/errors-on-purpose.ts`, with their messages), the module names of test
-configurations that do not match their file (`MISMATCHED_MODULE_NAMES` in `core-files.test.ts`) and the
-missing values of required attributes in four folders of test configurations, which the Java tests
-read only in part (`INCOMPLETE_CONFIGURATIONS` in `core-files.test.ts`, with the reasons):
-`test/imported` of `de.evoal.optimisation.api`, `test/wrappers` of `de.evoal.optimisation.ea`,
-`test/linear` of `de.evoal.optimisation.local_search` and `test/bounds` of
-`de.evoal.optimisation.pso`. A test checks that each of these folders still leaves out values, so that
-the list does not keep a folder that no longer needs it. Other tests cover the search path, the jars and their URIs, each check
+(`language-node/test/errors-on-purpose.ts`, with their messages). Every other test configuration
+is complete and declares the module of its file, since the Java tests read only files that
+`evoal-lang` accepts. Other tests cover the search path, the jars and their URIs, each check
 with a wrong file, the completion, and the replacement of the definition source. The test of the
 language server bundles it into a temporary folder and starts it for each test, with a workspace
 folder and an installation of its own, so that the tests do not depend on each other's order. It

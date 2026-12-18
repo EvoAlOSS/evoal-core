@@ -39,10 +39,13 @@ import de.evoal.languages.v202704.ol.OLPackage;
  *   helper instead of a resource set of their own.
  * <p>
  * The helper checks the syntax of every loaded file and resolves all references, also those of
- *   imported files, and fails on an error. The variants {@code …AllowingErrors} return the module
- *   anyway, for fixtures that are broken on purpose. The helper does not validate the model:
- *   annotation checks, constraints and scale rules of a run are not applied. Tests that need them
- *   call the validators themselves. Warnings are logged and do not fail the load.
+ *   imported files, and fails on an error. It does not check the model: the annotation checks,
+ *   constraints and scale rules are those of {@code evoal-lang check}, and every input of a test
+ *   passes them. Warnings are logged and do not fail the load. The test files are checked
+ *   automatically in {@code src/languages-ts}. The texts given to {@link #parse(String, String)}
+ *   are checked automatically only from the third merge request of #428 on, which makes this
+ *   helper read through {@code evoal-lang}. Until then a one-time capture checked them: the texts
+ *   of all tests of a build were collected and checked with {@code evoal-lang check}.
  * <p>
  * The languages are set up once per JVM, and each language keeps one Guice injector. Every
  *   load uses a new resource set, but the singletons of an injector (for example the scope
@@ -77,23 +80,6 @@ public final class LanguageHelper {
     }
 
     private LanguageHelper() {}
-
-    /**
-     * @param name The file name for messages.
-     * @param resourceSet The resource set after loading.
-     * @param resource The resource of the file.
-     * @return The module of the file, the errors are logged.
-     * @param <T> The type of the module.
-     */
-    private static <T extends EObject> T allowingErrors(final String name, final XtextResourceSet resourceSet,
-                                                        final Resource resource) {
-        logWarnings(resourceSet);
-
-        final List<String> errors = errorsOf(resourceSet);
-        errors.forEach(error -> log.info("Expected error while loading '{}': {}", name, error));
-
-        return moduleOf(name, resource);
-    }
 
     /**
      * @param resourceSet The resource set after loading.
@@ -161,26 +147,6 @@ public final class LanguageHelper {
         final Resource resource = loadResource(name, resourceSet);
 
         return withoutErrors(name, resourceSet, resource);
-    }
-
-    /**
-     * Loads a DSL file from the class path and returns its module even if a loaded file has
-     *   syntax or linking errors. The errors are logged. Only for test fixtures that are broken
-     *   on purpose, for example to test how a component reports an unresolved reference. Every
-     *   other test uses {@link #loadFromClasspath(String)}.
-     *
-     * @param name The file name on the class path, for example {@code de/evoal/x/broken.ol}.
-     * @return The module of the file as far as it could be parsed.
-     * @param <T> The type of the module.
-     *
-     * @throws IllegalArgumentException if the extension is unknown or the file cannot be read.
-     * @throws IllegalStateException if the file contains no module at all.
-     */
-    public static <T extends EObject> T loadFromClasspathAllowingErrors(final String name) {
-        final XtextResourceSet resourceSet = newResourceSet(name);
-        final Resource resource = loadResource(name, resourceSet);
-
-        return allowingErrors(name, resourceSet, resource);
     }
 
     /**
@@ -306,27 +272,6 @@ public final class LanguageHelper {
         final Resource resource = parseResource(fileName, text, resourceSet);
 
         return withoutErrors(fileName, resourceSet, resource);
-    }
-
-    /**
-     * Parses a text as a DSL file of the given name and returns its module even if the text or
-     *   an imported file has syntax or linking errors. The errors are logged and stay in the
-     *   resource of the module ({@code module.eResource().getErrors()}). Only for texts that are
-     *   invalid on purpose or whose unresolved references do not matter for the test.
-     *
-     * @param fileName The name of the file the text stands for, for example {@code broken.ddl}.
-     * @param text The text of the file.
-     * @return The module of the text as far as it could be parsed.
-     * @param <T> The type of the module.
-     *
-     * @throws IllegalArgumentException if the extension is unknown.
-     * @throws IllegalStateException if the text contains no module at all.
-     */
-    public static <T extends EObject> T parseAllowingErrors(final String fileName, final String text) {
-        final XtextResourceSet resourceSet = newResourceSet(fileName);
-        final Resource resource = parseResource(fileName, text, resourceSet);
-
-        return allowingErrors(fileName, resourceSet, resource);
     }
 
     /**

@@ -5,9 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.resource.Resource;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -94,20 +92,6 @@ public class VariableTest {
     }
 
     /**
-     * @return The messages of the syntax and linking errors of the learning use case.
-     */
-    private static List<String> errorsOf(final String statements) {
-        final String text = MODULE.formatted(statements);
-        final EObject module = LanguageHelper.parseAllowingErrors("test.mll", text);
-
-        return module.eResource()
-                     .getErrors()
-                     .stream()
-                     .map(Resource.Diagnostic::getMessage)
-                     .toList();
-    }
-
-    /**
      * @return The arguments of every call in the order in which the learning use case calls it.
      */
     private static List<List<Object>> run(final String statements) {
@@ -143,7 +127,7 @@ public class VariableTest {
             final List<List<Object>> calls = run("""
                     for i in [1 to 2 increment by 1] begin
                         for j in [i to 2 increment by 1] begin
-                            rmse(10 * i + j);
+                            trace(10 * i + j);
                         end
                     end
                     """);
@@ -158,24 +142,14 @@ public class VariableTest {
             final List<List<Object>> calls = run("""
                     for i in [1, 2] begin
                         for i in [10 * i] begin
-                            rmse(i);
+                            trace(i);
                         end
-                        rmse(i);
+                        trace(i);
                     end
                     """);
 
             // then
             Assertions.assertEquals(List.of(List.of(10), List.of(1), List.of(20), List.of(2)), calls);
-        }
-
-        @Test
-        public void aLoopVariableIsUnknownOutsideItsLoop() {
-            // when
-            final List<String> errors = errorsOf("for i in [1] begin end rmse(i);");
-
-            // then
-            Assertions.assertEquals(1, errors.size(), errors::toString);
-            Assertions.assertTrue(errors.getFirst().contains("'i'"), errors::toString);
         }
     }
 
@@ -198,7 +172,7 @@ public class VariableTest {
         @Test
         public void anArrayContainsTheConvertedPipelines() {
             // when
-            final List<List<Object>> calls = run("rmse(['validation']);");
+            final List<List<Object>> calls = run("trace(['validation']);");
 
             // then
             final Object value = calls.getFirst()
@@ -234,56 +208,10 @@ public class VariableTest {
         @Test
         public void anotherFunctionAcceptsIt() {
             // when
-            final List<List<Object>> calls = run("rmse(\"validation\");");
+            final List<List<Object>> calls = run("trace(\"validation\");");
 
             // then
             Assertions.assertEquals(List.of(List.of("validation")), calls);
-        }
-
-        @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {"i", "1", "[]", "['validation']", "[\"validation\"]", "rmse()",
-                                "\"validation\"", "\"vali\" + \"dation\"", "\"validation\" + i",
-                                "i + \"validation\"", "'pipeline-name'"})
-        public void executeRejectsItBeforeTheRun(final String parameter) {
-            // when
-            final IllegalArgumentException error =
-                    Assertions.assertThrows(IllegalArgumentException.class,
-                                            () -> convert("for i in [1] begin 'execute'(" + parameter + "); end"));
-
-            // then
-            Assertions.assertEquals(parameter + " is no pipeline or array of steps, e.g. 'validation' or "
-                                    + "[pipeline 'validation'].", error.getMessage());
-        }
-    }
-
-    @Nested
-    @DisplayName("given no or two parameters")
-    public class GivenAnotherNumberOfParameters {
-        @ParameterizedTest(name = "({0})")
-        @ValueSource(strings = {"", "'validation', 'validation'"})
-        public void executeRejectsThemBeforeTheRun(final String parameters) {
-            // when
-            final IllegalArgumentException error =
-                    Assertions.assertThrows(IllegalArgumentException.class,
-                                            () -> convert("'execute'(" + parameters + ");"));
-
-            // then
-            Assertions.assertEquals("execute needs one pipeline or array of steps, e.g. 'validation' or "
-                                    + "[pipeline 'validation'].", error.getMessage());
-        }
-    }
-
-    @Nested
-    @DisplayName("given the name of the learning task")
-    public class GivenTheLearningTask {
-        @Test
-        public void theReferenceIsALinkingError() {
-            // when
-            final List<String> errors = errorsOf("rmse('learning-task');");
-
-            // then
-            Assertions.assertEquals(1, errors.size(), errors::toString);
-            Assertions.assertTrue(errors.getFirst().contains("learning-task"), errors::toString);
         }
     }
 }

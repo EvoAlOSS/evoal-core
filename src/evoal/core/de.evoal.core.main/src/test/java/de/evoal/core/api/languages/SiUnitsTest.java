@@ -45,7 +45,7 @@ public class SiUnitsTest {
         Files.writeString(file, """
                 import "data" from 'de.evoal.core.si';
 
-                module 'si-units' {
+                module 'units' {
                     data:
                         real data 'temperature' of type kelvin;
                         real data 'room temperature' of type celsius;

@@ -8,15 +8,11 @@ import de.evoal.models.core.cdi.EvoalComponent;
  *   the type (e.g. {@code de.evoal.core.constraints.LowerBoundary}). It is configured with the
  *   annotation, converted like any other DL instance.
  *
- * <p>A checker has one or both roles, and {@link ConstraintCheckers} creates it for one of them:</p>
- * <ul>
- *   <li>{@link ConfigurationChecker}: checks the parsed configuration when it is loaded, before
- *     the run starts.</li>
- *   <li>{@link RuntimeChecker}: checks values that exist only during a run, e.g. the rows of
- *     the pipeline step {@code 'constraint-validation'}.</li>
- * </ul>
- * The common interface lets a class implement both roles, which {@link EvoalComponent} with two
- *   different type arguments would not allow.
+ * <p>A checker that checks values of a run, e.g. the rows of the pipeline step
+ *   {@code 'constraint-validation'}, is a {@link RuntimeChecker}, which {@link ConstraintCheckers}
+ *   creates. {@code evoal-lang} checks the configuration before the run. A checker without the
+ *   role of a {@link RuntimeChecker} marks an annotation that only {@code evoal-lang} checks, e.g.
+ *   {@code @Requires}, so that a component that checks values of a run rejects it at its start.</p>
  */
 public interface ConstraintCheckerComponent extends EvoalComponent<ConstraintCheckerComponent> {
 }

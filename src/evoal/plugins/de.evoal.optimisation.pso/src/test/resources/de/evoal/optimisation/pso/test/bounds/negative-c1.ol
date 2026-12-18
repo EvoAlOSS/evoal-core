@@ -3,7 +3,7 @@ import "definitions" from 'de.evoal.optimisation.pso.optimisation';
 
 import "data" from 'de.evoal.optimisation.pso.test.bounds.data';
 
-module de.evoal.optimisation.pso.test.bounds.negative_c1 {
+module 'de.evoal.optimisation.pso.test.bounds.negative-c1' {
     specify problem 'p' {
         search for data 'x'
 
@@ -24,5 +24,8 @@ module de.evoal.optimisation.pso.test.bounds.negative_c1 {
             'c2' := 2.0;
         };
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
+        'initialisation' := 'random-population' {};
+        'comparator' := 'numeric-comparator' {};
+        'optimisation-function' := 'problem-function' {};
     }
 }

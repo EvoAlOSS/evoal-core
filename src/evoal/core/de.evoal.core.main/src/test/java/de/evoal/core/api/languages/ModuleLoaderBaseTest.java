@@ -26,9 +26,6 @@ import org.mockito.Mockito;
 
 import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.core.api.utils.EvoAlShutDownException;
-import de.evoal.core.api.validation.components.MetaValidationComponent;
-import de.evoal.core.api.validation.context.DiagnosticsContext;
-import de.evoal.core.api.validation.model.Diagnostics;
 import de.evoal.core.main.language.EvoalLang;
 import de.evoal.core.main.language.StubTool;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
@@ -74,7 +71,6 @@ public class ModuleLoaderBaseTest {
                        .export("de/evoal/core/exported/ddl-imports")
                        .work(folder);
         loader = new DataDescriptionModuleLoader();
-        loader.validator = Mockito.mock(MetaValidationComponent.class);
         loader.definitionModules = new DefinitionModules();
         loader.tool = stub.tool();
     }
@@ -196,41 +192,6 @@ public class ModuleLoaderBaseTest {
             final EvoAlShutDownException e = Assertions.assertThrows(EvoAlShutDownException.class,
                                                                      () -> loader.load(main.toString()));
             Assertions.assertEquals(3, e.getErrorCode());
-        }
-
-        @Test
-        void anErrorOfTheValidationEndsTheLoadWithExitCode3() {
-            // given
-            final Diagnostics error = Diagnostics.of(Diagnostics.Level.Error, new DiagnosticsContext(), "broken");
-            Mockito.doAnswer(invocation -> {
-                loader.receive(error);
-                return null;
-            }).when(loader.validator).validate(ArgumentMatchers.<List<Resource>>any());
-            final String file = main.toString();
-
-            // when
-            final EvoAlShutDownException e = Assertions.assertThrows(EvoAlShutDownException.class,
-                                                                     () -> loader.load(file));
-
-            // then
-            Assertions.assertEquals(3, e.getErrorCode());
-        }
-
-        @Test
-        void anErrorOfAnotherThreadDuringTheValidationDoesNotEndTheLoad() {
-            // given
-            final Diagnostics error = Diagnostics.of(Diagnostics.Level.Error, new DiagnosticsContext(), "elsewhere");
-            Mockito.doAnswer(invocation -> {
-                final Thread otherThread = Thread.ofPlatform().start(() -> loader.receive(error));
-                otherThread.join();
-                return null;
-            }).when(loader.validator).validate(ArgumentMatchers.<List<Resource>>any());
-
-            // when
-            final DataDescriptionModule module = loader.load(main.toString());
-
-            // then
-            Assertions.assertNotNull(module);
         }
     }
 

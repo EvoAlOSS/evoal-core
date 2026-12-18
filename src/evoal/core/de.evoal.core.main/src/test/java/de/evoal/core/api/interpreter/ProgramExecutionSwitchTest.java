@@ -27,7 +27,7 @@ public class ProgramExecutionSwitchTest {
             // given
             final DefinitionModule module = LanguageHelper.parse("test.dl", """
                     module test {
-                        def void 'f'(int 'n', real 'r', array int 'ns');
+                        def real 'f'(int 'n', real 'r', array int 'ns', real 'x');
                         const real 'probe' := 'f'(5 / 2, 5 / 2, [5 / 2, 1], 5 / 2);
                     }
                     """);

@@ -3,7 +3,7 @@ import "definitions" from 'de.evoal.optimisation.pso.optimisation';
 
 import "data" from 'de.evoal.optimisation.pso.test.bounds.data';
 
-module de.evoal.optimisation.pso.test.bounds.arpso_zero_coefficients {
+module 'de.evoal.optimisation.pso.test.bounds.arpso-zero-coefficients' {
     specify problem 'p' {
         search for data 'x'
 
@@ -24,5 +24,8 @@ module de.evoal.optimisation.pso.test.bounds.arpso_zero_coefficients {
             'c2' := 0.0;
         };
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
+        'initialisation' := 'random-population' {};
+        'comparator' := 'numeric-comparator' {};
+        'optimisation-function' := 'problem-function' {};
     }
 }
