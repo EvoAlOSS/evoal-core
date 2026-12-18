@@ -82,7 +82,7 @@
 			<scope>provided</scope>
 		</dependency>
 
-		<!-- Xtext -->
+		<!-- EMF -->
 		<dependency>
 			<groupId>org.eclipse.emf</groupId>
 			<artifactId>org.eclipse.emf.ecore</artifactId>
@@ -97,20 +97,7 @@
 			<scope>provided</scope>
 		</dependency>
 
-		<dependency>
-			<groupId>org.eclipse.xtext</groupId>
-			<artifactId>org.eclipse.xtext</artifactId>
-			<version>${xtext.version}</version>
-			<scope>provided</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>org.antlr</groupId>
-			<artifactId>antlr-runtime</artifactId>
-			<scope>provided</scope>
-		</dependency>
-
-		<!-- DSL dependencies -->
+		<!-- the language models -->
 		<dependency>
 			<groupId>de.evoal.languages</groupId>
 			<artifactId>de.evoal.languages.models</artifactId>
@@ -118,41 +105,6 @@
 			<scope>provided</scope>
 		</dependency>
 
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.ddl.dsl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>provided</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.dl.dsl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>provided</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.base.dsl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>provided</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.generator.dsl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>provided</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.utils</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>provided</scope>
-		</dependency>
 
         <!-- Dependency to EvoAl core (also runs the credits check) -->
 		<dependency>
@@ -185,7 +137,7 @@
 				  modules use the exec plugin for other purposes (e.g. the regressions).
 				  Runs in a JVM of its own (exec:exec, #393): in the Maven JVM, the checks of a parallel
 				  build share the JDK's cache of opened jar files, and one of them failed now and then with
-				  "Stream closed" while it loaded the grammars of the DSLs. The JVM starts small and fast
+				  "Stream closed" while it read a file from a jar. The JVM starts small and fast
 				  (one GC thread, the C1 compiler only, two CPUs), as up to 16 of them run at once in CI. A failed
 				  check prints its problems as a stack trace ("The credits of ...") in the log, and the
 				  summary only says that the process exited with an error.

@@ -38,7 +38,8 @@ public class TestingUseCaseTest {
     private static MachineLearningModule loadAndDerive(final String file) {
         final MachineLearningModule module = load(file);
 
-        new UseCaseDerivation(Mockito.mock(DefinitionModuleLoader.class)).derive(module);
+        final DefinitionModuleLoader loader = ConfigurationModules.loaderOf(module);
+        new UseCaseDerivation(loader).derive(module);
 
         return module;
     }

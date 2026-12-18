@@ -153,56 +153,7 @@
 			<scope>compile</scope>
 		</dependency>
 
-		<!-- dependencies to DSLs -->
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.ddl.dsl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>compile</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.dl.dsl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>compile</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.generator.dsl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>compile</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.ol.dsl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>compile</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.base.dsl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>compile</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.mll.dsl</artifactId>
-			<version>${evoal.languages.version}</version>
-			<scope>runtime</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.utils</artifactId>
-			<version>${evoal.languages.version}</version>
-		</dependency>
-
-		<!-- Xtext -->
+		<!-- EMF -->
 		<dependency>
 			<groupId>org.eclipse.emf</groupId>
 			<artifactId>org.eclipse.emf.ecore</artifactId>
@@ -215,16 +166,11 @@
 			<scope>compile</scope>
 		</dependency>
 
-		<!--
-		  EvoAl's own merge of org.eclipse.xtext and org.eclipse.xtext.util: both original jars export
-		  the package org.eclipse.xtext.util, which the Java module system rejects (split package). The
-		  util jar is therefore not copied (excludeArtifactIds below), and credits.json names it in
-		  'contains' of this library.
-		-->
+		<!-- the version of core.language -->
 		<dependency>
-			<groupId>org.eclipse.xtext</groupId>
-			<artifactId>org.eclipse.xtext</artifactId>
-			<version>2.41.1</version>
+			<groupId>org.eclipse.emf</groupId>
+			<artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+			<version>2.37.0</version>
 			<scope>compile</scope>
 		</dependency>
 
@@ -329,9 +275,6 @@
 							<includeScope>runtime</includeScope>
 							<excludeScope>test</excludeScope>
 							<excludeScope>system</excludeScope>
-							<excludeArtifactIds>
-								org.eclipse.xtext.util,jboss-annotations-api_1.3_spec,jboss-el-api_3.0_spec,jboss-interceptors-api_1.2_spec,javax.annotation-api,jsr305,javax.inject
-							</excludeArtifactIds>
 							<excludeTransitive>false</excludeTransitive>
 						</configuration>
 					</execution>
@@ -360,7 +303,7 @@
 				  modules use the exec plugin for other purposes (e.g. the regressions).
 				  Runs in a JVM of its own (exec:exec, #393): in the Maven JVM, the checks of a parallel
 				  build share the JDK's cache of opened jar files, and one of them failed now and then with
-				  "Stream closed" while it loaded the grammars of the DSLs. The JVM starts small and fast
+				  "Stream closed" while it read a file from a jar. The JVM starts small and fast
 				  (one GC thread, the C1 compiler only, two CPUs), as up to 16 of them run at once in CI. A failed
 				  check prints its problems as a stack trace ("The credits of ...") in the log, and the
 				  summary only says that the process exited with an error.

@@ -16,7 +16,6 @@ module de.evoal.surrogate.api {
     requires commons.math3;
     requires com.microsoft.onnxruntime;
     requires com.google.protobuf;
-    requires org.checkerframework.checker.qual;
 //    requires org.bytedeco.javacpp;
 
     // export resources

@@ -15,21 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.xtext.nodemodel.INode;
-import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
-import org.eclipse.xtext.resource.XtextResourceSet;
-
-import de.evoal.core.api.languages.LiteratureReader;
-import de.evoal.languages.dl.dsl.DefinitionLanguageStandaloneSetup;
-import de.evoal.languages.v202704.base.definitions.Definition;
-import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
-import de.evoal.languages.v202704.base.expressions.Instance;
-import de.evoal.languages.v202704.dl.DefinitionModule;
-
 /**
  * The literature of a module that the credits check needs besides its own credits files: the
  *   keys that its DL types and declarations name ({@code @Literature}) and the BibTeX entries
@@ -39,7 +24,7 @@ import de.evoal.languages.v202704.dl.DefinitionModule;
  *   it ({@code '<module>.<name>'}), in the order of the files.
  * @param dependencyEntries The keys of the {@value CreditsFiles#CITATIONS_FILE} files of the
  *   dependencies, each with the file that defines it.
- * @param problems The DL annotations that could not be read.
+ * @param problems The DL files that could not be read, e.g. since a brace is not closed.
  */
 public record LiteratureSources(Map<String, List<String>> dlCitations,
                                 Map<String, String> dependencyEntries,
@@ -60,40 +45,44 @@ public record LiteratureSources(Map<String, List<String>> dlCitations,
      *
      * @param classesFolder The output folder of the module ({@code target/classes}). Its DL
      *   files are read, its own {@value CreditsFiles#CITATIONS_FILE} is not a dependency.
-     * @param classpath The class loader with the module and its dependencies. DL imports and the
-     *   citations of the dependencies are resolved with it.
+     * @param classpath The class loader with the module and its dependencies, which finds the citations
+     *   of the dependencies.
      */
     public static LiteratureSources read(final Path classesFolder, final ClassLoader classpath) throws IOException {
         final Map<String, List<String>> dlCitations = new LinkedHashMap<>();
         final List<String> problems = new ArrayList<>();
-        readDlFiles(classesFolder, classpath, dlCitations, problems);
+        readDlFiles(classesFolder, dlCitations, problems);
 
         return new LiteratureSources(dlCitations, readDependencyEntries(classesFolder, classpath), problems);
     }
 
+    /**
+     * Reads the DL files in the folder with {@link LiteratureTextReader}.
+     *
+     * @param dlCitations Gets the keys with the definitions that name them.
+     * @param problems Gets a message for each file that the reader cannot follow. Its keys would be
+     *   lost silently otherwise.
+     */
     private static void readDlFiles(final Path classesFolder,
-                                    final ClassLoader classpath,
                                     final Map<String, List<String>> dlCitations,
                                     final List<String> problems) throws IOException {
-        final List<Path> files = dlFilesIn(classesFolder);
-        if(files.isEmpty()) {
-            return;
-        }
+        for(final Path file : dlFilesIn(classesFolder)) {
+            final byte[] content = Files.readAllBytes(file);
+            final String text = new String(content, StandardCharsets.UTF_8);
+            final List<LiteratureTextReader.Citation> citations;
+            try {
+                citations = LiteratureTextReader.read(text);
+            } catch(final IllegalArgumentException e) {
+                final Path name = classesFolder.relativize(file);
+                problems.add("Cannot read the @Literature of the DL file " + name + ": " + e.getMessage() + ".");
+                continue;
+            }
 
-        final XtextResourceSet resourceSet = new DefinitionLanguageStandaloneSetup()
-                .createInjectorAndDoEMFRegistration()
-                .getInstance(XtextResourceSet.class);
-        resourceSet.setClasspathURIContext(classpath);
-
-        for(final Path file : files) {
-            final String name = classesFolder.relativize(file).toString();
-            final Resource resource = resourceSet.getResource(URI.createFileURI(file.toAbsolutePath().toString()), true);
-            EcoreUtil.resolveAll(resource);
-
-            for(final EObject content : resource.getContents()) {
-                if(content instanceof DefinitionModule module) {
-                    addCitations(module, name, dlCitations, problems);
-                }
+            for(final LiteratureTextReader.Citation citation : citations) {
+                final String citer = "'" + citation.definition() + "'";
+                citation.keys()
+                        .forEach(key -> dlCitations.computeIfAbsent(key, newKey -> new ArrayList<>())
+                                                   .add(citer));
             }
         }
     }
@@ -111,46 +100,6 @@ public record LiteratureSources(Map<String, List<String>> dlCitations,
                         .filter(file -> file.getFileName().toString().endsWith(".dl"))
                         .sorted()
                         .toList();
-        }
-    }
-
-    private static void addCitations(final DefinitionModule module,
-                                     final String file,
-                                     final Map<String, List<String>> dlCitations,
-                                     final List<String> problems) {
-        final List<Definition> definitions = new ArrayList<>();
-        definitions.addAll(module.getTypes());
-        definitions.addAll(module.getEnums());
-        definitions.addAll(module.getFunctions());
-
-        for(final Definition definition : definitions) {
-            final String citer = "'" + module.getName() + "." + definition.getName() + "'";
-            checkAnnotations(definition, citer, file, problems);
-
-            for(final String key : LiteratureReader.ownKeysOf(definition)) {
-                dlCitations.computeIfAbsent(key, k -> new ArrayList<>()).add(citer);
-            }
-        }
-    }
-
-    /**
-     * Reports an annotation {@code @Literature} whose type cannot be resolved. Its keys would
-     *   be lost silently otherwise.
-     */
-    private static void checkAnnotations(final Definition definition,
-                                         final String citer,
-                                         final String file,
-                                         final List<String> problems) {
-        for(final Instance annotation : definition.getConstraints()) {
-            if(annotation.getDefinition() == null || !annotation.getDefinition().eIsProxy()) {
-                continue;
-            }
-
-            final List<INode> nodes = NodeModelUtils.findNodesForFeature(annotation, ExpressionsPackage.Literals.INSTANCE__DEFINITION);
-            if(!nodes.isEmpty() && LiteratureReader.ANNOTATION.equals(NodeModelUtils.getTokenText(nodes.getFirst()))) {
-                problems.add("The @" + LiteratureReader.ANNOTATION + " of " + citer + " in " + file + " cannot be "
-                             + "resolved; import \"definitions\" from 'de.evoal.core.constraints';.");
-            }
         }
     }
 

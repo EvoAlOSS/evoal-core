@@ -17,8 +17,9 @@ import java.util.List;
  * @param bundled Native code inside the jar that has its own licence.
  * @param contains The coordinates ({@code groupId:artifactId}) of libraries of the SBOM whose
  *   code is inside the jar of this library and that are not shipped as jars of their own, e.g.
- *   the util part of EvoAl's merged Xtext jar. They count as shipped, under the licence of their
- *   SBOM entry, and need no entry of their own.
+ *   a library that the jar repackages, since a Java module and its library cannot both have classes in
+ *   one package. They count as shipped, under the licence of their SBOM entry, and need no entry of
+ *   their own.
  */
 public record LibraryCredits(String library,
                              String purpose,

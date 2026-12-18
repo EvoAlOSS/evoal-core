@@ -20,7 +20,7 @@ module de.evoal.surrogate.smile {
     // export API for down-stream plugins
     exports de.evoal.surrogate.smile.api;
 
-    // TODO limit export to the Xtext component that resolves imports
+    // the DL file ml.dl: LiteratureIndex of core.main finds it as a resource, which needs an opened package
     opens de.evoal.surrogate.smile;
 
     opens de.evoal.surrogate.smile.boosting to weld.core.impl;

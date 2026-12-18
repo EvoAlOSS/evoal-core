@@ -130,7 +130,7 @@ public class OptionalSectionsTest {
     private static MachineLearningModule derive(final String sections) {
         final String text = MODULE.formatted(sections, GOF);
         final MachineLearningModule module = LanguageHelper.parse("test.mll", text);
-        final DefinitionModuleLoader loader = Mockito.mock(DefinitionModuleLoader.class);
+        final DefinitionModuleLoader loader = ConfigurationModules.loaderOf(module);
         new UseCaseDerivation(loader).derive(module);
 
         return module;
@@ -335,7 +335,7 @@ public class OptionalSectionsTest {
             // given
             final String text = MODULE.formatted("", "");
             final MachineLearningModule module = LanguageHelper.parse("test.mll", text);
-            final DefinitionModuleLoader loader = Mockito.mock(DefinitionModuleLoader.class);
+            final DefinitionModuleLoader loader = ConfigurationModules.loaderOf(module);
             new UseCaseDerivation(loader).derive(module);
             final EClass type = new EClassProvider().eClassFor(module);
             final Space space = new Space(type);

@@ -314,6 +314,28 @@ public final class EvoalLang {
     }
 
     /**
+     * Finds the file of an import in the folders that the tool searches, in its order and without starting it:
+     *   the working folder of the run, the folders of the search path and the module folders. The tool takes the
+     *   first one, and asks its jars only for a file that no folder has.
+     *
+     * @param path The path of the file below the folders, e.g. {@code de/evoal/core/math.dl}.
+     * @param searchPath The folders of the search path, as for {@link #export(Optional, List, List)}.
+     * @return The absolute file, or nothing if no folder has it.
+     */
+    public Optional<Path> findInFolders(final @NonNull String path, final @NonNull List<String> searchPath) {
+        final List<Path> folders = new ArrayList<>();
+        folders.add(Path.of(""));
+        folders.addAll(existingFolders(searchPath));
+        folders.addAll(moduleFolders);
+
+        return folders.stream()
+                      .map(folder -> folder.resolve(path))
+                      .filter(Files::isRegularFile)
+                      .map(file -> file.toAbsolutePath().normalize())
+                      .findFirst();
+    }
+
+    /**
      * @return The folder with {@code node/} and {@code language-server/}.
      */
     public Path home() {

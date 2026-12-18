@@ -34,11 +34,9 @@
         <slf4j.api.version>2.0.17</slf4j.api.version>
         <smile.version>5.0.1</smile.version>
         <smile.mkl.version>3.0.3</smile.mkl.version>
-		<tycho.version>5.0.1</tycho.version>
 
         <mockito.version>5.21.0</mockito.version>
 
-        <xtext.version>2.41.0</xtext.version>
         <emf.version>2.41.0</emf.version>
         <jakarta.inject-api.version>2.0.1</jakarta.inject-api.version>
         <jakarta.enterprise.cdi-api.version>4.0.1</jakarta.enterprise.cdi-api.version>
@@ -93,7 +91,7 @@
                 <scope>provided</scope>
             </dependency>
 
-            <!-- Xtext -->
+            <!-- EMF -->
             <dependency>
                 <groupId>org.eclipse.emf</groupId>
                 <artifactId>org.eclipse.emf.ecore</artifactId>
@@ -109,19 +107,6 @@
             </dependency>
 
             <dependency>
-                <groupId>org.eclipse.xtext</groupId>
-                <artifactId>org.eclipse.xtext</artifactId>
-                <version>${xtext.version}</version>
-                <scope>provided</scope>
-            </dependency>
-
-            <dependency>
-                <groupId>org.antlr</groupId>
-                <artifactId>antlr-runtime</artifactId>
-                <version>3.2</version>
-            </dependency>
-
-            <dependency>
                 <groupId>de.evoal</groupId>
                 <artifactId>core</artifactId>
                 <version>${project.version}</version>
@@ -132,42 +117,6 @@
             <dependency>
                 <groupId>de.evoal.languages</groupId>
                 <artifactId>de.evoal.languages.models</artifactId>
-                <version>${evoal.languages.version}</version>
-                <scope>provided</scope>
-            </dependency>
-
-            <!-- dependencies to DSLs -->
-            <dependency>
-                <groupId>de.evoal.languages</groupId>
-                <artifactId>de.evoal.languages.ddl.dsl</artifactId>
-                <version>${evoal.languages.version}</version>
-                <scope>provided</scope>
-            </dependency>
-
-            <dependency>
-                <groupId>de.evoal.languages</groupId>
-                <artifactId>de.evoal.languages.dl.dsl</artifactId>
-                <version>${evoal.languages.version}</version>
-                <scope>provided</scope>
-            </dependency>
-
-            <dependency>
-                <groupId>de.evoal.languages</groupId>
-                <artifactId>de.evoal.languages.ol.dsl</artifactId>
-                <version>${evoal.languages.version}</version>
-                <scope>provided</scope>
-            </dependency>
-
-            <dependency>
-                <groupId>de.evoal.languages</groupId>
-                <artifactId>de.evoal.languages.base.dsl</artifactId>
-                <version>${evoal.languages.version}</version>
-                <scope>provided</scope>
-            </dependency>
-
-            <dependency>
-                <groupId>de.evoal.languages</groupId>
-                <artifactId>de.evoal.languages.mll.dsl</artifactId>
                 <version>${evoal.languages.version}</version>
                 <scope>provided</scope>
             </dependency>
@@ -279,17 +228,6 @@
             <plugin>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <version>2.22.2</version>
-            </plugin>
-
-            <plugin>
-                <!-- Can be removed after first generator execution https://bugs.eclipse.org/bugs/show_bug.cgi?id=480097 -->
-                <groupId>org.eclipse.tycho</groupId>
-                <artifactId>tycho-compiler-plugin</artifactId>
-                <version>${tycho.version}</version>
-                <configuration>
-                    <compilerArgument>-err:-forbidden</compilerArgument>
-                    <useProjectSettings>false</useProjectSettings>
-                </configuration>
             </plugin>
 
             <plugin>

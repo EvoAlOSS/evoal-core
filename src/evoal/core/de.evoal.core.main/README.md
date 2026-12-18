@@ -64,8 +64,14 @@ files and report the same messages:
   with the line and the text of each object and the imports of each file as adapters
   (`ExportedSources`). `ExpressionText` and the contexts of the messages read them.
 - `DefinitionModules` (`api.languages`) finds DL modules by name, e.g. the modules of the generator
-  that a pipeline loads: first among the files of the configuration, otherwise through one more
-  export with `--module`.
+  that a pipeline loads. The name stands for a file, e.g. `de/evoal/core/math.dl` for
+  `de.evoal.core.math`, in the search order of `evoal-lang`: the working folder, the folders of the
+  search path and of the module path, the jars. If the run has loaded this file with a
+  configuration, its module is taken, otherwise one more export with `--module` reads it. The name
+  that a loaded module declares does not matter. A module whose declared name is only the end of its
+  path, e.g. `my/steps.dl` with `module steps`, is therefore found as `my.steps` and not as `steps`.
+  This also holds for the names in a model file, which are the declared ones: a model file that
+  names a type of `steps` does not find the module in `my/steps.dl`.
 - Where an `int` is expected (a constant, an attribute or a parameter of type `int`, an element
   of an array of them, the bounds of a loop, the number of samples of `write`), a run cuts the
   fraction of a division of integers as the editor does (`IntDivisions` of

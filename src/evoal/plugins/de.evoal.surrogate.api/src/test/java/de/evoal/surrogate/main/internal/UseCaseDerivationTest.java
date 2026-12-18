@@ -9,18 +9,21 @@ import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.StringLiteral;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.languages.v202704.dl.DlFactory;
 import de.evoal.languages.v202704.execution.CallStatement;
 import de.evoal.languages.v202704.execution.Statement;
 import de.evoal.languages.v202704.generator.ConcreteStep;
 import de.evoal.languages.v202704.generator.PipelineStep;
 import de.evoal.languages.v202704.mll.MachineLearningModule;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
+import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.resource.impl.ResourceImpl;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import java.util.List;
 
@@ -36,7 +39,8 @@ public class UseCaseDerivationTest {
     private static MachineLearningModule loadAndDerive(final String file) {
         final MachineLearningModule module = load(file);
 
-        new UseCaseDerivation(Mockito.mock(DefinitionModuleLoader.class)).derive(module);
+        final DefinitionModuleLoader loader = ConfigurationModules.loaderOf(module);
+        new UseCaseDerivation(loader).derive(module);
 
         return module;
     }
@@ -193,6 +197,75 @@ public class UseCaseDerivationTest {
     }
 
     @Nested
+    @DisplayName("given an MLL file that imports the DL modules of the default use cases")
+    class ModulesOfTheDefaultUseCases {
+        private final MachineLearningModule module = load("default-use-cases.mll");
+
+        private final List<Resource> configuration = module.eResource()
+                                                           .getResourceSet()
+                                                           .getResources();
+
+        /**
+         * Checks that the derived use cases refer to the objects of the imported files.
+         */
+        private void assertModulesAreTheImportedOnes() {
+            final List<Statement> statements = module.getLearningUseCase().getStatements();
+            final Call execute = ((CallStatement) statements.get(0)).getCall();
+            final Call goodnessOfFit = ((CallStatement) statements.get(1)).getCall();
+            final ConcreteStep dataLoader = (ConcreteStep) executedSteps(statements).getFirst();
+            final EObject typeOfTheLoader = dataLoader.getInstance().getDefinition();
+            final DefinitionModule pipelineBase = importedModule("de/evoal/pipeline/base.dl");
+            final DefinitionModule surrogatePipeline = importedModule("de/evoal/surrogate/pipeline.dl");
+
+            Assertions.assertSame(pipelineBase, execute.getFunction().eContainer());
+            Assertions.assertSame(surrogatePipeline, goodnessOfFit.getFunction().eContainer());
+            Assertions.assertSame(surrogatePipeline, typeOfTheLoader.eContainer());
+        }
+
+        /**
+         * @param path The path of a DL file that the MLL file imports.
+         * @return The module of its resource.
+         */
+        private DefinitionModule importedModule(final String path) {
+            return configuration.stream()
+                                .filter(resource -> resource.getURI().toString().endsWith("/" + path))
+                                .map(resource -> (DefinitionModule) resource.getContents().getFirst())
+                                .findFirst()
+                                .orElseThrow();
+        }
+
+        @Test
+        public void aModuleOfAnotherFileThatDeclaresTheNameIsNotTaken() {
+            // given: the first resource of the configuration
+            final DefinitionModule other = DlFactory.eINSTANCE.createDefinitionModule();
+            other.setName("de.evoal.surrogate.pipeline");
+            final URI otherFile = URI.createFileURI("/other/pipeline.dl");
+            final Resource otherResource = new ResourceImpl(otherFile);
+            otherResource.getContents().add(other);
+            configuration.addFirst(otherResource);
+            final DefinitionModuleLoader loader = ConfigurationModules.loaderOf(module);
+
+            // when
+            new UseCaseDerivation(loader).derive(module);
+
+            // then
+            assertModulesAreTheImportedOnes();
+        }
+
+        @Test
+        public void theUseCasesReferToTheObjectsOfTheImportedFiles() {
+            // given
+            final DefinitionModuleLoader loader = ConfigurationModules.loaderOf(module);
+
+            // when
+            new UseCaseDerivation(loader).derive(module);
+
+            // then
+            assertModulesAreTheImportedOnes();
+        }
+    }
+
+    @Nested
     @DisplayName("given written-out use cases with partial settings")
     class DerivedSettings {
         private final MachineLearningModule module = loadAndDerive("derived-settings.mll");
@@ -292,9 +365,10 @@ public class UseCaseDerivationTest {
         public void aRecordingStepInAnExecutedPipelineCounts() {
             // given
             final MachineLearningModule module = load("executed-pipeline.mll");
+            final DefinitionModuleLoader loader = ConfigurationModules.loaderOf(module);
 
             // when
-            new UseCaseDerivation(Mockito.mock(DefinitionModuleLoader.class)).derive(module);
+            new UseCaseDerivation(loader).derive(module);
 
             // then
             final String printed = new UseCasePrinter().print(module);

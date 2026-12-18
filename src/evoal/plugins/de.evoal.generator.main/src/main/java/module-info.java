@@ -2,7 +2,6 @@ module de.evoal.generator.main {
     requires jakarta.inject;
     requires jakarta.cdi;
 
-    requires com.google.common;
     requires static lombok;
 
     requires org.slf4j;

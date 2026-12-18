@@ -44,9 +44,8 @@ import de.evoal.languages.v202704.ol.OLPackage;
  *   from and the files that its imports name. The models are loaded with plain EMF.
  * <p>
  * After the references between the models are resolved, each resource gets the URI of its file: a file
- *   keeps its {@code file:} URI, and an entry of a jar becomes {@code classpath:/<entry>}, as when Xtext
- *   parsed the files of a run. The lines and texts are attached to the objects and the imports to the
- *   resources ({@link ExportedSources}).
+ *   keeps its {@code file:} URI, and an entry of a jar becomes {@code classpath:/<entry>}. The lines and
+ *   texts are attached to the objects and the imports to the resources ({@link ExportedSources}).
  */
 public final class ExportedModels {
     /**

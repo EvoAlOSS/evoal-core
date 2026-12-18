@@ -32,11 +32,23 @@ import org.junit.jupiter.api.io.TempDir;
  *   modules. The jars of the run are the arguments of a stub of Node.js ({@code EVOAL_LANG_HOME}) that a search
  *   calls instead of the tool: the stub writes them into a file and reports an error in the configuration, so
  *   that the run ends right after the call of the tool.
+ * <p>
+ * It also checks that the release ships no jar of Xtext, as {@code evoal-lang} reads the configurations.</p>
  *
  * <p>System properties: {@code evoal.regressions.root} (root folder of the repository) and
  *   {@code evoal.regressions.shell} (default {@code bash}), as for {@link RegressionIT}.</p>
  */
 public class ReleaseJarsIT {
+    /**
+     * The names of the jars that no release may have: those with {@code xtext}, {@code xtend}, {@code antlr} or
+     *   {@code guice} in the name, and the jars of EvoAl's languages for Xtext, which are
+     *   {@code de.evoal.languages.<language>.dsl} and {@code de.evoal.languages.utils}. Other libraries that
+     *   Xtext needs, e.g. Guava, are not covered.
+     */
+    private static final Pattern JAR_OF_XTEXT
+            = Pattern.compile(".*(xtext|xtend|antlr|guice).*\\.jar"
+                              + "|de\\.evoal\\.languages\\.([^.]+\\.dsl|utils)-.*\\.jar");
+
     /**
      * The sources of the files in the {@code index.json} of an export.
      */
@@ -272,6 +284,28 @@ public class ReleaseJarsIT {
 
             // then
             Assertions.assertEquals(withHome, withJars);
+        }
+    }
+
+    @Nested
+    @DisplayName("given the jars of the release")
+    public class GivenTheJarsOfTheRelease {
+        @Test
+        public void noneIsAJarOfXtext() throws IOException {
+            // when
+            final List<String> jars;
+            try(Stream<Path> files = Files.walk(release)) {
+                jars = files.map(file -> file.getFileName().toString())
+                            .filter(name -> name.endsWith(".jar"))
+                            .toList();
+            }
+
+            // then
+            final List<String> jarsOfXtext = jars.stream()
+                                                 .filter(name -> JAR_OF_XTEXT.matcher(name).matches())
+                                                 .toList();
+            Assertions.assertFalse(jars.isEmpty());
+            Assertions.assertEquals(List.of(), jarsOfXtext);
         }
     }
 }

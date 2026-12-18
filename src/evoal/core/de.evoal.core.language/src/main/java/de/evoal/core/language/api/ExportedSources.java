@@ -42,7 +42,7 @@ public final class ExportedSources {
     /**
      * @param resource A resource of an export.
      * @return The resources of the files that its imports name, in the order of the imports, or nothing if
-     *   the resource does not come from an export, e.g. a file that Xtext parsed in a test.
+     *   the resource does not come from an export, e.g. a resource that a test creates.
      */
     public static Optional<List<Resource>> importsOf(final @NonNull Resource resource) {
         final Adapter adapter = EcoreUtil.getAdapter(resource.eAdapters(), ImportedResources.class);

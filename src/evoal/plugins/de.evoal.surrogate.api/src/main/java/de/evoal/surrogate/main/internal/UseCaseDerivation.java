@@ -23,7 +23,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import java.util.ArrayList;
@@ -91,7 +90,7 @@ public class UseCaseDerivation {
     private final static String OUTPUT_FEATURES = "output-features";
 
     /**
-     * For loading definition modules that the MLL file does not import.
+     * Looks up the DL modules of the default use cases.
      */
     private final DefinitionModuleLoader loader;
 
@@ -161,10 +160,9 @@ public class UseCaseDerivation {
      */
     private Block defaultLearning(final MachineLearningModule module) {
         log.info("Adding the default learning use case.");
-        final DefinitionModule surrogatePipeline = findDefinitionModule(module, SURROGATE_PIPELINE);
+        final DefinitionModule surrogatePipeline = findDefinitionModule(SURROGATE_PIPELINE);
 
-        return useCase(module,
-                       concreteStep(findType(surrogatePipeline, TRAINING_DATA_LOADER)),
+        return useCase(concreteStep(findType(surrogatePipeline, TRAINING_DATA_LOADER)),
                        pipelineStep(module.getValidation()),
                        assessmentStep(surrogatePipeline, GoodnessOfFit.TRAINING),
                        pipelineStep(module.getPreparation()),
@@ -191,7 +189,7 @@ public class UseCaseDerivation {
      */
     private PipelineDefinition defaultPredicting(final MachineLearningModule module) {
         log.info("Adding the default predicting use case.");
-        final DefinitionModule surrogatePipeline = findDefinitionModule(module, SURROGATE_PIPELINE);
+        final DefinitionModule surrogatePipeline = findDefinitionModule(SURROGATE_PIPELINE);
 
         final PipelineDefinition predicting = GeneratorFactory.eINSTANCE.createPipelineDefinition();
         predicting.setName("predicting");
@@ -216,10 +214,9 @@ public class UseCaseDerivation {
      */
     private Block defaultTesting(final MachineLearningModule module) {
         log.info("Adding the default testing use case for the test data {}.", module.getTask().getTestingData());
-        final DefinitionModule surrogatePipeline = findDefinitionModule(module, SURROGATE_PIPELINE);
+        final DefinitionModule surrogatePipeline = findDefinitionModule(SURROGATE_PIPELINE);
 
-        return useCase(module,
-                       concreteStep(findType(surrogatePipeline, TEST_DATA_LOADER)),
+        return useCase(concreteStep(findType(surrogatePipeline, TEST_DATA_LOADER)),
                        pipelineStep(module.getValidation()),
                        assessmentStep(surrogatePipeline, GoodnessOfFit.TEST));
     }
@@ -237,7 +234,7 @@ public class UseCaseDerivation {
     private Block defaultResampling(final MachineLearningModule module) {
         log.info("Adding the default resampling use case for the schemes {}.",
                  module.getTask().getResampling().stream().map(scheme -> scheme.getDefinition().getName()).toList());
-        final DefinitionModule surrogatePipeline = findDefinitionModule(module, SURROGATE_PIPELINE);
+        final DefinitionModule surrogatePipeline = findDefinitionModule(SURROGATE_PIPELINE);
 
         final Block block = ExecutionFactory.eINSTANCE.createBlock();
         for(final Instance scheme : module.getTask().getResampling()) {
@@ -366,9 +363,9 @@ public class UseCaseDerivation {
     /**
      * Builds {@code 'execute'([steps]); 'gof-calculator'(); 'store-model'();}.
      */
-    private Block useCase(final MachineLearningModule module, final Expression... steps) {
-        final DefinitionModule pipelineBase = findDefinitionModule(module, PIPELINE_BASE);
-        final DefinitionModule surrogatePipeline = findDefinitionModule(module, SURROGATE_PIPELINE);
+    private Block useCase(final Expression... steps) {
+        final DefinitionModule pipelineBase = findDefinitionModule(PIPELINE_BASE);
+        final DefinitionModule surrogatePipeline = findDefinitionModule(SURROGATE_PIPELINE);
 
         final ArrayExpression array = exprFactory.createArrayExpression();
         array.getValues().addAll(List.of(steps));
@@ -690,22 +687,16 @@ public class UseCaseDerivation {
     }
 
     /**
-     * Finds a DL module among the modules that the MLL file imports, or loads it from the class
-     *   path.
+     * @param name The qualified name of a DL module.
+     * @return The module of the file that the name stands for. If the MLL file imports this file, the module
+     *   is the imported one, so that the derived use cases refer to the same objects as the written ones. A
+     *   module of another file that declares the name is not taken.
      */
-    private DefinitionModule findDefinitionModule(final MachineLearningModule module, final String name) {
-        if(module.eResource() != null && module.eResource().getResourceSet() != null) {
-            for(final Resource resource : module.eResource().getResourceSet().getResources()) {
-                if(!resource.getContents().isEmpty()
-                        && resource.getContents().get(0) instanceof DefinitionModule definitions
-                        && name.equals(definitions.getName())) {
-                    return definitions;
-                }
-            }
-        }
+    private DefinitionModule findDefinitionModule(final String name) {
+        final String path = name.replace('.', '/');
+        final URI uri = URI.createURI("classpath:/" + path + ".dl");
 
-        log.info("Loading DL module '{}' for the default use cases.", name);
-        return loader.load(URI.createURI("classpath:/" + name.replace('.', '/') + ".dl"));
+        return loader.load(uri);
     }
 
     private static ClassDefinition findType(final DefinitionModule module, final String name) {

@@ -366,6 +366,72 @@ public class EvoalLangTest {
     }
 
     @Nested
+    @DisplayName("given folders with a file of the same path")
+    class FileInSeveralFolders {
+        private static final String FILE = "de/evoal/test/base.dl";
+
+        private Path moduleFolder;
+
+        private Path searchPathFolder;
+
+        private EvoalLang tool;
+
+        @Test
+        void aFolderWithThePathOfTheFileIsNotTaken() throws IOException {
+            // given
+            final Path other = Files.createDirectories(folder.resolve("other"));
+            Files.createDirectories(other.resolve(FILE));
+            final List<String> searchPath = List.of(other.toString(), searchPathFolder.toString());
+
+            // when
+            final Optional<Path> found = tool.findInFolders(FILE, searchPath);
+
+            // then
+            Assertions.assertEquals(Optional.of(searchPathFolder.resolve(FILE)), found);
+        }
+
+        @BeforeEach
+        void setUp() throws IOException {
+            moduleFolder = folder.resolve("classes");
+            searchPathFolder = folder.resolve("search-path");
+            writeFile(moduleFolder, FILE);
+            writeFile(searchPathFolder, FILE);
+            tool = new EvoalLang(folder, List.of(), List.of(moduleFolder));
+        }
+
+        @Test
+        void theFolderOfTheSearchPathComesBeforeTheOneOfTheModulePath() {
+            // when
+            final Optional<Path> withSearchPath = tool.findInFolders(FILE, List.of(searchPathFolder.toString()));
+            final Optional<Path> withoutSearchPath = tool.findInFolders(FILE, List.of());
+            final Optional<Path> missing = tool.findInFolders("de/evoal/test/other.dl", List.of());
+
+            // then
+            Assertions.assertEquals(Optional.of(searchPathFolder.resolve(FILE)), withSearchPath);
+            Assertions.assertEquals(Optional.of(moduleFolder.resolve(FILE)), withoutSearchPath);
+            Assertions.assertEquals(Optional.empty(), missing);
+        }
+
+        @Test
+        void theWorkingFolderComesFirst() throws IOException {
+            // given: a file that the working folder of the test has
+            writeFile(searchPathFolder, "pom.xml");
+
+            // when
+            final Optional<Path> found = tool.findInFolders("pom.xml", List.of(searchPathFolder.toString()));
+
+            // then
+            Assertions.assertEquals(Optional.of(Path.of("pom.xml").toAbsolutePath()), found);
+        }
+
+        private static void writeFile(final Path folder, final String path) throws IOException {
+            final Path file = folder.resolve(path);
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, "");
+        }
+    }
+
+    @Nested
     @DisplayName("given the value of core:search-path")
     class SearchPathValue {
         @Test

@@ -3,11 +3,11 @@ package de.evoal.core.api.dynamic;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -21,6 +21,7 @@ import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -28,7 +29,6 @@ import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.Diagnostician;
 import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.xtext.EcoreUtil2;
 
 import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
@@ -280,9 +280,12 @@ public class EClassProvider {
             return pipelineSteps;
         }
 
-        final List<Step> statementSteps = EcoreUtil2.getAllContentsOfType(body, Step.class);
+        final Iterable<EObject> statementContents = body::eAllContents;
+        final Stream<Step> statementSteps = StreamSupport.stream(statementContents.spliterator(), false)
+                                                         .filter(Step.class::isInstance)
+                                                         .map(Step.class::cast);
 
-        return Stream.concat(pipelineSteps, statementSteps.stream());
+        return Stream.concat(pipelineSteps, statementSteps);
     }
 
     private static Stream<TypeDefinitionReference> toUsedDataStream(final Step step) {

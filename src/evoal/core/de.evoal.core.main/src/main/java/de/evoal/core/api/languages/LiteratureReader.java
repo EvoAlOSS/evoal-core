@@ -17,8 +17,8 @@ import de.evoal.languages.v202704.base.expressions.StringLiteral;
 
 /**
  * Reads the DL annotation {@code @Literature} of a DL type or declaration ({@code def}): the
- *   BibTeX keys of its sources. It needs no CDI container, so the build check of the credits
- *   uses it as well.
+ *   BibTeX keys of its sources. It reads the models of a run. The build check of the credits, which
+ *   has no models, reads the text of the DL files instead.
  */
 public final class LiteratureReader {
     /**
