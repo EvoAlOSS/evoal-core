@@ -29,6 +29,8 @@ RUN apt-get update \
 #   -DskipITs also leaves out the release that the regressions run against
 #   (execution create-release of de.evoal.releng.regressions), which needs the
 #   bundle of evoal-lang and Node.js that the build context does not have.
+#   The unit tests that read DSL files need both as well (EVOAL_LANG_HOME, which
+#   the jobs of the pipeline set) and fail here at once without them.
 #   Test failures are ignored, only the dependencies matter. The EvoAl
 #   artifacts are removed, the pipeline builds or downloads them.
 # mvn runs under tini as subreaper (-s): Kaniko's PID 1 reaps no orphans, so a

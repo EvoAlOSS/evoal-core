@@ -92,6 +92,8 @@ public class LauncherIT {
         final ProcessBuilder builder = new ProcessBuilder(command);
         builder.environment().remove("EVOAL_HOME");
         builder.environment().remove("EVOAL_DEBUG");
+        // set for the unit tests, but the release is tested with its own evoal-lang and Node.js
+        builder.environment().remove("EVOAL_LANG_HOME");
         builder.environment().remove("EVOAL_VM");
         builder.environment().remove("EVOAL_LOGGING");
         builder.redirectErrorStream(true);

@@ -134,9 +134,10 @@ that train or evaluate such models either compare with a tolerance (e.g.
 `expected/` if their results differ by more (e.g. `surrogate.adaption-training`, whose SVR
 keeps a different number of support vectors on another platform).
 
-`ci/regressions-in-docker.sh [--update] [--examples]` does the same in the
-EvoAl CI image, e.g., to reproduce a pipeline failure. It needs the same bundle, and the
-Node.js of the image's platform: `ci/download-node.sh node-downloads linux-x86_64`.
+`ci/regressions-in-docker.sh [--update] [--examples] [--reuse-evoal-lang]` does the same in the
+EvoAl CI image, e.g., to reproduce a pipeline failure. It builds the bundle itself and needs the
+Node.js of the image's platform: `ci/download-node.sh node-downloads linux-x86_64`. With
+`--reuse-evoal-lang` it takes the bundle of an earlier call, e.g. offline.
 
 The references do not depend on the number of threads either (see "Parallel evaluation"
 in the README of `de.evoal.optimisation.api`). They are created with one thread; the pipeline checks them

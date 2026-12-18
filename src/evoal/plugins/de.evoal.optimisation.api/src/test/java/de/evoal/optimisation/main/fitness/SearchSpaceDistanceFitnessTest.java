@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.StreamSupport;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,7 +25,6 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
-import org.eclipse.xtext.EcoreUtil2;
 
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.utils.AttributeHelper;
@@ -193,13 +193,16 @@ public class SearchSpaceDistanceFitnessTest {
         private Object literal(final String qualifiedName) {
             final String[] names = qualifiedName.split("\\.");
 
-            return EcoreUtil2.eAllOfType(enums.module, EnumDefinition.class)
-                             .stream()
-                             .filter(definition -> names[0].equals(definition.getName()))
-                             .flatMap(definition -> definition.getLiterals().stream())
-                             .filter(literal -> names[1].equals(literal.getName()))
-                             .findFirst()
-                             .orElseThrow();
+            final Iterable<EObject> contents = enums.module::eAllContents;
+
+            return StreamSupport.stream(contents.spliterator(), false)
+                                .filter(EnumDefinition.class::isInstance)
+                                .map(EnumDefinition.class::cast)
+                                .filter(definition -> names[0].equals(definition.getName()))
+                                .flatMap(definition -> definition.getLiterals().stream())
+                                .filter(literal -> names[1].equals(literal.getName()))
+                                .findFirst()
+                                .orElseThrow();
         }
 
         private void map(final EStructuralFeature input, final String output, final Object target) {

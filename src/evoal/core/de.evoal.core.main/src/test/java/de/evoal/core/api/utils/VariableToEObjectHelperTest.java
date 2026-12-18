@@ -1,6 +1,7 @@
 package de.evoal.core.api.utils;
 
 import java.util.List;
+import java.util.stream.StreamSupport;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -10,7 +11,6 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
-import org.eclipse.xtext.EcoreUtil2;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -164,13 +164,16 @@ public class VariableToEObjectHelperTest {
         private final EStructuralFeature c = space.find("c").orElseThrow();
 
         private Object literal(final String enumName, final String name) {
-            return EcoreUtil2.eAllOfType(module, EnumDefinition.class)
-                             .stream()
-                             .filter(definition -> enumName.equals(definition.getName()))
-                             .flatMap(definition -> definition.getLiterals().stream())
-                             .filter(literal -> name.equals(literal.getName()))
-                             .findFirst()
-                             .orElseThrow();
+            final Iterable<EObject> contents = module::eAllContents;
+
+            return StreamSupport.stream(contents.spliterator(), false)
+                                .filter(EnumDefinition.class::isInstance)
+                                .map(EnumDefinition.class::cast)
+                                .filter(definition -> enumName.equals(definition.getName()))
+                                .flatMap(definition -> definition.getLiterals().stream())
+                                .filter(literal -> name.equals(literal.getName()))
+                                .findFirst()
+                                .orElseThrow();
         }
 
         @Test

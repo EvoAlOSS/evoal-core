@@ -12,9 +12,9 @@ SLF4J (`slf4j-api`), and Lombok while it compiles, no CDI and no Xtext. A releas
 | `de.evoal.core.language.api` | `ExportedModels`, `ExportedSources` | every module |
 | `de.evoal.core.language.main` | `EvoalLang`, `EvoalLangException` | core.main and core.junit |
 
-core.junit uses `de.evoal.core.language.main` from a later step of #428 on, when its tests get their
-models from evoal-lang. Until then it does not read the module. javac warns "module not found" for
-both targets of the export, as core.main and core.junit compile after core.language.
+core.junit reads the DSL files of the unit tests with both packages (`LanguageHelper`). javac warns
+"module not found" for both targets of the export, as core.main and core.junit compile after
+core.language.
 
 ## The tool: `EvoalLang`
 

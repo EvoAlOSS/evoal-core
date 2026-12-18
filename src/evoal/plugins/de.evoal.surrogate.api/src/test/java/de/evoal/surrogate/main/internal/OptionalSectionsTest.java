@@ -254,7 +254,7 @@ public class OptionalSectionsTest {
 
             // when
             final MachineLearningModule testModule = LanguageHelper.parse("test.mll", text);
-            // a run loads the file through evoal-lang, the test parses it with Xtext until Xtext goes (W10)
+            // loaded through evoal-lang, as a run loads the file
             final MachineLearningModule evoalModule = LanguageHelper.loadFromFile(file);
 
             // then

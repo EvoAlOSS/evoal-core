@@ -8,8 +8,8 @@ cannot put both jars on the module path. EvoAl therefore uses its own merged jar
 - `core.main/pom.xml` depends on the merged jar and does not copy the util jar into the release
   (`excludeArtifactIds`); `credits.json` names the util jar under `contains` of the library.
 - The merged jar is served by the package registry `custom-xtext` of the project (repository
-  `evoal-common-artifacts` in `src/evoal/pom.xml`). The languages build and `core.junit` use the
-  official jars from Maven Central.
+  `evoal-common-artifacts` in `src/evoal/pom.xml`). The languages build uses the official jars
+  from Maven Central.
 - **Version scheme:** the merged jar of the official version `a.b.c` has the version
   `a.b.(c+1)`, e.g. 2.41.1 for 2.41.0.
 

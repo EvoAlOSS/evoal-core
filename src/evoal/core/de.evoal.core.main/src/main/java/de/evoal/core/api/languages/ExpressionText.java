@@ -21,8 +21,8 @@ public final class ExpressionText {
      * @param element A parsed element, e.g., an expression.
      * @return The element as written in its file, without comments and with the parentheses
      *   around it: the text of the export of {@code evoal-lang} ({@link ExportedSources#textOf}), or
-     *   the text of Xtext's node model for a model that Xtext parsed, e.g. in a test, or its
-     *   {@code toString()} if the element has neither.
+     *   the text of Xtext's node model for a model that Xtext parsed, or its {@code toString()} if
+     *   the element has neither.
      */
     public static String of(final @NonNull EObject element) {
         final Optional<String> exported = ExportedSources.textOf(element);

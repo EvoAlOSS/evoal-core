@@ -807,15 +807,23 @@ only the language server and `evoal-lang` are bundled.
 
 CI runs these steps in the job `languages-ts:build` of the branch and merge request pipelines that
 change `src/languages-ts`, the `.ecore` files of `de.evoal.languages.models`, the DSL files of
-`src/evoal` (`src/evoal/**/*.{dl,ddl,ol,generator,mll}`), the licence texts of core.main, against
-which the bundle checks the licences of the npm packages, or `.gitlab-ci.yml`. There it also runs
-`npm run check-packages`. On `develop`, `release` and tags, the job builds and bundles without lint
-and tests (`LANGUAGES_TS_TESTS=false`), since the merge request tested the same tree. The job sets
+`src/evoal` (`src/evoal/**/*.{dl,ddl,ol,generator,mll}`), the exported models of its tests
+(`src/evoal/**/exported/`) or the script that writes them (`ci/export-test-models.sh`), the licence
+texts of core.main, against which the bundle checks the licences of the npm packages, or
+`.gitlab-ci.yml`. There it also runs `npm run check-packages`. In every other branch and merge request
+pipeline, the job builds and bundles without lint and tests (`LANGUAGES_TS_TESTS=false`), since the
+unit tests of `src/evoal` read their DSL files through the bundled `evoal-lang` and the regressions
+run on a release with it. On `develop`, `release` and tags, it also leaves out lint and tests, since
+the merge request tested the same tree. The job sets
 `EVOAL_SERVER_VERSION` to the Maven version of the pipeline. Its artifacts are the built packages
 (`language/out`, `language/syntaxes`, `language-node/out` and `models/out`), with the language
 server and its SBOM:
 
 - `languages-ts:publish` publishes the packages (see "Publishing").
+
+- `evoal:unit`, `evoal:regressions` and `evoal:release-check` run the unit tests of `src/evoal` with
+  `evoal-lang` and the Node.js of `ci/download-node.sh` (`EVOAL_LANG_HOME`, `.evoal-lang-home` in
+  `.gitlab-ci.yml`), and the last two also run the regressions on a release that contains both.
 
 - `evoal:release` downloads the Node.js of the packages (`ci/download-node.sh`, see
   `ci/node/README.md`) and runs `ci/create-release.sh --with-language-server`, which copies the
@@ -825,8 +833,8 @@ server and its SBOM:
   the release. `ci/create-and-upload-release.sh` adds the executable of Node.js of each platform
   and checks an example with `evoal-lang.sh` of the package of the machine's own platform
   (`linux-x86_64` in the job). The Maven build of the
-  regressions runs the script without the option and leaves the server, `evoal-lang` and Node.js
-  out. On `develop`, right after the Maven deploy, `ci/upload-evoal-lang.sh` zips
+  regressions runs the script with `--with-node`, so its release contains the server, `evoal-lang` and
+  the Node.js of the job. On `develop`, right after the Maven deploy, `ci/upload-evoal-lang.sh` zips
   `language-server/` with its SBOM, the licence of EvoAl and `evoal-develop.txt` (commit, Maven
   version and pipeline) and uploads the zip to the generic package registry of core as
   `evoal-develop/develop/evoal-lang.zip`, where the integration tests of `evoal-benchmark-suites`

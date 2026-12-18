@@ -19,74 +19,20 @@
             <version>${slf4j.api.version}</version>
         </dependency>
 
+        <!-- evoal-lang and the reader of its exports, which return EMF resources of the language models -->
         <dependency>
-            <groupId>org.eclipse.xtext</groupId>
-            <artifactId>org.eclipse.xtext</artifactId>
-            <version>${xtext.version}</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.antlr</groupId>
-            <artifactId>antlr-runtime</artifactId>
+            <groupId>de.evoal</groupId>
+            <artifactId>core.language</artifactId>
+            <version>${project.version}</version>
             <scope>compile</scope>
         </dependency>
 
-        <!-- DSL dependencies -->
+        <!-- the metamodels of the languages, whose objects the helper returns -->
         <dependency>
             <groupId>de.evoal.languages</groupId>
             <artifactId>de.evoal.languages.models</artifactId>
             <version>${evoal.languages.version}</version>
             <scope>compile</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.ddl.dsl</artifactId>
-            <version>${evoal.languages.version}</version>
-            <scope>compile</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.dl.dsl</artifactId>
-            <version>${evoal.languages.version}</version>
-            <scope>compile</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.base.dsl</artifactId>
-            <version>${evoal.languages.version}</version>
-            <scope>compile</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.mll.dsl</artifactId>
-            <version>${evoal.languages.version}</version>
-            <scope>compile</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.ol.dsl</artifactId>
-            <version>${evoal.languages.version}</version>
-            <scope>compile</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.generator.dsl</artifactId>
-            <version>${evoal.languages.version}</version>
-            <scope>compile</scope>
-        </dependency>
-
-        <!-- the Xtext set-ups of the languages need it at run time, their poms do not declare it -->
-        <dependency>
-            <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.utils</artifactId>
-            <version>${evoal.languages.version}</version>
-            <scope>runtime</scope>
         </dependency>
 
         <!-- Test dependencies -->

@@ -14,8 +14,8 @@
 
 
     <modules>
-        <module>de.evoal.core.junit</module>
         <module>de.evoal.core.language</module>
+        <module>de.evoal.core.junit</module>
         <module>de.evoal.core.main</module>
         <module>de.evoal.releng.jacoco</module>
         <module>de.evoal.releng.regressions</module>

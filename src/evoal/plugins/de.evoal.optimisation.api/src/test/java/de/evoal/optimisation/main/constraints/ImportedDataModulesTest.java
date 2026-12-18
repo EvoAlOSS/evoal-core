@@ -10,8 +10,10 @@ import java.util.Spliterators;
 import java.util.stream.StreamSupport;
 
 import org.eclipse.emf.common.util.EList;
+import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.resource.impl.ResourceImpl;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
@@ -19,7 +21,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.core.language.api.ExportedModels;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Call;
@@ -135,14 +136,22 @@ public class ImportedDataModulesTest {
         }
     }
 
+    /**
+     * A copy of an exported module in a resource of its own: the copy has no list of the files of its imports,
+     *   which only {@link ExportedModels} attaches to the resources of an export.
+     */
     @Nested
-    @DisplayName("given an OL module that Xtext parsed")
-    class ParsedByXtext {
+    @DisplayName("given an OL module that does not come from an export")
+    class ModuleNotFromAnExport {
         @Test
         public void theFilesOfItsImportsAreUnknown() {
             // given
-            final OptimisationModule module = LanguageHelper.loadFromClasspath(
-                    "de/evoal/optimisation/test/imported/problem.ol");
+            final ProblemInstance exportedProblem = problemOf("problem");
+            final EObject exportedModule = EcoreUtil.getRootContainer(exportedProblem);
+            final OptimisationModule module = (OptimisationModule) EcoreUtil.copy(exportedModule);
+            final URI uri = URI.createURI("problem.ol");
+            final Resource resource = new ResourceImpl(uri);
+            resource.getContents().add(module);
 
             // when
             final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,

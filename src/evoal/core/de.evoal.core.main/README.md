@@ -126,8 +126,11 @@ checkers of the constraint annotations, the credits, the writer of the record of
 
 ## Tests
 
-The unit tests cover the API. They need no Node.js: the loaders read exported folders that are
-checked in (`src/test/resources/**/exported/`, made with `ci/export-test-models.sh`, see
+The unit tests cover the API. They read their DSL files through `evoal-lang` with `LanguageHelper`
+of core.junit, so they need the environment variable `EVOAL_LANG_HOME`, which
+`ci/setup-evoal-lang.sh <folder>` fills (README of core.junit, "Running the tests"). The tests of
+the loaders need no Node.js: they read exported folders that are checked in
+(`src/test/resources/**/exported/`, made with `ci/export-test-models.sh`, see
 `ci/export-test-models.md`), and `ModuleLoaderBaseTest` and `DefinitionModulesTest` start a stub of
 `node` (`StubTool`). The tests of `EvoalLang` and `ExportedModels` are in core.language.
 `de.evoal.releng.regressions` runs the regressions and examples against a release with `evoal-lang`

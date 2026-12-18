@@ -25,6 +25,11 @@ xtend-gen
 /node-downloads/
 # the zip of the language server and evoal-lang (ci/upload-evoal-lang.sh)
 /evoal-lang.zip
+# Node.js and evoal-lang of the unit tests (EVOAL_LANG_HOME, .evoal-lang-home in .gitlab-ci.yml, or
+#   ci/setup-evoal-lang.sh evoal-lang)
+/evoal-lang/
+# Node.js of linux-x86_64 and evoal-lang of the unit tests in the container of ci/regressions-in-docker.sh
+/evoal-lang-docker/
 # SBOM reports for the dependency scanning (ci/create-sbom-reports.sh)
 gl-sbom-*.cdx.json
 # local development container configuration

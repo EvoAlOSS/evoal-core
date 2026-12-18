@@ -55,7 +55,7 @@ public class SiUnitsTest {
                 }
                 """);
 
-        // a run loads it through evoal-lang, the test parses it with Xtext until Xtext goes (W10)
+        // loaded through evoal-lang, as a run loads it
         module = LanguageHelper.loadFromFile(file);
     }
 

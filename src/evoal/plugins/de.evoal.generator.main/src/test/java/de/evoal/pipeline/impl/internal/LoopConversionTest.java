@@ -44,7 +44,7 @@ public class LoopConversionTest {
 
         final ResourceSet resourceSet = module.eResource().getResourceSet();
         final GeneratorDSLConverter converter = new GeneratorDSLConverter(space, transformer,
-                                                                          XtextDefinitions.in(resourceSet));
+                                                                          LoadedDefinitions.in(resourceSet));
 
         return converter.convert(module);
     }

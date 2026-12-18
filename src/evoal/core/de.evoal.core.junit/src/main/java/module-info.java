@@ -1,6 +1,6 @@
 /**
- * Helpers for the unit tests of EvoAl and its plugins: loading and parsing DSL files
- *   ({@code de.evoal.core.junit.dsl.LanguageHelper}) and copying test resources
+ * Helpers for the unit tests of EvoAl and its plugins: loading and parsing DSL files through
+ *   {@code evoal-lang} ({@code de.evoal.core.junit.dsl.LanguageHelper}) and copying test resources
  *   ({@code de.evoal.core.junit.resources.ResourceUtils}). Plugins use the module in test scope.
  */
 module de.evoal.core.junit {
@@ -8,21 +8,15 @@ module de.evoal.core.junit {
     requires static lombok;
     requires org.slf4j;
 
-    // EMF and Xtext: the helper returns EMF objects, so its users read EMF as well
-    requires com.google.guice;
+    // EMF: the helper returns EMF objects, so its users read EMF as well
     requires org.eclipse.emf.common;
     requires transitive org.eclipse.emf.ecore;
-    requires org.eclipse.xtext;
 
-    // the metamodels of the languages, registered before parsing
+    // the metamodels of the languages, whose objects the helper returns
     requires de.evoal.languages.models;
 
-    // the Xtext set-ups of the languages
-    requires de.evoal.languages.ddl.dsl;
-    requires de.evoal.languages.dl.dsl;
-    requires de.evoal.languages.generator.dsl;
-    requires de.evoal.languages.mll.dsl;
-    requires de.evoal.languages.ol.dsl;
+    // evoal-lang and the reader of its exports
+    requires de.evoal.core.language;
 
     exports de.evoal.core.junit.dsl;
     exports de.evoal.core.junit.resources;

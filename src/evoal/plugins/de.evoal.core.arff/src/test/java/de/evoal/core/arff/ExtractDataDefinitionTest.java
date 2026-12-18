@@ -147,7 +147,7 @@ public class ExtractDataDefinitionTest {
             final Path ddl = folder.resolve("flags.ddl");
             Files.writeString(ddl, ddlText);
 
-            // when: a run loads the file through evoal-lang, the test parses it with Xtext until Xtext goes (W10)
+            // when: loaded through evoal-lang, as a run loads it
             final DataDescriptionModule model = LanguageHelper.loadFromFile(ddl);
             final EClass eClass = new EClassProvider().eClassFor(model);
             final Space space = new Space(eClass);

@@ -5,12 +5,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.StreamSupport;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceImpl;
-import org.eclipse.xtext.EcoreUtil2;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -154,7 +154,12 @@ public class LanguageModelXmiTest {
             final EObject loaded = roundTrip(module);
 
             // then
-            final NumberLiteral number = EcoreUtil2.eAllOfType(loaded, NumberLiteral.class).getFirst();
+            final Iterable<EObject> contents = loaded::eAllContents;
+            final NumberLiteral number = StreamSupport.stream(contents.spliterator(), false)
+                                                      .filter(NumberLiteral.class::isInstance)
+                                                      .map(NumberLiteral.class::cast)
+                                                      .findFirst()
+                                                      .orElseThrow();
             final SiPrefix loadedPrefix = number.getPrefix();
             Assertions.assertEquals(prefix, loadedPrefix);
         }

@@ -3,10 +3,12 @@ package de.evoal.core.api.languages;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.StreamSupport;
 
 import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.xtext.EcoreUtil2;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -117,7 +119,12 @@ public class EnumDataTest {
 
             // then
             final EnumDataDescription data = (EnumDataDescription) module.getDescriptions().getFirst();
-            final EnumDefinition colour = EcoreUtil2.eAllOfType(module, EnumDefinition.class).getFirst();
+            final Iterable<EObject> contents = module::eAllContents;
+            final EnumDefinition colour = StreamSupport.stream(contents.spliterator(), false)
+                                                       .filter(EnumDefinition.class::isInstance)
+                                                       .map(EnumDefinition.class::cast)
+                                                       .findFirst()
+                                                       .orElseThrow();
             Assertions.assertSame(colour, data.getType());
         }
     }
@@ -141,7 +148,7 @@ public class EnumDataTest {
         /** Evaluates the expression on a row. A value that is {@code null} is missing. */
         private static Object evaluate(final String expression, final String c, final String d, final String s) {
             final Expression parsed = parseExpression(expression);
-            final DataDescriptionModule module = EcoreUtil2.getContainerOfType(parsed, DataDescriptionModule.class);
+            final DataDescriptionModule module = (DataDescriptionModule) EcoreUtil.getRootContainer(parsed);
             final EClassProvider classes = new EClassProvider(new DynamicEClassProvider());
             final Space space = new Space(classes.eClassFor(module));
             final Map<DataDescription, EStructuralFeature> features = new EAnnotationHelper().featuresOf(space);

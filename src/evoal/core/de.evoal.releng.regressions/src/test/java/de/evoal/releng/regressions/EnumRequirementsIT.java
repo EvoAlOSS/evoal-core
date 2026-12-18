@@ -151,6 +151,8 @@ public class EnumRequirementsIT {
 
         final ProcessBuilder builder = new ProcessBuilder(command);
         builder.environment().put("EVOAL_HOME", release.toString());
+        // set for the unit tests, but the release is tested with its own evoal-lang and Node.js
+        builder.environment().remove("EVOAL_LANG_HOME");
         builder.redirectErrorStream(true);
 
         final Process process = builder.start();

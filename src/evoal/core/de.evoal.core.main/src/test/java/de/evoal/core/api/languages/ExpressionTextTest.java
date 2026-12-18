@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.core.language.api.ExportedModels;
-import de.evoal.core.language.api.ExportedSources;
 import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
 import de.evoal.languages.v202704.base.expressions.AddOrSubtractExpression;
 import de.evoal.languages.v202704.base.expressions.AndExpression;
@@ -153,31 +152,6 @@ public class ExpressionTextTest {
             Assertions.assertEquals("2 * 3 + 4 ^ 5", textOfSum);
             Assertions.assertEquals("2 * 3", textOfLeft);
             Assertions.assertEquals("4 ^ 5", textOfRight);
-        }
-    }
-
-    @Nested
-    @DisplayName("given an expression of an export of evoal-lang")
-    public class GivenAnExportedExpression {
-        @Test
-        public void theTextIsTheTextOfTheExportAlsoIfThereIsANodeModel() {
-            // given
-            final Expression expression = firstExpressionOf("""
-                    import "definitions" from 'de.evoal.core.constraints';
-
-                    module test {
-                        data:
-                            @UpperBoundary { 'boundary' := 1; }
-                            quotient real data 'x';
-                    }
-                    """);
-            ExportedSources.attach(expression, 3, "the exported text");
-
-            // when
-            final String text = ExpressionText.of(expression);
-
-            // then
-            Assertions.assertEquals("the exported text", text);
         }
     }
 

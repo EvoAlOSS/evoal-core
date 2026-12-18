@@ -24,7 +24,9 @@ closes the pull request with a link to the commit when it reaches this mirror.
 - Keep it to one change, with a short description of what it changes and why.
 - Run the unit tests and, if the change alters the behaviour or the outputs, the regressions and
   examples before (see [Getting Started](https://evoal.de/docs/developer/documentation/getting-started/)
-  in the developer documentation).
+  in the developer documentation). The unit tests need the environment variable `EVOAL_LANG_HOME`,
+  which `ci/setup-evoal-lang.sh --build <folder>` fills (see the
+  [README of core.junit](../src/evoal/core/de.evoal.core.junit/README.md)).
 - Follow the style of the code around your change.
 
 By contributing, you agree that your contribution is licensed under the Apache License 2.0, the

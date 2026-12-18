@@ -223,6 +223,8 @@ public final class RegressionRunner {
         environment.put("EVOAL_THREADS", Integer.toString(threads));
         environment.put("EVOAL_LOGGING", "WARN");
         environment.remove("EVOAL_DEBUG");
+        // set for the unit tests, but the release is tested with its own evoal-lang and Node.js
+        environment.remove("EVOAL_LANG_HOME");
         environment.remove("EVOAL_VM");
 
         final String vm = (agent + " " + vmOptions).strip();
