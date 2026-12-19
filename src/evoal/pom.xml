@@ -418,6 +418,11 @@ java.lang.StrictMath#hypot(double,double)
                         <artifactId>jacoco-maven-plugin</artifactId>
                         <version>${jacoco.version}</version>
                         <configuration>
+                            <!-- only the classes of EvoAl: the report covers no others, and instrumenting the
+                                 libraries as well makes every run slower -->
+                            <includes>
+                                <include>de/evoal/**</include>
+                            </includes>
                             <!-- the code that EMF generates from the models -->
                             <excludes>
                                 <exclude>de/evoal/languages/v202704/**</exclude>
