@@ -646,32 +646,33 @@ class of another model as its type (`Instance.definition` of expressions is `Cla
 definitions, `ConstantDefinition.value` of definitions is `Expression` of expressions), and that an
 object contained by an object of another model has it as its container.
 
-The 15 operations with a Java body in the `.ecore` files (the GenModel's `body`) have a TypeScript
+The 14 operations with a Java body in the `.ecore` files (the GenModel's `body`) have a TypeScript
 body next to it, in an annotation with the source `https://typemf.dev/generator` and the key
 `body`, and the data type `Number` of expressions has the TypeScript type `number` (key `type`). A
 change of a Java body needs the same change of the TypeScript body. The bodies use the generated
-API (`EList.find`, the enums, the type guards), and `ValueDefinitionReference.isEnumLiteralReference`
-imports `isLiteralDefinition` from `../definitions/util/DefinitionsTypeGuards.js` (annotation
-`https://typemf.dev/generator/import`), the folder of definitions in `package-imports`.
+API (`EList.find`, the enums).
+
 `IntegerLiteral.getValue` and `RealLiteral.getValue` scale exactly, as Java's `BigDecimal`: the SI
 prefix shifts the exponent of the decimal text of the literal, and `Number()` rounds once, so
-`100.0µ` is `1.0E-4` and not `9.999999999999999E-5`. In TypeScript, both return a `number`.
+`100.0µ` is `1.0E-4` and not `9.999999999999999E-5`. In TypeScript, both return a `number`, and both
+throw an error that names the literal if its SI prefix is unknown or its value is not finite. The
+Java body of `RealLiteral.getValue` returns an infinite value instead if only the scaling leaves the
+range of `double`, e.g. for `1.0E300Q`. Only a model built in code can have such a literal, since
+`evoal-lang` rejects it in a file.
 
 TypeMF falls back to the Java body, which does not compile, and writes the Java class of a data
 type without a `type`. `models/test/typemf-annotations.test.ts` fails when an operation has a
 Java body but no TypeScript body, or a data type has a Java class that TypeMF does not map but no
 TypeScript type. It reads the `.ecore` files with fast-xml-parser and does not import the generated
 code, so it also runs without a build: `npx vitest run --dir models/test typemf-annotations`.
-`models/test/operations.test.ts` tests each of the 15 operations with the values of its Java body.
+`models/test/operations.test.ts` tests each of the 14 operations with the values of its Java body,
+except where only the TypeScript body throws an error (see above).
 
-The `.ecore` files use two features of TypeMF that its README does not describe yet: the detail
+The `.ecore` files use a feature of TypeMF that its README does not describe yet: the detail
 `dispatch` of an overloaded operation, the condition on the parameters under which its body runs
-(`Instance.findAttribute` by a name or by an `AttributeDefinition`), and the annotation
-`https://typemf.dev/generator/import` on an operation, which imports a name for its body
-(`isLiteralDefinition` in `ValueDefinitionReference.isEnumLiteralReference`).
-`typemf-annotations.test.ts` fails when one of these operations has no TypeScript body, and
-`operations.test.ts` calls both overloads of `Instance.findAttribute` and
-`isEnumLiteralReference` through the generated code.
+(`Instance.findAttribute` by a name or by an `AttributeDefinition`).
+`typemf-annotations.test.ts` fails when one of the overloads has no TypeScript body, and
+`operations.test.ts` calls both of them through the generated code.
 
 ### A local build of TypeMF
 

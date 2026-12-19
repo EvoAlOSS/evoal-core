@@ -1,6 +1,8 @@
 /**
- * The 15 operations with a body in the `.ecore` files, with the values of their Java bodies, e.g. those
- *   of `LiteralValueTest` and `EnumDataTest` of core.main.
+ * The 14 operations with a body in the `.ecore` files, with the values of their Java bodies, e.g. those
+ *   of `LiteralValueTest` and `EnumDataTest` of core.main. The exception is a real literal whose scaled
+ *   value is beyond the range of double: its TypeScript body throws an error, its Java body returns an
+ *   infinite value.
  */
 import { describe, expect, test } from 'vitest';
 
@@ -126,6 +128,32 @@ describe('given a real literal', () => {
         expect(value).toThrow('Unknown SI prefix x of the real literal 2.5');
     });
 
+    test('whose scaled value is beyond the range of double, its value throws an error that names the literal', () => {
+        // given
+        const literal = expressionsFactory().createRealLiteral();
+        literal.setLiteral(1.0E300);
+        literal.setPrefix(expressions.SiPrefix.Quetta);
+
+        // when
+        const value = () => literal.getValue();
+
+        // then
+        expect(value).toThrow('The value of the real literal 1e+300 with the SI prefix Q is not finite');
+    });
+
+    test('whose scaled value is too close to zero for double, its value is 0', () => {
+        // given
+        const literal = expressionsFactory().createRealLiteral();
+        literal.setLiteral(1.0E-300);
+        literal.setPrefix(expressions.SiPrefix.Quecto);
+
+        // when
+        const actual = literal.getValue();
+
+        // then
+        expect(actual).toBe(0);
+    });
+
     test('of a value that is not finite, its value throws an error that names the literal', () => {
         // given
         const literal = expressionsFactory().createRealLiteral();
@@ -209,40 +237,6 @@ describe('given an instance', () => {
 
         // then
         expect(attribute).toBeUndefined();
-    });
-});
-
-// isEnumLiteralReference names an enum literal, but checks for a LiteralDefinition, of which
-//   ConstantDefinition is a subclass too
-describe('given a reference to a value definition', () => {
-    test.each([
-        ['an enum literal', () => definitionsFactory().createEnumLiteralDefinition()],
-        ['a constant', () => definitionsFactory().createConstantDefinition()]
-    ])('it refers to a literal definition if the definition is %s', (_name, definition) => {
-        // given
-        const reference = expressionsFactory().createValueDefinitionReference();
-        reference.setDefinition(definition());
-
-        // when
-        const literal = reference.isEnumLiteralReference();
-
-        // then
-        expect(literal).toBe(true);
-    });
-
-    test.each([
-        ['an attribute', () => definitionsFactory().createAttributeDefinition()],
-        ['no definition', () => undefined]
-    ])('it refers to no literal definition if the definition is %s', (_name, definition) => {
-        // given
-        const reference = expressionsFactory().createValueDefinitionReference();
-        reference.setDefinition(definition());
-
-        // when
-        const literal = reference.isEnumLiteralReference();
-
-        // then
-        expect(literal).toBe(false);
     });
 });
 

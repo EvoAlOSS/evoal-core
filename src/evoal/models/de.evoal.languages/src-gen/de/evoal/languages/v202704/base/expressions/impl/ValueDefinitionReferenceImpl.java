@@ -3,7 +3,6 @@
  */
 package de.evoal.languages.v202704.base.expressions.impl;
 
-import de.evoal.languages.v202704.base.definitions.LiteralDefinition;
 import de.evoal.languages.v202704.base.definitions.ValueDefinition;
 
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
@@ -105,17 +104,6 @@ public class ValueDefinitionReferenceImpl extends ValueReferenceImpl implements 
 		definition = newDefinition;
 		if (eNotificationRequired())
 			eNotify(new ENotificationImpl(this, Notification.SET, ExpressionsPackage.VALUE_DEFINITION_REFERENCE__DEFINITION, oldDefinition, definition));
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public boolean isEnumLiteralReference()
-	{
-		return this.getDefinition() instanceof LiteralDefinition;
 	}
 
 	/**

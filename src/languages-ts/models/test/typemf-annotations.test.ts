@@ -122,7 +122,7 @@ describe('given the .ecore files of the language models', () => {
             (classifier.eOperations ?? []).filter(operation => hasDetail(operation, GENMODEL, 'body'))));
 
         // then
-        expect(operations.length).toBeGreaterThanOrEqual(15);
+        expect(operations.length).toBeGreaterThanOrEqual(14);
     });
 });
 

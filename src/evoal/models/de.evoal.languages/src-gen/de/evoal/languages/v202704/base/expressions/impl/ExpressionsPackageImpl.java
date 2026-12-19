@@ -1405,8 +1405,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		initEClass(valueDefinitionReferenceEClass, ValueDefinitionReference.class, "ValueDefinitionReference", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getValueDefinitionReference_Definition(), theDefinitionsPackage.getValueDefinition(), null, "definition", null, 1, 1, ValueDefinitionReference.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
-		addEOperation(valueDefinitionReferenceEClass, ecorePackage.getEBoolean(), "isEnumLiteralReference", 1, 1, IS_UNIQUE, IS_ORDERED);
-
 		initEClass(typeDefinitionReferenceEClass, TypeDefinitionReference.class, "TypeDefinitionReference", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getTypeDefinitionReference_Definition(), theDefinitionsPackage.getTypeDefinition(), null, "definition", null, 0, 1, TypeDefinitionReference.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
@@ -1481,8 +1479,6 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		createCollectionAnnotations();
 		// https://typemf.dev/generator
 		createGeneratorAnnotations();
-		// https://typemf.dev/generator/import
-		createImportAnnotations();
 	}
 
 	/**
@@ -1595,6 +1591,7 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		   source,
 		   new String[]
 		   {
+			   "documentation", "The value of the literal scaled exactly by its SI prefix, e.g. 100.0\u00b5 is 1.0E-4. An unknown SI prefix or a value beyond the range of double, of the literal itself or after scaling, throws an Error that names the literal. A value too close to zero for double is 0.",
 			   "body", "// scale exactly as Java\'s BigDecimal: the prefix shifts the exponent of the shortest decimal text of the literal (as Double.toString) and Number() rounds once, e.g. 100.0\u00b5 is 1.0E-4 and not 9.999999999999999E-5\nconst prefix = getExpressionsPackageRef().getSiPrefix().getEEnumLiteralByLiteral(this.getPrefix());\nif(prefix === undefined) {\n  throw new Error(`Unknown SI prefix ${this.getPrefix()} of the real literal ${this.getLiteral()}`);\n}\nconst [mantissa, exponent = \'0\'] = String(this.getLiteral()).split(\'e\');\nconst value = Number(`${mantissa}e${Number(exponent) + prefix.getValue()}`);\nif(!Number.isFinite(value)) {\n  throw new Error(`The value of the real literal ${this.getLiteral()} with the SI prefix ${this.getPrefix()} is not finite`);\n}\nreturn value;"
 		   });
 		addAnnotation
@@ -1620,37 +1617,11 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 			   "dispatch", "typeof nameOrDefinition !== \'string\'"
 		   });
 		addAnnotation
-		  (valueDefinitionReferenceEClass.getEOperations().get(0),
-		   source,
-		   new String[]
-		   {
-			   "body", "return isLiteralDefinition(this.getDefinition());"
-		   });
-		addAnnotation
 		  (booleanLiteralEClass.getEOperations().get(0),
 		   source,
 		   new String[]
 		   {
 			   "body", "return this.isLiteral();"
-		   });
-	}
-
-	/**
-	 * Initializes the annotations for <b>https://typemf.dev/generator/import</b>.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	protected void createImportAnnotations()
-	{
-		String source = "https://typemf.dev/generator/import";
-		addAnnotation
-		  (valueDefinitionReferenceEClass.getEOperations().get(0),
-		   source,
-		   new String[]
-		   {
-			   "type", "isLiteralDefinition",
-			   "from", "../definitions/util/DefinitionsTypeGuards.js"
 		   });
 	}
 

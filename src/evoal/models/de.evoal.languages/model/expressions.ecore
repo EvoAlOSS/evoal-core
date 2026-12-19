@@ -180,6 +180,7 @@
         <details key="body" value="// scale exactly, e.g. 100.0&#xB5; is 1.0E-4 and not 9.999999999999999E-5&#xA;return java.math.BigDecimal.valueOf(literal).scaleByPowerOfTen(getPrefix().getValue()).doubleValue();&#xA;"/>
       </eAnnotations>
       <eAnnotations source="https://typemf.dev/generator">
+        <details key="documentation" value="The value of the literal scaled exactly by its SI prefix, e.g. 100.0&#xB5; is 1.0E-4. An unknown SI prefix or a value beyond the range of double, of the literal itself or after scaling, throws an Error that names the literal. A value too close to zero for double is 0."/>
         <details key="body" value="// scale exactly as Java's BigDecimal: the prefix shifts the exponent of the shortest decimal text of the literal (as Double.toString) and Number() rounds once, e.g. 100.0&#xB5; is 1.0E-4 and not 9.999999999999999E-5&#xA;const prefix = getExpressionsPackageRef().getSiPrefix().getEEnumLiteralByLiteral(this.getPrefix());&#xA;if(prefix === undefined) {&#xA;  throw new Error(`Unknown SI prefix ${this.getPrefix()} of the real literal ${this.getLiteral()}`);&#xA;}&#xA;const [mantissa, exponent = '0'] = String(this.getLiteral()).split('e');&#xA;const value = Number(`${mantissa}e${Number(exponent) + prefix.getValue()}`);&#xA;if(!Number.isFinite(value)) {&#xA;  throw new Error(`The value of the real literal ${this.getLiteral()} with the SI prefix ${this.getPrefix()} is not finite`);&#xA;}&#xA;return value;"/>
       </eAnnotations>
     </eOperations>
@@ -247,18 +248,6 @@
     </eStructuralFeatures>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="ValueDefinitionReference" eSuperTypes="#//ValueReference">
-    <eOperations name="isEnumLiteralReference" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean">
-      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="body" value="return this.getDefinition() instanceof &lt;%de.evoal.languages.v202704.base.definitions.LiteralDefinition%>;"/>
-      </eAnnotations>
-      <eAnnotations source="https://typemf.dev/generator">
-        <details key="body" value="return isLiteralDefinition(this.getDefinition());"/>
-      </eAnnotations>
-      <eAnnotations source="https://typemf.dev/generator/import">
-        <details key="type" value="isLiteralDefinition"/>
-        <details key="from" value="../definitions/util/DefinitionsTypeGuards.js"/>
-      </eAnnotations>
-    </eOperations>
     <eStructuralFeatures xsi:type="ecore:EReference" name="definition" lowerBound="1"
         eType="ecore:EClass definitions.ecore#//ValueDefinition"/>
   </eClassifiers>
