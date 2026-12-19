@@ -41,6 +41,9 @@
         <!-- further JVM options of the runs (EVOAL_VM), e.g. -XX:ActiveProcessorCount=2 -->
         <evoal.regressions.vm-options></evoal.regressions.vm-options>
 
+        <!-- true creates an AOT cache of the JDK in target/aot-cache first and starts every run from it -->
+        <evoal.regressions.aot-cache>false</evoal.regressions.aot-cache>
+
         <!-- true rewrites the references instead of comparing against them -->
         <evoal.regressions.update>false</evoal.regressions.update>
 
@@ -235,6 +238,7 @@
                         </executions>
                         <configuration>
                             <systemPropertyVariables>
+                                <evoal.regressions.aot-cache>${evoal.regressions.aot-cache}</evoal.regressions.aot-cache>
                                 <evoal.regressions.examples>${evoal.regressions.examples}</evoal.regressions.examples>
                                 <evoal.regressions.parallelism>${evoal.regressions.parallelism}</evoal.regressions.parallelism>
                                 <evoal.regressions.repetitions>${evoal.regressions.repetitions}</evoal.regressions.repetitions>

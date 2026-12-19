@@ -881,7 +881,13 @@ describe('given the language server', () => {
         await server.waitForLog(jarChanges(3));
         rmSync(folder.pathOf('real-jar-build/coffee'), { recursive: true });
         await filesChanged(server, FileChangeType.Deleted, 'real-jar-build/coffee');
-        const deleted = await server.waitForDiagnostics(uri, messages => messages.some(isNotFound));
+        // the reload before can already miss the deleted jar, the diagnostics of an edit come after both reloads
+        await server.connection.sendNotification(DidChangeTextDocumentNotification.type, {
+            textDocument: { uri, version: 2 },
+            contentChanges: [{ text: text.replace("'D'", "'E'") }]
+        });
+        const isOfEdit = (message: string) => message.includes("'E'");
+        const deleted = await server.waitForDiagnostics(uri, messages => messages.some(isOfEdit));
 
         // then
         expect(before[0]).toMatch(/'D'/);
@@ -929,7 +935,13 @@ describe('given the language server', () => {
         await server.waitForLog(folderChanges(2));
         rmSync(folder.pathOf('linked-jar-build/coffee'), { recursive: true });
         await filesChanged(server, FileChangeType.Deleted, 'linked-jar-root/linked-jar-build/coffee');
-        const deleted = await server.waitForDiagnostics(uri, messages => messages.some(isNotFound));
+        // the reload before can already miss the deleted jar, the diagnostics of an edit come after both reloads
+        await server.connection.sendNotification(DidChangeTextDocumentNotification.type, {
+            textDocument: { uri, version: 2 },
+            contentChanges: [{ text: text.replace("'D'", "'E'") }]
+        });
+        const isOfEdit = (message: string) => message.includes("'E'");
+        const deleted = await server.waitForDiagnostics(uri, messages => messages.some(isOfEdit));
 
         // then
         expect(deleted).toContain("The module 'de.x.coffee' is not found: the search path has no file de/x/coffee.dl.");
@@ -980,6 +992,8 @@ describe('given the language server', () => {
         rmSync(folder.pathOf('pending-build/coffee/target'), { recursive: true });
         await filesChanged(server, FileChangeType.Deleted, 'pending-root/pending-build/coffee/target');
         const cleaned = await server.waitForDiagnostics(uri, messages => messages.some(isNotFound));
+        // the reload before can already miss the deleted jar, so wait for the one of the deletion before the rebuild
+        await server.waitForLog(messages => countOf(messages, PLUGIN_FOLDER_CHANGED) === 1);
         await folder.writeJar('pending-build/coffee/target/coffee.jar', typeC);
         await filesChanged(server, FileChangeType.Created, 'pending-root/pending-build/coffee/target');
         const rebuilt = await server.waitForDiagnostics(uri, isFound);

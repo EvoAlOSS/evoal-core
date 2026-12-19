@@ -449,7 +449,8 @@ evoal:regressions:
 ## Release check: unit tests, regressions and all examples,
 ##   every regression twice (both runs must be identical), with
 ##   evoal-lang and Node.js as in evoal:regressions, also for the
-##   unit tests (EVOAL_LANG_HOME)
+##   unit tests (EVOAL_LANG_HOME). The runs start from an AOT cache
+##   of the JDK, which the regression runner creates first
 ##
 ## Situations
 ##   - merge request into release (the nightly develop -> release
@@ -468,7 +469,7 @@ evoal:release-check:
   script:
     - ci/download-node.sh node-downloads linux-x86_64
     - !reference [.evoal-lang-home, script]
-    - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM -Pregressions $REGRESSION_OPTS -Devoal.regressions.examples=true -Devoal.regressions.repetitions=2 flatten:flatten verify
+    - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM -Pregressions $REGRESSION_OPTS -Devoal.regressions.examples=true -Devoal.regressions.repetitions=2 -Devoal.regressions.aot-cache=true flatten:flatten verify
   artifacts:
     paths:
       - src/evoal/core/de.evoal.releng.regressions/target/regressions

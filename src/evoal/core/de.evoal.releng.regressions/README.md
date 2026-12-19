@@ -91,6 +91,7 @@ mvn -f src/evoal/pom.xml -Pregressions verify
 | `-Devoal.regressions.shell=zsh` | shell for the launcher of a regression and the scripts of an example (default `bash`). The examples start the launchers by their shebang (bash) |
 | `-Devoal.regressions.threads=4` | number of threads that evaluate the candidates (`EVOAL_THREADS`, default 1) |
 | `-Devoal.regressions.vm-options=-XX:ActiveProcessorCount=2` | further JVM options of every run (`EVOAL_VM`, after the coverage agent) |
+| `-Devoal.regressions.aot-cache=true` | creates an AOT cache of the JDK first and starts every run from it (see [AOT cache](#aot-cache)) |
 | `-DskipITs` | leaves out the regressions and the release they run against. `-DskipTests` and `-Dmaven.test.skip` do not leave out the release |
 
 The runner prints the duration of every run (`Regression <name> (run-<n>) took <s> s.`).
@@ -101,6 +102,26 @@ application that is not installed. `EnumRequirementsIT` starts the release with 
 use enums where they are not supported, and checks that loading them fails with the message of the
 DL annotation.
 
+### AOT cache
+
+With `-Devoal.regressions.aot-cache=true` the runner first runs one regression
+(`AOT_TRAINING` in `RegressionIT`) with `-XX:AOTCacheOutput`. The JDK writes the classes of this
+run, loaded and linked, and its method profiles to `target/aot-cache/evoal.aot` (JEP 483, 514 and
+515), and all runs start from this cache with `-XX:AOTCache`. Only the start of the JVM gets
+faster, the output stays the same. The release and its launchers do not contain or use the cache.
+
+- The cache fits only the JDK, the module path (paths, sizes and modification times of the jars)
+  and the JVM options it was created with, so the runner creates it anew in every build.
+- The runs use `-XX:AOTMode=on`: a JVM that cannot use the cache ends with an error, and the
+  regression fails. With the default of the JDK it would run without the cache, only slower.
+  If the cache cannot be created, the build fails with the path of the log
+  (`target/aot-cache/training/run.log`) before the first regression runs.
+- The gate runs without the cache. Together with the coverage agent (profile `jacoco`) the classes
+  of EvoAl do not come from the cache, since the agent changes them when they are loaded.
+- The path of the checkout must not contain a space, since the launchers split `EVOAL_VM` at spaces.
+
+### Pipeline
+
 In the pipeline (see `REGRESSION_OPTS` in `.gitlab-ci.yml`), 2 runs start at the same
 time with 4 evaluation threads each, and every JVM is limited to 4 CPUs
 (`-XX:ActiveProcessorCount=4`): the jobs have a quota of 8 CPUs, and a JVM that sees more
@@ -110,7 +131,7 @@ CPUs starts more garbage collection and compiler threads than the quota allows.
 |---|---|
 | merge request into `develop` (the gate) | regressions and examples, with coverage |
 | `develop` after a merge | none (the project merges fast-forward only, so the gate tested the same tree) |
-| merge request `develop` → `release` | regressions and examples, 2 repetitions |
+| merge request `develop` → `release` | regressions and examples, 2 repetitions, with the AOT cache |
 
 ## References
 

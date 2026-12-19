@@ -41,9 +41,23 @@ import org.junit.jupiter.api.TestFactory;
  *   <li>{@code evoal.regressions.agent}: Java agent for the runs (set by JaCoCo).</li>
  *   <li>{@code evoal.regressions.vm-options}: further JVM options of the runs, e.g.
  *     {@code -XX:ActiveProcessorCount=2} so that parallel runs fit the CPUs of a CI job.</li>
+ *   <li>{@code evoal.regressions.aot-cache}: {@code true} first creates an AOT cache of the JDK
+ *     from which all runs start (see {@link RegressionRunner#withAotCache}).</li>
  * </ul>
  */
 public class RegressionIT {
+    /**
+     * The folder of the AOT cache, not below {@link #WORKING_FOLDER}, which is an artifact of the pipeline.
+     */
+    private static final Path AOT_CACHE_FOLDER = Path.of("target", "aot-cache");
+
+    /**
+     * The regression whose run creates the AOT cache. Its surrogate loads Smile and the native
+     *   libraries in addition to the classes that every search needs.
+     */
+    private static final String AOT_TRAINING =
+            "surrogate.adaption/hill-climbing-prediction-interval-gaussian-process";
+
     /**
      * The release folder, relative to the root of the repository.
      */
@@ -69,12 +83,20 @@ public class RegressionIT {
      */
     private final Path root;
 
-    private final RegressionRunner runner;
+    /**
+     * Runs the regressions, with {@link #withAotCache} from the AOT cache once it is created.
+     */
+    private RegressionRunner runner;
 
     /**
      * Rewrites the references instead of comparing against them.
      */
     private final boolean update;
+
+    /**
+     * Creates an AOT cache from which all runs start.
+     */
+    private final boolean withAotCache;
 
     /**
      * Also runs the examples.
@@ -96,6 +118,7 @@ public class RegressionIT {
         final Path release = root.resolve(RELEASE_FOLDER);
         this.runner = new RegressionRunner(release, shell, agent, threads, vmOptions);
         this.update = Boolean.getBoolean("evoal.regressions.update");
+        this.withAotCache = Boolean.getBoolean("evoal.regressions.aot-cache");
         this.withExamples = Boolean.getBoolean("evoal.regressions.examples");
         this.repetitions = Integer.getInteger("evoal.regressions.repetitions", 1);
         this.parallelism = Integer.getInteger("evoal.regressions.parallelism", 1);
@@ -146,10 +169,24 @@ public class RegressionIT {
     }
 
     /**
+     * Creates the AOT cache and lets all runs start from it.
+     */
+    private void createAotCache(final List<Regression> regressions) throws InterruptedException {
+        final Regression training = regressions.stream()
+                                               .filter(regression -> AOT_TRAINING.equals(regression.name()))
+                                               .findFirst()
+                                               .orElseThrow(() -> new IllegalStateException(
+                                                       "The regression " + AOT_TRAINING + ", whose run creates the"
+                                                               + " AOT cache, is missing."));
+
+        runner = runner.withAotCache(training, AOT_CACHE_FOLDER);
+    }
+
+    /**
      * Starts the runs and creates one test per regression configuration and example.
      */
     @TestFactory
-    public Stream<DynamicTest> outputMatchesTheReferences() {
+    public Stream<DynamicTest> outputMatchesTheReferences() throws InterruptedException {
         final List<Regression> regressions = RegressionFinder.findAll(root);
         final Path absoluteRoot = root.toAbsolutePath();
         Assertions.assertFalse(regressions.isEmpty(), "No regressions found below " + absoluteRoot);
@@ -157,6 +194,10 @@ public class RegressionIT {
         final List<Regression> examples = withExamples ? RegressionFinder.findExamples(root) : List.of();
         final List<Regression> all = Stream.concat(regressions.stream(), examples.stream())
                                            .toList();
+
+        if(withAotCache) {
+            createAotCache(regressions);
+        }
 
         final ExecutorService workers = Executors.newFixedThreadPool(parallelism);
         final List<Future<?>> checks = all.stream()

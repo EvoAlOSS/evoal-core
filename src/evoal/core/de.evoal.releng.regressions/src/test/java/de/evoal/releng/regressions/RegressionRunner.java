@@ -22,6 +22,16 @@ import java.util.stream.Stream;
  */
 public final class RegressionRunner {
     /**
+     * The file name of the AOT cache of the runs.
+     */
+    private static final String AOT_CACHE_FILE = "evoal.aot";
+
+    /**
+     * The working folder of the run that creates the AOT cache, next to the cache.
+     */
+    private static final String AOT_TRAINING_FOLDER = "training";
+
+    /**
      * The number of repetitions per target point of a configuration with target points.
      */
     private static final String EVALUATION_REPETITIONS = "1";
@@ -257,5 +267,48 @@ public final class RegressionRunner {
         } catch(final IOException e) {
             return "(cannot read the log: " + e.getMessage() + ")";
         }
+    }
+
+    /**
+     * Creates an AOT cache of the JDK (JEP 483 and 514) with a run of the regression. The cache
+     *   holds the loaded and linked classes of the release, so that a run starts faster. It fits
+     *   only the JDK, the jars and the JVM options it was created with.
+     *
+     * @param training The regression whose run creates the cache. It has to start one JVM only.
+     * @param folder The folder for the cache and the run. Its content is deleted.
+     * @return A runner whose runs start from the cache. A JVM that cannot use it ends with an
+     *   error ({@code -XX:AOTMode=on}) instead of running without it, so the run fails.
+     * @throws IllegalStateException if the run fails or creates no cache.
+     */
+    public RegressionRunner withAotCache(final Regression training, final Path folder) throws InterruptedException {
+        Folders.deleteRecursively(folder);
+
+        final Path cache = folder.resolve(AOT_CACHE_FILE).toAbsolutePath();
+        final Path trainingFolder = folder.resolve(AOT_TRAINING_FOLDER);
+        final RegressionRunner trainingRunner = withVmOptions("-XX:AOTCacheOutput=" + cache);
+
+        try {
+            trainingRunner.run(training, trainingFolder);
+        } catch(final IllegalStateException e) {
+            throw new IllegalStateException("Cannot create the AOT cache " + cache + ". " + e.getMessage(), e);
+        }
+
+        // the JVM ends with exit code 0 also if it cannot write the cache
+        if(!Files.exists(cache)) {
+            final Path logFile = trainingFolder.resolve(LOG_FILE);
+            throw new IllegalStateException("Cannot create the AOT cache " + cache + ". The run of " + training
+                    + " wrote none. Log: " + logFile);
+        }
+
+        return withVmOptions("-XX:AOTMode=on -XX:AOTCache=" + cache);
+    }
+
+    /**
+     * @return A runner with the same settings and the additional JVM options.
+     */
+    private RegressionRunner withVmOptions(final String additionalOptions) {
+        final String allOptions = (vmOptions + " " + additionalOptions).strip();
+
+        return new RegressionRunner(release, shell, agent, threads, allOptions);
     }
 }
