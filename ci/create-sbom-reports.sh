@@ -24,7 +24,7 @@
 #   input file. In CI, languages-ts:build writes it in every pipeline that runs
 #   evoal:dependency-scanning. Without it, e.g. in a local run before
 #   `npm run bundle`, the script skips this report. With
-#   LANGUAGES_TS_SBOM=required (develop), it fails instead.
+#   LANGUAGES_TS_SBOM=required (CI), it fails instead.
 #
 # Usage: ci/create-sbom-reports.sh [<source folder>]   (default: src/evoal)
 #   Paths are relative to the current folder, which is the repository root in

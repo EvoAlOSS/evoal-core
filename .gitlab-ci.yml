@@ -581,10 +581,8 @@ evoal:coverage:
 ##
 ## Situations
 ##   - merge request into develop (not draft), SBOMs from
-##     evoal:regressions, the npm SBOM from languages-ts:build
-##     if it runs
+##     evoal:regressions and languages-ts:build
 ##   - develop, SBOMs from evoal:release and languages-ts:build
-##     (required)
 ##
 evoal:dependency-scanning:
   stage: Quality
@@ -593,8 +591,6 @@ evoal:dependency-scanning:
     - !reference [.rules-merge-request-develop, rules]
     - if: ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
           $CI_COMMIT_BRANCH == "develop"
-      variables:
-        LANGUAGES_TS_SBOM: required
   needs:
     - job: evoal:regressions
       artifacts: true
@@ -607,6 +603,9 @@ evoal:dependency-scanning:
       optional: true
   cache: []
   timeout: 10m
+  variables:
+    # languages-ts:build runs in all of these pipelines, so a missing SBOM of the language server is an error
+    LANGUAGES_TS_SBOM: required
   script:
     - bash ci/create-sbom-reports.sh
   artifacts:
