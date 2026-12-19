@@ -492,7 +492,7 @@ See [Candidate checks](#candidate-checks): state the check points the algorithm 
 
 ### 8. The plugin
 
-- `module-info.java`: `requires de.evoal.core.main`, `de.evoal.languages.models`,
+- `module-info.java`: `requires de.evoal.core.main`, `de.evoal.models`,
   `de.evoal.optimisation.api`, `jakarta.inject`, `jakarta.cdi`, `org.eclipse.emf.ecore`,
   and it `opens` the module's root package and opens the bean packages `to weld.core.impl`.
 - `src/main/resources/META-INF/beans.xml` with `bean-discovery-mode="annotated"`.

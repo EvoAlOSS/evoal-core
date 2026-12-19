@@ -16,7 +16,7 @@ module de.evoal.surrogate.knn {
     requires tools.jackson.databind;
     requires org.eclipse.emf.ecore;
     requires jakarta.cdi;
-    requires de.evoal.languages.models;
+    requires de.evoal.models;
 
     // open the package to CDI allowing CDI to create instances using reflection.
     // Additionally, we have to open the folder to allow EvoAl to access the .dl file

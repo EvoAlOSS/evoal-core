@@ -1,7 +1,7 @@
 {
     "name": "@evoal/models",
     "version": "2027.4.0",
-    "description": "The classes of EvoAl's language models for TypeMF, generated from the .ecore files of de.evoal.languages.models.",
+    "description": "The classes of EvoAl's language models for TypeMF, generated from the .ecore files of de.evoal.languages.",
     "license": "Apache-2.0",
     "homepage": "https://github.com/EvoAlOSS/evoal-core/tree/develop/src/languages-ts",
     "bugs": {

@@ -11,7 +11,7 @@ module de.evoal.surrogate.simple {
     requires de.evoal.core.main;
     requires de.evoal.surrogate.api;
     requires org.eclipse.emf.ecore;
-    requires de.evoal.languages.models;
+    requires de.evoal.models;
 
     opens de.evoal.surrogate.simple;
 

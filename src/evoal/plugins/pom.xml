@@ -97,10 +97,10 @@
 			<scope>provided</scope>
 		</dependency>
 
-		<!-- the language models -->
+		<!-- the models of the runtime, which pass the models of the languages on -->
 		<dependency>
-			<groupId>de.evoal.languages</groupId>
-			<artifactId>de.evoal.languages.models</artifactId>
+			<groupId>de.evoal</groupId>
+			<artifactId>models</artifactId>
 			<version>${revision}</version>
 			<scope>provided</scope>
 		</dependency>

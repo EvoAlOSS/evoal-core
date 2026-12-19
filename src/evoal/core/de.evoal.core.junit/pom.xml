@@ -29,8 +29,8 @@
 
         <!-- the metamodels of the languages, whose objects the helper returns -->
         <dependency>
-            <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.models</artifactId>
+            <groupId>de.evoal</groupId>
+            <artifactId>languages</artifactId>
             <version>${revision}</version>
             <scope>compile</scope>
         </dependency>

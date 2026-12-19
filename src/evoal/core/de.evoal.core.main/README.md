@@ -75,7 +75,7 @@ files and report the same messages:
 - Where an `int` is expected (a constant, an attribute or a parameter of type `int`, an element
   of an array of them, the bounds of a loop, the number of samples of `write`), a run cuts the
   fraction of a division of integers as the editor does (`IntDivisions` of
-  `de.evoal.languages.models`): `5 / 2` is 2. The intermediate results are computed as reals and
+  `de.evoal.languages`): `5 / 2` is 2. The intermediate results are computed as reals and
   only the value of the whole expression is cut: `1 / 2 * 4` is 2.0, which is whole, so it is
   kept, and an `int` target makes it 2.
 

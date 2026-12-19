@@ -11,7 +11,7 @@ checks, and a run reads its configuration through their command-line tool `evoal
   `evoal-lang`, and the files of imported modules from folders and from the jars of an installation.
   It runs in Node.
 - `@evoal/models` (folder `models/`): the classes of the language models for TypeMF, generated from
-  the `.ecore` files of `de.evoal.languages.models`. It imports neither Node nor VS Code, and
+  the `.ecore` files of `de.evoal.languages`. It imports neither Node nor VS Code, and
   depends on neither of the other two packages. `@evoal/language` uses it for the export, so it is
   built and published first.
 
@@ -34,7 +34,7 @@ grammars accept, and texts that they reject.
 The build generates, and Git ignores:
 
 - `src/grammars/generated/types.langium`: the declared types, written by
-  `scripts/generate-types.ts` from the `.ecore` files of `de.evoal.languages.models`. Left out are
+  `scripts/generate-types.ts` from the `.ecore` files of `de.evoal.languages`. Left out are
   the classes that only the runtime creates (`Program`, `Function`, `ModelFunction`,
   `CallModelFunction`), operations, data types and transient features. The MLL sections
   `validation`, `preparation` and `gof` and the SI prefix of a number are optional, and the prefix is
@@ -296,7 +296,7 @@ Where these checks differ from Java:
 Where an `int` is expected, the fraction of a division of integers is cut, so `5 / 2` is 2 there.
 The intermediate results are computed as reals and only the value of the whole expression is cut:
 `1 / 2 * 4` is 2.0, which is whole, so it is kept, and an `int` target makes it 2. A run cuts in the
-same places (`IntDivisions` of `de.evoal.languages.models`).
+same places (`IntDivisions` of `de.evoal.languages`).
 
 ### Types
 
@@ -617,14 +617,14 @@ The code is generated from the `.ecore` files on each build and is not committed
 `models/src/generated/`. `npm run generate` (`models/scripts/generate.ts`) removes
 `src/generated/`, then runs `typemf-generate --no-discover` with the config
 `models/typemf/<model>.typemf-generator.json` of each model. A config reads the `.ecore` file from
-`src/evoal/models/de.evoal.languages.models/model/`, writes `src/generated/<model>/` with the template
+`src/evoal/models/de.evoal.languages/model/`, writes `src/generated/<model>/` with the template
 set `typescript`, and names the folders of the other nine models by their nsURI in
 `package-imports`. TypeMF writes no file that exports a model, so the script writes
 `src/generated/<model>/index.ts`, which exports every generated file of the model. It stops at the
 first model that TypeMF does not generate, after TypeMF's message, with its exit code.
 
 The Java code of the models is generated from the same `.ecore` files, but it is committed
-(`src/evoal/models/de.evoal.languages.models/src-gen/`). After a change of an `.ecore` file, generate
+(`src/evoal/models/de.evoal.languages/src-gen/`). After a change of an `.ecore` file, generate
 it again and commit it with the change, as the Maven build fails if the two differ. From the root of
 the repository:
 
@@ -789,7 +789,7 @@ leaves out the generated code, so for it only the bundle checks this. Of `@evoal
 only the language server and `evoal-lang` are bundled.
 
 CI runs these steps in the job `languages-ts:build` of the branch and merge request pipelines that
-change `src/languages-ts`, the `.ecore` files of `de.evoal.languages.models`, the DSL files of
+change `src/languages-ts`, the `.ecore` files of `de.evoal.languages`, the DSL files of
 `src/evoal` (`src/evoal/**/*.{dl,ddl,ol,generator,mll}`), the exported models of its tests
 (`src/evoal/**/exported/`) or the script that writes them (`ci/export-test-models.sh`), the licence
 texts of core.main, against which the bundle checks the licences of the npm packages, or
@@ -850,7 +850,7 @@ The CI job `languages-ts:publish` publishes `@evoal/models`, `@evoal/language` a
 
 | Pipeline | Version | Dist-tag |
 |---|---|---|
-| Push to `develop` that changes `src/languages-ts` or the `.ecore` files of `de.evoal.languages.models` | `2027.4.0-dev.<n>`: the release version of the Maven version (`2027.4.0` of `2027.4.0-rc1-SNAPSHOT`) and the number of the pipeline in the project (`CI_PIPELINE_IID`) | `ci`, then `develop` moves to it unless it names a newer pipeline |
+| Push to `develop` that changes `src/languages-ts` or the `.ecore` files of `de.evoal.languages` | `2027.4.0-dev.<n>`: the release version of the Maven version (`2027.4.0` of `2027.4.0-rc1-SNAPSHOT`) and the number of the pipeline in the project (`CI_PIPELINE_IID`) | `ci`, then `develop` moves to it unless it names a newer pipeline |
 | Tag, e.g. `2027.4.0` | the tag | `latest` |
 
 The branch `release`, other branches and merge requests publish nothing. A tag that is not a plain

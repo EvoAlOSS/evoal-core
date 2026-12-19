@@ -13,7 +13,40 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>de.evoal.languages.models</module>
+        <module>de.evoal.languages</module>
+        <module>de.evoal.models</module>
         <module>de.evoal.models.codegen</module>
     </modules>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <!--
+                      Compiles the generated code (src-gen/) of the models. The metamodels and genmodels (model/) are
+                      not a part of the jars: Java does not start if two modules have the same package, and in a jar
+                      with a module-info each folder counts as one. The generated code creates the metamodels at run
+                      time.
+                    -->
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>build-helper-maven-plugin</artifactId>
+                    <version>3.6.2</version>
+                    <executions>
+                        <execution>
+                            <id>generated-code</id>
+                            <phase>generate-sources</phase>
+                            <goals>
+                                <goal>add-source</goal>
+                            </goals>
+                            <configuration>
+                                <sources>
+                                    <source>src-gen</source>
+                                </sources>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
 </project>

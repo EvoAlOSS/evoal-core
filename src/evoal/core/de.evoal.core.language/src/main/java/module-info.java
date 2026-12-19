@@ -17,7 +17,7 @@ module de.evoal.core.language {
     requires org.eclipse.emf.ecore.xmi;
 
     // the metamodels of the languages, registered before an export is read
-    requires de.evoal.languages.models;
+    requires de.evoal.languages;
 
     // the reader of the exports, e.g. for the imports of a file
     exports de.evoal.core.language.api;

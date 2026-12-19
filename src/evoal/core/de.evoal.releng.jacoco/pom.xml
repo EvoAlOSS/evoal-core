@@ -16,8 +16,14 @@
     <dependencies>
         <!-- only the classes written by hand: the profile jacoco of the aggregation excludes the generated ones -->
         <dependency>
-            <groupId>de.evoal.languages</groupId>
-            <artifactId>de.evoal.languages.models</artifactId>
+            <groupId>de.evoal</groupId>
+            <artifactId>languages</artifactId>
+            <version>${project.parent.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>de.evoal</groupId>
+            <artifactId>models</artifactId>
             <version>${project.parent.version}</version>
         </dependency>
 

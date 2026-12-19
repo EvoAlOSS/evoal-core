@@ -3,7 +3,7 @@
 The classes of EvoAl's language models for [TypeMF](https://www.npmjs.com/package/@typemf/core), the
 TypeScript counterpart of the EMF classes that EvoAl's Java code uses: base, definitions,
 expressions, types, DL, DDL, OL, execution, generator and MLL. TypeMF generates them from the
-`.ecore` files of `de.evoal.languages.models`. Each model is a namespace of its own, e.g.
+`.ecore` files of `de.evoal.languages`. Each model is a namespace of its own, e.g.
 `definitions.DefinitionsPackageImpl.eINSTANCE` or `expressions.ExpressionsPackageImpl`. The package
 imports neither Node nor VS Code, so it also runs in a browser, and depends on neither
 `@evoal/language` nor `@evoal/language-node`. `@evoal/language` uses it to export the models of a

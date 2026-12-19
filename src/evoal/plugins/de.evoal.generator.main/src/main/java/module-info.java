@@ -12,7 +12,7 @@ module de.evoal.generator.main {
 
     requires org.eclipse.emf.common;
     requires org.eclipse.emf.ecore;
-    requires de.evoal.languages.models;
+    requires de.evoal.models;
     requires de.evoal.core.main;
     requires de.evoal.optimisation.api;
 

@@ -18,11 +18,11 @@
 #         file in the folder.
 #       - with --build from src/languages-ts of this repository, built in Docker (node:26-bookworm,
 #         npm ci, npm run build and npm run bundle as the current user). The script logs the commit of
-#         the repository and whether src/languages-ts or the .ecore files have uncommitted changes.
-#         Use it after a change of the languages, whose tests need the new evoal-lang. The npm packages
-#         of the container, some with binaries for Linux, go into Docker volumes that end with it, so the
-#         node_modules/ of src/languages-ts on the machine stay as they are. The build still writes its
-#         output (out/ and the generated files) to src/languages-ts.
+#         the repository and whether src/languages-ts or the .ecore files of the languages have
+#         uncommitted changes. Use it after a change of the languages, whose tests need the new
+#         evoal-lang. The npm packages of the container, some with binaries for Linux, go into Docker
+#         volumes that end with it, so the node_modules/ of src/languages-ts on the machine stay as they
+#         are. The build still writes its output (out/ and the generated files) to src/languages-ts.
 #
 # Nothing is installed on the machine: Node.js runs only from the folder, and npm only in Docker. The
 #   script logs the version of the Node.js (node --version) and goes on if it does not run.
@@ -190,7 +190,7 @@ if [ "$BUILD" = true ]; then
     LANGUAGE_SERVER="$LANGUAGES_TS/language-node/out/language-server"
     LANGUAGE_SERVER_SOURCE="the build of $LANGUAGES_TS"
     COMMIT=$(git -C "$ROOT" rev-parse HEAD 2> /dev/null || echo "not known")
-    CHANGES=$(git -C "$ROOT" status --porcelain -- src/languages-ts src/evoal/models/de.evoal.languages.models/model \
+    CHANGES=$(git -C "$ROOT" status --porcelain -- src/languages-ts src/evoal/models/de.evoal.languages/model \
                   2> /dev/null || true)
     if [ -n "$CHANGES" ]; then
         echo "evoal-lang of the commit $COMMIT with the uncommitted changes of src/languages-ts or the .ecore files" >&2

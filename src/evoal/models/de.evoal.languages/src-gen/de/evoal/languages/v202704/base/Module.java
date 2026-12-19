@@ -39,7 +39,7 @@ public interface Module extends EObject
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
 	 * 
-	 * List of imports for Xtext dependency resolution.
+	 * The imports of the module: each names another module whose elements this module can use.
 	 * 
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Imports</em>' containment reference list.

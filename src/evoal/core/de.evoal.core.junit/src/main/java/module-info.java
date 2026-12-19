@@ -13,7 +13,7 @@ module de.evoal.core.junit {
     requires transitive org.eclipse.emf.ecore;
 
     // the metamodels of the languages, whose objects the helper returns
-    requires de.evoal.languages.models;
+    requires de.evoal.languages;
 
     // evoal-lang and the reader of its exports
     requires de.evoal.core.language;

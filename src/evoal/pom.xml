@@ -115,10 +115,17 @@
             </dependency>
 
 
-            <!-- dependencies to language models -->
+            <!-- the models of the languages and of the runtime -->
             <dependency>
-                <groupId>de.evoal.languages</groupId>
-                <artifactId>de.evoal.languages.models</artifactId>
+                <groupId>de.evoal</groupId>
+                <artifactId>languages</artifactId>
+                <version>${evoal.version}</version>
+                <scope>provided</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>de.evoal</groupId>
+                <artifactId>models</artifactId>
                 <version>${evoal.version}</version>
                 <scope>provided</scope>
             </dependency>
@@ -245,8 +252,8 @@
                   These functions are available through de.evoal.core.api.math.EvoalMath, which
                   gives the same result everywhere; the StrictMath versions are forbidden as well,
                   so there is only one implementation. EvoalMath itself is exempted with its
-                  package-private @SuppressForbidden, and ArithmeticNumberOperations of the models, which
-                  cannot use EvoalMath, with one of its own. Exact functions such as abs, min, max,
+                  package-private @SuppressForbidden, and ArithmeticNumberOperations of de.evoal.languages,
+                  which cannot use EvoalMath, with one of its own. Exact functions such as abs, min, max,
                   floor and sqrt stay allowed.
                 -->
                 <groupId>de.thetaphi</groupId>

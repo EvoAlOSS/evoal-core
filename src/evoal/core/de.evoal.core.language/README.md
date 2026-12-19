@@ -3,7 +3,7 @@
 core.language starts the command-line tool `evoal-lang` of the Langium packages
 (`src/languages-ts`) and reads the models that it exports. A run of EvoAl reads its configuration
 with it (see "Reading the configuration" in the README of core.main). The module needs only the
-metamodels of the languages (`de.evoal.languages.models`), EMF, Jackson and the logging API of
+metamodels of the languages (`de.evoal.languages`), EMF, Jackson and the logging API of
 SLF4J (`slf4j-api`). It does not use CDI, and it needs Lombok only to compile. A release ships its
 jar in `modules/` next to core.main.
 

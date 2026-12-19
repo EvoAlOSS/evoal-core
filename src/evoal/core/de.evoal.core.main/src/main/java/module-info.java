@@ -31,8 +31,8 @@ module de.evoal.core.main {
     // reading the configuration through evoal-lang
     requires de.evoal.core.language;
 
-    // the EvoAl languages
-    requires de.evoal.languages.models;
+    // the models of the runtime, which pass the models of the languages (de.evoal.languages) on
+    requires de.evoal.models;
 
     // the DL and DDL files of the core (base.dl, constraints.dl, ecore.dl, math.dl, si.ddl)
     opens de.evoal.core;

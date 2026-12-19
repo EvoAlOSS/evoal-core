@@ -12,7 +12,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { describe, expect, test } from 'vitest';
 
 const MODEL_FOLDER = join(dirname(fileURLToPath(import.meta.url)),
-                          '../../../evoal/models/de.evoal.languages.models/model');
+                          '../../../evoal/models/de.evoal.languages/model');
 
 /** The language models that `scripts/generate.ts` generates. */
 const MODELS = ['base', 'definitions', 'expressions', 'types', 'dl', 'ddl', 'ol', 'execution', 'generator', 'mll'];

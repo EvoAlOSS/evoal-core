@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
+import java.util.TreeMap;
 
 import org.eclipse.emf.codegen.ecore.generator.Generator;
 import org.eclipse.emf.codegen.ecore.generator.GeneratorAdapterFactory;
@@ -28,24 +29,20 @@ import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
  */
 public final class ModelCodeGenerator {
     /**
-     * The folder with the generated code, as the genmodels name it ({@code modelDirectory}).
+     * The folder of a project with the generated code, as the genmodels name it ({@code modelDirectory}).
      */
-    static final String CODE_FOLDER = "src-gen";
+    private static final String CODE_FOLDER = "src-gen";
 
     /**
-     * The genmodels, each before those that use its packages.
-     */
-    private static final List<String> GENMODELS = List.of("languages.genmodel", "models.genmodel");
-
-    /**
-     * The folder with the metamodels and genmodels.
+     * The folder of a project with the metamodels and the genmodel.
      */
     private static final String MODEL_FOLDER = "model";
 
     /**
-     * The name of the project in the genmodels.
+     * The projects whose code is generated, each before those that use its packages.
      */
-    private static final String PROJECT = "de.evoal.languages.models";
+    private static final List<Project> PROJECTS = List.of(new Project("de.evoal.languages", "languages.genmodel"),
+                                                          new Project("de.evoal.models", "models.genmodel"));
 
     private ModelCodeGenerator() {
     }
@@ -54,32 +51,37 @@ public final class ModelCodeGenerator {
      * Generates the code of all models. The generator of EMF also writes files of an Eclipse plugin (e.g.
      *   {@code plugin.xml}) next to the code, so it works on a copy of the metamodels and genmodels.
      *
-     * @param models The folder of the module {@code de.evoal.languages.models}, which stays unchanged.
+     * @param models The folder with the modules of the models, which stay unchanged.
      * @param work The folder for the copy and the generated files. Its content is deleted first.
-     * @return The text of each generated Java file by its path in the folder of the code.
+     * @return The generated code, as {@link #readCode} returns it.
      */
     static SortedMap<String, String> generate(final Path models, final Path work) throws IOException {
-        final Path source = models.resolve(MODEL_FOLDER);
-        final Path copy = work.resolve(MODEL_FOLDER);
-        final SortedMap<String, String> modelFiles = TextFiles.read(source);
         TextFiles.delete(work);
-        TextFiles.write(copy, modelFiles);
 
-        final String projectFolder = work.toAbsolutePath() + "/";
-        final URI project = URI.createFileURI(projectFolder);
-        EcorePlugin.getPlatformResourceMap().put(PROJECT, project);
-        GENMODELS.forEach(ModelCodeGenerator::generate);
+        // the metamodels refer to those of other projects, so all of them are copied before the first is loaded
+        for(final Project project : PROJECTS) {
+            final Path source = models.resolve(project.name());
+            final Path copy = work.resolve(project.name());
+            final Path sourceModels = source.resolve(MODEL_FOLDER);
+            final Path copiedModels = copy.resolve(MODEL_FOLDER);
+            final SortedMap<String, String> modelFiles = TextFiles.read(sourceModels);
+            TextFiles.write(copiedModels, modelFiles);
 
-        final Path code = work.resolve(CODE_FOLDER);
+            final String projectFolder = copy.toAbsolutePath() + "/";
+            final URI uri = URI.createFileURI(projectFolder);
+            EcorePlugin.getPlatformResourceMap().put(project.name(), uri);
+        }
 
-        return TextFiles.read(code);
+        PROJECTS.forEach(ModelCodeGenerator::generate);
+
+        return readCode(work);
     }
 
     /**
-     * Generates the code of one genmodel into the project.
+     * Generates the code of the genmodel into its project.
      */
-    private static void generate(final String name) {
-        final GenModel genModel = load(name);
+    private static void generate(final Project project) {
+        final GenModel genModel = load(project);
         genModel.setCanGenerate(true);
         // adds the classifiers and features of the metamodels that the genmodel does not name
         genModel.reconcile();
@@ -92,11 +94,11 @@ public final class ModelCodeGenerator {
         final BasicMonitor monitor = new BasicMonitor();
         final Diagnostic result = generator.generate(genModel, GenBaseGeneratorAdapter.MODEL_PROJECT_TYPE, monitor);
         if(result.getSeverity() != Diagnostic.OK) {
-            throw new IllegalStateException("EMF could not generate the code of " + name + ": " + result);
+            throw new IllegalStateException("EMF could not generate the code of " + project.name() + ": " + result);
         }
     }
 
-    private static GenModel load(final String name) {
+    private static GenModel load(final Project project) {
         // registers the metamodel of the genmodels
         GenModelPackage.eINSTANCE.eClass();
 
@@ -104,7 +106,7 @@ public final class ModelCodeGenerator {
         final Map<String, Object> factories = resources.getResourceFactoryRegistry().getExtensionToFactoryMap();
         factories.put(Resource.Factory.Registry.DEFAULT_EXTENSION, new EcoreResourceFactoryImpl());
 
-        final String path = PROJECT + "/" + MODEL_FOLDER + "/" + name;
+        final String path = project.name() + "/" + MODEL_FOLDER + "/" + project.genModel();
         final URI uri = URI.createPlatformResourceURI(path, true);
         final Resource resource = resources.getResource(uri, true);
 
@@ -112,18 +114,42 @@ public final class ModelCodeGenerator {
     }
 
     /**
-     * Writes the generated code into the folder {@code src-gen} of the module, instead of the files that are there.
+     * Writes the generated code into the folders {@code src-gen} of the modules, instead of the files that are there.
      *
-     * @param arguments The folder of the module {@code de.evoal.languages.models} and a folder for temporary files.
+     * @param arguments The folder with the modules of the models and a folder for temporary files.
      */
     public static void main(final String[] arguments) throws IOException {
         final Path models = Path.of(arguments[0]);
         final Path work = Path.of(arguments[1]);
         final SortedMap<String, String> code = generate(models, work);
 
-        final Path folder = models.resolve(CODE_FOLDER);
-        TextFiles.delete(folder);
-        TextFiles.write(folder, code);
+        for(final Project project : PROJECTS) {
+            final Path folder = models.resolve(project.name());
+            final Path codeFolder = folder.resolve(CODE_FOLDER);
+            TextFiles.delete(codeFolder);
+        }
+        TextFiles.write(models, code);
+    }
+
+    /**
+     * Reads the code of all models.
+     *
+     * @param folder The folder with the projects.
+     * @return The text of each Java file by its path in the folder, e.g. {@code de.evoal.models/src-gen/...}.
+     */
+    static SortedMap<String, String> readCode(final Path folder) throws IOException {
+        final SortedMap<String, String> code = new TreeMap<>();
+        for(final Project project : PROJECTS) {
+            final String codeFolder = project.name() + "/" + CODE_FOLDER;
+            final Path codePath = folder.resolve(codeFolder);
+            final SortedMap<String, String> files = TextFiles.read(codePath);
+            files.forEach((name, text) -> {
+                final String path = codeFolder + "/" + name;
+                code.put(path, text);
+            });
+        }
+
+        return code;
     }
 
     /**
@@ -140,5 +166,14 @@ public final class ModelCodeGenerator {
                 }
             };
         }
+    }
+
+    /**
+     * A project with models.
+     *
+     * @param name The name of the project in the genmodels, which is also the name of the folder of its module.
+     * @param genModel The name of the genmodel.
+     */
+    private record Project(String name, String genModel) {
     }
 }

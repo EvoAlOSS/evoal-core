@@ -13,14 +13,14 @@
     <name>EvoAl - Models - Code Generation</name>
 
     <description>
-        Generates the code of de.evoal.languages.models (src-gen/) from its metamodels and genmodels. The test of
-        the module fails if the committed code differs from the generated one. The profile 'regenerate' writes the
-        code. The module is only used by the build: it is neither published nor part of the release.
+        Generates the code of de.evoal.languages and de.evoal.models (src-gen/) from their metamodels and genmodels.
+        The test of the module fails if the committed code differs from the generated one. The profile 'regenerate'
+        writes the code. The module is only used by the build: it is neither published nor part of the release.
     </description>
 
     <properties>
-        <!-- the module whose code is generated -->
-        <evoal.models.folder>${project.basedir}/../de.evoal.languages.models</evoal.models.folder>
+        <!-- the folder of the modules whose code is generated -->
+        <evoal.models.folder>${project.basedir}/..</evoal.models.folder>
 
         <maven.install.skip>true</maven.install.skip>
         <maven.deploy.skip>true</maven.deploy.skip>

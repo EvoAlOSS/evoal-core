@@ -21,7 +21,7 @@ module de.evoal.optimisation.api {
     requires de.evoal.core.main;
     // the imports of a file in the export of evoal-lang
     requires de.evoal.core.language;
-    requires de.evoal.languages.models;
+    requires de.evoal.models;
 
     opens de.evoal.optimisation; // export dl files.
 

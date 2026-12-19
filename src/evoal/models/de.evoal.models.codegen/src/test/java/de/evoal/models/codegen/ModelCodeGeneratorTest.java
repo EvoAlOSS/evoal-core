@@ -58,16 +58,15 @@ public class ModelCodeGeneratorTest {
             // given
             final Path models = folderOf("evoal.models.folder");
             final Path work = folderOf("evoal.models.work");
-            final Path codeFolder = models.resolve(ModelCodeGenerator.CODE_FOLDER);
-            final SortedMap<String, String> committed = TextFiles.read(codeFolder);
+            final SortedMap<String, String> committed = ModelCodeGenerator.readCode(models);
 
             // when
             final SortedMap<String, String> generated = ModelCodeGenerator.generate(models, work);
 
             // then
             final List<String> differences = differences(committed, generated);
-            final String message = "The code in src-gen of de.evoal.languages.models differs from the code that EMF "
-                                   + "generates from its metamodels. The generated code is in " + work
+            final String message = "The code in src-gen of the models differs from the code that EMF generates "
+                                   + "from their metamodels. The generated code is in " + work
                                    + ". To take it over, run: " + COMMAND + "\n" + String.join("\n", differences);
             Assertions.assertTrue(differences.isEmpty(), message);
         }

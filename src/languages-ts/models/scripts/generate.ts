@@ -1,6 +1,6 @@
 /**
  * Generates the TypeScript classes of the language models into `src/generated/<model>/` with TypeMF,
- *   from the `.ecore` files of `de.evoal.languages.models`: runs `typemf-generate` with the config
+ *   from the `.ecore` files of `de.evoal.languages`: runs `typemf-generate` with the config
  *   `typemf/<model>.typemf-generator.json` of each model, and writes an `index.ts` into the folder
  *   of each model that exports all of its files, since TypeMF writes none. Removes `src/generated/`
  *   first, so that no file of an earlier run stays. Stops at the first model that TypeMF does not

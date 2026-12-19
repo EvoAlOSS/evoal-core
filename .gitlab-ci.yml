@@ -28,9 +28,10 @@
 #                            with evoal-lang), github:lfs.
 #                            develop also
 #                            evoal:dependency-scanning, develop (only if the
-#                            npm packages or the .ecore files changed) and
-#                            tags also languages-ts:publish, release and tags
-#                            also evoal:package-smoke-test,
+#                            npm packages or the .ecore files of the
+#                            languages changed) and tags also
+#                            languages-ts:publish, release and tags also
+#                            evoal:package-smoke-test,
 #                            evoal:package-smoke-test:arm64, image:evoal and
 #                            image:evoal:github, on the arm64 group runner
 #                            evoal:package-smoke-test:arm64-native and
@@ -44,9 +45,9 @@
 #
 # languages-ts:build builds and tests the Langium language packages in
 #   src/languages-ts in feature branch and merge request pipelines that change
-#   them, the .ecore files of the models, the DSL files of src/evoal (which its
-#   tests parse, link and check) or this file. Its test starts the bundled
-#   language server and evoal-lang. The other feature branch and merge
+#   them, the .ecore files of de.evoal.languages, the DSL files of src/evoal
+#   (which its tests parse, link and check) or this file. Its test starts the
+#   bundled language server and evoal-lang. The other feature branch and merge
 #   request pipelines only bundle evoal-lang, as the unit tests read their
 #   DSL files through it (LanguageHelper of core.junit): evoal:unit,
 #   evoal:regressions and evoal:release-check set EVOAL_LANG_HOME to a folder
@@ -260,7 +261,7 @@ stages:
 ## Situations
 ##   - feature branch, draft and merge request pipelines that
 ##     change src/languages-ts, the .ecore files of
-##     de.evoal.languages.models, the DSL files of src/evoal
+##     de.evoal.languages, the DSL files of src/evoal
 ##     (which the tests parse, link and check), the checked-in
 ##     exports of src/evoal and ci/export-test-models.sh (which
 ##     the tests compare with a new export), the licence
@@ -296,7 +297,7 @@ languages-ts:build:
       changes:
         paths:
           - src/languages-ts/**/*
-          - src/evoal/models/de.evoal.languages.models/model/*.ecore
+          - src/evoal/models/de.evoal.languages/model/*.ecore
           - src/evoal/**/*.{dl,ddl,ol,generator,mll}
           - src/evoal/**/exported/**/*
           - ci/export-test-models.sh
@@ -808,7 +809,7 @@ publish:github:
 ##
 ## Situations
 ##   - develop, if the push changes src/languages-ts or the
-##     .ecore files of de.evoal.languages.models (the DSL files
+##     .ecore files of de.evoal.languages (the DSL files
 ##     of src/evoal, the licence texts of core.main and this
 ##     file change nothing that is published)
 ##   - tags, after publish
@@ -825,7 +826,7 @@ languages-ts:publish:
       changes:
         paths:
           - src/languages-ts/**/*
-          - src/evoal/models/de.evoal.languages.models/model/*.ecore
+          - src/evoal/models/de.evoal.languages/model/*.ecore
     - if: $CI_COMMIT_TAG
   # publish runs in tag pipelines only, develop has no GitLab release
   needs:

@@ -12,7 +12,7 @@ module de.evoal.surrogate.api {
     requires de.evoal.optimisation.api;
     requires de.evoal.generator.main;
     requires smile.base;
-    requires de.evoal.languages.models;
+    requires de.evoal.models;
     requires commons.math3;
     requires com.microsoft.onnxruntime;
     requires com.google.protobuf;
