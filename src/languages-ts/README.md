@@ -154,8 +154,8 @@ that no jar stays open. A missing, unreadable or corrupt jar holds no files. If 
 many open files to read a jar, the search fails instead.
 
 The language server reads these settings for each workspace folder (see "Language server"). The
-VS Code extension has only the array `evoal.search-path` until its update, which moves its values to
-`evoal.search-path.folders`.
+VS Code extension has the same three settings and builds the search path of its runs with
+`searchPathOf`. It ignores its old array `evoal.search-path`.
 
 ### Files in jars
 
@@ -176,7 +176,7 @@ check stays silent about a name that links to nothing and about what another che
 attribute that seems to be missing has no default next to a name that links to nothing, since that
 name can be the misspelled one of the attribute.
 
-- The checks of the VS Code extension:
+- The checks that the VS Code extension had with its own grammars:
   - The file of an import exists in the search path: "The module 'de.x.missing' is not found: the
     search path has no file de/x/missing.dl."
   - An instance is not of an abstract type.

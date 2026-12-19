@@ -21,8 +21,10 @@
 # The language server (src/languages-ts) bundles npm packages. Its SBOM
 #   (language-node/out/language-server.cdx.json, written by `npm run bundle`)
 #   becomes src/languages-ts/gl-sbom-evoal.cdx.json, with package-lock.json as
-#   input file. It is optional, since languages-ts:build does not run in every
-#   merge request. LANGUAGES_TS_SBOM=required (develop) makes it required.
+#   input file. In CI, languages-ts:build writes it in every pipeline that runs
+#   evoal:dependency-scanning. Without it, e.g. in a local run before
+#   `npm run bundle`, the script skips this report. With
+#   LANGUAGES_TS_SBOM=required (develop), it fails instead.
 #
 # Usage: ci/create-sbom-reports.sh [<source folder>]   (default: src/evoal)
 #   Paths are relative to the current folder, which is the repository root in

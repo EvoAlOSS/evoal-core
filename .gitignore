@@ -8,14 +8,10 @@ out
 bin
 test-bin
 *.class
-*.xtendbin
 .launch
-*._trace
-xtend-gen
 .idea
 *.iml
 /evoal/
-*.java._trace
 .flattened-pom.xml
 # backup and lock files of editors
 #*#
