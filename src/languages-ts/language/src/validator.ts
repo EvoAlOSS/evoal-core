@@ -45,9 +45,10 @@ const IMPORTABLE_LANGUAGES: ReadonlyMap<string, readonly string[]> = new Map([
 const ESCAPE = /\\(u[0-9a-fA-F]{4}|[btnfr"'\\])|\\(u[0-9a-fA-F]{0,3}|[\s\S]?)/g;
 
 /**
- * The checks of a language. They report what Xtext reports while parsing (SI prefixes, the size of
- *   integers and the escapes in strings), a module name that does not match the file, imports whose
- *   language or file is unknown, and mistakes in the definitions of types and in instances.
+ * The checks of a language. They report what the grammar accepts but the language does not allow (SI
+ *   prefixes, the size of integers and the escapes in strings), a module name that does not match the
+ *   file, imports whose language or file is unknown, and mistakes in the definitions of types and in
+ *   instances.
  */
 export class EvoalValidator {
     /** The extension of the files of the language, e.g. `.dl`. */
@@ -199,7 +200,7 @@ export class EvoalValidator {
     }
 
     /**
-     * Reports an integer that is larger than an `int` of Java, as Xtext does.
+     * Reports an integer that is larger than an `int` of Java.
      */
     checkIntegerSize(literal: IntegerLiteral, accept: ValidationAcceptor): void {
         const node = GrammarUtils.findNodeForProperty(literal.$cstNode, 'literal');
@@ -244,7 +245,7 @@ export class EvoalValidator {
     }
 
     /**
-     * Reports a name after a number that is no SI prefix, with the message of Xtext.
+     * Reports a name after a number that is no SI prefix.
      */
     checkSiPrefix(literal: NumberLiteral, accept: ValidationAcceptor): void {
         const prefix = literal.prefix;
@@ -259,8 +260,8 @@ export class EvoalValidator {
     }
 
     /**
-     * Reports a module whose name does not match the path of its file, with the message of Xtext. As in
-     *   Xtext, the path has to end with the name: the module `example` can be in `gp-example.ol`.
+     * Reports a module whose name does not match the path of its file. The path has to end with the
+     *   name: the module `example` can be in `gp-example.ol`.
      */
     checkModuleName(module: Module, accept: ValidationAcceptor): void {
         if(module.name === undefined) {
@@ -278,7 +279,7 @@ export class EvoalValidator {
 
     /**
      * Reports each escape in the strings of the document that Java does not know, e.g. `\q` or
-     *   `\u12`, as Xtext does. Names in single quotes are not checked, as in Xtext.
+     *   `\u12`. Names in single quotes are not checked.
      *
      * @param root The root of the document.
      */

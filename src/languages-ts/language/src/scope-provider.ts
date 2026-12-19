@@ -68,7 +68,7 @@ interface KnownNames {
 }
 
 /**
- * The scopes of the names, as in Xtext:
+ * The scopes of the names:
  *
  * - After `self`, the attributes of the annotated type, and after another attribute those of its
  *   type. In an instance, the attributes of its type. Inherited attributes are included.
@@ -194,7 +194,7 @@ export class EvoalScopeProvider implements ScopeProvider {
      * @returns The type that the reference finds, as the grammar says, e.g. `EnumDefinition` for
      *   `of enum 'x'`. The metamodel has more general types there. A reference `data '…'` or
      *   `instance '…'` finds data of a DDL (`DataDescription`), and `instance '…'` only structured
-     *   data. The grammars of Xtext and Langium name base data for `data '…'`, so the scope widens
+     *   data. The grammars name base data for `data '…'`, so the scope widens
      *   it here. Without the syntax tree and the cross reference of the grammar, the rule of the
      *   reference is unknown, and it finds every data of a DDL.
      */
@@ -246,7 +246,7 @@ class QualifiedNameScope implements Scope {
 
     /**
      * @returns The nodes that the name relative to the imported modules names, none if they are
-     *   two different nodes with different full names, as in Xtext's `ImportScope`.
+     *   two different nodes with different full names.
      */
     private findImported(name: string): AstNodeDescription[] {
         const found: AstNodeDescription[] = [];
@@ -380,7 +380,7 @@ function namespacesAround(node: AstNode): string[] {
 /**
  * @returns The values that are known in the node besides the names: the variable of the loop
  *   whose body it is, or the attributes of the type that it annotates. A loop that lacks its
- *   variable after a syntax error adds none, as in Xtext's `LoopVariableScopes`.
+ *   variable after a syntax error adds none.
  */
 function valuesKnownIn(node: AstNode): NamedNode[] {
     const container = node.$container;

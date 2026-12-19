@@ -5,9 +5,7 @@
 evoal
 evoal-*.zip
 src/docker
-src/languages
 src/languages-ts
-src/mirror
 # The Node.js downloads of local developers for the regressions
 #   (ci/download-node.sh), which the image does not need.
 node-downloads

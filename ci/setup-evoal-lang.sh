@@ -190,7 +190,7 @@ if [ "$BUILD" = true ]; then
     LANGUAGE_SERVER="$LANGUAGES_TS/language-node/out/language-server"
     LANGUAGE_SERVER_SOURCE="the build of $LANGUAGES_TS"
     COMMIT=$(git -C "$ROOT" rev-parse HEAD 2> /dev/null || echo "not known")
-    CHANGES=$(git -C "$ROOT" status --porcelain -- src/languages-ts src/languages/de.evoal.languages.models/model \
+    CHANGES=$(git -C "$ROOT" status --porcelain -- src/languages-ts src/evoal/models/de.evoal.languages.models/model \
                   2> /dev/null || true)
     if [ -n "$CHANGES" ]; then
         echo "evoal-lang of the commit $COMMIT with the uncommitted changes of src/languages-ts or the .ecore files" >&2

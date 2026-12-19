@@ -29,8 +29,8 @@
 set -euo pipefail
 
 # also listed in ci/download-node.sh, ci/node/SHASUMS256.txt,
-#   ci/publish-github-release.sh, ci/create-pages.py and .gitlab-ci.yml (the
-#   loops of evoal:release and publish:check-packages, the links of publish)
+#   ci/publish-github-release.sh and .gitlab-ci.yml (the loops of evoal:release
+#   and publish:check-packages, the links of publish)
 PLATFORMS="linux-x86_64 linux-arm64 macosx-arm64 macosx-x86_64 windows-x86_64"
 PLATFORM=${1:?Usage: $0 <platform>}
 NODE_DOWNLOADS=node-downloads

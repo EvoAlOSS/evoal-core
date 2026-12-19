@@ -1,5 +1,5 @@
 {
-    "ecoreFile": "../../../languages/de.evoal.languages.models/model/ddl.ecore",
+    "ecoreFile": "../../../evoal/models/de.evoal.languages.models/model/ddl.ecore",
     "outputDir": "../src/generated/ddl",
     "templateSet": "typescript",
     "options": {

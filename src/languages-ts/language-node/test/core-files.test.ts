@@ -338,10 +338,9 @@ describe('given the models of the DSL files of core', () => {
         expect(problems).toEqual(missingFiles);
     });
 
-    // A run checked each loaded model with EMF's Diagnostician (XtextResourceValidator) until it read its
-    // configuration through evoal-lang. Its rule for the number of values of a feature, e.g. a required feature that
-    // is not set, has no Langium check: the grammars give each required feature a value. This test shows it for the
-    // examples, the regressions and the DSL files of the modules, plugins and tests.
+    // The rule of the metamodels for the number of values of a feature, e.g. that a required feature is set, has no
+    // check: the grammars give each required feature a value. This test shows it for the examples, the regressions
+    // and the DSL files of the modules, plugins and tests.
     test.each([...filesByWorkspaceFolder])('in %s each feature of each model has a number of values within its bounds',
                                            async (folder, files) => {
         // given

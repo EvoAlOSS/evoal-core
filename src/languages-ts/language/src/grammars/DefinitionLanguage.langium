@@ -1,5 +1,5 @@
 /*
- * The definition language (DL), written from DefinitionLanguage.xtext.
+ * The definition language (DL).
  */
 grammar DefinitionLanguage
 

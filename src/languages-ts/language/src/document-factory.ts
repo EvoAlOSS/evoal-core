@@ -11,7 +11,7 @@ import { addMissingSections } from './machine-learning.js';
 
 /**
  * Creates and updates the documents as Langium does, and completes the syntax tree right after
- *   parsing, as Xtext does before linking: an MLL module gets the sections that it leaves out.
+ *   parsing, before linking: an MLL module gets the sections that it leaves out.
  *   Every text is parsed here, whether the document is created, read from a file or updated, so
  *   the syntax tree is complete from the phase `Parsed` on.
  */

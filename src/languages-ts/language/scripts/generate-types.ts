@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { XMLParser } from 'fast-xml-parser';
 
 const PACKAGE_FOLDER = join(dirname(fileURLToPath(import.meta.url)), '..');
-const MODEL_FOLDER = join(PACKAGE_FOLDER, '../../languages/de.evoal.languages.models/model');
+const MODEL_FOLDER = join(PACKAGE_FOLDER, '../../evoal/models/de.evoal.languages.models/model');
 const SWITCH_FILE = join(PACKAGE_FOLDER, 'src/interpreter/generated/ast-switch.ts');
 const TYPES_FILE = join(PACKAGE_FOLDER, 'src/grammars/generated/types.langium');
 

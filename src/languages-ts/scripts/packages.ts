@@ -157,10 +157,10 @@ const DIST_TAG_LINE = /^([^\s:]+):\s+(\S+)$/;
 /**
  * @param env The variables of the CI job: `CI_COMMIT_TAG`, `CI_COMMIT_BRANCH`, `MAVEN_VERSION` and
  *   `CI_PIPELINE_IID`.
- * @returns For a tag, the version of the tag (as `ci/change-version-number.sh` sets it for the
- *   DSLs) with the dist-tag `latest`. For the branch `develop`, the release version of
- *   `MAVEN_VERSION` (`2027.4.0` of `2027.4.0-rc1-SNAPSHOT`) with `-dev.<CI_PIPELINE_IID>` and the
- *   dist-tag `develop`, which `moveDevelopTags` moves after `publishMissing` published with `ci`.
+ * @returns For a tag, the version of the tag with the dist-tag `latest`. For the branch `develop`,
+ *   the release version of `MAVEN_VERSION` (`2027.4.0` of `2027.4.0-rc1-SNAPSHOT`) with
+ *   `-dev.<CI_PIPELINE_IID>` and the dist-tag `develop`, which `moveDevelopTags` moves after
+ *   `publishMissing` published with `ci`.
  * @throws Error For a tag that is not a release version or that differs from `MAVEN_VERSION`, for
  *   another branch (e.g. `release`), or if a variable of `develop` is missing or malformed.
  */

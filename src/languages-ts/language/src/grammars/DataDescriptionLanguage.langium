@@ -1,5 +1,5 @@
 /*
- * The data description language (DDL), written from DataDescriptionLanguage.xtext.
+ * The data description language (DDL).
  */
 grammar DataDescriptionLanguage
 

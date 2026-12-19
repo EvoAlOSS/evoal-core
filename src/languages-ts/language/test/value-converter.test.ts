@@ -104,7 +104,7 @@ describe('given a string', () => {
         ['"\\uD83D\\uDE00"', '\u{1f600}'],
         ['"\\\\u0041"', '\\u0041'],
         ['"a\nb\tc"', 'a\nb\tc']
-    ])('the text of %j is %j, as in Xtext', (string, expected) => {
+    ])('the text of %j is %j', (string, expected) => {
         // given
         const text = `module m { const string c := ${string}; }`;
 

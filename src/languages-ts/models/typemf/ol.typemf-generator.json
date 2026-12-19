@@ -1,5 +1,5 @@
 {
-    "ecoreFile": "../../../languages/de.evoal.languages.models/model/ol.ecore",
+    "ecoreFile": "../../../evoal/models/de.evoal.languages.models/model/ol.ecore",
     "outputDir": "../src/generated/ol",
     "templateSet": "typescript",
     "options": {

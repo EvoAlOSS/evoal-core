@@ -2,7 +2,7 @@
 
 This npm workspace holds the Langium language packages of EvoAl. They serve the editor and the
 checks, and a run reads its configuration through their command-line tool `evoal-lang` (see
-"Command-line tool"). The Xtext languages stay in the Java code until they are removed.
+"Command-line tool").
 
 - `@evoal/language` (folder `language/`): the grammars of DL, DDL, OL, generator and MLL, the
   linking of their names, the evaluation of expressions, the types, the checks, the completion and
@@ -17,9 +17,8 @@ checks, and a run reads its configuration through their command-line tool `evoal
 
 ## Grammars
 
-The grammars in `language/src/grammars` are written from the Xtext grammars in `src/languages`, with
-the same rule names. `BaseLanguage.langium` holds the shared rules and has no grammar header, since
-it has no entry rule. The five languages keep the ids of the VS Code extension:
+The grammars are in `language/src/grammars`. `BaseLanguage.langium` holds the shared rules and has no
+grammar header, since it has no entry rule. The five languages have the ids of the VS Code extension:
 
 | Language id | Extension | Grammar |
 |---|---|---|
@@ -29,9 +28,8 @@ it has no entry rule. The five languages keep the ids of the VS Code extension:
 | `evoal-generator-language` | `.generator` | `GeneratorDSL.langium` |
 | `evoal-machine-learning-language` | `.mll` | `MachineLearningLanguage.langium` |
 
-A grammar change is made in the Xtext grammar and in the Langium grammar in the same merge request.
-It adds its cases to `language/test/rejected-syntax.test.ts`: texts that the changed grammars accept,
-and texts that they reject.
+A grammar change adds its cases to `language/test/rejected-syntax.test.ts`: texts that the changed
+grammars accept, and texts that they reject.
 
 The build generates, and Git ignores:
 
@@ -55,7 +53,7 @@ so that the workaround goes. Langium is pinned for this reason.
 
 ## Names and imports
 
-Every name links as in Xtext (`de.evoal.languages.utils` and the `*LocalScopeProvider`s):
+Every name links by these rules:
 
 - A name loses its quotes, so `'a.b'`, `a.b` and `'a'.'b'` are the same name. The SI prefix `μ`
   (Greek mu) becomes the micro sign `µ`.
@@ -71,7 +69,7 @@ Every name links as in Xtext (`de.evoal.languages.utils` and the `*LocalScopePro
 - A name finds the type that the grammar names: `of enum` only enums and `of type` only data types.
   `data '…'` finds every data of a DDL, base or structured, enums included, and `instance '…'` only
   structured data. Neither finds a type of a DL. The grammars say base data for `data '…'`, so the
-  scope provider makes the difference. Xtext keeps its narrower scope.
+  scope provider makes the difference.
 - An MLL module without validation or preparation steps gets an empty pipeline of that name right
   after parsing, so that `pipeline 'validation'` links. `'learning-task'` is in no scope.
 
@@ -138,10 +136,9 @@ e.g. a file in a jar, has only the absolute folders and the jars, and its own fo
 `mainFileDirectory` if it is a file.
 
 A run finds imported files as the editor does, since it reads its configuration through
-`evoal-lang`. Before (core issue #314), a run with Xtext resolved an import of a file in a subfolder
-relative to that file when the run folder also held the file: for `problems/p.ol` with
-`import "data" from 'search';`, it loaded `problems/search.ddl`, while the editor links
-`<root>/search.ddl`. Such a run can now find another file than before.
+`evoal-lang`. An import of a file in a subfolder is not relative to that file: for `problems/p.ol`
+with `import "data" from 'search';`, a run takes `<root>/search.ddl` and not `problems/search.ddl`,
+and so does the editor unless `mainFileDirectory` is on.
 
 A document is linked again when its imports name other files, e.g. when a file is created that
 shadows an imported one, or when an imported file is deleted. The imports are searched again only
@@ -189,7 +186,7 @@ name can be the misspelled one of the attribute.
   - An enum defines a literal once.
   - An optional attribute has no default value (warning: the default is used when no value is
     given).
-- The checks that Xtext makes while parsing, with its messages where it has one:
+- The checks of numbers and strings, whose rules the grammars do not state:
   - The SI prefix of a number is one of the 24 symbols, from `Q` to `q`, with `µ` or `μ` for micro.
   - An integer is at most 2147483647, the largest `int` of Java.
   - A string has only the escapes `\b`, `\t`, `\n`, `\f`, `\r`, `\"`, `\'`, `\\` and `\u` with four
@@ -362,10 +359,10 @@ TypeMF. A test checks this.
 the syntax tree node, so a new class in an `.ecore` file needs no change. First it creates all
 objects of all files with their attributes and contents, then it sets the references, since files
 can import each other. A value that the file does not give stays unset and has the default of the
-metamodel. As with Xtext, a list of attribute values that the metamodel declares unique has each
-value once, e.g. the files of `learning from`, while the operators of an expression can repeat. A
-list of references can repeat a target. A class, a feature, a literal or a target that does not
-exist is an error of the program and stops the export.
+metamodel. A list of attribute values that the metamodel declares unique has each value once, e.g.
+the files of `learning from`, while the operators of an expression can repeat. A list of references
+can repeat a target. A class, a feature, a literal or a target that does not exist is an error of the
+program and stops the export.
 
 `evoal-lang export` writes the models into a folder:
 
@@ -466,28 +463,6 @@ A run of EvoAl calls `evoal-lang export` itself, with the Node.js of the install
 and `--module` for the DL modules that it loads by name. It reads the folder with `ExportedModels` of
 core.language, prints the messages of the tool, and stops with exit code 3 if the configuration has
 errors (see the READMEs of core.main and core.language).
-
-### Comparison with Xtext
-
-The exported models were compared with those of Xtext on 2026-12-14 (#418), with a local program
-that is not part of the repository. It loaded the XMI with plain EMF and the same files with Xtext,
-in the way of `ModuleLoaderBase`, and compared the files, their order, imports and sources, every
-object, attribute and reference, the line of each element and the text of each expression.
-
-| Files | Equal | Left out |
-|---|---|---|
-| Examples | 128 | 0 |
-| Regressions | 180 | 0 |
-| DL files of the modules and plugins | 31 | 0 |
-| DSL files of the Java tests | 115 | 11 |
-| evoal-2048 and the coffee tutorial | 28 | 0 |
-
-The 482 files with their imports are 2,759 models with 325,773 objects, 139,885 references and the
-texts of 119,031 expressions, without a difference. The 11 files that are left out have syntax
-errors or names that link to nothing on purpose, and Xtext reports errors in them as well. 35 files
-of the Java tests have errors of the checks, for which `evoal-lang` exports nothing, so they went
-directly through `exportModels`. The example `correlation-estimation` was run first, since it
-generates a file that its `search.ol` imports.
 
 ## Language server
 
@@ -642,11 +617,20 @@ The code is generated from the `.ecore` files on each build and is not committed
 `models/src/generated/`. `npm run generate` (`models/scripts/generate.ts`) removes
 `src/generated/`, then runs `typemf-generate --no-discover` with the config
 `models/typemf/<model>.typemf-generator.json` of each model. A config reads the `.ecore` file from
-`src/languages/de.evoal.languages.models/model/`, writes `src/generated/<model>/` with the template
+`src/evoal/models/de.evoal.languages.models/model/`, writes `src/generated/<model>/` with the template
 set `typescript`, and names the folders of the other nine models by their nsURI in
 `package-imports`. TypeMF writes no file that exports a model, so the script writes
 `src/generated/<model>/index.ts`, which exports every generated file of the model. It stops at the
 first model that TypeMF does not generate, after TypeMF's message, with its exit code.
+
+The Java code of the models is generated from the same `.ecore` files, but it is committed
+(`src/evoal/models/de.evoal.languages.models/src-gen/`). After a change of an `.ecore` file, generate
+it again and commit it with the change, as the Maven build fails if the two differ. From the root of
+the repository:
+
+```sh
+mvn -f src/evoal/pom.xml -pl models/de.evoal.models.codegen -P regenerate process-classes
+```
 
 `@typemf/core` and `@typemf/generator` have the exact version 0.13.0 from npmjs.org, which generates
 all ten models on each build: `.ecore` files that refer to each other (definitions and expressions),
@@ -723,20 +707,19 @@ npm run check-packages  # pack the packages, install them into an empty project 
 
 The tests parse every DSL file of the repository (`git ls-files`) and expect no syntax error, except
 in the five files of `de.evoal.core.junit` with syntax errors on purpose (`dsl/syntax/syntax.*`).
-They also check texts that Xtext rejects, the structure and the values of expressions as the Java
-tests do, and each rule of the names with names that link and names that do not.
+They also check texts that the languages reject, the structure and the values of expressions as the
+Java tests do, and each rule of the names with names that link and names that do not.
 
 The tests of the export (`language/test/export.test.ts`) load the XMI again with TypeMF and compare
 the objects with the expected ones and with those before the export, for each kind of expression,
 the scales, the SI prefixes, references to other files, the order of the files, and the lines and
 texts. `language-node/test/core-files.test.ts` does the same comparison for every DSL file of the
 repository that parses and links, also for files with errors of the checks. It also checks that each
-feature of each loaded model has as many values as the bounds of the metamodels allow, as EMF's
-`Diagnostician` did when a run still read its configuration with Xtext, e.g. that a required feature
-is set. No Langium check does this, since the grammars give each required feature a value, and a
-`boolean`, a number or an enum that a file leaves out has its default, as in Java. Only `search.ol`
-of the example `correlation-estimation` is not exported, since it imports a file that the example
-generates. `language-node/test/evoal-lang.test.ts` starts the built tool (`out/cli/main.js`) in a
+feature of each loaded model has as many values as the bounds of the metamodels allow, e.g. that a
+required feature is set. No Langium check does this, since the grammars give each required feature a
+value, and a `boolean`, a number or an enum that a file leaves out has its default, as in Java. Only
+`search.ol` of the example `correlation-estimation` is not exported, since it imports a file that the
+example generates. `language-node/test/evoal-lang.test.ts` starts the built tool (`out/cli/main.js`) in a
 process of its own, so it needs `npm run build` after a change. It also bundles the tool into a
 temporary folder, as the release has it, and checks a configuration with and one without errors.
 

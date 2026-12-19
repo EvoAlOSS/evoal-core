@@ -133,7 +133,7 @@ describe('given an expression', () => {
             '/@attributes.1 Attribute definition=0.xmi#//@types.1/@attributes.0',
             '/@attributes.1/@value IntegerLiteral literal=3'
         ]]
-    ])('%s has the objects of Xtext', async (text, expected) => {
+    ])('%s has the expected objects', async (text, expected) => {
         // when
         const model = await loadedModelOf('dl', `const expression 'v' := ${text};`, IMPORT_DEFINITIONS);
 
@@ -160,7 +160,7 @@ describe('given an expression', () => {
 });
 
 describe('given logical expressions, calls and references to attributes', () => {
-    test('they have the objects of Xtext', async () => {
+    test('they have the expected objects', async () => {
         // when
         const model = await loadedModelOf('dl', `
             type 'Check' { 'expression' : expression; }
@@ -355,7 +355,7 @@ describe('given an MLL module', () => {
 });
 
 describe('given an OL module', () => {
-    test('its problem and its algorithm have the objects of Xtext', async () => {
+    test('its problem and its algorithm have the expected objects', async () => {
         // when
         const model = await loadedModelOf('ol', `
             specify 'P' 'p' {

@@ -49,7 +49,7 @@ export function qualifiedNameOf(node: AstNode): string | undefined {
 
 /**
  * Collects the names of a document by their full names. The document knows all of its names,
- *   other documents know all but the parameters of functions, as in Xtext.
+ *   other documents know all but the parameters of functions.
  */
 export class EvoalScopeComputation extends DefaultScopeComputation {
     /**

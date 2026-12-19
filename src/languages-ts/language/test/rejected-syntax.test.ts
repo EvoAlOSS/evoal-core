@@ -4,7 +4,7 @@ import { syntaxErrorsOf } from './syntax-errors.js';
 import { Workspace } from './workspace.js';
 
 /**
- * Texts that Xtext rejects. Each case puts its texts into a module at the place of `%s`. The
+ * Texts that the languages reject. Each case puts its texts into a module at the place of `%s`. The
  *   accepted texts show that the module around them is valid, so that only the rejected texts fail.
  */
 interface SyntaxCase {
@@ -32,7 +32,6 @@ const CASES: SyntaxCase[] = [
         module: "module test { data: @A { 'a' := %s; } quotient real data 'x'; }",
         accepted: ['2 E', '1E-7', '1E+7', '1.5e3', '2.', '2.5k', '100µ', '100μ', '2Q', '-4'],
         rejected: ['2E', '1.5E', '2E+', '1.5Em'],
-        // as Xtext's SiPrefixConverter, which gives a syntax error
         unknownPrefixes: ['100 kg', '2 None', '2 NONE', '2 Kilo', '2 K']
     },
     {
@@ -44,7 +43,7 @@ const CASES: SyntaxCase[] = [
         rejected: ['k k']
     },
     {
-        // whitespace is a space, a tab or a line break, as in Xtext
+        // whitespace is a space, a tab or a line break
         situation: 'the space between two words',
         fileName: 'test.ddl',
         module: 'module%stest { }',
@@ -52,7 +51,7 @@ const CASES: SyntaxCase[] = [
         rejected: ['\u00a0']
     },
     {
-        // whitespace is a space, a tab or a line break, as in Xtext
+        // whitespace is a space, a tab or a line break
         situation: 'the start of a file',
         fileName: 'test.ddl',
         module: '%smodule test { }',

@@ -21,8 +21,9 @@
              commit give the same jars and hashes (the provenance of a run records them) -->
         <project.build.outputTimestamp>2026-11-23T00:00:00Z</project.build.outputTimestamp>
 
-        <evoal.languages.version>2027.4.0-SNAPSHOT</evoal.languages.version>
-
+        <!-- the version of EvoAl for the plugins that inherit this POM: the published POM has its value, so it
+             stays the version of EvoAl when a plugin is built with a revision of its own (-Drevision) -->
+        <evoal.version>${revision}</evoal.version>
         <deltaspike.version>2.0.1</deltaspike.version>
         <freemarker.version>2.3.35</freemarker.version>
         <jackson.version>3.1.2</jackson.version>
@@ -47,6 +48,7 @@
     </properties>
 
     <modules>
+        <module>models</module>
         <module>core</module>
         <module>plugins</module>
     </modules>
@@ -117,7 +119,7 @@
             <dependency>
                 <groupId>de.evoal.languages</groupId>
                 <artifactId>de.evoal.languages.models</artifactId>
-                <version>${evoal.languages.version}</version>
+                <version>${evoal.version}</version>
                 <scope>provided</scope>
             </dependency>
 
@@ -243,8 +245,9 @@
                   These functions are available through de.evoal.core.api.math.EvoalMath, which
                   gives the same result everywhere; the StrictMath versions are forbidden as well,
                   so there is only one implementation. EvoalMath itself is exempted with its
-                  package-private @SuppressForbidden. Exact functions such as abs, min, max, floor
-                  and sqrt stay allowed.
+                  package-private @SuppressForbidden, and ArithmeticNumberOperations of the models, which
+                  cannot use EvoalMath, with one of its own. Exact functions such as abs, min, max,
+                  floor and sqrt stay allowed.
                 -->
                 <groupId>de.thetaphi</groupId>
                 <artifactId>forbiddenapis</artifactId>
@@ -252,6 +255,7 @@
                 <configuration>
                     <suppressAnnotations>
                         <annotation>de.evoal.core.api.math.SuppressForbidden</annotation>
+                        <annotation>de.evoal.languages.interpreter.numeric.SuppressForbidden</annotation>
                     </suppressAnnotations>
                     <signatures><![CDATA[
 @defaultMessage The result may differ between platforms; use de.evoal.core.api.math.EvoalMath (EvoalMath.square for squares) instead.
@@ -383,7 +387,9 @@ java.lang.StrictMath#hypot(double,double)
                     <configuration>
                         <flattenMode>bom</flattenMode>
                         <pomElements>
-                            <properties>keep</properties>
+                            <!-- with the value of evoal.version. The managed versions stay properties, so a plugin
+                                 that inherits this POM can change the version of a library -->
+                            <properties>interpolate</properties>
                             <parent>expand</parent>
                             <version>expand</version>
                             <build>keep</build>
@@ -404,6 +410,13 @@ java.lang.StrictMath#hypot(double,double)
                         <groupId>org.jacoco</groupId>
                         <artifactId>jacoco-maven-plugin</artifactId>
                         <version>${jacoco.version}</version>
+                        <configuration>
+                            <!-- the code that EMF generates from the models -->
+                            <excludes>
+                                <exclude>de/evoal/languages/v202704/**</exclude>
+                                <exclude>de/evoal/models/v202704/**</exclude>
+                            </excludes>
+                        </configuration>
                         <executions>
                             <execution>
                                 <goals>
@@ -430,29 +443,4 @@ java.lang.StrictMath#hypot(double,double)
             <url>${env.CI_API_V4_URL}/projects/${env.CI_PROJECT_ID}/packages/maven/${branch}</url>
         </snapshotRepository>
     </distributionManagement>
-
-    <repositories>
-        <repository>
-            <id>evoal-artifacts</id>
-            <name>EvoAl - Artifacts</name>
-            <url>https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/maven/${branch}/</url>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
-        <repository>
-            <id>evoal-common-artifacts</id>
-            <name>EvoAl - Common - Artifacts</name>
-            <url>https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/maven/custom-xtext/</url>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
-    </repositories>
 </project>

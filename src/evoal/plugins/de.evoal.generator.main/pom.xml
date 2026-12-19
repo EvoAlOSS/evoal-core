@@ -16,7 +16,7 @@
 		<dependency>
 			<groupId>de.evoal.languages</groupId>
 			<artifactId>de.evoal.languages.models</artifactId>
-			<version>${evoal.languages.version}</version>
+			<version>${revision}</version>
 			<scope>provided</scope>
 		</dependency>
 

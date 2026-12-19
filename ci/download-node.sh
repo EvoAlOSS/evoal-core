@@ -21,8 +21,8 @@
 # The platforms of the packages are also listed in
 #   ci/create-and-upload-release.sh, ci/create-release.sh (the order of the
 #   licences, the platform of --with-node), ci/publish-github-release.sh,
-#   ci/create-pages.py, ci/node/SHASUMS256.txt and .gitlab-ci.yml (the loops of
-#   evoal:release and publish:check-packages, the links of publish).
+#   ci/node/SHASUMS256.txt and .gitlab-ci.yml (the loops of evoal:release and
+#   publish:check-packages, the links of publish).
 #
 # With platforms after the folder, it downloads and unpacks only these, e.g.
 #   linux-x86_64 in evoal:regressions and evoal:release-check, whose release

@@ -1,6 +1,5 @@
 /*
- * The machine learning language (MLL), written from MachineLearningLanguage.xtext. It extends the
- *   generator language.
+ * The machine learning language (MLL). It extends the generator language.
  */
 grammar MachineLearningLanguage
 

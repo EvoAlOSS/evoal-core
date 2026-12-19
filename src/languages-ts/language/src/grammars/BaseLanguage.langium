@@ -1,6 +1,6 @@
 /*
- * The rules that all languages share, written from BaseLanguage.xtext. The file has no grammar
- *   header, since it has no entry rule: the languages import it.
+ * The rules that all languages share. The file has no grammar header, since it has no entry rule: the
+ *   languages import it.
  */
 import './generated/types';
 
@@ -228,7 +228,7 @@ StringOrId returns string:
 ;
 
 /*
- * The whitespace of Xtext: a no-break space or a byte order mark is a syntax error.
+ * Whitespace is a space, a tab or a line break: a no-break space or a byte order mark is a syntax error.
  */
 hidden terminal WS: /[ \t\r\n]+/;
 hidden terminal ML_COMMENT: /\/\*[\s\S]*?\*\//;
@@ -242,7 +242,7 @@ terminal ID: /[a-zA-Z_][a-zA-Z_0-9]*/;
 
 /*
  * Numbers have no sign: a negative number is a unary minus applied to the number, so that '4-1' is
- *   a subtraction. An 'e' or 'E' after the digits starts an exponent, as in Xtext's lexer: '2E' and
+ *   a subtraction. An 'e' or 'E' after the digits starts an exponent: '2E' and
  *   '1.5E' are errors, exa needs a space ('2 E').
  */
 terminal DOUBLE returns number: /[0-9]+(\.[0-9]*)?[eE][+-]?[0-9]+|[0-9]+\.[0-9]*(?![0-9eE])/;

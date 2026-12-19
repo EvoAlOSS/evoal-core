@@ -9,9 +9,9 @@ const GREEK_MU = 'μ';
 const ESCAPE = /\\(?:u([0-9a-fA-F]{4})|[\s\S])/g;
 
 /**
- * Converts names and strings as Xtext's `ValueConverterService` does: a name loses its quotes, so
- *   `'a.b'`, `a.b` and `'a'.'b'` are the same name. The Greek mu as SI prefix becomes the micro sign. An
- *   escape in a string becomes its character, also one such as `\u0041`, which Langium does not know.
+ * Converts names and strings: a name loses its quotes, so `'a.b'`, `a.b` and `'a'.'b'` are the same
+ *   name. The Greek mu as SI prefix becomes the micro sign. An escape in a string becomes its
+ *   character, also one such as `\u0041`, which Langium does not know.
  */
 export class EvoalValueConverter extends DefaultValueConverter {
     /**

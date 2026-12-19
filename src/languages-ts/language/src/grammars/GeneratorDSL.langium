@@ -1,5 +1,5 @@
 /*
- * The generator language, written from GeneratorDSL.xtext.
+ * The generator language.
  */
 grammar GeneratorDSL
 

@@ -54,9 +54,6 @@ mkdir -p "$EVOAL_HOME/plugins"
 ###############################################################################
 ### create evoal release
 echo "Copying binary files ..."
-echo "    ... Eclipse Update Site"
-cp src/languages/de.evoal.languages.releng.site/target/de.evoal.languages.releng.site-*.zip "$EVOAL_HOME/eclipse-update-site.zip"
-
 echo "    ... core.main"
 cp -r "$PROJECT_HOME/core/de.evoal.core.main/target/core.main" "$EVOAL_HOME/modules"
 

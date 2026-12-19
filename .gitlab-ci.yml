@@ -3,33 +3,29 @@
 #
 # Pipelines (one per commit, see workflow):
 #
-#   feature branch push,     dsl:build (only if src/languages changed),
-#   draft merge request      languages-ts:build (tests only if the packages
-#                            changed) and evoal:unit (build and unit tests)
+#   feature branch push,     languages-ts:build (tests only if the packages
+#   draft merge request      changed) and evoal:unit (build and unit tests)
 #
-#   merge request into       dsl:build (only if src/languages changed),
-#   develop (the gate)       languages-ts:build (tests only if the packages
-#                            changed), evoal:regressions (unit tests,
+#   merge request into       languages-ts:build (tests only if the packages
+#   develop (the gate)       changed), evoal:regressions (unit tests,
 #                            regressions and examples once, with coverage,
 #                            on a release with evoal-lang and Node.js),
 #                            evoal:coverage, evoal:dependency-scanning,
 #                            secret detection
 #
-#   merge request develop    dsl:build (only if src/languages differ from
-#   into release (nightly    release), languages-ts:build,
-#   auto merge)              evoal:release-check (unit tests, regressions
-#                            and examples, 2 repetitions). The merge only
-#                            happens if it succeeds
+#   merge request develop    languages-ts:build, evoal:release-check (unit
+#   into release (nightly    tests, regressions and examples, 2
+#   auto merge)              repetitions). The merge only happens if it
+#                            succeeds
 #
-#   develop, release, tags   dsl:deploy (develop and release only if
-#                            src/languages changed), languages-ts:build
-#                            (without tests: the language server and
-#                            evoal-lang for the packages), evoal:release
+#   develop, release, tags   languages-ts:build (without tests: the language
+#                            server and evoal-lang for the packages),
+#                            evoal:release
 #                            (one build without tests: deploy, on develop
 #                            the upload of evoal-lang for
 #                            evoal-benchmark-suites, and the five platform
 #                            packages with Node.js, linux-x86_64 checked
-#                            with evoal-lang), pages, github:lfs.
+#                            with evoal-lang), github:lfs.
 #                            develop also
 #                            evoal:dependency-scanning, develop (only if the
 #                            npm packages or the .ecore files changed) and
@@ -48,7 +44,7 @@
 #
 # languages-ts:build builds and tests the Langium language packages in
 #   src/languages-ts in feature branch and merge request pipelines that change
-#   them, the .ecore files of the DSLs, the DSL files of src/evoal (which its
+#   them, the .ecore files of the models, the DSL files of src/evoal (which its
 #   tests parse, link and check) or this file. Its test starts the bundled
 #   language server and evoal-lang. The other feature branch and merge
 #   request pipelines only bundle evoal-lang, as the unit tests read their
@@ -77,11 +73,6 @@
 #   so the last merge request pipeline tests the tree that lands on develop, and
 #   develop runs no tests. The regression runner runs 2 regressions at a time
 #   (REGRESSION_OPTS).
-#
-# Feature branches and merge requests take the DSLs from the develop registry
-#   unless they change src/languages; then dsl:build builds and passes them on.
-#   develop and release take them from their own registry, which dsl:deploy
-#   updates when src/languages changes.
 #
 # Platform packages (ci/create-and-upload-release.sh: linux-x86_64,
 #   linux-arm64, macosx-arm64, macosx-x86_64, windows-x86_64) go to the
@@ -117,9 +108,7 @@
 #     digest. Without these jobs the tags hold amd64 only.
 #   Branches that change maven-with-bash or alpine-with-jq push the tag
 #   <version>-<branch> for testing, maven-with-bash also when they change a pom
-#   of src/evoal. A branch that changes src/languages gets image:maven-with-bash
-#   as a job to start by hand that may fail, as it compiles against the DSLs of
-#   develop.
+#   of src/evoal.
 ###############################################################################
 
 # GitLab's template for the secret detection
@@ -133,8 +122,6 @@ workflow:
     - if: $CI_COMMIT_TAG
       variables:
         MAVEN_VERSION: "2027.4.0"
-        TYCHO_VERSION: "2027.4.0"
-        EVOAL_LANGUAGES_VERSION: "2027.4.0"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
     - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "release"
@@ -144,10 +131,8 @@ workflow:
     - if: $CI_COMMIT_BRANCH
 
 variables:
-  # versions of snapshot builds, the workflow sets the release versions for tags
+  # version of snapshot builds, the workflow sets the release version for tags
   MAVEN_VERSION: "2027.4.0-rc1-SNAPSHOT"
-  TYCHO_VERSION: "2027.4.0-SNAPSHOT"
-  EVOAL_LANGUAGES_VERSION: "2027.4.0-SNAPSHOT"
 
   # This will supress any download for dependencies and plugins or upload messages,
   #   which would clutter the console log. `showDateTime` will show the passed time
@@ -158,33 +143,17 @@ variables:
     -Dorg.slf4j.simpleLogger.showDateTime=true
     -Djava.awt.headless=true
 
-  # The registry path is set per job with -Dbranch: develop for feature branches and
-  #   merge requests (where the DSLs come from), the ref for develop, release and tags.
-  #   --no-snapshot-updates keeps DSL snapshots that dsl:build passed on.
-  #   /opt/m2-tail in EVOAL_IMAGE holds the third-party dependencies (read-only).
+  # /opt/m2-tail in EVOAL_IMAGE holds the third-party dependencies (read-only).
+  #   evoal:release sets the registry path of its deployment with -Dbranch.
   MAVEN_CLI_OPTS: >-
     -s ${CI_PROJECT_DIR}/ci/settings.xml
     -Drevision=${MAVEN_VERSION}
-    -Devoal.languages.version=${EVOAL_LANGUAGES_VERSION}
     --batch-mode
     --errors
     -T2.0C
     --fail-at-end
     --show-version
-    --no-snapshot-updates
     -Dmaven.repo.local.tail=/opt/m2-tail
-    -DinstallAtEnd=true
-    -DdeployAtEnd=true
-
-  TYCHO_CLI_OPTS: >-
-    -s ${CI_PROJECT_DIR}/ci/settings.xml
-    -Drevision=${TYCHO_VERSION}
-    -DforceContextQualifier=${CI_PIPELINE_IID}
-    --batch-mode
-    -T2.0C
-    --errors
-    --fail-at-end
-    --show-version
     -DinstallAtEnd=true
     -DdeployAtEnd=true
 
@@ -199,7 +168,6 @@ variables:
     -Devoal.regressions.vm-options=-XX:ActiveProcessorCount=4
 
   # custom docker image for building our Java stuff
-  ECLIPSE_IMAGE: gitlab.informatik.uni-bremen.de:5005/evoal/source/evoal-core/evoal/eclipse-mirror:2025-12
   EVOAL_IMAGE: gitlab.informatik.uni-bremen.de:5005/evoal/source/evoal-core/evoal/maven-with-bash:3.9.15
   API_IMAGE: gitlab.informatik.uni-bremen.de:5005/evoal/source/evoal-core/evoal/alpine-with-jq:3.22
   KANIKO_IMAGE: gcr.io/kaniko-project/executor:v1.23.2-debug
@@ -213,9 +181,7 @@ variables:
 
   ######################
   # pom.xml to build
-  LANGUAGES_POM: "src/languages/pom.xml"
   EVOAL_POM: "src/evoal/pom.xml"
-  MIRROR_POM: "src/mirror/pom.xml"
 
 default:
   interruptible: true
@@ -237,7 +203,6 @@ stages:
   - Quality
   - Release
   - Images
-  - Pages
 
 ###############################################################################
 # Rules shared by the jobs
@@ -276,86 +241,9 @@ stages:
           ($CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "release")
     - if: $CI_COMMIT_TAG
 
-# The DSLs (and the pages that list their update sites) are deployed on develop and
-#   release only if src/languages changed; the registry of the ref holds them otherwise.
-.rules-deploy-dsl:
-  rules:
-    - if: ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
-          ($CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "release")
-      changes:
-        paths:
-          - src/languages/**/*
-    - if: $CI_COMMIT_TAG
-
 ###############################################################################
 # Domain specific languages
 ###############################################################################
-
-#############################################################
-## Build and test the DSLs, install them for the EvoAl jobs
-##
-## Situations
-##   - feature branch, draft and merge request pipelines that
-##     change src/languages (otherwise the EvoAl jobs take the
-##     DSLs from the develop registry)
-##   - merge requests into release whose src/languages differ
-##     from release: the DSLs of develop may not be deployed yet
-##     when the release check starts (#327)
-##
-dsl:build:
-  stage: Domain Specific Languages
-  image: $ECLIPSE_IMAGE
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" &&
-          $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"
-      changes:
-        paths:
-          - src/languages/**/*
-        compare_to: refs/heads/release
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" ||
-          (($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
-           $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "develop" && $CI_COMMIT_BRANCH != "release")
-      changes:
-        paths:
-          - src/languages/**/*
-        compare_to: refs/heads/develop
-  timeout: 20m
-  script:
-    - mvn $TYCHO_CLI_OPTS -f $LANGUAGES_POM flatten:flatten install
-  artifacts:
-    when: on_success
-    expire_in: "1 day"
-    paths:
-      - src/languages/de.evoal.languages.releng.site/target/de.evoal.languages.releng.site-*.zip
-      - .m2/repository/de/evoal
-
-#############################################################
-## Deploy the DSLs to the package registry of the ref
-##
-## Situations
-##   - develop and release, if the push changes src/languages
-##     (otherwise the registry of the ref holds them already)
-##   - tags
-##
-dsl:deploy:
-  stage: Domain Specific Languages
-  image: $ECLIPSE_IMAGE
-  interruptible: false
-  rules:
-    - !reference [.rules-deploy-dsl, rules]
-  timeout: 20m
-  script:
-    - >-
-      if [ "$CI_COMMIT_TAG" ]; then
-        ci/change-version-number.sh
-      fi
-    - mvn $TYCHO_CLI_OPTS -f $LANGUAGES_POM -Dbranch=$CI_COMMIT_REF_NAME -pl "!de.evoal.languages:de.evoal.languages.dl.dsl.tests,!de.evoal.languages:de.evoal.languages.generator.dsl.tests" -DskipTests flatten:flatten deploy
-  artifacts:
-    when: on_success
-    expire_in: "1 day"
-    paths:
-      - src/languages/de.evoal.languages.releng.site/target/de.evoal.languages.releng.site-*.zip
-      - .m2/repository/de/evoal
 
 #############################################################
 ## Build, lint and test the Langium language packages in
@@ -394,8 +282,7 @@ dsl:deploy:
 ##     evoal:release also uploads language-server/ for
 ##     evoal-benchmark-suites (ci/upload-evoal-lang.sh), so a
 ##     rename of its path or of evoal-lang.cjs breaks the
-##     suites. Not
-##     interruptible there, as evoal:release and dsl:deploy, so
+##     suites. Not interruptible there, as evoal:release, so
 ##     that a new commit does not cancel the build that the
 ##     release of the pipeline needs
 ##
@@ -409,7 +296,7 @@ languages-ts:build:
       changes:
         paths:
           - src/languages-ts/**/*
-          - src/languages/de.evoal.languages.models/model/*.ecore
+          - src/evoal/models/de.evoal.languages.models/model/*.ecore
           - src/evoal/**/*.{dl,ddl,ol,generator,mll}
           - src/evoal/**/exported/**/*
           - ci/export-test-models.sh
@@ -508,8 +395,6 @@ evoal:unit:
   rules:
     - !reference [.rules-feature, rules]
   needs:
-    - job: dsl:build
-      optional: true
     # evoal-lang of the unit tests
     - job: languages-ts:build
       artifacts: true
@@ -518,7 +403,7 @@ evoal:unit:
     - bash ci/setup-evoal-lang-test.sh
     - ci/download-node.sh node-downloads linux-x86_64
     - !reference [.evoal-lang-home, script]
-    - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM -Dbranch=develop flatten:flatten verify
+    - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM flatten:flatten verify
 
 #############################################################
 ## The gate: unit tests, regressions and all examples once,
@@ -542,8 +427,6 @@ evoal:regressions:
   rules:
     - !reference [.rules-merge-request-develop, rules]
   needs:
-    - job: dsl:build
-      optional: true
     # evoal-lang of the unit tests and of the release of the regressions
     - job: languages-ts:build
       artifacts: true
@@ -551,7 +434,7 @@ evoal:regressions:
     - bash ci/setup-evoal-lang-test.sh
     - ci/download-node.sh node-downloads linux-x86_64
     - !reference [.evoal-lang-home, script]
-    - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM -Dbranch=develop -Pjacoco,regressions $REGRESSION_OPTS -Devoal.regressions.examples=true flatten:flatten verify
+    - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM -Pjacoco,regressions $REGRESSION_OPTS -Devoal.regressions.examples=true flatten:flatten verify
     - grep -o '<tfoot>.*</tfoot>' src/evoal/core/de.evoal.releng.jacoco/target/site/jacoco-aggregate/index.html
   coverage: /Total.*?([0-9]{1,3})%/
   artifacts:
@@ -578,15 +461,13 @@ evoal:release-check:
   rules:
     - !reference [.rules-merge-request-release, rules]
   needs:
-    - job: dsl:build
-      optional: true
     - job: languages-ts:build
       artifacts: true
   timeout: 45m
   script:
     - ci/download-node.sh node-downloads linux-x86_64
     - !reference [.evoal-lang-home, script]
-    - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM -Dbranch=develop -Pregressions $REGRESSION_OPTS -Devoal.regressions.examples=true -Devoal.regressions.repetitions=2 flatten:flatten verify
+    - mvn $MAVEN_CLI_OPTS -f $EVOAL_POM -Pregressions $REGRESSION_OPTS -Devoal.regressions.examples=true -Devoal.regressions.repetitions=2 flatten:flatten verify
   artifacts:
     paths:
       - src/evoal/core/de.evoal.releng.regressions/target/regressions
@@ -611,9 +492,9 @@ evoal:release-check:
 ##   after every successful job the snapshot and evoal-lang come
 ##   from the same pipeline. It does not keep the order of the
 ##   pipelines: its process mode oldest_first only orders the
-##   jobs that already wait for the group, and dsl:deploy is
-##   outside it. A job of an older pipeline that waits longer on
-##   its needs (dsl:deploy, for example) can still deploy and
+##   jobs that already wait for the group, and the jobs it
+##   needs are outside it. A job of an older pipeline that waits
+##   longer on its needs (languages-ts:build) can still deploy and
 ##   upload last. The snapshot and evoal-lang then still match,
 ##   but stay at the older commit until the next push. The
 ##   process mode is not part of this file: it is set through
@@ -633,8 +514,6 @@ evoal:release:
   rules:
     - !reference [.rules-deploy, rules]
   needs:
-    - job: dsl:deploy
-      optional: true
     # the language server and evoal-lang of the packages. The release fails without them.
     - job: languages-ts:build
       artifacts: true
@@ -946,7 +825,7 @@ languages-ts:publish:
       changes:
         paths:
           - src/languages-ts/**/*
-          - src/languages/de.evoal.languages.models/model/*.ecore
+          - src/evoal/models/de.evoal.languages.models/model/*.ecore
     - if: $CI_COMMIT_TAG
   # publish runs in tag pipelines only, develop has no GitLab release
   needs:
@@ -997,37 +876,6 @@ github:lfs:
     - bash ci/push-lfs-to-github.sh "$GITHUB_REPOSITORY"
 
 ###############################################################################
-# Pages
-###############################################################################
-
-#############################################################
-## GitLab Pages with the Eclipse update sites of develop,
-##   release and the tags
-##
-## Situations
-##   - develop and release, if the push changes src/languages
-##     (together with dsl:deploy)
-##   - tags
-##
-pages:
-  stage: Pages
-  image: python:3.12-alpine3.22
-  interruptible: false
-  rules:
-    - !reference [.rules-deploy-dsl, rules]
-  needs:
-    - job: dsl:deploy
-      artifacts: false
-  cache: []
-  timeout: 10m
-  script:
-    - python3 ci/create-pages.py
-  artifacts:
-    expire_in: "1 day"
-    paths:
-      - public
-
-###############################################################################
 # Maintenance
 ###############################################################################
 
@@ -1074,7 +922,6 @@ auto merge:
     - /kaniko/executor
       --context "$CI_PROJECT_DIR/$IMAGE_CONTEXT"
       --dockerfile "$CI_PROJECT_DIR/$IMAGE_DOCKERFILE"
-      --build-arg "EVOAL_LANGUAGES_VERSION=$EVOAL_LANGUAGES_VERSION"
       --destination "$IMAGE_NAME:$IMAGE_TAG"
 
 #############################################################
@@ -1083,17 +930,8 @@ auto merge:
 ##
 image:maven-with-bash:
   extends: .image:build-image
-  # the image compiles src/evoal against the DSLs in the registry: on develop, wait
-  # until dsl:deploy has published the DSLs of this commit
-  needs:
-    - job: dsl:deploy
-      optional: true
   # Merge requests and branches build the image when they change it or a pom of
   #   src/evoal, so that a pom that breaks the image build fails before the merge.
-  #   The image compiles against the DSLs of develop, which a change of
-  #   src/languages reaches only after the merge. So when src/languages changes,
-  #   the job is started by hand and may fail, whatever else changes, and does
-  #   not block the merge.
   rules:
     - if: ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
           $CI_COMMIT_BRANCH == "develop"
@@ -1104,17 +942,6 @@ image:maven-with-bash:
           - .dockerignore
       variables:
         IMAGE_TAG: "3.9.15"
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" ||
-          (($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
-           $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "develop" && $CI_COMMIT_BRANCH != "release")
-      changes:
-        paths:
-          - src/languages/**/*
-        compare_to: refs/heads/develop
-      when: manual
-      allow_failure: true
-      variables:
-        IMAGE_TAG: "3.9.15-$CI_COMMIT_REF_SLUG"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" ||
           (($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") &&
            $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "develop" && $CI_COMMIT_BRANCH != "release")

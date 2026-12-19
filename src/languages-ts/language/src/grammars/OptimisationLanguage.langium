@@ -1,5 +1,5 @@
 /*
- * The optimisation language (OL), written from OptimisationLanguage.xtext.
+ * The optimisation language (OL).
  */
 grammar OptimisationLanguage
 

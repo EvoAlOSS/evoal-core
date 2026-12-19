@@ -12,9 +12,9 @@ import type { AstNode, Reference } from 'langium';
 import { createObject, featureOf } from './metamodels.js';
 
 /**
- * Translates syntax trees into objects of the metamodels, as Xtext creates them. A node becomes an object
- *   of the class with the name of its type, and each property a feature of the same name. A value that the
- *   file does not give stays unset, so the default of the metamodel holds, e.g. the SI prefix `None`.
+ * Translates syntax trees into objects of the metamodels. A node becomes an object of the class with
+ *   the name of its type, and each property a feature of the same name. A value that the file does not
+ *   give stays unset, so the default of the metamodel holds, e.g. the SI prefix `None`.
  *
  * @param roots The roots of the files. The files that they refer to have to be among them.
  * @returns The object of each node, the containers before their contents.
@@ -111,7 +111,7 @@ function targetOf(reference: Reference, objects: ReadonlyMap<AstNode, EObject>):
 }
 
 /**
- * Sets the values of the attribute. As with Xtext, a list without duplicates gets a value once, e.g. the
+ * Sets the values of the attribute. A list that the metamodel declares unique gets a value once, e.g. the
  *   files of `learning from`.
  */
 function setAttribute(object: EObject, attribute: EStructuralFeature, values: readonly unknown[]): void {
@@ -123,7 +123,7 @@ function setAttribute(object: EObject, attribute: EStructuralFeature, values: re
 }
 
 /**
- * Sets the objects of the reference. As with Xtext, a list keeps an object that the file names twice, e.g.
+ * Sets the objects of the reference. A list keeps an object that the file names twice, e.g.
  *   in `input features`.
  */
 function setObjects(object: EObject, reference: EReference, values: readonly EObject[]): void {

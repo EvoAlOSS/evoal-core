@@ -23,8 +23,6 @@
 # Requirements:
 #   - a running Docker daemon, logged in to the GitLab registry
 #     (docker login gitlab.informatik.uni-bremen.de:5005)
-#   - the languages installed in the local Maven repository
-#     (mvn -f src/languages/pom.xml flatten:flatten install)
 #   - the Node.js of the image's platform:
 #     `ci/download-node.sh node-downloads linux-x86_64`
 #   Without the last one, the release (ci/create-release.sh --with-node)

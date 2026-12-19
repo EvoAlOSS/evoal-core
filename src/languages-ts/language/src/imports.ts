@@ -16,11 +16,10 @@ import { isModule, type Import } from './generated/ast.js';
 
 /**
  * The extension of the files that an import names, by the language of the import, e.g. `dl` for
- *   `import "definitions" from …`. Only these three languages can be imported. The names of the
- *   import languages are those that the runtime modules of Xtext bind as `ImportLanguage`. Langium
- *   does not know them: its `LanguageMetaData` has the language ids of the editor, e.g.
- *   `evoal-definition-language`, and the service registry finds services by URI, so neither gives
- *   the extension of an import language.
+ *   `import "definitions" from …`. Only these three languages can be imported. Langium does not know
+ *   the names of the import languages: its `LanguageMetaData` has the language ids of the editor,
+ *   e.g. `evoal-definition-language`, and the service registry finds services by URI, so neither
+ *   gives the extension of an import language.
  */
 export const IMPORT_EXTENSIONS: ReadonlyMap<string, string> = new Map([
     ['definitions', 'dl'],

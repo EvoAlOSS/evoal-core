@@ -74,6 +74,7 @@ print("  found %s packages" % (len(packages,)))
 print("Filtering tags ...")
 is_tag_path = lambda path: reduce(lambda a,b: a or b, [path.startswith(tag + "/") for tag in tags])
 is_evoal_release = lambda path: path == "evoal-release"
+# the published parent POMs of earlier versions, e.g. 2026.4.0, name custom-xtext as a repository
 is_custom_xtext = lambda path: path.startswith("custom-xtext/")
 
 keep_path = lambda path: is_tag_path(path) or is_evoal_release(path) or is_custom_xtext(path)

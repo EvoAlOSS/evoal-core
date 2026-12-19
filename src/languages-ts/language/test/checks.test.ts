@@ -254,7 +254,7 @@ describe('given a module', () => {
     test.each([
         ['a name with folders', 'de/x/y.dl', 'de.x.y'],
         ['a name without the folders of the file', 'de/x/y.dl', 'y'],
-        ['a name that only ends the name of the file, as in Xtext', 'gp-example.dl', 'example']
+        ['a name that only ends the name of the file', 'gp-example.dl', 'example']
     ])('%s that matches the end of the path has no error', async (_, path, name) => {
         // when
         const diagnostics = await diagnosticsOf(path, `module '${name}' {}`);
@@ -444,7 +444,7 @@ describe('given literals', () => {
         expect(diagnostics[0].range.start.character).toBe(text.indexOf(escape));
     });
 
-    test('a name in single quotes is not checked for escapes, as in Xtext', async () => {
+    test('a name in single quotes is not checked for escapes', async () => {
         // given
         const text = definitions("const real 'v\\q' := 1.0;");
 

@@ -10,8 +10,7 @@
 # Build context: the root of the repository. The job image:maven-with-bash
 #   builds the image on develop when this folder, .dockerignore or a pom of
 #   src/evoal changes, and on merge requests and branches with such a change as
-#   the tag <version>-<branch> for testing. There it is started by hand when
-#   src/languages changes too, as the image compiles against the DSLs of develop.
+#   the tag <version>-<branch> for testing.
 
 # Ubuntu (glibc) like the runtime image src/docker/evoal: native libraries such as the
 #   ONNX Runtime are built for glibc and do not load on Alpine (musl). OpenBLAS is the
@@ -32,12 +31,11 @@ RUN apt-get update \
 #   The unit tests that read DSL files need both as well (EVOAL_LANG_HOME, which
 #   the jobs of the pipeline set) and fail here at once without them.
 #   Test failures are ignored, only the dependencies matter. The EvoAl
-#   artifacts are removed, the pipeline builds or downloads them.
+#   artifacts are removed, the pipeline builds them.
 # mvn runs under tini as subreaper (-s): Kaniko's PID 1 reaps no orphans, so a
 #   killed process whose parent has ended stays a zombie, and a test that waits
 #   for its end (EvoalLangTest) runs into its time-out. Only this stage has tini.
 FROM base AS dependencies
-ARG EVOAL_LANGUAGES_VERSION=2027.4.0-SNAPSHOT
 RUN apt-get update \
  && apt-get install --yes --no-install-recommends tini \
  && rm -rf /var/lib/apt/lists/*
@@ -45,8 +43,6 @@ COPY . /src
 WORKDIR /src
 RUN tini -s -- mvn --batch-mode -f src/evoal/pom.xml \
         -Dmaven.repo.local=/opt/m2-tail \
-        -Dbranch=develop \
-        -Devoal.languages.version=${EVOAL_LANGUAGES_VERSION} \
         -Pjacoco,regressions -DskipITs -Dmaven.test.failure.ignore=true \
         flatten:flatten verify \
  && rm -rf /opt/m2-tail/de/evoal \

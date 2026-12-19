@@ -4,7 +4,6 @@
 
 ## Component
 * [ ] Documentation
-* [ ] Eclipse
 * [ ] evoal.core
 * [ ] generator.main
 * [ ] optimisation.ea
