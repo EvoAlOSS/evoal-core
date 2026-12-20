@@ -10,7 +10,7 @@ import de.evoal.models.core.ecore.TypedEObject;
  *   as {@link SurrogateBlackboardEntries#SURROGATE_TRAINING_DATA}.
  *
  * @param file The file the data was read from.
- * @param candidates The data points.
+ * @param candidates The data points, with the values of the search variables only.
  */
 public record TrainingData(String file, List<TypedEObject> candidates) {
     public TrainingData {

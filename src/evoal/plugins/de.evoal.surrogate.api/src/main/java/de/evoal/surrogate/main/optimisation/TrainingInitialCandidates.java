@@ -34,6 +34,9 @@ import de.evoal.surrogate.api.TrainingData;
  *   entry {@code surrogate:training-data-file} and kept on the blackboard as
  *   {@code surrogate:training-data}. Without both, the population is rejected when it is
  *   created.
+ * <p>
+ * A candidate has only the search variables. Outputs in the training data are not read, so a
+ *   row or a file without them counts as well.
  */
 @Slf4j
 @Named("de.evoal.surrogate.optimisation.training-population")
@@ -49,11 +52,7 @@ public class TrainingInitialCandidates implements InitialCandidatesProvider {
 
     @Inject
     @Named("search-space")
-    private Space sourceSpecification;
-
-    @Inject
-    @Named("optimisation-space")
-    private Space targetSpecification;
+    private Space searchSpace;
 
     @Inject
     private AttributeHelper helper;
@@ -107,13 +106,18 @@ public class TrainingInitialCandidates implements InitialCandidatesProvider {
         }
     }
 
+    /**
+     * @return The rows of the file that have a value for every search variable.
+     * @throws IllegalArgumentException if the file is missing, a folder or cannot be read.
+     */
     private List<TypedEObject> read(final String filename) {
         log.info("Using training data from {} for population.", filename);
 
-        // the training data holds the search and the optimisation variables
-        final Space space = sourceSpecification.merge(targetSpecification);
-        return new FileBasedEObjectStreamSupplier(new File(filename), space).apply(space)
-                                                                            .toList();
+        final File file = new File(filename);
+        final FileBasedEObjectStreamSupplier rows = new FileBasedEObjectStreamSupplier(file, searchSpace);
+
+        return rows.apply(searchSpace)
+                   .toList();
     }
 
     @Override
