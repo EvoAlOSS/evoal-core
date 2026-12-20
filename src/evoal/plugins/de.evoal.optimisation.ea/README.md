@@ -55,18 +55,22 @@ All genes of a chromosome share a `ModelGenes.Context`: the type tables (`ModelT
 value drawer, the boundaries, the boundary handling and the root types. `GenotypeFactory`
 rejects a model chromosome whose features are not structured, whose models cannot be built (the
 problems of `'random-population'`) or whose types have an int or real attribute without both
-boundaries.
+boundaries, its own or those of data (`@WithinBoundariesOf`). The boundaries of a number can depend on its
+object, so the operators and `handleBoundaries` read them per slot (`ModelGenes.Context.integerBounds(Slot)`
+and `realBounds(Slot)`).
 
 The value mutations change the attribute values of the models (`AttributeSlots` of
-`de.evoal.optimisation.api.builder`): objects in pre-order, per object its attributes in their
-order, one slot per element of a multi-valued attribute; an unset optional attribute is no
-slot. A mutation names the attributes it applies to (`AbstractMutation.modelAttributes`), the
+`de.evoal.optimisation.api.builder`): objects in pre-order, per object its references to data of the
+problem and then its other attributes in their order, one slot per element of a multi-valued attribute.
+An unset optional attribute is no slot. A mutation names the attributes it applies to
+(`AbstractMutation.modelAttributes`, a predicate on `EStructuralFeature`, since a reference to data is an
+`EReference` in a class of an Ecore metamodel), the
 default gene probability 1 / n counts these slots of the child (`MutationOperator.geneCount`),
 and `check` rejects a mutation that applies to no attribute of the model types:
 
 | Mutation | Attributes of a model |
 |---|---|
-| `'random-reset-mutation'` | boolean, int, real, enum, string marked with `@AttributeName` (drawn as by `'random-population'`) |
+| `'random-reset-mutation'` | boolean, int, real, enum, string marked with `@AttributeName`, reference to data of the problem marked with `@OneOf` (drawn as by `'random-population'`) |
 | `'gaussian-mutation'`, `'polynomial-mutation'` | real, scale at least cardinal |
 | `'creep-mutation'` | int and enum, scale at least ordinal; an enum moves along its literals, the boundary handling keeps it among them |
 | `'bit-flip-mutation'` | boolean |
@@ -164,7 +168,20 @@ The scale is checked for all features of a chromosome, so a nominal enum needs a
 `'allow-same-value' := false` draws from the other values only (Doerr, Doerr and Koetzing 2016).
 It applies to integers and enums, in models also to booleans, and has no effect on reals. In a
 model, a string marked with `@AttributeName` is a gene also when the run has one name, so the
-mutation draws a random number for it as for every gene.
+mutation draws a random number for it as for every gene. The same holds for a reference with one data.
+
+When `'random-reset-mutation'` gives a reference (`@OneOf`) other data, `'dependent-values'` decides about
+the numbers of the same object whose boundaries follow it (`@WithinBoundariesOf` with `self`,
+`DependentValues`):
+
+- `redraw` (default): a number outside the new boundaries is drawn again, one that fits stays.
+- `rescale`: every number keeps its relative position between the boundaries, also one that fits the new
+  boundaries. If the old boundaries allow a single value, the number gets the middle of the new ones.
+- `'boundary-handling'`: the mutation leaves the numbers, and the boundary handling of the algorithm brings
+  them back.
+
+The mutation may draw these numbers as genes of their own as well. The structural operators move or build
+whole objects, so a number and its reference stay together.
 
 ## Correlation-aware operators
 
@@ -382,6 +399,10 @@ The surrogate plugins have examples that search on a trained model with the EA
   objects), array size (also with a used-up nesting limit) and reorder, the
   90/10 node choice and the `PolicyRotation` plugin operator; `ModelVariationTest`: a model
   and a double chromosome in the `Variation`.
+- `DataReferenceOperatorsTest`: every operator on models that refer to data of the problem (`@OneOf`) keeps
+  the numbers within the boundaries of their object (`@WithinBoundariesOf`), also a crossover between
+  comparisons of different signals. `DependentValuesTest`: the three literals of `'dependent-values'`,
+  also with very large boundaries.
 - Regressions in `src/test/regressions`: the three replacements, a mixed genotype,
   `'maximum-age'`, the real-valued operators, NSGA-II, the correlation-aware operators
   (`ea-correlation`), building blocks with linkage statistics (`ea-building-blocks`) and
@@ -389,7 +410,8 @@ The surrogate plugins have examples that search on a trained model with the EA
   with all model operators and the size and depth checks with repair (`ea-model`), small
   logical terms with and without `'duplicate-check'` (`ea-duplicate-check`,
   `ea-without-duplicate-check`), and formulas of temporal logic with at most two nested temporal
-  operators (`ea-nesting-limit`), each with the memory model.
+  operators (`ea-nesting-limit`) and formulas that refer to signals of the problem
+  (`ea-data-references`), each with the memory model.
 
 ## References
 

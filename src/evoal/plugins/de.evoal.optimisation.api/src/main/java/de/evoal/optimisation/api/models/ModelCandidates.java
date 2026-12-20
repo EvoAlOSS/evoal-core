@@ -37,7 +37,8 @@ import de.evoal.optimisation.api.builder.ValueDrawer;
  *   {@code 'model-chromosome'}, {@code 'maximum-size'}, {@code 'maximum-depth'} and
  *   {@code 'maximum-nesting'}) share it.
  *   Its {@link ValueDrawer} draws the string attributes marked with {@code @AttributeName} from
- *   the names of the run ({@link AttributeNames}).
+ *   the names of the run ({@link AttributeNames}) and the attributes marked with {@code @OneOf} and
+ *   {@code @WithinBoundariesOf} from the data of its problem ({@link DataReferences}).
  */
 @Dependent
 public class ModelCandidates {
@@ -56,6 +57,13 @@ public class ModelCandidates {
 
     @Inject
     private EcoreModels ecoreModels;
+
+    /**
+     * The data of the problem that the models refer to, {@code null} for the test front-ends without
+     *   data.
+     */
+    @Inject
+    private DataReferences references;
 
     @Inject @Named("search-space")
     private Space searchSpace;
@@ -109,11 +117,28 @@ public class ModelCandidates {
     public ModelCandidates(final Space searchSpace, final FeatureBoundaries boundaries,
                            final DynamicEClassProvider dynamicClasses, final EcoreModels ecoreModels,
                            final AttributeNames names) {
+        this(searchSpace, boundaries, dynamicClasses, ecoreModels, names, null);
+    }
+
+    /**
+     * Creates the front-end without CDI, e.g., for tests.
+     *
+     * @param searchSpace The search space.
+     * @param boundaries The boundaries of the attributes.
+     * @param dynamicClasses The classes of the DL types.
+     * @param ecoreModels The classes of the Ecore metamodels.
+     * @param names The names of the marked attributes in the run, {@code null} for none.
+     * @param references The data of the problem that the models refer to, {@code null} for none.
+     */
+    public ModelCandidates(final Space searchSpace, final FeatureBoundaries boundaries,
+                           final DynamicEClassProvider dynamicClasses, final EcoreModels ecoreModels,
+                           final AttributeNames names, final DataReferences references) {
         this.searchSpace = searchSpace;
         this.boundaries = boundaries;
         this.dynamicClasses = dynamicClasses;
         this.ecoreModels = ecoreModels;
         this.names = names;
+        this.references = references;
     }
 
     private static String cannotKeepNestingLimits(final EClass root) {
@@ -382,14 +407,10 @@ public class ModelCandidates {
 
     /**
      * @return Draws the values of the attributes within their boundaries, and the values of the
-     *   marked string attributes from the names of the run.
+     *   marked attributes from the names of the run and from the data of its problem.
      */
     public ValueDrawer values() {
-        if(names == null) {
-            return new ValueDrawer(boundaries);
-        }
-
-        return new ValueDrawer(boundaries, names);
+        return new ValueDrawer(boundaries, names, references);
     }
 
     /**

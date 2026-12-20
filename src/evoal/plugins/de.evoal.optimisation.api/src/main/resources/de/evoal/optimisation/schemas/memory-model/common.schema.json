@@ -38,7 +38,7 @@
       ]
     },
     "value": {
-      "description": "Value of a feature. Arrays are nested JSON arrays; enum literals are written by name; the value of a model feature is a model object; null if the feature is unset. Non-finite numbers of real features are written as the strings 'NaN', 'Infinity' and '-Infinity' (see nonFiniteNumber).",
+      "description": "Value of a feature. Arrays are nested JSON arrays. Enum literals are written by name. A reference of a model to data of the problem is written as the name of the data, e.g. 'x1'. The value of a model feature is a model object. An unset feature is null. Non-finite numbers of real features are written as the strings 'NaN', 'Infinity' and '-Infinity' (see nonFiniteNumber).",
       "oneOf": [
         {
           "type": "number"

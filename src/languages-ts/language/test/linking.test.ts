@@ -2,6 +2,7 @@ import { AstUtils, type LangiumDocument, type Reference } from 'langium';
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import { isForStatement, isTypeDefinitionReference } from '../src/generated/ast.js';
+import { CONSTRAINTS, coreDefinitions } from './core-definitions.js';
 import { linksOf, Workspace } from './workspace.js';
 
 /**
@@ -513,6 +514,124 @@ describe('given an attribute outside of an annotation on a type', () => {
 
         // then
         expect(errors).toEqual([`Could not resolve reference to ValueDefinition named '${name}'.`]);
+    });
+});
+
+describe('given an annotation that names an attribute of data', () => {
+    const FILES = {
+        'de/evoal/core/base.dl': coreDefinitions('core/de.evoal.core.main', 'de/evoal/core/base.dl'),
+        ...CONSTRAINTS,
+        'de/evoal/optimisation/core.dl': coreDefinitions('plugins/de.evoal.optimisation.api',
+                                                         'de/evoal/optimisation/core.dl'),
+        'de/x/problem.dl': `
+            import "definitions" from 'de.evoal.optimisation.core';
+            module 'de.x.problem' {
+                type 'x-problem' extends 'problem-data' { signals : array data; time : data; }
+                type 'special' extends 'x-problem' {}
+            }`
+    };
+
+    /**
+     * @returns The links of the annotation in a type that inherits `signal`, as the names of their text.
+     */
+    async function linkOf(annotation: string): Promise<string[]> {
+        const own = new Workspace().write({ ...FILES, 'test/references.dl': `
+            import "definitions" from 'de.evoal.core.constraints';
+            import "definitions" from 'de.evoal.optimisation.core';
+            import "definitions" from 'de.x.problem';
+            module 'test.references' {
+                type own extends 'problem-data' { clock : data; }
+                type base { signal : data; }
+                type comparison extends base {
+                    second : data;
+                    ${annotation}
+                    threshold : real;
+                }
+            }` });
+        const document = await own.build('test/references.dl');
+        expect(document.parseResult.parserErrors).toEqual([]);
+
+        // the links before it are those of the types, the annotation and its attribute
+        return linksOf(document).slice(4);
+    }
+
+    test.each([
+        ['@WithinBoundariesOf { feature := self.second; }',
+         'second -> AttributeDefinition test.references.comparison.second'],
+        ['@WithinBoundariesOf { feature := self.signal; }',
+         'signal -> AttributeDefinition test.references.base.signal'],
+        ["@WithinBoundariesOf { feature := 'x-problem'.time; }",
+         "'x-problem'.time -> AttributeDefinition de.x.problem.x-problem.time"],
+        ["@WithinBoundariesOf { feature := 'de.x.problem.x-problem.time'; }",
+         "'de.x.problem.x-problem.time' -> AttributeDefinition de.x.problem.x-problem.time"],
+        ['@WithinBoundariesOf { feature := own.clock; }',
+         'own.clock -> AttributeDefinition test.references.own.clock'],
+        ["@OneOf { values := 'x-problem'.signals; }",
+         "'x-problem'.signals -> AttributeDefinition de.x.problem.x-problem.signals"]
+    ])('%s links', async (annotation, link) => {
+        // when
+        const links = await linkOf(annotation);
+
+        // then
+        expect(links).toEqual([link]);
+    });
+
+    test.each([
+        ["@OneOf { values := 'special'.signals; }", "'special'.signals -> (none)"],
+        ['@WithinBoundariesOf { feature := second; }', 'second -> (none)'],
+        ['@WithinBoundariesOf { feature := signal; }', 'signal -> (none)'],
+        ['@WithinBoundariesOf { feature := self.missing; }', 'missing -> (none)'],
+        ["@MultiVariateConstraint { 'expression' := self.second; }", 'second -> (none)'],
+        ["@MultiVariateConstraint { 'expression' := 'x-problem'.time; }", "'x-problem'.time -> (none)"]
+    ])('%s does not link', async (annotation, link) => {
+        // when
+        const links = await linkOf(annotation);
+
+        // then
+        expect(links.at(-1)).toBe(link);
+    });
+
+    describe('when an enum has the name of the type and a literal with the name of the attribute', () => {
+        /**
+         * @returns The last link of a file with a type and an enum `choice`, i.e. the one of the definition.
+         */
+        async function lastLinkOf(definition: string): Promise<string | undefined> {
+            const own = new Workspace().write({ ...FILES, 'test/same-name.dl': `
+                import "definitions" from 'de.evoal.optimisation.core';
+                module 'test.same-name' {
+                    nominal enum choice ( signals, other );
+                    type choice extends 'problem-data' { signals : array data; }
+                    ${definition}
+                }` });
+            const document = await own.build('test/same-name.dl');
+            expect(document.parseResult.parserErrors).toEqual([]);
+
+            return linksOf(document).at(-1);
+        }
+
+        test('the annotation names the attribute', async () => {
+            // when
+            const link = await lastLinkOf('type t { @OneOf { values := choice.signals; } signal : data; }');
+
+            // then
+            expect(link).toBe('choice.signals -> AttributeDefinition test.same-name.choice.signals');
+        });
+
+        test('it finds a literal that no attribute hides', async () => {
+            // when
+            const link = await lastLinkOf('type t { @OneOf { values := choice.other; } signal : data; }');
+
+            // then
+            expect(link).toBe('choice.other -> EnumLiteralDefinition test.same-name.choice.other');
+        });
+
+        test('everywhere else the name is the literal', async () => {
+            // when
+            const link = await lastLinkOf('const enum choice chosen := choice.signals;');
+
+            // then
+            expect(link).toBe('choice.signals -> EnumLiteralDefinition test.same-name.choice.signals');
+        });
     });
 });
 

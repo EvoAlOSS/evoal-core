@@ -66,6 +66,12 @@ Every name links by these rules:
   known.
 - After `self`, a name is an attribute of the annotated type, after another attribute one of its
   type. In an instance, a name is an attribute of its type. Inherited attributes count.
+- The annotations `@OneOf` and `@WithinBoundariesOf` of an attribute name an attribute instead of a
+  value (`src/data-references.ts`). In them, `'stl-problem'.signals` is the attribute `signals` of
+  the type `'stl-problem'`, of the own module or of an imported one, and `self.signal` is an attribute
+  of the type that has the annotated attribute. The attribute hides a value of the same name, e.g. the
+  literal `signals` of an enum `'stl-problem'`. Everywhere else, the name of an attribute after the
+  name of its type links to nothing.
 - A name finds the type that the grammar names: `of enum` only enums and `of type` only data types.
   `data '…'` finds every data of a DDL, base or structured, enums included, and `instance '…'` only
   structured data. Neither finds a type of a DL. The grammars say base data for `data '…'`, so the
@@ -224,6 +230,21 @@ name can be the misspelled one of the attribute.
   `specify gof`, an unknown variable is no error for the same reason.
 - `@EcoreType` is on data of type `'ecore-model'`, which has exactly one, and its `root` has the
   form `<file>#//<class>` with a file of `files`. The `.ecore` files are not read.
+- The references to data of the problem (`src/checks/data-reference-checks.ts`):
+  - `@OneOf` is on a single attribute of the type `data`, and its `values` names an attribute of the
+    type `array data` of a type that extends `'problem-data'`.
+  - `@WithinBoundariesOf` is on an attribute of the type `int` or `real` or on an array of them, and
+    its `feature` names an attribute of the type `data`: one of a type that extends `'problem-data'`,
+    or one of the same object that has `@OneOf` and is not optional.
+  - The data of a problem fits the annotations of all types that its models can contain: the problem
+    gives data of the type, the list names at least one data and no name twice, and the data of
+    `@WithinBoundariesOf` is a number with both boundaries, which leave a value for the attribute
+    together with its own boundaries. The error is at the value in `given`. The types are those that
+    the file of the problem knows. The check of the algorithm adds the types that only its file
+    imports, with the error at the name of the problem.
+  - In the same types, an attribute of the type `data` has an `@OneOf`, and none has the type
+    `array data`. Elsewhere both are allowed, e.g. in the type of the data of the problem. The error is
+    at the name of the problem. An attribute whose annotations have an error already has no second one.
 - A constant does not use itself, directly or through other constants, also of other modules. Each
   constant of the cycle has the error.
 - The target of a goal is a finite number, and the number of samples of a `write` is not negative.
@@ -832,8 +853,8 @@ server and its SBOM:
   Ubuntu), the language server answers an `initialize` request, and `evoal-lang.cjs` checks a
   configuration and a copy with a mistake.
 - `evoal:dependency-scanning` turns the SBOM into `src/languages-ts/gl-sbom-evoal.cdx.json`
-  (`ci/create-sbom-reports.sh`), with `package-lock.json` as input file. On `develop` it is required,
-  in a merge request only there if `languages-ts:build` ran.
+  (`ci/create-sbom-reports.sh`), with `package-lock.json` as input file. The job fails without
+  the SBOM, in a merge request as on `develop`.
 
 Without a local Node, the same steps run in Docker as the current user:
 

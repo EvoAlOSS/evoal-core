@@ -1,0 +1,77 @@
+import "definitions" from 'de.evoal.core.constraints';
+import "definitions" from 'de.evoal.optimisation.core';
+
+/**
+ * Formulas about the signals of a system in a time window.
+ */
+module formulas {
+    /**
+     * The signals and the time that the formulas are about.
+     */
+    type 'signal-problem' extends 'problem-data' {
+        /**
+         * The signals that a comparison can name.
+         */
+        signals : array data;
+
+        /**
+         * The time of the windows.
+         */
+        time : data;
+    }
+
+    /**
+     * Abstract base type of the formulas.
+     */
+    abstract type formula {}
+
+    /**
+     * A signal is above a threshold. The threshold keeps the range of the signal.
+     */
+    type comparison extends formula {
+        /**
+         * The compared signal.
+         */
+        @OneOf { values := 'signal-problem'.signals; }
+        signal : data;
+
+        /**
+         * The threshold.
+         */
+        @WithinBoundariesOf { feature := self.signal; }
+        @Scale { scale := 'measurement-scale.cardinal'; }
+        threshold : real;
+    }
+
+    /**
+     * Both formulas hold.
+     */
+    type conjunction extends formula {
+        /**
+         * The left operand.
+         */
+        left : instance formula;
+
+        /**
+         * The right operand.
+         */
+        right : instance formula;
+    }
+
+    /**
+     * The formula holds from a point of time on.
+     */
+    type eventually extends formula {
+        /**
+         * The start, in the range of the time.
+         */
+        @WithinBoundariesOf { feature := 'signal-problem'.time; }
+        @Scale { scale := 'measurement-scale.cardinal'; }
+        start : real;
+
+        /**
+         * The formula that holds.
+         */
+        operand : instance formula;
+    }
+}

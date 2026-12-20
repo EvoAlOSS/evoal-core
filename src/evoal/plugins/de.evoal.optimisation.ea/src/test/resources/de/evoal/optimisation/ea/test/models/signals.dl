@@ -1,0 +1,16 @@
+import "definitions" from 'de.evoal.optimisation.core';
+
+/**
+ * The data of a problem about signals, in another file than the formulas that refer to it.
+ */
+module 'de.evoal.optimisation.ea.test.models.signals' {
+    /**
+     * The data of a problem about signals.
+     */
+    type 'signal-problem' extends 'problem-data' {
+        /**
+         * The signals.
+         */
+        signals : array data;
+    }
+}

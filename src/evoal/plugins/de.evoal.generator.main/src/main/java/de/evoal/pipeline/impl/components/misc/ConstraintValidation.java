@@ -48,6 +48,7 @@ import de.evoal.languages.v202704.base.types.Type;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.optimisation.api.builder.ModelFeatures;
 import de.evoal.optimisation.api.constraints.Constraint;
 import de.evoal.optimisation.api.constraints.ConstraintKind;
 import de.evoal.optimisation.main.constraints.ConstraintCompiler;
@@ -468,8 +469,9 @@ public class ConstraintValidation extends PipelineFilterImpl {
     /**
      * @return The value as a reader of a message expects it: an object as its type name and the
      *   values of its attributes and contained objects, e.g. {@code 'rectangle' {'width' = 1.0,
-     *   'height' = 2.0}}, an array of arrays as nested lists, an enum literal as its name. An
-     *   attribute without a value is left out.
+     *   'height' = 2.0}}, an array of arrays as nested lists, an enum literal as its name, and data of
+     *   the problem that a model refers to as the name of the data. An attribute without a value is left
+     *   out.
      */
     private static String textOf(final Object value) {
         final Object converted = DynamicArrays.toJava(value);
@@ -486,6 +488,11 @@ public class ConstraintValidation extends PipelineFilterImpl {
             return texts.toString();
         }
 
+        // a feature is an object of EMF itself, but a value of a reference to data
+        if(converted instanceof EStructuralFeature data) {
+            return data.getName();
+        }
+
         if(!(converted instanceof EObject object)) {
             return String.valueOf(converted);
         }
@@ -494,7 +501,9 @@ public class ConstraintValidation extends PipelineFilterImpl {
         final String typeName = type.getName();
         final StringJoiner attributes = new StringJoiner(", ", "'" + typeName + "' {", "}");
         for(final EStructuralFeature feature : type.getEAllStructuralFeatures()) {
-            final boolean isCrossReference = feature instanceof EReference reference && !reference.isContainment();
+            final boolean isCrossReference = feature instanceof EReference reference
+                                             && !reference.isContainment()
+                                             && !ModelFeatures.isData(feature);
             final Object attributeValue = isCrossReference ? null : object.eGet(feature);
             if(attributeValue != null) {
                 final String text = textOf(attributeValue);

@@ -39,8 +39,8 @@ import de.evoal.optimisation.api.builder.ModelTypeSource;
  *     types of loaded modules are known.</li>
  *   <li>Every value is read as the type of its attribute ({@link JsonValues}): numbers with
  *     {@code "NaN"}, {@code "Infinity"} and {@code "-Infinity"}, booleans, strings, enum literals
- *     by name, arrays, also of several dimensions ({@link DynamicArrays}), and contained
- *     objects.</li>
+ *     by name, arrays, also of several dimensions ({@link DynamicArrays}), references to data of the
+ *     problem by the name of the data ({@link ReferencedData}), and contained objects.</li>
  *   <li>{@code null} leaves an attribute unset.</li>
  *   <li>The tree has to hold exactly the attributes of its class ({@link ModelFeatures}).
  *     Otherwise, the type changed after the run.</li>
@@ -49,6 +49,11 @@ import de.evoal.optimisation.api.builder.ModelTypeSource;
  *   value in the model, e.g. {@code f.operands[1].threshold}.
  */
 public final class ModelTreeReader {
+    /**
+     * The data that the models refer to.
+     */
+    private final ReferencedData data;
+
     /**
      * The concrete classes by their type names that an attribute of a class can hold.
      */
@@ -63,7 +68,16 @@ public final class ModelTreeReader {
      * @param types Answers which concrete classes an attribute can hold.
      */
     public ModelTreeReader(final @NonNull ModelTypeSource types) {
+        this(types, ReferencedData.NONE);
+    }
+
+    /**
+     * @param types Answers which concrete classes an attribute can hold.
+     * @param data The data that the models can refer to.
+     */
+    public ModelTreeReader(final @NonNull ModelTypeSource types, final @NonNull ReferencedData data) {
         this.types = types;
+        this.data = data;
     }
 
     /**
@@ -154,6 +168,26 @@ public final class ModelTreeReader {
         return array;
     }
 
+    /**
+     * @return The data whose name is the value.
+     */
+    private EStructuralFeature readData(final JsonNode node, final String path) {
+        if(!node.isString()) {
+            final String kind = kindOf(node);
+
+            throw problem(path, "the name of data is expected, but the value is of the kind " + kind);
+        }
+
+        final String name = node.stringValue();
+        try {
+            return data.featureOf(name);
+        } catch(final IllegalArgumentException e) {
+            final String reason = e.getMessage();
+
+            throw problem(path, reason);
+        }
+    }
+
     private List<Object> readElements(final EStructuralFeature feature, final JsonNode node, final String path) {
         if(!node.isArray()) {
             throw problem(path, "an array is expected, but the value is of the kind " + kindOf(node));
@@ -221,6 +255,10 @@ public final class ModelTreeReader {
     }
 
     private Object readValue(final EStructuralFeature feature, final JsonNode node, final String path) {
+        if(ModelFeatures.isData(feature)) {
+            return readData(node, path);
+        }
+
         if(!(feature instanceof EReference reference)) {
             final EClassifier type = feature.getEType();
 

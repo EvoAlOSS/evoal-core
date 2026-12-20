@@ -2,7 +2,6 @@ package de.evoal.optimisation.ea.api.genotype;
 
 import java.util.List;
 
-import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -67,24 +66,25 @@ public final class ModelChromosome extends Chromosome {
     }
 
     /**
-     * Brings every integer and real attribute value of the models back into its boundaries.
+     * Brings every integer and real attribute value of the models back into the boundaries that it has in
+     *   its object.
      */
     @Override
     public void handleBoundaries(final Genes genes, final BoundaryHandling handling) {
         final ModelGenes models = (ModelGenes) genes;
 
         for(final Slot slot : models.slots(ModelChromosome::isNumeric)) {
-            final EAttribute attribute = slot.attribute();
+            final EStructuralFeature attribute = slot.attribute();
             final Number value = (Number) slot.get();
 
             if(EClassifierHelper.isInteger(attribute.getEType())) {
-                final long[] bounds = context.integerBounds(attribute);
+                final long[] bounds = context.integerBounds(slot);
                 final long handled = handling.apply(value.longValue(), bounds[0], bounds[1]);
                 if(handled != value.longValue()) {
                     slot.set(NumericConversions.toType(handled, attribute.getEType()));
                 }
             } else {
-                final double[] bounds = context.realBounds(attribute);
+                final double[] bounds = context.realBounds(slot);
                 final double handled = handling.apply(value.doubleValue(), bounds[0], bounds[1]);
                 if(Double.compare(handled, value.doubleValue()) != 0) {
                     slot.set(NumericConversions.toType(handled, attribute.getEType()));

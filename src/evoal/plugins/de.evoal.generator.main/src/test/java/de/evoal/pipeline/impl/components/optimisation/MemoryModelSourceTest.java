@@ -284,6 +284,102 @@ public class MemoryModelSourceTest {
     }
 
     @Nested
+    @DisplayName("given the memory models of two runs whose models refer to data that no step uses")
+    class GivenReferencesToData {
+        private static final String IMPORTS = """
+                import "definitions" from 'de.evoal.optimisation.core';
+                import "definitions" from 'de.evoal.pipeline.base';
+                import "definitions" from 'de.evoal.pipeline.io';
+                import "definitions" from 'de.evoal.pipeline.optimisation';
+                import "data" from 'de.evoal.pipeline.test.reference-data';
+                %s
+
+                module test {
+                    begin
+                        execute([%s]);
+                    end
+                }
+                """;
+
+        private static final String OTHER_DATA =
+                "import \"data\" from 'de.evoal.pipeline.test.reference-data-of-another-run';";
+
+        private static String measure(final String model) {
+            return """
+                    step {
+                        component 'tree-measures' { model := data '%1$s'; size := data 'size-of-%1$s'; }
+                        reads [data '%1$s'];
+                        writes [data 'size-of-%1$s'];
+                    }""".formatted(model);
+        }
+
+        /**
+         * @return A step that reads the models of the run in the folder of their name.
+         */
+        private String readerOf(final String model) {
+            return """
+                    step {
+                        component 'memory-model-reader' {
+                            folder := "%s/%s";
+                            candidates := 'model-candidates.all';
+                        }
+                        writes [data '%s'];
+                    }""".formatted(folder, model, model);
+        }
+
+        private void runWith(final String imports, final String... steps) {
+            final String elements = String.join(", ", steps);
+            final String text = IMPORTS.formatted(imports, elements);
+            GeneratorProgram.run(text);
+        }
+
+        @BeforeEach
+        public void writeRuns() throws IOException {
+            MemoryModels.writeReferences(folder.resolve("g"), "g", "speed");
+            MemoryModels.writeReferences(folder.resolve("h"), "h", "speed");
+        }
+
+        @Test
+        public void twoReadersFindTheDataAmongTheImportedModules() throws IOException {
+            // when
+            runWith("", readerOf("g"), readerOf("h"), measure("g"), measure("h"),
+                    writer("data 'size-of-g', data 'size-of-h'"));
+
+            // then
+            Assertions.assertEquals(List.of("1,1", "1,1", "1,1", "1,1"), lines("out.csv"));
+        }
+
+        @Test
+        public void dataOfNoImportedModuleIsAnError() throws IOException {
+            // given
+            MemoryModels.writeReferences(folder.resolve("g"), "g", "height");
+
+            // when
+            final RuntimeException e = Assertions.assertThrows(RuntimeException.class,
+                                                               () -> runWith("", readerOf("g"), measure("g")));
+
+            // then
+            final String message = e.getMessage();
+            final String reason = "no imported DDL module declares the data 'height' that the model refers to.";
+            Assertions.assertTrue(message.contains(reason), message);
+        }
+
+        @Test
+        public void dataOfTwoImportedModulesIsAnError() {
+            // when
+            final RuntimeException e = Assertions.assertThrows(RuntimeException.class,
+                                                               () -> runWith(OTHER_DATA, readerOf("g"), measure("g")));
+
+            // then
+            final String reason = "the model refers to the data 'speed', which several imported DDL modules declare: "
+                                  + "[de.evoal.pipeline.test.reference-data, "
+                                  + "de.evoal.pipeline.test.reference-data-of-another-run].";
+            final String message = e.getMessage();
+            Assertions.assertTrue(message.contains(reason), message);
+        }
+    }
+
+    @Nested
     @DisplayName("given a loop over the repetitions")
     class GivenALoop {
         @Test

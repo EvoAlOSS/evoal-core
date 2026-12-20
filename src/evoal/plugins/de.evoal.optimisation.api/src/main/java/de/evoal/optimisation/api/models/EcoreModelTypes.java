@@ -18,10 +18,10 @@ import de.evoal.optimisation.api.builder.ModelTypeSource;
  * <ul>
  *   <li>The concrete subtypes of a class come from all loaded files, ordered by their type
  *     names ({@link EcoreModels#concreteSubclassesOf}).</li>
- *   <li>A single-valued containment with lower bound 0 is optional. A single-valued attribute is
- *     optional only with lower bound 0 and {@code unsettable}, EMF's marker for an attribute
- *     that may have no value: Ecore's default lower bound is 0, so the lower bound alone would
- *     make almost every attribute optional.</li>
+ *   <li>A single-valued containment with lower bound 0 is optional. A single-valued attribute and a
+ *     reference to data of the problem are optional only with lower bound 0 and {@code unsettable},
+ *     EMF's marker for a feature that may have no value: Ecore's default lower bound is 0, so the lower
+ *     bound alone would make almost every attribute optional.</li>
  * </ul>
  *
  * @param models The loaded metamodels.
@@ -46,10 +46,8 @@ public record EcoreModelTypes(@NonNull EcoreModels models) implements ModelTypeS
             return false;
         }
 
-        if(feature instanceof EReference reference) {
-            return reference.isContainment();
-        }
+        final boolean isContainment = feature instanceof EReference reference && reference.isContainment();
 
-        return feature.isUnsettable();
+        return isContainment || feature.isUnsettable();
     }
 }

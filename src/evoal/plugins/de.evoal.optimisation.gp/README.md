@@ -57,8 +57,8 @@ names from the problem data"). The builder draws the name among the attributes o
 the `inputs`, and `'subtree-mutation'` changes it with the subtree. In its default weights the
 builder counts `variable` once per input, so a terminal is a variable with the probability
 n/(n+k) for n inputs and k constant types, as in Koza (1990, sec. 3.3) and Poli, Langdon and
-McPhee (2008, Algorithm 2.1). The name is a string until models support references to
-attributes (#309). A subtype of `variable` (`type x extends variable {}`, the declaration of an
+McPhee (2008, Algorithm 2.1). The name is a string, since it names an attribute of a type. A model
+refers to data itself with `@OneOf`. A subtype of `variable` (`type x extends variable {}`, the declaration of an
 input before #412) is rejected with the hint to declare the inputs as attributes.
 
 A constant type has exactly one real attribute `'value'` with its boundaries and scale. The

@@ -20,10 +20,12 @@ import {
     type Stream
 } from 'langium';
 
+import { namesAttributes } from './data-references.js';
 import {
     AttributeDefinition,
     DataDescription,
     isAttribute,
+    isAttributeDefinition,
     isAttributeReference,
     isClassDefinition,
     isClassDefinitionReference,
@@ -72,6 +74,10 @@ interface KnownNames {
  *
  * - After `self`, the attributes of the annotated type, and after another attribute those of its
  *   type. In an instance, the attributes of its type. Inherited attributes are included.
+ * - In `@OneOf` and `@WithinBoundariesOf` on an attribute, after `self` the attributes of the type
+ *   that has the annotated attribute, and an attribute by its full name or relative to the module or
+ *   an imported module, e.g. `'stl-problem'.signals`. The type is the one that declares the
+ *   attribute. The name of the attribute alone names none.
  * - Otherwise a name is found from the inside out: as a loop variable in the body of its loop,
  *   as an attribute of the annotated type in an annotation on a type, relative to a named
  *   container of the reference (e.g. the module), relative to an imported module, and by its full
@@ -98,13 +104,27 @@ export class EvoalScopeProvider implements ScopeProvider {
     /**
      * @returns Whether the reference can name the node of the description: one of the type, but no
      *   attribute where the reference names a value. Attributes are values only in an annotation on
-     *   their type, where the scope of the value adds them.
+     *   their type and in one that names attributes, where the scope of the value adds them.
      */
     private accepts(description: AstNodeDescription, type: string, isValue: boolean): boolean {
         const isOfType = this.reflection.isSubtype(description.type, type);
         const isAttributeValue = isValue && description.type === AttributeDefinition.$type;
 
         return isOfType && !isAttributeValue;
+    }
+
+    /**
+     * @returns The names of the attributes with their types, e.g. `'stl-problem'.signals`, before the other names.
+     *   Only the module of the document is searched relatively, not the type around the annotation, so that the name
+     *   of an attribute alone does not link.
+     */
+    private attributeScope(names: KnownNames, document: LangiumDocument, outer: Scope): Scope {
+        const module = qualifiedNameOf(document.parseResult.value);
+        const namespaces = module === undefined ? [] : [module];
+        const attributes = new QualifiedNameScope(
+            names, namespaces, description => description.type === AttributeDefinition.$type);
+
+        return new NestedScope(attributes, outer);
     }
 
     /**
@@ -161,8 +181,15 @@ export class EvoalScopeProvider implements ScopeProvider {
         const names = this.knownNames.get(key, () => this.collectKnownNames(document));
         const namespaces = namespacesAround(container);
         const scope = new QualifiedNameScope(names, namespaces, accepts);
+        if(!isValue) {
+            return scope;
+        }
 
-        return isValue ? this.valueScope(container, scope) : scope;
+        const values = this.valueScope(container, scope);
+        const annotation = annotationAround(container);
+        const isAttributeName = annotation !== undefined && namesAttributes(annotation);
+
+        return isAttributeName ? this.attributeScope(names, document, values) : values;
     }
 
     /**
@@ -222,6 +249,31 @@ export class EvoalScopeProvider implements ScopeProvider {
         }
 
         return known.reduceRight((outer, values) => values.length === 0 ? outer : this.scopeOf(values, outer), names);
+    }
+}
+
+/**
+ * Finds a name in the inner scope and, if that has none, in the outer one.
+ */
+class NestedScope implements Scope {
+    constructor(private readonly inner: Scope, private readonly outer: Scope) {
+    }
+
+    getAllElements(): Stream<AstNodeDescription> {
+        const outer = this.outer.getAllElements();
+
+        return this.inner.getAllElements()
+                         .concat(outer);
+    }
+
+    getElement(name: string): AstNodeDescription | undefined {
+        return this.inner.getElement(name) ?? this.outer.getElement(name);
+    }
+
+    getElements(name: string): Stream<AstNodeDescription> {
+        const inner = this.inner.getElements(name);
+
+        return inner.isEmpty() ? this.outer.getElements(name) : inner;
     }
 }
 
@@ -323,6 +375,18 @@ class QualifiedNameScope implements Scope {
 }
 
 /**
+ * @returns The annotation that the node is or is in, e.g. `@OneOf { … }` for its expression.
+ */
+function annotationAround(node: AstNode): AstNode | undefined {
+    let annotation: AstNode | undefined = node;
+    while(annotation !== undefined && !isAnnotation(annotation)) {
+        annotation = annotation.$container;
+    }
+
+    return annotation;
+}
+
+/**
  * @returns The description of the node by its name relative to each prefix of its full name, e.g.
  *   `pi` for `de.evoal.core.math.pi` and the prefix `de.evoal.core.math`.
  */
@@ -399,7 +463,8 @@ function valuesKnownIn(node: AstNode): NamedNode[] {
 
 /**
  * @returns The attributes that the name after the dot can name: after `self` those of the
- *   annotated type, after another attribute those of the type of its objects.
+ *   annotated type, or of the type with the annotated attribute in an annotation that names attributes,
+ *   after another attribute those of the type of its objects.
  */
 function attributesAfter(reference: AttributeReference): AttributeDefinition[] {
     if(reference.target !== undefined) {
@@ -409,12 +474,10 @@ function attributesAfter(reference: AttributeReference): AttributeDefinition[] {
         return attributesOf(classDefinition);
     }
 
-    let annotation: AstNode | undefined = reference;
-    while(annotation !== undefined && !isAnnotation(annotation)) {
-        annotation = annotation.$container;
-    }
-
-    const type = annotation?.$container;
+    const annotation = annotationAround(reference);
+    const annotated = annotation?.$container;
+    const isOnAttribute = annotation !== undefined && isAttributeDefinition(annotated) && namesAttributes(annotation);
+    const type = isOnAttribute ? annotated.$container : annotated;
     const annotatedType = isClassDefinition(type) ? type : undefined;
 
     return attributesOf(annotatedType);

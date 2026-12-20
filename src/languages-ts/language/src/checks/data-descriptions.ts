@@ -1,7 +1,10 @@
 import {
+    isArrayType,
     isEnumDataDescription,
+    isIntType,
     isTypedBaseDataDescription,
     isUntypedBaseDataDescription,
+    type AttributeDefinition,
     type BaseDataDescription,
     type DataDescription,
     type DataTypeTypeDefinition,
@@ -10,7 +13,7 @@ import {
     type ScaleType
 } from '../generated/ast.js';
 import { computed, incomplete, invalid, type Evaluation } from '../interpreter/evaluation.js';
-import { isNumber, textOfReal, toDouble } from '../interpreter/values.js';
+import { isNumber, LARGEST_INT, SMALLEST_INT, textOfReal, toDouble } from '../interpreter/values.js';
 import { qualifiedNameOf } from '../names.js';
 import { LOWER_BOUNDARY } from './annotations/lower-boundary.js';
 import { UPPER_BOUNDARY } from './annotations/upper-boundary.js';
@@ -32,6 +35,30 @@ export interface Boundaries {
 
 /** A choice of one of two boundaries. */
 type Choice = (first: Bound, second: Bound) => Bound;
+
+/**
+ * @param attribute An int or real attribute of a DL type, or an array of them.
+ * @param ofData The boundaries of the data whose boundaries the attribute keeps.
+ * @returns The boundaries of the values of the attribute as Java's `DataReferences`: its own and those of the data, the
+ *   tighter one on each side. For an int, they are rounded inwards to whole numbers and cut to the range of `int`. They
+ *   are incomplete if a boundary of the attribute is no number, and `undefined` if they leave no value.
+ */
+export function dependentBoundariesOf(attribute: AttributeDefinition,
+                                      ofData: Boundaries): Evaluation<Boundaries | undefined> {
+    const own = boundariesIn(attribute.constraints);
+    if(own === undefined) {
+        return incomplete(`a boundary of '${attribute.name}' is no number`);
+    }
+
+    const combined = {
+        lower: choose(own.lower, ofData.lower, tighterLower),
+        upper: choose(own.upper, ofData.upper, tighterUpper)
+    };
+    const elementType = isArrayType(attribute.type) ? attribute.type.elements : attribute.type;
+    const boundaries = isIntType(elementType) ? inRangeOfInt(toWholeNumbers(combined)) : combined;
+
+    return computed(isContradicting(boundaries) ? undefined : boundaries);
+}
 
 /**
  * @returns The boundaries of the data as Java's `BoundaryExtractor`: its own and those of its type, the tighter one on
@@ -139,6 +166,16 @@ function choose(first: Bound | undefined, second: Bound | undefined, choice: Cho
  */
 function describe(bound: Bound | undefined): string {
     return bound === undefined ? '' : `Bound[value=${textOfReal(bound.value)}, inclusive=${bound.isInclusive}]`;
+}
+
+/**
+ * @returns The whole boundaries cut to the range of `int`.
+ */
+function inRangeOfInt({ lower, upper }: Boundaries): Boundaries {
+    return {
+        lower: choose(lower, { value: SMALLEST_INT, isInclusive: true }, tighterLower),
+        upper: choose(upper, { value: LARGEST_INT, isInclusive: true }, tighterUpper)
+    };
 }
 
 /**

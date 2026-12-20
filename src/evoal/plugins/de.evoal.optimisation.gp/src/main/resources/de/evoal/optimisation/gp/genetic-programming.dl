@@ -142,8 +142,8 @@ module de.evoal.optimisation.gp.'genetic-programming' {
     type variable extends 'expression' {
         /**
          * The name of the input, an attribute of the type of the 'inputs' of the problem data,
-         *   e.g. "x0". The name is a string until models support references to attributes
-         *   (#309).
+         *   e.g. "x0". The name is a string, since it names an attribute of a type. A model refers
+         *   to data itself with @OneOf.
          */
         @AttributeName { 'problem-data' := "inputs"; }
         'input' : string;

@@ -13,6 +13,7 @@ import lombok.NonNull;
 
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.ecore.info.AnnotationSources;
 import de.evoal.core.api.ecore.info.ConstraintAnnotations;
@@ -66,9 +67,9 @@ public class AttributeNameMarks {
 
     /**
      * @return The parsed DL attribute of an attribute of a DL type, empty for every other
-     *   attribute.
+     *   feature.
      */
-    private static Optional<AttributeDefinition> definitionOf(final EAttribute attribute) {
+    static Optional<AttributeDefinition> definitionOf(final EStructuralFeature attribute) {
         return attribute.getEAnnotations()
                         .stream()
                         .filter(annotation -> DynamicPackage.eNS_URI.equals(annotation.getSource()))
@@ -88,7 +89,10 @@ public class AttributeNameMarks {
         return problemDataOf(attribute).isPresent();
     }
 
-    private static String nameOf(final EAttribute attribute) {
+    /**
+     * @return The name of the attribute for a message, e.g. {@code 'variable.input'}.
+     */
+    static String nameOf(final EStructuralFeature attribute) {
         final String className = attribute.getEContainingClass() == null ? "?"
                                                                           : attribute.getEContainingClass().getName();
 

@@ -47,7 +47,10 @@ module 'de.evoal.pipeline.optimisation' {
      *
      *   It works like 'reader': it is the first step of a pipeline that execute runs, or fills its data
      *   in the rows of earlier steps, and it ends the pipeline when there are no more candidates. A
-     *   configuration imports 'de.evoal.optimisation.core' and the module with the type of the models:
+     *   configuration imports 'de.evoal.optimisation.core' and the module with the type of the models.
+     *   If the models refer to data of the problem (@OneOf), the memory model has the names of the data.
+     *   The configuration then also imports the DDL modules that declare the data. Only one of them may
+     *   declare data of a given name:
      *
      *   <pre>
      *   execute([

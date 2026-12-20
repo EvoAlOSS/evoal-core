@@ -146,9 +146,7 @@ public class AttributeNames implements AttributeNameSource {
                                  + problemName + "' has no attributes");
         }
 
-        final String source = "'" + problemData + "' of the data of problem '" + problemName + "'";
-
-        return Names.of(names, source);
+        return Names.of(names);
     }
 
     /**
@@ -158,29 +156,6 @@ public class AttributeNames implements AttributeNameSource {
     @Override
     public boolean isMarked(final @NonNull EAttribute attribute) {
         return marks.isMarked(attribute);
-    }
-
-    /**
-     * @return {@code true} if the single-valued attribute may stay without value, as the random
-     *   builder answers it ({@link ModelCandidates#types()}), which leaves it unset with a
-     *   probability: an {@code optional} attribute of a DL type, or an attribute of an Ecore class
-     *   with lower bound 0 and {@code unsettable} ({@link EcoreModelTypes#isOptionalFeature}).
-     */
-    private static boolean isOptional(final EAttribute attribute) {
-        final EClass containingClass = attribute.getEContainingClass();
-        final boolean isDlClass = DynamicEClassProvider.toClassDefinition(containingClass)
-                                                       .isPresent();
-        if(isDlClass) {
-            return DynamicEClassProvider.isOptional(attribute);
-        }
-
-        return EcoreModelTypes.isOptionalFeature(attribute);
-    }
-
-    private static String nameOf(final EObject object, final EAttribute attribute) {
-        final EClass eClass = object.eClass();
-
-        return "'" + eClass.getName() + "." + attribute.getName() + "'";
     }
 
     /**
@@ -225,12 +200,20 @@ public class AttributeNames implements AttributeNameSource {
      */
     private synchronized Problem problem() {
         if(!problemRead) {
-            final Object configuration = board.getOrNull(OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION);
-            problem = configuration instanceof OptimisationModule module ? module.getProblem() : null;
+            problem = problemOf(board);
             problemRead = true;
         }
 
         return problem;
+    }
+
+    /**
+     * @return The problem of the run in the runtime model of the configuration, {@code null} without one.
+     */
+    static Problem problemOf(final Blackboard board) {
+        final Object configuration = board.getOrNull(OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION);
+
+        return configuration instanceof OptimisationModule module ? module.getProblem() : null;
     }
 
     /**
@@ -259,59 +242,6 @@ public class AttributeNames implements AttributeNameSource {
 
         return namesFor(attribute).problem()
                                   .map(problem -> start + problem);
-    }
-
-    /**
-     * Checks the values of the marked attributes of a model that EvoAl did not draw, e.g. of an
-     *   initial candidate given in the configuration or a file.
-     *
-     * @param root The root of the model, or a candidate that contains models.
-     * @return The problems in the order of the objects (pre-order), each once: a value that names
-     *   no attribute, e.g. {@code "'variable.input' has the value \"x9\", which names no attribute
-     *   of 'inputs' of the data of problem 'p' (x0, x1)"}, a required single-valued marked
-     *   attribute without a value, which names no attribute either, or a marked attribute without
-     *   names (see {@link #problemOf}). An optional marked attribute may stay without value, as
-     *   the random builder leaves it.
-     */
-    public List<String> problemsOf(final @NonNull EObject root) {
-        final Set<String> problems = new LinkedHashSet<>();
-
-        for(final EObject object : objectsOf(root)) {
-            final EClass eClass = object.eClass();
-            for(final EStructuralFeature feature : ModelFeatures.of(eClass)) {
-                if(!(feature instanceof EAttribute attribute) || !isMarked(attribute)) {
-                    continue;
-                }
-
-                final String name = nameOf(object, attribute);
-                final Optional<String> problem = problemOf(attribute, name);
-                if(problem.isPresent()) {
-                    final String reason = problem.get();
-                    problems.add(reason);
-                    continue;
-                }
-
-                final Names names = namesFor(attribute);
-                final List<String> known = names.names();
-                final String listed = String.join(", ", known);
-                final String source = names.source();
-                final List<Object> values = valuesOf(object, attribute);
-                final boolean isRequired = !attribute.isMany() && !isOptional(attribute);
-                final boolean lacksRequiredValue = isRequired && values.isEmpty();
-                if(lacksRequiredValue) {
-                    problems.add(name + " has no value, so it names no attribute of " + source + " (" + listed + ")");
-                }
-
-                for(final Object value : values) {
-                    if(!known.contains(value)) {
-                        problems.add(name + " has the value \"" + value + "\", which names no attribute of "
-                                     + source + " (" + listed + ")");
-                    }
-                }
-            }
-        }
-
-        return new ArrayList<>(problems);
     }
 
     private static String typeNameOf(final EClass eClass) {
@@ -364,16 +294,17 @@ public class AttributeNames implements AttributeNameSource {
      * The names of an attribute of the problem data, or why there are none.
      *
      * @param names The names, empty if there are none.
-     * @param source The attribute of the problem data that gives the names, for messages.
      * @param reason Why there are no names, {@code null} if there are.
      */
-    private record Names(List<String> names, String source, String reason) {
+    private record Names(List<String> names, String reason) {
         private static Names missing(final String reason) {
-            return new Names(List.of(), null, reason);
+            return new Names(List.of(), reason);
         }
 
-        private static Names of(final List<String> names, final String source) {
-            return new Names(List.copyOf(names), source, null);
+        private static Names of(final List<String> names) {
+            final List<String> copy = List.copyOf(names);
+
+            return new Names(copy, null);
         }
 
         private Optional<String> problem() {

@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
+    name="references" nsURI="http://evoal.de/test/references" nsPrefix="references">
+  <eClassifiers xsi:type="ecore:EClass" name="Formula" abstract="true"/>
+  <eClassifiers xsi:type="ecore:EClass" name="Comparison" eSuperTypes="#//Formula">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="threshold" lowerBound="1"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="self.signal"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" lowerBound="1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Weighted" eSuperTypes="#//Comparison">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="weight" lowerBound="1"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="https://evoal.de/v202704/models/core/boundaries">
+        <details key="lower" value="0.0"/>
+        <details key="upper" value="1.0"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Variable" eSuperTypes="#//Formula">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" lowerBound="1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Not" eSuperTypes="#//Formula">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="inner" lowerBound="1" eType="#//Formula"
+        containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Window">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="start" lowerBound="1"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="de.evoal.optimisation.test.references.references.signal-problem.time"/>
+      </eAnnotations>
+      <eAnnotations source="https://evoal.de/v202704/models/core/boundaries">
+        <details key="lower" value="10.0"/>
+        <details key="lowerInclusive" value="false"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Levels">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" lowerBound="1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="level" lowerBound="1"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="self.signal"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="levels" unique="false" lowerBound="1" upperBound="4"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="self.signal"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Choice">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" unsettable="true"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Unmarked">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" lowerBound="1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ListOfSignals">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signals" lowerBound="1" upperBound="3"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="MarkedNumber">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="signal" lowerBound="1"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="SingleAsList">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" lowerBound="1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.time"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="OwnList">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" lowerBound="1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="self.other"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="UnknownList">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" lowerBound="1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.unknown"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="WithoutValues">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" lowerBound="1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of"/>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="MarkedText">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="label" lowerBound="1"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="self.signal"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" lowerBound="1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ListAsBoundaries">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="threshold" lowerBound="1"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="UnknownOwn">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="threshold" lowerBound="1"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="self.signal"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="OptionalOwn">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="threshold" lowerBound="1"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="self.signal"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" unsettable="true"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ContainedWithin">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="window" lowerBound="1" containment="true" eType="#//Window">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="de.evoal.optimisation.test.references.references.signal-problem.time"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ContainedListWithin">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="windows" upperBound="3" containment="true" eType="#//Window">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="de.evoal.optimisation.test.references.references.signal-problem.time"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ContainedOneOf">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="window" lowerBound="1" containment="true" eType="#//Window">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ContainedListOneOf">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="windows" upperBound="3" containment="true" eType="#//Window">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="UnboundedOneOf">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="windows" upperBound="-1" containment="true"
+        eType="#//Window">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="UnboundedWithin">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="windows" upperBound="-1" containment="true"
+        eType="#//Window">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="de.evoal.optimisation.test.references.references.signal-problem.time"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="OtherWithin">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="window" lowerBound="1" eType="#//Window">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="de.evoal.optimisation.test.references.references.signal-problem.time"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="OtherOneOf">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="window" lowerBound="1" eType="#//Window">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="OtherListOneOf">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="windows" upperBound="3" eType="#//Window">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+</ecore:EPackage>

@@ -14,7 +14,9 @@ import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
 import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.types.Type;
 
 /**
  * Reads the annotations of the DL module {@code de.evoal.core.constraints} that describe a
@@ -76,6 +78,33 @@ public final class ConstraintAnnotations {
         }
 
         return NumericConversions.toInteger(bound);
+    }
+
+    /**
+     * Returns the value of an attribute of an annotation as it is written, e.g. for an annotation
+     *   that names an attribute ({@code self.signal}), which has no value.
+     *
+     * @param annotation The annotation.
+     * @param name The name of the attribute.
+     * @return The expression or, if the attribute is not specified, its default value, or empty if it
+     *   has neither.
+     */
+    public static Optional<Expression> expressionOf(final @NonNull Instance annotation, final @NonNull String name) {
+        for(final Attribute attribute : annotation.getAttributes()) {
+            final String attributeName = attribute.getDefinition()
+                                                  .getName();
+            if(name.equals(attributeName)) {
+                final Expression value = attribute.getValue();
+
+                return Optional.of(value);
+            }
+        }
+
+        final AttributeDefinition definition = annotation.getDefinition()
+                                                         .findAttribute(name);
+
+        return Optional.ofNullable(definition)
+                       .map(AttributeDefinition::getInitialisation);
     }
 
     private static boolean isConstraintType(final Instance instance, final String moduleName, final String typeName) {
@@ -154,19 +183,16 @@ public final class ConstraintAnnotations {
      * @param name The name of the attribute.
      */
     public static Object valueOf(final @NonNull Instance annotation, final @NonNull String name) {
-        final ConstantEvaluator evaluator = new ConstantEvaluator();
-
-        for(final Attribute attribute : annotation.getAttributes()) {
-            if(name.equals(attribute.getDefinition().getName())) {
-                return evaluator.evaluateAs(attribute.getValue(), attribute.getDefinition().getType());
-            }
+        final Optional<Expression> expression = expressionOf(annotation, name);
+        if(expression.isEmpty()) {
+            return null;
         }
 
-        final AttributeDefinition attribute = annotation.getDefinition().findAttribute(name);
-        if(attribute != null && attribute.getInitialisation() != null) {
-            return evaluator.evaluateAs(attribute.getInitialisation(), attribute.getType());
-        }
+        final Expression written = expression.get();
+        final AttributeDefinition attribute = annotation.getDefinition()
+                                                        .findAttribute(name);
+        final Type type = attribute.getType();
 
-        return null;
+        return new ConstantEvaluator().evaluateAs(written, type);
     }
 }

@@ -2,48 +2,39 @@ package de.evoal.optimisation.main.constraints;
 
 import java.util.List;
 
+import lombok.NonNull;
+
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 
 import de.evoal.core.language.api.ExportedSources;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
-import de.evoal.languages.v202704.ol.OptimisationModule;
-import de.evoal.languages.v202704.ol.ProblemInstance;
 
 /**
- * The DDL modules that the OL module specifying a problem imports with
- *   {@code import "data" from '…';}. The {@code constraints} sections of these modules belong to
- *   the problem, in addition to those of the modules that declare its features, e.g., a module
- *   that holds only correlations estimated by a pipeline. The export of the configuration names
- *   the files of the imports ({@link ExportedSources#importsOf}).
+ * The DDL modules that a module imports with {@code import "data" from '…';}. The {@code constraints}
+ *   sections of the modules that the OL module of a problem imports belong to the problem, in addition to
+ *   those of the modules that declare its features, e.g., a module that holds only correlations
+ *   estimated by a pipeline. The imports of a generator or an MLL module declare the data that the models
+ *   of a memory model can refer to. The export of the configuration names the files of the imports
+ *   ({@link ExportedSources#importsOf}).
  */
 public final class ImportedDataModules {
     private ImportedDataModules() {
     }
 
-    private static OptimisationModule moduleOf(final ProblemInstance problem) {
-        EObject current = problem;
-        while(current != null && !(current instanceof OptimisationModule)) {
-            current = current.eContainer();
-        }
-
-        return (OptimisationModule) current;
-    }
-
     /**
-     * @param problem The problem of a run.
+     * @param element A module or an element of it, e.g. the problem of a run.
      * @return The imported DDL modules, in the order of the imports.
-     * @throws IllegalArgumentException if the module of the problem does not come from an export, which
+     * @throws IllegalArgumentException if the module does not come from an export, which
      *   names the files of its imports.
      */
-    public static List<DataDescriptionModule> of(final ProblemInstance problem) {
-        final OptimisationModule module = moduleOf(problem);
-        if(module == null || module.eResource() == null) {
+    public static List<DataDescriptionModule> of(final @NonNull EObject element) {
+        final Resource importing = element.eResource();
+        if(importing == null) {
             return List.of();
         }
 
-        final Resource importing = module.eResource();
         final List<Resource> imported = ExportedSources.importsOf(importing)
                                                        .orElseThrow(() -> new IllegalArgumentException(
                                                                "The files of the imports of '" + importing.getURI()

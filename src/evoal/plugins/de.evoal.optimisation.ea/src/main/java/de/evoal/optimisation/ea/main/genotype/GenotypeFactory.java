@@ -23,6 +23,7 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.optimisation.api.builder.ModelFeatures;
 import de.evoal.optimisation.api.builder.ModelTypes;
+import de.evoal.optimisation.api.builder.ValueDrawer;
 import de.evoal.optimisation.api.models.ModelCandidates;
 
 import de.evoal.optimisation.ea.api.genotype.BinaryChromosome;
@@ -171,12 +172,15 @@ public class GenotypeFactory {
         }
 
         final ModelTypes types = models.types();
+        final ValueDrawer values = models.values();
         if(problems.isEmpty()) {
             problems.addAll(types.problems());
             for(final EClass eClass : types.classes()) {
                 for(final EAttribute attribute : ModelFeatures.attributesOf(eClass)) {
                     final boolean isNumeric = EClassifierHelper.isInteger(attribute.getEType()) || EClassifierHelper.isDouble(attribute.getEType());
-                    if(isNumeric && !FeatureBoundaries.isBounded(attribute)) {
+                    // evoal-lang and the model types check the boundaries that come from data of the problem
+                    final boolean isBounded = values.isDependent(attribute) || FeatureBoundaries.isBounded(attribute);
+                    if(isNumeric && !isBounded) {
                         problems.add("'" + eClass.getName() + "." + attribute.getName() + "' needs a lower and an upper boundary");
                     }
                 }
@@ -189,7 +193,7 @@ public class GenotypeFactory {
                                               + ".");
         }
 
-        final ModelGenes.Context context = new ModelGenes.Context(types, models.values(), boundaries, handling, rootTypes);
+        final ModelGenes.Context context = new ModelGenes.Context(types, values, boundaries, handling, rootTypes);
 
         return new ModelChromosome(features, context);
     }

@@ -19,11 +19,14 @@ import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
+import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
+import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.ecore.models.EcoreModels;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.utils.EvoalIOException;
 import de.evoal.languages.interpreter.numeric.NumericConversions;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
@@ -33,7 +36,9 @@ import de.evoal.optimisation.api.models.ModelCandidates;
 import de.evoal.optimisation.api.statistics.memory.CandidateSelection;
 import de.evoal.optimisation.api.statistics.memory.MemoryModelCandidate;
 import de.evoal.optimisation.api.statistics.memory.MemoryModelReader;
+import de.evoal.optimisation.api.statistics.memory.ReferencedData;
 
+import de.evoal.pipeline.api.board.PipelineBlackboardEntries;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.api.model.RowSource;
 
@@ -41,7 +46,9 @@ import de.evoal.pipeline.api.model.RowSource;
  * Reads the candidates of finished runs from their memory models (DL type
  *   {@code 'memory-model-reader'}, see {@link MemoryModelReader}), one row per candidate. The step
  *   writes search data and objectives of the runs by their names, and the numbers of the iteration,
- *   the individual, the repetition and the target into the data that its configuration names.
+ *   the individual, the repetition and the target into the data that its configuration names. Models that
+ *   refer to data of the problem find it among the DDL modules that the configuration file imports
+ *   ({@link ReferencedData}).
  */
 @Dependent
 @Named("de.evoal.pipeline.optimisation.memory-model-reader")
@@ -56,6 +63,18 @@ public class MemoryModelSource extends RowSource {
 
     @Inject
     private AttributeHelper attributes;
+
+    /**
+     * Holds the DDL modules that the configuration file imports.
+     */
+    @Inject
+    private Blackboard board;
+
+    /**
+     * Creates the features of data that no step reads or writes.
+     */
+    @Inject
+    private EClassProvider dataClasses;
 
     /**
      * Creates the classes of the models of DL types.
@@ -84,8 +103,11 @@ public class MemoryModelSource extends RowSource {
      * Creates a step without injection, e.g., for tests.
      */
     MemoryModelSource(final @NonNull AttributeHelper attributes, final @NonNull DynamicEClassProvider dynamicClasses,
-                      final @NonNull EcoreModels ecoreModels) {
+                      final @NonNull EcoreModels ecoreModels, final @NonNull Blackboard board,
+                      final @NonNull EClassProvider dataClasses) {
         this.attributes = attributes;
+        this.board = board;
+        this.dataClasses = dataClasses;
         this.dynamicClasses = dynamicClasses;
         this.ecoreModels = ecoreModels;
     }
@@ -146,6 +168,16 @@ public class MemoryModelSource extends RowSource {
     }
 
     /**
+     * @return The data that the models can refer to.
+     */
+    private ReferencedData referencedData() {
+        final List<DataDescriptionModule> bound = board.getOrNull(PipelineBlackboardEntries.IMPORTED_DATA_MODULES);
+        final List<DataDescriptionModule> modules = bound == null ? List.of() : bound;
+
+        return new ReferencedData(modules, dataClasses);
+    }
+
+    /**
      * Checks that the rows of several runs can be told apart, and that the runs have the numbers that the
      *   step writes.
      */
@@ -188,12 +220,14 @@ public class MemoryModelSource extends RowSource {
                                                     .filter(feature -> !positions.containsValue(feature))
                                                     .toList();
         final ModelTypeSource types = ClassModelTypes.of(dynamicClasses, ecoreModels);
+        final ReferencedData referenced = referencedData();
 
         try {
             final Path path = Path.of(folder);
             final MemoryModelReader reader = MemoryModelReader.open(path);
             requirePositions(folder, reader);
-            final Iterator<MemoryModelCandidate> candidates = reader.candidates(selection, data, types);
+            final Iterator<MemoryModelCandidate> candidates = reader.candidates(selection, data, types,
+                                                                                   referenced);
 
             return new Iterator<>() {
                 @Override

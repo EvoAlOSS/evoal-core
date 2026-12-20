@@ -27,6 +27,7 @@ import de.evoal.optimisation.api.builder.ModelTypes;
 import de.evoal.optimisation.api.builder.TreeMethod;
 import de.evoal.optimisation.api.builder.ValueDrawer;
 import de.evoal.optimisation.api.models.AttributeNames;
+import de.evoal.optimisation.api.models.DataReferences;
 import de.evoal.optimisation.api.models.ModelCandidates;
 import de.evoal.optimisation.ea.api.genotype.BoundaryHandling;
 import de.evoal.optimisation.ea.api.genotype.ModelChromosome;
@@ -57,7 +58,7 @@ public final class ModelSpace {
                       final String typeName,
                       final boolean abstractRoot,
                       final EAttribute... others) {
-        this(resource, typeName, abstractRoot, null, others);
+        this(resource, typeName, abstractRoot, null, null, others);
     }
 
     /**
@@ -73,13 +74,29 @@ public final class ModelSpace {
                       final String typeName,
                       final boolean abstractRoot,
                       final AttributeNames names) {
-        this(resource, typeName, abstractRoot, names, new EAttribute[0]);
+        this(resource, typeName, abstractRoot, names, null, new EAttribute[0]);
+    }
+
+    /**
+     * @param resource The DL module on the class path, e.g.
+     *   {@code de/evoal/optimisation/ea/test/models/references.dl}.
+     * @param typeName The type of the model feature. An abstract type is given by one of its
+     *   subtypes and {@code abstractRoot}.
+     * @param abstractRoot Whether the feature has the super type of the named type.
+     * @param references The data of the problem that the attributes marked with {@code @OneOf} refer to.
+     */
+    public ModelSpace(final String resource,
+                      final String typeName,
+                      final boolean abstractRoot,
+                      final DataReferences references) {
+        this(resource, typeName, abstractRoot, null, references, new EAttribute[0]);
     }
 
     private ModelSpace(final String resource,
                        final String typeName,
                        final boolean abstractRoot,
                        final AttributeNames names,
+                       final DataReferences references,
                        final EAttribute[] others) {
         final DefinitionModule module = LanguageHelper.loadFromClasspath(resource);
         final ClassDefinition type = module.getTypes()
@@ -103,7 +120,7 @@ public final class ModelSpace {
         space = new Space(spaceClass);
         final FeatureBoundaries boundaries = new FeatureBoundaries();
         final EcoreModels ecoreModels = new EcoreModels(List.of());
-        models = new ModelCandidates(space, boundaries, dynamicClasses, ecoreModels, names);
+        models = new ModelCandidates(space, boundaries, dynamicClasses, ecoreModels, names, references);
     }
 
     /**

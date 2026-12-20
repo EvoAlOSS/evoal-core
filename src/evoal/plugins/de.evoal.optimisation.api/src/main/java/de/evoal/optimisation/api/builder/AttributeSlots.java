@@ -6,17 +6,16 @@ import java.util.function.Predicate;
 
 import lombok.NonNull;
 
-import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 /**
  * The attribute values of a model candidate in a fixed order, the "genes" of a model for the value
- *   mutations: the objects in pre-order ({@link ModelTrees#objects}), per object its attributes in
- *   the order of {@link ModelFeatures}, one slot per element of a multi-valued
- *   attribute. An optional attribute without value is no slot, since giving it a value changes the
- *   structure of the model.
+ *   mutations: the objects in pre-order ({@link ModelTrees#objects}), per object its references to data
+ *   of the problem and then its other attributes ({@link ModelFeatures#valuesOf}), one slot per element
+ *   of a multi-valued attribute. An optional attribute without value is no slot, since giving it a
+ *   value changes the structure of the model.
  */
 public final class AttributeSlots {
     private AttributeSlots() {
@@ -34,11 +33,7 @@ public final class AttributeSlots {
 
         for(final EObject object : ModelTrees.objects(root)) {
             final EClass objectClass = object.eClass();
-            for(final EStructuralFeature feature : ModelFeatures.of(objectClass)) {
-                if(!(feature instanceof EAttribute attribute)) {
-                    continue;
-                }
-
+            for(final EStructuralFeature attribute : ModelFeatures.valuesOf(objectClass)) {
                 if(attribute.isMany()) {
                     final int count = ((List<?>) object.eGet(attribute)).size();
                     for(int index = 0; index < count; ++index) {
@@ -57,10 +52,11 @@ public final class AttributeSlots {
      * One attribute value of a model.
      *
      * @param object The object that holds the value.
-     * @param attribute The attribute.
+     * @param attribute The attribute. A reference to data of the problem is an attribute in a class of a
+     *   DL type and a reference in a class of an Ecore metamodel.
      * @param index The position in a multi-valued attribute, -1 for a single-valued one.
      */
-    public record Slot(@NonNull EObject object, @NonNull EAttribute attribute, int index) {
+    public record Slot(@NonNull EObject object, @NonNull EStructuralFeature attribute, int index) {
         /**
          * @return The value.
          */

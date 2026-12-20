@@ -7,8 +7,8 @@ import java.util.random.RandomGenerator;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
-import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.ecore.info.FeatureScales;
@@ -55,13 +55,13 @@ public class GaussianMutation extends AbstractMutation {
     /**
      * @return The real attributes of at least cardinal scale, for which a distance is defined.
      */
-    static Predicate<EAttribute> cardinalReals() {
+    static Predicate<EStructuralFeature> cardinalReals() {
         return attribute -> EClassifierHelper.isDouble(attribute.getEType())
                             && FeatureScales.scaleOf(attribute).getValue() >= ScaleType.CARDINAL.getValue();
     }
 
     @Override
-    protected Optional<Predicate<EAttribute>> modelAttributes(final ModelGenes.Context context) {
+    protected Optional<Predicate<EStructuralFeature>> modelAttributes(final ModelGenes.Context context) {
         return Optional.of(cardinalReals());
     }
 
@@ -69,7 +69,7 @@ public class GaussianMutation extends AbstractMutation {
     public void mutate(final Genes genes, final double geneProbability, final RandomGenerator random) {
         if(genes instanceof ModelGenes models) {
             mutateModel(models, geneProbability, random, (slot, context, randomness) -> {
-                final double[] bounds = context.realBounds(slot.attribute());
+                final double[] bounds = context.realBounds(slot);
                 final double value = ((Number) slot.get()).doubleValue();
                 slot.set(value + Gaussian.next(randomness) * sigma * (bounds[1] - bounds[0]));
             });

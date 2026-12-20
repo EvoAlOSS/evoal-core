@@ -26,6 +26,7 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.cdi.EvoalBuiltinFunction;
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
@@ -44,6 +45,7 @@ import de.evoal.core.api.utils.EvoalIOException;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.languages.v202704.base.expressions.Call;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.v202704.execution.CallStatement;
 import de.evoal.languages.v202704.generator.GeneratorModule;
 import de.evoal.models.core.ecore.Space;
@@ -51,6 +53,9 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 
+import de.evoal.optimisation.main.constraints.ImportedDataModules;
+
+import de.evoal.pipeline.api.board.PipelineBlackboardEntries;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.impl.components.functions.ExecuteFunction;
 import de.evoal.pipeline.impl.components.functions.GenerateAllFunction;
@@ -86,6 +91,11 @@ public final class GeneratorProgram {
 
     private final Map<Class<?>, Object> beans = new HashMap<>();
 
+    /**
+     * The blackboard of the run with the imported DDL modules.
+     */
+    private final Blackboard board = Mockito.mock(Blackboard.class);
+
     private final DynamicEClassProvider provider = new DynamicEClassProvider();
 
     private GeneratorProgram() {
@@ -95,7 +105,10 @@ public final class GeneratorProgram {
         beans.put(AttributeHelper.class, helper);
         beans.put(DynamicEClassProvider.class, provider);
         beans.put(EAnnotationHelper.class, new EAnnotationHelper());
-        beans.put(EcoreModels.class, new EcoreModels(List.of()));
+        final EcoreModels ecoreModels = new EcoreModels(List.of());
+        beans.put(EcoreModels.class, ecoreModels);
+        beans.put(Blackboard.class, board);
+        beans.put(EClassProvider.class, new EClassProvider(provider, ecoreModels));
     }
 
     private PipelineComponentImpl createComponent(final EObject configuration,
@@ -146,6 +159,9 @@ public final class GeneratorProgram {
         final EcoreModels ecoreModels = (EcoreModels) beans.get(EcoreModels.class);
         final EClass type = new EClassProvider(provider, ecoreModels).eClassFor(module);
         final Space space = new Space(type);
+        final List<DataDescriptionModule> importedModules = ImportedDataModules.of(module);
+        Mockito.when(board.getOrNull(PipelineBlackboardEntries.IMPORTED_DATA_MODULES))
+               .thenReturn(importedModules);
         final PipelineModule converted = WriteConversionTest.convert(module, space, provider);
 
         final InterpreterState state = new InterpreterState();

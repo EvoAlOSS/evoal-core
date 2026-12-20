@@ -6,7 +6,6 @@ import java.util.random.RandomGenerator;
 
 import lombok.NonNull;
 
-import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
@@ -24,8 +23,10 @@ import de.evoal.optimisation.api.builder.TreeMethod.Shape;
  *   than its container. The size is the number of objects.
  * <p>
  * The features of an object ({@link ModelFeatures}) are filled in the order of
- *   {@code getEAllStructuralFeatures}:
+ *   {@code getEAllStructuralFeatures}, its references to data of the problem first
+ *   ({@link ModelFeatures#inOrderOfValues}), since the boundaries of its numbers can depend on them:
  * <ul>
+ *   <li>a reference gets one of its data drawn uniformly, a single one without a random number,</li>
  *   <li>an attribute gets a value of the {@link ValueDrawer}, a multi-valued one a number of
  *     values drawn uniformly within its multiplicity,</li>
  *   <li>an optional feature gets a value with the optional probability (grow), an optional
@@ -160,7 +161,7 @@ public final class ModelBuilder {
     /**
      * Fills the attribute with a value, a multi-valued one with a number of values.
      */
-    private void buildAttribute(final EObject object, final EAttribute attribute) {
+    private void buildAttribute(final EObject object, final EStructuralFeature attribute) {
         if(attribute.isMany()) {
             final int minimumCount = types.minimumCount(attribute);
             final int maximumCount = types.maximumCount(attribute);
@@ -168,7 +169,7 @@ public final class ModelBuilder {
             @SuppressWarnings("unchecked")
             final List<Object> elements = (List<Object>) object.eGet(attribute);
             for(int i = 0; i < count; i++) {
-                final Object value = values.draw(attribute, randomness);
+                final Object value = values.draw(object, attribute, randomness);
                 elements.add(value);
             }
 
@@ -179,7 +180,7 @@ public final class ModelBuilder {
             return;
         }
 
-        final Object value = values.draw(attribute, randomness);
+        final Object value = values.draw(object, attribute, randomness);
         object.eSet(attribute, value);
     }
 
@@ -265,11 +266,11 @@ public final class ModelBuilder {
         final EObject object = EcoreUtil.create(concrete);
         budget.use();
 
-        for(final EStructuralFeature feature : ModelFeatures.of(concrete)) {
-            if(feature instanceof EAttribute attribute) {
-                buildAttribute(object, attribute);
+        for(final EStructuralFeature feature : ModelFeatures.inOrderOfValues(concrete)) {
+            if(feature instanceof EReference containment && containment.isContainment()) {
+                buildContainment(contents, object, containment, depth, plan, budget);
             } else {
-                buildContainment(contents, object, (EReference) feature, depth, plan, budget);
+                buildAttribute(object, feature);
             }
         }
 

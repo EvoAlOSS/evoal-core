@@ -9,8 +9,8 @@ eight parts an algorithm, step, function or listener author works with:
 - the **run kernel** (`de.evoal.optimisation.api.run`): executes a template and records
   the memory model,
 - the **problem data** (`de.evoal.optimisation.api.model`): the data that a problem gives
-  with `given`, the provider that prepares it for each run and the names of its attributes
-  that marked string attributes of models take,
+  with `given`, the provider that prepares it for each run, the names of its attributes
+  that marked string attributes of models take, and the data that models refer to,
 - the **fitness pipeline** (`de.evoal.optimisation.api.fitness`): turns the objectives of
   a candidate into the fitness the comparator compares,
 - the **constraints** (`de.evoal.optimisation.api.constraints`): how the constraints of
@@ -250,8 +250,9 @@ given 'my-regression' { inputs := data 'inputs'; }
 
 A class of an Ecore metamodel carries the same marking as the annotation
 `https://evoal.de/v202704/models/optimisation/attribute-name` with the detail `problem-data` on
-the attribute (core knows the source, so it logs no warning about it). The names are strings
-until models support references to the attributes.
+the attribute (core knows the source, so it logs no warning about it). The names are strings,
+since they name the attributes of a type. A model refers to data itself with `@OneOf`
+([References to data of the problem](#references-to-data-of-the-problem)).
 
 - `AttributeNameMarks` (`api.models`, application-scoped) reads the marking of an attribute on
   both routes: for a DL type from the parsed attribute that the attribute mapping of the
@@ -262,11 +263,10 @@ until models support references to the attributes.
   marked attributes reads nothing and logs nothing (the `@ConfigurationValue` of
   `problem.problemData` would warn without `given`). `problemOf` says why a marked attribute gets
   no names: it is no string, the problem gives no data, the data has no such attribute, the
-  attribute holds no structured data, or its type has no attributes. `problemsOf(model)` lists
-  the values that name no attribute and the required single-valued marked attributes without a
-  value. An optional one (`optional` in a DL type, lower bound 0 and `unsettable` in an Ecore
-  class) may stay without value, as the builder leaves it. `valuesIn(model)` lists the distinct
-  values of the marked attributes in the order of the objects.
+  attribute holds no structured data, or its type has no attributes. An optional attribute
+  (`optional` in a DL type, lower bound 0 and `unsettable` in an Ecore class) may stay without
+  value. `valuesIn(model)` lists the distinct values of the marked attributes in the order of the
+  objects.
 - `ValueDrawer` draws a name uniformly and a single name without a random number, so with one
   input the builder (initialisation, subtree mutation, repairs) draws the same random numbers as
   for a type without attributes. `drawOther` draws another name, a single name stays.
@@ -279,14 +279,74 @@ until models support references to the attributes.
 - The problems of a marked attribute are problems of the `ModelTypes`, so `'random-population'`,
   the model limit checks and the operators of a `'model-chromosome'` stop the run at its start
   with the attribute, its type and the problem in the message.
-- The initial populations `'specify-candidates'` and `'candidates-from-file'`
-  (`GivenInitialCandidates`) check their candidates with `problemsOf` and stop the run if a value
-  names no attribute or a required marked attribute has no value. Drawn values always name one.
 - `'random-reset-mutation'` redraws the marked attributes like the other drawable attributes.
   It draws a random number per gene, and a marked attribute is a gene also with one input, so
   its random numbers change with the marking.
   The other value mutations leave strings alone, and the structural operators move subtrees, so
   the values stay names.
+
+### References to data of the problem
+
+An attribute of the type `data` can refer to one of the data that the problem gives, e.g. to the
+signal that a formula compares. `@OneOf` names the list of the data, and `@WithinBoundariesOf` gives a
+number the boundaries of such data
+([core.dl](src/main/resources/de/evoal/optimisation/core.dl)):
+
+```
+type 'stl-problem' extends 'problem-data' { signals : array data; time : data; }
+type comparison extends formula {
+    @OneOf { values := 'stl-problem'.signals; }
+    signal : data;
+    @WithinBoundariesOf { feature := self.signal; }
+    threshold : real;
+}
+type eventually extends formula {
+    @WithinBoundariesOf { feature := 'stl-problem'.time; }
+    start : real;
+    ...
+}
+```
+
+```
+given 'stl-problem' { signals := [data 'speed', data 'load']; time := data 'time'; }
+```
+
+The annotations name an attribute and are never evaluated (DL type `expression`). `evoal-lang` checks
+them and the data of `given` when the configuration is loaded, so Java does not check them again. A class
+of an Ecore metamodel has texts instead, which `evoal-lang` does not see:
+
+| Annotation of the `.ecore` file | Where | Detail |
+|---|---|---|
+| `https://evoal.de/v202704/models/optimisation/one-of` | a single-valued reference of the type `ecore::EStructuralFeature` without containment | `values`: `<full name of the DL type>.<attribute>`, e.g. `stl.stl-problem.signals` |
+| `https://evoal.de/v202704/models/optimisation/within-boundaries-of` | an `int` or `double` attribute | `feature`: the same, or `self.<feature>` for a reference of the same class |
+
+`DataReferences.problemOf` applies the rules of `evoal-lang` to them, and the run stops at its start with
+the class, the feature and the reason.
+
+- **The value** is the feature of the data (`EStructuralFeature`). In the class of a DL type, the
+  reference is an `EAttribute`, in an Ecore class an `EReference` without containment.
+  `ModelFeatures.isData` recognises both, and `ModelFeatures.valuesOf` lists them with the attributes.
+  Code that goes over the values of a model uses `valuesOf` or `AttributeSlots` and not only
+  `getEAllAttributes`.
+- `DataReferenceMarks` (`api.models`, application-scoped) reads what the annotations name on both routes.
+  `DataReferences` (`api.models`, one instance per component and so per run) reads the problem of the run
+  when it meets the first reference, like `AttributeNames`. The builder gets it through the interface
+  `DataReferenceSource` of `api.builder`.
+- **Boundaries:** `ValueDrawer.boundariesOf(object, attribute)` gives the boundaries of a number in its
+  object. Those of the data and the attribute's own `@LowerBoundary` and `@UpperBoundary` are combined: the
+  tighter one applies on each side, at equal values the exclusive one. The result is inclusive, for an `int`
+  rounded inwards and cut to the range of `int`. Everything that reads the boundaries of a model attribute
+  has to use this method, since `FeatureBoundaries` only knows the attribute's own ones. The scale does not
+  follow the data, so it needs a `@Scale` of its own.
+- **Drawing:** the builder gives an object its references first and then the other attributes in their order.
+  The data is drawn uniformly, a single one without a random number. Types without references draw the same
+  random numbers as before.
+- An array of data cannot be drawn, and neither can an attribute of the type `data` without `@OneOf`.
+- The memory model has the name of the data, and so does the template of `'text-template'`.
+  `'model-xmi'` rejects a metamodel with references to data, since the data is in no file that another
+  tool could read. How a reader finds the data again is described in
+  [Reading a memory model](#reading-a-memory-model).
+- The scenario `ea-data-references` of `de.evoal.optimisation.ea` covers references in a run.
 
 ## Writing an algorithm
 
@@ -586,7 +646,8 @@ also one whose reaction never replaces (#311: no default and no fallback to the
 it. Each check takes the replacements from one stream of its source per run, so
 `'random-population'` continues to draw new candidates. The sources of given candidates
 (`'specify-candidates'`, `'candidates-from-file'`) repeat their candidates, which is logged as a
-warning. A search space with structured data needs a `method` in every `'random-population'`,
+warning. They cannot give models yet: `GivenInitialCandidates.init` stops the run if the search space
+has structured data. A search space with structured data needs a `method` in every `'random-population'`,
 also in a replacement source, see [Model candidates](#model-candidates).
 
 ### Several checks
@@ -658,9 +719,10 @@ a containment reference of the space class. `DynamicEClassProvider` maps `instan
 scale (`@Scale`, the scale of an enum, else nominal) to `FeatureScales`.
 
 The package `de.evoal.optimisation.api.builder` builds random models. It uses only the
-reflective EMF API, `ModelTypeSource` (concrete subtypes, optional features) and
-`AttributeNameSource` (the names of the attributes marked with `@AttributeName`), so other
-sources of classes than the DL can use it:
+reflective EMF API, `ModelTypeSource` (concrete subtypes, optional features),
+`AttributeNameSource` (the names of the attributes marked with `@AttributeName`) and
+`DataReferenceSource` (the data of the attributes marked with `@OneOf` and the boundaries of those
+with `@WithinBoundariesOf`), so other sources of classes than the DL can use it:
 
 - `ModelTypes` computes per concrete class the minimal depth and size of a tree (fixpoints over
   the required containments) and the maximal depth (unbounded for recursive classes), and
@@ -675,7 +737,8 @@ sources of classes than the DL can use it:
   weight of a class is the one of the nearest named type among the class and its supertypes
   (names as in the memory model, `EcoreModels.typeNameOf`), its default weight if none is named
   (`ModelTypes.defaultWeightOf`, #412): the number of names if its only attribute is a
-  single-valued string marked with `@AttributeName`, else 1. So a variable of genetic programming
+  single-valued string marked with `@AttributeName`, the number of data if it is a reference to data of
+  the problem (`@OneOf`), else 1. So a variable of genetic programming
   with n inputs is drawn like n terminals (Koza 1990, sec. 3.3, and Poli, Langdon and McPhee
   2008, Algorithm 2.1), a class with a further attribute, such as a comparison with a threshold,
   like one. The builder draws uniformly as long as no weight is configured and the default
@@ -692,13 +755,16 @@ sources of classes than the DL can use it:
   [Nesting limits](#nesting-limits).
 - `ValueDrawer` draws the values of attributes, and the names of the run for a string attribute
   marked with `@AttributeName` from an `AttributeNameSource`
-  ([Attribute names from the problem data](#attribute-names-from-the-problem-data)).
+  ([Attribute names from the problem data](#attribute-names-from-the-problem-data)), and the data of
+  the problem for an attribute marked with `@OneOf` from a `DataReferenceSource`
+  ([References to data of the problem](#references-to-data-of-the-problem)).
   The tabular search spaces get exactly the draws of the population before models, so their
   references did not change.
 - `ModelTrees` measures a tree (size, depth of an object, height) and replaces a subtree in its
   place. `AttributeSlots` lists the attribute values of a model in a fixed order (objects in
-  pre-order, attributes in their order, one slot per array element, no slot for an unset optional
-  attribute), the genes of the value mutations of the EA.
+  pre-order, per object the references to data of the problem and then the other attributes in their
+  order, one slot per array element, no slot for an unset optional attribute), the genes of the value
+  mutations of the EA.
 - `ModelBuilder.minimal` and `buildMinimal(type, depth, depthLimit)` build the smallest tree of a
   place. `LimitRepairs` repairs a model that exceeds a depth, size or nesting limit with them
   (minimal-subtree repair, EvoAl's own). The literature returns a parent or retries the
@@ -799,8 +865,9 @@ module policy {
   types and multiplicities by name), and the models consist of the generated classes.
 - Multiplicities and enums are the ones of the metamodel. The concrete subtypes of a class come
   from all loaded files, ordered by their type names. A single-valued containment with lower
-  bound 0 is optional, an attribute only with lower bound 0 and `unsettable` (Ecore's default
-  lower bound is 0, so the bound alone would make almost every attribute optional).
+  bound 0 is optional, an attribute and a reference to data of the problem only with lower bound 0 and
+  `unsettable` (Ecore's default lower bound is 0, so the bound alone would make almost every attribute
+  optional).
 - Number boundaries come from the `ExtendedMetaData` facets `minInclusive`, `maxInclusive`,
   `minExclusive` and `maxExclusive` of the attribute's data type, along its base types for a side
   without facet. Data types count by their instance class (`EClassifierHelper`), so a restricted
@@ -829,7 +896,8 @@ module policy {
   it, so the candidate keeps its model): no fitness, iteration or id, which the memory model and
   the file name give. The files are UTF-8 with `\n` line ends and without `schemaLocation`, so
   they are the same on every machine. A reader registers the metamodel's packages by `nsURI`.
-  Models of DL types have no metamodel file and are rejected when the configuration is loaded.
+  Models of DL types have no metamodel file and are rejected when the configuration is loaded, and so
+  are metamodels whose models refer to data of the problem.
   The regression `optimisation.ea ea-ecore-model` runs the EA on the 2048 policy types as
   `policy.ecore` and `conditions.ecore`.
 
@@ -1325,6 +1393,10 @@ final Iterator<MemoryModelCandidate> candidates =
   object of a tree `{type, values}`. A type has to be a concrete subtype of the type of its attribute
   (`ModelTypeSource.concreteSubtypesOf`), so only types of loaded modules are known. An attribute that
   only the class or only the tree has is an error, since the type changed after the run.
+- **References to data** (`@OneOf`) are names in the memory model. `ReferencedData` finds the data among
+  the DDL modules that it gets, e.g. those that a generator or MLL file imports. It is an error if none or
+  several of them declare data with the name. Data without a feature gets one that all readers of the
+  execution share. `candidates` without `ReferencedData` cannot read such models.
 - Every opened file is an input in the provenance (`RunRecord.input`).
 
 The memory model writes `null` for every value that is not set, and the reader leaves the feature

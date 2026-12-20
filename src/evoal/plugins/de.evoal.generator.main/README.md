@@ -126,7 +126,8 @@ of the stream, every filter logs how many rows it kept (`PipelineFilterImpl`).
   objects of an attribute of type `instance U` or `array instance U` are checked by U in the same
   way, and a violation names its path, e.g. `'r'.'shape'.'width' (@LowerBoundary)`, with the index
   of a list element in the message (`'r'.'shapes'[1].'width'`). An object is checked by its
-  declared type only, not by a subtype it may have. A row or an attribute without an object passes
+  declared type only, not by a subtype it may have. `@OneOf` and `@WithinBoundariesOf` are not checked, since
+  a pipeline has no problem that gives the data. A row or an attribute without an object passes
   the checks of its type. An attribute of a DL type that the object does not set has its default
   (the DL default, otherwise 0, `false` or the first literal of its enum), since the attributes
   of DL types are not unsettable, and the default is checked. An `array array real` attribute is
@@ -253,6 +254,11 @@ memory model" in its README.
   `repetition-0` with 10 repetitions, `repetition-07` with 30.
 - The step checks the folder, its data and the configuration in `init`, before the first row. Steps
   are created when `execute` runs, so earlier statements have already written their files.
+- Models that refer to data of the problem (`@OneOf`) have the names of the data in the memory model. The
+  step looks them up among the DDL modules that the generator or MLL file imports
+  (`PipelineBlackboardEntries.IMPORTED_DATA_MODULES`), so the file imports the DDL module of the run, also if
+  no step uses its data. A name that no imported module or more than one declares is an error. The entry
+  differs from the one of a search, whose modules also add their constraints to `'constraint-validation'`.
 - The files are read one after the other while the pipeline runs. To know whether there is another row,
   the step reads ahead.
 

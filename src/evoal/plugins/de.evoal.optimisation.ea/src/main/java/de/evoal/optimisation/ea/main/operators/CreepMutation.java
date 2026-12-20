@@ -9,10 +9,11 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
 import org.eclipse.emf.common.util.Enumerator;
-import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.ecore.info.FeatureScales;
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
@@ -59,7 +60,7 @@ public class CreepMutation extends AbstractMutation {
     }
 
     @Override
-    protected Optional<Predicate<EAttribute>> modelAttributes(final ModelGenes.Context context) {
+    protected Optional<Predicate<EStructuralFeature>> modelAttributes(final ModelGenes.Context context) {
         return Optional.of(attribute -> {
             final boolean isOrdered = EClassifierHelper.isInteger(attribute.getEType()) || attribute.getEType() instanceof EEnum;
 
@@ -78,8 +79,14 @@ public class CreepMutation extends AbstractMutation {
                     final long moved = context.handling().apply((long) index + change, 0L, literals.size() - 1L);
                     slot.set(literals.get((int) moved).getInstance());
                 } else {
+                    // the value with the change can be outside the range of int, which no attribute can hold
                     final long value = ((Number) slot.get()).longValue();
-                    slot.set(NumericConversions.toType(value + change, slot.attribute().getEType()));
+                    final long[] bounds = context.integerBounds(slot);
+                    final long moved = context.handling().apply(value + change, bounds[0], bounds[1]);
+                    final EClassifier type = slot.attribute()
+                                                 .getEType();
+                    final Object converted = NumericConversions.toType(moved, type);
+                    slot.set(converted);
                 }
             });
             return;

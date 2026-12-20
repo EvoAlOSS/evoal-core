@@ -114,7 +114,8 @@ ReferenceRule returns Expression:
 /*
  * An attribute of the object that a constraint checks, e.g. self.'lower', or of an object in one
  *   of its attributes, e.g. self.'range'.'lower'. Every name is an attribute of the type of the one
- *   before it.
+ *   before it. In the annotations @OneOf and @WithinBoundariesOf on an attribute, self is the object
+ *   that has the attribute.
  */
 AttributeReferenceRule returns AttributeReference:
     'self' '.' attribute = [AttributeDefinition:StringOrId]
@@ -123,7 +124,8 @@ AttributeReferenceRule returns AttributeReference:
 
 /*
  * A named value: a constant, an enum literal, an attribute of the type that an annotation is on,
- *   a loop variable or a pipeline.
+ *   a loop variable or a pipeline. In the annotations @OneOf and @WithinBoundariesOf on an
+ *   attribute also an attribute of any type, with the name of its type, e.g. 'my-problem'.signals.
  */
 ValueDefinitionReferenceRule returns ValueDefinitionReference:
     definition = [ValueDefinition:QualifiedName]

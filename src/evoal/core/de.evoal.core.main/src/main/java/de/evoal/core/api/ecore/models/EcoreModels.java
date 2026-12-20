@@ -83,7 +83,9 @@ import de.evoal.core.api.ecore.info.FeatureScales;
  *     saved). The scale is the annotation of {@code FeatureScales} that the metamodel writes on
  *     the attribute.</li>
  *   <li>The annotation {@link #ATTRIBUTE_NAME_SOURCE} marks a string attribute whose values name
- *     attributes of a type given with the problem. The optimisation reads it.</li>
+ *     attributes of a type given with the problem, {@link #ONE_OF_SOURCE} a reference to data given
+ *     with the problem, and {@link #WITHIN_BOUNDARIES_OF_SOURCE} a number within the boundaries of
+ *     such data. The optimisation reads them.</li>
  *   <li>An annotation of a feature whose source starts like the ones of EvoAl, but is unknown, is
  *     logged as a warning, because it is probably misspelled.</li>
  * </ul>
@@ -117,13 +119,32 @@ public class EcoreModels {
     public static final String ATTRIBUTE_NAME_SOURCE = "https://evoal.de/v202704/models/optimisation/attribute-name";
 
     /**
+     * Source of the annotation that marks a reference to one of the data given with the problem, with
+     *   the detail {@code values}. The optimisation reads it ({@code DataReferenceMarks} of
+     *   {@code de.evoal.optimisation.api}), the counterpart of {@code @OneOf} of the DL module
+     *   {@code de.evoal.optimisation.core}.
+     */
+    public static final String ONE_OF_SOURCE = "https://evoal.de/v202704/models/optimisation/one-of";
+
+    /**
+     * Source of the annotation that marks a number within the boundaries of data given with the
+     *   problem, with the detail {@code feature}. The optimisation reads it
+     *   ({@code DataReferenceMarks} of {@code de.evoal.optimisation.api}), the counterpart of
+     *   {@code @WithinBoundariesOf} of the DL module {@code de.evoal.optimisation.core}.
+     */
+    public static final String WITHIN_BOUNDARIES_OF_SOURCE =
+            "https://evoal.de/v202704/models/optimisation/within-boundaries-of";
+
+    /**
      * The sources of the annotations that EvoAl reads from features.
      */
     private static final List<String> FEATURE_SOURCES = List.of(FeatureBoundaries.BOUNDARIES_SOURCE,
                                                                 FeatureScales.SCALE_SOURCE,
                                                                 DynamicEClassProvider.CONFIGURED_BY_SOURCE,
                                                                 DynamicPackage.eNS_URI,
-                                                                ATTRIBUTE_NAME_SOURCE);
+                                                                ATTRIBUTE_NAME_SOURCE,
+                                                                ONE_OF_SOURCE,
+                                                                WITHIN_BOUNDARIES_OF_SOURCE);
 
     /**
      * The generated packages of the plugins, looked up when they are first needed.

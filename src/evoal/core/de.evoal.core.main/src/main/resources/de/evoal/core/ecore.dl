@@ -35,7 +35,13 @@ module 'de.evoal.core.ecore' {
      *   (a literal of 'measurement-scale'). An attribute without it is nominal. A string
      *   attribute with the annotation 'https://evoal.de/v202704/models/optimisation/attribute-name'
      *   and the detail 'problem-data' takes the names of attributes of the problem data
-     *   (@AttributeName of 'de.evoal.optimisation.core'). A warning is logged if the source of
+     *   (@AttributeName of 'de.evoal.optimisation.core'). A reference of the type
+     *   ecore::EStructuralFeature without containment and with the annotation
+     *   'https://evoal.de/v202704/models/optimisation/one-of' and the detail 'values' refers to data of
+     *   the problem (@OneOf). A number with the annotation
+     *   'https://evoal.de/v202704/models/optimisation/within-boundaries-of' and the detail 'feature'
+     *   keeps the boundaries of such data (@WithinBoundariesOf). A reference is optional as an
+     *   attribute is: with the lower bound 0 and 'unsettable'. A warning is logged if the source of
      *   an annotation starts with 'https://evoal.de/', but is unknown.
      */
     type EcoreType extends Constraint {

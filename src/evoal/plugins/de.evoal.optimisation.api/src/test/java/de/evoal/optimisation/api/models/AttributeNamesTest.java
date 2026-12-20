@@ -17,7 +17,6 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -134,92 +133,6 @@ public class AttributeNamesTest {
         private final EAttribute input = types.attributeOf("test-variable", "input");
 
         private AttributeNames names;
-
-        @Test
-        public void aModelWithNamesOfInputsHasNoProblems() {
-            // given
-            final EObject model = types.object("test-plus",
-                                               "left", types.object("test-variable", "input", "x2"),
-                                               "right", types.object("test-atom", "signal", "x0", "threshold", 0.5));
-
-            // when
-            final List<String> problems = names.problemsOf(model);
-
-            // then
-            Assertions.assertEquals(List.of(), problems);
-        }
-
-        @Test
-        public void anUnsetOptionalAttributeOfADlTypeIsNotReported() {
-            // given: the random builder leaves an optional attribute unset with a probability
-            final EObject model = types.object("test-optional-name");
-
-            // when
-            final List<String> problems = names.problemsOf(model);
-
-            // then
-            Assertions.assertEquals(List.of(), problems);
-        }
-
-        @Test
-        public void anUnsetOptionalAttributeOfAnEcoreClassIsNotReported() throws URISyntaxException {
-            // given: lower bound 0 and unsettable
-            final EClass probe = signalsClass(new EcoreModels(List.of()), "Probe");
-            final EObject model = EcoreUtil.create(probe);
-
-            // when
-            final List<String> problems = names.problemsOf(model);
-
-            // then
-            Assertions.assertEquals(List.of(), problems);
-        }
-
-        @Test
-        public void anUnsetRequiredAttributeOfAnEcoreClassIsReported() throws URISyntaxException {
-            // given: lower bound 1
-            final EClass atom = signalsClass(new EcoreModels(List.of()), "Atom");
-            final EObject model = EcoreUtil.create(atom);
-
-            // when
-            final List<String> problems = names.problemsOf(model);
-
-            // then
-            final String expected = "'Atom.signal' has no value, so it names no attribute of 'inputs' of the data of "
-                                    + "problem 'regression' (x0, x1, x2)";
-            Assertions.assertEquals(List.of(expected), problems);
-        }
-
-        @Test
-        public void aValueThatNamesNoInputIsReported() {
-            // given
-            final EObject model = types.object("test-plus",
-                                               "left", types.object("test-variable", "input", "x9"),
-                                               "right", types.object("test-variable", "input", "x1"));
-
-            // when
-            final List<String> problems = names.problemsOf(model);
-
-            // then
-            final String expected = "'test-variable.input' has the value \"x9\", which names no attribute of 'inputs' "
-                                    + "of the data of problem 'regression' (x0, x1, x2)";
-            Assertions.assertEquals(List.of(expected), problems);
-        }
-
-        @Test
-        public void aVariableWithoutAValueIsReported() {
-            // given
-            final EObject model = types.object("test-plus",
-                                               "left", types.object("test-variable"),
-                                               "right", types.object("test-variable", "input", "x1"));
-
-            // when
-            final List<String> problems = names.problemsOf(model);
-
-            // then
-            final String expected = "'test-variable.input' has no value, so it names no attribute of 'inputs' of the "
-                                    + "data of problem 'regression' (x0, x1, x2)";
-            Assertions.assertEquals(List.of(expected), problems);
-        }
 
         @BeforeEach
         public void setUp() {
@@ -363,21 +276,6 @@ public class AttributeNamesTest {
             // then
             assertProblem(names, input, START + "the run has no problem");
         }
-
-        @Test
-        public void aValueOfAModelIsReportedWithTheProblemOfTheMarking() {
-            // given
-            final AttributeNames names = types.namesOf(MarkedTypes.problem(null));
-            final EObject model = types.object("test-variable", "input", "x0");
-
-            // when
-            final List<String> problems = names.problemsOf(model);
-
-            // then
-            final String expected = "'test-variable.input' names attributes of 'inputs' of the problem data, but "
-                                    + "problem 'regression' gives no data ('given')";
-            Assertions.assertEquals(List.of(expected), problems);
-        }
     }
 
     @Nested
@@ -393,17 +291,15 @@ public class AttributeNamesTest {
             final EObject model = types.object("test-plus",
                                                "left", types.object("test-constant", "value", 0.5),
                                                "right", types.object("test-constant", "value", -0.5));
-            final EObject label = types.object("test-label", "label", "x");
+            final EAttribute label = types.attributeOf("test-label", "label");
 
             // when
-            final List<String> problems = names.problemsOf(model);
             final Set<String> values = names.valuesIn(model);
-            final List<String> labelProblems = names.problemsOf(label);
+            final Optional<String> problem = names.problemOf(label);
 
             // then
-            Assertions.assertEquals(List.of(), problems);
             Assertions.assertEquals(Set.of(), values);
-            Assertions.assertEquals(List.of(), labelProblems);
+            Assertions.assertEquals(Optional.empty(), problem);
             Mockito.verifyNoInteractions(board);
         }
 

@@ -36,21 +36,86 @@ module de.evoal.optimisation.core {
      * A model draws the value uniformly from the names, a single name without a random number.
      *   'random-reset-mutation' draws it anew. The run stops at its start if the attribute is no
      *   string, if the problem gives no data, if the data has no such attribute or it holds no
-     *   structured data, or if its type has no attributes. It also stops if a given initial
-     *   candidate ('specify-candidates', 'candidates-from-file') has a value that names no
-     *   attribute, or a required marked attribute has no value. An optional one may stay without
-     *   value, as 'random-population' leaves it. A class of an Ecore metamodel ('ecore-model')
-     *   carries the same marking as the annotation
+     *   structured data, or if its type has no attributes. A class of an Ecore metamodel
+     *   ('ecore-model') carries the same marking as the annotation
      *   'https://evoal.de/v202704/models/optimisation/attribute-name' with the detail
-     *   'problem-data' on the attribute. The value is a string until models support
-     *   references to the attributes. It has no checker: values are not checked against it when
-     *   the configuration is loaded.
+     *   'problem-data' on the attribute. The value is a string, the name of an attribute of a type.
+     *   An attribute that refers to data of the problem has the type data and the annotation @OneOf.
+     *   It has no checker: values are not checked against it when the configuration is loaded.
      */
     type AttributeName extends Constraint {
         /**
          * The attribute of the problem data whose structured data gives the names.
          */
         'problem-data' : string;
+    }
+
+    /**
+     * Marks an attribute of the type data whose value is one of the data that the problem gives, so an
+     *   object of a model refers to data, e.g. to the signal that a formula compares:
+     *
+     * <pre>
+     * type 'stl-problem' extends 'problem-data' { signals : array data; time : data; }
+     * type comparison extends formula {
+     *     @OneOf { values := 'stl-problem'.signals; }
+     *     signal : data;
+     *     @WithinBoundariesOf { feature := self.signal; }
+     *     threshold : real;
+     * }
+     * </pre>
+     *
+     *   'values' names the attribute with its type, the one that declares it. The data of the problem
+     *   can have a subtype. The problem gives at least one data ({@code given 'stl-problem' {
+     *   signals := [ data 'x1', data 'x2' ]; time := data 'time'; }}), no data twice and no two data with
+     *   the same name.
+     *
+     * A model draws the data uniformly, a single one without a random number, before the other attributes
+     *   of the object. 'random-reset-mutation' draws it anew. The memory model has the name of the
+     *   data. Arrays of data are not supported. On an attribute outside of a model, the annotation has no
+     *   effect.
+     *
+     * A class of an Ecore metamodel ('ecore-model') carries the same marking as the annotation
+     *   'https://evoal.de/v202704/models/optimisation/one-of' with the detail 'values' on a reference of
+     *   the type ecore::EStructuralFeature without containment. Its text is the full name of the type and
+     *   the name of the attribute, e.g. 'stl.stl-problem.signals'. The inherited 'severity' has no effect:
+     *   a mistake is always an error. The name is EvoAl's own, not from the literature.
+     */
+    type OneOf extends Constraint {
+        /**
+         * The attribute of the problem data with the data, which has the type array data. It is only
+         *   named and never evaluated.
+         */
+        values : expression;
+    }
+
+    /**
+     * Marks an int or real attribute whose values keep the boundaries of data that the problem gives,
+     *   e.g. the threshold of a signal (see @OneOf). On an array, every element keeps them.
+     *
+     * 'feature' names an attribute of the type data: one of the problem data with its type, e.g.
+     *   {@code 'stl-problem'.time}, or one of the same object, e.g. {@code self.signal}. An attribute of the
+     *   same object needs @OneOf and must not be optional. The boundaries then follow the data that the
+     *   object refers to.
+     *
+     * The data is numeric and has a lower and an upper boundary. If the attribute has @LowerBoundary or
+     *   @UpperBoundary as well, the tighter boundary of each side applies, at equal values the exclusive
+     *   one. For an int, the boundaries are rounded inwards to whole numbers and cut to the range of int.
+     *   The boundaries have to leave a value. The scale does not follow the data: 'gaussian-mutation' and
+     *   'polynomial-mutation' change the attribute only with a @Scale of at least cardinal,
+     *   'creep-mutation' with one of at least ordinal. On an attribute outside of a model, the annotation
+     *   has no effect.
+     *
+     * A class of an Ecore metamodel ('ecore-model') carries the same marking as the annotation
+     *   'https://evoal.de/v202704/models/optimisation/within-boundaries-of' with the detail 'feature' on
+     *   the attribute. Its text is 'self.<feature>' or the full name of the type and the name of the
+     *   attribute. The inherited 'severity' has no effect: a mistake is always an error. The name is
+     *   EvoAl's own, not from the literature.
+     */
+    type WithinBoundariesOf extends Constraint {
+        /**
+         * The attribute that holds the data. It is only named and never evaluated.
+         */
+        feature : expression;
     }
 
     /**
@@ -1084,17 +1149,21 @@ module de.evoal.optimisation.core {
      *   The concrete subtype of an abstract-typed attribute is drawn among the subtypes of the
      *   loaded DL modules that fit the nesting, depth and size limits, by the 'subtype-weights' of
      *   the 'method' or by the default weights without them: a type whose only attribute is marked
-     *   with @AttributeName counts once per name, every other type once, so with n names and k
+     *   with @AttributeName counts once per name, one whose only attribute is marked with @OneOf
+     *   once per data, every other type once, so with n names and k
      *   other types the marked type is drawn with probability n/(n+k), as if every name were a
      *   terminal of its own (Koza 1990, sec. 3.3, and Poli, Langdon and McPhee 2008,
      *   Algorithm 2.1, count every variable as one terminal). The subtypes are listed in the
      *   order of their qualified names, and a draw picks a place in that list, so the order
      *   decides which subtype a random number gives.
-     *   A string attribute marked with @AttributeName gets one of the names drawn uniformly.
+     *   A string attribute marked with @AttributeName gets one of the names drawn uniformly, an
+     *   attribute marked with @OneOf one of the data. An attribute with @WithinBoundariesOf gets a
+     *   value within the boundaries of its data, so an object draws its references to data first.
      *   The number of elements of an array is drawn within its @MinimumNumberOfElements and
-     *   @MaximumNumberOfElements. A model must not contain attributes of the types data, path,
-     *   expression or literal, string attributes without @AttributeName, arrays without
-     *   @MaximumNumberOfElements, or multi-dimensional arrays.
+     *   @MaximumNumberOfElements. A model must not contain attributes of the types path,
+     *   expression or literal, attributes of the type data without @OneOf, string attributes without
+     *   @AttributeName, arrays of data, arrays without @MaximumNumberOfElements, or
+     *   multi-dimensional arrays.
      */
     type 'random-population' extends 'initial-population' {
         /**
@@ -1283,7 +1352,8 @@ module de.evoal.optimisation.core {
 
     /**
      * Takes the candidates from 'candidate-list': drawn uniformly with repetition
-     *   ('random'), or one after the other, starting again after the last one.
+     *   ('random'), or one after the other, starting again after the last one. Models are not yet
+     *   supported: the run stops at its start if the search space contains structured data.
      */
     type 'specify-candidates' extends 'initial-population' {
         /**
@@ -1302,7 +1372,8 @@ module de.evoal.optimisation.core {
     /**
      * Takes the candidates from the file 'candidate-file', read by the reader of its
      *   extension (e.g. json): drawn uniformly with repetition ('random'), or one after the
-     *   other, starting again after the last one.
+     *   other, starting again after the last one. Models are not yet supported: the run stops at its
+     *   start if the search space contains structured data.
      */
     type 'candidates-from-file' extends 'initial-population' {
         /**
@@ -1593,7 +1664,8 @@ module de.evoal.optimisation.core {
      *   of repetitions and targets, so a reader finds out whether a run is missing.
      *
      * The pipeline step 'memory-model-reader' of <tt>de.evoal.pipeline.optimisation</tt> reads the
-     *   candidates of a finished run or of all runs of an evaluation with their models. Data
+     *   candidates of a finished run or of all runs of an evaluation with their models. A reference
+     *   to data of the problem (@OneOf) is written as the name of the data. Data
      *   without a value is written as <tt>null</tt>. Only an optional enum attribute of a DL type
      *   without a value is written as the first literal of its enum, since both look the same at run
      *   time.
@@ -1665,7 +1737,8 @@ module de.evoal.optimisation.core {
      *     <tt>plus</tt>.</li>
      *   <li><tt>model.values</tt>: the values of the features of the object by name, in the
      *     order of the features (<tt>&lt;#list model.values as name, value&gt;</tt>). A contained
-     *     object has the same form, an array is a list, an enum literal its name, a non-finite
+     *     object has the same form, an array is a list, an enum literal its name, a reference to
+     *     data of the problem (@OneOf) the name of the data, a non-finite
      *     number one of the strings "NaN", "Infinity" and "-Infinity". A missing value, e.g. an
      *     unset optional one, is missing in the template (<tt>value??</tt>,
      *     <tt>value!"-"</tt>).</li>
@@ -1730,7 +1803,9 @@ module de.evoal.optimisation.core {
      *   URIs. Attributes whose value is their default are left out, as EMF does.
      *
      * Models of DL types have no metamodel file and are rejected when the configuration is
-     *   loaded. The memory model writes them.
+     *   loaded. A metamodel whose models refer to data of the problem (the counterpart of @OneOf)
+     *   stops the run at its start, since the data is in no file that another tool reads. The memory
+     *   model writes both.
      */
     type 'model-xmi' extends 'statistics-writer' {
         /**

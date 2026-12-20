@@ -54,6 +54,7 @@ import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 import de.evoal.models.v202704.optimisation.memory.Rank;
 
+import de.evoal.optimisation.ReferenceTypes;
 import de.evoal.optimisation.api.builder.BuildSettings;
 import de.evoal.optimisation.api.builder.ModelBuilder;
 import de.evoal.optimisation.api.builder.ModelTypes;
@@ -71,6 +72,11 @@ public class ModelXmiWriterTest {
     private ModelBuilder builder;
 
     private int built;
+
+    /**
+     * The loaded metamodels.
+     */
+    private EcoreModels ecoreModels;
 
     private EReference feature;
 
@@ -138,15 +144,15 @@ public class ModelXmiWriterTest {
     @BeforeEach
     public void loadMetamodel() throws Exception {
         final URI base = resourceUri("/de/evoal/optimisation/test/models/ecore/policy.ecore");
-        final EcoreModels models = new EcoreModels(List.of());
+        ecoreModels = new EcoreModels(List.of());
         final List<String> metamodelFiles = List.of("policy.ecore", "conditions.ecore");
-        policy = models.classOf(metamodelFiles, "policy.ecore#//Policy", base, "the test");
+        policy = ecoreModels.classOf(metamodelFiles, "policy.ecore#//Policy", base, "the test");
 
         feature = modelFeature("policy", policy);
         searchSpace = spaceWith(feature);
 
         final FeatureBoundaries boundaries = new FeatureBoundaries();
-        final EcoreModelTypes source = new EcoreModelTypes(models);
+        final EcoreModelTypes source = new EcoreModelTypes(ecoreModels);
         final List<EClass> roots = List.of(policy);
         final ModelTypes types = new ModelTypes(source, new ValueDrawer(boundaries), roots);
         final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(6), BuildSettings.NO_SIZE_LIMIT, 0.5);
@@ -241,6 +247,7 @@ public class ModelXmiWriterTest {
         inject(writer, "attributes", attributes);
         inject(writer, "searchSpace", space);
         inject(writer, "currentRun", currentRun);
+        inject(writer, "ecoreModels", ecoreModels);
 
         return writer;
     }
@@ -593,6 +600,28 @@ public class ModelXmiWriterTest {
             final String message = failure.getMessage();
             final boolean namesTheProblem = message.contains("has no metamodel file");
             Assertions.assertTrue(namesTheProblem, message);
+        }
+
+        @Test
+        public void modelsThatReferToDataOfTheProblemAreRejected() throws Exception {
+            // given: the reference is in a subtype of the abstract root
+            final ReferenceTypes types = new ReferenceTypes(ReferenceTypes.Route.ECORE);
+            ecoreModels = types.ecoreModels();
+            final EClass formula = types.classOf("Formula");
+            final EReference formulaFeature = modelFeature("formula", formula);
+            final Space space = spaceWith(formulaFeature);
+            final ModelXmiWriter writer = writer(space, formulaFeature, "all");
+            final EObject configuration = EcoreFactory.eINSTANCE.createEObject();
+
+            // when
+            final IllegalArgumentException failure = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                             () -> writer.init(configuration));
+
+            // then
+            final String message = failure.getMessage();
+            final String expected = "The 'feature' of 'model-xmi' holds models that refer to data of the problem "
+                                    + "('Comparison.signal').";
+            Assertions.assertTrue(message.startsWith(expected), message);
         }
 
         @Test

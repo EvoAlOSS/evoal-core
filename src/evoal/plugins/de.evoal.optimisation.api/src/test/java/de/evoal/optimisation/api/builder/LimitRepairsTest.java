@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 
-import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EObject;
@@ -361,7 +360,7 @@ public class LimitRepairsTest {
 
                 // then
                 for(final AttributeSlots.Slot slot : slots) {
-                    final EAttribute attribute = slot.attribute();
+                    final EStructuralFeature attribute = slot.attribute();
                     final boolean isOptional = types.isOptional(attribute);
                     final boolean isSet = slot.object().eIsSet(attribute);
                     final Object value = slot.get();

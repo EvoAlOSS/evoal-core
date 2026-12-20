@@ -77,8 +77,26 @@ public final class MemoryModelReader {
     public Iterator<MemoryModelCandidate> candidates(final @NonNull CandidateSelection selection,
                                                      final @NonNull Collection<? extends EStructuralFeature> data,
                                                      final @NonNull ModelTypeSource types) {
+        return candidates(selection, data, types, ReferencedData.NONE);
+    }
+
+    /**
+     * Delivers the selected candidates like {@link #candidates(CandidateSelection, Collection,
+     *   ModelTypeSource)}, also with models that refer to data of the problem.
+     *
+     * @param selection Which candidates are delivered.
+     * @param data The search data and objectives whose values are read. Other values are ignored.
+     * @param types Answers which classes the models can have.
+     * @param referenced The data that the models can refer to.
+     * @return The candidates.
+     * @throws IllegalArgumentException if the data does not fit the runs ({@link #requireData}).
+     */
+    public Iterator<MemoryModelCandidate> candidates(final @NonNull CandidateSelection selection,
+                                                     final @NonNull Collection<? extends EStructuralFeature> data,
+                                                     final @NonNull ModelTypeSource types,
+                                                     final @NonNull ReferencedData referenced) {
         requireData(data);
-        final ModelTreeReader models = new ModelTreeReader(types);
+        final ModelTreeReader models = new ModelTreeReader(types, referenced);
 
         return new MemoryModelCandidates(runs, selection, data, models);
     }

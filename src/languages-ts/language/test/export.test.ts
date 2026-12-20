@@ -193,6 +193,28 @@ describe('given logical expressions, calls and references to attributes', () => 
         ]);
     });
 
+    test('the annotations that name an attribute refer to the attribute', async () => {
+        // when
+        const models = await exportFiles({
+            'references.dl': `
+                import "definitions" from 'de.evoal.optimisation.core';
+                module 'references' {
+                    type 'G' extends 'problem-data' { 'signals' : array data; }
+                    type 'C' {
+                        @OneOf { values := 'G'.'signals'; }
+                        'signal' : data;
+                        @WithinBoundariesOf { feature := self.'signal'; }
+                        'threshold' : real;
+                    }
+                }`
+        });
+
+        // then
+        const text = new TextDecoder().decode(models.at(-1)!.xmi);
+        expect(text).toContain('"expr:ValueDefinitionReference" definition="//@types.0/@attributes.0"');
+        expect(text).toContain('"expr:AttributeReference" attribute="//@types.1/@attributes.0"');
+    });
+
     test('a loop variable is the argument of a call, and a statement keeps pipelines that it names twice', async () => {
         // when
         const model = await loadedModelOf('generator', `

@@ -7,7 +7,7 @@ import java.util.random.RandomGenerator;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
-import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
 
@@ -35,7 +35,7 @@ public class BitFlipMutation extends AbstractMutation {
     }
 
     @Override
-    protected Optional<Predicate<EAttribute>> modelAttributes(final ModelGenes.Context context) {
+    protected Optional<Predicate<EStructuralFeature>> modelAttributes(final ModelGenes.Context context) {
         return Optional.of(attribute -> EClassifierHelper.isBoolean(attribute.getEType()));
     }
 

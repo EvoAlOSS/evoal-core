@@ -1,0 +1,138 @@
+import "definitions" from 'de.evoal.core.constraints';
+import "definitions" from 'de.evoal.optimisation.core';
+
+/**
+ * Types of models that refer to data of the problem ({@code @OneOf}) and whose numbers keep the
+ *   boundaries of such data ({@code @WithinBoundariesOf}). The metamodel {@code references.ecore} has the
+ *   same classes.
+ */
+module 'de.evoal.optimisation.test.references.references' {
+    /**
+     * The data of a problem about signals.
+     */
+    type 'signal-problem' extends 'problem-data' {
+        /**
+         * The signals.
+         */
+        signals : array data;
+
+        /**
+         * The time.
+         */
+        time : data;
+    }
+
+    /**
+     * Abstract base type of the formulas.
+     */
+    abstract type Formula {}
+
+    /**
+     * A comparison of a signal with a threshold. The threshold is declared before the signal, so the order of
+     *   the declaration is not the order in which the values are drawn.
+     */
+    type Comparison extends Formula {
+        /**
+         * The threshold.
+         */
+        @WithinBoundariesOf { feature := self.signal; }
+        threshold : real;
+
+        /**
+         * The compared signal.
+         */
+        @OneOf { values := 'signal-problem'.signals; }
+        signal : data;
+    }
+
+    /**
+     * A comparison with a weight, whose annotated attributes are inherited.
+     */
+    type Weighted extends Comparison {
+        /**
+         * The weight.
+         */
+        @LowerBoundary { boundary := 0.0; }
+        @UpperBoundary { boundary := 1.0; }
+        weight : real;
+    }
+
+    /**
+     * A signal, whose only value is the reference.
+     */
+    type Variable extends Formula {
+        /**
+         * The signal.
+         */
+        @OneOf { values := 'signal-problem'.signals; }
+        signal : data;
+    }
+
+    /**
+     * The negation of a formula.
+     */
+    type Not extends Formula {
+        /**
+         * The negated formula.
+         */
+        inner : instance Formula;
+    }
+
+    /**
+     * A time window with a boundary of its own.
+     */
+    type Window {
+        /**
+         * The start, later than 10.
+         */
+        @WithinBoundariesOf { feature := 'signal-problem'.time; }
+        @LowerBoundary { boundary := 10.0; inclusive := false; }
+        start : real;
+    }
+
+    /**
+     * Integers within the boundaries of a signal.
+     */
+    type Levels {
+        /**
+         * The signal.
+         */
+        @OneOf { values := 'signal-problem'.signals; }
+        signal : data;
+
+        /**
+         * A level.
+         */
+        @WithinBoundariesOf { feature := self.signal; }
+        level : int;
+
+        /**
+         * Some levels.
+         */
+        @WithinBoundariesOf { feature := self.signal; }
+        @MinimumNumberOfElements { bound := 1; }
+        @MaximumNumberOfElements { bound := 4; }
+        levels : array int;
+    }
+
+    /**
+     * A signal, or none.
+     */
+    type Choice {
+        /**
+         * The signal.
+         */
+        @OneOf { values := 'signal-problem'.signals; }
+        signal : optional data;
+    }
+
+    /**
+     * A reference without the data that it can refer to.
+     */
+    type Unmarked {
+        /**
+         * The data.
+         */
+        signal : data;
+    }
+}

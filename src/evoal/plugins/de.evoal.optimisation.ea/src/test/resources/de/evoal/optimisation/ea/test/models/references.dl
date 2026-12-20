@@ -1,0 +1,74 @@
+import "definitions" from 'de.evoal.core.constraints';
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.ea.test.models.signals';
+
+/**
+ * Formulas that compare the signals of a problem ({@code @OneOf}) with numbers within the boundaries of
+ *   these signals ({@code @WithinBoundariesOf}), for the tests of the model operators. The type of the data
+ *   of the problem is in a file of its own.
+ */
+module 'de.evoal.optimisation.ea.test.models.references' {
+    /**
+     * Abstract base type of the formulas.
+     */
+    abstract type formula {}
+
+    /**
+     * The conjunction of two formulas.
+     */
+    type conjunction extends formula {
+        /**
+         * The left operand.
+         */
+        left : instance formula;
+
+        /**
+         * The right operand.
+         */
+        right : instance formula;
+    }
+
+    /**
+     * A comparison of a signal.
+     */
+    type comparison extends formula {
+        /**
+         * The compared signal.
+         */
+        @OneOf { values := 'signal-problem'.signals; }
+        signal : data;
+
+        /**
+         * The threshold.
+         */
+        @WithinBoundariesOf { feature := self.signal; }
+        @Scale { scale := 'measurement-scale.cardinal'; }
+        threshold : real;
+
+        /**
+         * A whole number.
+         */
+        @WithinBoundariesOf { feature := self.signal; }
+        @Scale { scale := 'measurement-scale.cardinal'; }
+        level : int;
+
+        /**
+         * Further numbers.
+         */
+        @WithinBoundariesOf { feature := self.signal; }
+        @MinimumNumberOfElements { bound := 1; }
+        @MaximumNumberOfElements { bound := 4; }
+        samples : array real;
+    }
+
+    /**
+     * A choice of a signal, whose only value is the reference.
+     */
+    type choice {
+        /**
+         * The chosen signal.
+         */
+        @OneOf { values := 'signal-problem'.signals; }
+        signal : data;
+    }
+}

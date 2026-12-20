@@ -13,6 +13,21 @@ module de.evoal.optimisation.ea.optimisation {
     nominal enum 'boundary-handling' ( wrap, bounce, stick );
 
     /**
+     * What 'random-reset-mutation' does with the numbers of an object whose boundaries follow the
+     *   data that the object refers to (@WithinBoundariesOf with 'self'), when it gives the object
+     *   other data.
+     *   redraw:              a number outside the new boundaries is drawn again, one that fits is
+     *                        kept.
+     *   rescale:             the number keeps its relative position between the boundaries. An int is
+     *                        rounded. If the old boundaries allowed a single value, the number becomes
+     *                        the middle of the new ones.
+     *   'boundary-handling': the mutation keeps the number, and the 'boundary-handling' of the
+     *                        algorithm brings it back.
+     * The names are EvoAl's own, not from the literature.
+     */
+    nominal enum 'dependent-values' ( redraw, rescale, 'boundary-handling' );
+
+    /**
      * An evolutionary algorithm (EA) on tabular search spaces and on models (structured data,
      *   see 'model-chromosome'). Every generation:
      *
@@ -170,8 +185,9 @@ module de.evoal.optimisation.ea.optimisation {
      *   ('random-reset-mutation', 'gaussian-mutation', 'polynomial-mutation', 'creep-mutation',
      *   'bit-flip-mutation') change the attribute values of the models: the objects in pre-order
      *   (the root, then the contained objects in the order of the attributes and their elements),
-     *   per object its attributes in their order, one gene per element of an array; an optional
-     *   attribute without value is no gene. Each mutation changes only the attributes of the
+     *   per object first its references to data of the problem (@OneOf), then its other attributes in
+     *   their order, one gene per element of an array. An optional attribute without value is no gene.
+     *   Only 'random-reset-mutation' changes the references. Each mutation changes only the attributes of the
      *   types and scales it applies to (an attribute without @Scale is nominal), and the default
      *   'gene-probability' 1 / n counts these values of the child. The structural operators
      *   ('subtree-crossover', 'subtree-mutation', 'array-size-mutation',
@@ -179,7 +195,8 @@ module de.evoal.optimisation.ea.optimisation {
      *   recombinations exchange whole models if the chromosome has several features.
      *
      * The models must be buildable as for 'random-population', and every int and real attribute
-     *   of their types needs a lower and an upper boundary; the 'boundary-handling' keeps the
+     *   of their types needs a lower and an upper boundary, of its own or of data of the problem
+     *   (@WithinBoundariesOf). The 'boundary-handling' keeps the
      *   values within them. The operators keep no size or depth limit: 'maximum-size' and
      *   'maximum-depth' check the candidates. 'subtree-mutation' and 'array-size-mutation' keep the
      *   'nesting-limits' of their 'method' for the objects they add, but 'subtree-crossover' can
@@ -339,9 +356,10 @@ module de.evoal.optimisation.ea.optimisation {
      *   boundaries of its feature, an enum one of its literals. On a 'model-chromosome' it
      *   changes every boolean, int, real and enum attribute and every string attribute marked
      *   with @AttributeName, drawn as by 'random-population': a marked attribute gets one of the
-     *   names of the run. It resets all these attributes, the constants as well as the names. A
-     *   marked attribute is a gene also when the run has one name, so it gets a random number
-     *   like every gene.
+     *   names of the run. It also changes the references to data of the problem (@OneOf), which get
+     *   one of the data of their list. It resets all these attributes, the constants as well as the
+     *   names. A marked attribute is a gene also when the run has one name or one data, so it gets a
+     *   random number like every gene.
      */
     @Requires { selection := path "(..)+[double-chromosome] | (..)+[integer-chromosome] | (..)+[categorical-chromosome] | (..)+[model-chromosome]"; }
     type 'random-reset-mutation' extends mutation {
@@ -349,10 +367,17 @@ module de.evoal.optimisation.ea.optimisation {
          * Whether a mutated gene may get the value it already has. {@code false} draws from the
          *   other values only (Doerr, Doerr and Koetzing 2016, doi:10.1145/2908812.2908891), and
          *   a gene with a single possible value keeps it. It applies to integers and enums, on
-         *   a 'model-chromosome' also to booleans and to the names of marked attributes, and has
-         *   no effect on reals. The name is not from the literature.
+         *   a 'model-chromosome' also to booleans, to the names of marked attributes and to
+         *   references to data, and has no effect on reals. The name is not from the literature.
          */
         'allow-same-value' : boolean := true;
+
+        /**
+         * What happens to the numbers of an object whose boundaries follow the data it refers to,
+         *   when the mutation gives it other data. It applies only to a 'model-chromosome' whose
+         *   types have @OneOf and @WithinBoundariesOf.
+         */
+        'dependent-values' : enum 'dependent-values' := 'dependent-values.redraw';
     }
 
     /**

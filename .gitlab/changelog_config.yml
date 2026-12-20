@@ -2,7 +2,7 @@
 # Settings for generating changelogs using the GitLab API.
 categories:
   added: Added
-  bug: Bugfix
+  fixed: Fixed
   changed: Changed
   deprecated: Deprecated
   removed: Removed

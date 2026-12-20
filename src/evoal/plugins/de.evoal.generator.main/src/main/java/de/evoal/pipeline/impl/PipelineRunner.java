@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -14,6 +15,7 @@ import jakarta.inject.Named;
 
 import org.eclipse.emf.ecore.EClass;
 
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.v202704.generator.GeneratorModule;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 import de.evoal.models.v202704.pipeline.PipelinePackage;
@@ -21,6 +23,7 @@ import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.execution.ExecutionPackage;
 import org.eclipse.emf.ecore.EPackage;
 
+import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.cdi.Application;
 import de.evoal.core.api.cdi.BlackboardValue;
 import de.evoal.core.api.cdi.MainClass;
@@ -29,6 +32,7 @@ import de.evoal.core.api.interpreter.ProgramInterpreter;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.literature.ConfigurationLiterature;
 import de.evoal.core.api.provenance.RunRecord;
+import de.evoal.optimisation.main.constraints.ImportedDataModules;
 import de.evoal.pipeline.api.board.PipelineBlackboardEntries;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 import de.evoal.pipeline.api.cdi.GeneratorModuleLoader;
@@ -62,6 +66,12 @@ public class PipelineRunner implements MainClass {
 	private static final Set<EPackage> PIPELINE_MODEL = Set.of(PipelinePackage.eINSTANCE, ExecutionPackage.eINSTANCE,
 	                                                              ExpressionsPackage.eINSTANCE);
 
+
+	/**
+	 * Gets the DDL modules that the configuration imports.
+	 */
+	@Inject
+	private Blackboard board;
 
 	/**
 	 * Name of the pipeline configuration.
@@ -101,6 +111,8 @@ public class PipelineRunner implements MainClass {
 	public void run() {
 		log.info("Loading generator module from '{}'.", configurationFilename);
 		final GeneratorModule module = loader.load(configurationFilename);
+		final List<DataDescriptionModule> importedModules = ImportedDataModules.of(module);
+		board.bind(PipelineBlackboardEntries.IMPORTED_DATA_MODULES, importedModules);
 
 		log.info("Generating dynamic EClass for model.");
 		final EClassProvider provider = new EClassProvider();

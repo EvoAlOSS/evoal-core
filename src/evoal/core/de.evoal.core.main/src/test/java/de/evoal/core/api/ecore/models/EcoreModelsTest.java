@@ -494,6 +494,8 @@ public class EcoreModelsTest {
                                 "https://evoal.de/v202704/models/core/scale",
                                 "https://evoal.de/v202704/models/dynamic",
                                 "https://evoal.de/v202704/models/optimisation/attribute-name",
+                                "https://evoal.de/v202704/models/optimisation/one-of",
+                                "https://evoal.de/v202704/models/optimisation/within-boundaries-of",
                                 "https://evoal.de/v202610/models/core/scale",
                                 "http://www.eclipse.org/emf/2002/GenModel"})
         public void aKnownOrForeignSourceIsNotReported(final String source) throws IOException {
@@ -643,7 +645,9 @@ public class EcoreModelsTest {
                    + "unknown. Known sources are [https://evoal.de/v202704/models/core/boundaries, "
                    + "https://evoal.de/v202704/models/core/scale, "
                    + "https://evoal.de/v202704/models/core/configured-by, https://evoal.de/v202704/models/dynamic, "
-                   + "https://evoal.de/v202704/models/optimisation/attribute-name].";
+                   + "https://evoal.de/v202704/models/optimisation/attribute-name, "
+                   + "https://evoal.de/v202704/models/optimisation/one-of, "
+                   + "https://evoal.de/v202704/models/optimisation/within-boundaries-of].";
         }
 
         private List<String> warnings() {

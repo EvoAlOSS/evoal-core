@@ -81,7 +81,8 @@
                 "attributes" : {
                   "probability" : 0.5,
                   "gene-probability" : null,
-                  "allow-same-value" : true
+                  "allow-same-value" : true,
+                  "dependent-values" : "redraw"
                 }
               } ]
             }

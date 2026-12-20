@@ -43,8 +43,9 @@ public final class ModelTrees {
      * Computes a hash that agrees with {@link EcoreUtil#equals(EObject, EObject)}: equal trees have
      *   equal hashes. It covers what the comparison covers: the class and the set features of every
      *   object of the tree, without derived features and with the elements of a list in their order. A
-     *   feature with its default value counts as unset. References without containment and feature
-     *   maps are left out, so trees that only differ in them have the same hash.
+     *   feature with its default value counts as unset. A reference to data of the problem counts with
+     *   the name of the data. Other references without containment and feature maps are left out, so
+     *   trees that only differ in them have the same hash.
      *
      * @return The hash of the tree.
      */
@@ -85,6 +86,12 @@ public final class ModelTrees {
     private static int hashOfFeature(final EObject object, final EStructuralFeature feature) {
         if(feature.isDerived() || !object.eIsSet(feature)) {
             return 0;
+        }
+
+        if(ModelFeatures.isData(feature) && object.eGet(feature) instanceof final EStructuralFeature data) {
+            final String name = data.getName();
+
+            return Objects.hashCode(name);
         }
 
         if(feature instanceof final EReference reference) {

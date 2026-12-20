@@ -136,7 +136,8 @@
                 "attributes" : {
                   "probability" : 1.0,
                   "gene-probability" : 0.3,
-                  "allow-same-value" : false
+                  "allow-same-value" : false,
+                  "dependent-values" : "redraw"
                 }
               } ]
             }

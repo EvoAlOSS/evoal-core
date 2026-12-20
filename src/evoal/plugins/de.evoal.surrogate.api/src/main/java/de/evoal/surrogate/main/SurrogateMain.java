@@ -18,6 +18,7 @@ import jakarta.inject.Inject;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.core.api.interpreter.ProgramInterpreter;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.v202704.mll.MachineLearningModule;
 import de.evoal.languages.v202704.mll.MllPackage;
 import de.evoal.models.v202704.pipeline.PipelineModule;
@@ -27,6 +28,8 @@ import de.evoal.languages.v202704.execution.ExecutionPackage;
 import de.evoal.languages.v202704.execution.ModelFunction;
 import org.eclipse.emf.ecore.EPackage;
 import de.evoal.core.api.dynamic.EClassProvider;
+import de.evoal.optimisation.main.constraints.ImportedDataModules;
+import de.evoal.pipeline.api.board.PipelineBlackboardEntries;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 import de.evoal.surrogate.main.cdi.MachineLearningModuleLoader;
 import de.evoal.surrogate.main.internal.SurrogateModelTransformer;
@@ -105,6 +108,8 @@ public class SurrogateMain implements MainClass {
     public void run() {
         log.info("Loading model from configuration.");
         final MachineLearningModule module = mlLoader.load();
+        final List<DataDescriptionModule> importedModules = ImportedDataModules.of(module);
+        board.bind(PipelineBlackboardEntries.IMPORTED_DATA_MODULES, importedModules);
 
         log.info("Generating dynamic EClass for model.");
         final EClass model = provider.eClassFor(module);

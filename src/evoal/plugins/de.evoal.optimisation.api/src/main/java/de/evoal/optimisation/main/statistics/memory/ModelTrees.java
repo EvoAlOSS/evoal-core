@@ -64,6 +64,15 @@ final class ModelTrees {
     }
 
     /**
+     * @return The name of the data that a model refers to as a JSON string.
+     */
+    private static JsonNode toDataName(final EStructuralFeature data) {
+        final String name = data.getName();
+
+        return NODES.stringNode(name);
+    }
+
+    /**
      * @return The name of the literal as a JSON string.
      */
     private static JsonNode toLiteralText(final Enumerator literal) {
@@ -133,8 +142,8 @@ final class ModelTrees {
 
     /**
      * @return The value as JSON: numbers (non-finite ones as strings), booleans, strings, enum
-     *   literals by name, collections as arrays, the objects of a model as trees (see
-     *   {@link #toModel}), {@code null} if there is no value.
+     *   literals and data of the problem (its feature) by name, collections as arrays, the objects of a
+     *   model as trees (see {@link #toModel}), {@code null} if there is no value.
      */
     static JsonNode toValue(final Object value) {
         return switch(value) {
@@ -145,6 +154,8 @@ final class ModelTrees {
             case Enumerator literal -> toLiteralText(literal);
             case Collection<?> collection -> toArray(collection);
             case Object[] array -> toArray(array);
+            // a feature is an object of EMF itself, but a value of a reference to data
+            case EStructuralFeature data -> toDataName(data);
             case EObject object -> toModel(object);
             default -> throw new IllegalStateException("Unsupported value type " + value.getClass().getName()
                                                        + ".");

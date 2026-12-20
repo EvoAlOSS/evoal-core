@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import de.evoal.core.api.dynamic.DynamicArrays;
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EClassProvider;
+import de.evoal.core.api.ecore.models.EcoreModels;
 import de.evoal.core.api.validation.constraints.ConfiguredChecker;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
@@ -309,7 +310,10 @@ public class FiltersTest {
         private static Space dataOf(final String file) {
             final DataDescriptionModule module = LanguageHelper.loadFromClasspath("de/evoal/pipeline/test/" + file);
 
-            return new Space(new EClassProvider(new DynamicEClassProvider()).eClassFor(module));
+            final EcoreModels ecoreModels = new EcoreModels(List.of());
+            final EClassProvider classes = new EClassProvider(new DynamicEClassProvider(), ecoreModels);
+
+            return new Space(classes.eClassFor(module));
         }
 
         @Test
@@ -828,6 +832,63 @@ public class FiltersTest {
             return (EClass) data.find(name)
                                 .orElseThrow()
                                 .getEType();
+        }
+    }
+
+    /**
+     * The model 'g' refers to the signal 'speed', which the messages show by its name.
+     */
+    @Nested
+    @DisplayName("given a model that refers to data of the problem")
+    public class GivenAReferenceToData {
+        @Test
+        public void theMessageShowsTheNameOfTheDataForADlType() throws InitializationException {
+            // when
+            final String message = messageFor("reference-data.ddl", "threshold", 2.5);
+
+            // then
+            final String expected = "the row {'g' = 'comparison' {'signal' = speed, 'threshold' = 2.5}, "
+                                    + "'speed' = -1.0} has";
+            Assertions.assertTrue(message.contains(expected), message);
+        }
+
+        @Test
+        public void theMessageShowsTheNameOfTheDataForAClassOfAMetamodel() throws InitializationException {
+            // when: the model refers to itself with 'successor', which the message leaves out
+            final String message = messageFor("ecore-reference-data.ddl", "successor", null);
+
+            // then
+            final String expected = "the row {'g' = 'Comparison' {'signal' = speed}, 'speed' = -1.0} has";
+            Assertions.assertTrue(message.contains(expected), message);
+        }
+
+        /**
+         * @param file The DDL file of the model and of the signal.
+         * @param name The name of a further feature of the model.
+         * @param value Its value, {@code null} for the model itself.
+         * @return The message for a row whose signal is below its boundary.
+         */
+        private static String messageFor(final String file, final String name, final Object value)
+                throws InitializationException {
+            final Space data = GivenConstrainedData.dataOf(file);
+            final ConstraintValidation validation = GivenConstrainedData.validation(data, 10, RowReaction.STOP,
+                                                                                    RowReaction.KEEP, "g", "speed");
+            final EStructuralFeature speed = data.find("speed")
+                                                 .orElseThrow();
+            final EClass type = (EClass) data.find("g")
+                                             .orElseThrow()
+                                             .getEType();
+            final EObject model = EcoreUtil.create(type);
+            final EStructuralFeature signal = type.getEStructuralFeature("signal");
+            final EStructuralFeature further = type.getEStructuralFeature(name);
+            final Object furtherValue = value == null ? model : value;
+            model.eSet(signal, speed);
+            model.eSet(further, furtherValue);
+            final TypedEObject row = row(data, "g", model, "speed", -1.0);
+            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
+                                                                    () -> validation.test(row));
+
+            return e.getMessage();
         }
     }
 

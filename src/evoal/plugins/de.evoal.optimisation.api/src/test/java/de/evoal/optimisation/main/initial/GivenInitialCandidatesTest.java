@@ -1,5 +1,6 @@
 package de.evoal.optimisation.main.initial;
 
+import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -7,7 +8,6 @@ import java.util.random.RandomGeneratorFactory;
 import java.util.stream.Stream;
 
 import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EcoreFactory;
 
@@ -23,18 +23,12 @@ import de.evoal.models.core.ecore.TypedEObject;
 
 import de.evoal.optimisation.EnumSpaces;
 import de.evoal.optimisation.MarkedTypes;
-import de.evoal.optimisation.api.models.AttributeNameMarks;
-import de.evoal.optimisation.api.models.AttributeNames;
 
 /**
- * The order of given candidates ({@link GivenInitialCandidates#order}) and the checks of their values.
+ * The order of given candidates ({@link GivenInitialCandidates#order}), the checks of their values and the
+ *   rejection of models.
  */
 public class GivenInitialCandidatesTest {
-    /**
-     * The names of a run without problem.
-     */
-    private static final AttributeNames NO_NAMES = new AttributeNames(null, new AttributeNameMarks());
-
     @Nested
     @DisplayName("given two candidates and no random generator")
     class TwoCandidatesWithoutRandom {
@@ -66,7 +60,7 @@ public class GivenInitialCandidatesTest {
 
             // when
             final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
-                    () -> GivenInitialCandidates.candidatesOf(supplier, enums.space, NO_NAMES, "test"));
+                    () -> GivenInitialCandidates.candidatesOf(supplier, enums.space, "test"));
 
             // then
             Assertions.assertEquals("Candidate 2 of the initial population test has no value for 's'.",
@@ -80,8 +74,7 @@ public class GivenInitialCandidatesTest {
             final EObjectStreamSupplier supplier = new ListBasedEObjectStreamSupplier(candidates);
 
             // when
-            final List<TypedEObject> accepted = GivenInitialCandidates.candidatesOf(supplier, enums.space, NO_NAMES,
-                                                                                    "test");
+            final List<TypedEObject> accepted = GivenInitialCandidates.candidatesOf(supplier, enums.space, "test");
 
             // then
             Assertions.assertEquals(candidates, accepted);
@@ -89,119 +82,76 @@ public class GivenInitialCandidatesTest {
     }
 
     @Nested
-    @DisplayName("given candidates with models whose marked attributes name the inputs x0 and x1")
-    class MarkedCandidates {
+    @DisplayName("given search data with a model")
+    class SearchDataWithModel {
+        private final EClass classWithModel = EcoreFactory.eINSTANCE.createEClass();
+
+        private final EClass classWithNumber = MarkedTypes.inputsNamed("x");
+
         private final MarkedTypes types = new MarkedTypes();
 
-        private final EReference model = MarkedTypes.structuredData("model", types.classOf("test-term"));
-
-        private final Space space;
-
-        MarkedCandidates() {
-            final EClass spaceClass = EcoreFactory.eINSTANCE.createEClass();
-            EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(spaceClass);
-            spaceClass.getEStructuralFeatures().add(model);
-            space = new Space(spaceClass);
+        SearchDataWithModel() {
+            EcoreFactory.eINSTANCE.createEPackage()
+                                  .getEClassifiers()
+                                  .add(classWithModel);
         }
 
-        private TypedEObject candidate(final String input) {
-            final TypedEObject candidate = space.newEObject();
-            final EObject variable = types.object("test-variable", "input", input);
-            final EObject constant = types.object("test-constant", "value", 0.5);
-            final EObject plus = types.object("test-plus", "left", variable, "right", constant);
-            candidate.eSet(model, plus);
-
-            return candidate;
+        private void addModel(final EClass spaceClass) {
+            final EClass term = types.classOf("test-term");
+            final EReference model = MarkedTypes.structuredData("formula", term);
+            spaceClass.getEStructuralFeatures()
+                      .add(model);
         }
 
-        private List<TypedEObject> candidatesOf(final TypedEObject... candidates) {
-            final EObjectStreamSupplier supplier = new ListBasedEObjectStreamSupplier(List.of(candidates));
-            final AttributeNames names = types.namesOfInputs(MarkedTypes.inputsNamed("x0", "x1"));
+        private static void assertRejected(final EClass spaceClass) {
+            // when
+            final Space space = new Space(spaceClass);
+            final RuntimeException e = Assertions.assertThrows(RuntimeException.class,
+                    () -> GivenInitialCandidates.requireNoModels(space, "specify-candidates"));
 
-            return GivenInitialCandidates.candidatesOf(supplier, space, names, "test");
+            // then
+            Assertions.assertEquals("The initial population 'specify-candidates' cannot give the data 'formula'. "
+                                    + "Reading model instances is not yet supported.", e.getMessage());
         }
 
         @Test
-        public void candidatesThatNameInputsAreAccepted() {
+        public void aModelAloneIsRejected() {
             // given
-            final TypedEObject first = candidate("x1");
-            final TypedEObject second = candidate("x0");
+            addModel(classWithModel);
 
-            // when
-            final List<TypedEObject> accepted = candidatesOf(first, second);
-
-            // then
-            Assertions.assertEquals(List.of(first, second), accepted);
+            assertRejected(classWithModel);
         }
 
         @Test
-        public void aValueThatNamesNoInputStopsTheRun() {
+        public void aModelNextToANumberIsRejected() {
             // given
-            final TypedEObject first = candidate("x1");
-            final TypedEObject second = candidate("y");
+            addModel(classWithNumber);
 
-            // when
-            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
-                                                                    () -> candidatesOf(first, second));
-
-            // then
-            Assertions.assertEquals("The initial population test has candidates whose values of attributes marked "
-                                    + "with @AttributeName name no attribute of the problem data. Candidate 2: "
-                                    + "'test-variable.input' has the value \"y\", which names no attribute of 'inputs' "
-                                    + "of the data of problem 'regression' (x0, x1).", e.getMessage());
+            assertRejected(classWithNumber);
         }
 
         @Test
-        public void aVariableWithoutAValueStopsTheRun() {
-            // given: the fitness would only fail when it evaluates the candidate
-            final TypedEObject first = candidate("x1");
-            final TypedEObject second = candidate(null);
-
-            // when
-            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
-                                                                    () -> candidatesOf(first, second));
+        public void aNumberAloneIsAccepted() {
+            // given
+            final Space space = new Space(classWithNumber);
 
             // then
-            Assertions.assertEquals("The initial population test has candidates whose values of attributes marked "
-                                    + "with @AttributeName name no attribute of the problem data. Candidate 2: "
-                                    + "'test-variable.input' has no value, so it names no attribute of 'inputs' of "
-                                    + "the data of problem 'regression' (x0, x1).", e.getMessage());
-        }
-    }
-
-    @Nested
-    @DisplayName("given a candidate whose model leaves an optional marked attribute without value")
-    class OptionalMarkedCandidate {
-        private final MarkedTypes types = new MarkedTypes();
-
-        private final EClass optionalName = types.classOf("test-optional-name");
-
-        private final EReference model = MarkedTypes.structuredData("model", optionalName);
-
-        private final Space space;
-
-        OptionalMarkedCandidate() {
-            final EClass spaceClass = EcoreFactory.eINSTANCE.createEClass();
-            EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(spaceClass);
-            spaceClass.getEStructuralFeatures().add(model);
-            space = new Space(spaceClass);
+            Assertions.assertDoesNotThrow(() -> GivenInitialCandidates.requireNoModels(space, "specify-candidates"));
         }
 
         @Test
-        public void theCandidateIsAccepted() {
-            // given: 'random-population' leaves an optional attribute unset with a probability
-            final TypedEObject candidate = space.newEObject();
-            final EObject unnamed = types.object("test-optional-name");
-            candidate.eSet(model, unnamed);
-            final EObjectStreamSupplier supplier = new ListBasedEObjectStreamSupplier(List.of(candidate));
-            final EClass inputs = MarkedTypes.inputsNamed("x0", "x1");
-            final AttributeNames names = types.namesOfInputs(inputs);
-
-            // when
-            final List<TypedEObject> accepted = GivenInitialCandidates.candidatesOf(supplier, space, names, "test");
+        public void theRunStopsBeforeTheCandidatesAreRead() throws ReflectiveOperationException {
+            // given: a population that would fail when it reads its candidates
+            addModel(classWithModel);
+            final GivenInitialCandidates population = new SpecifiedInitialCandidates();
+            final Field searchSpace = GivenInitialCandidates.class.getDeclaredField("searchSpace");
+            searchSpace.setAccessible(true);
+            searchSpace.set(population, new Space(classWithModel));
 
             // then
-            Assertions.assertEquals(List.of(candidate), accepted);
+            final RuntimeException e = Assertions.assertThrows(UnsupportedOperationException.class,
+                                                               () -> population.init(null));
+            Assertions.assertTrue(e.getMessage().endsWith("Reading model instances is not yet supported."));
         }
     }
 

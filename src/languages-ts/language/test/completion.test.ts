@@ -206,6 +206,61 @@ describe('given names that do not link', () => {
     });
 });
 
+describe('given an annotation that names an attribute', () => {
+    const FILES = {
+        'de/evoal/optimisation/core.dl': `
+            module 'de.evoal.optimisation.core' {
+                type OneOf { values : expression; }
+                type WithinBoundariesOf { feature : expression; }
+            }`,
+        'de/x/problem.dl': "module 'de.x.problem' { type 'x-problem' { signals : array data; } }"
+    };
+
+    /**
+     * @param path The path of the file, another one for each test, since a document is built once.
+     * @returns The proposals at the cursor in the annotation of an attribute.
+     */
+    async function proposalsIn(path: string, annotation: string): Promise<string[]> {
+        workspace.write(FILES);
+        const { proposals } = await proposalsAt(path, `
+            import "definitions" from 'de.evoal.optimisation.core';
+            import "definitions" from 'de.x.problem';
+            module 'test.names' {
+                type base { signal : data; }
+                type comparison extends base { ${annotation} threshold : real; }
+            }`);
+
+        return textsOf(proposals);
+    }
+
+    test('after self the attributes of the type with the attribute are proposed', async () => {
+        // when
+        const texts = await proposalsIn('test/self.dl', `@WithinBoundariesOf { feature := self.${CURSOR}; }`);
+
+        // then
+        expect(texts).toEqual(['signal', 'threshold']);
+    });
+
+    test('attributes are proposed with their types, and not by their name alone', async () => {
+        // when
+        const texts = await proposalsIn('test/one-of.dl', `@OneOf { values := ${CURSOR}; }`);
+
+        // then
+        expect(texts).toContain("'x-problem'.signals");
+        expect(texts).toContain("de.x.problem.'x-problem'.signals");
+        expect(texts).not.toContain('signals');
+        expect(texts).not.toContain('signal');
+    });
+
+    test('in another annotation no attribute is proposed', async () => {
+        // when
+        const texts = await proposalsIn('test/other.dl', `@Other { expression := self.${CURSOR}; }`);
+
+        // then
+        expect(texts).toEqual([]);
+    });
+});
+
 describe('given the services of a language server', () => {
     test('rename is switched off', () => {
         // given

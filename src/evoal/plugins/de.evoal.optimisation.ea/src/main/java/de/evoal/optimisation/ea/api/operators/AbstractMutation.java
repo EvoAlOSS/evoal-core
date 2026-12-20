@@ -8,7 +8,6 @@ import java.util.random.RandomGenerator;
 
 import jakarta.inject.Inject;
 
-import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -80,7 +79,8 @@ public abstract class AbstractMutation implements MutationOperator {
             return;
         }
 
-        final Optional<Predicate<EAttribute>> applies = modelAttributes(model.context());
+        final ModelGenes.Context context = model.context();
+        final Optional<Predicate<EStructuralFeature>> applies = modelAttributes(context);
         if(applies.isEmpty()) {
             throw new InitializationException("The '" + name() + "' cannot change the models of " + chromosome + ".");
         }
@@ -89,7 +89,7 @@ public abstract class AbstractMutation implements MutationOperator {
                                              .types()
                                              .classes()
                                              .stream()
-                                             .flatMap(eClass -> ModelFeatures.attributesOf(eClass).stream())
+                                             .flatMap(eClass -> ModelFeatures.valuesOf(eClass).stream())
                                              .anyMatch(applies.get());
         if(!changesAnything) {
             throw new InitializationException("The '" + name() + "' of " + chromosome + " would never change anything: "
@@ -114,9 +114,11 @@ public abstract class AbstractMutation implements MutationOperator {
     /**
      * @param context The context of the models.
      * @return The attributes of a model whose values the mutation changes; empty if the mutation
-     *   does not change models.
+     *   does not change models. They include the references to data of the problem, which are attributes
+     *   in a class of a DL type and references in a class of an Ecore metamodel
+     *   ({@link ModelFeatures#valuesOf}).
      */
-    protected Optional<Predicate<EAttribute>> modelAttributes(final ModelGenes.Context context) {
+    protected Optional<Predicate<EStructuralFeature>> modelAttributes(final ModelGenes.Context context) {
         return Optional.empty();
     }
 
@@ -139,7 +141,8 @@ public abstract class AbstractMutation implements MutationOperator {
     }
 
     private List<Slot> modelSlots(final ModelGenes models) {
-        final Predicate<EAttribute> applies = modelAttributes(models.context()).orElse(attribute -> false);
+        final ModelGenes.Context context = models.context();
+        final Predicate<EStructuralFeature> applies = modelAttributes(context).orElse(attribute -> false);
 
         return models.slots(slot -> applies.test(slot.attribute()));
     }

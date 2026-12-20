@@ -38,6 +38,17 @@ public final class MemoryModels {
             }
             """;
 
+    private static final String INFORMATION_WITH_REFERENCES = """
+            {
+              "formatVersion" : "2027.4.0",
+              "searchSpace" : [ {
+                "name" : "%s", "type" : "model", "modelType" : "de.evoal.pipeline.test.references.comparison"
+              } ],
+              "optimisationSpace" : [ { "name" : "error", "type" : "real" } ],
+              "setup" : { "evoalVersion" : "test", "seed" : "1", "run" : 0 }
+            }
+            """;
+
     private MemoryModels() {
     }
 
@@ -65,6 +76,31 @@ public final class MemoryModels {
                           ITERATION.formatted(0, first + ", " + withoutValues, 0, 2, 0));
         Files.writeString(folder.resolve("iteration-1.json"), ITERATION.formatted(1, first + ", " + best, 1, 0, 1));
         Files.writeString(folder.resolve("execution-finished.json"), FINISHED);
+    }
+
+    /**
+     * Writes a run with two iterations whose candidates are models that refer to data of the problem.
+     *
+     * @param folder The folder of the memory model.
+     * @param model The name of the search data.
+     * @param signal The name of the data that the models refer to.
+     */
+    public static void writeReferences(final Path folder, final String model, final String signal)
+            throws IOException {
+        write(folder, "");
+        final String comparison = """
+                { "type" : "de.evoal.pipeline.test.references.comparison",
+                  "values" : { "signal" : "%s", "threshold" : 2.5 } }""".formatted(signal);
+        for(int i = 0; i < 2; i++) {
+            final Path iteration = folder.resolve("iteration-" + i + ".json");
+            final String candidates = individual(0, comparison, "2.5") + ", " + individual(1, comparison, "0.5");
+            final String content = ITERATION.formatted(i, candidates, i, 1 - i, i)
+                                            .replace("\"f\"", "\"" + model + "\"");
+            Files.writeString(iteration, content);
+        }
+        final Path information = folder.resolve("execution-information.json");
+        final String content = INFORMATION_WITH_REFERENCES.formatted(model);
+        Files.writeString(information, content);
     }
 
     /**

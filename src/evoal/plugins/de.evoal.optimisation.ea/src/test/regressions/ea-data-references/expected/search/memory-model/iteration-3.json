@@ -1,0 +1,1890 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 3,
+  "individuals" : [ {
+    "id" : 53,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 23.704124055599035,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 898.2624707775444
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.eventually",
+                    "values" : {
+                      "start" : 23.704124055599035,
+                      "operand" : {
+                        "type" : "formulas.conjunction",
+                        "values" : {
+                          "left" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "engine speed",
+                              "threshold" : 898.2624707775444
+                            }
+                          },
+                          "right" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "engine speed",
+                              "threshold" : 2971.2065677531336
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 3068.928648154002
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 3517.5328316580735
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 14
+    },
+    "fitness" : [ -14.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 45 ]
+    } ]
+  }, {
+    "id" : 54,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.eventually",
+        "values" : {
+          "start" : 2.5997840019612974,
+          "operand" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 13.211300865535563,
+                  "operand" : {
+                    "type" : "formulas.eventually",
+                    "values" : {
+                      "start" : 49.589173556581855,
+                      "operand" : {
+                        "type" : "formulas.comparison",
+                        "values" : {
+                          "signal" : "speed",
+                          "threshold" : 2.0055706100065707
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 27.856803662674306,
+                  "operand" : {
+                    "type" : "formulas.conjunction",
+                    "values" : {
+                      "left" : {
+                        "type" : "formulas.comparison",
+                        "values" : {
+                          "signal" : "speed",
+                          "threshold" : 22.849948086907315
+                        }
+                      },
+                      "right" : {
+                        "type" : "formulas.comparison",
+                        "values" : {
+                          "signal" : "engine speed",
+                          "threshold" : 3128.6616983059776
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 9
+    },
+    "fitness" : [ -9.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 32 ]
+    } ]
+  }, {
+    "id" : 55,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 23.704124055599035,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 1743.1346690280607
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2971.2065677531336
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5700.922382107314
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.eventually",
+                    "values" : {
+                      "start" : 13.211300865535563,
+                      "operand" : {
+                        "type" : "formulas.eventually",
+                        "values" : {
+                          "start" : 49.589173556581855,
+                          "operand" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "speed",
+                              "threshold" : 0.7359104831693708
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 13
+    },
+    "fitness" : [ -13.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 49 ]
+    } ]
+  }, {
+    "id" : 56,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 23.704124055599035,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 898.2624707775444
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.eventually",
+                    "values" : {
+                      "start" : 23.704124055599035,
+                      "operand" : {
+                        "type" : "formulas.conjunction",
+                        "values" : {
+                          "left" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "engine speed",
+                              "threshold" : 898.2624707775444
+                            }
+                          },
+                          "right" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "engine speed",
+                              "threshold" : 2971.2065677531336
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 3068.928648154002
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 3517.5328316580735
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 14
+    },
+    "fitness" : [ -14.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 45 ]
+    } ]
+  }, {
+    "id" : 57,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 23.704124055599035,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 1743.1346690280607
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2971.2065677531336
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5700.922382107314
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.eventually",
+                    "values" : {
+                      "start" : 13.211300865535563,
+                      "operand" : {
+                        "type" : "formulas.eventually",
+                        "values" : {
+                          "start" : 49.589173556581855,
+                          "operand" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "speed",
+                              "threshold" : 0.7359104831693708
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 13
+    },
+    "fitness" : [ -13.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 49 ]
+    } ]
+  }, {
+    "id" : 58,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 27.856803662674306,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 22.849948086907315
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 2.0055706100065707
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5700.922382107314
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 37.48912630372963,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2045.9979151888856
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 11
+    },
+    "fitness" : [ -11.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 51 ]
+    } ]
+  }, {
+    "id" : 59,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 23.704124055599035,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 898.2624707775444
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2971.2065677531336
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5700.922382107314
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2313.3842775038
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 11
+    },
+    "fitness" : [ -11.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 29 ]
+    } ]
+  }, {
+    "id" : 60,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 27.856803662674306,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 22.849948086907315
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 3128.6616983059776
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5700.922382107314
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2045.9979151888856
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 11
+    },
+    "fitness" : [ -11.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 31 ]
+    } ]
+  }, {
+    "id" : 61,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 23.704124055599035,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.eventually",
+                    "values" : {
+                      "start" : 13.211300865535563,
+                      "operand" : {
+                        "type" : "formulas.eventually",
+                        "values" : {
+                          "start" : 49.589173556581855,
+                          "operand" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "speed",
+                              "threshold" : 2.0055706100065707
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.eventually",
+                    "values" : {
+                      "start" : 23.704124055599035,
+                      "operand" : {
+                        "type" : "formulas.conjunction",
+                        "values" : {
+                          "left" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "engine speed",
+                              "threshold" : 898.2624707775444
+                            }
+                          },
+                          "right" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "engine speed",
+                              "threshold" : 2971.2065677531336
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 3068.928648154002
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 3517.5328316580735
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 16
+    },
+    "fitness" : [ -16.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 53, 54 ],
+      "partner" : 62,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "formula" ]
+      }
+    } ]
+  }, {
+    "id" : 62,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.eventually",
+        "values" : {
+          "start" : 2.5997840019612974,
+          "operand" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.comparison",
+                "values" : {
+                  "signal" : "engine speed",
+                  "threshold" : 898.2624707775444
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 27.856803662674306,
+                  "operand" : {
+                    "type" : "formulas.conjunction",
+                    "values" : {
+                      "left" : {
+                        "type" : "formulas.comparison",
+                        "values" : {
+                          "signal" : "speed",
+                          "threshold" : 22.849948086907315
+                        }
+                      },
+                      "right" : {
+                        "type" : "formulas.comparison",
+                        "values" : {
+                          "signal" : "engine speed",
+                          "threshold" : 3128.6616983059776
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : { },
+    "fitness" : [ ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 54, 53 ],
+      "partner" : 61,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "formula" ]
+      }
+    } ]
+  }, {
+    "id" : 63,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 23.704124055599035,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2971.2065677531336
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5700.922382107314
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.eventually",
+                    "values" : {
+                      "start" : 13.211300865535563,
+                      "operand" : {
+                        "type" : "formulas.eventually",
+                        "values" : {
+                          "start" : 49.589173556581855,
+                          "operand" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "speed",
+                              "threshold" : 0.7359104831693708
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 13
+    },
+    "fitness" : [ -13.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 55, 53 ],
+      "partner" : 64,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "formula" ]
+      }
+    } ]
+  }, {
+    "id" : 64,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 23.704124055599035,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 898.2624707775444
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.eventually",
+                    "values" : {
+                      "start" : 23.704124055599035,
+                      "operand" : {
+                        "type" : "formulas.conjunction",
+                        "values" : {
+                          "left" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "engine speed",
+                              "threshold" : 898.2624707775444
+                            }
+                          },
+                          "right" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "engine speed",
+                              "threshold" : 2971.2065677531336
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 1743.1346690280607
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 3068.928648154002
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 3517.5328316580735
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : { },
+    "fitness" : [ ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 53, 55 ],
+      "partner" : 63,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "formula" ]
+      }
+    } ]
+  }, {
+    "id" : 65,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 27.856803662674306,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 22.849948086907315
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 2.0055706100065707
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5700.922382107314
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.eventually",
+                    "values" : {
+                      "start" : 13.211300865535563,
+                      "operand" : {
+                        "type" : "formulas.eventually",
+                        "values" : {
+                          "start" : 49.589173556581855,
+                          "operand" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "speed",
+                              "threshold" : 0.7359104831693708
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : { },
+    "fitness" : [ ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 55, 58 ],
+      "partner" : 66,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "formula" ]
+      }
+    } ]
+  }, {
+    "id" : 66,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 23.704124055599035,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 1743.1346690280607
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2971.2065677531336
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5700.922382107314
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 37.48912630372963,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2045.9979151888856
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 11
+    },
+    "fitness" : [ -11.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 58, 55 ],
+      "partner" : 65,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "formula" ]
+      }
+    } ]
+  }, {
+    "id" : 67,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 23.704124055599035,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 898.2624707775444
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2971.2065677531336
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5700.922382107314
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2313.3842775038
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 11
+    },
+    "fitness" : [ -11.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 59 ]
+    } ]
+  }, {
+    "id" : 68,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 27.856803662674306,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 22.849948086907315
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 3128.6616983059776
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5700.922382107314
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2045.9979151888856
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 11
+    },
+    "fitness" : [ -11.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 60 ]
+    } ]
+  }, {
+    "id" : 69,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.eventually",
+        "values" : {
+          "start" : 2.5997840019612974,
+          "operand" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.comparison",
+                "values" : {
+                  "signal" : "engine speed",
+                  "threshold" : 898.2624707775444
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 27.856803662674306,
+                  "operand" : {
+                    "type" : "formulas.conjunction",
+                    "values" : {
+                      "left" : {
+                        "type" : "formulas.comparison",
+                        "values" : {
+                          "signal" : "speed",
+                          "threshold" : 22.849948086907315
+                        }
+                      },
+                      "right" : {
+                        "type" : "formulas.comparison",
+                        "values" : {
+                          "signal" : "engine speed",
+                          "threshold" : 2748.735770105974
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 62 ],
+      "properties" : {
+        "operators" : [ "subtree-mutation" ],
+        "changed-features" : [ "formula" ]
+      }
+    } ]
+  }, {
+    "id" : 70,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 23.704124055599035,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 898.2624707775444
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.eventually",
+                    "values" : {
+                      "start" : 23.704124055599035,
+                      "operand" : {
+                        "type" : "formulas.conjunction",
+                        "values" : {
+                          "left" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "engine speed",
+                              "threshold" : 898.2624707775444
+                            }
+                          },
+                          "right" : {
+                            "type" : "formulas.comparison",
+                            "values" : {
+                              "signal" : "engine speed",
+                              "threshold" : 3322.2784033322487
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 11.099751694420755
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 3068.928648154002
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 1127.2986314107993
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 14
+    },
+    "fitness" : [ -14.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 64 ],
+      "properties" : {
+        "operators" : [ "subtree-mutation", "random-reset-mutation", "gaussian-mutation" ],
+        "changed-features" : [ "formula" ]
+      }
+    } ]
+  }, {
+    "id" : 71,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 27.856803662674306,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 24.022082520505126
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 2.0055706100065707
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.comparison",
+            "values" : {
+              "signal" : "engine speed",
+              "threshold" : 3684.3660906492905
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 6
+    },
+    "fitness" : [ -6.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 65 ],
+      "properties" : {
+        "operators" : [ "subtree-mutation", "gaussian-mutation" ],
+        "changed-features" : [ "formula" ]
+      }
+    } ]
+  }, {
+    "id" : 72,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 23.704124055599035,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 600.0
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2971.2065677531336
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5700.922382107314
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2313.3842775038
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 11
+    },
+    "fitness" : [ -11.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 67 ],
+      "properties" : {
+        "operators" : [ "gaussian-mutation" ],
+        "changed-features" : [ "formula" ]
+      }
+    } ]
+  }, {
+    "id" : 73,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 27.856803662674306,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 22.849948086907315
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 14.04812054614432
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 7.766907672187841
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 29.703747936933198
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2045.9979151888856
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 11
+    },
+    "fitness" : [ -11.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 68 ],
+      "properties" : {
+        "operators" : [ "subtree-mutation", "random-reset-mutation" ],
+        "changed-features" : [ "formula" ]
+      }
+    } ]
+  }, {
+    "id" : 74,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.eventually",
+            "values" : {
+              "start" : 27.856803662674306,
+              "operand" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 22.849948086907315
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5237.762686434185
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "speed",
+                      "threshold" : 21.65577810224533
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 5700.922382107314
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.eventually",
+                "values" : {
+                  "start" : 33.995189728227146,
+                  "operand" : {
+                    "type" : "formulas.comparison",
+                    "values" : {
+                      "signal" : "engine speed",
+                      "threshold" : 2045.9979151888856
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 11
+    },
+    "fitness" : [ -11.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 47 ]
+    } ]
+  } ],
+  "steps" : [ {
+    "kind" : "unordered",
+    "description" : "Selection: select 8 parents by tournament-selection",
+    "individuals" : [ 53, 54, 55, 56, 57, 58, 59, 60 ]
+  }, {
+    "kind" : "unordered",
+    "description" : "Adaption: recombine 4 pairs",
+    "individuals" : [ 61, 62, 63, 64, 65, 66, 67, 68 ]
+  }, {
+    "kind" : "unordered",
+    "description" : "Adaption: mutate 8 children",
+    "individuals" : [ 61, 69, 63, 70, 71, 66, 72, 73 ]
+  }, {
+    "kind" : "unordered",
+    "description" : "Check: maximum-size (repair): 0 of 8 candidates failed",
+    "individuals" : [ 61, 69, 63, 70, 71, 66, 72, 73 ]
+  }, {
+    "kind" : "unordered",
+    "description" : "FitnessCalculation: evaluate the candidates",
+    "individuals" : [ 61, 69, 63, 70, 71, 66, 72, 73 ]
+  }, {
+    "kind" : "unordered",
+    "description" : "Acceptance: plus-replacement by elite-selection",
+    "individuals" : [ 61, 53, 70, 55, 63, 59, 60, 74 ]
+  } ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 61 ]
+  }, {
+    "number" : 1,
+    "members" : [ 53, 70 ]
+  }, {
+    "number" : 2,
+    "members" : [ 55, 63 ]
+  }, {
+    "number" : 3,
+    "members" : [ 59, 60, 74 ]
+  } ],
+  "bestSoFar" : 61,
+  "metrics" : {
+    "evaluations.real" : 31,
+    "evaluations.surrogate" : 0
+  }
+}

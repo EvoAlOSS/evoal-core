@@ -156,7 +156,10 @@ public class ArraySizeMutation extends AbstractModelMutation {
 
         final int position = random.nextInt(count + 1);
         if(array.feature() instanceof EAttribute attribute) {
-            elements.add(position, context.values().draw(attribute, random));
+            final EObject object = array.object();
+            final Object element = context.values()
+                                          .draw(object, attribute, random);
+            elements.add(position, element);
         } else {
             final EClass type = ((EReference) array.feature()).getEReferenceType();
             final EObject container = array.object();

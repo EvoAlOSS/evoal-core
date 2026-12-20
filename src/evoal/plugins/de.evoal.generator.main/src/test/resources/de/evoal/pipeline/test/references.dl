@@ -1,0 +1,34 @@
+import "definitions" from 'de.evoal.core.constraints';
+import "definitions" from 'de.evoal.optimisation.core';
+
+/**
+ * Models that refer to data of the problem, for the tests of the step {@code 'memory-model-reader'}.
+ */
+module 'de.evoal.pipeline.test.references' {
+    /**
+     * The data of a problem about signals.
+     */
+    type 'signal-problem' extends 'problem-data' {
+        /**
+         * The signals.
+         */
+        signals : array data;
+    }
+
+    /**
+     * A comparison of a signal.
+     */
+    type comparison {
+        /**
+         * The signal.
+         */
+        @OneOf { values := 'signal-problem'.signals; }
+        signal : data;
+
+        /**
+         * The threshold.
+         */
+        @WithinBoundariesOf { feature := self.signal; }
+        threshold : real;
+    }
+}

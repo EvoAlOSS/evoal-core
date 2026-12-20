@@ -12,8 +12,8 @@
 # Usage: ci/regressions-in-docker.sh [--update] [--examples] [--reuse-evoal-lang]
 #   --update            rewrites the references (expected/) instead of
 #                       comparing.
-#   --examples          also runs the examples (as the pipelines of develop and
-#                       of the merge request into release do).
+#   --examples          also runs the examples (as the pipelines of merge requests
+#                       into develop and of develop into release do).
 #   --reuse-evoal-lang  takes evoal-lang-docker/ of an earlier call as it is
 #                       instead of building it, e.g. offline (see below). It
 #                       fails if the folder is missing or incomplete. Leave it

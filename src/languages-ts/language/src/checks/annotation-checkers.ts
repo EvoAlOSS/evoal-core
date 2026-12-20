@@ -1,3 +1,4 @@
+import { ONE_OF, WITHIN_BOUNDARIES_OF } from '../data-references.js';
 import { CONSTRAINTS_MODULE, type AnnotationChecker } from './annotation-checker.js';
 import { EXCLUDES } from './annotations/excludes.js';
 import { INVERTIBLE_ON_OUTPUTS } from './annotations/invertible-on-outputs.js';
@@ -31,14 +32,16 @@ export const ANNOTATION_CHECKERS: readonly AnnotationChecker[] = [
 
 /**
  * The annotation types that have no check of the configuration by design: they document something, or the run
- *   reads them. `@EcoreType` is checked together with its data. An annotation of any other type without a checker
- *   gets a hint.
+ *   reads them. `@EcoreType` is checked together with its data, and `@OneOf` and `@WithinBoundariesOf` together with
+ *   their attribute and the data of the problem. An annotation of any other type without a checker gets a hint.
  */
 export const ANNOTATIONS_WITHOUT_CHECK: ReadonlySet<string> = new Set([
     `${CONSTRAINTS_MODULE}.Literature`,
     `${CONSTRAINTS_MODULE}.RequiresFitnessComponents`,
     `${CONSTRAINTS_MODULE}.Scale`,
     ECORE_TYPE,
+    ONE_OF,
+    WITHIN_BOUNDARIES_OF,
     'de.evoal.optimisation.core.AttributeName',
     'de.evoal.pipeline.base.Finite'
 ]);

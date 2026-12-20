@@ -26,13 +26,20 @@ import org.eclipse.emf.ecore.xmi.XMLResource;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceImpl;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
+import de.evoal.core.api.ecore.info.FeatureBoundaries;
+import de.evoal.core.api.ecore.models.EcoreModels;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.optimisation.memory.Individual;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 
+import de.evoal.optimisation.api.builder.ModelFeatures;
+import de.evoal.optimisation.api.builder.ModelTypeSource;
+import de.evoal.optimisation.api.builder.ModelTypes;
+import de.evoal.optimisation.api.builder.ValueDrawer;
 import de.evoal.optimisation.api.execution.EvaluationPosition;
 import de.evoal.optimisation.api.execution.RunFolders;
+import de.evoal.optimisation.api.models.EcoreModelTypes;
 import de.evoal.optimisation.api.run.CurrentRun;
 import de.evoal.optimisation.api.statistics.memory.CandidateSelection;
 import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
@@ -56,6 +63,8 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  *   without schema location, so they are the same on every machine. A reader registers the
  *   packages of the metamodel by their namespace URIs. The model is copied into the resource,
  *   since a resource takes the objects it contains out of their container.
+ * <p>
+ * A metamodel whose models can refer to data of the problem is rejected at the start of the run.
  * <p>
  * A failure to write is logged and stops the writer, but the run continues.
  */
@@ -86,6 +95,12 @@ public class ModelXmiWriter implements StatisticsWriter {
      */
     @Inject
     private CurrentRun currentRun;
+
+    /**
+     * The loaded metamodels.
+     */
+    @Inject
+    private EcoreModels ecoreModels;
 
     /**
      * Whether a write failed. Then nothing more is written.
@@ -206,6 +221,8 @@ public class ModelXmiWriter implements StatisticsWriter {
                                                + "DL types.");
         }
 
+        requireNoReferencesToData(modelClass);
+
         feature = reference;
 
         final EEnumLiteral configuredCandidates = attributes.lookup(configuration, "candidates");
@@ -238,6 +255,31 @@ public class ModelXmiWriter implements StatisticsWriter {
         lastIteration = iteration.getNumber();
         bestOfLastIteration = iteration.bestIndividuals()
                                        .toList();
+    }
+
+    /**
+     * @throws IllegalArgumentException if a model with a root of the class can refer to data of the problem,
+     *   which is in no file that another tool could read with the metamodel.
+     */
+    private void requireNoReferencesToData(final EClass modelClass) {
+        final ModelTypeSource source = new EcoreModelTypes(ecoreModels);
+        final ValueDrawer values = new ValueDrawer(new FeatureBoundaries());
+        final List<EClass> roots = List.of(modelClass);
+        final ModelTypes types = new ModelTypes(source, values, roots);
+        for(final EClass type : types.classes()) {
+            final Optional<EStructuralFeature> data = ModelFeatures.of(type)
+                                                                   .stream()
+                                                                   .filter(ModelFeatures::isData)
+                                                                   .findFirst();
+            if(data.isPresent()) {
+                final String name = type.getName() + "." + data.get().getName();
+
+                throw new IllegalArgumentException("The 'feature' of 'model-xmi' holds models that refer to data of "
+                                                   + "the problem ('" + name + "'). The data is in no file that other "
+                                                   + "tools can read with the metamodel. The memory model writes these "
+                                                   + "models.");
+            }
+        }
     }
 
     /**

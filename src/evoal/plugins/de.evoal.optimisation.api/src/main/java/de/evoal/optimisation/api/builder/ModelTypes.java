@@ -44,8 +44,9 @@ import de.evoal.core.api.dynamic.DynamicArrays;
  * The tables also collect the problems that keep a model from being built (see
  *   {@link #problems()}): attributes whose values cannot be drawn (also a string attribute
  *   marked with {@code @AttributeName} that gets no names in the run, and a marked attribute
- *   that is no string, see {@link ValueDrawer#problemOf}), multi-valued features without upper
- *   bound, multi-dimensional arrays, non-containment references, abstract types without
+ *   that is no string, see {@link ValueDrawer#problemOf}), features of the type {@code data} without
+ *   {@code @OneOf} and arrays of them, multi-valued features without upper
+ *   bound, multi-dimensional arrays, other non-containment references, abstract types without
  *   concrete subtype and classes that cannot terminate.
  * <p>
  * {@link #withWeights} gives the tables without the classes that the {@link SubtypeWeights}
@@ -369,7 +370,8 @@ public final class ModelTypes {
      * The weight of a class when the builder chooses the concrete class of a place and the
      *   {@link SubtypeWeights} name neither the class nor a supertype: the number of names if
      *   the only attribute of the class is a single-valued one marked with {@code @AttributeName}
-     *   that gets names in the run ({@link ValueDrawer#namesOf}), else 1.
+     *   that gets names in the run ({@link ValueDrawer#namesOf}), the number of data if it is a
+     *   reference to data of the problem ({@link ValueDrawer#dataOf}), else 1.
      *   So a variable of genetic programming with n inputs counts like n terminals, as in Koza
      *   1990 (sec. 3.3) and Poli, Langdon and McPhee 2008 (Algorithm 2.1), and a class with
      *   further attributes, e.g. a comparison with a threshold, counts once. Containments do
@@ -383,23 +385,22 @@ public final class ModelTypes {
     }
 
     private double computeDefaultWeight(final EClass concrete) {
-        final List<EAttribute> attributes = ModelFeatures.of(concrete)
-                                                         .stream()
-                                                         .filter(EAttribute.class::isInstance)
-                                                         .map(EAttribute.class::cast)
-                                                         .toList();
+        final List<EStructuralFeature> attributes = ModelFeatures.valuesOf(concrete);
         if(attributes.size() != 1) {
             return DEFAULT_WEIGHT;
         }
 
-        final EAttribute only = attributes.getFirst();
+        final EStructuralFeature only = attributes.getFirst();
         if(only.isMany()) {
             return DEFAULT_WEIGHT;
         }
 
-        final List<String> names = values.namesOf(only);
+        final int numberOfData = values.dataOf(only)
+                                       .size();
+        final int numberOfNames = only instanceof EAttribute attribute ? values.namesOf(attribute).size() : 0;
+        final int numberOfTerminals = Math.max(numberOfData, numberOfNames);
 
-        return names.isEmpty() ? DEFAULT_WEIGHT : names.size();
+        return numberOfTerminals == 0 ? DEFAULT_WEIGHT : numberOfTerminals;
     }
 
     /**
@@ -638,15 +639,24 @@ public final class ModelTypes {
 
     private Optional<String> problemOf(final EClass eClass, final EStructuralFeature feature) {
         final String name = nameOf(eClass, feature);
+        final String subject = "'" + name + "'";
+        final boolean hasValues = feature instanceof EAttribute
+                                  || ModelFeatures.isData(feature)
+                                  || values.isReference(feature);
+        if(!hasValues) {
+            // only here: a feature that holds objects is not checked for a value
+            final Optional<String> misplaced = values.problemOfAnnotations(feature, subject);
+            if(misplaced.isPresent()) {
+                return misplaced;
+            }
+        }
 
         if(feature.isMany() && feature.getUpperBound() == ETypedElement.UNBOUNDED_MULTIPLICITY) {
             return Optional.of("'" + name + "' is an array without @MaximumNumberOfElements");
         }
 
-        if(feature instanceof EAttribute attribute) {
-            final String subject = "'" + name + "'";
-
-            return values.problemOf(attribute, subject);
+        if(hasValues) {
+            return values.problemOf(feature, subject);
         }
 
         if(!isContainment(feature)) {
